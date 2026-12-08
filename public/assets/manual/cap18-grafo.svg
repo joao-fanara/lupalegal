@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">O grafo de relações: a empresa no centro e o que se liga a ela</title>
+  <desc id="d">Exemplo fictício: a Empresa Alfa no centro; em cima, o Sócio A, que também é sócio da Empresa Beta; embaixo, três órgãos contratantes e uma sanção encerrada, tracejada; ao lado, um candidato ligado por doação eleitoral.</desc>
+  <rect width="1200" height="650" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">O grafo de relações da ficha da empresa</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Exemplo fictício. Cada linha liga a empresa a alguém ou a algo que a Receita ou o Estado registram.</text>
+
+  <!-- linhas -->
+  <line x1="500" y1="330" x2="300" y2="190" stroke="#4a646d" stroke-width="3"/>
+  <line x1="300" y1="190" x2="615" y2="190" stroke="#4a646d" stroke-width="3"/>
+  <line x1="500" y1="330" x2="360" y2="482" stroke="#4a646d" stroke-width="3"/>
+  <line x1="500" y1="330" x2="500" y2="482" stroke="#4a646d" stroke-width="3"/>
+  <line x1="500" y1="330" x2="640" y2="482" stroke="#4a646d" stroke-width="3"/>
+  <line x1="500" y1="330" x2="830" y2="482" stroke="#b4532a" stroke-width="3" stroke-dasharray="10 8"/>
+  <line x1="500" y1="330" x2="966" y2="330" stroke="#1b8b80" stroke-width="3" stroke-dasharray="10 8"/>
+
+  <!-- centro -->
+  <circle cx="500" cy="330" r="40" fill="#1b8b80"/>
+  <text x="452" y="337" font-size="20" font-weight="700" fill="#17323a" text-anchor="end">Empresa Alfa</text>
+
+  <!-- anel de cima -->
+  <circle cx="300" cy="190" r="24" fill="#c9d3d4" stroke="#17323a" stroke-width="2"/>
+  <text x="300" y="150" font-size="20" fill="#17323a" text-anchor="middle">Sócio A</text>
+  <text x="470" y="176" font-size="20" fill="#4a646d" text-anchor="middle">sócio em comum</text>
+  <rect x="615" y="164" width="170" height="52" rx="10" fill="#ffffff" stroke="#1b8b80" stroke-width="3"/>
+  <text x="700" y="197" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">Empresa Beta</text>
+
+  <!-- anel de baixo -->
+  <rect x="342" y="482" width="36" height="36" fill="#17323a"/>
+  <text x="360" y="556" font-size="20" fill="#17323a" text-anchor="middle">Secretaria X</text>
+  <rect x="482" y="482" width="36" height="36" fill="#17323a"/>
+  <text x="500" y="556" font-size="20" fill="#17323a" text-anchor="middle">Fundação Y</text>
+  <rect x="622" y="482" width="36" height="36" fill="#17323a"/>
+  <text x="640" y="556" font-size="20" fill="#17323a" text-anchor="middle">Hospital Z</text>
+  <path d="M812 482 L848 482 L830 516 Z" fill="#ffffff" stroke="#b4532a" stroke-width="3" stroke-dasharray="6 4"/>
+  <text x="830" y="556" font-size="20" fill="#b4532a" text-anchor="middle">Sanção (encerrada)</text>
+
+  <!-- lateral -->
+  <path d="M1034 330 L1017 359.4 L983 359.4 L966 330 L983 300.6 L1017 300.6 Z" fill="#a8d8d2" stroke="#1b8b80" stroke-width="3"/>
+  <text x="780" y="316" font-size="20" fill="#4a646d" text-anchor="middle">doação de sócio</text>
+  <text x="1000" y="396" font-size="20" fill="#17323a" text-anchor="middle">Candidato W</text>
+
+  <!-- marcadores -->
+  <circle cx="58" cy="190" r="18" fill="#17323a"/>
+  <text x="58" y="197" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="86" y="197" font-size="20" fill="#17323a">Em cima</text>
+  <circle cx="58" cy="330" r="18" fill="#17323a"/>
+  <text x="58" y="337" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="86" y="337" font-size="20" fill="#17323a">Centro</text>
+  <circle cx="58" cy="500" r="18" fill="#17323a"/>
+  <text x="58" y="507" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="86" y="507" font-size="20" fill="#17323a">Embaixo</text>
+  <circle cx="1000" cy="230" r="18" fill="#17323a"/>
+  <text x="1000" y="237" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="1028" y="237" font-size="20" fill="#17323a">Lateral</text>
+
+  <rect x="40" y="592" width="1120" height="40" rx="10" fill="#eef6f5" stroke="#a8d8d2"/>
+  <text x="60" y="619" font-size="20" fill="#17323a">O grafo nunca mostra CPF. O que passa do limite de nós vira um nó “+N”.</text>
+</svg>

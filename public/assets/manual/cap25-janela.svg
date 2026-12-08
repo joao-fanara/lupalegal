@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">A janela de 90 dias da tela de Prazos críticos</title>
+  <desc id="d">Linha do tempo: a tela olha 90 dias para trás e 90 para a frente a partir de hoje. Contrato que venceu há mais de 90 dias fica fora; contrato que vence em 45 dias entra; contrato sem data de fim lida é contado à parte.</desc>
+  <rect width="1200" height="600" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">A janela de 90 dias da tela de Prazos</text>
+  <text x="40" y="86" font-size="20" fill="#4a646d">Exemplo fictício. A janela olha 90 dias para trás e 90 para a frente, a partir de hoje.</text>
+
+  <text x="600" y="168" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">Janela de atenção: só o que está aqui entra na tela</text>
+  <line x1="120" y1="190" x2="1080" y2="190" stroke="#4a646d" stroke-width="3"/>
+  <line x1="120" y1="180" x2="120" y2="200" stroke="#4a646d" stroke-width="3"/>
+  <line x1="1080" y1="180" x2="1080" y2="200" stroke="#4a646d" stroke-width="3"/>
+
+  <rect x="120" y="230" width="480" height="56" fill="#b4532a"/>
+  <text x="360" y="265" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">Já venceu</text>
+  <rect x="600" y="230" width="160" height="56" fill="#1b8b80"/>
+  <text x="680" y="265" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">Até 30 dias</text>
+  <rect x="760" y="230" width="160" height="56" fill="#a8d8d2"/>
+  <text x="840" y="265" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">31 a 60 dias</text>
+  <rect x="920" y="230" width="160" height="56" fill="#c9d3d4"/>
+  <text x="1000" y="265" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">61 a 90 dias</text>
+
+  <g stroke="#17323a" stroke-width="3"><line x1="120" y1="286" x2="120" y2="304"/><line x1="600" y1="286" x2="600" y2="304"/><line x1="760" y1="286" x2="760" y2="304"/><line x1="920" y1="286" x2="920" y2="304"/><line x1="1080" y1="286" x2="1080" y2="304"/></g>
+  <g font-size="20" fill="#17323a" text-anchor="middle">
+    <text x="120" y="334">−90 dias</text><text x="600" y="334" font-weight="700">hoje</text><text x="760" y="334">+30</text><text x="920" y="334">+60</text><text x="1080" y="334">+90 dias</text>
+  </g>
+
+  <rect x="80" y="400" width="340" height="150" rx="12" fill="#f4f8f7" stroke="#d3dfde"/>
+  <text x="104" y="440" font-size="22" font-weight="700" fill="#17323a">Venceu há 120 dias</text>
+  <text x="104" y="474" font-size="20" fill="#17323a">Fora da janela: não</text>
+  <text x="104" y="502" font-size="20" fill="#17323a">aparece nesta tela.</text>
+  <rect x="450" y="400" width="340" height="150" rx="12" fill="#f4f8f7" stroke="#d3dfde"/>
+  <text x="474" y="440" font-size="22" font-weight="700" fill="#17323a">Vence em 45 dias</text>
+  <text x="474" y="474" font-size="20" fill="#17323a">Entra na janela e conta</text>
+  <text x="474" y="502" font-size="20" fill="#17323a">em "até 60" e "até 90".</text>
+  <rect x="820" y="400" width="340" height="150" rx="12" fill="#ffffff" stroke="#b4532a" stroke-width="2"/>
+  <text x="844" y="440" font-size="22" font-weight="700" fill="#b4532a">Sem data de fim lida</text>
+  <text x="844" y="474" font-size="20" fill="#17323a">Não é vencido: é dado</text>
+  <text x="844" y="502" font-size="20" fill="#17323a">que falta, contado à parte.</text>
+</svg>

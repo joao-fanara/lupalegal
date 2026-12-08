@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">A tela Órgãos, parte por parte</title>
+  <desc id="d">Esquema da tela Órgãos com dados fictícios: período, ordem da lista, tabela de pastas, pastas de amostra pequena e a nota dos contratos que ficam de fora.</desc>
+  <rect width="1200" height="620" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">A tela Órgãos, parte por parte</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Exemplo fictício, com colunas simplificadas. Os números batem com a lista do texto.</text>
+
+  <!-- 1 período -->
+  <g font-size="20" fill="#17323a">
+    <rect x="104" y="120" width="130" height="40" rx="20" fill="#ffffff" stroke="#c9d3d4"/><text x="119" y="147">2019–2022</text>
+    <rect x="250" y="120" width="130" height="40" rx="20" fill="#ffffff" stroke="#c9d3d4"/><text x="265" y="147">2023–2026</text>
+    <rect x="396" y="120" width="190" height="40" rx="20" fill="#e3f1ef" stroke="#1b8b80"/><text x="414" y="147" font-weight="700">Todo o período</text>
+  </g>
+  <circle cx="58" cy="140" r="18" fill="#17323a"/><text x="58" y="147" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+
+  <!-- 2 ordenar -->
+  <g font-size="20" fill="#17323a">
+    <rect x="104" y="184" width="390" height="40" rx="20" fill="#e3f1ef" stroke="#1b8b80"/><text x="120" y="211" font-weight="700">Ordenar por sanção na assinatura</text>
+    <rect x="510" y="184" width="250" height="40" rx="20" fill="#ffffff" stroke="#c9d3d4"/><text x="526" y="211">Ordenar por indício</text>
+    <rect x="776" y="184" width="370" height="40" rx="20" fill="#ffffff" stroke="#c9d3d4"/><text x="792" y="211">Ordenar por contratos avaliados</text>
+  </g>
+  <circle cx="58" cy="204" r="18" fill="#17323a"/><text x="58" y="211" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+
+  <!-- 3 tabela -->
+  <rect x="80" y="240" width="1080" height="180" rx="12" fill="#ffffff" stroke="#d3dfde"/>
+  <text x="104" y="272" font-size="22" font-weight="700" fill="#17323a">Pastas com 30 contratos avaliados ou mais</text>
+  <g font-size="20" fill="#4a646d"><text x="104" y="312">Pasta</text><text x="330" y="312">Contratos avaliados</text><text x="580" y="312">% com indício</text><text x="760" y="312">% com sanção na assinatura</text></g>
+  <line x1="104" y1="324" x2="1136" y2="324" stroke="#d3dfde"/>
+  <g font-size="20" fill="#17323a">
+    <text x="104" y="356" fill="#1b8b80" font-weight="700">Secretaria X</text><text x="330" y="356">400</text><text x="580" y="356">6,0%</text><text x="760" y="356" font-weight="700">2,0%</text>
+    <text x="104" y="392" fill="#1b8b80" font-weight="700">Fundação Y</text><text x="330" y="392">250</text><text x="580" y="392">4,0%</text><text x="760" y="392" font-weight="700">0,8%</text>
+  </g>
+  <circle cx="58" cy="330" r="18" fill="#17323a"/><text x="58" y="337" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+
+  <!-- 4 amostra pequena -->
+  <rect x="80" y="440" width="1080" height="100" rx="12" fill="#f4f8f7" stroke="#d3dfde"/>
+  <text x="104" y="472" font-size="22" font-weight="700" fill="#17323a">Amostra pequena (menos de 30 contratos)</text>
+  <text x="104" y="512" font-size="20" fill="#17323a">Hospital Z · 10 contratos · sem percentil nem comparação</text>
+  <circle cx="58" cy="490" r="18" fill="#17323a"/><text x="58" y="497" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+
+  <!-- 5 nota -->
+  <text x="104" y="584" font-size="20" fill="#4a646d">Alguns contratos ficam fora da aba: a publicação não identifica a pasta com clareza.</text>
+  <circle cx="58" cy="577" r="18" fill="#17323a"/><text x="58" y="584" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+</svg>

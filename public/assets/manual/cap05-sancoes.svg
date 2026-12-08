@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Quanto cada tipo de sanção pesa no score da empresa</title>
+  <desc id="d">Sanção vigente que alcança o Estado vale 30 pontos, condenação pela Lei 12.846 vale 25, sanção vigente de outro ente vale 15 e sanção já encerrada vale 10. Só a mais grave de cada empresa conta.</desc>
+  <rect width="1200" height="580" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Quatro tipos de sanção, quatro pesos</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Pontos no score por empresa. Se houver várias sanções, só a mais grave conta.</text>
+  <text x="540" y="168" font-size="22" fill="#17323a" text-anchor="end">Vigente e alcança o Estado</text>
+  <rect x="560" y="130" width="540" height="56" rx="8" fill="#1b8b80"/>
+  <text x="576" y="168" font-size="24" font-weight="700" fill="#ffffff">30</text>
+  <text x="540" y="248" font-size="22" fill="#17323a" text-anchor="end">Condenada pela Lei 12.846</text>
+  <rect x="560" y="210" width="450" height="56" rx="8" fill="#1b8b80"/>
+  <text x="576" y="248" font-size="24" font-weight="700" fill="#ffffff">25</text>
+  <text x="540" y="328" font-size="22" fill="#17323a" text-anchor="end">Vigente de outro ente</text>
+  <rect x="560" y="290" width="270" height="56" rx="8" fill="#a8d8d2"/>
+  <text x="576" y="328" font-size="24" font-weight="700" fill="#17323a">15</text>
+  <text x="540" y="408" font-size="22" fill="#17323a" text-anchor="end">Já encerrada</text>
+  <rect x="560" y="370" width="180" height="56" rx="8" fill="#c9d3d4"/>
+  <text x="576" y="408" font-size="24" font-weight="700" fill="#17323a">10</text>
+  <rect x="40" y="456" width="1120" height="92" rx="12" fill="#fbeee8" stroke="#b4532a"/>
+  <text x="60" y="492" font-size="22" fill="#17323a">A Empresa Epsilon foi impedida por uma prefeitura de outro estado: vale 15, não 30.</text>
+  <text x="60" y="526" font-size="22" fill="#17323a">Se fosse declarada inidônea, a sanção alcançaria todos os entes e valeria 30.</text>
+</svg>

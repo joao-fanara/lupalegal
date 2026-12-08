@@ -1,0 +1,33 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>Empresas::chavePasta</code>, <code>agruparPastas</code>, <code>alvoCortado</code>, <code>canonico</code>, <code>pastaReconhecida</code>, <code>soPastas</code>, <code>periodosOrgao</code>, <code>gruposPastas</code> (<code>app/Empresas.php</code>) e <code>pn_orgaos_ordem</code> (<code>app/Views/painel/_orgaos.php</code>).
+Isso decide <strong>em qual órgão cada contrato conta</strong>: os números de <code>/painel/orgaos</code>, <code>/painel/orgao/...</code>, os filtros de pasta e o casamento "servidor do mesmo órgão" dependem daqui.
+Cada <code>[PAS-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
+<h2 id="161-da-grafia-ao-grupo">16.1 Da grafia ao grupo</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/16-pastas-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/16-pastas-1.svg" alt="Fluxograma 1 de 16 · Pastas: como grafias do Diário viram um órgão" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/16-pastas-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    A([&quot;Órgãos fora da SECTI com empresa em contrato&lt;br/&gt;ou licitação lidos no Diário [PAS-08]&quot;]) --&gt; K[&quot;Chave do nome [PAS-01]: sem acento, sem conectivos,&lt;br/&gt;sem &#x27;Rio&#x27;, &#x27;Janeiro&#x27;, &#x27;Estado&#x27;; palavras de 5+ letras&lt;br/&gt;perdem o &#x27;s&#x27; final&quot;]
+    K --&gt; ORD[&quot;Da grafia mais usada para a menos usada&quot;]
+    ORD --&gt; G{&quot;Já existe grupo com a mesma chave, ou chave&lt;br/&gt;de 10+ letras a até 2 letras de diferença? [PAS-02]&quot;}
+    G -- sim --&gt; J[&quot;Entra no grupo&quot;]
+    G -- não --&gt; N[&quot;Grupo novo; o nome é a grafia mais usada&quot;]
+    J &amp; N --&gt; C{&quot;Chave de 12+ letras, prefixo da chave de outro grupo,&lt;br/&gt;e o nome termina no meio de uma palavra&lt;br/&gt;do nome completo? [PAS-03]&quot;}
+    C -- sim --&gt; FU[&quot;Funde no menor grupo que contém&lt;br/&gt;todos os candidatos&quot;]
+    C -- não --&gt; FIM[&quot;Grupo final: slug canônico = o da grafia mais usada&quot;]</code></pre></details></figure>
+<p>Exemplos do próprio código: "Defesa Civil e Corpo de Bombeiro" e "... Bombeiros Militar" se juntam; "Energia" e "Emprego" ficam separados; "Defesa Civil" (nome inteiro) não funde em "Defesa Civil e Corpo de Bombeiros".</p>
+<h2 id="162-pasta-canonica-e-pasta-reconhecida">16.2 Pasta canônica e pasta reconhecida</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/16-pastas-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/16-pastas-2.svg" alt="Fluxograma 2 de 16 · Pastas: como grafias do Diário viram um órgão" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/16-pastas-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    S([&quot;slug de um contrato&quot;]) --&gt; E{&quot;É SECTI ou vinculada?&quot;}
+    E -- sim --&gt; OK1[&quot;Passa direto [PAS-04]&quot;]
+    E -- não --&gt; T{&quot;Está na tabela de grupos?&quot;}
+    T -- sim --&gt; OK2[&quot;Slug canônico do grupo&quot;]
+    T -- não --&gt; CO[&quot;Tenta a regra do nome cortado [PAS-03];&lt;br/&gt;sem casamento, fica o próprio slug&quot;]
+    OK1 &amp; OK2 &amp; CO --&gt; R{&quot;Pasta reconhecida? [PAS-05]&quot;}
+    R -- &quot;vazio, &#x27;?&#x27; ou &#x27;várias&#x27;&quot; --&gt; NAO[&quot;Não&quot;]
+    R -- &quot;não começa por secretaria, gabinete, procuradoria,&lt;br/&gt;controladoria, defensoria, governadoria,&lt;br/&gt;vice-governadoria, fundação ou instituto&quot; --&gt; NAO
+    R -- &quot;&#x27;secretaria de estado&#x27; repetido&lt;br/&gt;ou nome cortado de outra pasta&quot; --&gt; NAO
+    R -- &quot;senão&quot; --&gt; SIM[&quot;Sim: entra nos filtros e na tela de órgãos&quot;]
+    NAO --&gt; FORA[&quot;Contratos saem da tela de órgãos;&lt;br/&gt;a quantidade é contada e mostrada [PAS-06]&quot;]</code></pre></details></figure>
+<h2 id="163-periodos-e-ordem-na-tela-de-orgaos">16.3 Períodos e ordem na tela de órgãos</h2>
+<ul>
+<li>Períodos oferecidos: <code>todos</code> e os blocos de 4 anos que existem nos dados, em ordem [<a class="regra-id" href="/painel/auditoria?doc=catalogo#PAS-07">PAS-07</a>]; o bloco de cada contrato está em [<a class="regra-id" href="/painel/auditoria?doc=catalogo#ORG-04">ORG-04</a>].</li>
+<li>Ordem da tabela [<a class="regra-id" href="/painel/auditoria?doc=catalogo#PAS-09">PAS-09</a>]: proporção de contratos com sanção na assinatura (padrão), proporção com indício, ou contratos avaliados; empate por avaliados e nome.</li>
+</ul>

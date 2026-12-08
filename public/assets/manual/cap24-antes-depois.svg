@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Contrato antes da sanção e contrato depois da sanção</title>
+  <desc id="d">Linha do tempo fictícia: a sanção começa em 01/03/2026. O contrato A, de 10/11/2025, é anterior e não é, por si, irregular. O contrato B, de 15/06/2026, é posterior e merece verificação.</desc>
+  <rect width="1200" height="640" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Contrato antes da sanção e contrato depois dela</text>
+  <text x="40" y="86" font-size="20" fill="#4a646d">Exemplo fictício. A mesma empresa, dois contratos, uma sanção.</text>
+
+  <!-- inicio da sancao -->
+  <text x="560" y="196" font-size="20" font-weight="700" fill="#b4532a" text-anchor="middle">Início da sanção: 01/03/2026</text>
+  <line x1="560" y1="212" x2="560" y2="330" stroke="#b4532a" stroke-width="4"/>
+  <!-- eixo e faixa -->
+  <line x1="100" y1="290" x2="1100" y2="290" stroke="#4a646d" stroke-width="3"/>
+  <text x="1140" y="270" font-size="20" fill="#4a646d" text-anchor="end">tempo →</text>
+  <rect x="560" y="268" width="480" height="44" rx="8" fill="#a8d8d2" opacity=".8"/>
+  <text x="576" y="297" font-size="20" font-weight="700" fill="#17323a">Sanção vigente</text>
+  <text x="1040" y="352" font-size="20" fill="#4a646d" text-anchor="middle">fim: 01/03/2028</text>
+  <line x1="1040" y1="312" x2="1040" y2="320" stroke="#4a646d" stroke-width="3"/>
+  <!-- contratos -->
+  <circle cx="300" cy="290" r="11" fill="#ffffff" stroke="#4a646d" stroke-width="4"/>
+  <text x="300" y="352" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">Contrato A</text>
+  <text x="300" y="380" font-size="20" fill="#4a646d" text-anchor="middle">10/11/2025</text>
+  <circle cx="780" cy="290" r="12" fill="#b4532a"/>
+  <text x="780" y="352" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">Contrato B</text>
+  <text x="780" y="380" font-size="20" fill="#4a646d" text-anchor="middle">15/06/2026</text>
+
+  <!-- leituras -->
+  <rect x="80" y="416" width="500" height="120" rx="12" fill="#f4f8f7" stroke="#d3dfde"/>
+  <text x="104" y="452" font-size="22" font-weight="700" fill="#17323a">Assinado antes da sanção</text>
+  <text x="104" y="484" font-size="20" fill="#17323a">Ter contrato e ser sancionado não é,</text>
+  <text x="104" y="512" font-size="20" fill="#17323a">por si, irregular. É o caso comum.</text>
+  <rect x="620" y="416" width="500" height="120" rx="12" fill="#ffffff" stroke="#b4532a" stroke-width="2"/>
+  <text x="644" y="452" font-size="22" font-weight="700" fill="#b4532a">Assinado depois do início</text>
+  <text x="644" y="484" font-size="20" fill="#17323a">Merece verificação. A tela só mostra</text>
+  <text x="644" y="512" font-size="20" fill="#17323a">o encontro das datas, não a conclusão.</text>
+
+  <text x="80" y="582" font-size="20" fill="#4a646d">Cuidado: a data do SIGA pode ser a de um termo aditivo.</text>
+  <text x="80" y="610" font-size="20" fill="#4a646d">Confira o extrato no Diário antes de dizer "contratou depois".</text>
+</svg>

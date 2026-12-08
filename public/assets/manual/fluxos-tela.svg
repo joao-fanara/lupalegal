@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">A tela de Fluxos, parte por parte</title>
+  <desc id="d">Esquema da tela com dados fictícios: filtros no alto, gráfico de halteres com uma linha por empresa, tabela e detalhe com os contratos.</desc>
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">A tela de Fluxos, parte por parte</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Exemplo fictício. Os números batem com a lista "Como a tela está organizada".</text>
+
+  <!-- 1 filtros -->
+  <rect x="80" y="112" width="1080" height="70" rx="12" fill="#f4f8f7" stroke="#d3dfde"/>
+  <g font-size="18" fill="#17323a">
+    <rect x="104" y="130" width="150" height="34" rx="8" fill="#ffffff" stroke="#c9d3d4"/><text x="116" y="153">Ano: 2026</text>
+    <rect x="270" y="130" width="250" height="34" rx="8" fill="#ffffff" stroke="#c9d3d4"/><text x="282" y="153">Unidade: Secretaria X</text>
+    <rect x="536" y="130" width="250" height="34" rx="8" fill="#ffffff" stroke="#c9d3d4"/><text x="548" y="153">Mínimo de instrumentos: 2</text>
+    <rect x="802" y="130" width="230" height="34" rx="8" fill="#ffffff" stroke="#c9d3d4"/><text x="814" y="153">Ganho de participação</text>
+    <rect x="1048" y="130" width="92" height="34" rx="17" fill="#e3f1ef" stroke="#1b8b80"/><text x="1064" y="153" font-weight="700">Aplicar</text>
+  </g>
+  <circle cx="58" cy="147" r="18" fill="#17323a"/><text x="58" y="154" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+
+  <!-- 2 halteres -->
+  <rect x="80" y="202" width="1080" height="250" rx="12" fill="#ffffff" stroke="#d3dfde"/>
+  <text x="104" y="236" font-size="22" font-weight="700" fill="#17323a">Quem ganhou espaço na unidade</text>
+  <g font-size="16" fill="#4a646d">
+    <text x="470" y="268">0%</text><text x="640" y="268" text-anchor="middle">50%</text><text x="810" y="268" text-anchor="end">100%</text>
+    <text x="900" y="268">Fatia</text><text x="1136" y="268" text-anchor="end">Variação</text>
+  </g>
+  <g stroke="#d3dfde"><line x1="480" y1="278" x2="480" y2="440"/><line x1="640" y1="278" x2="640" y2="440"/><line x1="800" y1="278" x2="800" y2="440"/></g>
+  <g font-size="19" fill="#17323a">
+    <text x="104" y="314" font-weight="700" fill="#1b8b80">EMPRESA ALFA LTDA</text>
+    <line x1="512" y1="308" x2="640" y2="308" stroke="#1b8b80" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+    <circle cx="512" cy="308" r="8" fill="#ffffff" stroke="#4a646d" stroke-width="3"/><circle cx="640" cy="308" r="9" fill="#1b8b80"/>
+    <text x="900" y="314">10% → <tspan font-weight="700">50%</tspan></text><text x="1136" y="314" text-anchor="end" font-weight="700">+40 p.p.</text>
+
+    <text x="104" y="366" font-weight="700" fill="#1b8b80">BETA SERVIÇOS SA</text>
+    <line x1="560" y1="360" x2="640" y2="360" stroke="#4a646d" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+    <circle cx="640" cy="360" r="8" fill="#ffffff" stroke="#4a646d" stroke-width="3"/><circle cx="560" cy="360" r="9" fill="#1b8b80"/>
+    <text x="900" y="366">50% → <tspan font-weight="700">25%</tspan></text><text x="1136" y="366" text-anchor="end" font-weight="700">−25 p.p.</text>
+
+    <text x="104" y="418" fill="#4a646d" font-weight="700">Demais fornecedores</text>
+    <line x1="560" y1="412" x2="608" y2="412" stroke="#4a646d" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+    <circle cx="608" cy="412" r="8" fill="#ffffff" stroke="#4a646d" stroke-width="3"/><circle cx="560" cy="412" r="9" fill="#1b8b80"/>
+    <text x="900" y="418" fill="#4a646d">40% → <tspan font-weight="700">25%</tspan></text><text x="1136" y="418" text-anchor="end" font-weight="700" fill="#4a646d">−15 p.p.</text>
+  </g>
+  <circle cx="58" cy="327" r="18" fill="#17323a"/><text x="58" y="334" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+
+  <!-- legenda do haltere -->
+  <g font-size="17" fill="#4a646d">
+    <circle cx="112" cy="262" r="7" fill="#ffffff" stroke="#4a646d" stroke-width="3"/><text x="126" y="268">2025</text>
+    <circle cx="192" cy="262" r="8" fill="#1b8b80"/><text x="206" y="268">2026</text>
+  </g>
+
+  <!-- 3 tabela -->
+  <rect x="80" y="472" width="1080" height="130" rx="12" fill="#ffffff" stroke="#d3dfde"/>
+  <text x="104" y="504" font-size="22" font-weight="700" fill="#17323a">Unidades e fornecedores</text>
+  <g font-size="16" fill="#4a646d"><text x="104" y="536">Fornecedor e unidade</text><text x="470" y="536">Instrumentos</text><text x="620" y="536">Valor atual</text><text x="790" y="536">Anterior</text><text x="900" y="536">Atual</text><text x="1010" y="536">Variação</text></g>
+  <line x1="104" y1="548" x2="1136" y2="548" stroke="#d3dfde"/>
+  <g font-size="17" fill="#17323a"><text x="104" y="578" fill="#1b8b80" font-weight="700">EMPRESA ALFA LTDA</text><text x="470" y="578">3</text><text x="620" y="578">R$ 4.000.000</text><text x="790" y="578">10,0%</text><text x="900" y="578">50,0%</text><text x="1010" y="578">40,0 p.p.</text></g>
+  <circle cx="58" cy="537" r="18" fill="#17323a"/><text x="58" y="544" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+
+  <!-- 4 detalhe -->
+  <rect x="80" y="622" width="1080" height="112" rx="12" fill="#f4f8f7" stroke="#d3dfde"/>
+  <text x="104" y="654" font-size="22" font-weight="700" fill="#17323a">EMPRESA ALFA LTDA · <tspan fill="#1b8b80" text-decoration="underline">Abrir ficha</tspan></text>
+  <g font-size="17" fill="#17323a"><text x="104" y="686">SIGA 1234 · 12/03/2026 · R$ 3.500.000 · SEI-000000/000001/2026</text><text x="104" y="714">SIGA 1251 · 20/05/2026 · R$ 500.000 · SEI-000000/000002/2026</text></g>
+  <circle cx="58" cy="678" r="18" fill="#17323a"/><text x="58" y="685" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+</svg>

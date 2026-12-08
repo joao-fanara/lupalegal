@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Quem vê o quê: dado de pessoa por camada</title>
+  <desc id="d">Três camadas de acesso. A ficha pública mostra só avisos sobre pessoas. O painel e a área interna mostram nome de sócio com CPF mascarado e doações. O CPF completo não é gravado em nenhuma camada.</desc>
+  <rect width="1200" height="660" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Quem vê o quê: dado de pessoa por camada</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Quanto mais para a direita, mais detalhe e mais restrição de acesso.</text>
+
+  <!-- coluna 1 -->
+  <rect x="60" y="112" width="340" height="340" rx="12" fill="#ffffff" stroke="#d3dfde"/>
+  <rect x="60" y="112" width="340" height="76" rx="12" fill="#f4f8f7" stroke="#d3dfde"/>
+  <text x="80" y="150" font-size="22" font-weight="700" fill="#17323a">Ficha pública</text>
+  <text x="80" y="178" font-size="20" fill="#4a646d">Acesso aberto</text>
+  <g font-size="20" fill="#17323a">
+    <text x="80" y="226">Empresa: CNPJ, endereço,</text><text x="80" y="256">contratos e sanções</text>
+    <text x="80" y="300" font-weight="700">Pessoa: só um aviso</text>
+    <text x="80" y="330">"vínculo detectado"</text>
+    <text x="80" y="360">"mudança no quadro</text><text x="80" y="390">detectada"</text>
+    <text x="80" y="420">"doação detectada (ano)"</text>
+  </g>
+
+  <!-- coluna 2 -->
+  <rect x="430" y="112" width="340" height="340" rx="12" fill="#ffffff" stroke="#1b8b80" stroke-width="2"/>
+  <rect x="430" y="112" width="340" height="76" rx="12" fill="#e3f1ef" stroke="#1b8b80" stroke-width="2"/>
+  <text x="450" y="150" font-size="22" font-weight="700" fill="#17323a">Painel</text>
+  <text x="450" y="178" font-size="20" fill="#4a646d">Exige link pessoal</text>
+  <g font-size="20" fill="#17323a">
+    <text x="450" y="226">Tudo da ficha pública</text>
+    <text x="450" y="256">Score e indícios</text>
+    <text x="450" y="300" font-weight="700">Pessoa, com detalhe:</text>
+    <text x="450" y="330">nome de sócio e CPF</text><text x="450" y="360">mascarado</text>
+    <text x="450" y="390">doador, valor e candidato</text>
+    <text x="450" y="420">"nome igual" servidor</text>
+  </g>
+
+  <!-- coluna 3 -->
+  <rect x="800" y="112" width="340" height="340" rx="12" fill="#ffffff" stroke="#d3dfde"/>
+  <rect x="800" y="112" width="340" height="76" rx="12" fill="#f4f8f7" stroke="#d3dfde"/>
+  <text x="820" y="150" font-size="22" font-weight="700" fill="#17323a">Área interna</text>
+  <text x="820" y="178" font-size="20" fill="#4a646d">Exige a senha do servidor</text>
+  <g font-size="20" fill="#17323a">
+    <text x="820" y="226">Mesmos dados do painel</text>
+    <text x="820" y="256">(tabela da seção 21.2)</text>
+  </g>
+
+  <!-- nunca gravado -->
+  <rect x="60" y="480" width="1080" height="130" rx="12" fill="#fbf1ec" stroke="#b4532a" stroke-width="2"/>
+  <text x="84" y="520" font-size="22" font-weight="700" fill="#b4532a">Nunca gravado em nenhuma camada: o CPF completo</text>
+  <text x="84" y="556" font-size="20" fill="#17323a">Mascarados antes de gravar: CPF, documento de identidade e ID funcional.</text>
+  <text x="84" y="588" font-size="20" fill="#17323a">O que não se guarda não pode vazar.</text>
+</svg>

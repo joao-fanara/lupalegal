@@ -1,0 +1,22 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>app/TomadasContas.php</code>. Tela: <code>/painel/tomada-de-contas?ano=&amp;orgao=&amp;categoria=&amp;pagina=</code>. Também alimenta o grafo da ficha da empresa.
+A classificação é <strong>automática e heurística</strong>; a tela a marca como tal e mostra o trecho da menção para conferência.
+Cada <code>[TDC-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/11-tomada-de-contas-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/11-tomada-de-contas-1.svg" alt="Fluxograma 1 de 11 · Tomada de contas no Diário" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/11-tomada-de-contas-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    M([&quot;Matérias do Diário que citam&lt;br/&gt;&#x27;tomada de contas&#x27; ou &#x27;tomadas de contas&#x27;&lt;br/&gt;(índice de texto completo) [TDC-01]&quot;]) --&gt; OR{&quot;Órgão lido é cabeçalho de página ou seção&lt;br/&gt;(edições de 2008 a 2010)? [TDC-03]&quot;}
+    OR -- sim --&gt; SO[&quot;Sem órgão no filtro e no rótulo&quot;]
+    OR -- não --&gt; CO[&quot;Órgão normal&quot;]
+    SO &amp; CO --&gt; C1{&quot;Texto sem acento [TDC-02]:&lt;br/&gt;&#x27;tomada(s) de contas especial(is)&#x27;?&quot;}
+    C1 -- sim --&gt; E[&quot;especial&quot;]
+    C1 -- não --&gt; C2{&quot;&#x27;aviso&#x27; e (notific, intim ou convoc)?&quot;}
+    C2 -- sim --&gt; AV[&quot;aviso&quot;]
+    C2 -- não --&gt; C3{&quot;revoga ou altera uma resolução,&lt;br/&gt;portaria, tomada ou deliberação?&lt;br/&gt;(não o fecho &#x27;revogadas as disposições&#x27;)&quot;}
+    C3 -- sim --&gt; RV[&quot;revogacao&quot;]
+    C3 -- não --&gt; C4{&quot;formação, constituição, redesignação,&lt;br/&gt;recomposição ou composição + &#x27;comissão&#x27;?&quot;}
+    C4 -- sim --&gt; CM[&quot;comissao&quot;]
+    C4 -- não --&gt; C5{&quot;Assunto de outra norma: descentralização,&lt;br/&gt;regimento interno, suprimento de fundos,&lt;br/&gt;concurso público, estrutura organizacional...?&quot;}
+    C5 -- sim --&gt; CX[&quot;contexto&quot;]
+    C5 -- não --&gt; C6{&quot;&#x27;instaur...&#x27;?&quot;}
+    C6 -- sim --&gt; IN[&quot;instauracao&quot;]
+    C6 -- não --&gt; CX</code></pre></details></figure>
+<p>Ligação com empresa [<a class="regra-id" href="/painel/auditoria?doc=catalogo#TDC-04">TDC-04</a>]: um CNPJ escrito no texto (com ou sem pontuação) cujos 8 primeiros dígitos são a raiz da empresa liga a matéria à ficha.</p>

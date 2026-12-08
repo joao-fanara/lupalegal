@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">O caminho de uma compra pública</title>
+  <desc id="d">Todo contrato nasce de um processo, passa por licitação ou contratação direta, é assinado e pode ter aditivos. O Diário publica o extrato, e o número do processo liga as fontes.</desc>
+  <rect width="1200" height="520" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">O caminho de uma compra pública</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Cada caixa é um dos termos deste capítulo.</text>
+
+  <rect x="40" y="120" width="250" height="170" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <circle cx="70" cy="155" r="18" fill="#17323a"/><text x="70" y="162" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="100" y="162" font-size="22" font-weight="700" fill="#17323a">Processo</text>
+  <text x="58" y="205" font-size="20" fill="#17323a">No SEI: pedido,</text>
+  <text x="58" y="233" font-size="20" fill="#17323a">preços e escolha</text>
+  <text x="58" y="261" font-size="20" fill="#17323a">do fornecedor</text>
+
+  <path d="M298 205 L322 217 L298 229 Z" fill="#4a646d"/>
+
+  <rect x="330" y="120" width="250" height="170" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <circle cx="360" cy="155" r="18" fill="#17323a"/><text x="360" y="162" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="390" y="162" font-size="22" font-weight="700" fill="#17323a">Escolha</text>
+  <text x="348" y="205" font-size="20" fill="#17323a">Licitação ou</text>
+  <text x="348" y="233" font-size="20" fill="#17323a">contratação direta</text>
+  <text x="348" y="261" font-size="20" fill="#17323a">(sem licitação)</text>
+
+  <path d="M588 205 L612 217 L588 229 Z" fill="#4a646d"/>
+
+  <rect x="620" y="120" width="250" height="170" rx="12" fill="#a8d8d2" stroke="#1b8b80" stroke-width="2"/>
+  <circle cx="650" cy="155" r="18" fill="#17323a"/><text x="650" y="162" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="680" y="162" font-size="22" font-weight="700" fill="#17323a">Contrato</text>
+  <text x="638" y="205" font-size="20" fill="#17323a">Objeto, valor,</text>
+  <text x="638" y="233" font-size="20" fill="#17323a">prazo (vigência)</text>
+  <text x="638" y="261" font-size="20" fill="#17323a">e obrigações</text>
+
+  <path d="M878 205 L902 217 L878 229 Z" fill="#4a646d"/>
+
+  <rect x="910" y="120" width="250" height="170" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <circle cx="940" cy="155" r="18" fill="#17323a"/><text x="940" y="162" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="970" y="162" font-size="22" font-weight="700" fill="#17323a">Aditivo</text>
+  <text x="928" y="205" font-size="20" fill="#17323a">Altera o contrato</text>
+  <text x="928" y="233" font-size="20" fill="#17323a">já assinado: prazo,</text>
+  <text x="928" y="261" font-size="20" fill="#17323a">quantidade...</text>
+
+  <line x1="745" y1="290" x2="745" y2="332" stroke="#4a646d" stroke-width="3"/>
+  <line x1="1035" y1="290" x2="1035" y2="332" stroke="#4a646d" stroke-width="3"/>
+  <rect x="40" y="332" width="1120" height="56" rx="12" fill="#a8d8d2" stroke="#1b8b80"/>
+  <text x="60" y="367" font-size="20" fill="#17323a"><tspan font-weight="700">Diário Oficial:</tspan> publica o extrato do contrato. É dele que o painel tira a empresa.</text>
+
+  <rect x="40" y="416" width="1120" height="64" rx="12" fill="#fbeee8" stroke="#b4532a"/>
+  <text x="60" y="455" font-size="20" fill="#17323a">O <tspan font-weight="700">número do processo</tspan> liga o extrato do Diário ao contrato do SIGA e à compra do PNCP.</text>
+</svg>

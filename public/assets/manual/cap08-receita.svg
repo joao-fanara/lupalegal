@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Do cadastro da Receita à tela: o caminho do dado</title>
+  <desc id="d">A Receita publica uma edição por mês, o computador local baixa e compara as edições, e o painel mostra CNPJ, cadastro, vínculos e linha do tempo dos sócios. A saída de um sócio só se descobre comparando duas edições.</desc>
+  <rect width="1200" height="600" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Do cadastro da Receita à tela</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Exemplo fictício. A Receita não informa a data de saída do sócio.</text>
+
+  <g fill="#f4f8f7" stroke="#d3dfde"><rect x="40" y="115" width="340" height="140" rx="12"/><rect x="430" y="115" width="340" height="140" rx="12"/><rect x="820" y="115" width="340" height="140" rx="12"/></g>
+  <g font-size="22" font-weight="700" fill="#17323a"><text x="64" y="155">1. Receita Federal</text><text x="454" y="155">2. Computador local</text><text x="844" y="155">3. Painel</text></g>
+  <g font-size="20" fill="#4a646d">
+    <text x="64" y="190">Publica uma edição por mês</text><text x="64" y="220">da base aberta do CNPJ</text>
+    <text x="454" y="190">Baixa e compara as edições</text><text x="454" y="220">(cerca de 7 GB cada uma)</text>
+    <text x="844" y="190">CNPJ, cadastro, vínculos</text><text x="844" y="220">e linha do tempo dos sócios</text>
+  </g>
+  <g stroke="#1b8b80" stroke-width="4"><line x1="386" y1="185" x2="412" y2="185"/><line x1="776" y1="185" x2="802" y2="185"/></g>
+  <g fill="#1b8b80"><polygon points="426,185 410,176 410,194"/><polygon points="816,185 800,176 800,194"/></g>
+
+  <rect x="40" y="285" width="1120" height="285" rx="12" fill="#ffffff" stroke="#d3dfde"/>
+  <text x="64" y="325" font-size="22" font-weight="700" fill="#17323a">Como se descobre que um sócio saiu</text>
+  <line x1="120" y1="430" x2="1080" y2="430" stroke="#c9d3d4" stroke-width="4"/>
+  <line x1="276" y1="430" x2="684" y2="430" stroke="#b4532a" stroke-width="6" stroke-dasharray="14 8"/>
+  <circle cx="260" cy="430" r="14" fill="#1b8b80"/>
+  <circle cx="700" cy="430" r="14" fill="#ffffff" stroke="#4a646d" stroke-width="4"/>
+  <g font-size="20" fill="#17323a" text-anchor="middle">
+    <text x="260" y="388">Sócio A está na lista</text><text x="700" y="388">Sócio A não está</text>
+    <text x="260" y="482">Edição de fevereiro</text><text x="700" y="482">Edição de março</text>
+  </g>
+  <text x="480" y="540" font-size="20" font-weight="700" fill="#b4532a" text-anchor="middle">A saída fica entre as duas edições, sem dia exato</text>
+</svg>

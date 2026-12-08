@@ -1,0 +1,618 @@
+# Catálogo de indícios de fraude em contratação pública (Portal de Normas DOERJ)
+#
+# Fonte única do fundamento de cada fator do score. Método, graus e regras de uso: README.md. Análise fator a fator: lacunas.md.
+# Pesquisa de 26/11/2026. Conferência: `python docs/indicios/validar.py` (estrutura e cobertura dos fatores de app/Empresas.php).
+#
+# Campos de cada tipologia:
+#   id, nome
+#   roteiro         como o fraudador opera (resumo com palavras do portal)
+#   sinais          o que se observa nos dados
+#   dados           [{dado, onde, no_portal: sim | parcial | nao}]
+#   regra           regra de cruzamento (a do portal, se implementada; senão a proposta)
+#   falsos_positivos
+#   evidencia       grau mais forte que sustenta a tipologia: lei | jurisprudencia | auditoria | estudo | opiniao
+#   validacao       força da validação empírica do SINAL (não da norma): forte | media | fraca | nenhuma
+#   fatores         chaves de Empresas::PESOS / PESOS_CONTRATO que a tipologia sustenta ("contrato:" para o score por contrato;
+#                   "tempo:" para as coincidências de datas, fora do score)
+#   situacao        implementado | parcial | lacuna | fora_de_alcance
+#   referencias     [{ref, url, grau, conferido: true | false}]. conferido=false: só resumo de busca ou leitura indireta.
+#
+# Graus: lei (texto legal), jurisprudencia (súmula ou acórdão com tese), auditoria (decisão de caso, relatório ou guia de órgão de
+# controle), estudo (empírico, com dados), opiniao (checklist de especialista sem validação).
+
+tipologias:
+
+  - id: T01
+    nome: Fracionamento de despesa para fugir da licitação
+    roteiro: >-
+      Divide-se uma necessidade que, somada, exigiria licitação em várias contratações diretas por valor, cada uma abaixo do
+      limite de dispensa, para escolher o contratado. Pode ser falta de planejamento ou escolha deliberada do fornecedor.
+    sinais:
+      - várias dispensas por valor na mesma unidade gestora, no mesmo exercício, para objetos da mesma natureza
+      - soma no exercício acima do limite de dispensa
+      - valores colados abaixo do limite (1% a 2% abaixo, no guia da OCP)
+      - o mesmo fornecedor em várias dessas dispensas
+    dados:
+      - {dado: modalidade, valor, data, unidade, fornecedor, objeto, onde: SIGA (siga_contrato), no_portal: sim}
+      - {dado: limites legais por ano e por tipo (compra/serviço x obra), onde: decretos de atualização (já em limiteDispensa), no_portal: sim}
+      - {dado: classificação do objeto (natureza / ramo), onde: texto do objeto (categoriaObjeto); CATMAT/CATSER no PNCP, no_portal: parcial}
+    regra: >-
+      Portal: 3 ou mais dispensas por valor da MESMA RAIZ de CNPJ, na mesma unidade, ano civil, regime e tipo (obra ou compra),
+      cada uma até o limite, que somadas passam dele. Pequenas Compras conta; Dispensa Especial e emergencial fora.
+    falsos_positivos:
+      - material de consumo recorrente e imprevisível comprado em pequenas parcelas
+      - registro de preços (compras sucessivas legítimas de uma ata)
+      - objeto genérico classificado como compra quando é obra (limite menor; registrado no código)
+    evidencia: lei
+    validacao: nenhuma
+    fatores: [fracionamento]
+    situacao: implementado
+    referencias:
+      - {ref: "Lei 14.133/2021, art. 75, §1º (soma do exercício, por unidade gestora, objetos da mesma natureza)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+      - {ref: "TCU, Acórdão 3.412/2013-Plenário (fracionamento indevido; planejar e licitar o total)", url: "https://zenite.blog.br/sintese-jurisprudencial-tcu-fracionamento-indevido-de-despesas/", grau: jurisprudencia, conferido: true}
+      - {ref: "Open Contracting Partnership, Red Flags in Public Procurement (2024), R011, R049, R055", url: "https://open-contracting.org/wp-content/uploads/2024/12/OCP2024-RedFlagProcurement-1.pdf", grau: opiniao, conferido: true}
+      - {ref: "Transparência Brasil, Métodos de detecção de fraude e corrupção em contratações públicas (2019), Parte III 2.1 d)", url: "https://www.gov.br/dnit/pt-br/acesso-a-informacao/acoes-e-programas/integridade/MetodosDetecodeFraude.pdf", grau: auditoria, conferido: true}
+
+  - id: T02
+    nome: Concentração do fornecedor no órgão (captura)
+    roteiro: >-
+      O mesmo grupo recebe, ano após ano, a maior parte do que um órgão contrata, por direcionamento repetido ou acordo com
+      quem decide.
+    sinais:
+      - parcela do valor contratado pela unidade no ano muito acima das demais
+      - concentração dentro da mesma categoria de objeto (mercado) do órgão
+    dados:
+      - {dado: valor, fornecedor, unidade, data, onde: SIGA, no_portal: sim}
+      - {dado: categoria do item (mercado), onde: PNCP (CATMAT/CATSER) ou categoriaObjeto, no_portal: parcial}
+    regra: >-
+      Portal: 50% ou mais do valor da unidade no ano, em unidades com R$ 5 milhões, 10 contratos e 3 fornecedores no ano;
+      inexigibilidade fora.
+    falsos_positivos:
+      - mercado local com um ou dois fornecedores capazes
+      - contrato guarda-chuva grande no ano (terceirização, obra única)
+      - serviço contínuo que só uma empresa presta na região
+    evidencia: estudo
+    validacao: media
+    fatores: [concentracao]
+    situacao: implementado
+    referencias:
+      - {ref: "OCP Red Flags (2024), R040 e R050: corte de 40% ou cerca de Tukey (Q3 + 1,5 IQR)", url: "https://open-contracting.org/wp-content/uploads/2024/12/OCP2024-RedFlagProcurement-1.pdf", grau: opiniao, conferido: true}
+      - {ref: "Fazekas, Tóth e King, An objective corruption risk index using public procurement data (working paper, 2013): parcela do vencedor como desfecho do CRI", url: "https://www.crcb.eu/wp-content/uploads/2013/12/Fazekas-Toth-King_Composite-indicator_v2_2013.pdf", grau: estudo, conferido: true}
+
+  - id: T03
+    nome: Compra-teste seguida de contrato muito maior (escalada)
+    roteiro: >-
+      Uma empresa nova no órgão entra com uma compra pequena, que chama pouca atenção, e em seguida recebe contratos muito
+      maiores do mesmo comprador.
+    sinais:
+      - primeira contratação pequena e, em pouco tempo, uma muito maior na mesma unidade
+    dados:
+      - {dado: valor, data, unidade, fornecedor, onde: SIGA, no_portal: sim}
+    regra: >-
+      Portal: primeira contratação de R$ 1 a R$ 100 mil e, em outro dia, em até 24 meses, uma de 20 vezes ou mais e de R$ 1
+      milhão ou mais, na mesma unidade.
+    falsos_positivos:
+      - fornecedor que ganhou licitação grande depois de atender bem uma compra pequena
+      - itens do mesmo processo em dias diferentes
+    evidencia: opiniao
+    validacao: nenhuma
+    fatores: [escalada]
+    situacao: implementado
+    referencias:
+      - {ref: "OCP Red Flags (2024), R052 (aumento ilustrativo de 30% ou Tukey sobre as diferenças)", url: "https://open-contracting.org/wp-content/uploads/2024/12/OCP2024-RedFlagProcurement-1.pdf", grau: opiniao, conferido: true}
+
+  - id: T04
+    nome: Fornecedor heterogêneo (vende de tudo)
+    roteiro: >-
+      Empresa de papel ou intermediária que fornece objetos sem relação entre si, porque existe para ganhar contratos, não para
+      produzir; muitas vezes repassa a execução.
+    sinais:
+      - número de áreas de objeto muito acima do normal para fornecedores com histórico comparável
+      - CNAE principal sem relação com os objetos contratados
+    dados:
+      - {dado: objeto de cada contrato, onde: SIGA e Diário, no_portal: sim}
+      - {dado: classificação padronizada do item, onde: PNCP (CATMAT/CATSER), no_portal: nao}
+      - {dado: CNAE principal e secundários, onde: Receita (estabelecimentos), no_portal: nao}
+    regra: >-
+      Portal (desde 26/11/2026): 20 ou mais contratos em 5 ou mais áreas (categoriaObjeto), nenhuma com 70% ou mais; o mínimo era 8 e
+      subiu para o do Cardinal (20 processos). Cardinal (OCP): variedade de classes de 1º nível >= Q3 + 1,5 IQR, calculada só entre
+      fornecedores com 20 processos ou mais.
+    falsos_positivos:
+      - atacadistas e distribuidores legítimos
+      - empresas de facilities (limpeza, manutenção, portaria juntas)
+      - "classificação do objeto por radical de texto (erros já registrados em falsos-positivos.md #12)"
+    evidencia: opiniao
+    validacao: fraca
+    fatores: [heterogeneo]
+    situacao: implementado
+    referencias:
+      - {ref: "OCP Red Flags (2024), R048", url: "https://open-contracting.org/wp-content/uploads/2024/12/OCP2024-RedFlagProcurement-1.pdf", grau: opiniao, conferido: true}
+      - {ref: "Cardinal (open-contracting/cardinal-rs, MIT), indicador R048: mínimo de 20 processos, 2 dígitos da classificação", url: "https://github.com/open-contracting/cardinal-rs", grau: opiniao, conferido: true}
+      - {ref: "Banco Mundial, Warning Signs of Fraud and Corruption in Procurement (empresa de fachada)", url: "http://documents1.worldbank.org/curated/en/170061581455928643/txt/Warning-Signs-of-Fraud-and-Corruption-in-Procurement.txt", grau: auditoria, conferido: true}
+
+  - id: T05
+    nome: Empresa de fachada ou criada para o contrato
+    roteiro: >-
+      Abre-se uma empresa, às vezes em nome de terceiro (laranja), só para disputar ou receber um contrato. Não tem empregados,
+      estrutura nem histórico no ramo; usa endereço de empresas do mesmo grupo e atestado emitido por empresa ligada.
+    sinais:
+      - abertura pouco antes do primeiro contrato
+      - capital social ou porte (ME/EPP, MEI) incompatível com o valor contratado
+      - CNAE sem relação com o objeto
+      - endereço residencial, de contador ou compartilhado com outras contratadas
+      - sócio que entra pouco antes do primeiro contrato
+    dados:
+      - {dado: data de abertura, onde: Receita, no_portal: sim}
+      - {dado: entrada de sócio, onde: Receita (edições mensais; linha do tempo, migração 050), no_portal: sim}
+      - {dado: capital social e porte, onde: Receita (empresas), no_portal: nao}
+      - {dado: CNAE, onde: Receita (estabelecimentos), no_portal: nao}
+      - {dado: número de empregados, onde: RAIS/eSocial (não público por empresa), no_portal: nao}
+    regra: >-
+      Portal: CNPJ aberto menos de 12 meses antes da primeira publicação no Diário (score). Fora do score: abertura ou
+      reativação até 365 dias e entrada de sócio até 180 dias antes do primeiro contrato. Consórcio e ente público fora.
+    falsos_positivos:
+      - SPE e consórcio criados por exigência do edital (consórcio já excluído)
+      - empresa nova de sócios experientes (spin-off, reorganização societária)
+      - data de entrada de sócio na Receita atrasada em relação à junta comercial
+    evidencia: auditoria
+    validacao: nenhuma
+    fatores: [recem_aberta, "tempo:abertura", "tempo:socio_entrada", "tempo:reativacao"]
+    situacao: parcial
+    referencias:
+      - {ref: "TCU, Acórdão 1.691/2020-Plenário (recurso no Ac. 2.771/2019): vencedora recém-criada, sem empregados, endereço de empresas ligadas ao emissor do atestado; inidoneidade (PDF lido em gov.br/mj; endereço exato não registrado na pesquisa)", url: null, grau: auditoria, conferido: true}
+      - {ref: "Lei 12.846/2013, art. 5º, IV, e (criar de modo fraudulento pessoa jurídica para participar de licitação)", url: "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12846.htm", grau: lei, conferido: true}
+      - {ref: "Transparência Brasil (2019), Parte III 2.1 c), 2.2 d) e 3.4 (existência física, CNAE, porte ME/EPP)", url: "https://www.gov.br/dnit/pt-br/acesso-a-informacao/acoes-e-programas/integridade/MetodosDetecodeFraude.pdf", grau: auditoria, conferido: true}
+      - {ref: "CGU e PF, Operação Antracito (2025): subcontratadas recém-criadas com sócios ligados à OS contratante", url: "https://agenciagov.ebc.com.br/noticias/202509/cgu-e-pf-apuram-desvios-de-recursos-do-sus-em-municipios-do-rio-de-janeiro/", grau: auditoria, conferido: true}
+    nota: >-
+      Não se achou estudo que valide a idade da empresa como preditor isolado. O sinal só ganha força combinado (TCU 1.691/2020:
+      recém-criada + sem empregados + endereço do grupo + atestado suspeito).
+
+  - id: T06
+    nome: Empresa irregular na Receita quando contratou ou recebeu
+    roteiro: >-
+      Contrata-se ou paga-se empresa já baixada, inapta, suspensa ou nula: sinal de empresa sem existência real, de documento de
+      habilitação falso ou de fiscalização ausente.
+    sinais:
+      - situação não ativa com data ANTERIOR à assinatura ou ao pagamento
+    dados:
+      - {dado: situação cadastral e data da situação, onde: Receita, no_portal: sim}
+      - {dado: data de assinatura e de pagamento, onde: Diário e SIGA, no_portal: sim}
+    regra: >-
+      Portal (desde 26/11/2026): situação diferente de Ativa só conta se a data da situação é até a data de referência, a mais
+      recente entre a última publicação da empresa no Diário, a última contratação no SIGA e o menor entre hoje e o maior fim de
+      contrato no SIGA (contrato ainda vigente com a empresa irregular conta); sem data da situação, conta e o detalhe avisa. Rosie
+      (Serenata de Amor): só quando a data da situação é anterior à data do gasto.
+    falsos_positivos:
+      - empresa que encerrou depois de cumprir o contrato (baixa regular é o fim normal da vida da empresa)
+      - inaptidão por omissão de declaração, posterior ao contrato
+    evidencia: auditoria
+    validacao: nenhuma
+    fatores: [situacao]
+    situacao: implementado
+    referencias:
+      - {ref: "Serenata de Amor / Rosie (MIT), irregular_companies_classifier: BAIXADA, NULA, SUSPENSA, INAPTA com data da situação anterior à da despesa", url: "https://github.com/okfn-brasil/serenata-de-amor", grau: opiniao, conferido: true}
+      - {ref: "Lei 14.133/2021, art. 68 (habilitação fiscal: inscrição no CNPJ e regularidade)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: false}
+
+  - id: T07
+    nome: Contratação de empresa sancionada
+    roteiro: >-
+      Empresa impedida ou declarada inidônea volta a contratar com o Estado, por falta de consulta aos cadastros ou por
+      conivência de quem contrata.
+    sinais:
+      - sanção que alcança o Estado vigente na data da assinatura
+      - sanção vigente hoje (contratos em curso)
+      - histórico de sanção (risco de reincidência)
+    dados:
+      - {dado: sanções estaduais, onde: SIGA (siga_sancao), no_portal: sim}
+      - {dado: sanções federais e de outros entes, onde: CGU (CEIS e CNEP; sancao_federal), no_portal: sim}
+    regra: >-
+      Portal: inidoneidade, abrangência em todas as esferas ou sanção do próprio Estado contam como vigentes (30); impedimento de
+      outro ente conta 15 (art. 156, §§4º e 5º); sanção encerrada conta 10. No contrato: sanção que impede contratar com o Estado
+      na data da assinatura (30).
+    falsos_positivos:
+      - impedimento municipal ou de outro estado, que não alcança o RJ (já separado)
+      - sanção sem data final e já decorrida (já tratado pelo status)
+      - liminar que suspende a sanção (não aparece no CEIS)
+    evidencia: lei
+    validacao: nenhuma
+    fatores: [sancao_vigente, sancao_outro_ente, sancao_anterior, "contrato:sancionada_na_assinatura"]
+    situacao: implementado
+    referencias:
+      - {ref: "Lei 14.133/2021, art. 14, III, e art. 156, §§4º e 5º (alcance do impedimento e da inidoneidade)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+      - {ref: "Código Penal, art. 337-M (admitir ou contratar empresa inidônea)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+      - {ref: "Michiles Jr. (UnB), dissertação: punição prévia como atributo de modelo preditivo (AUC 0,86, rótulo CEIS)", url: "https://repositorio.unb.br/bitstream/10482/54565/1/NilsonRomeroMichilesJunior_DISSERT.pdf", grau: estudo, conferido: true}
+
+  - id: T08
+    nome: Empresa nova para burlar sanção (sucessora de sancionada)
+    roteiro: >-
+      A empresa sancionada é substituída por outra, aberta com os mesmos donos, administradores ou endereço, no mesmo ramo,
+      para voltar a contratar. Também: troca de sócios logo depois da sanção para afastar o nome punido.
+    sinais:
+      - CNPJ novo com dono ou endereço de empresa no CEIS/CNEP ou no SIGA
+      - a antiga para de contratar e a nova começa
+      - sócio pessoa física sancionado
+      - entrada ou saída de sócio logo depois do início de uma sanção
+    dados:
+      - {dado: sócios e qualificação, onde: Receita, no_portal: sim}
+      - {dado: endereço, telefone, e-mail, onde: Receita (estabelecimentos), no_portal: sim}
+      - {dado: sanções de PJ e PF, onde: SIGA, CEIS, CNEP, no_portal: sim}
+    regra: >-
+      Portal: sucessão (dono pessoa física nas duas ou mesmo endereço; a antiga para e a nova começa; consórcio fora) com a antiga
+      sancionada (30); sócio PF sancionado só com poder de administração (20; desde 26/11/2026, pela qualificação da Receita:
+      administrador, diretor, presidente, titular, empresário ou gerente; procurador, sócio simples e qualificação nula ficam fora,
+      Lei 14.133, art. 160). Fora do score: troca de sócio até 180 dias depois de sanção.
+    falsos_positivos:
+      - reorganização societária legítima (incorporação, cisão) com contratos honrados
+      - administrador profissional em comum (não dono; já tratado por donoNasDuas)
+    evidencia: lei
+    validacao: nenhuma
+    fatores: [sucede_sancionada, socio_sancionado, "tempo:socio_apos_sancao"]
+    situacao: implementado
+    referencias:
+      - {ref: "Lei 14.133/2021, art. 14, §1º (fachada para burlar sanção) e art. 160 (desconsideração; sanção estendida à sucessora e à empresa do mesmo ramo com controle ou afiliação)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+      - {ref: "Lei 12.846/2013, art. 14 (desconsideração da personalidade jurídica)", url: "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12846.htm", grau: lei, conferido: true}
+
+  - id: T09
+    nome: Sucessão entre contratadas (sem sanção)
+    roteiro: >-
+      O mesmo grupo troca de CNPJ ao longo do tempo para fugir de dívidas, histórico ruim, limite de porte ou para parecer
+      fornecedor novo.
+    sinais:
+      - CNPJ novo, com o mesmo dono ou endereço, que começa quando o antigo para no mesmo órgão
+    dados:
+      - {dado: sócios, endereço, abertura, onde: Receita, no_portal: sim}
+      - {dado: primeira e última publicação, onde: Diário, no_portal: sim}
+    regra: "Portal: mesma regra de T08, sem sanção da antiga (15)."
+    falsos_positivos:
+      - reorganização societária, mudança de regime tributário, troca de ME para LTDA
+    evidencia: opiniao
+    validacao: nenhuma
+    fatores: [sucessao]
+    situacao: implementado
+    referencias:
+      - {ref: "Lei 14.133/2021, art. 160 (só alcança sucessora quando há sanção a estender)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+    nota: Sem referência que trate a sucessão sem sanção como indício de fraude. É critério do portal.
+
+  - id: T10
+    nome: Servidor do órgão sócio da contratada (conflito de interesse)
+    roteiro: >-
+      Agente público, ou parente, é sócio direto ou oculto de empresa que contrata com o próprio órgão, muitas vezes em nome de
+      terceiro.
+    sinais:
+      - sócio com nome de servidor do órgão que contrata
+      - sócio com nome de servidor de outro órgão do Estado ou ex-servidor
+      - contato da empresa igual ao do servidor (OCP R043)
+    dados:
+      - {dado: sócios (CPF mascarado), onde: Receita, no_portal: sim}
+      - {dado: nomeações e exonerações, onde: Diário, no_portal: sim}
+      - {dado: CPF completo do servidor e lotação, onde: folha do Estado (não pública com CPF), no_portal: nao}
+      - {dado: parentesco, onde: não há base pública, no_portal: nao}
+    regra: >-
+      Portal: nome igual ao de servidor do mesmo órgão (25), de outro órgão (12) ou ex-servidor (6); "nome igual", nunca "é o
+      servidor"; a área interna mostra quantos homônimos existem.
+    falsos_positivos:
+      - homônimos (nome comum)
+      - servidor sócio cotista sem função de gestão ou fiscalização do contrato (tese do TCU citada em busca, não conferida)
+      - "ex-servidor: não há vedação geral na lei; só a quarentena de cargos específicos"
+    evidencia: jurisprudencia
+    validacao: nenhuma
+    fatores: [servidor_mesmo, servidor, ex_servidor]
+    situacao: implementado
+    referencias:
+      - {ref: "Lei 14.133/2021, art. 9º, §1º e art. 14, IV (agente do órgão e parentes até o 3º grau)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+      - {ref: "TCU, Acórdão 1.511/2022-Plenário (sócios militares da ativa lotados na unidade contratante)", url: "https://licitacoesecontratos.tcu.gov.br/4-5-2-1-impedimentos-de-participar-da-licitacao", grau: jurisprudencia, conferido: true}
+      - {ref: "TCU, Acórdão 7.428/2019-2ª Câmara (empresa de parentes ou cônjuge de gestor do processo)", url: "https://licitacoesecontratos.tcu.gov.br/4-5-2-1-impedimentos-de-participar-da-licitacao", grau: jurisprudencia, conferido: true}
+      - {ref: "OCP Red Flags (2024), R043", url: "https://open-contracting.org/wp-content/uploads/2024/12/OCP2024-RedFlagProcurement-1.pdf", grau: opiniao, conferido: true}
+
+  - id: T11
+    nome: Licitantes ligados simulando concorrência
+    roteiro: >-
+      O mesmo grupo coloca várias empresas no mesmo certame (parentes, prepostos, mesmo endereço, mesmo contador) para cobrir o
+      lance da escolhida ou desistir em favor dela.
+    sinais:
+      - sócio, administrador, procurador, contador, endereço, telefone, e-mail ou IP em comum entre licitantes do MESMO certame
+      - desistência de quem deu o menor lance em favor de empresa ligada
+    dados:
+      - {dado: sócios, endereço, telefone, e-mail, onde: Receita, no_portal: sim}
+      - {dado: participantes de cada certame (não só o vencedor), onde: atas do pregão (SIGA/Compras RJ); o PNCP não publica, no_portal: nao}
+      - {dado: IP, contador, procurador, onde: só nos autos, no_portal: nao}
+    regra: >-
+      Portal hoje (aproximação): dono em comum (15) ou mesmo endereço, telefone, e-mail ou grupo societário (8) com OUTRA
+      CONTRATADA DO MESMO ÓRGÃO, em qualquer época. A tipologia jurídica exige o vínculo entre concorrentes do mesmo certame.
+    falsos_positivos:
+      - grupo econômico legítimo que fornece objetos diferentes ao mesmo órgão
+      - endereço de contador ou coworking
+      - parentes com empresas em cidade pequena
+      - "sozinho não basta: o TCU exige indícios convergentes (Ac. 1.798/2024)"
+    evidencia: jurisprudencia
+    validacao: fraca
+    fatores: [socio_mesmo_orgao, contato_mesmo_orgao]
+    situacao: parcial
+    referencias:
+      - {ref: "Lei 14.133/2021, art. 14, V (controladora, controlada ou coligada não competem entre si)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+      - {ref: "TCU, Acórdão 1.798/2024-Plenário (indícios somados provam conluio; parentesco sozinho não)", url: "https://conlicitacao.com.br/participacao-de-empresas-com-vinculos-de-parentesco-em-licitacoes-estudo-do-acordao-1798-2024-do-tcu/", grau: jurisprudencia, conferido: true}
+      - {ref: "TCU, Acórdão 754/2015-Plenário (empresas do mesmo grupo; uma desiste, a outra assina mais caro)", url: "https://portal.tcu.gov.br/imprensa/noticias/tcu-fiscaliza-conduta-de-empresas-participantes-de-pregoes-eletronicos-realizados-pela-uniao", grau: jurisprudencia, conferido: true}
+      - {ref: "Velasco et al. (2021), A decision support system for fraud detection in public procurement (UFF/MPF): sócios e endereços comuns só pesam combinados", url: "https://ic.unicamp.br/~ruben/publications/2021%20-%20A%20DSS%20for%20fraud%20detection%20in%20public%20procurement.pdf", grau: estudo, conferido: true}
+      - {ref: "OCP Red Flags (2024), R032 e R033", url: "https://open-contracting.org/wp-content/uploads/2024/12/OCP2024-RedFlagProcurement-1.pdf", grau: opiniao, conferido: true}
+
+  - id: T12
+    nome: Cartel entre licitantes (rodízio, cobertura, supressão, preços combinados)
+    roteiro: >-
+      Concorrentes combinam antes quem vence. Os demais dão lance de cobertura, deixam de participar ou se revezam; o vencedor
+      compensa os perdedores por subcontratação.
+    sinais:
+      - vencedores que se alternam no mesmo mercado; perdedores recorrentes que nunca ganham
+      - preços iguais entre licitantes ou iguais ao orçamento sigiloso
+      - diferença atípica entre o 1º e o 2º lance; baixa variância dos lances
+      - vencedor que subcontrata perdedor
+    dados:
+      - {dado: todos os lances e participantes, onde: atas do pregão; o PNCP não publica, no_portal: nao}
+    regra: "Não implementado. Cardinal R024, R025, R028, R035, R036, R058; screens de variância (Imhof)."
+    falsos_positivos:
+      - produto homogêneo com preço tabelado
+      - empresa que não participa porque está sem capacidade no momento
+    evidencia: jurisprudencia
+    validacao: media
+    fatores: []
+    situacao: fora_de_alcance
+    referencias:
+      - {ref: "TCU, Acórdão 1.280/2025-Plenário (preços idênticos ao orçamento sigiloso em 243 itens; inidoneidade)", url: "https://zenite.blog.br/tcu-propostas-com-precos-identicos-ao-orcamento-configuram-fraude-a-licitacao-e-justificam-a-sancao-de-inidoneidade/", grau: jurisprudencia, conferido: true}
+      - {ref: "OCDE, Guidelines for Fighting Bid Rigging in Public Procurement (2009)", url: "https://uohs.gov.cz/download/Sekce_VZ/Metodiky/Bid_rigging_guidelines_OECD_en.pdf", grau: opiniao, conferido: true}
+      - {ref: "Imhof, Karagök e Rutz (2018), screens de variância e rodízio; levaram à sanção de cartel na Suíça (só resumo lido)", url: "https://econpapers.repec.org/RePEc:oup:jcomle:v:14:y:2018:i:2:p:235-261", grau: estudo, conferido: false}
+      - {ref: "STJ, Súmula 645 (fraude à licitação é crime formal; dispensa prova de prejuízo; lida em página de terceiro, a oficial do STJ recusou acesso)", url: null, grau: jurisprudencia, conferido: false}
+
+  - id: T13
+    nome: Competição restrita (proposta única, edital sob medida)
+    roteiro: >-
+      Restringe-se a disputa (exigência que só uma empresa cumpre, divulgação mínima, visita técnica obrigatória em cima da hora)
+      para que o escolhido fique sozinho.
+    sinais:
+      - uma só proposta ou uma só proposta válida em procedimento competitivo
+      - todos desclassificados menos o vencedor
+    dados:
+      - {dado: número de propostas e de desclassificados por certame, onde: atas do pregão; o PNCP não publica, no_portal: nao}
+    regra: "Não implementado. OCP/Cardinal R018 (=1 proposta em procedimento competitivo) e R035."
+    falsos_positivos:
+      - mercado com um único fornecedor capaz; objeto muito técnico
+      - licitação repetida após deserta
+    evidencia: estudo
+    validacao: media
+    fatores: []
+    situacao: lacuna
+    referencias:
+      - {ref: "Fazekas, Tóth e King (2013): proposta única é a âncora do CRI; validada contra preço e lucro (não contra condenações)", url: "https://www.crcb.eu/wp-content/uploads/2013/12/Fazekas-Toth-King_Composite-indicator_v2_2013.pdf", grau: estudo, conferido: true}
+      - {ref: "FMI, Working Paper 2022/094 (CRI em 5 países; proposta única é o flag mais consistente)", url: "https://www.imf.org/-/media/files/publications/wp/2022/english/wpiea2022094-print-pdf.pdf", grau: estudo, conferido: true}
+      - {ref: "TCU, Súmula 248 (convite exige 3 propostas válidas)", url: "https://www.gov.br/dnit/pt-br/acesso-a-informacao/acoes-e-programas/integridade/MetodosDetecodeFraude.pdf", grau: jurisprudencia, conferido: false}
+    nota: >-
+      É o indicador com mais validação empírica na literatura, e o portal não tem a fonte. Conferido em 26/11/2026 no Manual de
+      Integração do PNCP (item 11.17, resultados do item): só vencedor, valor homologado e percentual de desconto; nem
+      participantes nem número de propostas. Fonte possível, não verificada: atas e resultados do pregão no SIGA/Compras RJ.
+
+  - id: T14
+    nome: Prazo de propostas abaixo do mínimo legal
+    roteiro: >-
+      Publica-se o edital com prazo curto (às vezes em véspera de feriado) para que só quem já sabia da licitação consiga
+      preparar proposta.
+    sinais:
+      - dias úteis entre divulgação e abertura abaixo do mínimo do art. 55
+    dados:
+      - {dado: data de publicação e de abertura, modalidade, onde: PNCP (pncp_compra), no_portal: sim}
+      - {dado: natureza do objeto (bem, serviço comum, obra, engenharia especial), onde: itens do PNCP, no_portal: nao}
+    regra: >-
+      Portal: menos de 8 dias úteis (o menor mínimo legal: bens por menor preço), casando a compra do PNCP ao contrato do SIGA
+      pelo processo e pela área do objeto ou faixa de valor.
+    falsos_positivos:
+      - republicação de edital com prazo reaberto
+      - datas mal preenchidas no PNCP
+    evidencia: lei
+    validacao: fraca
+    fatores: ["contrato:prazo_curto"]
+    situacao: implementado
+    referencias:
+      - {ref: "Lei 14.133/2021, art. 55 (8, 10, 15, 25, 35 e 60 dias úteis conforme objeto e critério)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+      - {ref: "OCP Red Flags (2024), R003; Cardinal R003 (padrão: menos de 15 dias, configurável por modalidade)", url: "https://github.com/open-contracting/cardinal-rs", grau: opiniao, conferido: true}
+      - {ref: "Fazekas, Tóth e King (2013): prazo excepcional usando fim de semana eleva em 17 a 20 pp a chance de proposta única", url: "https://www.crcb.eu/wp-content/uploads/2013/12/Fazekas-Toth-King_Composite-indicator_v2_2013.pdf", grau: estudo, conferido: true}
+      - {ref: "Decarolis e Giorgiantonio (2022), EPJ Data Science: violar o prazo legal tem efeito positivo pequeno; prazo curto em dias e urgência ficaram negativos contra casos investigados", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8933377", grau: estudo, conferido: true}
+
+  - id: T15
+    nome: Contratação direta e emergência fabricada
+    roteiro: >-
+      Deixa-se a necessidade chegar ao limite (contrato vencendo, licitação parada) e contrata-se direto, por emergência, o
+      fornecedor escolhido; depois refaz-se o emergencial com a mesma empresa.
+    sinais:
+      - contratação emergencial; dispensa ou inexigibilidade
+      - emergencial com a mesma empresa, mesmo órgão e mesmo objeto em sequência (vedado pelo art. 75, VIII)
+      - emergencial com vigência acima de 1 ano
+      - empresa que só aparece em contratações diretas
+    dados:
+      - {dado: modalidade e flag emergencial, onde: SIGA, no_portal: sim}
+      - {dado: vigência e aditivos do emergencial, onde: Diário, no_portal: sim}
+    regra: >-
+      Portal: emergencial recontratado ou acima do prazo legal (25, desde 26/11/2026): (a) encadeamento de emergenciais da mesma raiz
+      de CNPJ, mesma unidade, processos diferentes, de 90 dias a 36 meses antes (compras paralelas não contam) e MESMO objeto (Jaccard >= 0,5 entre as
+      palavras distintivas), com prazo total, da primeira ao fim da última, acima de 12 meses + 30 dias (14.133) ou 180 + 30 dias (8.666
+      e 13.303), pela ADI 6890 (itens diferentes não são a mesma emergência; o primeiro desenho, por categoria de objeto, acusou 54
+      recontratações de itens diferentes); (b) vigência própria acima desses prazos. No mesmo grupo de emergencial (15) e contratação direta (8): só o mais grave conta.
+    falsos_positivos:
+      - emergência real (desastre, decisão judicial, saúde)
+      - inexigibilidade de concessionária ou fornecedor exclusivo
+    evidencia: lei
+    validacao: fraca
+    fatores: ["contrato:emergencial_irregular", "contrato:emergencial", "contrato:contratacao_direta"]
+    situacao: parcial
+    referencias:
+      - {ref: "Lei 14.133/2021, art. 75, VIII (até 1 ano; vedadas prorrogação e recontratação da mesma empresa); Lei 8.666, art. 24, IV (180 dias)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+      - {ref: "TCU, Acórdãos 1.842/2017-P, 1.122/2017-P, 2.240/2015-1C, 154/2017-P (emergência por falta de planejamento: contrata, mas responsabiliza)", url: "https://licitacoesecontratos.tcu.gov.br/5-10-2-19-emergencia-ou-calamidade-publica-inciso-viii/", grau: jurisprudencia, conferido: true}
+      - {ref: "STF, ADI 6890 (plenário virtual, encerrado em 06/09/2024, rel. Zanin): interpretação conforme do art. 75, VIII da Lei 14.133: a vedação de recontratar a mesma empresa só incide pela MESMA situação emergencial com prazo total acima de 1 ano; pode ser contratada em outra emergência", url: "https://noticias.stf.jus.br/?p=93808", grau: jurisprudencia, conferido: true}
+      - {ref: "TCU, Acórdão 1.156/2020-1ª Câmara (refazer o emergencial nas mesmas condições é prorrogação indevida)", url: "https://licitacoesecontratos.tcu.gov.br/5-10-2-19-emergencia-ou-calamidade-publica-inciso-viii/", grau: jurisprudencia, conferido: true}
+      - {ref: "Código Penal, art. 337-E (contratação direta ilegal)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+
+  - id: T16
+    nome: Aditivos, prorrogações e jogo de planilha
+    roteiro: >-
+      Ganha-se barato e recupera-se depois por aditivos de valor e prazo, além do que foi licitado; ou mantém-se o contrato vivo
+      além do prazo legal.
+    sinais:
+      - acréscimo acumulado acima de 25% do valor inicial (50% em reforma)
+      - aditivo assinado depois do fim da vigência (contrato já extinto)
+      - vigência total acima do máximo legal
+      - pagamento acima do contratado sem aditivo
+      - muitos aditivos
+    dados:
+      - {dado: aditivos, valores, datas, vigências, onde: Diário (contratacao_instrumento), no_portal: sim}
+      - {dado: valor pago, onde: SIGA, no_portal: sim}
+    regra: >-
+      Portal: aditivo mais de 30 dias depois do fim (15); pago mais de 25% acima sem aditivo publicado (15); vigência acima do
+      máximo do regime (8; desde 26/11/2026: 60 meses na 8.666 e na 13.303, 120 meses na 14.133; regime do SIGA ou, sem ele, presumido
+      pela data da primeira publicação); 5 ou mais aditivos ou apostilas (8). Não soma o acréscimo de valor dos aditivos.
+    falsos_positivos:
+      - reajuste e repactuação (não são acréscimo de objeto)
+      - data de fim lida errado do texto (tolerância de 30 dias)
+      - contrato da Lei 14.133 pode durar até 10 anos (arts. 106 e 107)
+    evidencia: lei
+    validacao: fraca
+    fatores: ["contrato:aditivo_apos_fim", "contrato:pago_acima", "contrato:vigencia_longa", "contrato:muitos_aditivos"]
+    situacao: parcial
+    referencias:
+      - {ref: "Lei 14.133/2021, art. 125 (acréscimos até 25%; 50% em reforma)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+      - {ref: "Lei 14.133/2021, arts. 106 e 107 (contínuos: até 5 anos, prorrogáveis até 10)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+      - {ref: "Lei 8.666/1993, art. 57, II (contínuos: limitada a 60 meses)", url: "https://www.planalto.gov.br/ccivil_03/leis/l8666cons.htm", grau: lei, conferido: true}
+      - {ref: "OCP Red Flags (2024), R064 e R069; Fazekas, Tóth e King (2013): aumento de valor até 24% e de prazo até 16,2% na faixa de risco (Hungria)", url: "https://open-contracting.org/wp-content/uploads/2024/12/OCP2024-RedFlagProcurement-1.pdf", grau: estudo, conferido: true}
+
+  - id: T17
+    nome: Preço combinado ou mergulho (desconto nulo ou excessivo)
+    roteiro: >-
+      Com conluio, o vencedor fica colado no preço estimado (desconto quase zero). No mergulho, dá desconto inexequível para
+      eliminar concorrentes e recupera nos aditivos.
+    sinais:
+      - percentual de desconto do item próximo de zero em pregão com muitos itens do mesmo órgão
+      - desconto atipicamente alto, seguido de aditivo de valor
+      - proposta de obra abaixo de 75% do orçado (inexequível pela lei)
+    dados:
+      - {dado: valor estimado e homologado da compra, onde: PNCP (pncp_compra), no_portal: sim}
+      - {dado: percentual de desconto e valor unitário por item e fornecedor, onde: PNCP, resultados do item (manual 11.17), no_portal: nao}
+    regra: "Não implementado. Cardinal R058 (desconto >= Q3 + 1,5 IQR); OCDE e Transparência Brasil (desconto nulo)."
+    falsos_positivos:
+      - estimativa feita com pesquisa de mercado precisa (desconto baixo legítimo)
+      - mercado com preço regulado
+    evidencia: auditoria
+    validacao: media
+    fatores: []
+    situacao: lacuna
+    referencias:
+      - {ref: "Lei 14.133/2021, art. 59, §§4º e 5º (obra: abaixo de 75% é inexequível; abaixo de 85% exige garantia)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+      - {ref: "Transparência Brasil (2019), Parte III 2.2 c) (desconto muito baixo ou nulo)", url: "https://www.gov.br/dnit/pt-br/acesso-a-informacao/acoes-e-programas/integridade/MetodosDetecodeFraude.pdf", grau: auditoria, conferido: true}
+      - {ref: "FMI WP 2022/094: cada flag a mais associado a +1% a +5,5% no preço contratado sobre o estimado", url: "https://www.imf.org/-/media/files/publications/wp/2022/english/wpiea2022094-print-pdf.pdf", grau: estudo, conferido: true}
+      - {ref: "PNCP, Manual de Integração, item 11.17 (campos percentualDesconto e valorUnitarioHomologado)", url: "https://pncp.gov.br/manual/pt-br/latest/", grau: auditoria, conferido: true}
+
+  - id: T18
+    nome: Materialidade (valor contratado)
+    roteiro: "Não é tipologia de fraude. É critério de prioridade de auditoria: onde há mais dinheiro, o dano possível é maior."
+    sinais: [valor total contratado no Estado ou valor do contrato]
+    dados:
+      - {dado: valor, onde: SIGA, no_portal: sim}
+    regra: "Portal: R$ 10 milhões ou mais (10) ou R$ 1 milhão ou mais (5), por empresa e por contrato."
+    falsos_positivos:
+      - todo grande fornecedor pontua; mistura risco com tamanho
+    evidencia: opiniao
+    validacao: nenhuma
+    fatores: [valor_alto, valor_medio, "contrato:valor_alto", "contrato:valor_medio"]
+    situacao: implementado
+    referencias: []
+    nota: >-
+      Nenhuma fonte trata valor alto como indício de fraude. Fazekas e a OCP usam o valor para ponderar, não para pontuar.
+
+  - id: T19
+    nome: Sinais de execução e de qualidade de dado (sem referência específica)
+    roteiro: >-
+      Fatores do portal que apontam problema de execução, de dado ou herdam o risco da empresa; nenhum descreve, sozinho, um modo
+      de fraudar.
+    sinais:
+      - rescisão publicada
+      - CNPJ publicado no Diário com o nome de outra empresa
+      - risco alto ou médio da empresa repassado ao contrato
+    dados:
+      - {dado: rescisões, CNPJ do texto, onde: Diário e Receita, no_portal: sim}
+    regra: "Portal: rescindido (5), cnpj_divergente (5), empresa_alto (20), empresa_medio (10)."
+    falsos_positivos:
+      - rescisão a pedido do Estado ou por fim do objeto
+      - "erro de digitação do órgão no CNPJ (falsos-positivos.md #3)"
+      - "empresa_alto/empresa_medio: conta duas vezes os mesmos fatores (empresa e contrato)"
+    evidencia: opiniao
+    validacao: nenhuma
+    fatores: [cnpj_divergente, "contrato:rescindido", "contrato:empresa_alto", "contrato:empresa_medio"]
+    situacao: implementado
+    referencias: []
+
+  - id: T20
+    nome: Desvio por intermediárias (sócio formal e gestor real, notas acima do executado)
+    roteiro: >-
+      A contratada (muitas vezes uma OS) paga fornecedores do grupo, em nome de laranjas, por quantidades acima do executado; o
+      excedente circula entre fornecedores até o grupo.
+    sinais:
+      - fornecedores da OS com sócios ligados à direção da OS
+      - notas com quantidade acima do serviço
+    dados:
+      - {dado: subcontratações e pagamentos da OS, onde: prestação de contas das OS (não coletada), no_portal: nao}
+    regra: Fora de alcance com os dados atuais.
+    falsos_positivos: [fornecedor legítimo de OS com sócio em comum por mercado pequeno]
+    evidencia: auditoria
+    validacao: nenhuma
+    fatores: []
+    situacao: fora_de_alcance
+    referencias:
+      - {ref: "MPRJ, Operação Favorito (2020): fornecedora de refeições de OS com notas acima do executado e repasse ao grupo (denúncia)", url: "https://www.mprj.mp.br/web/guest/visualizar?noticiaId=85217", grau: auditoria, conferido: true}
+      - {ref: "CGU e PF, Operação Antracito (2025)", url: "https://agenciagov.ebc.com.br/noticias/202509/cgu-e-pf-apuram-desvios-de-recursos-do-sus-em-municipios-do-rio-de-janeiro/", grau: auditoria, conferido: true}
+
+  - id: T21
+    nome: Empresa condenada por ato lesivo (Lei 12.846)
+    roteiro: >-
+      Pessoa jurídica condenada em processo administrativo de responsabilização (PAR) por ato lesivo à administração pública
+      (corrupção, fraude em licitação ou contrato, obstrução de investigação) e registrada no CNEP.
+    sinais:
+      - registro de pessoa jurídica no CNEP, de qualquer categoria (multa, publicação extraordinária da decisão, proibição de incentivos, inidoneidade, suspensão, dissolução, perdimento)
+    dados:
+      - {dado: sanções da Lei 12.846, onde: CGU (CNEP; sancao_federal), no_portal: sim}
+    regra: >-
+      Portal: registro de pessoa jurídica no CNEP conta 25, mesmo antigo, porque a condenação é fato apurado e não expira para este
+      fim; entra no grupo das sanções (só a mais grave conta: sanção vigente 30, depois esta, 15 e 10).
+    falsos_positivos:
+      - "condenação já cumprida (multa paga): continua sendo fato apurado, o fator só prioriza a verificação"
+    evidencia: lei
+    validacao: nenhuma
+    fatores: [condenada_lei_12846]
+    situacao: implementado
+    nota: >-
+      Antes do fator, a condenação contava só como sanção anterior (10). Na ação da CGE-RJ, 4 das 13 empresas multadas estavam fora
+      da fila antes da cobertura do SIGA.
+    referencias:
+      - {ref: "Lei 12.846/2013, arts. 5º, 6º e 22 (atos lesivos, sanções do PAR e Cadastro Nacional de Empresas Punidas)", url: "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12846.htm", grau: lei, conferido: true}
+
+  - id: T22
+    nome: Contrato divulgado no PNCP fora do prazo (art. 94)
+    roteiro: >-
+      O órgão publica o contrato no PNCP depois do prazo da Lei 14.133 (10 dias úteis da assinatura na contratação direta, 20 na licitação).
+      A divulgação é condição indispensável para a eficácia do contrato: antes dela, o contrato não vale, e a execução já iniciada fica sem
+      amparo. Nos contratos de urgência a eficácia é desde a assinatura, mas os prazos são os mesmos, sob pena de nulidade.
+    sinais:
+      - dias úteis entre a assinatura e a publicação do termo inicial no PNCP acima de 10 (direta) ou de 20 (licitação)
+      - concentração do atraso numa unidade gestora ou publicações em lote
+    dados:
+      - {dado: contratos do Estado no PNCP (data de assinatura e de publicação), onde: PNCP (API de consulta de contratos; pncp_contrato), no_portal: sim}
+    regra: >-
+      Portal: indicador do órgão na área restrita (/painel/pncp), por unidade e na ficha do contrato; mais de 20 dias úteis é fora do prazo em
+      qualquer caso; de 11 a 20 só se for contratação direta (o portal ainda não separa os dois). Fora do score: a obrigação de publicar é do
+      órgão, não da empresa.
+    falsos_positivos:
+      - "publicação em lote ou retificação do registro: a data pode refletir o ato do órgão, não o atraso original"
+      - "dado inconsistente na origem (publicação anterior à assinatura em cerca de 0,6% dos contratos)"
+      - "contratação direta com prazo de 10 dias que o portal ainda não distingue da licitação"
+    evidencia: lei
+    validacao: nenhuma
+    fatores: []
+    situacao: implementado
+    nota: >-
+      Indicador do órgão; ~16 relatórios da ação coordenada da CGE-RJ de 2026 apontaram publicação fora do prazo. Amostra de 6 meses
+      (27/11/2026): 2.180 termos iniciais, mediana de 2 dias úteis, 24% acima de 10, 10% acima de 20.
+    referencias:
+      - {ref: "Lei 14.133/2021, art. 94 (divulgação no PNCP como condição de eficácia; 10 dias úteis na contratação direta e 20 na licitação; §1º, urgência)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}

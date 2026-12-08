@@ -1,0 +1,64 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>app/Prazos.php</code> e <code>Contratacoes::agruparContratos</code> (<code>app/Contratacoes.php</code>).
+Tela: <code>/painel/prazos</code>. O painel <strong>não calcula saldo, medição nem pagamento</strong>: o extrato publica valor contratado, não execução (cabeçalho de <code>Prazos</code>).
+Cada <code>[PRZ-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
+<h2 id="71-calculo-da-tela">7.1 Cálculo da tela</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/07-prazos-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/07-prazos-1.svg" alt="Fluxograma 1 de 07 · Prazos contratuais" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/07-prazos-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    F([&quot;Filtros da URL [PRZ-06]&quot;]) --&gt; PA{&quot;Pasta: sistema (SECTI e vinculadas),&lt;br/&gt;secti, uma pasta reconhecida ou todas&quot;}
+    PA --&gt; Q[&quot;Instrumentos publicados até hoje com [PRZ-01]:&lt;br/&gt;fim entre hoje − 90 e hoje + 90,&lt;br/&gt;OU sem fim,&lt;br/&gt;OU fim antes da assinatura ou do início&quot;]
+    Q --&gt; H[&quot;Traz também os outros instrumentos dos mesmos processos,&lt;br/&gt;de qualquer fim (aditivo que prorrogou) [PRZ-11]&quot;]
+    H --&gt; G[&quot;Agrupa por contrato [CON-03];&lt;br/&gt;vigência = instrumento mais recente com fim [PRZ-02]&quot;]
+    G --&gt; JF{&quot;Vigência do grupo fora de hoje ± 90&lt;br/&gt;e datas coerentes? [PRZ-12]&quot;}
+    JF -- sim --&gt; FORA[&quot;Sai da tela (o aditivo prorrogou)&quot;]
+    G --&gt; S[&quot;Situação [CON-04]: rescindido, sem_prazo,&lt;br/&gt;vencido ou futuro; dias até o fim&quot;]
+    G --&gt; CT[&quot;continuado: objeto diz &#x27;serviço continuado/contínuo&#x27; [PRZ-04]&quot;]
+    G --&gt; OB[&quot;obra: categoria do objeto = obras [PRZ-08]&quot;]
+    G --&gt; IN{&quot;No instrumento da vigência:&lt;br/&gt;fim antes da assinatura ou do início? [PRZ-03]&quot;}
+    IN -- sim --&gt; LI[&quot;Lista de inconsistências&quot;]
+    S --&gt; R[&quot;Contagens [PRZ-05]&quot;]</code></pre></details></figure>
+<h2 id="72-contagens-e-filtros">7.2 Contagens e filtros</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/07-prazos-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/07-prazos-2.svg" alt="Fluxograma 2 de 07 · Prazos contratuais" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/07-prazos-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    I([&quot;Contrato&quot;]) --&gt; RS{&quot;Rescindido?&quot;}
+    RS -- sim --&gt; RC[&quot;rescindidos +1&lt;br/&gt;(fora do total e das listas)&quot;]
+    RS -- não --&gt; T[&quot;total +1&quot;]
+    T --&gt; SP{&quot;Sem fim lido?&quot;}
+    SP -- sim --&gt; SPC[&quot;sem_prazo +1&quot;]
+    SP -- não --&gt; IC{&quot;Data inconsistente? [PRZ-13]&quot;}
+    IC -- sim --&gt; ICC[&quot;inconsistentes +1&lt;br/&gt;(fora das faixas e das listas de vencimento)&quot;]
+    IC -- não --&gt; D{&quot;Dias até o fim&quot;}
+    D -- &quot;de −90 a −1&quot; --&gt; V[&quot;vencidos90 +1&quot;]
+    D -- &quot;0 a 30&quot; --&gt; A30[&quot;ate30, ate60 e ate90 +1&quot;]
+    D -- &quot;31 a 60&quot; --&gt; A60[&quot;ate60 e ate90 +1&quot;]
+    D -- &quot;61 a 90&quot; --&gt; A90[&quot;ate90 +1&quot;]
+    D -- &quot;de −90 a 90&quot; --&gt; CO[&quot;continuados90 / obras90 +1&lt;br/&gt;se continuado / obra&quot;]</code></pre></details></figure>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Filtro <code>janela</code></th>
+<th>Entra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>90</code> (padrão)</td>
+<td>dias de −90 a 90</td>
+</tr>
+<tr>
+<td><code>30</code> / <code>60</code></td>
+<td>dias de 0 a 30 / 0 a 60</td>
+</tr>
+<tr>
+<td><code>vencidos</code></td>
+<td>dias de −90 a −1</td>
+</tr>
+<tr>
+<td><code>sem</code></td>
+<td>situação sem_prazo</td>
+</tr>
+</tbody>
+</table></div>
+<p>Contrato com data inconsistente não entra em nenhuma janela: só na lista de inconsistências [<a class="regra-id" href="/painel/auditoria?doc=catalogo#PRZ-13">PRZ-13</a>].</p>
+<p>Gráfico por mês [<a class="regra-id" href="/painel/auditoria?doc=catalogo#PRZ-07">PRZ-07</a>]: meses de −2 a +3 a partir do atual; faixa vencido (dias negativos), alerta (até 30), médio (até 60), baixo (até 90); o resto fica em "fora".</p>
+<p>Ordem da tabela [<a class="regra-id" href="/painel/auditoria?doc=catalogo#PRZ-09">PRZ-09</a>]: vencidos primeiro (o mais recente antes), depois os futuros (o mais próximo antes), depois os sem vigência (por número).</p>
+<p>Também na tela [<a class="regra-id" href="/painel/auditoria?doc=catalogo#PRZ-10">PRZ-10</a>]: contratos (termo inicial) do PNCP com publicação antes da assinatura, até 20, com o total (inconsistentes na origem, ver <a href="/painel/auditoria?doc=09-pncp">09</a>).</p>
+<p>Cache da tela [<a class="regra-id" href="/painel/auditoria?doc=catalogo#PRZ-14">PRZ-14</a>]: a chave leva a pasta, o dia, a edição do Diário e as datas das cargas do SIGA, do PNCP e da Receita; carga nova de qualquer uma refaz o cálculo na próxima visita, e a gravação apaga as versões antigas da mesma pasta.</p>

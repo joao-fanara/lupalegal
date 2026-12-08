@@ -1,0 +1,1296 @@
+{
+ "ano": 2025,
+ "projeto": true,
+ "unidade": "R$ correntes",
+ "fonte": "PLOA 2025, SEPLAG-RJ, Volume I (Anexo V, Resumo da despesa por poderes e órgãos) e Volume II (síntese por fonte de recursos de cada unidade orçamentária), versões retificadas.",
+ "total": 122184861638,
+ "orgaos": [
+  {
+   "codigo": "01000",
+   "nome": "Assembleia Legislativa do Estado do Rio de Janeiro",
+   "poder": "Legislativo",
+   "total": 1329309141,
+   "tesouro": 1299809141,
+   "outras": 29500000,
+   "uos": [
+    {
+     "codigo": "01010",
+     "nome": "Assembleia Legislativa do Estado do Rio de Janeiro",
+     "total": 1299809141,
+     "pagina_pdf": 17
+    },
+    {
+     "codigo": "01610",
+     "nome": "Fundo Especial da Assembléia Legislativa",
+     "total": 29500000,
+     "pagina_pdf": 18
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "02000",
+   "nome": "Tribunal de Contas do Estado do Rio de Janeiro",
+   "poder": "Legislativo",
+   "total": 848698289,
+   "tesouro": 720238048,
+   "outras": 128460241,
+   "uos": [
+    {
+     "codigo": "02010",
+     "nome": "Tribunal de Contas do Estado do Rio de Janeiro",
+     "total": 720238048,
+     "pagina_pdf": 22
+    },
+    {
+     "codigo": "02610",
+     "nome": "Fundo Especial de Modernização do Controle Externo do Tribunal de Contas do ERJ",
+     "total": 128460241,
+     "pagina_pdf": 23
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "03000",
+   "nome": "Tribunal de Justiça",
+   "poder": "Judiciário",
+   "total": 8499360490,
+   "tesouro": 5586641490,
+   "outras": 2912719000,
+   "uos": [
+    {
+     "codigo": "03010",
+     "nome": "Tribunal de Justiça",
+     "total": 5586641490,
+     "pagina_pdf": 28
+    },
+    {
+     "codigo": "03610",
+     "nome": "Fundo Especial do Tribunal de Justiça",
+     "total": 2898505000,
+     "pagina_pdf": 30
+    },
+    {
+     "codigo": "03620",
+     "nome": "Fundo Especial da Escola da Magistratura do Estado do Rio de Janeiro",
+     "total": 14214000,
+     "pagina_pdf": 31
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "10000",
+   "nome": "Ministério Público",
+   "poder": "MP",
+   "total": 2766216131,
+   "tesouro": 2618364031,
+   "outras": 147852100,
+   "uos": [
+    {
+     "codigo": "10010",
+     "nome": "Ministério Público",
+     "total": 2618364031,
+     "pagina_pdf": 51
+    },
+    {
+     "codigo": "10610",
+     "nome": "Fundo Especial do Ministério Público",
+     "total": 147852100,
+     "pagina_pdf": 52
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "11000",
+   "nome": "Defensoria Pública Geral do Estado",
+   "poder": "MP",
+   "total": 1364498905,
+   "tesouro": 1199331560,
+   "outras": 165167345,
+   "uos": [
+    {
+     "codigo": "11010",
+     "nome": "Defensoria Pública Geral do Estado",
+     "total": 1238829031,
+     "pagina_pdf": 58
+    },
+    {
+     "codigo": "11610",
+     "nome": "Fundo Especial da Defensoria Pública do Estado do Rio de Janeiro",
+     "total": 125669874,
+     "pagina_pdf": 60
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "06000",
+   "nome": "Gabinete de Segurança Institucional do Estado do Rio de Janeiro",
+   "poder": "Executivo",
+   "total": 55050812,
+   "tesouro": 55050812,
+   "outras": 0,
+   "uos": [
+    {
+     "codigo": "06020",
+     "nome": "Subsecretaria Militar",
+     "total": 34722888,
+     "pagina_pdf": 37
+    },
+    {
+     "codigo": "06010",
+     "nome": "Gabinete de Segurança Institucional do Estado do Rio de Janeiro",
+     "total": 20327924,
+     "pagina_pdf": 36
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "08000",
+   "nome": "Vice-Governadoria do Estado",
+   "poder": "Executivo",
+   "total": 12213455,
+   "tesouro": 12213455,
+   "outras": 0,
+   "uos": [
+    {
+     "codigo": "08010",
+     "nome": "Vice-Governadoria",
+     "total": 12213455,
+     "pagina_pdf": 40
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "09000",
+   "nome": "Procuradoria Geral do Estado",
+   "poder": "Executivo",
+   "total": 701249226,
+   "tesouro": 426260984,
+   "outras": 274988242,
+   "uos": [
+    {
+     "codigo": "09010",
+     "nome": "Procuradoria Geral do Estado",
+     "total": 580979131,
+     "pagina_pdf": 45
+    },
+    {
+     "codigo": "09610",
+     "nome": "Fundo Especial da Procuradoria Geral do Estado do Rio de Janeiro",
+     "total": 120270095,
+     "pagina_pdf": 47
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "13000",
+   "nome": "Secretaria de Estado de Agricultura, Pecuária, Pesca e Abastecimento",
+   "poder": "Executivo",
+   "total": 587448301,
+   "tesouro": 418765598,
+   "outras": 168682703,
+   "uos": [
+    {
+     "codigo": "13720",
+     "nome": "Centrais de Abastecimento do Estado do Rio de Janeiro",
+     "total": 183227271,
+     "pagina_pdf": 86
+    },
+    {
+     "codigo": "13010",
+     "nome": "Secretaria de Estado de Agricultura, Pecuária, Pesca e Abastecimento",
+     "total": 153390761,
+     "pagina_pdf": 77
+    },
+    {
+     "codigo": "13530",
+     "nome": "Empresa de Assistência Técnica e Extensão Rural do Estado do Rio de Janeiro",
+     "total": 138082665,
+     "pagina_pdf": 80
+    },
+    {
+     "codigo": "13540",
+     "nome": "Empresa de Pesquisa Agropecuária do Estado do Rio de Janeiro",
+     "total": 80751913,
+     "pagina_pdf": 82
+    },
+    {
+     "codigo": "13410",
+     "nome": "Fundação Instituto de Pesca do Estado do Rio de Janeiro",
+     "total": 15750395,
+     "pagina_pdf": 78
+    },
+    {
+     "codigo": "13710",
+     "nome": "Companhia de Armazéns e Silos do Estado do Rio de Janeiro",
+     "total": 13041178,
+     "pagina_pdf": 84
+    },
+    {
+     "codigo": "13620",
+     "nome": "Fundo Estadual de Defesa Agropecuária",
+     "total": 3204118,
+     "pagina_pdf": 83
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "14000",
+   "nome": "Secretaria de Estado da Casa Civil",
+   "poder": "Executivo",
+   "total": 2570237244,
+   "tesouro": 419426402,
+   "outras": 2150810842,
+   "uos": [
+    {
+     "codigo": "14330",
+     "nome": "Departamento de Trânsito do Estado do Rio de Janeiro",
+     "total": 1789342218,
+     "pagina_pdf": 111
+    },
+    {
+     "codigo": "14010",
+     "nome": "Secretaria de Estado da Casa Civil",
+     "total": 340854423,
+     "pagina_pdf": 106
+    },
+    {
+     "codigo": "14340",
+     "nome": "Loteria do Estado do Rio de Janeiro",
+     "total": 278510056,
+     "pagina_pdf": 113
+    },
+    {
+     "codigo": "14380",
+     "nome": "Instituto de Pesos e Medidas do Estado do Rio de Janeiro",
+     "total": 58232482,
+     "pagina_pdf": 114
+    },
+    {
+     "codigo": "14630",
+     "nome": "Fundo de Desenvolvimento da Região Metropolitana",
+     "total": 52942736,
+     "pagina_pdf": 116
+    },
+    {
+     "codigo": "14020",
+     "nome": "Subsecretaria de Comunicação Social",
+     "total": 28449920,
+     "pagina_pdf": 108
+    },
+    {
+     "codigo": "14753",
+     "nome": "Companhia Fluminense de Trens Urbanos - Em liquidação",
+     "total": 9706659,
+     "pagina_pdf": 119
+    },
+    {
+     "codigo": "14322",
+     "nome": "Instituto da Região Metropolitana do Rio de Janeiro",
+     "total": 9515252,
+     "pagina_pdf": 109
+    },
+    {
+     "codigo": "14752",
+     "nome": "Companhia de Transportes Coletivos do Estado do Rio de Janeiro - Em Liquidação",
+     "total": 2168500,
+     "pagina_pdf": 118
+    },
+    {
+     "codigo": "14751",
+     "nome": "Companhia do Metropolitano do Rio de Janeiro - Em liquidação",
+     "total": 470489,
+     "pagina_pdf": 117
+    },
+    {
+     "codigo": "14759",
+     "nome": "Companhia Fluminense de Securitização S.A.",
+     "total": 44509,
+     "pagina_pdf": 120
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "15000",
+   "nome": "Secretaria de Estado de Cultura e Economia Criativa",
+   "poder": "Executivo",
+   "total": 411866384,
+   "tesouro": 252452252,
+   "outras": 159414132,
+   "uos": [
+    {
+     "codigo": "15610",
+     "nome": "Fundo Estadual da Cultura",
+     "total": 167246379,
+     "pagina_pdf": 149
+    },
+    {
+     "codigo": "15410",
+     "nome": "Fundação Anita Mantuano de Artes do Estado do Rio de Janeiro",
+     "total": 92518059,
+     "pagina_pdf": 143
+    },
+    {
+     "codigo": "15010",
+     "nome": "Secretaria de Estado de Cultura e Economia Criativa",
+     "total": 80686906,
+     "pagina_pdf": 141
+    },
+    {
+     "codigo": "15430",
+     "nome": "Fundação Teatro Municipal do Rio de Janeiro",
+     "total": 68967655,
+     "pagina_pdf": 145
+    },
+    {
+     "codigo": "15440",
+     "nome": "Fundação Museu da Imagem e do Som",
+     "total": 2447385,
+     "pagina_pdf": 147
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "16000",
+   "nome": "Secretaria de Estado de Defesa Civil e Corpo de Bombeiros Militar",
+   "poder": "Executivo",
+   "total": 3006819876,
+   "tesouro": 2546445015,
+   "outras": 460374861,
+   "uos": [
+    {
+     "codigo": "16010",
+     "nome": "Secretaria de Estado de Defesa Civil",
+     "total": 2535796760,
+     "pagina_pdf": 156
+    },
+    {
+     "codigo": "16610",
+     "nome": "Fundo Especial do Corpo de Bombeiros",
+     "total": 471023116,
+     "pagina_pdf": 158
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "17000",
+   "nome": "Secretaria de Estado de Esporte e Lazer",
+   "poder": "Executivo",
+   "total": 71897160,
+   "tesouro": 58253781,
+   "outras": 13643379,
+   "uos": [
+    {
+     "codigo": "17010",
+     "nome": "Secretaria de Estado de Esporte e Lazer",
+     "total": 48436647,
+     "pagina_pdf": 164
+    },
+    {
+     "codigo": "17310",
+     "nome": "Superintendência de Desportos do Estado do Rio de Janeiro",
+     "total": 23460513,
+     "pagina_pdf": 166
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "18000",
+   "nome": "Secretaria de Estado de Educação",
+   "poder": "Executivo",
+   "total": 7038562748,
+   "tesouro": 2675954842,
+   "outras": 4362607906,
+   "uos": [
+    {
+     "codigo": "18010",
+     "nome": "Secretaria de Estado de Educação",
+     "total": 6607493758,
+     "pagina_pdf": 175
+    },
+    {
+     "codigo": "18020",
+     "nome": "Departamento Geral de Ações Socio-Educativas",
+     "total": 431058639,
+     "pagina_pdf": 177
+    },
+    {
+     "codigo": "18030",
+     "nome": "Conselho Estadual de Educação",
+     "total": 10351,
+     "pagina_pdf": 178
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "20000",
+   "nome": "Secretaria de Estado de Fazenda",
+   "poder": "Executivo",
+   "total": 33283638963,
+   "tesouro": 24334724905,
+   "outras": 8948914058,
+   "uos": [
+    {
+     "codigo": "20341",
+     "nome": "RIOPREVIDÊNCIA PLANO FINANCEIRO",
+     "total": 21646030407,
+     "pagina_pdf": 197
+    },
+    {
+     "codigo": "20343",
+     "nome": "RIOPREVIDÊNCIA MILITARES",
+     "total": 9702328304,
+     "pagina_pdf": 201
+    },
+    {
+     "codigo": "20342",
+     "nome": "RIOPREVIDÊNCIA PLANO PREVIDENCIÁRIO",
+     "total": 859127892,
+     "pagina_pdf": 199
+    },
+    {
+     "codigo": "20010",
+     "nome": "Secretaria de Estado de Fazenda",
+     "total": 794104714,
+     "pagina_pdf": 192
+    },
+    {
+     "codigo": "20610",
+     "nome": "Fundo Especial de Administração Fazendária",
+     "total": 683313308,
+     "pagina_pdf": 202
+    },
+    {
+     "codigo": "20340",
+     "nome": "Fundo Único de Previdência Social do Estado do Rio de Janeiro",
+     "total": 376240494,
+     "pagina_pdf": 194
+    }
+   ],
+   "uos_incluem_reserva": 777506156
+  },
+  {
+   "codigo": "21000",
+   "nome": "Secretaria de Estado de Planejamento e Gestão",
+   "poder": "Executivo",
+   "total": 159109377,
+   "tesouro": 158978377,
+   "outras": 131000,
+   "uos": [
+    {
+     "codigo": "21010",
+     "nome": "Secretaria de Estado de Planejamento e Gestão",
+     "total": 158978377,
+     "pagina_pdf": 207
+    },
+    {
+     "codigo": "21610",
+     "nome": "Fundo Especial do Depósito Público",
+     "total": 131000,
+     "pagina_pdf": 208
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "22000",
+   "nome": "Secretaria de Desenvolvimento Econômico, Indústria, Comercio e Serviços",
+   "poder": "Executivo",
+   "total": 458995905,
+   "tesouro": 99288002,
+   "outras": 359707903,
+   "uos": [
+    {
+     "codigo": "22320",
+     "nome": "Junta Comercial do Estado do Rio de Janeiro",
+     "total": 104342291,
+     "pagina_pdf": 223
+    },
+    {
+     "codigo": "22620",
+     "nome": "Fundo Estadual de Fomento ao Microcrédito Produtivo Orientado p/ Empreendedores",
+     "total": 99352916,
+     "pagina_pdf": 227
+    },
+    {
+     "codigo": "22610",
+     "nome": "Fundo de Recuperação Econômica dos Municípios Fluminenses",
+     "total": 81257767,
+     "pagina_pdf": 226
+    },
+    {
+     "codigo": "22640",
+     "nome": "Fundo Especial de Apoio a Programas de Proteção e Defesa do Consumidor",
+     "total": 66591759,
+     "pagina_pdf": 228
+    },
+    {
+     "codigo": "22710",
+     "nome": "Companhia de Desenvolvimento Industrial do Estado do Rio de Janeiro",
+     "total": 41251207,
+     "pagina_pdf": 231
+    },
+    {
+     "codigo": "22350",
+     "nome": "Departamento de Recursos Minerais do Estado do Rio de Janeiro",
+     "total": 33410615,
+     "pagina_pdf": 225
+    },
+    {
+     "codigo": "22010",
+     "nome": "Secretaria de Desenvolvimento Econômico, Indústria, Comércio e Serviços",
+     "total": 32089332,
+     "pagina_pdf": 221
+    },
+    {
+     "codigo": "22650",
+     "nome": "Fundo de Desenvolvimento do Estado do Rio de Janeiro",
+     "total": 700018,
+     "pagina_pdf": 229
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "24000",
+   "nome": "Secretaria de Estado do Ambiente e Sustentabilidade",
+   "poder": "Executivo",
+   "total": 1437894005,
+   "tesouro": 1015342395,
+   "outras": 422551610,
+   "uos": [
+    {
+     "codigo": "24320",
+     "nome": "Instituto Estadual do Ambiente",
+     "total": 976600216,
+     "pagina_pdf": 246
+    },
+    {
+     "codigo": "24020",
+     "nome": "Unidade Executora do PSAM",
+     "total": 198309389,
+     "pagina_pdf": 243
+    },
+    {
+     "codigo": "24010",
+     "nome": "Secretaria de Estado do Ambiente e Sustentabilidade",
+     "total": 172224759,
+     "pagina_pdf": 242
+    },
+    {
+     "codigo": "24630",
+     "nome": "Fundo Estadual de Recursos Hídricos",
+     "total": 90759641,
+     "pagina_pdf": 247
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "25000",
+   "nome": "Secretaria de Estado de Administração Penitenciária",
+   "poder": "Executivo",
+   "total": 1787762125,
+   "tesouro": 1686994556,
+   "outras": 100767569,
+   "uos": [
+    {
+     "codigo": "25010",
+     "nome": "Secretaria de Estado de Administração Penitenciária",
+     "total": 1677859702,
+     "pagina_pdf": 262
+    },
+    {
+     "codigo": "25410",
+     "nome": "Fundação Santa Cabrini",
+     "total": 77502423,
+     "pagina_pdf": 264
+    },
+    {
+     "codigo": "25610",
+     "nome": "Fundo Especial Penitenciário",
+     "total": 32400000,
+     "pagina_pdf": 265
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "26000",
+   "nome": "Secretaria de Estado de Segurança Pública",
+   "poder": "Executivo",
+   "total": 70863521,
+   "tesouro": 23949696,
+   "outras": 46913825,
+   "uos": [
+    {
+     "codigo": "26670",
+     "nome": "Fundo Estadual de Segurança Pública do Estado do Rio de Janeiro",
+     "total": 46913825,
+     "pagina_pdf": 274
+    },
+    {
+     "codigo": "26010",
+     "nome": "Secretaria de Estado de Segurança Pública",
+     "total": 14946394,
+     "pagina_pdf": 270
+    },
+    {
+     "codigo": "26320",
+     "nome": "Instituto de Segurança Pública - RIOSEGURANÇA - ISP",
+     "total": 9003302,
+     "pagina_pdf": 272
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "29000",
+   "nome": "Secretaria de Estado de Saúde",
+   "poder": "Executivo",
+   "total": 12061876958,
+   "tesouro": 8040274244,
+   "outras": 4021602714,
+   "uos": [
+    {
+     "codigo": "29610",
+     "nome": "Fundo Estadual de Saúde",
+     "total": 8968939498,
+     "pagina_pdf": 295
+    },
+    {
+     "codigo": "29420",
+     "nome": "Fundação Saúde do Estado do Rio de Janeiro",
+     "total": 3000847560,
+     "pagina_pdf": 289
+    },
+    {
+     "codigo": "29710",
+     "nome": "Instituto Vital Brazil",
+     "total": 47754817,
+     "pagina_pdf": 297
+    },
+    {
+     "codigo": "29010",
+     "nome": "Secretaria de Estado de Saúde",
+     "total": 43389459,
+     "pagina_pdf": 286
+    },
+    {
+     "codigo": "29310",
+     "nome": "Instituto de Assistência dos Servidores do Estado do Rio de Janeiro",
+     "total": 945624,
+     "pagina_pdf": 287
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "30000",
+   "nome": "Secretaria de Estado de Trabalho e Renda",
+   "poder": "Executivo",
+   "total": 71382895,
+   "tesouro": 71382895,
+   "outras": 0,
+   "uos": [
+    {
+     "codigo": "30010",
+     "nome": "Secretaria de Estado de Trabalho e Renda",
+     "total": 66105640,
+     "pagina_pdf": 304
+    },
+    {
+     "codigo": "30620",
+     "nome": "Fundo do Trabalho do Estado do Rio de Janeiro",
+     "total": 5227255,
+     "pagina_pdf": 306
+    },
+    {
+     "codigo": "30610",
+     "nome": "Fundo Estadual de Fomento à Economia Popular Solidária",
+     "total": 50000,
+     "pagina_pdf": 305
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "31000",
+   "nome": "Secretaria de Estado de Transportes e Mobilidade Urbana",
+   "poder": "Executivo",
+   "total": 1918884303,
+   "tesouro": 1784502932,
+   "outras": 134381371,
+   "uos": [
+    {
+     "codigo": "31610",
+     "nome": "Fundo Estadual de Transportes",
+     "total": 953327546,
+     "pagina_pdf": 324
+    },
+    {
+     "codigo": "31010",
+     "nome": "Secretaria de Estado de Transportes e Mobilidade Urbana",
+     "total": 653423262,
+     "pagina_pdf": 321
+    },
+    {
+     "codigo": "31730",
+     "nome": "Companhia de Transportes sobre Trilhos do Estado do Rio de Janeiro",
+     "total": 94849668,
+     "pagina_pdf": 329
+    },
+    {
+     "codigo": "31720",
+     "nome": "Companhia Estadual de Engenharia de Transportes e Logística",
+     "total": 87580967,
+     "pagina_pdf": 328
+    },
+    {
+     "codigo": "31330",
+     "nome": "Departamento de Transportes Rodoviários do Estado do Rio de Janeiro",
+     "total": 73812156,
+     "pagina_pdf": 322
+    },
+    {
+     "codigo": "31710",
+     "nome": "Companhia de Desenvolvimento Rodoviário e Terminais do Estado do Rio de Janeiro",
+     "total": 29744177,
+     "pagina_pdf": 326
+    },
+    {
+     "codigo": "31360",
+     "nome": "Agência Reguladora Serv Públic de Transp Aquav,Ferrov,Metrov e Rodov do ERJ",
+     "total": 26146527,
+     "pagina_pdf": 323
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "37000",
+   "nome": "Encargos Gerais do Estado",
+   "poder": "Executivo",
+   "total": 18980764089,
+   "tesouro": 18980764089,
+   "outras": 0,
+   "uos": [
+    {
+     "codigo": "37050",
+     "nome": "Dívida Pública do Estado",
+     "total": 11541600616,
+     "pagina_pdf": 339
+    },
+    {
+     "codigo": "37020",
+     "nome": "Encargos Gerais do Estado sob a Supervisão da SEFAZ",
+     "total": 4872879406,
+     "pagina_pdf": 337
+    },
+    {
+     "codigo": "37030",
+     "nome": "Condenações Judiciais Definitivas – Precatórios e RPV",
+     "total": 1865285987,
+     "pagina_pdf": 338
+    },
+    {
+     "codigo": "37010",
+     "nome": "Encargos Gerais do Estado sob a Supervisão da SEPLAG",
+     "total": 703498080,
+     "pagina_pdf": 335
+    }
+   ],
+   "uos_incluem_reserva": 2500000
+  },
+  {
+   "codigo": "40000",
+   "nome": "Secretaria de Estado de Ciência, Tecnologia e Inovação",
+   "poder": "Executivo",
+   "total": 4502534374,
+   "tesouro": 4079819152,
+   "outras": 422715222,
+   "uos": [
+    {
+     "codigo": "40430",
+     "nome": "Fundação Universidade do Estado do Rio de Janeiro",
+     "total": 2060915204,
+     "pagina_pdf": 360
+    },
+    {
+     "codigo": "40440",
+     "nome": "Fundação de Apoio à Escola Técnica do Estado do Rio de Janeiro",
+     "total": 985727689,
+     "pagina_pdf": 363
+    },
+    {
+     "codigo": "40410",
+     "nome": "Fundação Carlos Chagas Filho de Amparo à Pesquisa do Estado do Rio de Janeiro",
+     "total": 651473525,
+     "pagina_pdf": 357
+    },
+    {
+     "codigo": "40450",
+     "nome": "Fundação Universidade Estadual do Norte Fluminense Darcy Ribeiro",
+     "total": 411316151,
+     "pagina_pdf": 365
+    },
+    {
+     "codigo": "40610",
+     "nome": "Fundo de Apoio ao Desenvolvimento Tecnológico",
+     "total": 191424066,
+     "pagina_pdf": 368
+    },
+    {
+     "codigo": "40460",
+     "nome": "Fund Centro de Ciênc e Educ Sup à Distância do Estado do Rio de Janeiro",
+     "total": 113439186,
+     "pagina_pdf": 367
+    },
+    {
+     "codigo": "40401",
+     "nome": "Fundação Centro Estadual de Estatística,Pesquisa,Formação de Servid Públic",
+     "total": 69151650,
+     "pagina_pdf": 355
+    },
+    {
+     "codigo": "40010",
+     "nome": "Secretaria de Estado de Ciência, Tecnologia e Inovação",
+     "total": 19076552,
+     "pagina_pdf": 353
+    },
+    {
+     "codigo": "40621",
+     "nome": "Fundo para as Ciências do Estado do Rio de Janeiro",
+     "total": 10351,
+     "pagina_pdf": 369
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "43000",
+   "nome": "Secretaria de Estado de Turismo",
+   "poder": "Executivo",
+   "total": 101007608,
+   "tesouro": 101007608,
+   "outras": 0,
+   "uos": [
+    {
+     "codigo": "43010",
+     "nome": "Secretaria de Estado de Turismo",
+     "total": 88024423,
+     "pagina_pdf": 373
+    },
+    {
+     "codigo": "43710",
+     "nome": "Companhia de Turismo do Estado do Rio de Janeiro",
+     "total": 12983185,
+     "pagina_pdf": 374
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "49000",
+   "nome": "Secretaria de Estado de Desenvolvimento Social e de Direitos Humanos",
+   "poder": "Executivo",
+   "total": 1035542066,
+   "tesouro": 993480182,
+   "outras": 42061884,
+   "uos": [
+    {
+     "codigo": "49010",
+     "nome": "Secretaria de Estado Desenvolvimento Social e de Direitos Humanos",
+     "total": 735872788,
+     "pagina_pdf": 390
+    },
+    {
+     "codigo": "49650",
+     "nome": "Fundo Estadual de Assistência Social",
+     "total": 147037041,
+     "pagina_pdf": 397
+    },
+    {
+     "codigo": "49412",
+     "nome": "Fundação para a Infância e Adolescência",
+     "total": 75435640,
+     "pagina_pdf": 393
+    },
+    {
+     "codigo": "49411",
+     "nome": "Fundação Leão XIII",
+     "total": 71249176,
+     "pagina_pdf": 391
+    },
+    {
+     "codigo": "49610",
+     "nome": "Fundo para a Infância e Adolescência",
+     "total": 5863510,
+     "pagina_pdf": 394
+    },
+    {
+     "codigo": "49641",
+     "nome": "Fundo para a Política de Integração da Pessoa Portadora de Deficiência",
+     "total": 83911,
+     "pagina_pdf": 395
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "50000",
+   "nome": "Controladoria Geral do Estado do Rio de Janeiro",
+   "poder": "Executivo",
+   "total": 125844673,
+   "tesouro": 118644673,
+   "outras": 7200000,
+   "uos": [
+    {
+     "codigo": "50010",
+     "nome": "Controladoria Geral do Estado do Rio de Janeiro",
+     "total": 118644673,
+     "pagina_pdf": 402
+    },
+    {
+     "codigo": "50610",
+     "nome": "Fundo de Aprimoramento do Controle Interno do Estado do Rio de Janeiro",
+     "total": 7200000,
+     "pagina_pdf": 403
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "51000",
+   "nome": "Secretaria de Estado de Polícia Militar",
+   "poder": "Executivo",
+   "total": 9478020705,
+   "tesouro": 9074749552,
+   "outras": 403271153,
+   "uos": [
+    {
+     "codigo": "51010",
+     "nome": "Secretaria de Estado de Polícia Militar",
+     "total": 9273409225,
+     "pagina_pdf": 408
+    },
+    {
+     "codigo": "51650",
+     "nome": "Fundo Especial da Polícia Militar",
+     "total": 204611480,
+     "pagina_pdf": 410
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "52000",
+   "nome": "Secretaria de Estado de Policia Civil",
+   "poder": "Executivo",
+   "total": 3198964531,
+   "tesouro": 3189196426,
+   "outras": 9768105,
+   "uos": [
+    {
+     "codigo": "52010",
+     "nome": "Secretaria de Estado de Policia Civil",
+     "total": 3197970856,
+     "pagina_pdf": 419
+    },
+    {
+     "codigo": "52620",
+     "nome": "Fundo Especial da Polícia Civil",
+     "total": 983675,
+     "pagina_pdf": 421
+    },
+    {
+     "codigo": "52610",
+     "nome": "Fundo Especial da ACADEPOL",
+     "total": 10000,
+     "pagina_pdf": 420
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "53000",
+   "nome": "Secretaria de Estado de Infraestrutura e Obras Públicas",
+   "poder": "Executivo",
+   "total": 1648682315,
+   "tesouro": 1565513059,
+   "outras": 83169256,
+   "uos": [
+    {
+     "codigo": "53410",
+     "nome": "Fundação Departamento de Estradas de Rodagem do Estado do Rio de Janeiro",
+     "total": 740640687,
+     "pagina_pdf": 437
+    },
+    {
+     "codigo": "53010",
+     "nome": "Secretaria de Estado de Infraestrutura e Obras Públicas",
+     "total": 451973442,
+     "pagina_pdf": 432
+    },
+    {
+     "codigo": "53510",
+     "nome": "Empresa de Obras Públicas do Estado do Rio de Janeiro",
+     "total": 361947955,
+     "pagina_pdf": 439
+    },
+    {
+     "codigo": "53310",
+     "nome": "Instituto de Terras e Cartografia do Estado do Rio de Janeiro",
+     "total": 71778463,
+     "pagina_pdf": 434
+    },
+    {
+     "codigo": "53330",
+     "nome": "Instituto Estadual de Engenharia e Arquitetura",
+     "total": 22341768,
+     "pagina_pdf": 435
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "54000",
+   "nome": "Secretaria Extraordinária de Representação do Governo em Brasília",
+   "poder": "Executivo",
+   "total": 12400921,
+   "tesouro": 12400921,
+   "outras": 0,
+   "uos": [
+    {
+     "codigo": "54010",
+     "nome": "Secretaria Extraordinária de Representação do Governo em Brasília",
+     "total": 12400921,
+     "pagina_pdf": 442
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "57000",
+   "nome": "Secretaria de Estado de Governo",
+   "poder": "Executivo",
+   "total": 373102429,
+   "tesouro": 373102429,
+   "outras": 0,
+   "uos": [
+    {
+     "codigo": "57010",
+     "nome": "Secretaria de Estado de Governo",
+     "total": 373050674,
+     "pagina_pdf": 447
+    },
+    {
+     "codigo": "57640",
+     "nome": "Fundo Estadual de Fomento à Operação Segurança Presente",
+     "total": 51755,
+     "pagina_pdf": 448
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "58000",
+   "nome": "Secretaria de Estado de Transformação Digital",
+   "poder": "Executivo",
+   "total": 258828966,
+   "tesouro": 217891979,
+   "outras": 40936987,
+   "uos": [
+    {
+     "codigo": "58350",
+     "nome": "Centro de Tecnologia da Informação e Comunicação do Estado do Rio de Janeiro",
+     "total": 232023285,
+     "pagina_pdf": 456
+    },
+    {
+     "codigo": "58010",
+     "nome": "Secretaria de Estado de Transformação Digital",
+     "total": 26805681,
+     "pagina_pdf": 454
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "59000",
+   "nome": "Secretaria de Estado da Mulher",
+   "poder": "Executivo",
+   "total": 33210276,
+   "tesouro": 33210276,
+   "outras": 0,
+   "uos": [
+    {
+     "codigo": "59010",
+     "nome": "Secretaria de Estado da Mulher",
+     "total": 33054183,
+     "pagina_pdf": 461
+    },
+    {
+     "codigo": "59610",
+     "nome": "Fundo Especial dos Direitos da Mulher",
+     "total": 156093,
+     "pagina_pdf": 462
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "60000",
+   "nome": "Secretaria de Estado Intergeracional de Juventude e Envelhecimento",
+   "poder": "Executivo",
+   "total": 93834266,
+   "tesouro": 90839266,
+   "outras": 2995000,
+   "uos": [
+    {
+     "codigo": "60010",
+     "nome": "Secretaria de Estado Intergeracional de Juventude e Envelhecimento Saudável",
+     "total": 85441697,
+     "pagina_pdf": 467
+    },
+    {
+     "codigo": "60610",
+     "nome": "Fundo Estadual de Juventude do Estado do Rio de Janeiro",
+     "total": 6897569,
+     "pagina_pdf": 468
+    },
+    {
+     "codigo": "60620",
+     "nome": "Fundo Estadual de Defesa dos Direitos da Pessoa Idosa",
+     "total": 1495000,
+     "pagina_pdf": 469
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "61000",
+   "nome": "Secretaria de Estado do Gabinete do Governador",
+   "poder": "Executivo",
+   "total": 7942088,
+   "tesouro": 7942088,
+   "outras": 0,
+   "uos": [
+    {
+     "codigo": "61010",
+     "nome": "Secretaria de Estado do Gabinete do Governador",
+     "total": 7942088,
+     "pagina_pdf": 471
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "62000",
+   "nome": "Secretaria de Estado de Defesa do Consumidor",
+   "poder": "Executivo",
+   "total": 80634473,
+   "tesouro": 80634473,
+   "outras": 0,
+   "uos": [
+    {
+     "codigo": "62020",
+     "nome": "Secretaria de Estado de Defesa do Consumidor",
+     "total": 60299210,
+     "pagina_pdf": 476
+    },
+    {
+     "codigo": "62360",
+     "nome": "Proteção e Defesa do Consumidor",
+     "total": 20335263,
+     "pagina_pdf": 477
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "64000",
+   "nome": "Secretaria de Estado de Energia e Economia do Mar",
+   "poder": "Executivo",
+   "total": 110506705,
+   "tesouro": 38299427,
+   "outras": 72207278,
+   "uos": [
+    {
+     "codigo": "64320",
+     "nome": "Agência Reguladora de Energia e Saneamento do Estado do Rio de Janeiro",
+     "total": 72207278,
+     "pagina_pdf": 490
+    },
+    {
+     "codigo": "64010",
+     "nome": "Secretaria de Estado de Energia e Economia do Mar",
+     "total": 38299427,
+     "pagina_pdf": 488
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "65000",
+   "nome": "Secretaria de Estado de Habitação de Interesse Social",
+   "poder": "Executivo",
+   "total": 515335245,
+   "tesouro": 427529761,
+   "outras": 87805484,
+   "uos": [
+    {
+     "codigo": "65010",
+     "nome": "Secretaria de Estado de Habitação de Interesse Social",
+     "total": 262411157,
+     "pagina_pdf": 495
+    },
+    {
+     "codigo": "65710",
+     "nome": "Companhia Estadual de Habitação do Estado do Rio de Janeiro",
+     "total": 252924088,
+     "pagina_pdf": 497
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "66000",
+   "nome": "Secretaria de Estado das Cidades",
+   "poder": "Executivo",
+   "total": 333863538,
+   "tesouro": 333863538,
+   "outras": 0,
+   "uos": [
+    {
+     "codigo": "66010",
+     "nome": "Secretaria de Estado das Cidades",
+     "total": 333863538,
+     "pagina_pdf": 500
+    }
+   ],
+   "uos_incluem_reserva": 0
+  },
+  {
+   "codigo": "reserva",
+   "nome": "Reserva de Contingência",
+   "poder": "Executivo",
+   "total": 780006156,
+   "tesouro": 2500000,
+   "outras": 777506156
+  }
+ ]
+}

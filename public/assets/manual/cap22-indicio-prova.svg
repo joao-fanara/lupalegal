@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Do indício à prova: o painel só faz o primeiro passo</title>
+  <desc id="d">Quatro etapas: o painel aponta onde olhar, a pessoa lê os autos, a empresa se defende, e só então um processo administrativo ou judicial pode chegar a uma prova. O painel termina na primeira etapa.</desc>
+  <rect width="1200" height="560" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Do indício à prova: o painel só faz o primeiro passo</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Cada etapa depende da anterior e nenhuma pode ser pulada.</text>
+
+  <!-- caixa 1 -->
+  <rect x="60" y="130" width="240" height="190" rx="12" fill="#e3f1ef" stroke="#1b8b80" stroke-width="3"/>
+  <text x="80" y="166" font-size="22" font-weight="700" fill="#17323a">1. Painel</text>
+  <g font-size="20" fill="#17323a"><text x="80" y="204">O painel aponta</text><text x="80" y="234">onde olhar, com</text><text x="80" y="264">dado público</text></g>
+  <!-- seta 1 -->
+  <line x1="302" y1="225" x2="332" y2="225" stroke="#17323a" stroke-width="3"/><polygon points="330,215 342,225 330,235" fill="#17323a"/>
+  <!-- caixa 2 -->
+  <rect x="340" y="130" width="240" height="190" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <text x="360" y="166" font-size="22" font-weight="700" fill="#17323a">2. Autos</text>
+  <g font-size="20" fill="#17323a"><text x="360" y="204">A pessoa lê o</text><text x="360" y="234">processo, o parecer</text><text x="360" y="264">e a pesquisa de</text><text x="360" y="294">preços</text></g>
+  <!-- seta 2 -->
+  <line x1="582" y1="225" x2="612" y2="225" stroke="#17323a" stroke-width="3"/><polygon points="610,215 622,225 610,235" fill="#17323a"/>
+  <!-- caixa 3 -->
+  <rect x="620" y="130" width="240" height="190" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <text x="640" y="166" font-size="22" font-weight="700" fill="#17323a">3. Defesa</text>
+  <g font-size="20" fill="#17323a"><text x="640" y="204">A empresa se</text><text x="640" y="234">defende</text><text x="640" y="264">(contraditório)</text></g>
+  <!-- seta 3 -->
+  <line x1="862" y1="225" x2="892" y2="225" stroke="#17323a" stroke-width="3"/><polygon points="890,215 902,225 890,235" fill="#17323a"/>
+  <!-- caixa 4 -->
+  <rect x="900" y="130" width="240" height="190" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <text x="920" y="166" font-size="22" font-weight="700" fill="#17323a">4. Prova</text>
+  <g font-size="20" fill="#17323a"><text x="920" y="204">Decisão do processo</text><text x="920" y="234">administrativo ou</text><text x="920" y="264">judicial</text></g>
+
+  <!-- colchete painel -->
+  <line x1="60" y1="350" x2="300" y2="350" stroke="#1b8b80" stroke-width="4"/>
+  <line x1="60" y1="340" x2="60" y2="350" stroke="#1b8b80" stroke-width="4"/><line x1="300" y1="340" x2="300" y2="350" stroke="#1b8b80" stroke-width="4"/>
+  <text x="60" y="388" font-size="20" font-weight="700" fill="#1b8b80">O painel termina aqui</text>
+
+  <text x="60" y="460" font-size="20" fill="#17323a">Dado com erro, nome igual e datas próximas podem parecer indício e não ser.</text>
+  <text x="60" y="492" font-size="20" fill="#4a646d">Por isso o painel diz onde começar a perguntar, e não quem errou.</text>
+</svg>

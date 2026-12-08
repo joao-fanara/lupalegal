@@ -1,0 +1,100 @@
+{
+ "_leia": "Âncoras dos trechos de código citados pelos diagramas do archify. tools/archify_painel.py calcula daqui a linha inicial e final de cada trecho e grava nos .archify.json; tests/test_archify.py refaz a conta e falha se o diagrama ficar atrás do código. 'simbolo': definição (function, const, def, CREATE TABLE) até o fim do bloco. 'inicio': texto que aparece uma única vez no arquivo; 'fim': texto da última linha do trecho ou 'bloco' (até fechar a chave aberta na primeira linha).",
+ "painel-visao-geral": {
+  "coletaDiario": [
+   {"arquivo": "tools/doerj_download.py", "simbolo": "baixar"},
+   {"arquivo": "tools/doerj_contratacoes.py", "simbolo": "contratada"},
+   {"arquivo": "tools/doerj_pessoal.py", "simbolo": "candidatos"}
+  ],
+  "coletores": [
+   {"arquivo": "tools/doerj_siga.py", "simbolo": "ligar_cnpj"},
+   {"arquivo": "tools/doerj_cgu.py", "simbolo": "registros"},
+   {"arquivo": "tools/doerj_pncp.py", "simbolo": "registro"}
+  ],
+  "cargasLocais": [
+   {"arquivo": "tools/receita_vinculos.py", "simbolo": "vinculos"},
+   {"arquivo": "tools/doerj_vinculos.py", "simbolo": "aplicar"},
+   {"arquivo": "tools/tse_doacoes.py", "simbolo": "cruzar"}
+  ],
+  "banco": [
+   {"arquivo": "backend/db/044-risco-revisao.sql", "simbolo": "risco_revisao"},
+   {"arquivo": "backend/db/046-painel-acesso.sql", "simbolo": "painel_acesso"},
+   {"arquivo": "backend/db/046-painel-acesso.sql", "simbolo": "painel_acesso_log"}
+  ],
+  "cache": [
+   {"arquivo": "app/Interno.php", "simbolo": "emCache"},
+   {"arquivo": "tools/doerj_cron.py", "simbolo": "rodar_pipeline"}
+  ],
+  "painel": [
+   {"arquivo": "public/painel/index.php", "rotulo": "roteador", "inicio": "// 1. Entrada pelo link", "fim": "} catch (Throwable $erro) {"},
+   {"arquivo": "public/painel/index.php", "rotulo": "POST", "inicio": "if ($metodo === 'POST') {", "fim": "bloco"}
+  ],
+  "acesso": [
+   {"arquivo": "app/PainelAcesso.php", "simbolo": "entrar"},
+   {"arquivo": "app/PainelAcesso.php", "simbolo": "valido"},
+   {"arquivo": "app/PainelAcesso.php", "simbolo": "log"}
+  ],
+  "interno": [
+   {"arquivo": "public/interno/index.php", "rotulo": "senha do cPanel", "inicio": "$quem = (string) ($_SERVER['REMOTE_USER']", "fim": "ver('interno/fechado');"},
+   {"arquivo": "public/interno/index.php", "rotulo": "links do painel", "inicio": "if ($p === 'links') {", "fim": "bloco"},
+   {"arquivo": "public/interno/index.php", "rotulo": "revisões", "inicio": "if ($p !== 'pessoal') {", "fim": "bloco"}
+  ],
+  "funcoes": [
+   {"arquivo": "app/Empresas.php", "simbolo": "riscos"},
+   {"arquivo": "app/Empresas.php", "simbolo": "riscosContratos"},
+   {"arquivo": "app/Empresas.php", "simbolo": "marcarFalsoPositivo"}
+  ]
+ },
+ "painel-funcoes": {
+  "scoreEmp": [
+   {"arquivo": "app/Empresas.php", "simbolo": "riscos"},
+   {"arquivo": "app/Empresas.php", "simbolo": "PESOS"},
+   {"arquivo": "app/Empresas.php", "simbolo": "fatoresSiga"}
+  ],
+  "scoreCon": [
+   {"arquivo": "app/Empresas.php", "simbolo": "riscosContratos"},
+   {"arquivo": "app/Empresas.php", "simbolo": "PESOS_CONTRATO"}
+  ],
+  "orgaos": [
+   {"arquivo": "app/Empresas.php", "simbolo": "EIXOS_ORGAO"},
+   {"arquivo": "app/Empresas.php", "simbolo": "exposicaoOrgaos"}
+  ],
+  "mapa": [
+   {"arquivo": "app/Mapa.php", "simbolo": "CAMADAS"},
+   {"arquivo": "app/Mapa.php", "simbolo": "calcular"}
+  ],
+  "pacoteIa": [
+   {"arquivo": "app/Empresas.php", "simbolo": "pacoteIa"},
+   {"arquivo": "app/Empresas.php", "simbolo": "pseudonimizar"},
+   {"arquivo": "app/Empresas.php", "simbolo": "CAUTELAS_IA"}
+  ],
+  "duvidaLink": [
+   {"arquivo": "public/painel/index.php", "rotulo": "POST", "inicio": "if ($metodo === 'POST') {", "fim": "bloco"},
+   {"arquivo": "app/Empresas.php", "simbolo": "marcarDuvida"},
+   {"arquivo": "app/Empresas.php", "simbolo": "guardarParecer"}
+  ],
+  "decisaoInterna": [
+   {"arquivo": "app/Empresas.php", "simbolo": "marcarFalsoPositivo"},
+   {"arquivo": "app/Empresas.php", "simbolo": "decidirDuvida"},
+   {"arquivo": "app/Empresas.php", "simbolo": "descartar"}
+  ],
+  "prazos": [
+   {"arquivo": "app/Prazos.php", "simbolo": "calcular"},
+   {"arquivo": "app/Prazos.php", "simbolo": "resumo"}
+  ],
+  "sancionados": [
+   {"arquivo": "app/Sancionados.php", "simbolo": "lista"}
+  ],
+  "pncpPub": [
+   {"arquivo": "app/PncpPublicacao.php", "simbolo": "atraso"}
+  ],
+  "fluxos": [
+   {"arquivo": "app/Fluxos.php", "simbolo": "periodos"},
+   {"arquivo": "app/Fluxos.php", "simbolo": "comparar"}
+  ],
+  "tomadas": [
+   {"arquivo": "app/TomadasContas.php", "simbolo": "classificar"},
+   {"arquivo": "app/TomadasContas.php", "simbolo": "materias"}
+  ]
+ }
+}

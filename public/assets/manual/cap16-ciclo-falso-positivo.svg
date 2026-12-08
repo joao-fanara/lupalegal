@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">O ciclo de um falso positivo: achar, registrar, corrigir e travar</title>
+  <desc id="d">Exemplo fictício em quatro passos: alguém confere o topo da fila e acha um erro; o erro entra no registro no mesmo dia com a prova; a regra muda; um teste automático passa a falhar se o erro voltar.</desc>
+  <rect width="1200" height="540" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">O ciclo de um falso positivo: do erro ao teste</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Cada erro achado percorre os mesmos quatro passos. O exemplo abaixo é fictício.</text>
+
+  <rect x="40" y="130" width="250" height="210" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <circle cx="76" cy="166" r="18" fill="#17323a"/>
+  <text x="76" y="173" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="104" y="174" font-size="24" font-weight="700" fill="#17323a">Achar</text>
+  <text x="56" y="226" font-size="20" fill="#17323a">Alguém abre os</text>
+  <text x="56" y="254" font-size="20" fill="#17323a">primeiros casos da</text>
+  <text x="56" y="282" font-size="20" fill="#17323a">fila e confere à</text>
+  <text x="56" y="310" font-size="20" fill="#17323a">mão.</text>
+
+  <rect x="330" y="130" width="250" height="210" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <circle cx="366" cy="166" r="18" fill="#17323a"/>
+  <text x="366" y="173" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="394" y="174" font-size="24" font-weight="700" fill="#17323a">Registrar</text>
+  <text x="346" y="226" font-size="20" fill="#17323a">O erro entra no</text>
+  <text x="346" y="254" font-size="20" fill="#17323a">registro no mesmo</text>
+  <text x="346" y="282" font-size="20" fill="#17323a">dia, com a prova.</text>
+
+  <rect x="620" y="130" width="250" height="210" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <circle cx="656" cy="166" r="18" fill="#17323a"/>
+  <text x="656" y="173" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="684" y="174" font-size="24" font-weight="700" fill="#17323a">Corrigir</text>
+  <text x="636" y="226" font-size="20" fill="#17323a">A regra muda para</text>
+  <text x="636" y="254" font-size="20" fill="#17323a">que o mesmo erro</text>
+  <text x="636" y="282" font-size="20" fill="#17323a">não se repita.</text>
+
+  <rect x="910" y="130" width="250" height="210" rx="12" fill="#ffffff" stroke="#1b8b80" stroke-width="3"/>
+  <circle cx="946" cy="166" r="18" fill="#17323a"/>
+  <text x="946" y="173" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="974" y="174" font-size="24" font-weight="700" fill="#17323a">Travar</text>
+  <text x="926" y="226" font-size="20" fill="#17323a">Um teste automático</text>
+  <text x="926" y="254" font-size="20" fill="#17323a">passa a falhar se o</text>
+  <text x="926" y="282" font-size="20" fill="#17323a">erro voltar.</text>
+
+  <line x1="292" y1="235" x2="318" y2="235" stroke="#4a646d" stroke-width="4"/>
+  <path d="M318 227 L330 235 L318 243 Z" fill="#4a646d"/>
+  <line x1="582" y1="235" x2="608" y2="235" stroke="#4a646d" stroke-width="4"/>
+  <path d="M608 227 L620 235 L608 243 Z" fill="#4a646d"/>
+  <line x1="872" y1="235" x2="898" y2="235" stroke="#4a646d" stroke-width="4"/>
+  <path d="M898 227 L910 235 L898 243 Z" fill="#4a646d"/>
+
+  <rect x="40" y="380" width="1120" height="110" rx="12" fill="#eef6f5" stroke="#a8d8d2"/>
+  <text x="60" y="420" font-size="20" font-weight="700" fill="#17323a">Exemplo fictício</text>
+  <text x="60" y="452" font-size="20" fill="#17323a">O painel tomou o CNPJ do órgão como se fosse o da Empresa Alfa. Corrigida a regra,</text>
+  <text x="60" y="478" font-size="20" fill="#17323a">um teste passou a falhar se o CNPJ errado voltasse a ser escolhido.</text>
+</svg>

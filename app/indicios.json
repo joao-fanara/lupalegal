@@ -1,0 +1,749 @@
+{
+ "fatores": {
+  "cnpj_divergente": {
+   "evidencia": "opiniao",
+   "falsos_positivos": [
+    "rescisão a pedido do Estado ou por fim do objeto",
+    "erro de digitação do órgão no CNPJ (falsos-positivos.md #3)",
+    "empresa_alto/empresa_medio: conta duas vezes os mesmos fatores (empresa e contrato)"
+   ],
+   "nome": "Sinais de execução e de qualidade de dado (sem referência específica)",
+   "nota": null,
+   "referencias": [],
+   "tipologia": "T19",
+   "validacao": "nenhuma"
+  },
+  "concentracao": {
+   "evidencia": "estudo",
+   "falsos_positivos": [
+    "mercado local com um ou dois fornecedores capazes",
+    "contrato guarda-chuva grande no ano (terceirização, obra única)",
+    "serviço contínuo que só uma empresa presta na região"
+   ],
+   "nome": "Concentração do fornecedor no órgão (captura)",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "OCP Red Flags (2024), R040 e R050: corte de 40% ou cerca de Tukey (Q3 + 1,5 IQR)",
+     "url": "https://open-contracting.org/wp-content/uploads/2024/12/OCP2024-RedFlagProcurement-1.pdf"
+    },
+    {
+     "ref": "Fazekas, Tóth e King, An objective corruption risk index using public procurement data (working paper, 2013): parcela do vencedor como desfecho do CRI",
+     "url": "https://www.crcb.eu/wp-content/uploads/2013/12/Fazekas-Toth-King_Composite-indicator_v2_2013.pdf"
+    }
+   ],
+   "tipologia": "T02",
+   "validacao": "media"
+  },
+  "condenada_lei_12846": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "condenação já cumprida (multa paga): continua sendo fato apurado, o fator só prioriza a verificação"
+   ],
+   "nome": "Empresa condenada por ato lesivo (Lei 12.846)",
+   "nota": "Antes do fator, a condenação contava só como sanção anterior (10). Na ação da CGE-RJ, 4 das 13 empresas multadas estavam fora da fila antes da cobertura do SIGA.",
+   "referencias": [
+    {
+     "ref": "Lei 12.846/2013, arts. 5º, 6º e 22 (atos lesivos, sanções do PAR e Cadastro Nacional de Empresas Punidas)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12846.htm"
+    }
+   ],
+   "tipologia": "T21",
+   "validacao": "nenhuma"
+  },
+  "contato_mesmo_orgao": {
+   "evidencia": "jurisprudencia",
+   "falsos_positivos": [
+    "grupo econômico legítimo que fornece objetos diferentes ao mesmo órgão",
+    "endereço de contador ou coworking",
+    "parentes com empresas em cidade pequena",
+    "sozinho não basta: o TCU exige indícios convergentes (Ac. 1.798/2024)"
+   ],
+   "nome": "Licitantes ligados simulando concorrência",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 14, V (controladora, controlada ou coligada não competem entre si)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "TCU, Acórdão 1.798/2024-Plenário (indícios somados provam conluio; parentesco sozinho não)",
+     "url": "https://conlicitacao.com.br/participacao-de-empresas-com-vinculos-de-parentesco-em-licitacoes-estudo-do-acordao-1798-2024-do-tcu/"
+    },
+    {
+     "ref": "TCU, Acórdão 754/2015-Plenário (empresas do mesmo grupo; uma desiste, a outra assina mais caro)",
+     "url": "https://portal.tcu.gov.br/imprensa/noticias/tcu-fiscaliza-conduta-de-empresas-participantes-de-pregoes-eletronicos-realizados-pela-uniao"
+    }
+   ],
+   "tipologia": "T11",
+   "validacao": "fraca"
+  },
+  "contrato:aditivo_apos_fim": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "reajuste e repactuação (não são acréscimo de objeto)",
+    "data de fim lida errado do texto (tolerância de 30 dias)",
+    "contrato da Lei 14.133 pode durar até 10 anos (arts. 106 e 107)"
+   ],
+   "nome": "Aditivos, prorrogações e jogo de planilha",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 125 (acréscimos até 25%; 50% em reforma)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Lei 14.133/2021, arts. 106 e 107 (contínuos: até 5 anos, prorrogáveis até 10)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Lei 8.666/1993, art. 57, II (contínuos: limitada a 60 meses)",
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l8666cons.htm"
+    }
+   ],
+   "tipologia": "T16",
+   "validacao": "fraca"
+  },
+  "contrato:contratacao_direta": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "emergência real (desastre, decisão judicial, saúde)",
+    "inexigibilidade de concessionária ou fornecedor exclusivo"
+   ],
+   "nome": "Contratação direta e emergência fabricada",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 75, VIII (até 1 ano; vedadas prorrogação e recontratação da mesma empresa); Lei 8.666, art. 24, IV (180 dias)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "TCU, Acórdãos 1.842/2017-P, 1.122/2017-P, 2.240/2015-1C, 154/2017-P (emergência por falta de planejamento: contrata, mas responsabiliza)",
+     "url": "https://licitacoesecontratos.tcu.gov.br/5-10-2-19-emergencia-ou-calamidade-publica-inciso-viii/"
+    },
+    {
+     "ref": "STF, ADI 6890 (plenário virtual, encerrado em 06/09/2024, rel. Zanin): interpretação conforme do art. 75, VIII da Lei 14.133: a vedação de recontratar a mesma empresa só incide pela MESMA situação emergencial com prazo total acima de 1 ano; pode ser contratada em outra emergência",
+     "url": "https://noticias.stf.jus.br/?p=93808"
+    }
+   ],
+   "tipologia": "T15",
+   "validacao": "fraca"
+  },
+  "contrato:emergencial": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "emergência real (desastre, decisão judicial, saúde)",
+    "inexigibilidade de concessionária ou fornecedor exclusivo"
+   ],
+   "nome": "Contratação direta e emergência fabricada",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 75, VIII (até 1 ano; vedadas prorrogação e recontratação da mesma empresa); Lei 8.666, art. 24, IV (180 dias)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "TCU, Acórdãos 1.842/2017-P, 1.122/2017-P, 2.240/2015-1C, 154/2017-P (emergência por falta de planejamento: contrata, mas responsabiliza)",
+     "url": "https://licitacoesecontratos.tcu.gov.br/5-10-2-19-emergencia-ou-calamidade-publica-inciso-viii/"
+    },
+    {
+     "ref": "STF, ADI 6890 (plenário virtual, encerrado em 06/09/2024, rel. Zanin): interpretação conforme do art. 75, VIII da Lei 14.133: a vedação de recontratar a mesma empresa só incide pela MESMA situação emergencial com prazo total acima de 1 ano; pode ser contratada em outra emergência",
+     "url": "https://noticias.stf.jus.br/?p=93808"
+    }
+   ],
+   "tipologia": "T15",
+   "validacao": "fraca"
+  },
+  "contrato:emergencial_irregular": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "emergência real (desastre, decisão judicial, saúde)",
+    "inexigibilidade de concessionária ou fornecedor exclusivo"
+   ],
+   "nome": "Contratação direta e emergência fabricada",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 75, VIII (até 1 ano; vedadas prorrogação e recontratação da mesma empresa); Lei 8.666, art. 24, IV (180 dias)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "TCU, Acórdãos 1.842/2017-P, 1.122/2017-P, 2.240/2015-1C, 154/2017-P (emergência por falta de planejamento: contrata, mas responsabiliza)",
+     "url": "https://licitacoesecontratos.tcu.gov.br/5-10-2-19-emergencia-ou-calamidade-publica-inciso-viii/"
+    },
+    {
+     "ref": "STF, ADI 6890 (plenário virtual, encerrado em 06/09/2024, rel. Zanin): interpretação conforme do art. 75, VIII da Lei 14.133: a vedação de recontratar a mesma empresa só incide pela MESMA situação emergencial com prazo total acima de 1 ano; pode ser contratada em outra emergência",
+     "url": "https://noticias.stf.jus.br/?p=93808"
+    }
+   ],
+   "tipologia": "T15",
+   "validacao": "fraca"
+  },
+  "contrato:empresa_alto": {
+   "evidencia": "opiniao",
+   "falsos_positivos": [
+    "rescisão a pedido do Estado ou por fim do objeto",
+    "erro de digitação do órgão no CNPJ (falsos-positivos.md #3)",
+    "empresa_alto/empresa_medio: conta duas vezes os mesmos fatores (empresa e contrato)"
+   ],
+   "nome": "Sinais de execução e de qualidade de dado (sem referência específica)",
+   "nota": null,
+   "referencias": [],
+   "tipologia": "T19",
+   "validacao": "nenhuma"
+  },
+  "contrato:empresa_medio": {
+   "evidencia": "opiniao",
+   "falsos_positivos": [
+    "rescisão a pedido do Estado ou por fim do objeto",
+    "erro de digitação do órgão no CNPJ (falsos-positivos.md #3)",
+    "empresa_alto/empresa_medio: conta duas vezes os mesmos fatores (empresa e contrato)"
+   ],
+   "nome": "Sinais de execução e de qualidade de dado (sem referência específica)",
+   "nota": null,
+   "referencias": [],
+   "tipologia": "T19",
+   "validacao": "nenhuma"
+  },
+  "contrato:muitos_aditivos": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "reajuste e repactuação (não são acréscimo de objeto)",
+    "data de fim lida errado do texto (tolerância de 30 dias)",
+    "contrato da Lei 14.133 pode durar até 10 anos (arts. 106 e 107)"
+   ],
+   "nome": "Aditivos, prorrogações e jogo de planilha",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 125 (acréscimos até 25%; 50% em reforma)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Lei 14.133/2021, arts. 106 e 107 (contínuos: até 5 anos, prorrogáveis até 10)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Lei 8.666/1993, art. 57, II (contínuos: limitada a 60 meses)",
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l8666cons.htm"
+    }
+   ],
+   "tipologia": "T16",
+   "validacao": "fraca"
+  },
+  "contrato:pago_acima": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "reajuste e repactuação (não são acréscimo de objeto)",
+    "data de fim lida errado do texto (tolerância de 30 dias)",
+    "contrato da Lei 14.133 pode durar até 10 anos (arts. 106 e 107)"
+   ],
+   "nome": "Aditivos, prorrogações e jogo de planilha",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 125 (acréscimos até 25%; 50% em reforma)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Lei 14.133/2021, arts. 106 e 107 (contínuos: até 5 anos, prorrogáveis até 10)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Lei 8.666/1993, art. 57, II (contínuos: limitada a 60 meses)",
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l8666cons.htm"
+    }
+   ],
+   "tipologia": "T16",
+   "validacao": "fraca"
+  },
+  "contrato:prazo_curto": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "republicação de edital com prazo reaberto",
+    "datas mal preenchidas no PNCP"
+   ],
+   "nome": "Prazo de propostas abaixo do mínimo legal",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 55 (8, 10, 15, 25, 35 e 60 dias úteis conforme objeto e critério)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "OCP Red Flags (2024), R003; Cardinal R003 (padrão: menos de 15 dias, configurável por modalidade)",
+     "url": "https://github.com/open-contracting/cardinal-rs"
+    },
+    {
+     "ref": "Fazekas, Tóth e King (2013): prazo excepcional usando fim de semana eleva em 17 a 20 pp a chance de proposta única",
+     "url": "https://www.crcb.eu/wp-content/uploads/2013/12/Fazekas-Toth-King_Composite-indicator_v2_2013.pdf"
+    }
+   ],
+   "tipologia": "T14",
+   "validacao": "fraca"
+  },
+  "contrato:rescindido": {
+   "evidencia": "opiniao",
+   "falsos_positivos": [
+    "rescisão a pedido do Estado ou por fim do objeto",
+    "erro de digitação do órgão no CNPJ (falsos-positivos.md #3)",
+    "empresa_alto/empresa_medio: conta duas vezes os mesmos fatores (empresa e contrato)"
+   ],
+   "nome": "Sinais de execução e de qualidade de dado (sem referência específica)",
+   "nota": null,
+   "referencias": [],
+   "tipologia": "T19",
+   "validacao": "nenhuma"
+  },
+  "contrato:sancionada_na_assinatura": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "impedimento municipal ou de outro estado, que não alcança o RJ (já separado)",
+    "sanção sem data final e já decorrida (já tratado pelo status)",
+    "liminar que suspende a sanção (não aparece no CEIS)"
+   ],
+   "nome": "Contratação de empresa sancionada",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 14, III, e art. 156, §§4º e 5º (alcance do impedimento e da inidoneidade)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Código Penal, art. 337-M (admitir ou contratar empresa inidônea)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Michiles Jr. (UnB), dissertação: punição prévia como atributo de modelo preditivo (AUC 0,86, rótulo CEIS)",
+     "url": "https://repositorio.unb.br/bitstream/10482/54565/1/NilsonRomeroMichilesJunior_DISSERT.pdf"
+    }
+   ],
+   "tipologia": "T07",
+   "validacao": "nenhuma"
+  },
+  "contrato:valor_alto": {
+   "evidencia": "opiniao",
+   "falsos_positivos": [
+    "todo grande fornecedor pontua; mistura risco com tamanho"
+   ],
+   "nome": "Materialidade (valor contratado)",
+   "nota": "Nenhuma fonte trata valor alto como indício de fraude. Fazekas e a OCP usam o valor para ponderar, não para pontuar.",
+   "referencias": [],
+   "tipologia": "T18",
+   "validacao": "nenhuma"
+  },
+  "contrato:valor_medio": {
+   "evidencia": "opiniao",
+   "falsos_positivos": [
+    "todo grande fornecedor pontua; mistura risco com tamanho"
+   ],
+   "nome": "Materialidade (valor contratado)",
+   "nota": "Nenhuma fonte trata valor alto como indício de fraude. Fazekas e a OCP usam o valor para ponderar, não para pontuar.",
+   "referencias": [],
+   "tipologia": "T18",
+   "validacao": "nenhuma"
+  },
+  "contrato:vigencia_longa": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "reajuste e repactuação (não são acréscimo de objeto)",
+    "data de fim lida errado do texto (tolerância de 30 dias)",
+    "contrato da Lei 14.133 pode durar até 10 anos (arts. 106 e 107)"
+   ],
+   "nome": "Aditivos, prorrogações e jogo de planilha",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 125 (acréscimos até 25%; 50% em reforma)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Lei 14.133/2021, arts. 106 e 107 (contínuos: até 5 anos, prorrogáveis até 10)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Lei 8.666/1993, art. 57, II (contínuos: limitada a 60 meses)",
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l8666cons.htm"
+    }
+   ],
+   "tipologia": "T16",
+   "validacao": "fraca"
+  },
+  "escalada": {
+   "evidencia": "opiniao",
+   "falsos_positivos": [
+    "fornecedor que ganhou licitação grande depois de atender bem uma compra pequena",
+    "itens do mesmo processo em dias diferentes"
+   ],
+   "nome": "Compra-teste seguida de contrato muito maior (escalada)",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "OCP Red Flags (2024), R052 (aumento ilustrativo de 30% ou Tukey sobre as diferenças)",
+     "url": "https://open-contracting.org/wp-content/uploads/2024/12/OCP2024-RedFlagProcurement-1.pdf"
+    }
+   ],
+   "tipologia": "T03",
+   "validacao": "nenhuma"
+  },
+  "ex_servidor": {
+   "evidencia": "jurisprudencia",
+   "falsos_positivos": [
+    "homônimos (nome comum)",
+    "servidor sócio cotista sem função de gestão ou fiscalização do contrato (tese do TCU citada em busca, não conferida)",
+    "ex-servidor: não há vedação geral na lei; só a quarentena de cargos específicos"
+   ],
+   "nome": "Servidor do órgão sócio da contratada (conflito de interesse)",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 9º, §1º e art. 14, IV (agente do órgão e parentes até o 3º grau)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "TCU, Acórdão 1.511/2022-Plenário (sócios militares da ativa lotados na unidade contratante)",
+     "url": "https://licitacoesecontratos.tcu.gov.br/4-5-2-1-impedimentos-de-participar-da-licitacao"
+    },
+    {
+     "ref": "TCU, Acórdão 7.428/2019-2ª Câmara (empresa de parentes ou cônjuge de gestor do processo)",
+     "url": "https://licitacoesecontratos.tcu.gov.br/4-5-2-1-impedimentos-de-participar-da-licitacao"
+    }
+   ],
+   "tipologia": "T10",
+   "validacao": "nenhuma"
+  },
+  "fracionamento": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "material de consumo recorrente e imprevisível comprado em pequenas parcelas",
+    "registro de preços (compras sucessivas legítimas de uma ata)",
+    "objeto genérico classificado como compra quando é obra (limite menor; registrado no código)"
+   ],
+   "nome": "Fracionamento de despesa para fugir da licitação",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 75, §1º (soma do exercício, por unidade gestora, objetos da mesma natureza)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "TCU, Acórdão 3.412/2013-Plenário (fracionamento indevido; planejar e licitar o total)",
+     "url": "https://zenite.blog.br/sintese-jurisprudencial-tcu-fracionamento-indevido-de-despesas/"
+    },
+    {
+     "ref": "Open Contracting Partnership, Red Flags in Public Procurement (2024), R011, R049, R055",
+     "url": "https://open-contracting.org/wp-content/uploads/2024/12/OCP2024-RedFlagProcurement-1.pdf"
+    }
+   ],
+   "tipologia": "T01",
+   "validacao": "nenhuma"
+  },
+  "heterogeneo": {
+   "evidencia": "opiniao",
+   "falsos_positivos": [
+    "atacadistas e distribuidores legítimos",
+    "empresas de facilities (limpeza, manutenção, portaria juntas)",
+    "classificação do objeto por radical de texto (erros já registrados em falsos-positivos.md #12)"
+   ],
+   "nome": "Fornecedor heterogêneo (vende de tudo)",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "OCP Red Flags (2024), R048",
+     "url": "https://open-contracting.org/wp-content/uploads/2024/12/OCP2024-RedFlagProcurement-1.pdf"
+    },
+    {
+     "ref": "Cardinal (open-contracting/cardinal-rs, MIT), indicador R048: mínimo de 20 processos, 2 dígitos da classificação",
+     "url": "https://github.com/open-contracting/cardinal-rs"
+    },
+    {
+     "ref": "Banco Mundial, Warning Signs of Fraud and Corruption in Procurement (empresa de fachada)",
+     "url": "http://documents1.worldbank.org/curated/en/170061581455928643/txt/Warning-Signs-of-Fraud-and-Corruption-in-Procurement.txt"
+    }
+   ],
+   "tipologia": "T04",
+   "validacao": "fraca"
+  },
+  "recem_aberta": {
+   "evidencia": "auditoria",
+   "falsos_positivos": [
+    "SPE e consórcio criados por exigência do edital (consórcio já excluído)",
+    "empresa nova de sócios experientes (spin-off, reorganização societária)",
+    "data de entrada de sócio na Receita atrasada em relação à junta comercial"
+   ],
+   "nome": "Empresa de fachada ou criada para o contrato",
+   "nota": "Não se achou estudo que valide a idade da empresa como preditor isolado. O sinal só ganha força combinado (TCU 1.691/2020: recém-criada + sem empregados + endereço do grupo + atestado suspeito).",
+   "referencias": [
+    {
+     "ref": "TCU, Acórdão 1.691/2020-Plenário (recurso no Ac. 2.771/2019): vencedora recém-criada, sem empregados, endereço de empresas ligadas ao emissor do atestado; inidoneidade (PDF lido em gov.br/mj; endereço exato não registrado na pesquisa)",
+     "url": null
+    },
+    {
+     "ref": "Lei 12.846/2013, art. 5º, IV, e (criar de modo fraudulento pessoa jurídica para participar de licitação)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12846.htm"
+    },
+    {
+     "ref": "Transparência Brasil (2019), Parte III 2.1 c), 2.2 d) e 3.4 (existência física, CNAE, porte ME/EPP)",
+     "url": "https://www.gov.br/dnit/pt-br/acesso-a-informacao/acoes-e-programas/integridade/MetodosDetecodeFraude.pdf"
+    }
+   ],
+   "tipologia": "T05",
+   "validacao": "nenhuma"
+  },
+  "sancao_anterior": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "impedimento municipal ou de outro estado, que não alcança o RJ (já separado)",
+    "sanção sem data final e já decorrida (já tratado pelo status)",
+    "liminar que suspende a sanção (não aparece no CEIS)"
+   ],
+   "nome": "Contratação de empresa sancionada",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 14, III, e art. 156, §§4º e 5º (alcance do impedimento e da inidoneidade)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Código Penal, art. 337-M (admitir ou contratar empresa inidônea)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Michiles Jr. (UnB), dissertação: punição prévia como atributo de modelo preditivo (AUC 0,86, rótulo CEIS)",
+     "url": "https://repositorio.unb.br/bitstream/10482/54565/1/NilsonRomeroMichilesJunior_DISSERT.pdf"
+    }
+   ],
+   "tipologia": "T07",
+   "validacao": "nenhuma"
+  },
+  "sancao_outro_ente": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "impedimento municipal ou de outro estado, que não alcança o RJ (já separado)",
+    "sanção sem data final e já decorrida (já tratado pelo status)",
+    "liminar que suspende a sanção (não aparece no CEIS)"
+   ],
+   "nome": "Contratação de empresa sancionada",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 14, III, e art. 156, §§4º e 5º (alcance do impedimento e da inidoneidade)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Código Penal, art. 337-M (admitir ou contratar empresa inidônea)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Michiles Jr. (UnB), dissertação: punição prévia como atributo de modelo preditivo (AUC 0,86, rótulo CEIS)",
+     "url": "https://repositorio.unb.br/bitstream/10482/54565/1/NilsonRomeroMichilesJunior_DISSERT.pdf"
+    }
+   ],
+   "tipologia": "T07",
+   "validacao": "nenhuma"
+  },
+  "sancao_vigente": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "impedimento municipal ou de outro estado, que não alcança o RJ (já separado)",
+    "sanção sem data final e já decorrida (já tratado pelo status)",
+    "liminar que suspende a sanção (não aparece no CEIS)"
+   ],
+   "nome": "Contratação de empresa sancionada",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 14, III, e art. 156, §§4º e 5º (alcance do impedimento e da inidoneidade)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Código Penal, art. 337-M (admitir ou contratar empresa inidônea)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Michiles Jr. (UnB), dissertação: punição prévia como atributo de modelo preditivo (AUC 0,86, rótulo CEIS)",
+     "url": "https://repositorio.unb.br/bitstream/10482/54565/1/NilsonRomeroMichilesJunior_DISSERT.pdf"
+    }
+   ],
+   "tipologia": "T07",
+   "validacao": "nenhuma"
+  },
+  "servidor": {
+   "evidencia": "jurisprudencia",
+   "falsos_positivos": [
+    "homônimos (nome comum)",
+    "servidor sócio cotista sem função de gestão ou fiscalização do contrato (tese do TCU citada em busca, não conferida)",
+    "ex-servidor: não há vedação geral na lei; só a quarentena de cargos específicos"
+   ],
+   "nome": "Servidor do órgão sócio da contratada (conflito de interesse)",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 9º, §1º e art. 14, IV (agente do órgão e parentes até o 3º grau)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "TCU, Acórdão 1.511/2022-Plenário (sócios militares da ativa lotados na unidade contratante)",
+     "url": "https://licitacoesecontratos.tcu.gov.br/4-5-2-1-impedimentos-de-participar-da-licitacao"
+    },
+    {
+     "ref": "TCU, Acórdão 7.428/2019-2ª Câmara (empresa de parentes ou cônjuge de gestor do processo)",
+     "url": "https://licitacoesecontratos.tcu.gov.br/4-5-2-1-impedimentos-de-participar-da-licitacao"
+    }
+   ],
+   "tipologia": "T10",
+   "validacao": "nenhuma"
+  },
+  "servidor_mesmo": {
+   "evidencia": "jurisprudencia",
+   "falsos_positivos": [
+    "homônimos (nome comum)",
+    "servidor sócio cotista sem função de gestão ou fiscalização do contrato (tese do TCU citada em busca, não conferida)",
+    "ex-servidor: não há vedação geral na lei; só a quarentena de cargos específicos"
+   ],
+   "nome": "Servidor do órgão sócio da contratada (conflito de interesse)",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 9º, §1º e art. 14, IV (agente do órgão e parentes até o 3º grau)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "TCU, Acórdão 1.511/2022-Plenário (sócios militares da ativa lotados na unidade contratante)",
+     "url": "https://licitacoesecontratos.tcu.gov.br/4-5-2-1-impedimentos-de-participar-da-licitacao"
+    },
+    {
+     "ref": "TCU, Acórdão 7.428/2019-2ª Câmara (empresa de parentes ou cônjuge de gestor do processo)",
+     "url": "https://licitacoesecontratos.tcu.gov.br/4-5-2-1-impedimentos-de-participar-da-licitacao"
+    }
+   ],
+   "tipologia": "T10",
+   "validacao": "nenhuma"
+  },
+  "situacao": {
+   "evidencia": "auditoria",
+   "falsos_positivos": [
+    "empresa que encerrou depois de cumprir o contrato (baixa regular é o fim normal da vida da empresa)",
+    "inaptidão por omissão de declaração, posterior ao contrato"
+   ],
+   "nome": "Empresa irregular na Receita quando contratou ou recebeu",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Serenata de Amor / Rosie (MIT), irregular_companies_classifier: BAIXADA, NULA, SUSPENSA, INAPTA com data da situação anterior à da despesa",
+     "url": "https://github.com/okfn-brasil/serenata-de-amor"
+    }
+   ],
+   "tipologia": "T06",
+   "validacao": "nenhuma"
+  },
+  "socio_mesmo_orgao": {
+   "evidencia": "jurisprudencia",
+   "falsos_positivos": [
+    "grupo econômico legítimo que fornece objetos diferentes ao mesmo órgão",
+    "endereço de contador ou coworking",
+    "parentes com empresas em cidade pequena",
+    "sozinho não basta: o TCU exige indícios convergentes (Ac. 1.798/2024)"
+   ],
+   "nome": "Licitantes ligados simulando concorrência",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 14, V (controladora, controlada ou coligada não competem entre si)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "TCU, Acórdão 1.798/2024-Plenário (indícios somados provam conluio; parentesco sozinho não)",
+     "url": "https://conlicitacao.com.br/participacao-de-empresas-com-vinculos-de-parentesco-em-licitacoes-estudo-do-acordao-1798-2024-do-tcu/"
+    },
+    {
+     "ref": "TCU, Acórdão 754/2015-Plenário (empresas do mesmo grupo; uma desiste, a outra assina mais caro)",
+     "url": "https://portal.tcu.gov.br/imprensa/noticias/tcu-fiscaliza-conduta-de-empresas-participantes-de-pregoes-eletronicos-realizados-pela-uniao"
+    }
+   ],
+   "tipologia": "T11",
+   "validacao": "fraca"
+  },
+  "socio_sancionado": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "reorganização societária legítima (incorporação, cisão) com contratos honrados",
+    "administrador profissional em comum (não dono; já tratado por donoNasDuas)"
+   ],
+   "nome": "Empresa nova para burlar sanção (sucessora de sancionada)",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 14, §1º (fachada para burlar sanção) e art. 160 (desconsideração; sanção estendida à sucessora e à empresa do mesmo ramo com controle ou afiliação)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Lei 12.846/2013, art. 14 (desconsideração da personalidade jurídica)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12846.htm"
+    }
+   ],
+   "tipologia": "T08",
+   "validacao": "nenhuma"
+  },
+  "sucede_sancionada": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "reorganização societária legítima (incorporação, cisão) com contratos honrados",
+    "administrador profissional em comum (não dono; já tratado por donoNasDuas)"
+   ],
+   "nome": "Empresa nova para burlar sanção (sucessora de sancionada)",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 14, §1º (fachada para burlar sanção) e art. 160 (desconsideração; sanção estendida à sucessora e à empresa do mesmo ramo com controle ou afiliação)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Lei 12.846/2013, art. 14 (desconsideração da personalidade jurídica)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12846.htm"
+    }
+   ],
+   "tipologia": "T08",
+   "validacao": "nenhuma"
+  },
+  "sucessao": {
+   "evidencia": "opiniao",
+   "falsos_positivos": [
+    "reorganização societária, mudança de regime tributário, troca de ME para LTDA"
+   ],
+   "nome": "Sucessão entre contratadas (sem sanção)",
+   "nota": "Sem referência que trate a sucessão sem sanção como indício de fraude. É critério do portal.",
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 160 (só alcança sucessora quando há sanção a estender)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    }
+   ],
+   "tipologia": "T09",
+   "validacao": "nenhuma"
+  },
+  "valor_alto": {
+   "evidencia": "opiniao",
+   "falsos_positivos": [
+    "todo grande fornecedor pontua; mistura risco com tamanho"
+   ],
+   "nome": "Materialidade (valor contratado)",
+   "nota": "Nenhuma fonte trata valor alto como indício de fraude. Fazekas e a OCP usam o valor para ponderar, não para pontuar.",
+   "referencias": [],
+   "tipologia": "T18",
+   "validacao": "nenhuma"
+  },
+  "valor_medio": {
+   "evidencia": "opiniao",
+   "falsos_positivos": [
+    "todo grande fornecedor pontua; mistura risco com tamanho"
+   ],
+   "nome": "Materialidade (valor contratado)",
+   "nota": "Nenhuma fonte trata valor alto como indício de fraude. Fazekas e a OCP usam o valor para ponderar, não para pontuar.",
+   "referencias": [],
+   "tipologia": "T18",
+   "validacao": "nenhuma"
+  }
+ },
+ "fonte": "docs/indicios/catalogo.yml"
+}

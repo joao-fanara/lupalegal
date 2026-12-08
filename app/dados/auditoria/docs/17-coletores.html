@@ -1,0 +1,90 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>tools/</code> (Python). A ordem do cron está em <a href="/painel/auditoria?doc=13-dados">13-dados</a>. Aqui ficam as regras <strong>dentro</strong> de cada coletor que mudam o resultado do painel: que CNPJ uma empresa recebe, quando duas empresas estão ligadas, qual é a vigência de um contrato, quem é "sócio que doou" e que decisão de pessoal conta.
+Cada <code>[COL-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
+<h2 id="171-que-cnpj-cada-empresa-do-diario-recebe">17.1 Que CNPJ cada empresa do Diário recebe</h2>
+<p>A origem do CNPJ decide se a empresa entra no score: <strong>aproximada fica fora</strong> ([<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-01">EMP-01</a>], [<a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-01">CON-01</a>]). Prioridade entre origens: <code>manual</code> &gt; <code>siga</code> &gt; <code>razao</code> = <code>confirmada</code> &gt; <code>aproximada</code>.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/17-coletores-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/17-coletores-1.svg" alt="Fluxograma 1 de 17 · Coletores: as regras que decidem o que entra no score" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/17-coletores-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    X([&quot;Extrato no Diário&quot;]) --&gt; T{&quot;É contrato ou ata? (estágio e convênio fora;&lt;br/&gt;matéria da SECTI: PARTES não pode citar outro órgão) [COL-04]&quot;}
+    T -- não --&gt; FORA[&quot;Não vira contrato&quot;]
+    T -- sim --&gt; N[&quot;Nome da contratada lido de PARTES&quot;]
+    N --&gt; C{&quot;CNPJ válido (dígitos verificadores) [COL-01]&lt;br/&gt;nos 200 caracteres DEPOIS do nome? [COL-02]&quot;}
+    C -- não --&gt; L{&quot;O nome passa na limpeza? [COL-03]&quot;}
+    L -- não --&gt; DESC[&quot;Linha descartada (lixo de leitura)&quot;]
+    L -- sim --&gt; SEM[&quot;Empresa sem CNPJ&quot;]
+    C -- sim --&gt; TX[&quot;CNPJ do texto (origem &#x27;texto&#x27;)&quot;]
+    TX --&gt; DV{&quot;O nome confere com algum titular conhecido&lt;br/&gt;do CNPJ (Receita ou SIGA)? [COL-12] [COL-13]&quot;}
+    DV -- &quot;não, e há titular&quot; --&gt; DIV[&quot;CNPJ sai da empresa e vai para cnpj_divergente&lt;br/&gt;(fator cnpj_divergente na dona do CNPJ [EMP-20])&quot;]
+    DV -- &quot;sim, ou sem titular conhecido&quot; --&gt; OK[&quot;Fica com o CNPJ do texto&quot;]
+    DIV --&gt; SEM
+
+    SEM --&gt; SG{&quot;SIGA [COL-10]: o processo tem um só fornecedor&lt;br/&gt;de nome parecido [COL-11]? senão, nome igual&lt;br/&gt;a fornecedor com um só CNPJ?&quot;}
+    SG -- sim --&gt; OSG[&quot;origem &#x27;siga&#x27;&quot;]
+    SG -- &quot;não, e havia vínculo &#x27;siga&#x27; antigo&quot; --&gt; OBS[&quot;O vínculo &#x27;siga&#x27; antigo sai [COL-32]&lt;br/&gt;(&#x27;manual&#x27; nunca é tocado)&quot;]
+    SG -- &quot;não (ou 2 CNPJs)&quot; --&gt; RZ{&quot;Razão social na Receita [COL-08]&lt;br/&gt;(computador do mantenedor)&quot;}
+    RZ -- &quot;nome inteiro igual, ou sem ME/EPP&quot; --&gt; ORZ[&quot;origem &#x27;razao&#x27;&quot;]
+    RZ -- &quot;nome limpo ou mesmas palavras&quot; --&gt; OAP[&quot;origem &#x27;aproximada&#x27;&lt;br/&gt;(fora do score)&quot;]
+    RZ -- &quot;vários candidatos sem uma única&lt;br/&gt;matriz ativa, ou nenhum [COL-09]&quot; --&gt; NADA[&quot;continua sem CNPJ&quot;]
+    OAP --&gt; CF{&quot;Confirmação (cron, depois do SIGA):&lt;br/&gt;processo do nome com fornecedor da mesma raiz no SIGA,&lt;br/&gt;ou CNPJ da mesma raiz no texto da matéria [COL-14]&quot;}
+    CF -- sim --&gt; OCF[&quot;origem &#x27;confirmada&#x27; (entra no score)&quot;]
+    CF -- não --&gt; OAP2[&quot;continua aproximada&quot;]
+    NADA --&gt; P2{&quot;2ª passada [COL-15]: o mesmo nome tem CNPJ escrito&lt;br/&gt;em outras publicações, todas da mesma raiz?&quot;}
+    P2 -- sim --&gt; OCF
+    P2 -- não --&gt; P3{&quot;3ª passada [COL-16]: uma raiz aparece no SIGA em 3+&lt;br/&gt;processos do nome, em mais da metade, sozinha no topo?&quot;}
+    P3 -- sim --&gt; OCF</code></pre></details></figure>
+<h2 id="172-vinculos-entre-contratadas-receita-computador-do-mantenedor">17.2 Vínculos entre contratadas (Receita, computador do mantenedor)</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/17-coletores-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/17-coletores-2.svg" alt="Fluxograma 2 de 17 · Coletores: as regras que decidem o que entra no score" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/17-coletores-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    U([&quot;Raízes das contratadas do Diário e do SIGA [COL-24]&quot;]) --&gt; K[&quot;Chaves de cada raiz, de todos os estabelecimentos [COL-21]:&lt;br/&gt;sócio (nome + CPF mascarado; PJ pela raiz)&lt;br/&gt;endereço = logradouro + número + complemento + CEP (sem número não conta)&lt;br/&gt;telefone = DDD + número (10+ dígitos, não todos iguais)&lt;br/&gt;e-mail&quot;]
+    K --&gt; F{&quot;Endereço, telefone ou e-mail presente em&lt;br/&gt;mais de 10 raízes na base inteira da Receita? [COL-22]&quot;}
+    F -- sim --&gt; X[&quot;Não conta (contabilidade, coworking)&quot;]
+    F -- não --&gt; P[&quot;Par entre duas raízes DIFERENTES&lt;br/&gt;que compartilham a chave&quot;]
+    K --&gt; S{&quot;Sócio PJ cuja raiz é outra contratada? [COL-23]&quot;}
+    S -- sim --&gt; SO[&quot;Vínculo &#x27;sociedade&#x27;&quot;]
+    P &amp; SO --&gt; DB[&quot;empresa_vinculo (só o tipo; o detalhe&lt;br/&gt;fica numa tabela da área restrita)&quot;]
+    DB --&gt; USO[&quot;Usado em EMP-14..17 (score), FIC-12 (ficha), MAP-05 (mapa)&quot;]</code></pre></details></figure>
+<h2 id="173-vigencia-do-contrato">17.3 Vigência do contrato</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/17-coletores-3.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/17-coletores-3.svg" alt="Fluxograma 3 de 17 · Coletores: as regras que decidem o que entra no score" loading="lazy"></a><figcaption>Fluxograma 3. <a href="/painel/auditoria/desenho/17-coletores-3.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    E([&quot;Campos do extrato&quot;]) --&gt; O{&quot;O OBJETO fala de prorrogação,&lt;br/&gt;vigência ou prazo de execução? [COL-06]&quot;}
+    O -- não --&gt; SO[&quot;O objeto não entra na leitura do prazo&quot;]
+    O -- sim --&gt; CO[&quot;O objeto entra&quot;]
+    SO &amp; CO --&gt; D1{&quot;Datas explícitas (de X a Y)? [COL-07]&quot;}
+    D1 -- sim --&gt; F1[&quot;fim = Y (como: datas explícitas)&quot;]
+    D1 -- não --&gt; D2{&quot;Duração (N meses ou anos)?&quot;}
+    D2 -- não --&gt; SEM[&quot;Vigência não lida (sem_prazo)&quot;]
+    D2 -- sim --&gt; I{&quot;Início&quot;}
+    I -- &quot;data citada (a contar de...)&quot; --&gt; F2[&quot;fim = data + N&quot;]
+    I -- &quot;a contar da publicação&quot; --&gt; F3[&quot;fim = publicação + N&quot;]
+    I -- &quot;da assinatura&quot; --&gt; F4[&quot;fim = assinatura + N&quot;]
+    I -- &quot;não diz&quot; --&gt; F5[&quot;fim = publicação + N&lt;br/&gt;(como: início presumido)&quot;]
+    E --&gt; R{&quot;Título ou objeto com rescisão ou resilição? [COL-05]&quot;}
+    R -- sim --&gt; RS[&quot;rescisao = sim&quot;]</code></pre></details></figure>
+<p>Somar meses mantém o dia (12 meses a partir de 14/03/2026 terminam em 14/03/2027). A vigência alimenta prazos [<a class="regra-id" href="/painel/auditoria?doc=catalogo#PRZ-01">PRZ-01</a>], vigência longa [<a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-20">CON-20</a>], aditivo após o fim [<a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-18">CON-18</a>] e emergencial pelo Diário [<a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-10">CON-10</a>].</p>
+<h2 id="174-outras-fontes">17.4 Outras fontes</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/17-coletores-4.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/17-coletores-4.svg" alt="Fluxograma 4 de 17 · Coletores: as regras que decidem o que entra no score" loading="lazy"></a><figcaption>Fluxograma 4. <a href="/painel/auditoria/desenho/17-coletores-4.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    subgraph SIGA[&quot;SIGA (cron)&quot;]
+        s1[&quot;Só zip com as colunas esperadas e o mínimo de linhas:&lt;br/&gt;50.000 contratos, 500 sanções [COL-17]&quot;] --&gt; s2[&quot;Só contrato com CNPJ de 14 dígitos válido;&lt;br/&gt;pessoa física não entra [COL-18]&quot;]
+        s1 -. falha .-&gt; s3[&quot;Mantém os dados anteriores&quot;]
+        s0[&quot;Download do SIGA falhou&quot;] --&gt; s4[&quot;Mantém os dados anteriores e ainda assim&lt;br/&gt;reconfere o CNPJ do texto com os titulares guardados [COL-31]&quot;]
+    end
+    subgraph CGU[&quot;CGU (cron)&quot;]
+        g1[&quot;Só zip com cabeçalho e mínimo de linhas;&lt;br/&gt;CPF vira a máscara da Receita [COL-19]&quot;]
+    end
+    subgraph PNCP[&quot;PNCP (cron)&quot;]
+        p1[&quot;Só JSON com dados, páginas e todos os registros&lt;br/&gt;prometidos; 4 s entre pedidos; 429: espera 60 s [COL-20]&quot;] -. falha .-&gt; p2[&quot;Mês que falha não grava nem apaga&quot;]
+    end
+    subgraph REC[&quot;Receita, linha do tempo (mantenedor)&quot;]
+        r1[&quot;Saída de sócio inferida entre edições mensais;&lt;br/&gt;edição sem sócio da raiz é ignorada;&lt;br/&gt;sai e entra o mesmo CPF mascarado = correção [COL-25]&quot;]
+        r2[&quot;Troca de razão ou natureza só se mudarem&lt;br/&gt;letras ou números [COL-26]&quot;]
+    end
+    subgraph TSE[&quot;TSE (mantenedor)&quot;]
+        t1[&quot;Doador = sócio quando 6 dígitos do meio do CPF&lt;br/&gt;+ nome normalizado batem; homônimo com 2+ CPFs sai;&lt;br/&gt;empresa doadora só até 2014 [COL-27]&quot;] --&gt; t2[&quot;Já era sócio? entrada até a data da doação = sim;&lt;br/&gt;depois = depois; sem data = incerto [COL-28]&quot;]
+    end
+    subgraph PES[&quot;Pessoal (cron)&quot;]
+        q1[&quot;Conferência automática R1 a R4 [COL-29];&lt;br/&gt;o que não passa continua candidato&quot;]
+        q2[&quot;CPF e identidade mascarados antes de gravar [COL-30]&quot;]
+    end</code></pre></details></figure>
+<h2 id="175-pontos-para-o-auditor">17.5 Pontos para o auditor</h2>
+<ul>
+<li><strong>Fator de servidor usa decisões ainda não conferidas.</strong> O score lê as decisões de pessoal com estado diferente de "rejeitado" [<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-19">EMP-19</a>], o que inclui as que continuam <strong>candidatas</strong> por não passarem em R1 a R4 [<a class="regra-id" href="/painel/auditoria?doc=catalogo#COL-29">COL-29</a>].</li>
+<li><strong>CNPJ aproximado entra na ficha e não no score.</strong> Ver [<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-03">FIC-03</a>] e [<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-01">EMP-01</a>].</li>
+<li><strong>Parte das cargas é manual.</strong> Razão social, vínculos, linha do tempo e TSE rodam no computador do mantenedor; a data de cada base aparece no painel (<code>fontes</code>).</li>
+</ul>

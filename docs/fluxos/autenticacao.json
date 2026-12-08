@@ -1,0 +1,11 @@
+{
+ "peca": "Fluxogramas, catálogo de regras, cobertura e diagramas interativos do Painel de Indícios RJ (/painel)",
+ "natureza": "Material de triagem para orientar a verificação. Não é prova nem fundamento de ato: cada achado se confirma nos documentos-fonte (edição oficial do Diário, processo no SEI, registro da CGU ou do SIGA).",
+ "responsavel": "João Marcel Fanara Corrêa, responsável pelo manual do painel",
+ "metodologia": "Os fatores se apoiam em norma ou referência técnica indicadas no manual (capítulo 1.2); os pesos e os cortes de 25 e 50 pontos são escolha do projeto, sem norma que os imponha nem calibração com casos já apurados.",
+ "ato_de_adocao": null,
+ "credenciamento_de_convidados": null,
+ "politica_de_retencao": null,
+ "pendencias": "Não há, até esta data, ato que adote a metodologia, norma de credenciamento de quem recebe o link do painel nem política de retenção das revisões e do registro de acessos. Enquanto não houver, o painel é ferramenta interna de triagem.",
+ "como_conferir": "O código e estas fontes estão no repositório, no commit indicado em revisao_do_codigo e no histórico do git. Refaça as páginas com python tools/archify_painel.py e compare o SHA-256 (calculado com fim de linha LF); confira as citações com python tools/archify_painel.py --verificar e o catálogo com python tools/conferir_fluxos.py."
+}

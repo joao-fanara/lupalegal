@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 490" width="1200" height="490" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Do dado público à pessoa que confere</title>
+  <desc id="d">O painel junta bases públicas, ordena empresas e contratos numa fila e entrega a fila a uma pessoa, que confere os autos e a edição oficial.</desc>
+  <rect width="1200" height="490" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Do dado público à pessoa que confere</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">O painel faz os três primeiros passos. O quarto é de quem verifica.</text>
+
+  <rect x="40" y="130" width="250" height="190" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <circle cx="70" cy="165" r="18" fill="#17323a"/><text x="70" y="172" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="100" y="172" font-size="22" font-weight="700" fill="#17323a">Fontes</text>
+  <text x="58" y="215" font-size="20" fill="#17323a">Diário Oficial,</text>
+  <text x="58" y="243" font-size="20" fill="#17323a">SIGA, PNCP,</text>
+  <text x="58" y="271" font-size="20" fill="#17323a">Receita, CGU, TSE</text>
+
+  <path d="M298 225 L322 237 L298 249 Z" fill="#4a646d"/>
+
+  <rect x="330" y="130" width="250" height="190" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <circle cx="360" cy="165" r="18" fill="#17323a"/><text x="360" y="172" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="390" y="172" font-size="22" font-weight="700" fill="#17323a">Cruzamento</text>
+  <text x="348" y="215" font-size="20" fill="#17323a">O painel junta</text>
+  <text x="348" y="243" font-size="20" fill="#17323a">as bases pelo CNPJ</text>
+  <text x="348" y="271" font-size="20" fill="#17323a">e pelo nº do processo</text>
+
+  <path d="M588 225 L612 237 L588 249 Z" fill="#4a646d"/>
+
+  <rect x="620" y="130" width="250" height="190" rx="12" fill="#a8d8d2" stroke="#1b8b80" stroke-width="2"/>
+  <circle cx="650" cy="165" r="18" fill="#17323a"/><text x="650" y="172" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="680" y="172" font-size="22" font-weight="700" fill="#17323a">Fila</text>
+  <text x="638" y="215" font-size="20" fill="#17323a">Empresas e contratos</text>
+  <text x="638" y="243" font-size="20" fill="#17323a">em ordem de</text>
+  <text x="638" y="271" font-size="20" fill="#17323a">prioridade</text>
+
+  <path d="M878 225 L902 237 L878 249 Z" fill="#4a646d"/>
+
+  <rect x="910" y="130" width="250" height="190" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <circle cx="940" cy="165" r="18" fill="#17323a"/><text x="940" y="172" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="970" y="172" font-size="22" font-weight="700" fill="#17323a">Verificação</text>
+  <text x="928" y="215" font-size="20" fill="#17323a">Uma pessoa lê o</text>
+  <text x="928" y="243" font-size="20" fill="#17323a">processo no SEI e a</text>
+  <text x="928" y="271" font-size="20" fill="#17323a">edição oficial</text>
+
+  <rect x="40" y="370" width="1120" height="64" rx="12" fill="#fbeee8" stroke="#b4532a"/>
+  <text x="60" y="409" font-size="20" fill="#17323a">A fila diz <tspan font-weight="700">onde olhar primeiro</tspan>. Quem diz se há problema é a conferência dos autos.</text>
+</svg>

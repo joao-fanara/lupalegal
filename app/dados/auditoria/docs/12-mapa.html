@@ -1,0 +1,29 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>app/Mapa.php</code>. Telas: <code>/painel/mapa?camada=&amp;municipio=</code> e o mapa da Visão geral (camada sedes).
+Tudo no nível do <strong>município</strong>, sem endereço exato (protege MEI e empresário individual). O mapa é contexto e <strong>não entra no score</strong> [<a class="regra-id" href="/painel/auditoria?doc=catalogo#MAP-06">MAP-06</a>].
+Cada <code>[MAP-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/12-mapa-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/12-mapa-1.svg" alt="Fluxograma 1 de 12 · Mapa do Estado" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/12-mapa-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    E([&quot;Empresas e contratos dos caches de risco (02 e 04)&quot;]) --&gt; PU{&quot;Natureza 1xxx (ente público)? [MAP-02]&quot;}
+    PU -- sim --&gt; X[&quot;fora do mapa&quot;]
+    PU -- não --&gt; CAM{&quot;Camada [MAP-01]&quot;}
+
+    CAM -- sedes --&gt; S1[&quot;Empresas de risco alto ou médio&quot;] --&gt; S2{&quot;Município da sede na Receita&lt;br/&gt;é um dos 92 do RJ?&quot;}
+    S2 -- sim --&gt; S3[&quot;conta no município&quot;]
+    S2 -- &quot;não, outra UF&quot; --&gt; S4[&quot;Sede em outro estado&quot;]
+    S2 -- &quot;não se sabe&quot; --&gt; S5[&quot;Sede sem município&quot;]
+
+    CAM -- execucao --&gt; C1[&quot;Contratos de risco alto ou médio&quot;] --&gt; C2[&quot;Município citado na unidade do contrato&lt;br/&gt;do SIGA casado [MAP-03]&quot;]
+    C2 --&gt; C3{&quot;Achou?&quot;}
+    C3 -- não --&gt; C4[&quot;Município citado no objeto [MAP-04]&quot;]
+    C4 --&gt; C5{&quot;Achou?&quot;}
+    C5 -- não --&gt; C6[&quot;Contrato sem local (fora do mapa)&quot;]
+    C3 -- sim --&gt; C7[&quot;conta em cada município citado&quot;]
+    C5 -- sim --&gt; C7
+
+    CAM -- longe --&gt; L1[&quot;Contratos da camada execução cuja sede é&lt;br/&gt;um município do RJ diferente do local:&lt;br/&gt;liga sede → execução; mostra até 40 ligações,&lt;br/&gt;as de mais pontos primeiro&quot;]
+
+    CAM -- redes --&gt; R1[&quot;Pares de empresas da fila (qualquer nível),&lt;br/&gt;as duas pontas no score,&lt;br/&gt;com vínculo de endereço [MAP-05]&quot;]
+
+    CAM -- fracionamento --&gt; F1[&quot;Empresas da fila com o fator fracionamento [EMP-23]&lt;br/&gt;(qualquer nível), pela sede&quot;]</code></pre></details></figure>
+<p>Município no texto [<a class="regra-id" href="/painel/auditoria?doc=catalogo#MAP-03">MAP-03</a>]: comparação sem acento e sem caixa, com fronteira de palavra, o nome mais longo primeiro (o trecho achado sai do texto); nunca "Rio de Janeiro" (é também o nome do Estado); nome logo depois de Rua, Av., Dr. e afins é logradouro ou homenagem e não conta.</p>
+<p>Texto e tamanho: a frase "N municípios concentram X% ..." usa os até 3 municípios com mais casos [<a class="regra-id" href="/painel/auditoria?doc=catalogo#MAP-07">MAP-07</a>]; o círculo tem 5 tamanhos, pela raiz quadrada da contagem sobre o maior município, com escala que nunca parte de menos de 10 [<a class="regra-id" href="/painel/auditoria?doc=catalogo#MAP-08">MAP-08</a>].</p>

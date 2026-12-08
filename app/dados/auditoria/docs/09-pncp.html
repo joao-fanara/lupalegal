@@ -1,0 +1,18 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>app/PncpPublicacao.php</code>. Telas: <code>/painel/pncp</code> (por unidade; <code>?unidade=</code> lista os atrasados) e o bloco PNCP de <code>/painel/contrato</code>.
+<strong>Indicador do órgão, fora do score</strong>: a obrigação de publicar é do órgão, não da empresa [<a class="regra-id" href="/painel/auditoria?doc=catalogo#PNC-04">PNC-04</a>].</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/09-pncp-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/09-pncp-1.svg" alt="Fluxograma 1 de 09 · Publicação de contratos no PNCP (art. 94 da Lei 14.133)" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/09-pncp-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    L([&quot;Contrato no PNCP&quot;]) --&gt; R{&quot;Recorte da tela por unidade [PNC-02]:&lt;br/&gt;tipo &#x27;Contrato (termo inicial)&#x27;, assinatura desde 2024-01-01,&lt;br/&gt;com unidade&quot;}
+    R -- não --&gt; X[&quot;fora da tela por unidade&lt;br/&gt;(o bloco do contrato mostra qualquer tipo do mesmo processo)&quot;]
+    R -- sim --&gt; D{&quot;Tem assinatura e publicação em data válida? [PNC-01]&quot;}
+    D -- não --&gt; X2[&quot;sem status (não conta)&quot;]
+    D -- sim --&gt; I{&quot;Publicação antes da assinatura?&quot;}
+    I -- sim --&gt; INC[&quot;inconsistente&quot;]
+    I -- não --&gt; DU[&quot;Dias úteis da assinatura à publicação [CON-17]&quot;]
+    DU --&gt; P{&quot;Dias úteis&quot;}
+    P -- &quot;até 10&quot; --&gt; NP[&quot;no_prazo&quot;]
+    P -- &quot;11 a 20&quot; --&gt; FD[&quot;fora_se_direta&lt;br/&gt;(prazo de 10 na contratação direta,&lt;br/&gt;20 na licitação; o portal ainda não separa)&quot;]
+    P -- &quot;mais de 20&quot; --&gt; FO[&quot;fora (em qualquer caso)&quot;]
+    NP &amp; FD &amp; FO &amp; INC --&gt; U[&quot;Por unidade: total, até 10, 11 a 20, mais de 20,&lt;br/&gt;inconsistentes e mediana dos dias&quot;]
+    U --&gt; O[&quot;Ordem: mais de 20 decrescente, depois total [PNC-03]&quot;]
+    FO --&gt; AT[&quot;Lista de atrasados da unidade:&lt;br/&gt;do mais atrasado ao menos, até 200&quot;]</code></pre></details></figure>

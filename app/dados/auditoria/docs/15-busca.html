@@ -1,0 +1,32 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>app/Views/painel/empresas.php</code>, <code>app/Views/painel/_pecas.php</code> (<code>pn_acervo</code>, <code>pn_sancoes_fora</code>, <code>pn_sugestoes</code>, <code>pn_resultado_processo</code>), <code>Empresas::palavrasBusca</code>, <code>trechoPrimeiro</code>, <code>porProcesso</code> e <code>TomadasContas::materias</code>, <code>empresasPorProcessos</code>.
+Telas: <code>/painel/empresas</code> (com <code>q</code> ou <code>processo</code>), <code>/painel/busca</code> (só redireciona, [<a class="regra-id" href="/painel/auditoria?doc=catalogo#ACE-11">ACE-11</a>]) e <code>/painel/tomada-de-contas</code>.
+Cada <code>[BUS-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
+<h2 id="151-busca-por-nome-ou-cnpj-em-painelempresas">15.1 Busca por nome ou CNPJ em <code>/painel/empresas</code></h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/15-busca-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/15-busca-1.svg" alt="Fluxograma 1 de 15 · Busca e filtros" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/15-busca-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    Q([&quot;Termo q (até 120 caracteres)&quot;]) --&gt; P[&quot;Palavras [BUS-01]: sem acento, 2 letras ou mais,&lt;br/&gt;sem de/da/do/e/ltda/me/sa/eireli,&lt;br/&gt;salvo sigla de 2 a 4 maiúsculas&quot;]
+    P --&gt; F1[&quot;1. Fila do score com os filtros [BUS-03]:&lt;br/&gt;nível, pasta, fator, e todas as palavras no nome&lt;br/&gt;ou os dígitos no CNPJ&quot;]
+    F1 --&gt; O1[&quot;Termo inteiro no nome primeiro [BUS-02];&lt;br/&gt;depois a ordem da fila; 25 por página&quot;]
+    P --&gt; F2{&quot;3 caracteres ou mais,&lt;br/&gt;ou 8 dígitos ou mais?&quot;}
+    F2 -- não --&gt; CURTO[&quot;Não procura no acervo&quot;]
+    F2 -- sim --&gt; AC[&quot;2. Acervo fora da fila [BUS-04]:&lt;br/&gt;Diário (CNPJ escrito ou pela razão, sem o aproximado), até 30&lt;br/&gt;SIGA (CNPJ de 14 dígitos), até 30&lt;br/&gt;sem repetir quem está na fila; ente público marcado&quot;]
+    AC --&gt; SF[&quot;3. Sanções de empresas fora da fila e do acervo [BUS-05]:&lt;br/&gt;só CNPJ de 14 dígitos (CEIS, CNEP, SIGA);&lt;br/&gt;vigentes primeiro; até 30&quot;]
+    SF --&gt; SU{&quot;Nada achado na fila nem no acervo,&lt;br/&gt;termo não curto e menos de 8 dígitos?&quot;}
+    SU -- sim --&gt; SG[&quot;4. Você quis dizer [BUS-06]: cada palavra contida&lt;br/&gt;no nome ou, com 5+ letras, a até 2 letras de diferença;&lt;br/&gt;ao menos uma aproximada; até 5, uma por raiz&quot;]
+    O1 &amp; AC &amp; SF &amp; SG --&gt; MSG[&quot;Mensagem de lista vazia [BUS-09]:&lt;br/&gt;separa &#x27;caiu no filtro&#x27;, &#x27;está no acervo sem indício&#x27;,&lt;br/&gt;&#x27;só há sanção&#x27;, &#x27;termo curto&#x27; e &#x27;nada no acervo&#x27;&quot;]</code></pre></details></figure>
+<p>Pessoa física nunca entra nas listas fora da fila: só CNPJ de 14 dígitos (CPF tem 11).</p>
+<h2 id="152-busca-por-numero-de-processo">15.2 Busca por número de processo</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/15-busca-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/15-busca-2.svg" alt="Fluxograma 2 de 15 · Busca e filtros" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/15-busca-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    E([&quot;processo (até 60 caracteres)&quot;]) --&gt; D[&quot;Só os dígitos&quot;]
+    D --&gt; L{&quot;Entre 8 e 40 dígitos? [BUS-07]&quot;}
+    L -- não --&gt; CURTO[&quot;Pede pelo menos 8 dígitos&quot;]
+    L -- sim --&gt; S16{&quot;16 dígitos?&quot;}
+    S16 -- sim --&gt; SEI[&quot;Lê como SEI-XXXXXX/XXXXXX/XXXX&lt;br/&gt;e procura por trecho&quot;]
+    S16 -- não --&gt; NUM[&quot;Compara os dígitos do processo escrito&lt;br/&gt;(sem SEI, hífen, barra, ponto e espaço)&quot;]
+    SEI &amp; NUM --&gt; DI[&quot;Diário: instrumentos e licitações do processo;&lt;br/&gt;CNPJ escrito ou pela razão, sem o aproximado;&lt;br/&gt;uma linha por empresa, com os papéis&quot;]
+    SEI &amp; NUM --&gt; SI[&quot;SIGA: fornecedores com CNPJ de 14 dígitos&lt;br/&gt;no mesmo processo, até 30&quot;]
+    DI &amp; SI --&gt; NV[&quot;Nível da fila ao lado de cada empresa,&lt;br/&gt;ou &#x27;sem indício na fila&#x27; [BUS-08]&quot;]</code></pre></details></figure>
+<h2 id="153-tomada-de-contas">15.3 Tomada de contas</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/15-busca-3.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/15-busca-3.svg" alt="Fluxograma 3 de 15 · Busca e filtros" loading="lazy"></a><figcaption>Fluxograma 3. <a href="/painel/auditoria/desenho/15-busca-3.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart LR
+    M([&quot;Matérias classificadas (11-tomada-de-contas)&quot;]) --&gt; F[&quot;Filtros [BUS-10]: ano, pasta, categoria;&lt;br/&gt;30 por página&quot;]
+    M --&gt; P[&quot;Processos citados → empresas [BUS-11]:&lt;br/&gt;8 a 40 dígitos; Diário sem aproximado;&lt;br/&gt;SIGA com CNPJ de 14 dígitos&quot;]</code></pre></details></figure>

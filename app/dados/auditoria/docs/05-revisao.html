@@ -1,0 +1,69 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>app/Empresas.php</code> (<code>marcarDuvida</code>, <code>guardarParecer</code>, <code>marcarFalsoPositivo</code>, <code>decidirDuvida</code>, <code>revogarFalsoPositivo</code>, <code>descartar</code>, <code>pacoteIa</code>), tabela <code>risco_revisao</code> (migrações 044 e 045).
+Quem pode o quê: o link do painel só faz <strong>dúvida</strong> e <strong>parecer</strong> ([<a class="regra-id" href="/painel/auditoria?doc=catalogo#ACE-06">ACE-06</a>]); falso positivo, decisão de dúvida e desfazer ficam em <code>/interno</code>.
+Cada <code>[REV-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
+<h2 id="51-estados-de-um-fator-em-um-alvo-empresa-ou-contrato">5.1 Estados de um fator em um alvo (empresa ou contrato)</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/05-revisao-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/05-revisao-1.svg" alt="Fluxograma 1 de 05 · Revisão humana: dúvida, parecer de IA e falso positivo" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/05-revisao-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>stateDiagram-v2
+    [*] --&gt; Valendo: fator calculado pelo score
+    Valendo --&gt; EmDuvida: marcarDuvida (painel ou interno) [REV-03]
+    Valendo --&gt; EmDuvida: guardarParecer sem dúvida ativa abre uma [REV-04]
+    EmDuvida --&gt; EmDuvida: guardarParecer substitui o parecer [REV-04]
+    EmDuvida --&gt; Valendo: decidirDuvida = manter (só interno) [REV-06]
+    EmDuvida --&gt; FalsoPositivo: decidirDuvida = falso_positivo (só interno), leva o parecer [REV-06]
+    Valendo --&gt; FalsoPositivo: marcarFalsoPositivo (só interno) [REV-05]
+    FalsoPositivo --&gt; Valendo: revogarFalsoPositivo (só interno) [REV-07]
+
+    note right of Valendo
+        soma pontos
+    end note
+    note right of EmDuvida
+        continua somando pontos
+        (dúvida não absolve)
+    end note
+    note right of FalsoPositivo
+        sai da conta, aparece riscado
+        com motivo, autor e data
+    end note</code></pre></details></figure>
+<p>Nenhuma linha de <code>risco_revisao</code> é apagada: decidir ou desfazer grava data, autor e motivo da revogação.
+No máximo uma marcação ativa por alvo, chave e fator ([<a class="regra-id" href="/painel/auditoria?doc=catalogo#REV-03">REV-03</a>], [<a class="regra-id" href="/painel/auditoria?doc=catalogo#REV-05">REV-05</a>]). A conferência e a gravação correm sob uma trava por alvo, chave e fator, para dois pedidos simultâneos não gravarem dúvida e falso positivo ao mesmo tempo ([<a class="regra-id" href="/painel/auditoria?doc=catalogo#REV-10">REV-10</a>]); se ainda assim houver duas ativas (gravadas antes da trava), o falso positivo prevalece sobre a dúvida ([<a class="regra-id" href="/painel/auditoria?doc=catalogo#REV-11">REV-11</a>]).</p>
+<h2 id="52-validacoes-comuns">5.2 Validações comuns</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/05-revisao-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/05-revisao-2.svg" alt="Fluxograma 2 de 05 · Revisão humana: dúvida, parecer de IA e falso positivo" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/05-revisao-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    A([&quot;Pedido de marcação&quot;]) --&gt; B{&quot;Alvo é empresa ou contrato?&quot;}
+    B -- não --&gt; X[&quot;Erro: alvo inválido&quot;]
+    B -- sim --&gt; C{&quot;Chave: empresa = 8 dígitos;&lt;br/&gt;contrato = 1 a 191 caracteres&quot;}
+    C -- não --&gt; X2[&quot;Erro: chave inválida&quot;]
+    C -- sim --&gt; D{&quot;O fator existe nos pesos do alvo? [REV-02]&quot;}
+    D -- não --&gt; X3[&quot;Erro: fator inexistente&quot;]
+    D -- sim --&gt; E{&quot;Motivo com 15 a 1000 caracteres? [REV-01]&quot;}
+    E -- não --&gt; X4[&quot;Erro mostrado na tela; nada gravado&quot;]
+    E -- sim --&gt; F{&quot;Autor não vazio (até 100)&quot;}
+    F -- sim --&gt; OK[&quot;Segue para a ação&quot;]</code></pre></details></figure>
+<p>No painel, o autor é sempre <code>NOME (INSTITUIÇÃO) via link</code>, montado a partir do link, nunca do formulário ([<a class="regra-id" href="/painel/auditoria?doc=catalogo#ACE-07">ACE-07</a>]).</p>
+<h2 id="53-guardar-o-parecer-de-uma-ia">5.3 Guardar o parecer de uma IA</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/05-revisao-3.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/05-revisao-3.svg" alt="Fluxograma 3 de 05 · Revisão humana: dúvida, parecer de IA e falso positivo" loading="lazy"></a><figcaption>Fluxograma 3. <a href="/painel/auditoria/desenho/05-revisao-3.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    P([&quot;Analista cola o parecer de uma ferramenta de IA&quot;]) --&gt; V1{&quot;Ferramenta com 1 a 100 caracteres&lt;br/&gt;e parecer com 1 a 20.000?&quot;}
+    V1 -- não --&gt; X[&quot;Erro; nada gravado&quot;]
+    V1 -- sim --&gt; T[&quot;Transação&quot;]
+    T --&gt; AT{&quot;Há marcação ativa no alvo e fator?&quot;}
+    AT -- &quot;sim, dúvida&quot; --&gt; UP[&quot;Atualiza o parecer dessa dúvida&quot;]
+    AT -- &quot;sim, falso positivo&quot; --&gt; X2[&quot;Erro: já é falso positivo&quot;]
+    AT -- não --&gt; MD[&quot;Abre dúvida com o motivo informado&lt;br/&gt;(valida motivo) e grava o parecer [REV-04]&quot;]
+    UP --&gt; FIM[&quot;Parecer só é exibido (escapado):&lt;br/&gt;ajuda, não decide&quot;]
+    MD --&gt; FIM</code></pre></details></figure>
+<h2 id="54-pacote-de-consulta-a-ia-painelconsulta-ia">5.4 Pacote de consulta à IA (<code>/painel/consulta-ia</code>)</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/05-revisao-4.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/05-revisao-4.svg" alt="Fluxograma 4 de 05 · Revisão humana: dúvida, parecer de IA e falso positivo" loading="lazy"></a><figcaption>Fluxograma 4. <a href="/painel/auditoria/desenho/05-revisao-4.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    Q([&quot;alvo, chave, fator&quot;]) --&gt; V{&quot;Alvo e fator válidos, caso está no score&lt;br/&gt;e o fator aparece nele (valendo ou descartado)?&quot;}
+    V -- não --&gt; X[&quot;Erro&quot;]
+    V -- sim --&gt; M[&quot;Monta o texto [REV-08]:&lt;br/&gt;1. pergunta fixa (a decisão é do analista)&lt;br/&gt;2. fator, peso, fonte, detalhe, situação no portal, fundamento&lt;br/&gt;3. o caso (empresa ou contrato) e o cadastro&lt;br/&gt;4. os outros fatores do caso&lt;br/&gt;5. fontes e datas dos dados&lt;br/&gt;6. até 5 casos parecidos já revisados:&lt;br/&gt;só decisão e data, sem o motivo (texto livre de outro caso)&lt;br/&gt;7. cautelas fixas (homônimos, atraso do Diário, alcance da sanção...)&quot;]
+    M --&gt; PS[&quot;Troca nomes de pessoas por Pessoa A, Pessoa B...&lt;br/&gt;no texto e nos dados (mesmo pseudônimo nos dois)&quot;]
+    PS --&gt; OUT[&quot;Texto para copiar e legenda dos pseudônimos&quot;]</code></pre></details></figure>
+<h2 id="55-efeito-no-score">5.5 Efeito no score</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/05-revisao-5.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/05-revisao-5.svg" alt="Fluxograma 5 de 05 · Revisão humana: dúvida, parecer de IA e falso positivo" loading="lazy"></a><figcaption>Fluxograma 5. <a href="/painel/auditoria/desenho/05-revisao-5.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart LR
+    F([&quot;Fatores calculados do alvo&quot;]) --&gt; D{&quot;Marcação ativa no fator? [EMP-31]&quot;}
+    D -- &quot;falso positivo&quot; --&gt; R[&quot;Sai de fatores, vai para descartados&lt;br/&gt;com detalhe, motivo, autor, data e id&quot;]
+    D -- dúvida --&gt; K[&quot;Fica em fatores e vai também para em_duvida&quot;]
+    D -- nenhuma --&gt; K2[&quot;Fica em fatores&quot;]
+    R &amp; K &amp; K2 --&gt; S[&quot;Grupos, pontos e nível&lt;br/&gt;(02 e 04)&quot;]
+    S --&gt; C[&quot;Cache invalidado na hora pela&lt;br/&gt;versão das revisões [EMP-37]&quot;]</code></pre></details></figure>
+<h2 id="56-como-o-fator-aparece-na-tela">5.6 Como o fator aparece na tela</h2>
+<p>Em <code>/painel/empresa/...</code> e <code>/painel/contrato</code> [<a class="regra-id" href="/painel/auditoria?doc=catalogo#REV-09">REV-09</a>]: cada fator que conta mostra nome, peso, detalhe calculado, fonte e fundamento. Se está em dúvida, mostra motivo, autor e data da dúvida; se não, o formulário para marcar dúvida. O falso positivo aparece riscado, com motivo, autor e data. Todos têm o link para o pacote de consulta à IA.</p>

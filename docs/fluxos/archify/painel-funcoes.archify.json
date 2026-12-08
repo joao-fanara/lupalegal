@@ -1,0 +1,411 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "Painel de Indícios RJ: funções",
+  "locale": "pt-BR",
+  "quality_profile": "showcase",
+  "output": "docs/fluxos/archify/painel-funcoes.html",
+  "repository": {
+   "url": "https://github.com/joao-fanara/Portal-de-Normas-DOERJ.git",
+   "provider": "github",
+   "revision": "b54fab4fee2e1320e068b6db97ebf43cfcdf248b"
+  },
+  "parentHref": "painel-visao-geral.html"
+ },
+ "layout": {
+  "mode": "auto"
+ },
+ "components": [
+  {
+   "id": "scoreEmp",
+   "type": "backend",
+   "label": "Score por empresa",
+   "sublabel": "/empresas e /empresa",
+   "sources": [
+    {
+     "path": "app/Empresas.php",
+     "line": 2160,
+     "end_line": 2294,
+     "label": "riscos"
+    },
+    {
+     "path": "app/Empresas.php",
+     "line": 1144,
+     "end_line": 1169,
+     "label": "PESOS"
+    },
+    {
+     "path": "app/Empresas.php",
+     "line": 1449,
+     "end_line": 1529,
+     "label": "fatoresSiga"
+    }
+   ],
+   "explanation": "21 fatores, teto 100. Sanções, sócio sancionado, Receita, vínculos e sucessão, sócio com nome de servidor, valores e padrões de compra do SIGA. Só o mais grave de cada grupo conta; 50+ alto, 25+ médio. Ente público sai da fila. Ver docs/fluxos/02 e 03."
+  },
+  {
+   "id": "scoreCon",
+   "type": "backend",
+   "label": "Score por contrato",
+   "sublabel": "/contratos e /contrato",
+   "sources": [
+    {
+     "path": "app/Empresas.php",
+     "line": 2456,
+     "end_line": 2684,
+     "label": "riscosContratos"
+    },
+    {
+     "path": "app/Empresas.php",
+     "line": 2300,
+     "end_line": 2317,
+     "label": "PESOS_CONTRATO"
+    }
+   ],
+   "explanation": "14 fatores, teto 100. Sanção na assinatura, risco da empresa, emergencial e direta, emergencial irregular, aditivo após o fim, pago acima, vigência longa, muitos aditivos, rescisão, valor e prazo curto no PNCP. Ver docs/fluxos/04."
+  },
+  {
+   "id": "orgaos",
+   "type": "backend",
+   "label": "Exposição das pastas",
+   "sublabel": "/orgaos e /orgao",
+   "sources": [
+    {
+     "path": "app/Empresas.php",
+     "line": 2687,
+     "end_line": 2693,
+     "label": "EIXOS_ORGAO"
+    },
+    {
+     "path": "app/Empresas.php",
+     "line": 2703,
+     "end_line": 2737,
+     "label": "exposicaoOrgaos"
+    }
+   ],
+   "explanation": "5 eixos, percentis."
+  },
+  {
+   "id": "mapa",
+   "type": "backend",
+   "label": "Mapa",
+   "sublabel": "/mapa",
+   "sources": [
+    {
+     "path": "app/Mapa.php",
+     "line": 21,
+     "end_line": 37,
+     "label": "CAMADAS"
+    },
+    {
+     "path": "app/Mapa.php",
+     "line": 185,
+     "end_line": 261,
+     "label": "calcular"
+    }
+   ],
+   "explanation": "5 camadas por município. Sedes, execução, longe da sede, mesmo endereço e fracionamento, no nível do município. Contexto, não entra no score."
+  },
+  {
+   "id": "pacoteIa",
+   "type": "backend",
+   "label": "Pacote para IA",
+   "sublabel": "/consulta-ia",
+   "sources": [
+    {
+     "path": "app/Empresas.php",
+     "line": 1974,
+     "end_line": 2048,
+     "label": "pacoteIa"
+    },
+    {
+     "path": "app/Empresas.php",
+     "line": 1897,
+     "end_line": 1902,
+     "label": "pseudonimizar"
+    },
+    {
+     "path": "app/Empresas.php",
+     "line": 1830,
+     "end_line": 1837,
+     "label": "CAUTELAS_IA"
+    }
+   ],
+   "explanation": "Monta um texto com os dados do caso para o analista colar numa ferramenta externa. Troca por pseudônimos só os nomes completos (duas palavras ou mais) de pessoas já conhecidas e omite CPF; nome abreviado, nome dentro da razão social de empresário individual ou MEI e pessoa citada em texto livre do caso podem escapar. Dos casos parecidos de outros alvos vão só a decisão e a data, sem o motivo. O analista confere antes de enviar."
+  },
+  {
+   "id": "duvidaLink",
+   "type": "backend",
+   "label": "Dúvida e parecer",
+   "sublabel": "POST do link",
+   "explanation": "Quem tem o link só marca um fator como em dúvida e guarda o parecer colado da IA, com CSRF. Dúvida não absolve: o fator continua contando até a decisão na área interna. Nada é apagado.",
+   "sources": [
+    {
+     "path": "public/painel/index.php",
+     "line": 174,
+     "end_line": 209,
+     "label": "POST"
+    },
+    {
+     "path": "app/Empresas.php",
+     "line": 1645,
+     "end_line": 1656,
+     "label": "marcarDuvida"
+    },
+    {
+     "path": "app/Empresas.php",
+     "line": 1688,
+     "end_line": 1701,
+     "label": "guardarParecer"
+    }
+   ]
+  },
+  {
+   "id": "decisaoInterna",
+   "type": "security",
+   "label": "Decisão na área interna",
+   "sublabel": "/interno, senha do cPanel",
+   "explanation": "Só a equipe autenticada declara falso positivo, decide a dúvida e revoga uma decisão, sempre com autor, motivo e data. O falso positivo sai da conta da empresa ou do contrato e aparece riscado. Uma trava do banco impede gravar dúvida e falso positivo ao mesmo tempo; se houver os dois, vale o falso positivo. Nada é apagado.",
+   "sources": [
+    {
+     "path": "app/Empresas.php",
+     "line": 1628,
+     "end_line": 1638,
+     "label": "marcarFalsoPositivo"
+    },
+    {
+     "path": "app/Empresas.php",
+     "line": 1663,
+     "end_line": 1681,
+     "label": "decidirDuvida"
+    },
+    {
+     "path": "app/Empresas.php",
+     "line": 1741,
+     "end_line": 1753,
+     "label": "descartar"
+    }
+   ]
+  },
+  {
+   "id": "prazos",
+   "type": "backend",
+   "label": "Prazos",
+   "sublabel": "/prazos",
+   "sources": [
+    {
+     "path": "app/Prazos.php",
+     "line": 51,
+     "end_line": 132,
+     "label": "calcular"
+    },
+    {
+     "path": "app/Prazos.php",
+     "line": 258,
+     "end_line": 304,
+     "label": "resumo"
+    }
+   ],
+   "explanation": "Vence, venceu, sem vigência."
+  },
+  {
+   "id": "sancionados",
+   "type": "backend",
+   "label": "Sancionados",
+   "sublabel": "/sancionados",
+   "sources": [
+    {
+     "path": "app/Sancionados.php",
+     "line": 36,
+     "end_line": 106,
+     "label": "lista"
+    }
+   ],
+   "explanation": "Sanção federal vigente. Leitura pura: não cria fator. Mostra quem tem sanção federal vigente e contrato no SIGA, se a sanção alcança o Estado e se o contrato veio depois dela."
+  },
+  {
+   "id": "pncpPub",
+   "type": "backend",
+   "label": "Publicação no PNCP",
+   "sublabel": "/pncp",
+   "sources": [
+    {
+     "path": "app/PncpPublicacao.php",
+     "line": 29,
+     "end_line": 41,
+     "label": "atraso"
+    }
+   ],
+   "explanation": "Art. 94, fora do score."
+  },
+  {
+   "id": "fluxos",
+   "type": "backend",
+   "label": "Fluxos",
+   "sublabel": "/fluxos",
+   "sources": [
+    {
+     "path": "app/Fluxos.php",
+     "line": 10,
+     "end_line": 18,
+     "label": "periodos"
+    },
+    {
+     "path": "app/Fluxos.php",
+     "line": 29,
+     "end_line": 54,
+     "label": "comparar"
+    }
+   ],
+   "explanation": "Carteiras ano a ano."
+  },
+  {
+   "id": "tomadas",
+   "type": "backend",
+   "label": "Tomada de contas",
+   "sublabel": "/tomada-de-contas",
+   "sources": [
+    {
+     "path": "app/TomadasContas.php",
+     "line": 61,
+     "end_line": 97,
+     "label": "classificar"
+    },
+    {
+     "path": "app/TomadasContas.php",
+     "line": 145,
+     "end_line": 185,
+     "label": "materias"
+    }
+   ],
+   "explanation": "Classificação automática."
+  },
+  {
+   "id": "ia",
+   "type": "external",
+   "label": "Ferramenta de IA",
+   "sublabel": "fora do sistema; copiar e colar",
+   "explanation": "O painel não chama nenhuma IA. Gera um texto com os dados do caso (nomes de pessoas trocados por pseudônimos) para o analista colar numa ferramenta externa; o parecer volta colado num formulário e só é exibido, nunca decide."
+  }
+ ],
+ "connections": [
+  {
+   "from": "scoreEmp",
+   "to": "scoreCon",
+   "label": "nível da empresa",
+   "id": "b11-scoreEmp-scoreCon"
+  },
+  {
+   "from": "scoreCon",
+   "to": "orgaos",
+   "label": "contagem por pasta",
+   "id": "b12-scoreCon-orgaos"
+  },
+  {
+   "from": "scoreEmp",
+   "to": "mapa",
+   "label": "alto e médio",
+   "id": "b13-scoreEmp-mapa"
+  },
+  {
+   "from": "scoreCon",
+   "to": "mapa",
+   "label": "alto e médio",
+   "id": "b14-scoreCon-mapa"
+  },
+  {
+   "from": "scoreEmp",
+   "to": "pacoteIa",
+   "label": "caso e fatores",
+   "id": "b15-scoreEmp-pacoteIa"
+  },
+  {
+   "from": "decisaoInterna",
+   "to": "scoreEmp",
+   "label": "tira falso positivo",
+   "id": "b16-decisaoInterna-scoreEmp"
+  },
+  {
+   "from": "decisaoInterna",
+   "to": "scoreCon",
+   "label": "tira falso positivo",
+   "id": "b19-decisaoInterna-scoreCon"
+  },
+  {
+   "from": "duvidaLink",
+   "to": "decisaoInterna",
+   "label": "dúvida a decidir",
+   "variant": "dashed",
+   "id": "b20-duvidaLink-decisaoInterna"
+  },
+  {
+   "from": "pacoteIa",
+   "to": "ia",
+   "label": "texto copiado",
+   "variant": "dashed",
+   "id": "b17-pacoteIa-ia"
+  },
+  {
+   "from": "ia",
+   "to": "duvidaLink",
+   "label": "parecer colado",
+   "variant": "dashed",
+   "id": "b18-ia-duvidaLink"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "slate",
+   "title": "Dados",
+   "items": [
+    "Todas as funções leem o MySQL do cron",
+    "Scores, prazos e mapa ficam em cache por versão"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Fora do score",
+   "items": [
+    "Sancionados, PNCP, fluxos, tomada de contas e mapa só mostram"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Revisão",
+   "items": [
+    "Pelo link: dúvida e parecer",
+    "Falso positivo e decisão: só na área interna, com autor e motivo"
+   ]
+  },
+  {
+   "dot": "cyan",
+   "title": "Ressalvas",
+   "items": [
+    "Indício para verificação, não prova",
+    "Pesos são escolha do projeto, sem norma que os imponha",
+    "Valor alto pesa igual para R$ 10 milhões e para R$ 1 bilhão",
+    "O PDF do Diário não tem valor legal; cite a edição oficial"
+   ]
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "Telas do /painel (rota no subtítulo)",
+   "wraps": [
+    "scoreEmp",
+    "scoreCon",
+    "orgaos",
+    "mapa",
+    "pacoteIa",
+    "duvidaLink",
+    "prazos",
+    "sancionados",
+    "pncpPub",
+    "fluxos",
+    "tomadas"
+   ]
+  }
+ ]
+}
