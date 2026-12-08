@@ -1,0 +1,103 @@
+"""Grava o cadastro e os vínculos de tools/receita_vinculos.py em `empresa_receita`, `empresa_vinculo` e
+`empresa_vinculo_detalhe` (este último só a área restrita lê).
+
+    python tools/doerj_vinculos.py --exportar CNPJS.tsv                  # CNPJs das contratadas, para a busca local
+    ssh ... "python tools/doerj_vinculos.py SAIDA.json 2026-10 -" < DETALHE.csv   # substitui tudo; detalhe pela entrada padrão
+
+Aplicar antes a migração 037. DETALHE.csv tem dado pessoal (nome de sócio, CPF mascarado, contatos): apague a
+cópia do servidor depois de gravar.
+"""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import sys
+
+try:
+    from .doerj_prazos import ligar
+    from .doerj_siga import conferir_cnpj_texto
+except ImportError:
+    from doerj_prazos import ligar
+    from doerj_siga import conferir_cnpj_texto
+
+TIPOS = {'socio', 'sociedade', 'endereco', 'telefone', 'email'}
+# Migrações 047 e 053. Se o JSON não trouxer a chave (arquivo antigo), o valor que já está no banco é mantido.
+LOCAL = ('natureza', 'porte', 'municipio_receita', 'municipio_ibge', 'municipio_nome', 'cep', 'bairro', 'capital_social')
+
+
+def aplicar(conexao, dados: dict, edicao: str, detalhes: list[list[str]] | None = None) -> tuple[int, int, int]:
+    def antigos(cur) -> dict[str, tuple]:
+        if not any(k not in e for e in dados['empresas'] for k in LOCAL):
+            return {}
+        cur.execute('SELECT raiz,' + ','.join(LOCAL) + ' FROM empresa_receita')
+        return {r[0]: tuple(r[1:]) for r in cur.fetchall()}
+
+    def novos(e: dict, antes: dict) -> tuple:
+        velho = antes.get(e['raiz'], (None,) * len(LOCAL))
+        return tuple(e[k] if k in e else velho[i] for i, k in enumerate(LOCAL))
+
+    vinculos = sorted({(min(v['a'], v['b']), max(v['a'], v['b']), v['tipo'], edicao)
+                       for v in dados['vinculos'] if v['tipo'] in TIPOS and v['a'] != v['b']})
+    pares = {(a, b, t) for a, b, t, _ in vinculos}
+    det = [(min(a, b), max(a, b), t, texto[:500]) for a, b, t, texto in (detalhes or [])
+           if (min(a, b), max(a, b), t) in pares]
+    try:
+        with conexao.cursor() as cur:
+            antes = antigos(cur)
+            empresas = [(e['raiz'], e.get('abertura'), e.get('situacao'), e.get('uf'), (e.get('razao_social') or '')[:300] or None,
+                         e.get('cnae'), e.get('data_situacao'), edicao) + novos(e, antes) for e in dados['empresas']]
+            for tabela in ('empresa_vinculo_detalhe', 'empresa_vinculo', 'empresa_receita'):
+                cur.execute('DELETE FROM ' + tabela)
+            cur.executemany('INSERT INTO empresa_receita (raiz,abertura,situacao,uf,razao_social,cnae,data_situacao,edicao,' + ','.join(LOCAL)
+                            + ') VALUES (' + ','.join(['%s'] * (8 + len(LOCAL))) + ')', empresas)
+            cur.executemany('INSERT INTO empresa_vinculo (raiz_a,raiz_b,tipo,edicao) VALUES (%s,%s,%s,%s)', vinculos)
+            cur.executemany('INSERT INTO empresa_vinculo_detalhe (raiz_a,raiz_b,tipo,detalhe) VALUES (%s,%s,%s,%s)', det)
+            # Com o titular de cada CNPJ carregado, confere o CNPJ escrito no Diário (migração 039).
+            conferir_cnpj_texto(cur)
+        conexao.commit()
+    except Exception:
+        conexao.rollback()
+        raise
+    return len(empresas), len(vinculos), len(det)
+
+
+def cnpjs(conexao) -> list[str]:
+    with conexao.cursor() as cur:
+        # O Diário (aproximado pede conferência) e o SIGA (A8, 26/11/2026: a fila de risco cobre as contratadas sem contrato lido no Diário).
+        cur.execute('SELECT COALESCE(e.cnpj, r.cnpj) FROM contratacao_empresa e'
+                    ' LEFT JOIN empresa_cnpj_razao r ON r.nome_normalizado = e.nome_normalizado AND e.cnpj IS NULL'
+                    " WHERE COALESCE(e.cnpj, r.cnpj) IS NOT NULL AND (e.cnpj IS NOT NULL OR r.origem <> 'aproximada')"
+                    " UNION SELECT cnpj FROM siga_contrato WHERE cnpj REGEXP '^[0-9]{14}$'")   # UNION já tira as repetições
+        return sorted(r[0] for r in cur.fetchall())
+
+
+def main() -> int:
+    a = sys.argv[1:]
+    if len(a) not in (2, 3):
+        sys.exit(__doc__)
+    c = ligar()
+    try:
+        if a[0] == '--exportar':
+            lista = cnpjs(c)
+            with open(a[1], 'w', encoding='utf-8', newline='') as f:
+                f.write('\n'.join(lista) + '\n')
+            print(len(lista), 'CNPJs gravados em', a[1])
+        else:
+            with open(a[0], encoding='utf-8') as f:
+                dados = json.load(f)
+            detalhes = None
+            if len(a) == 3:
+                # Detalhe tem DADO PESSOAL: só pela entrada padrão ("-"), sem arquivo no servidor (ver doerj_socios.py).
+                if a[2] != '-':
+                    sys.exit('O detalhe tem dado pessoal: passe "-" e mande o CSV pela entrada padrão do ssh.')
+                f = io.TextIOWrapper(sys.stdin.buffer, encoding='utf-8-sig', newline='')
+                detalhes = [l[:4] for l in list(csv.reader(f, delimiter=';'))[1:] if len(l) >= 4]
+            print('%d empresas, %d vínculos e %d detalhes gravados' % aplicar(c, dados, a[1], detalhes))
+    finally:
+        c.close()
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

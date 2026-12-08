@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">CGU: como o painel escolhe e confere o arquivo</title>
+  <desc id="d">O coletor tenta o arquivo de hoje, que dá erro 403 até ser publicado, e volta até 7 dias. Antes de gravar, confere se é um zip válido, com o cabeçalho esperado e o número mínimo de linhas. Se falhar, ficam os dados anteriores.</desc>
+  <rect width="1200" height="520" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">CGU: como o painel escolhe e confere o arquivo</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Exemplo fictício de um dia em que o arquivo de hoje ainda não saiu.</text>
+  <text x="50" y="128" font-size="22" font-weight="700" fill="#17323a">Procura o arquivo do dia e volta até 7 dias</text>
+  <g stroke="#c9d3d4" fill="#f4f8f7">
+    <rect x="50" y="145" width="120" height="90" rx="10" stroke="#b4532a" stroke-width="3" fill="#ffffff"/><rect x="190" y="145" width="120" height="90" rx="10" stroke="#1b8b80" stroke-width="3" fill="#ffffff"/>
+    <rect x="330" y="145" width="120" height="90" rx="10"/><rect x="470" y="145" width="120" height="90" rx="10"/><rect x="610" y="145" width="120" height="90" rx="10"/><rect x="750" y="145" width="120" height="90" rx="10"/><rect x="890" y="145" width="120" height="90" rx="10"/><rect x="1030" y="145" width="120" height="90" rx="10"/>
+  </g>
+  <g font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">
+    <text x="110" y="179">Hoje</text><text x="250" y="179">1 dia</text><text x="390" y="179">2 dias</text><text x="530" y="179">3 dias</text><text x="670" y="179">4 dias</text><text x="810" y="179">5 dias</text><text x="950" y="179">6 dias</text><text x="1090" y="179">7 dias</text>
+  </g>
+  <g font-size="20" text-anchor="middle">
+    <text x="110" y="214" fill="#b4532a" font-weight="700">erro 403</text><text x="250" y="214" fill="#1b8b80" font-weight="700">baixou</text>
+    <g fill="#4a646d"><text x="390" y="214">não usado</text><text x="530" y="214">não usado</text><text x="670" y="214">não usado</text><text x="810" y="214">não usado</text><text x="950" y="214">não usado</text><text x="1090" y="214">não usado</text></g>
+  </g>
+  <text x="180" y="276" font-size="20" fill="#4a646d" text-anchor="middle">tenta o dia anterior</text>
+  <text x="50" y="338" font-size="22" font-weight="700" fill="#17323a">Antes de gravar, confere o arquivo</text>
+  <g fill="#f4f8f7" stroke="#d3dfde"><rect x="40" y="355" width="350" height="70" rx="12"/><rect x="425" y="355" width="350" height="70" rx="12"/><rect x="810" y="355" width="350" height="70" rx="12"/></g>
+  <g font-size="20" fill="#17323a"><text x="64" y="397">1. É um zip válido</text><text x="449" y="397">2. Tem o cabeçalho esperado</text><text x="834" y="397">3. Tem o mínimo de linhas</text></g>
+  <text x="600" y="480" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">Se alguma conferência falha, ficam os dados do último arquivo bom.</text>
+</svg>

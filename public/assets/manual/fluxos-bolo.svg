@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">A fatia cresceu porque o bolo encolheu</title>
+  <desc id="d">Exemplo fictício: em 2025 a Fundação Y contratou R$ 10 milhões e a Empresa Beta ficou com R$ 1 milhão, 10%. Em 2026 a fundação contratou R$ 2 milhões e a Beta ficou com R$ 800 mil, 40%. A fatia subiu, o dinheiro da Beta caiu.</desc>
+  <rect width="1200" height="680" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">A fatia cresceu porque o bolo encolheu</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Exemplo fictício. O tamanho de cada bolo é o total que a Fundação Y contratou no ano.</text>
+
+  <!-- 2025 -->
+  <circle cx="320" cy="320" r="160" fill="#c9d3d4"/>
+  <path d="M320 320 L320 160 A160 160 0 0 1 414.0 190.6 Z" fill="#1b8b80"/>
+  <text x="320" y="530" font-size="26" font-weight="700" fill="#17323a" text-anchor="middle">2025</text>
+  <text x="320" y="562" font-size="20" fill="#4a646d" text-anchor="middle">Total da fundação: R$ 10 milhões</text>
+  <line x1="390" y1="200" x2="470" y2="140" stroke="#17323a" stroke-width="2"/>
+  <text x="478" y="136" font-size="20" fill="#17323a">Beta: R$ 1 milhão = <tspan font-weight="700">10%</tspan></text>
+
+  <!-- seta -->
+  <line x1="560" y1="320" x2="700" y2="320" stroke="#4a646d" stroke-width="4"/>
+  <path d="M700 308 L722 320 L700 332 Z" fill="#4a646d"/>
+
+  <!-- 2026: raio proporcional à raiz do total (área = valor) -->
+  <circle cx="900" cy="320" r="72" fill="#c9d3d4"/>
+  <path d="M900 320 L900 248 A72 72 0 0 1 942.3 378.2 Z" fill="#1b8b80"/>
+  <text x="900" y="530" font-size="26" font-weight="700" fill="#17323a" text-anchor="middle">2026</text>
+  <text x="900" y="562" font-size="20" fill="#4a646d" text-anchor="middle">Total da fundação: R$ 2 milhões</text>
+  <line x1="955" y1="290" x2="1000" y2="230" stroke="#17323a" stroke-width="2"/>
+  <text x="900" y="200" font-size="20" fill="#17323a">Beta: R$ 800 mil = <tspan font-weight="700">40%</tspan></text>
+
+  <!-- conclusao -->
+  <rect x="40" y="596" width="1120" height="56" rx="12" fill="#fbeee8" stroke="#b4532a"/>
+  <text x="60" y="631" font-size="20" fill="#17323a">Ganho de <tspan font-weight="700">+30 p.p.</tspan>, mas a Beta recebeu <tspan font-weight="700">R$ 200 mil a menos</tspan>. Pergunte primeiro: por que o total da fundação caiu?</text>
+</svg>

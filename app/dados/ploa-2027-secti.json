@@ -1,0 +1,22 @@
+{
+  "ano": 2027,
+  "fonte": "PLOA 2027, SEPLAG-RJ: Volume I, Anexo II (função 19, p. 34) e Volume I, p. 177 (mínimo da FAPERJ); Volume II e PDF da SECTI. Valores conferidos à mão pela equipe do portal.",
+  "funcao": {"codigo": 19, "nome": "Ciência e Tecnologia", "total": 1182896320, "tesouro": 946792380, "outras": 236103940, "pagina": "Vol. I, Anexo II, p. 34"},
+  "unidades": [
+    {"codigo": "40410", "nome": "FAPERJ", "total": 770021868},
+    {"codigo": "40610", "nome": "FATEC", "total": 199006548},
+    {"codigo": "58350", "nome": "Proderj", "total": 179074848},
+    {"codigo": "40010", "nome": "SECTI", "total": 22959925},
+    {"codigo": "58010", "nome": "Secretaria de Transformação Digital", "total": 11823131},
+    {"codigo": "22010", "nome": "Secretaria de Desenvolvimento Econômico", "total": 10000}
+  ],
+  "faperj": {
+    "receita_tributaria_liquida": 38020893423,
+    "percentual": 2,
+    "artigo": "art. 332 da Constituição Estadual",
+    "minimo": 760417868,
+    "convenio_uniao": 9604000,
+    "total_projeto": 770021868,
+    "pagina": "Vol. I, p. 177"
+  }
+}

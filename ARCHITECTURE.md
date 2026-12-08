@@ -1,0 +1,426 @@
+# ARCHITECTURE.md — Portal de Normas DOERJ
+
+## Fluxogramas de auditoria do painel — 06/12/2026
+
+A pedido do usuário, a lógica do `/painel/` foi traduzida em fluxogramas para auditoria das regras de negócio por pessoas e por outros sistemas: [docs/fluxos](docs/fluxos/README.md). Estado em 06/12/2026, depois do parecer de auditoria independente da mesma noite.
+
+**O que existe.** Dezessete documentos Mermaid escritos a partir do código; o catálogo `docs/fluxos/regras.json` (id, arquivo, função, trecho literal, linha, regra e efeito), com o total anunciado no README; e `docs/fluxos/cobertura.json`, que classifica cada chamada e cada função das telas como regra do catálogo ou apresentação. Travas: `tools/conferir_fluxos.py` deriva a linha de cada regra do trecho literal e acusa trecho sumido; `tests/test_fluxos.py` trava rotas, fatores, pesos, códigos de regra, cobertura e o total anunciado.
+
+**Diagramas interativos (archify).** Duas páginas, visão geral e funções, geradas por `tools/archify_painel.py` com o archify na versão fixada (`ARCHIFY_VERSAO`, hoje 3.3.5, de github.com/tt-a1i/archify). As caixas citam código por âncora (`docs/fluxos/archify/ancoras.json`: símbolo definido ou trecho com início e fim), nunca por número de linha escrito à mão; o gerador calcula as linhas, exige que o código citado seja igual ao do commit fixado nos links e grava `autenticacao.json` com gerador, versão, revisão, data e SHA-256. A interface sai em pt-BR (`pt-BR.json`, base `examples/locales/pt.json` do archify, Apache-2.0, completada aqui). `tests/test_archify.py` refaz a conta sem Node: trecho começa no símbolo, página e fonte citam o mesmo, `lang="pt-BR"`, números de fatores iguais a `Empresas::PESOS`/`PESOS_CONTRATO`, nenhum cartão anuncia total de regras e o SHA-256 confere.
+
+**Tela no painel.** `/painel/auditoria` lê só arquivos gerados em `app/dados/auditoria` por `tools/auditoria_painel.py`, no padrão do manual, com `docs/fluxos` como fonte única. Os fluxogramas são pré-desenhados em SVG pelo mermaid-cli (sem `foreignObject`, sem script), porque a CSP do painel não admite o Mermaid no navegador; um hash do texto e da configuração permite verificar sem o mermaid-cli. Os arquivos saem por rota PHP com lista fechada de nomes, sessão obrigatória e CSP por tipo (ACE-17). A página "Autenticação da peça" mostra a ficha e o SHA-256 de cada arquivo servido, e diz o que ainda não existe: ato de adoção da metodologia, norma de credenciamento de quem recebe o link e política de retenção.
+
+**Alternativas avaliadas.** archify (Apache-2.0): bom para apresentação, não analisa PHP e limita três trechos por caixa, por isso é camada sobre o Mermaid e não a fonte. DMN (bpmn-io), code2flow, dephpend, Deptrac e tbls: estrutura ou ER, não regra. A busca no GitHub pela API não estava disponível na sessão; a comparação está em `docs/fluxos/README.md`.
+
+O menu compartilhado apresenta **Fluxos** no grupo **Cruzamentos** e **Auditoria** no grupo **Ajuda**, com o mesmo destino no desktop e no celular.
+
+## Exploração dos fluxos estaduais — 03/12/2026
+
+O gráfico (04/12/2026) é de halteres, uma linha por empresa com o ponto do ano anterior e o do ano atual, com escala fixa de 0 a 100% do total da unidade, seleção das empresas na ordem escolhida e o saldo agregado em Demais fornecedores.
+
+A exploração em /painel/fluxos usa o roteamento autenticado existente, agrega por unidade literal e CNPJ completo e conserva todos os fornecedores no denominador. O gráfico usa SVG local e os valores registrados de instrumentos ativos e encerrados.
+
+
+## Identidade e leitura do painel — 03/12/2026
+
+**Decisão de apresentação.** O layout PHP já compartilha o cabeçalho entre as rotas e escolhe o tema pelo cookie. A revisão usa esse ponto para a marca, ícones locais e controles de acesso e tema. A Visão geral reúne busca e acesso ao mapa e mantém cada indicador ligado à sua base de cálculo. A ilustração territorial usa a malha do projeto. O mapa de dados continua na sua própria rota.
+
+Foram comparados o agrupamento de navegação e os cartões do [Tabler (MIT)](https://github.com/tabler/tabler) com os painéis de métricas do [Grafana (AGPL-3.0)](https://github.com/grafana/grafana). Adotamos a organização por tarefa e a apresentação conjunta de valor, unidade e contexto em PHP e CSS locais. Importar os componentes exigiria Bootstrap ou a pilha de visualização do Grafana para controles que o painel já renderiza no servidor.
+
+## Prazos críticos no painel (/painel/prazos) — 2026-12-03
+
+**Publicado em 03/12/2026, sem migração.** `app/Prazos.php` lê `contratacao_instrumento` com `JOIN atos` e reaproveita `Contratacoes::agruparContratos` — um item por contrato ou ata (entidade + processo + tipo + número), com original e aditivos juntos e o último instrumento que trouxe `fim`. A consulta já restringe a janela de atenção no SQL: `fim` nulo, entre −90 e +90 dias, ou data invertida (`fim < assinatura`/`fim < início`). Isso evita carregar os 73 mil instrumentos do Estado inteiro em cada acesso; a medição de 03/12/2026 deu ~24 mil linhas e ~20 mil grupos na janela, contra 73 mil linhas e 58 mil grupos no acervo total.
+
+**Recorte e pasta.** `opcoesPastas()` monta o filtro com "Todas as pastas" (padrão), "SECTI e vinculadas", "Só SECTI", as vinculadas e as pastas reconhecidas por `Empresas::pastas()`. `consulta()` resolve: `sistema` = `entidade_sistema IS NOT NULL`; `secti`/vinculada = `Acervo::ondeEntidade`; pasta estadual = `entidade_sistema IS NULL AND orgao_slug IN (slugsDaPasta)`; vazio = `entidade_sistema IS NOT NULL OR orgao_slug IN (slugsReconhecidos)`. As linhas fora da SECTI têm `entidade_sistema` canonicalizada por `Empresas::canonico(orgao_slug)` antes do agrupamento. A pública `/prazos` não mudou: continua SECTI.
+
+**Sobre o grupo.** Calcula `servicoContinuado` (frase explícita no objeto), `obra` (`Empresas::categoriaObjeto`) e `inconsistenciaDatas` (no instrumento da vigência). O resumo separa vencidos recentes (90 dias), janelas cumulativas de 30/60/90, sem vigência, rescisão, serviços continuados, obras e datas invertidas. `selecionar()` aplica os filtros sem paginar; `filtrar()` pagina; `porMes()` conta os vencimentos por mês e faixa de urgência para o gráfico de barras empilhadas.
+
+**PNCP, origem e cache.** `pncpInconsistentes` usa o mesmo critério de `PncpPublicacao::atraso` e monta o link pelo `numero_controle`. `fontes()` lê `Acervo::ultimaEdicao`, `empresa_receita.edicao`, `siga_extracao` e `pncp_contrato.coletado`. `Prazos::dados` usa `Interno::emCache('prazos-<pasta>-<AAAAMMDD>')`: a chave inclui o dia e a pasta; o cache do `Interno` inclui a última edição do Diário. `?atualizar=1` passa `$forcar = true`. Não há auto-refresh.
+
+**Rota e view.** `GET /painel/prazos` em `public/painel/index.php`, depois de `/painel/contratos`; `app/Views/painel/prazos.php` renderiza no servidor, sem dependência nova, com tabela em `.tabela-rolagem`, filtros GET, gráfico SVG mensal em `.grafico-mes__rolagem` e blocos laterais de origem, serviços continuados, obras e janela. O menu de `_layout.php` ganhou "Prazos críticos". Nada aqui entra em `Empresas::PESOS` ou `PESOS_CONTRATO`.
+
+**Provas.** `tests/provar_prazos.php` cria `doerj_prazos_teste`, aplica as migrações e cobre as regras puras, o recorte de sistema/todas/pasta, a janela, o resumo, os filtros, a ordenação, o gráfico mensal, a origem e o cache. `tests/provar_painel_http.php` cobre a rota com e sem sessão, o menu, a ausência de `style`/script inline e a ausência de erro PHP. `tests/test_manual_painel.py` confere a rota e o menu no manual. `app/dados/manual-painel.html` é regenerado com `python tools/manual_painel.py`.
+
+## Backfill de vigência (2026-12-03)
+
+**Implementado e aplicado em produção.** `tools/doerj_contratacoes.py` ganhou `reprocessar(conexao, aplicar, limite)`: lê as linhas de `contratacao_instrumento` com `fim IS NULL`, reexecuta `instrumentos()` sobre o `ato_corpo` já guardado e casa a linha com o instrumento relido por `ato_id`+`ordem`+título normalizado (título único como segunda opção; sem casamento, não grava). Quando acha data, atualiza só `inicio`, `fim` e `como`, e somente na linha ainda com `fim` nulo. O padrão é medição a seco; `--aplicar` grava em uma transação; `--limite` serve às provas. Rodar de novo devolve `com_data=0`, porque as linhas recuperadas deixam de ser candidatas.
+
+**Leitura.** `tools/doerj_prazos.py` passou a aceitar rótulo exato ou começo de rótulo (`PRAZO DE VIGÊNCIA DO CONTRATO`), sem mudar a regra de duração/assinatura. A prova de carga (`tests/provar_contratacoes_carga.py`) cobre dry-run, aplicação, data esperada e idempotência; `tests/test_doerj_contratacoes.py` cobre o rótulo e o casamento.
+
+**Resultado (03/12/2026).** 20.342 linhas com `fim` nulo; 359 com data nova; 19.981 sem data (a maioria acessório sem termo próprio); 2 sem casamento; 0 erro. A tela caiu de 16.167 para 15.877 grupos sem vigência. O backup do banco foi `doerj-var/backups/doerj-20261203-091616.sql.gz`. O vínculo de acessórios ao contrato original não entrou nesta etapa.
+
+## Manual do Painel de Indícios RJ (2026-11-28)
+
+- **Fonte:** `docs/manual-painel.md` (markdown, as figuras em `public/assets/manual/*.png`). Nunca se edita o HTML.
+- **Gerador:** `tools/manual_painel.py` (stdlib + `markdown`, extensões `tables` e `toc`) grava `app/dados/manual-painel.html`, que **vai no commit**: o servidor não roda Python no pedido. Acrescenta o sumário, o `target="_blank"` dos links externos, a rolagem das tabelas, `loading="lazy"` nas imagens, e recusa `style=""` (CSP). `--verificar` não grava e sai com 1 se o HTML gravado estiver desatualizado.
+- **Página:** rota `GET /painel/manual` em `public/painel/index.php` (mesma proteção das outras), view `app/Views/painel/manual.php` (lê o HTML dentro de `<article class="manual">`), item "Manual" no menu de `_layout.php`; estilo em `public/assets/css/painel.css` (`.manual*`).
+- **Trava:** `tests/test_manual_painel.py` (roda no `unittest discover` do CI) confere o HTML em dia, as rotas do roteador, as chaves de `PESOS` e `PESOS_CONTRATO`, a última tipologia de `docs/indicios/catalogo.yml` e os links do menu contra o markdown. O CI instala `markdown` por `requirements.txt`.
+
+## Tomada de contas no Diário (/painel/tomada-de-contas) — 2026-11-30
+
+**Implementado localmente.** `app/TomadasContas.php` consulta o acervo pelo índice de texto completo (a mesma peneira de `Acervo::TAC_BUSCA`, com "tomada de contas" e "tomadas de contas") e classifica cada matéria por regras de texto (`classificar`: especial, instauração, comissão, revogação ou alteração, aviso, contexto). `materias()` lê todas as linhas de uma vez (o total é pequeno, na casa das centenas) e filtra/pagina em PHP — o que mantém o filtro de categoria correto. `trecho()` extrai a janela ao redor da menção. A view `app/Views/painel/tomada-de-contas.php` lista com filtros de ano, órgão e tipo, e link para `/ato/{id}`.
+
+**No grafo da empresa.** `TomadasContas::daEmpresa($raiz)` acha as matérias de tomada de contas cujo texto traz um CNPJ com a raiz da empresa; não valida os dígitos verificadores de propósito — é "mencionada no texto", e o link leva à publicação. `app/Views/painel/_grafo.php` ganhou o nó `tomada` (pentágono, anel direito r 250, 0–100°), e `empresa.php` passa as tomadas ao grafo e as lista em texto. Sem tomadas, o desenho é byte a byte o de antes (o teste de identidade do SVG continua valendo).
+
+**Cruzamento pelo SEI.** `TomadasContas::empresasPorProcessos($processos)` casa os processos das matérias com `contratacao_instrumento.processo` e `licitacao_publicacao.processo` (pelos dígitos, a mesma regra de `Empresas::porProcesso`) e com `siga_contrato.processo_digitos`, devolvendo as empresas (nome/raiz/órgão). A página liga cada processo à busca `/painel/empresas?processo=…` e lista as empresas vinculadas.
+
+## Empresas e CNPJ nas contratações — estado e desenho proposto (2026-11-24)
+
+**Hoje.** `contratacao_instrumento.partes` (migração `024`) é texto livre de até 500 caracteres, lido do campo PARTES do extrato por `tools/doerj_contratacoes.py`, e
+mistura órgão e empresa ("ESTADO DO RJ/SECTI E EMPRESA X LTDA"). `licitacao_publicacao` não tem campo de empresa, só `trecho`. Não há CNPJ em nenhuma tabela.
+Medido em 2026-11-24 sobre `dados/materias-2026.jsonl`: cerca de 7.670 matérias com cara de extrato de contrato (contagem por padrão de texto, aproximada), das quais
+1.485 (19%) trazem um número no formato de CNPJ. A maioria dos CNPJs terá de vir da razão social.
+
+**Base da Receita (fora do repositório).** Os dados abertos do CNPJ ficam em `C:\projetos\dados-receita-cnpj\AAAA-MM` (edição 2026-10: Empresas, Estabelecimentos,
+Sócios, Municípios, Naturezas e Qualificações, cerca de 7 GB em zip), baixados de `arquivos.receitafederal.gov.br`, compartilhamento público, pasta
+`Dados/Cadastros/CNPJ/2026-10` (por WebDAV em `public.php/webdav`). A mesma pasta serve ao projeto `mapa-cti-rj`.
+
+**Implementado.** `tools/receita_cnpj.py` (2026-11-24): recebe uma lista de CNPJs e grava, em `outputs/` (fora do Git), um CSV de estabelecimentos (matriz e filiais,
+todos os campos cadastrais) e um CSV de sócios (com razão social dos sócios pessoa jurídica). Só biblioteca padrão; lê os zip em fluxo, uma passada por arquivo.
+
+**Implementado em 2026-11-24 (fase 1).** `contratada(partes)` em `tools/doerj_contratacoes.py` lê o nome da outra parte; `campos()` em `tools/doerj_prazos.py` não deixa mais um nome em caixa alta grudar no rótulo seguinte (`INICIO_DE_ROTULO`). Ainda não grava em tabela.
+
+**Implementado em 2026-11-24 (fases 2 e 3, local).** Migração `035-contratacao-empresa.sql` (tabela `contratacao_empresa`, chave `ato_id`+`fonte`+`ordem`, `nome_normalizado` como chave sem CNPJ, `origem_cnpj`); `empresas_licitacao()`, `cnpjs()`/`cnpj_valido()` e `empresa_instrumento()` em `tools/doerj_contratacoes.py`, gravadas pela mesma carga transacional. Itens 1 a 2 abaixo estão feitos; 3 em diante, não.
+
+**Implementado e publicado em 2026-11-24 (fases 4 e 6).** Item 3: `tools/receita_razao.py` (local) e `tools/doerj_cnpj_razao.py` (servidor), tabela `empresa_cnpj_razao` (migração `036`), separada de `contratacao_empresa` porque a carga diária regrava a janela; CNPJ efetivo = `COALESCE(e.cnpj, r.cnpj)` na consulta. Item 5: `app/Empresas.php` (`agrupar()` puro, reaproveita `Contratacoes::agruparContratos`), `app/Views/empresas.php` e `empresa.php`; barras em HTML/CSS, mapa de calor em tabela, Gantt em SVG no servidor. Item 4 (sócios e alertas) segue pendente da DP-22.
+
+**Proposto (não implementado).**
+
+1. Migração `035`: tabela `contratacao_empresa` (`ato_id`, `ordem`, `papel` — contratada, adjudicatária, etc. —, `nome`, `nome_normalizado`, `cnpj` CHAR(14) NULL,
+   `origem_cnpj` — texto, razão social, manual —), ligada a `contratacao_instrumento` e a `licitacao_publicacao` pelo `ato_id`, com a mesma carga transacional e
+   idempotente das tabelas da `024`.
+2. Extração dos nomes no próprio `doerj_contratacoes.py`, que já separa os campos do extrato; o CNPJ do texto, com validação dos dígitos verificadores.
+3. Resolução pela razão social **fora do servidor**: a base da Receita não cabe na hospedagem. Roda localmente contra os zip (índice de razão social normalizada →
+   CNPJ básico) e devolve um arquivo de correspondência que a carga aplica. Decisão em aberto: DP-21.
+4. Dados cadastrais e sócios: tabelas próprias, área restrita, conforme a DP-22.
+5. Página `/empresas` (RF-46): serviço `app/Empresas.php` e views próprias, no mesmo padrão de `app/Contratacoes.php`. A lista sai de `contratacao_empresa` agrupada
+   pela chave da empresa (CNPJ quando houver; senão o nome normalizado, marcado como "sem CNPJ"). A ficha junta, pela mesma chave, instrumentos, licitações e acordos
+   ligados por `ato_id`, e os outros atos que citam o nome ou o CNPJ pela busca de texto que o acervo já tem. Rota em `public/index.php` e item no menu de
+   `app/Views/layout.php` (arquivos compartilhados: conferir o estado do Git antes).
+   Gráficos de barras, linha do tempo, Gantt e mapa de calor em SVG gerado no servidor, como os de `/contratos`: funcionam sem JavaScript e
+   levam alternativa em texto. Grafo de vínculos, Sankey e matriz com biblioteca no navegador (Cytoscape.js ou vis-network, a escolher
+   comparando licença e manutenção, pelo AGENTS.md), sempre sobre uma lista em texto dos mesmos vínculos, para leitor de tela e sem JS.
+
+## Evolução para observatório — 2026-10-23
+
+**Arquitetura pretendida, implementação em andamento:** módulos pequenos sobre
+PHP/MySQL existentes, sem substituir coleta, extração, autenticação ou API.
+Cobertura consulta `edicoes` e `atos`; dossiê reúne registros de processo com
+identidade exata; fomento reutiliza classificação e busca existentes. Novos
+derivados curados ficam separados do texto original, com evidências e revisão.
+O [roadmap](docs/roadmap-observatorio.md) distingue fases e dependências. As
+descrições históricas abaixo não comprovam o estado atual de publicação.
+
+## Créditos: adaptação e exportação — 2026-10-22
+
+**Implementado localmente:** `Credito` consulta série, zoom e anexos; a view
+`/creditos` usa tabelas e SVG. O CSV completo legado permanece disponível.
+`CreditoExportacao` monta as seis tabelas a partir das
+mesmas consultas; `Planilha` serializa CSV e XLSX (OOXML em ZIP, sem extensão ou
+biblioteca adicional). Roteador valida tabela/formato e envia attachment.
+CSS restrito à página adapta tabelas para cards; zoom mantém dados por UO em
+`details`. Provas de dados, arquivo, HTTP e render integram o CI existente.
+O XLSX tem células monetárias numéricas, texto explícito, campos não lidos vazios,
+filtro e cabeçalho congelado. CSV usa BOM UTF-8, ponto e vírgula e decimal brasileiro.
+Metadados ocupam linhas 1–3 e cabeçalho fica na linha 5 dos dois formatos.
+
+## Diagnóstico do indicador de pessoal — 2026-10-19
+
+**Proposta de evolução:** reutilizar `public/interno/index.php` e a autenticação
+Apache/cPanel para um observatório restrito com decisões, evidências e revisões
+persistidas separadamente do texto do acervo. O vínculo de cada decisão ao
+órgão do cargo substitui a etiqueta única da matéria como base de contagem.
+O modelo proposto consta da especificação de 2026-10-19; ainda não implementado.
+
+**Precisa correção.** `Acervo::calcularHistoricoSecti()` conta matérias pela
+classificação única `entidade_sistema = secti` e pelas formas NOMEAR/NOMEIA e
+EXONERAR/EXONERA no corpo inteiro. Uma matéria de pessoal pode reunir decisões
+de muitos órgãos. O Decreto 50.472/2026 está classificado como `varias` e emprega
+as formas "consideram-se exonerados" e "ficam nomeados"; falha nos dois filtros.
+Essa arquitetura não fornece contagem de pessoas nem demonstra estoque de cargos.
+A auditoria parte dos PDFs e fichas de origem em `dados/`, compara o JSONL em
+`extraido/` e registra evidências geradas em `outputs/auditoria-secti-2026/`.
+Os dados nominais de pesquisa ficam fora do versionamento. Uma ampliação simples
+das palavras-chave não resolve a atribuição de cada decisão ao órgão do cargo.
+
+**Versão:** 0.1, de 2026-09-22
+
+Este documento tem duas partes, e a ordem importa: **o que existe hoje** vem
+primeiro, **o que se pretende** vem depois e está marcado como tal. Arquitetura
+escrita no futuro do pretérito é a forma mais comum de um projeto mentir sobre
+si mesmo.
+
+---
+
+### Observatório de pessoal (implementado em 2026-10-20, fases 1 e 2)
+
+`tools/doerj_pessoal.py` lê as matérias e grava **candidatos** em `pessoal_decisao`
+(`015`); `app/Pessoal.php` filtra, calcula indicadores, revisa com versão e
+auditoria (`016`) e exporta CSV; a tela é `?p=pessoal` na área interna, atrás do
+`REMOTE_USER` do servidor. Só decisões **conferidas** entram nos números. Detalhes
+e limites em `STEPS.md`.
+
+## Parte 1 — o que existe hoje
+
+**No ar em `https://doerj.fanara.com.br` desde 2026-09-23 (endereço `https://doerj.rio` desde 2026-12-04)**, com 1.979 matérias
+de 8 edições entre 2010 e 2026. Fora dos buscadores, como o portal da UFF.
+
+O caminho inteiro funciona: o site do IOERJ entrega o PDF, o PDF vira texto por
+matéria, o texto vira linha de banco classificada, e o portal lê o banco. Só a
+coleta é automática; extração, carga e publicação ainda são chamadas na mão.
+
+```
+portal-normas-doerj/
+├── .github/workflows/
+│   └── download-diario.yml coleta agendada, dias úteis, janela de 3 dias
+├── tools/                  o caminho do dado, cada peça com --autoteste
+│   ├── doerj_download.py   IOERJ -> PDF. Só biblioteca padrão, porque roda no CI
+│   ├── doerj_extrair.py    PDF -> JSONL, uma linha por matéria
+│   ├── doerj_temas.py      escreve e_cti, confiança e ramos no JSONL
+│   ├── doerj_carregar.py   JSONL -> banco, idempotente
+│   ├── doerj_relacoes.py   acha o que altera ou revoga o quê, e a vigência
+│   ├── lgpd.py             mascara CPF, RG, ID funcional e endereço de particular, na extração
+│   ├── vocabulario.py      os termos, tirados do regimento e da Lei 9.809/2022
+│   ├── doerj_titulares.py  quem comandou cada pasta, lido da capa da edição
+│   ├── contraste.py        23 pares de cor contra a WCAG 2.1 AA
+│   ├── gerar_*.py          instalador, dump e pacote de publicação
+│   └── instalar-banco.sh   recarga do banco de produção, com backup datado
+├── backend/db/
+│   ├── 001..008-*.sql      migrações, em ordem
+│   ├── instalar.sql        as oito somadas, para instalar de uma vez
+│   └── provar_esquema.py   roda as consultas do portal contra dado real
+├── app/                    o portal. PHP 8.3, sem framework
+│   ├── bootstrap.php       config, escape, resumo() e paragrafos()
+│   ├── Banco.php           PDO com prepare nativo
+│   ├── Acervo.php          as consultas: panorama, busca, ficha, filtros
+│   ├── provar_texto.php    prova resumo() e paragrafos()
+│   └── Views/              layout, home, busca, ato, sobre, erro
+├── public/                 a raiz do site no servidor
+│   ├── .htaccess           HTTPS, CSP, e a recusa de indexação
+│   ├── robots.txt
+│   ├── index.php           o roteador
+│   └── assets/             base.css com os tokens do Mapa, e a Nunito Sans
+├── config/config.exemplo.php    o de verdade não entra no git
+└── docs/                   publicação, categorias, árvore de termos, titulares
+```
+
+### Como o dado anda
+
+```
+IOERJ  --download-->  dados/AAAA/MM/*.pdf  (+ .json com guid e sha256)
+                          |
+                      extrair            mascara CPF e endereço aqui, antes de gravar
+                          v
+                  extraido/*.jsonl       uma linha por matéria
+                          |
+                       temas             e_cti, confiança, ramos, naturezas
+                          v
+                  extraido/*.jsonl
+                          |
+                      carregar
+                          v
+                     MySQL  -- relacoes -->  vigência recalculada
+                          |
+                        app/  -->  a tela
+```
+
+O PDF fica de fora do git e do banco: o portal guarda **só o texto extraído**, e
+aponta para o PDF na origem, como faz o portal de normas da UFF.
+
+### O que se sabe da origem
+
+Detalhado no [CLAUDE.md](CLAUDE.md). O resumo de arquitetura:
+
+O IOERJ serve o Diário em três passos: a data vira base64, a listagem devolve um
+token em base64 triplo, e a chave do PDF é o GUID com uma letra enfiada na
+posição 12. O detalhe está no `CLAUDE.md` e no cabeçalho do downloader.
+
+O endpoint aceita chave inválida em silêncio: responde 200 com corpo vazio.
+Isso não é detalhe de implementação, é restrição de arquitetura. **A camada de
+coleta precisa validar conteúdo, e não transporte.** Quem desenhar essa camada
+confiando no protocolo desenha errado.
+
+---
+
+## Parte 2 — arquitetura pretendida
+
+Quatro etapas, cada uma podendo parar sem derrubar as outras. É a diferença
+entre "o site caiu" e "o site está com dois dias de atraso na coleta".
+
+```
+  IOERJ
+    │  HTTP, uma requisição por vez
+    ▼
+┌─────────────┐
+│  Coleta     │  tools/     PDF do dia, íntegro
+└─────────────┘
+    │
+    ▼
+┌─────────────┐
+│ Extração    │  tools/     texto e atos individuais
+└─────────────┘
+    │
+    ▼
+┌─────────────┐
+│ Banco + API │  backend/   busca e consulta
+└─────────────┘
+    │
+    ▼
+┌─────────────┐
+│ Interface   │  src/       o portal
+└─────────────┘
+```
+
+### Coleta
+
+Python, disparada por agendamento. Guarda o PDF original sem tocar em nada:
+ele é a prova. Qualquer dúvida sobre o que foi extraído se resolve voltando
+ao arquivo de origem, e um PDF "melhorado" na entrada apaga essa possibilidade.
+
+### Automação de produção — implementada
+
+Um cron da HostGator executa, às 09:15 de Brasília em dias úteis, a janela dos
+três dias anteriores fora do document root. O relógio do host foi conferido em
+UTC-03:00 antes da ativação:
+
+    PATH=/usr/local/bin:/usr/bin:/bin TZ=America/Sao_Paulo ~/doerj-var/venv/bin/python
+      ~/doerj/tools/doerj_cron.py
+      --raiz ~/doerj --trabalho ~/doerj-var
+
+O orquestrador adquire trava exclusiva, baixa, extrai, classifica, cria backup
+gzip antes de carregar, recalcula relações e prazos e grava contagens/estado.
+Dados temporários, backups, logs e estado ficam em doerj-var, com permissão
+700; a credencial fica somente em config/config.php (600) e não aparece no
+comando. A implementação e sua prova manual estão registradas em
+docs/publicacao.md.
+
+### Extração
+
+Separada da coleta de propósito. Quando a regra de identificação de atos
+melhorar, e ela vai melhorar várias vezes, o reprocessamento roda em cima dos
+PDFs que já estão aqui. Se as duas etapas estivessem juntas, cada ajuste de
+regex custaria uma nova visita ao site do Estado.
+
+A separação em matérias é mecânica, não adivinhada: **o próprio IOERJ fecha cada
+matéria com um `Id:`**. O que é deduzido daí para frente — tipo, número, ementa —
+vai marcado como deduzido. Ver a Fase 4 do `STEPS.md`.
+
+A saída é JSONL, e não `INSERT`. Texto extraído é material de trabalho: vai ser
+refeito muitas vezes, e arquivo intermediário deixa conferir o resultado antes
+de qualquer coisa tocar dado publicado.
+
+### OCR: duas ferramentas, com papéis diferentes
+
+Alguns anexos de crédito vêm no PDF como **figura** (sem texto): decreto 50.467, 10/09/2026, páginas 1 e 2. Há duas ferramentas de OCR nesta máquina de trabalho (a
+do usuário, local; **nenhuma roda no servidor**):
+
+| Ferramenta | Papel | Como entra no processo |
+|---|---|---|
+| **RapidOCR** (`pip install rapidocr-onnxruntime`), usado por `tools/doerj_creditos_ocr.py` | **Principal.** Roda em script, é reproduzível, devolve as palavras com posição e entra no leitor de anexos (`doerj_creditos.py --ocr`). | Linha lida por OCR é marcada em `credito_linha.leitura` (`ocr` / `ocr_corrigida`, migração 023). O anexo só vale se a soma de todas as linhas bater, ao centavo, com os totais impressos em texto. |
+| **Stirling PDF** (app de desktop, instalado em `C:\Program Files\Stirling PDF`, jar `stirling-pdf-3.2.1`, instalado pelo usuário em 2026-10-23) | **Auxiliar.** Segunda opinião e conferência manual: transformar um PDF só de imagem em PDF pesquisável, comparar com a leitura do RapidOCR, ajudar a olhar uma página duvidosa. Não está ligado ao pipeline. | O que sair dele vale como **dica**, nunca como dado: se for usado para carregar valor, passa pela mesma prova (a soma tem de fechar). |
+
+Verificado nesta máquina: a pasta, o executável e o nome do jar existem.
+
+Verificado na documentação oficial (github.com/Stirling-Tools/stirling-pdf e docs.stirlingpdf.com, lidas em 2026-10-23): o app de desktop "funciona offline"; o OCR tem três modos
+(**Auto**, que pula páginas que já têm texto; **Force**, que refaz todas; **Strict**, que aborta se achar texto) e opções de endireitar a página, limpar a entrada, limpar a saída
+e gerar um `.txt` com o texto reconhecido; a escolha de idiomas é obrigatória (pelo menos um; em servidor, idioma que falta depende do administrador). O servidor de Docker usa a
+porta 8080 no exemplo do README. **A documentação não diz:** qual motor de OCR é (não nomeia Tesseract nem outro), nem se o app de desktop abre API local ou em qual porta.
+**Atenção, privacidade:** as páginas de modos de conexão dizem que no modo **Local Only** "ferramentas que precisam de servidor ficam bloqueadas" e que no modo **Stirling Cloud** a
+ferramenta roda "no seu computador quando possível, senão na nuvem do Stirling". Antes de usar o OCR com PDF do Diário, confirmar qual modo está ativo; **não mandar PDF para a
+nuvem do Stirling sem o aval do usuário**. Ainda **não testei** o app aqui: quem for usá-lo registra o modo, o idioma escolhido e o resultado.
+
+
+### Banco e API
+
+Esquema em `backend/db/`, aplicado na ordem do nome do arquivo. Decalcado do
+Portal de Normas e Atos da UFF. Quatro tabelas:
+
+| Tabela | Guarda | Equivale na UFF a |
+|---|---|---|
+| `edicoes` | um caderno do Diário, de um dia, com o endereço do PDF | `boletins` |
+| `atos` | cada norma, com tipo, número, data, órgão e ementa | `atos` |
+| `ato_corpo` | o texto inteiro, à parte | `ato_corpo` |
+| `ato_relacoes` | o que altera ou revoga o quê | `ato_relacoes` |
+
+Onde o DOERJ é diferente, a modelagem diverge: `boletins` virou `edicoes` porque
+o mesmo dia tem vários cadernos e às vezes edição extra; `sigla` de unidade da
+UFF virou `orgao` mais `orgao_slug`, porque a mesma secretaria muda de grafia ao
+longo dos anos; e o bloco de campos do SEI não existe aqui.
+
+### Interface
+
+Mesma linha do Mapa de CT&I: sem bundler, sem framework pesado, servindo bem em
+telefone modesto e conexão ruim. Um portal de normas que só abre em desktop
+rápido exclui exatamente quem mais precisa dele.
+
+---
+
+## Decisões já tomadas
+
+| # | Decisão | Motivo |
+|---|---|---|
+| AD-01 | Coleta separada de extração | reprocessar sem voltar ao site |
+| AD-02 | PDF original preservado sem alteração | é a prova |
+| AD-03 | Validação por conteúdo, nunca por status HTTP | o endpoint mente |
+| AD-04 | PDF fora do git | ~80 páginas por dia |
+| AD-05 | Python na coleta e na extração | é onde vivem as bibliotecas de PDF |
+| AD-10 | Coleta sem dependência externa | roda em qualquer Python 3, sem `pip install`, e não quebra quando uma biblioteca muda |
+| AD-11 | O token vem da listagem, não é remontado | o timestamp embutido é regra do IOERJ, que pode mudar amanhã |
+| AD-12 | A automação roda no GitHub Actions | provado em 2026-09-22. Cron na hospedagem e runner próprio ficam como saída se o IOERJ passar a recusar endereço estrangeiro |
+| AD-13 | O PDF não é guardado. Ficam o texto e o endereço na origem | a chave do IOERJ é permanente, provado com a edição de 2010. Derruba o custo de GB por ano para MB |
+| AD-14 | MySQL, com `FULLTEXT` | é o que a hospedagem tem e o que o portal da UFF usa. Busca embutida sem serviço de índice à parte |
+| AD-15 | Modelagem decalcada da UFF | quem cuida dos dois portais não aprende duas modelagens |
+| AD-16 | A matéria é separada pelo `Id:` do IOERJ | é marcador da origem, não heurística nossa. E serve de chave natural para reimportar |
+| AD-17 | A extração escreve JSONL, não SQL | dá para conferir antes de tocar em dado publicado |
+| AD-18 | O que não é reconhecido é guardado, não descartado | decidir o que entra no portal é da DP-05, não do extrator |
+| AD-19 | PyMySQL no que escreve no banco | consulta parametrizada. Montar SQL com texto de PDF é onde mora esse tipo de bug |
+| AD-20 | Relação só entra quando o ato **declara** que a faz | voz passiva e oração adjetiva descrevem, não agem. Inventar revogação falsa custa mais que perder uma verdadeira |
+| AD-21 | Revogação de artigo é `parcial = 1` | revogar o art. 2º não revoga a norma. Só `parcial = 0` derruba o status do alvo |
+| AD-22 | Identidade visual decalcada do Mapa de CT&I | dois produtos da mesma secretaria. Quem usa um reconhece o outro sem ler o cabeçalho |
+| AD-23 | Sem modo escuro | o Mapa é claro. Inventar aqui um modo que lá não existe faria os dois parecerem coisas diferentes |
+| AD-24 | Fonte servida por este site, nunca por CDN | CDN entrega o endereço de rede de cada visitante a um terceiro, e num acervo que as pessoas consultam sobre si isso pesa mais |
+| AD-25 | Novas edições podem ser publicadas automaticamente, sem revisão humana prévia | decidido em 2026-09-24; campos inferidos continuam marcados como automáticos |
+| AD-26 | O cron principal roda na HostGator | Python 3.9, PyMuPDF, PyMySQL, MySQL e mysqldump foram comprovados no servidor; o fallback para Actions + SSH permanece apenas contingência |
+
+## Decisões adiadas
+
+| # | Decisão | Quando decidir |
+|---|---|---|
+
+
+
+# Contratos e licitações — implementado localmente (23/10/2026)
+
+`ato_prazo` continua alimentando Prazos. O novo extrator `tools/doerj_contratacoes.py` deriva `contratacao_instrumento` e `licitacao_publicacao` (migração 024), preserva contratos sem prazo e identifica fase/modalidade nas decisões de compras. Não altera o leitor legado; ao reaproveitá-lo, retira do objeto intervalos que não declaram vigência/prorrogação, para não usar período de reajuste como fim do contrato. O cron recarrega a janela de publicações de forma transacional; falha de insert reverte a exclusão dos derivados antigos.
+
+`app/Contratacoes.php` agrupa contratos por entidade+SEI+número e licitações por entidade+SEI. Sem número/processo não une registros por semelhança. Mantém fonte própria da última vigência lida, filtra antes de paginar e distingue publicações de processos. Duas views e parciais de filtros/gráfico/paginação seguem o design de Prazos, com SVG calculado no servidor e tabela alternativa. Testes novos cobrem extração, carga MySQL, consultas e HTTP; integrados ao CI. A implantação exige migração e carga inicial completa; ainda não aplicada em produção.
+
+
+
+## Pessoal no Diário (/pessoal)
+
+Rota em `public/index.php` (data validada com `createFromFormat('!Y-m-d')`; inválida vira `Acervo::ultimaEdicao()`), view `app/Views/pessoal.php`, consultas em
+`Acervo`. Regra única em `Acervo::PESSOAL_DO_SISTEMA`: entidade do sistema com natureza `pessoal`, ou linha em `ato_entidade_cargo`. `pessoalDoDia()` traz as matérias
+da data e, à parte, as de pessoal sem entidade que citam a SECTI (`LIKE` na colação sem acento); `pessoalPorEntidade()` põe cada matéria em toda entidade de que trata
+(subsecretaria vira `secti`); `pessoalPorEdicao()` conta as últimas edições de `edicoes`, uma vez por matéria. Sem cache: uma data é poucas centenas de linhas pelo
+índice de `data_pub`.
+
+## Radar de TAC
+
+`Tacs::materias()` busca no banco (`Acervo::CTI_SQL` + `MATCH ... Acervo::TAC_BUSCA`) e aplica a curadoria versionada `app/dados/tac_curadoria.csv` (`ato;classe;entidade;tac;motivo`, classes `parte`, `cumprimento`, `norma`, `fora`). `Tacs::grupos()` junta por TAC; `Tacs::posicao()` dá posição determinística (crc32). `app/Views/tac.php` desenha o SVG sem biblioteca; animações respeitam `prefers-reduced-motion`. A rota é `/tac` porque `/radar*` redireciona para o radar de PLs.
+
+## Portal genérico e seção SECTI — 2026-12-04
+
+**Roteamento.** `public/index.php` calcula `$secti` (o caminho começa por `Acervo::SECAO_SECTI . '/'`) e `$rota` (o caminho sem o prefixo); as quatro consultas genéricas respondem nos dois lugares com as mesmas views, que recebem `$base` (o caminho atual) e `$secti`. Acordos, créditos, TAC e pessoal só respondem com `$secti`; os endereços antigos viram 301 direto ao novo. O prefixo mora em `Acervo::SECAO_SECTI` (`/transparencia/secti`); outras pastas seguirão o padrão `/transparencia/{pasta}`.
+
+**Recorte.** `Empresas::recorteValido($r, $secti)` e `Empresas::recortePadrao($secti)` são o ponto comum de `Contratacoes::filtros`, `Empresas::filtros` e do `/prazos` público; `Empresas::ondePasta` (agora pública) filtra a pasta pelo grupo de grafias de `orgao_slug`; `Contratacoes::opcoesRecorte($secti)` monta o filtro de órgão (usa `Empresas::pastasReconhecidas`, a lista de `Prazos::opcoesPastas`). `Interno::prazos` aceita `governo` e `pasta:slug`; a regra "a SECTI é parte" vale só para matéria com `entidade_sistema`. Fora da SECTI o órgão do contrato é a pasta canônica (`Empresas::canonico`), mostrada por `Empresas::rotuloOrgao`.
+
+**Contratos em escala.** `Contratacoes::contratos` não agrupa linhas completas: lê em lotes (`Contratacoes::$lote`, 5.000) por `id`, mantém um resumo por contrato (ids, último instrumento, vigência lida, situação), filtra/ordena/pagina o resumo e consulta o histórico completo só da página, que passa por `agruparContratos`. `chaveGrupo` e `situacaoDe` são compartilhadas com `agruparContratos`, e a prova compara os dois caminhos.
+
+**Layout.** O menu tem os grupos Compras, Orçamento (PLOA), Diário Oficial e Pasta (um item, SECTI, que leva à página inicial da seção, onde estão os cartões dos módulos); o item ativo é o de endereço mais longo que é o caminho ou o pai dele, então SECTI fica marcado em toda subpágina. A trilha usa o grupo desse item e, nas subpáginas da seção, acrescenta o link para SECTI.
+
+**PLOA.** `app/Ploa.php` lê `app/dados/ploa-AAAA.json` (gerado por `tools/ploa_extrair.py` a partir do PDF do PLOA; o padrão estrito do nome exclui `ploa-AAAA-secti.json`) e oferece anos, órgão por código, série entre anos, agrupamento por poder e formatação. Não há banco nem migração. `ploa-AAAA-secti.json` guarda os valores conferidos à mão da função 19 e do mínimo da FAPERJ. A série entre anos vem de `Ploa::serieOrgaos` e `Ploa::serieUos` (por `Ploa::montarSerie`, com o critério `Ploa::mesmoNome` para mostrar o nome antigo) e é desenhada por `Ploa::colunas` e `_ploa_serie_tabela.php`. As views `ploa.php` e `secti_ploa.php` desenham barras em SVG (`Ploa::barra`, `_ploa_barras.php`, `_ploa_comparativo.php`), porque a CSP não deixa `style=""`; as barras são decorativas e o valor vem em texto ao lado. A view recebe o ano em `$projeto` (e não `$dados`, que `ver()` já usa como parâmetro e `extract(EXTR_SKIP)` não sobrescreve).
+
+## Lupa Legal (lupalegal.rio) — 2026-12-07
+
+O painel por link tem domínio próprio, mas não código nem banco próprios (ao contrário do radar): depende das mesmas classes de empresas, contratos e acervo. O domínio adicional aponta para a mesma `public/`; o `.htaccess` manda tudo do host `lupalegal.rio` (menos `/assets/`, `/painel/`, `/.well-known/`) para `public/painel/index.php`, que serve a home em `/` e 404 no resto. A chave `painel_url` do `config.php` liga o 301 do painel em qualquer outro host e o endereço dos links gerados em `/interno`. Os endereços mantêm o prefixo `/painel/` (tirá-lo mudaria 162 caminhos em 27 arquivos). A home é página própria (não usa `_layout.php`), sem banco, com `lupa.css`/`lupa.js`; o JS só melhora (palco de rolagem), e sem JS/CSS a página lê inteira.

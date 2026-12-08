@@ -1,0 +1,28 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>Empresas::riscosContratos</code> (contadores por pasta) e <code>Empresas::exposicaoOrgaos</code> (<code>app/Empresas.php</code>).
+Telas: <code>/painel/orgaos</code>, <code>/painel/orgao/{slug}</code>, bloco da Visão geral (<code>/painel</code>).
+O indicador <strong>mede exposição, não avalia o órgão</strong> (comentário de <code>exposicaoOrgaos</code>). Cada <code>[ORG-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
+<h2 id="61-contagem-por-pasta">6.1 Contagem por pasta</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/06-orgaos-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/06-orgaos-1.svg" alt="Fluxograma 1 de 06 · Órgãos: exposição das pastas a fornecedores com indício" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/06-orgaos-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    C([&quot;Cada contrato avaliado no score por contrato (04)&quot;]) --&gt; P[&quot;Pasta canônica da entidade (Empresas::canonico)&quot;]
+    C --&gt; BL{&quot;Data para o período: assinatura do original,&lt;br/&gt;mas se a assinatura vier depois da 1ª publicação,&lt;br/&gt;vale a publicação [ORG-04]&quot;}
+    BL --&gt; B2{&quot;Ano de 2007 em diante?&quot;}
+    B2 -- sim --&gt; B3[&quot;Bloco de 4 anos: 2007-2010, 2011-2014,&lt;br/&gt;2015-2018, 2019-2022, 2023-2026...&quot;]
+    B2 -- não --&gt; B4[&quot;Só no período &#x27;todos&#x27;&quot;]
+    P --&gt; CNT[&quot;Em &#x27;todos&#x27; e no bloco:&lt;br/&gt;avaliados +1; fornecedor (raiz) +1&quot;]
+    B3 --&gt; CNT
+    B4 --&gt; CNT
+    CNT --&gt; FT{&quot;O contrato tem fatores que contam?&quot;}
+    FT -- sim --&gt; FC[&quot;Cada fator: +1 no contador da pasta&quot;]
+    FT --&gt; NV{&quot;Nível alto ou médio? [ORG-05]&quot;}
+    NV -- sim --&gt; CI[&quot;com_indicio +1&quot;]</code></pre></details></figure>
+<h2 id="62-eixos-e-percentis">6.2 Eixos e percentis</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/06-orgaos-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/06-orgaos-2.svg" alt="Fluxograma 2 de 06 · Órgãos: exposição das pastas a fornecedores com indício" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/06-orgaos-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    A([&quot;Pasta no período escolhido&quot;]) --&gt; Z{&quot;Avaliados maior que zero?&quot;}
+    Z -- não --&gt; X[&quot;fora&quot;]
+    Z -- sim --&gt; E[&quot;Cinco eixos [ORG-01] = contratos do eixo / avaliados&lt;br/&gt;sanção: sancionada_na_assinatura&lt;br/&gt;indício: empresa_alto + empresa_medio&lt;br/&gt;direta: contratacao_direta + emergencial + emergencial_irregular&lt;br/&gt;prazo: prazo_curto&lt;br/&gt;top5: contratos dos 5 maiores fornecedores&quot;]
+    E --&gt; PQ{&quot;Menos de 30 contratos avaliados? [ORG-03]&quot;}
+    PQ -- sim --&gt; PE[&quot;Pasta pequena: sem percentil&quot;]
+    PQ -- não --&gt; PC[&quot;Percentil entre as pastas grandes [ORG-02]:&lt;br/&gt;100 × (quantas têm proporção menor) / (n − 1)&lt;br/&gt;empate fica no percentil mais baixo;&lt;br/&gt;com uma só pasta grande, 0&quot;]
+    PC --&gt; MD[&quot;Mediana da proporção e do percentil por eixo&quot;]</code></pre></details></figure>
+<p>Observação para auditoria: o eixo "indício" soma <code>empresa_alto</code> e <code>empresa_medio</code>, mas como os dois são do mesmo grupo, um contrato conta no máximo uma vez nesse eixo; já o eixo "direta" soma três fatores do mesmo grupo, também no máximo um por contrato ([<a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-24">CON-24</a>]).</p>

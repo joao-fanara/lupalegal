@@ -1,0 +1,92 @@
+[
+ {
+  "slug": "leia-me",
+  "titulo": "Fluxogramas do Painel de Indícios RJ (/painel/)",
+  "desenhos": 0
+ },
+ {
+  "slug": "01-acesso",
+  "titulo": "01 · Acesso e roteamento do painel",
+  "desenhos": 3
+ },
+ {
+  "slug": "02-score-empresa",
+  "titulo": "02 · Score por empresa: da base à fila",
+  "desenhos": 2
+ },
+ {
+  "slug": "03-fatores-empresa",
+  "titulo": "03 · Fatores do score por empresa",
+  "desenhos": 8
+ },
+ {
+  "slug": "04-score-contrato",
+  "titulo": "04 · Score por contrato",
+  "desenhos": 4
+ },
+ {
+  "slug": "05-revisao",
+  "titulo": "05 · Revisão humana: dúvida, parecer de IA e falso positivo",
+  "desenhos": 5
+ },
+ {
+  "slug": "06-orgaos",
+  "titulo": "06 · Órgãos: exposição das pastas a fornecedores com indício",
+  "desenhos": 2
+ },
+ {
+  "slug": "07-prazos",
+  "titulo": "07 · Prazos contratuais",
+  "desenhos": 2
+ },
+ {
+  "slug": "08-sancionados",
+  "titulo": "08 · Fornecedores sancionados",
+  "desenhos": 1
+ },
+ {
+  "slug": "09-pncp",
+  "titulo": "09 · Publicação de contratos no PNCP (art. 94 da Lei 14.133)",
+  "desenhos": 1
+ },
+ {
+  "slug": "10-fluxos",
+  "titulo": "10 · Fluxos: carteiras de fornecedores, ano contra ano",
+  "desenhos": 1
+ },
+ {
+  "slug": "11-tomada-de-contas",
+  "titulo": "11 · Tomada de contas no Diário",
+  "desenhos": 1
+ },
+ {
+  "slug": "12-mapa",
+  "titulo": "12 · Mapa do Estado",
+  "desenhos": 1
+ },
+ {
+  "slug": "13-dados",
+  "titulo": "13 · Como os dados chegam ao painel (cron diário)",
+  "desenhos": 1
+ },
+ {
+  "slug": "14-ficha-empresa",
+  "titulo": "14 · Ficha da empresa no painel (/painel/empresa/...)",
+  "desenhos": 6
+ },
+ {
+  "slug": "15-busca",
+  "titulo": "15 · Busca e filtros",
+  "desenhos": 3
+ },
+ {
+  "slug": "16-pastas",
+  "titulo": "16 · Pastas: como grafias do Diário viram um órgão",
+  "desenhos": 2
+ },
+ {
+  "slug": "17-coletores",
+  "titulo": "17 · Coletores: as regras que decidem o que entra no score",
+  "desenhos": 4
+ }
+]

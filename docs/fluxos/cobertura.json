@@ -1,0 +1,700 @@
+{
+ "sobre": "Cobertura das telas do /painel: cada chamada a classe (Classe::metodo) e cada função definida nas views do painel ou em public/painel/index.php aparece aqui uma vez. 'regras' aponta os códigos do catálogo regras.json que a cobrem; 'apresentacao' diz por que ela só desenha a tela. tests/test_fluxos.py falha se surgir chamada ou função sem entrada, se uma regra citada não existir ou se uma entrada não for mais usada.",
+ "chamadas": {
+  "Banco::todos": {
+   "regras": [
+    "FIC-01",
+    "FIC-04",
+    "FIC-09"
+   ]
+  },
+  "Banco::um": {
+   "regras": [
+    "FIC-04"
+   ]
+  },
+  "Banco::valor": {
+   "regras": [
+    "EMP-37"
+   ]
+  },
+  "Contratacoes::agruparContratos": {
+   "regras": [
+    "CON-03",
+    "CON-04",
+    "PRZ-02"
+   ]
+  },
+  "Contratacoes::processoHtml": {
+   "apresentacao": "formata o número do processo e o botão de copiar para a pesquisa do SEI"
+  },
+  "Empresas::canonico": {
+   "regras": [
+    "PAS-04"
+   ]
+  },
+  "Empresas::capacidadeDaRaiz": {
+   "regras": [
+    "FIC-22",
+    "FIC-23"
+   ]
+  },
+  "Empresas::cnpjFormatado": {
+   "apresentacao": "pontua o CNPJ para leitura"
+  },
+  "Empresas::coincidenciasTempo": {
+   "regras": [
+    "FIC-16"
+   ]
+  },
+  "Empresas::doacoes": {
+   "regras": [
+    "FIC-17",
+    "FIC-18",
+    "FIC-19"
+   ]
+  },
+  "Empresas::edicoesComparadas": {
+   "apresentacao": "conta as edições da Receita para o texto explicativo da linha do tempo"
+  },
+  "Empresas::empresasPorRaiz": {
+   "regras": [
+    "FIC-01"
+   ]
+  },
+  "Empresas::endereco": {
+   "apresentacao": "monta o endereço em texto"
+  },
+  "Empresas::exposicaoOrgaos": {
+   "regras": [
+    "ORG-01",
+    "ORG-02",
+    "ORG-03"
+   ]
+  },
+  "Empresas::ficha": {
+   "regras": [
+    "FIC-03"
+   ]
+  },
+  "Empresas::fundamento": {
+   "apresentacao": "mostra a base legal e os falsos positivos conhecidos de cada fator, lidos de app/indicios.json; texto, não pontua"
+  },
+  "Empresas::guardarParecer": {
+   "regras": [
+    "REV-04"
+   ]
+  },
+  "Empresas::inexigibilidades": {
+   "regras": [
+    "FIC-24"
+   ]
+  },
+  "Empresas::linhaDoTempo": {
+   "regras": [
+    "FIC-14"
+   ]
+  },
+  "Empresas::marcarDuvida": {
+   "regras": [
+    "REV-03"
+   ]
+  },
+  "Empresas::nivelRisco": {
+   "regras": [
+    "EMP-35"
+   ]
+  },
+  "Empresas::nomePessoa": {
+   "apresentacao": "normaliza o nome do candidato para juntar o mesmo nó no grafo"
+  },
+  "Empresas::orgaosCanonicos": {
+   "regras": [
+    "PAS-04"
+   ]
+  },
+  "Empresas::pacoteIa": {
+   "regras": [
+    "REV-08"
+   ]
+  },
+  "Empresas::palavrasBusca": {
+   "regras": [
+    "BUS-01"
+   ]
+  },
+  "Empresas::pastaReconhecida": {
+   "regras": [
+    "PAS-05"
+   ]
+  },
+  "Empresas::pastas": {
+   "regras": [
+    "PAS-02",
+    "PAS-08"
+   ]
+  },
+  "Empresas::periodosOrgao": {
+   "regras": [
+    "PAS-07"
+   ]
+  },
+  "Empresas::porProcesso": {
+   "regras": [
+    "BUS-07"
+   ]
+  },
+  "Empresas::revisoesAtivas": {
+   "regras": [
+    "EMP-31"
+   ]
+  },
+  "Empresas::riscos": {
+   "regras": [
+    "EMP-01",
+    "EMP-29",
+    "EMP-33",
+    "EMP-34"
+   ]
+  },
+  "Empresas::riscosContratosEmCache": {
+   "regras": [
+    "CON-01",
+    "CON-25",
+    "EMP-37"
+   ]
+  },
+  "Empresas::riscosEmCache": {
+   "regras": [
+    "EMP-01",
+    "EMP-37"
+   ]
+  },
+  "Empresas::rotuloOrgao": {
+   "apresentacao": "nome da pasta para exibir"
+  },
+  "Empresas::sancaoFederal": {
+   "regras": [
+    "EMP-05",
+    "EMP-06"
+   ]
+  },
+  "Empresas::sancaoVigente": {
+   "regras": [
+    "EMP-08"
+   ]
+  },
+  "Empresas::sancoesDe": {
+   "regras": [
+    "EMP-04",
+    "EMP-08"
+   ]
+  },
+  "Empresas::semAcento": {
+   "apresentacao": "tira acento para comparar texto"
+  },
+  "Empresas::sigla": {
+   "apresentacao": "iniciais da pasta para rótulo curto"
+  },
+  "Empresas::siglaOficial": {
+   "regras": [
+    "FIC-08"
+   ]
+  },
+  "Empresas::soPastas": {
+   "regras": [
+    "PAS-06"
+   ]
+  },
+  "Empresas::tipoSancao": {
+   "regras": [
+    "CON-06"
+   ]
+  },
+  "Empresas::trechoPrimeiro": {
+   "regras": [
+    "BUS-02"
+   ]
+  },
+  "Empresas::vinculosInterno": {
+   "regras": [
+    "EMP-14",
+    "EMP-15",
+    "EMP-16",
+    "FIC-12"
+   ]
+  },
+  "Fluxos::analisar": {
+   "regras": [
+    "FLX-02",
+    "FLX-03",
+    "FLX-04"
+   ]
+  },
+  "Fluxos::instrumentos": {
+   "regras": [
+    "FLX-02"
+   ]
+  },
+  "Fluxos::periodos": {
+   "regras": [
+    "FLX-01"
+   ]
+  },
+  "Interno::emCache": {
+   "regras": [
+    "EMP-37"
+   ]
+  },
+  "Mapa::camadaValida": {
+   "apresentacao": "valida a camada pedida na URL"
+  },
+  "Mapa::dados": {
+   "regras": [
+    "MAP-01",
+    "MAP-02",
+    "MAP-04",
+    "MAP-05"
+   ]
+  },
+  "Mapa::malha": {
+   "apresentacao": "contornos dos 92 municípios para o desenho"
+  },
+  "Mapa::municipioValido": {
+   "apresentacao": "valida o município pedido na URL"
+  },
+  "Mapa::visao": {
+   "regras": [
+    "MAP-07",
+    "MAP-08"
+   ]
+  },
+  "PainelAcesso::autor": {
+   "regras": [
+    "ACE-07"
+   ]
+  },
+  "PainelAcesso::entrar": {
+   "regras": [
+    "ACE-01"
+   ]
+  },
+  "PainelAcesso::log": {
+   "regras": [
+    "ACE-13"
+   ]
+  },
+  "PainelAcesso::valido": {
+   "regras": [
+    "ACE-04"
+   ]
+  },
+  "PncpPublicacao::atrasadosDaUnidade": {
+   "regras": [
+    "PNC-01"
+   ]
+  },
+  "PncpPublicacao::doProcesso": {
+   "regras": [
+    "PNC-01"
+   ]
+  },
+  "PncpPublicacao::link": {
+   "apresentacao": "monta o link do contrato no site do PNCP"
+  },
+  "PncpPublicacao::porUnidade": {
+   "regras": [
+    "PNC-02",
+    "PNC-03"
+   ]
+  },
+  "Prazos::dados": {
+   "regras": [
+    "PRZ-01",
+    "PRZ-05"
+   ]
+  },
+  "Prazos::filtrar": {
+   "regras": [
+    "PRZ-06",
+    "PRZ-09"
+   ]
+  },
+  "Prazos::filtros": {
+   "regras": [
+    "PRZ-06"
+   ]
+  },
+  "Prazos::opcoesPastas": {
+   "regras": [
+    "PAS-05"
+   ]
+  },
+  "Prazos::porMes": {
+   "regras": [
+    "PRZ-07"
+   ]
+  },
+  "Prazos::selecionar": {
+   "regras": [
+    "PRZ-06",
+    "PRZ-09"
+   ]
+  },
+  "Prazos::url": {
+   "apresentacao": "monta o endereço dos filtros"
+  },
+  "Sancionados::lista": {
+   "regras": [
+    "SAN-01",
+    "SAN-02",
+    "SAN-03",
+    "SAN-04",
+    "SAN-05"
+   ]
+  },
+  "TomadasContas::daEmpresa": {
+   "regras": [
+    "FIC-26"
+   ]
+  },
+  "TomadasContas::empresasPorProcessos": {
+   "regras": [
+    "BUS-11"
+   ]
+  },
+  "TomadasContas::materias": {
+   "regras": [
+    "TDC-01",
+    "TDC-02",
+    "BUS-10"
+   ]
+  },
+  "TomadasContas::orgaoRuido": {
+   "regras": [
+    "TDC-03"
+   ]
+  }
+ },
+ "funcoes_das_telas": {
+  "painel_auditoria_arquivo": {
+   "regras": [
+    "ACE-17"
+   ]
+  },
+  "painel_destino_busca": {
+   "regras": [
+    "ACE-11"
+   ]
+  },
+  "painel_negado": {
+   "regras": [
+    "ACE-01",
+    "ACE-03"
+   ]
+  },
+  "painel_sessao": {
+   "regras": [
+    "ACE-02"
+   ]
+  },
+  "pn_acervo": {
+   "regras": [
+    "BUS-04"
+   ]
+  },
+  "pn_aviso": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_aviso_do_get": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_aviso_orgaos": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_barras": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_bloco_triagem": {
+   "regras": [
+    "FIC-05"
+   ]
+  },
+  "pn_botao_imprimir": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_celula_pct": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_chips": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_corte": {
+   "regras": [
+    "EMP-35"
+   ]
+  },
+  "pn_dividir": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_etiquetas": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_fatores": {
+   "regras": [
+    "REV-09"
+   ]
+  },
+  "pn_fila_contratos": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_fila_empresas": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_filtros": {
+   "regras": [
+    "BUS-03"
+   ]
+  },
+  "pn_form_busca": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_form_duvida": {
+   "regras": [
+    "REV-03",
+    "REV-09"
+   ]
+  },
+  "pn_form_filtros": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_grafo_aresta": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_grafo_caixa": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_grafo_candidatos": {
+   "regras": [
+    "FIC-25"
+   ]
+  },
+  "pn_grafo_corta": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_grafo_empresa": {
+   "regras": [
+    "FIC-25"
+   ]
+  },
+  "pn_grafo_forma": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_grafo_legenda": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_grafo_livre": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_grafo_no": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_grafo_num": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_grafo_pos": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_grafo_resumo": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_grafo_rotulo": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_historico_contrato": {
+   "regras": [
+    "CON-03"
+   ]
+  },
+  "pn_id": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_limites": {
+   "regras": [
+    "EMP-35"
+   ]
+  },
+  "pn_limpo": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_link_empresa": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_link_ia": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_lista_acervo": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_lista_sancoes_fora": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_lista_sugestoes": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_mapa_abas": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_mapa_como_ler": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_mapa_contagem": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_mapa_glifo": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_mapa_incerteza": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_mapa_legenda": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_mapa_lista": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_mapa_n": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_mapa_svg": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_mapa_tabela": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_mapa_url": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_nivel": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_nomes_fatores": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_nota": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_orgao_casa": {
+   "regras": [
+    "FIC-06"
+   ]
+  },
+  "pn_orgao_citado": {
+   "regras": [
+    "FIC-06"
+   ]
+  },
+  "pn_orgao_equivalencias": {
+   "regras": [
+    "FIC-07"
+   ]
+  },
+  "pn_orgaos_ordem": {
+   "regras": [
+    "PAS-09"
+   ]
+  },
+  "pn_orgaos_ordenar": {
+   "regras": [
+    "PAS-09"
+   ]
+  },
+  "pn_orgaos_resumo": {
+   "regras": [
+    "FIC-09"
+   ]
+  },
+  "pn_orgaos_tabela": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_paginacao": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_pct": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_periodo": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_periodo_pilulas": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_periodo_rotulo": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_periodo_url": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_pontos_ficha": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_processo": {
+   "regras": [
+    "BUS-07"
+   ]
+  },
+  "pn_prop": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_radar_pontos": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_radar_svg": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_resultado_processo": {
+   "regras": [
+    "BUS-08"
+   ]
+  },
+  "pn_sancoes_fora": {
+   "regras": [
+    "BUS-05"
+   ]
+  },
+  "pn_sigla_diario": {
+   "regras": [
+    "FIC-08"
+   ]
+  },
+  "pn_sigla_siga": {
+   "regras": [
+    "FIC-09"
+   ]
+  },
+  "pn_sugestoes": {
+   "regras": [
+    "BUS-06"
+   ]
+  },
+  "pn_triagem_citado": {
+   "regras": [
+    "FIC-06"
+   ]
+  },
+  "pn_triagem_linhas": {
+   "regras": [
+    "FIC-05"
+   ]
+  },
+  "pn_url_ficha": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_url_lista": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_volta": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  }
+ }
+}

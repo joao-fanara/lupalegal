@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Do Diário Oficial à empresa contratada na ficha</title>
+  <desc id="d">Exemplo fictício: o PDF do Diário é cortado em matérias com dados pessoais mascarados; do extrato de contrato o painel lê a empresa contratada e o CNPJ que vem depois do nome. O texto não tem valor legal.</desc>
+  <rect width="1200" height="700" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Do Diário Oficial à ficha da empresa</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Exemplo fictício. Quatro passos, repetidos a cada edição.</text>
+  <rect x="40" y="120" width="230" height="140" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="3"/>
+  <circle cx="70" cy="120" r="18" fill="#17323a"/><text x="70" y="127" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="155" y="170" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">Diário Oficial</text>
+  <text x="155" y="204" font-size="20" fill="#17323a" text-anchor="middle">PDF do dia</text>
+  <text x="155" y="232" font-size="20" fill="#17323a" text-anchor="middle">(Parte I)</text>
+  <rect x="330" y="120" width="230" height="140" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="3"/>
+  <circle cx="360" cy="120" r="18" fill="#17323a"/><text x="360" y="127" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="445" y="170" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">Matérias</text>
+  <text x="445" y="204" font-size="20" fill="#17323a" text-anchor="middle">CPF e ID funcional</text>
+  <text x="445" y="232" font-size="20" fill="#17323a" text-anchor="middle">mascarados</text>
+  <rect x="620" y="120" width="230" height="140" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="3"/>
+  <circle cx="650" cy="120" r="18" fill="#17323a"/><text x="650" y="127" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="735" y="170" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">Extrato</text>
+  <text x="735" y="204" font-size="20" fill="#17323a" text-anchor="middle">lê a empresa e o</text>
+  <text x="735" y="232" font-size="20" fill="#17323a" text-anchor="middle">CNPJ, se houver</text>
+  <rect x="910" y="120" width="230" height="140" rx="12" fill="#a8d8d2" stroke="#1b8b80" stroke-width="3"/>
+  <circle cx="940" cy="120" r="18" fill="#17323a"/><text x="940" y="127" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="1025" y="170" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">Painel</text>
+  <text x="1025" y="204" font-size="20" fill="#17323a" text-anchor="middle">ficha da empresa</text>
+  <text x="1025" y="232" font-size="20" fill="#17323a" text-anchor="middle">com a origem</text>
+  <path d="M272 190 L316 190" stroke="#4a646d" stroke-width="4"/><path d="M314 178 L330 190 L314 202 Z" fill="#4a646d"/>
+  <path d="M562 190 L606 190" stroke="#4a646d" stroke-width="4"/><path d="M604 178 L620 190 L604 202 Z" fill="#4a646d"/>
+  <path d="M852 190 L896 190" stroke="#4a646d" stroke-width="4"/><path d="M894 178 L910 190 L894 202 Z" fill="#4a646d"/>
+  <text x="40" y="318" font-size="22" font-weight="700" fill="#17323a">O que o extrato diz</text>
+  <rect x="40" y="334" width="1120" height="100" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <text x="60" y="370" font-size="22" fill="#17323a">PARTES: Secretaria de Estado X e a empresa Teta Alimentos Ltda.,</text>
+  <text x="60" y="406" font-size="22" fill="#17323a">CNPJ 00.000.000/0001-00</text>
+  <text x="40" y="478" font-size="22" font-weight="700" fill="#17323a">O que o painel lê</text>
+  <rect x="40" y="494" width="1120" height="100" rx="12" fill="#a8d8d2" stroke="#1b8b80" stroke-width="2"/>
+  <text x="60" y="530" font-size="22" fill="#17323a">Contratada: Teta Alimentos Ltda.</text>
+  <text x="60" y="566" font-size="22" fill="#17323a">CNPJ: o que vem depois do nome da empresa, e não o do órgão.</text>
+  <rect x="40" y="620" width="1120" height="56" rx="12" fill="#fbeee8" stroke="#b4532a"/>
+  <text x="60" y="655" font-size="22" fill="#17323a">O texto coletado não tem valor legal. A prova é a edição oficial do Diário.</text>
+</svg>

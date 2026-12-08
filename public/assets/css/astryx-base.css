@@ -1,0 +1,25 @@
+/*
+ * Base Astryx (https://astryx.atmeta.com, MIT): escala de espaçamento, raios e anel de foco
+ * de `astryx docs tokens` (CLI 0.7.11). Carregado antes do CSS do projeto, que prevalece:
+ * cores, fontes e marca continuam as da identidade própria. CSS novo usa estes tokens.
+ */
+:root {
+  --spacing-0: 0rem;      --spacing-0-5: .125rem; --spacing-1: .25rem;  --spacing-1-5: .375rem;
+  --spacing-2: .5rem;     --spacing-3: .75rem;    --spacing-4: 1rem;    --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;    --spacing-7: 1.75rem;   --spacing-8: 2rem;    --spacing-9: 2.25rem;
+  --spacing-10: 2.5rem;   --spacing-11: 2.75rem;  --spacing-12: 3rem;
+
+  --radius-none: 0px;     --radius-inner: 4px;    --radius-element: 8px;
+  --radius-container: 12px; --radius-page: 28px;  --radius-full: 9999px;
+
+  --focus-outline-width: 2px;
+  --focus-outline-style: solid;
+  --focus-outline-color: var(--foco, currentColor);
+  --focus-outline-offset: 3px;
+}
+
+/* Especificidade zero: qualquer regra de foco do projeto continua valendo. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+  outline-offset: var(--focus-outline-offset);
+}

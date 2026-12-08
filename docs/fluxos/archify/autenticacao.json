@@ -1,0 +1,27 @@
+{
+ "peca": "Fluxogramas, catálogo de regras, cobertura e diagramas interativos do Painel de Indícios RJ (/painel)",
+ "natureza": "Material de triagem para orientar a verificação. Não é prova nem fundamento de ato: cada achado se confirma nos documentos-fonte (edição oficial do Diário, processo no SEI, registro da CGU ou do SIGA).",
+ "responsavel": "João Marcel Fanara Corrêa, responsável pelo manual do painel",
+ "metodologia": "Os fatores se apoiam em norma ou referência técnica indicadas no manual (capítulo 1.2); os pesos e os cortes de 25 e 50 pontos são escolha do projeto, sem norma que os imponha nem calibração com casos já apurados.",
+ "ato_de_adocao": null,
+ "credenciamento_de_convidados": null,
+ "politica_de_retencao": null,
+ "pendencias": "Não há, até esta data, ato que adote a metodologia, norma de credenciamento de quem recebe o link do painel nem política de retenção das revisões e do registro de acessos. Enquanto não houver, o painel é ferramenta interna de triagem.",
+ "como_conferir": "O código e estas fontes estão no repositório, no commit indicado em revisao_do_codigo e no histórico do git. Refaça as páginas com python tools/archify_painel.py e compare o SHA-256 (calculado com fim de linha LF); confira as citações com python tools/archify_painel.py --verificar e o catálogo com python tools/conferir_fluxos.py.",
+ "gerador": {
+  "nome": "archify",
+  "versao": "3.3.5",
+  "origem": "https://github.com/tt-a1i/archify",
+  "comando": "python tools/archify_painel.py"
+ },
+ "revisao_do_codigo": "b54fab4fee2e1320e068b6db97ebf43cfcdf248b",
+ "gerado_em": "2026-12-07T15:34:45-03:00",
+ "arquivos": {
+  "painel-visao-geral.html": "19d20d24f96f9faf6d53c4172ec384aa14dceb927b07d2fbdaa0a1195552afce",
+  "painel-funcoes.html": "33e1ffc7eb7f8c73c40c76e3d19158d1ab653e18418730d9f6bd0734588a95cd",
+  "painel-visao-geral.archify.json": "5579b8db1fb48524c3291e842d07d94f3b929ca9a9a8985c2497584b8f420faf",
+  "painel-funcoes.archify.json": "8e8436853ad237ee7e08ec386b621408d4b34f3c780941144fd0d9121926ec42",
+  "ancoras.json": "d8448143a552bab679dcd7b0bd22303ec1af53d8b7ceb6940075bc15fab049b1",
+  "pt-BR.json": "ae2713a9fad39df4e78929e2f5e95868d65d2523647cdb8952ec4f2bdedc530d"
+ }
+}

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">A tela de Tomada de contas, parte por parte</title>
+  <desc id="d">Esquema da tela com dados fictícios: título e aviso, filtros, e uma matéria da lista com categoria, título, órgão e data, vínculo com o processo e trecho da menção.</desc>
+  <rect width="1200" height="680" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">A tela de Tomada de contas, parte por parte</text>
+  <text x="40" y="86" font-size="20" fill="#4a646d">Exemplo fictício. Os números batem com a lista "Como a tela está organizada".</text>
+
+  <!-- 1 titulo e aviso -->
+  <rect x="80" y="108" width="1080" height="100" rx="12" fill="#f4f8f7" stroke="#d3dfde"/>
+  <text x="104" y="142" font-size="24" font-weight="700" fill="#17323a">Tomada de contas <tspan font-weight="400" fill="#4a646d">(176)</tspan></text>
+  <text x="104" y="184" font-size="20" fill="#17323a">Classificação automática, para navegar. Não é a natureza jurídica do ato.</text>
+  <circle cx="58" cy="158" r="18" fill="#17323a"/><text x="58" y="165" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+
+  <!-- 2 filtros -->
+  <rect x="80" y="228" width="1080" height="76" rx="12" fill="#f4f8f7" stroke="#d3dfde"/>
+  <g font-size="20" fill="#17323a">
+    <rect x="104" y="246" width="170" height="40" rx="8" fill="#ffffff" stroke="#c9d3d4"/><text x="118" y="273">Ano: 2026</text>
+    <rect x="290" y="246" width="270" height="40" rx="8" fill="#ffffff" stroke="#c9d3d4"/><text x="304" y="273">Órgão: Secretaria X</text>
+    <rect x="576" y="246" width="250" height="40" rx="8" fill="#ffffff" stroke="#c9d3d4"/><text x="590" y="273">Tipo: Instauração</text>
+    <rect x="842" y="246" width="120" height="40" rx="20" fill="#e3f1ef" stroke="#1b8b80"/><text x="902" y="273" font-weight="700" text-anchor="middle">Aplicar</text>
+    <text x="990" y="273" fill="#1b8b80" text-decoration="underline">Limpar</text>
+  </g>
+  <circle cx="58" cy="266" r="18" fill="#17323a"/><text x="58" y="273" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+
+  <!-- lista: uma materia -->
+  <rect x="80" y="324" width="1080" height="290" rx="12" fill="#ffffff" stroke="#d3dfde"/>
+  <!-- 3 selo e titulo -->
+  <rect x="104" y="344" width="170" height="36" rx="18" fill="#e3f1ef" stroke="#1b8b80"/><text x="189" y="369" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">Instauração</text>
+  <text x="294" y="369" font-size="22" font-weight="700" fill="#1b8b80">Portaria nº 000/2026, Secretaria X</text>
+  <circle cx="58" cy="362" r="18" fill="#17323a"/><text x="58" y="369" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <!-- 4 orgao data link -->
+  <text x="104" y="426" font-size="20" fill="#4a646d">Secretaria X · 12/03/2026 · p. 14 · <tspan fill="#1b8b80" text-decoration="underline">Abrir a publicação no Diário</tspan></text>
+  <circle cx="58" cy="419" r="18" fill="#17323a"/><text x="58" y="426" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <!-- 5 vinculo -->
+  <text x="104" y="468" font-size="20" fill="#4a646d">Processo SEI-000000/000001/2026 · <tspan fill="#1b8b80" text-decoration="underline">cruzar com órgãos, empresas e contratos</tspan></text>
+  <text x="104" y="498" font-size="20" fill="#4a646d">1 empresa vinculada: <tspan fill="#1b8b80" text-decoration="underline">Empresa Alfa Ltda</tspan> (Secretaria X)</text>
+  <circle cx="58" cy="483" r="18" fill="#17323a"/><text x="58" y="490" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+  <!-- 6 trecho -->
+  <line x1="104" y1="522" x2="1136" y2="522" stroke="#d3dfde"/>
+  <text x="104" y="556" font-size="20" fill="#17323a">…fica instaurada tomada de contas para apurar os fatos descritos no processo</text>
+  <text x="104" y="586" font-size="20" fill="#17323a">indicado, com a designação da comissão responsável pelos trabalhos…</text>
+  <circle cx="58" cy="571" r="18" fill="#17323a"/><text x="58" y="578" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+
+  <text x="104" y="646" font-size="20" fill="#4a646d">Abaixo vêm as demais matérias, 30 por página, com a paginação no fim.</text>
+</svg>

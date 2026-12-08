@@ -1,0 +1,79 @@
+<?php
+/**
+ * Prova o menu do painel sem banco: renderiza app/Views/painel/_layout.php com um acesso de teste e confere
+ * agrupamento, ordem, ativo nas fichas e o menu do celular. Roda em qualquer PHP 8.3:
+ *
+ *     php tests/provar_menu_painel.php
+ */
+declare(strict_types=1);
+
+function ativo(string $p): string { return $p; }
+
+function e(?string $s): string
+{
+    return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+$falhas = 0;
+$checa = static function (string $nome, bool $ok) use (&$falhas): void {
+    if (!$ok) { $falhas++; }
+    echo ($ok ? 'ok ' : 'FALHA ') . $nome . "\n";
+};
+
+function render(string $caminho): string
+{
+    $_COOKIE['painel_tema'] = 'claro';
+    $_SERVER['REQUEST_URI'] = $caminho;
+    $acesso = ['nome' => 'Teste', 'instituicao' => 'SECTI', 'expira' => '2026-12-30 15:00:00'];
+    $titulo = 'Teste';
+    $conteudo = '<p>ok</p>';
+    ob_start();
+    require __DIR__ . '/../app/Views/painel/_layout.php';
+    return (string) ob_get_clean();
+}
+
+$h = render('/painel');
+
+$checa('menu: marca própria, nome legível e link fora do nav',
+    preg_match('~<a class="cab__marca" href="/painel/">\s*<svg class="marca-svg"[^>]*aria-hidden="true".*?</svg><span class="marca-nome">Lupa<span class="marca-legal">Legal</span><span class="marca-rio">\.rio</span></span>.*?</a>~s', $h) === 1
+    && strpos($h, 'class="cab__marca"') < strpos($h, '<nav class="cab__nav"'));
+$checa('identidade: favicon próprio e ícones nos treze destinos dos dois menus',
+    preg_match('~<link rel="icon" href="[^"]*lupa\.svg~', $h) === 1
+    && substr_count($h, '<li data-icone=') === 26);
+$checa('cabeçalho: marca e acesso na mesma faixa, acima do aviso e da navegação',
+    preg_match('~<div class="cab__topo">.*class="cab__marca".*class="cab__acesso".*</div>~s', $h) === 1
+    && strpos($h, 'class="cab__topo"') < strpos($h, 'class="cab__aviso"')
+    && strpos($h, 'class="cab__aviso"') < strpos($h, 'class="cab__linha"'));
+$checa('menu: quatro grupos no desktop e quatro no celular', substr_count($h, '<div class="cab__grupo') === 8);
+$checa('menu: rótulos na ordem Triagem, Cruzamentos, Recortes, Ajuda',
+    preg_match('~>Triagem</p>.*>Cruzamentos</p>.*>Recortes</p>.*>Ajuda</p>~s', $h) === 1);
+$checa('menu: destinos na ordem da triagem',
+    preg_match('~>Visão geral</a>.*>Empresas</a>.*>Contratos</a>.*>Sanções</a>.*>Prazos críticos</a>.*>Tomada de contas</a>.*>PNCP</a>.*>Órgãos</a>.*>Mapa</a>.*>Como funciona</a>.*>Manual</a>.*>Auditoria</a>~s', $h) === 1);
+$checa('menu: Sanções substitui Sancionados', str_contains($h, '>Sanções</a>') && !str_contains($h, '>Sancionados</a>'));
+$checa('menu: celular é details/summary nativo', str_contains($h, '<details class="cab__menu">') && str_contains($h, '<summary>Menu</summary>'));
+$checa('menu: ids dos grupos são únicos', substr_count($h, 'id="cab-grupo-d-0"') === 1
+    && substr_count($h, 'id="cab-grupo-m-0"') === 1
+    && substr_count($h, 'id="cab-grupo-d-3"') === 1
+    && substr_count($h, 'id="cab-grupo-m-3"') === 1);
+$checa('menu: sem style, onclick ou javascript:', !preg_match('~\sstyle=|\sonclick=|javascript:~i', $h));
+
+$checa('ativo: Visão geral em /painel',
+    str_contains(render('/painel'), '<a href="/painel/" aria-current="page">Visão geral</a>'));
+$checa('ativo: Empresas na ficha da empresa',
+    str_contains(render('/painel/empresa/12345678000190'), '<a href="/painel/empresas" aria-current="page">Empresas</a>'));
+$checa('ativo: Contratos na ficha do contrato',
+    str_contains(render('/painel/contrato'), '<a href="/painel/contratos" aria-current="page">Contratos</a>'));
+$checa('ativo: Órgãos na ficha do órgão',
+    str_contains(render('/painel/orgao/secti'), '<a href="/painel/orgaos" aria-current="page">Órgãos</a>'));
+$checa('ativo: Fluxos nos dois menus', substr_count(render('/painel/fluxos'), '<a href="/painel/fluxos" aria-current="page">Fluxos</a>') === 2);
+$checa('ativo: Prazos críticos',
+    str_contains(render('/painel/prazos'), '<a href="/painel/prazos" aria-current="page">Prazos críticos</a>'));
+$checa('ativo: Auditoria', str_contains(render('/painel/auditoria'), '<a href="/painel/auditoria" aria-current="page">Auditoria</a>'));
+$checa('ativo: nenhum item aceso fora do menu', !str_contains(render('/painel/consulta-ia'), 'aria-current="page"'));
+
+if ($falhas > 0) {
+    fwrite(STDERR, $falhas . " falha(s)\n");
+    exit(1);
+}
+echo "0 falhas\n";
+

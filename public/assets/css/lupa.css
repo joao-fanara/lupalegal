@@ -1,0 +1,193 @@
+/* Lupa Legal: página de entrada (lupalegal.rio, "/"). Só arquivo do próprio site (CSP). Tokens copiados do painel.css. */
+:root {
+  --fundo: #0b1721;
+  --fundo-2: #10212d;
+  --linha: #37515d;
+  --acento: #56ceb7;
+  --tinta: #ecf4f6;
+  --apoio: #abc0c8;
+  --foco: #ffe08a;
+  --curva: cubic-bezier(0.16, 1, 0.3, 1);
+  --fonte: "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --serifa: Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --raio: 6px;
+}
+html, body { background: var(--fundo); color: var(--tinta); }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--fonte); font-size: 1.0625rem; line-height: 1.6; }
+*, *::before, *::after { box-sizing: border-box; }
+a { color: var(--acento); }
+.serifa { font-family: var(--serifa); font-style: italic; font-weight: 400; color: var(--acento); }
+.miolo { width: min(100% - 2 * var(--spacing-5), 72rem); margin-inline: auto; }
+.rotulo { font-family: var(--mono); font-size: .8125rem; letter-spacing: .14em; text-transform: uppercase; color: var(--apoio); margin: 0 0 var(--spacing-4); }
+h1, h2, h3 { margin: 0; font-weight: 700; color: var(--tinta); }
+h1 { font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1; letter-spacing: -0.03em; }
+h2 { font-size: clamp(1.75rem, 3.4vw, 2.75rem); line-height: 1.1; letter-spacing: -0.02em; }
+h3 { font-size: 1.25rem; line-height: 1.25; }
+
+/* Cabeçalho */
+.topo { border-bottom: 1px solid var(--linha); }
+.topo .miolo { display: flex; align-items: center; justify-content: space-between; min-height: 4.5rem; gap: var(--spacing-4); }
+.marca { display: inline-flex; align-items: center; gap: var(--spacing-3); font-weight: 800; font-size: 1.375rem; letter-spacing: -0.02em; color: var(--tinta); }
+.marca svg { width: 40px; height: 40px; flex: none; }
+.marca-legal { color: var(--acento); }
+.marca-rio { color: #c6f432; }
+.topo nav a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--spacing-2); color: var(--tinta); font-weight: 600; }
+
+/* Hero */
+.hero { padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(3rem, 7vw, 5rem); }
+.hero .miolo { display: grid; gap: var(--spacing-8); }
+.hero-texto p { max-width: 38rem; color: var(--apoio); font-size: 1.1875rem; margin: var(--spacing-5) 0 0; }
+.cartao { background: var(--fundo-2); border: 1px solid var(--linha); border-radius: var(--raio); padding: var(--spacing-6); }
+.cartao label { display: block; font-weight: 700; margin-bottom: var(--spacing-3); }
+.campo { width: 100%; min-height: 48px; padding: var(--spacing-2) var(--spacing-4); background: var(--fundo); color: var(--tinta); border: 1px solid var(--apoio); border-radius: var(--raio); font: inherit; }
+.botao { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 8rem; margin-top: var(--spacing-4); padding: var(--spacing-2) var(--spacing-8); background: var(--acento); color: var(--fundo); border: 0; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; transition: transform .2s var(--curva), filter .2s; }
+.botao:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.botao--sec { background: transparent; color: var(--tinta); border: 1px solid var(--apoio); text-decoration: none; margin-top: var(--spacing-5); }
+.miudo { margin: var(--spacing-4) 0 0; font-size: .875rem; color: var(--apoio); }
+/* Formulário: campo e botão na mesma linha quando couber */
+.cartao { display: flex; flex-wrap: wrap; column-gap: var(--spacing-3); align-items: stretch; }
+.cartao label, .cartao .miudo { flex: 0 0 100%; }
+.cartao .campo { flex: 1 1 14rem; width: auto; min-width: 0; }
+.cartao .botao { flex: 0 0 auto; margin-top: 0; }
+
+/* Cena do hero (cena-rj.js): decorativa, sem caixa, sangra nas bordas. Sem JS fica o <img> do mapa, em tom discreto. */
+/* Sangra até a borda da tela (o gutter do .miolo é max(--spacing-5, (100% - 72rem) / 2)); o .hero corta o excesso (overflow-x: clip). */
+.hero { overflow-x: clip; }
+.cena { position: relative; margin: 0 calc(-1 * var(--spacing-5)); width: calc(100% + 2 * var(--spacing-5)); height: min(80vw, 34rem); overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 86%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 86%, transparent 100%); }
+.cena-fallback { position: absolute; inset: 0; margin: auto; width: 92%; height: auto; max-height: 92%; object-fit: contain;
+  filter: invert(1); opacity: .42; transition: opacity .6s var(--curva); }
+.cena-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cena-rotulos { pointer-events: none; }
+.cena.pronta .cena-fallback { opacity: 0; }
+@media (min-width: 1024px) {
+  .hero .miolo { grid-template-columns: 0.8fr 1.2fr; grid-template-rows: auto 1fr; align-items: start; gap: var(--spacing-5) var(--spacing-8); }
+  .hero .miolo > .hero-texto { grid-column: 1; grid-row: 1; align-self: start; padding-top: var(--spacing-3); }
+  .hero .miolo > .entra:nth-child(2) { grid-column: 1; grid-row: 2; align-self: start; }
+  .cena { grid-column: 2; grid-row: 1 / span 2; height: auto; aspect-ratio: 1.35;
+    margin: 0 calc(-1 * max(var(--spacing-5), (100vw - 72rem) / 2)) 0 calc(-1 * var(--spacing-8));
+    width: calc(100% + var(--spacing-8) + max(var(--spacing-5), (100vw - 72rem) / 2)); }
+}
+
+/* Como funciona: sem JS (ou sem movimento) é título, folha e lista, tudo visível */
+.palco { border-top: 1px solid var(--linha); padding-block: clamp(3rem, 8vw, 6rem); }
+.palco-corpo { display: grid; gap: var(--spacing-8); margin-top: var(--spacing-8); }
+.folha { width: 100%; max-width: 22rem; height: auto; margin-inline: auto; display: block; }
+.folha .papel { fill: var(--fundo-2); stroke: var(--linha); stroke-width: 2; }
+.folha .barra, .folha .linha { fill: var(--linha); transition: fill 300ms; }
+.folha .linha.acesa { fill: var(--acento); }
+.passos { margin: 0; padding-left: var(--spacing-6); display: grid; gap: var(--spacing-5); }
+.passos p { margin: var(--spacing-1) 0 0; color: var(--apoio); }
+.legenda p { margin: var(--spacing-3) 0 0; color: var(--apoio); font-size: 1.1875rem; max-width: 30rem; }
+.legenda .rotulo { margin-bottom: var(--spacing-3); }
+.indicador { display: flex; gap: var(--spacing-2); margin-top: var(--spacing-5); }
+.indicador span { width: 2rem; height: 4px; border-radius: 2px; background: var(--linha); }
+.indicador span.cheia { background: var(--acento); }
+@media (min-width: 768px) {
+  .palco-corpo { grid-template-columns: 1fr 1fr; align-items: center; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js .palco { height: 320svh; padding-block: 0; }
+  html.js .palco-pino { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: var(--spacing-4); }
+  html.js .palco-corpo { margin-top: var(--spacing-4); min-height: 0; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: var(--spacing-4); }
+  html.js .folha { height: 100%; max-height: 52svh; min-height: 0; }
+  html.js .passos { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (min-width: 768px) {
+    html.js .palco-corpo { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); gap: var(--spacing-12); }
+    html.js .folha { max-height: 70svh; }
+  }
+  /* Entrada: animação que termina visível; só existe se o JS ligou a classe "js" */
+  html.js .entra { animation: entra .9s var(--curva) both; }
+  html.js .entra:nth-child(2) { animation-delay: .08s; }
+  html.js .entra:nth-child(3) { animation-delay: .16s; }
+  @keyframes entra { from { opacity: 0; transform: translateY(1.5rem); } to { opacity: 1; transform: none; } }
+}
+
+/* Faixa de acesso */
+.faixa { border-top: 1px solid var(--linha); background: var(--fundo-2); padding-block: clamp(3rem, 8vw, 5rem); }
+.faixa p { max-width: 40rem; color: var(--apoio); font-size: 1.1875rem; margin: var(--spacing-4) 0 0; }
+
+/* Rodapé */
+.rodape { border-top: 1px solid var(--linha); padding-block: var(--spacing-8); font-size: .9375rem; color: var(--apoio); }
+.rodape p { margin: 0; max-width: 56rem; }
+.rodape p + p { margin-top: var(--spacing-3); }
+.rodape-lgpd strong { color: var(--tinta); }
+
+/* As fontes que o painel cruza: sem JS é uma grade de cartões; com JS (fontes.js) a lista fica só para leitor de tela e o palco flutuante é decorativo */
+.fontes-secao { border-top: 1px solid var(--linha); padding-block: clamp(3rem, 8vw, 6rem) 0; }
+.fontes-secao .miolo { padding-bottom: var(--spacing-8); }
+.fontes-frase { max-width: 40rem; color: var(--apoio); font-size: 1.1875rem; margin: var(--spacing-4) 0 0; }
+.fontes { list-style: none; margin: var(--spacing-8) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr)); gap: var(--spacing-4); }
+.fonte { position: relative; display: flex; flex-direction: column; gap: 2px; min-height: 180px; padding: 16px 18px 18px; overflow: hidden;
+  background: radial-gradient(circle, rgb(171 192 200 / .16) 1px, transparent 1.6px) 0 0 / 16px 16px, var(--fundo-2);
+  border: 1px solid var(--linha); border-radius: 12px; }
+.fonte::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--acento); }
+.fonte-ico { width: 28px; height: 28px; color: var(--acento); margin-bottom: 4px; flex: none; }
+.fonte-sigla { font-family: var(--mono); font-size: 1.75rem; font-weight: 700; letter-spacing: .04em; line-height: 1.1; color: var(--tinta); }
+.fonte-nome { font-size: 14px; line-height: 1.35; color: var(--apoio); }
+.fonte-desc { font-size: 13px; line-height: 1.4; color: var(--apoio); opacity: .85; }
+.visualmente-oculto { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.flutua { position: relative; height: 70svh; overflow: hidden; perspective: 1100px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.flutua.arrasta { cursor: grabbing; }
+.flutua-palavra { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-weight: 700; font-size: clamp(7rem, 26vw, 22rem); letter-spacing: -0.03em; color: var(--linha); pointer-events: none; }
+.flutua-grade { position: absolute; inset: 0; transform-style: preserve-3d; }
+.flutua-card { position: absolute; left: 0; top: 0; min-height: 0; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .6); will-change: transform, filter; pointer-events: none; }
+@media (min-width: 768px) { .flutua { height: min(80svh, 720px); } }
+
+/* Por dentro: o menu do painel, aberto, numa janela estilizada */
+.por-dentro { border-top: 1px solid var(--linha); padding-block: clamp(3rem, 8vw, 6rem); }
+.por-dentro .lide { max-width: 40rem; color: var(--apoio); font-size: 1.1875rem; margin: var(--spacing-4) 0 0; }
+.janela { margin-top: var(--spacing-8); border: 1px solid var(--linha); border-radius: 12px; background: var(--fundo-2); overflow: hidden; box-shadow: 0 30px 80px -40px rgba(86, 206, 183, .25); }
+.janela-barra { display: flex; align-items: center; gap: var(--spacing-4); min-height: 3.25rem; padding-inline: var(--spacing-5); border-bottom: 1px solid var(--linha); background: #0d1c27; }
+.janela-barra::before { content: ""; width: 52px; height: 12px; flex: none; background: radial-gradient(circle 6px at 6px 6px, #37515d 98%, transparent) 0 0 / 20px 12px repeat-x; }
+.janela-barra::after { content: "LupaLegal.rio  ·  Menu"; font-family: var(--mono); font-size: .8125rem; letter-spacing: .08em; color: var(--apoio); white-space: pre; }
+.janela-menu { display: grid; gap: var(--spacing-6); padding: var(--spacing-6) var(--spacing-5); }
+.menu-grupo h3 { font-family: var(--mono); font-size: .8125rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--acento); padding-bottom: var(--spacing-3); border-bottom: 1px solid var(--linha); }
+.menu-grupo ul { list-style: none; margin: 0; padding: 0; }
+.menu-grupo li { display: grid; gap: var(--spacing-1); padding: var(--spacing-3) var(--spacing-3); margin-inline: calc(-1 * var(--spacing-3)); border-radius: var(--raio); transition: background-color .2s var(--curva); }
+.menu-grupo li:hover { background: rgba(86, 206, 183, .07); }
+.menu-grupo strong { color: var(--tinta); font-size: 1.0625rem; }
+.menu-grupo span { color: var(--apoio); font-size: .9375rem; line-height: 1.5; }
+@media (min-width: 640px) { .janela-menu { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .janela-menu { grid-template-columns: repeat(4, 1fr); padding: var(--spacing-7) var(--spacing-6); } }
+.menu-grupo:first-child li:first-child { background: rgba(86, 206, 183, .08); box-shadow: inset 2px 0 0 var(--acento); }
+
+/* Quem tem acesso: ilustração de segurança em linhas, em camadas 3D. Só enfeite: os desenhos vêm do CSS, então sem CSS nada aparece. */
+.cofre { display: none; }
+.faixa { overflow-x: clip; }
+@media (min-width: 1200px) {
+  .faixa .miolo { display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); column-gap: var(--spacing-8); align-items: start; }
+  .faixa .miolo > :not(.cofre) { grid-column: 1; justify-self: start; }
+  .cofre { display: block; grid-column: 2; grid-row: 1 / span 6; align-self: center; position: relative; height: 440px; perspective: 1000px; opacity: .55; pointer-events: none; }
+  .cofre-cena { position: absolute; inset: 0; width: 520px; margin-inline: auto; transform-style: preserve-3d; transform: rotateY(-20deg) rotateX(10deg); }
+  .cofre-cena::before { content: ""; position: absolute; inset: 55% -10% -12%; transform: rotateX(78deg) translateZ(-40px); background: radial-gradient(circle, rgba(86, 206, 183, .5) 1px, transparent 1.6px) 0 0 / 22px 22px; mask-image: radial-gradient(closest-side, #000, transparent); }
+  .cofre-cena i { position: absolute; display: block; background-position: center; background-size: contain; background-repeat: no-repeat; filter: drop-shadow(0 0 6px rgba(86, 206, 183, .55)); }
+  .cofre-tri { left: 110px; top: 60px; width: 300px; height: 300px; background-image: url("../lupa/cofre/triangulo.svg"); transform: translateZ(0); }
+  .cofre-pasta { width: 120px; height: 84px; background-image: url("../lupa/cofre/pasta.svg"); }
+  .cofre-doc { width: 48px; height: 60px; background-image: url("../lupa/cofre/documento.svg"); }
+  .cofre-cad { width: 42px; height: 50px; background-image: url("../lupa/cofre/cadeado.svg"); }
+  .pa { left: 10px; top: 80px; transform: translateZ(70px); }
+  .pb { left: 395px; top: 160px; transform: translateZ(-50px); }
+  .d1 { left: 40px; top: 240px; transform: translateZ(100px); }
+  .d2 { left: 165px; top: 0; transform: translateZ(-90px); }
+  .d3 { left: 430px; top: 40px; transform: translateZ(40px); }
+  .d4 { left: 360px; top: 330px; transform: translateZ(120px); }
+  .d5 { left: 0; top: 0; transform: translateZ(-140px); }
+  .c1 { left: 80px; top: 345px; transform: translateZ(140px); }
+  .c2 { left: 455px; top: 300px; transform: translateZ(80px); }
+  .c3 { left: 265px; top: -15px; transform: translateZ(-60px); }
+  .pb, .d2, .d5, .c3 { filter: drop-shadow(0 0 6px rgba(86, 206, 183, .55)) blur(1.2px); opacity: .7; }
+}
+@media (min-width: 1200px) and (prefers-reduced-motion: no-preference) {
+  .cofre-cena { animation: cofre-gira 16s ease-in-out infinite alternate; }
+  .cofre-cena i { animation: cofre-flutua 6s ease-in-out infinite alternate; }
+  .cofre-cena i:nth-child(2n) { animation-duration: 7.5s; animation-delay: -2s; }
+  .cofre-cena i:nth-child(3n) { animation-duration: 9s; animation-delay: -4s; }
+  .cofre-tri { animation-duration: 8s; }
+  @keyframes cofre-gira { from { transform: rotateY(-24deg) rotateX(10deg); } to { transform: rotateY(-12deg) rotateX(6deg); } }
+  @keyframes cofre-flutua { from { translate: 0 0; } to { translate: 0 -12px; } }
+}

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">O SIGA: do portal de compras à tela</title>
+  <desc id="d">O SIGA publica contratos e sanções todo dia, o servidor baixa nos dias úteis, e o painel passa a ter valor, modalidade e CNPJ do fornecedor. O mesmo número de processo liga um nome do Diário, sem CNPJ, ao fornecedor do SIGA.</desc>
+  <rect width="1200" height="580" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">O SIGA: do portal de compras à tela</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Exemplo fictício. O número do processo é a cola entre o Diário e o SIGA.</text>
+
+  <g fill="#f4f8f7" stroke="#d3dfde"><rect x="40" y="110" width="340" height="130" rx="12"/><rect x="430" y="110" width="340" height="130" rx="12"/><rect x="820" y="110" width="340" height="130" rx="12"/></g>
+  <g font-size="22" font-weight="700" fill="#17323a"><text x="64" y="148">1. SIGA do Estado</text><text x="454" y="148">2. Cron no servidor</text><text x="844" y="148">3. Painel</text></g>
+  <g font-size="20" fill="#4a646d">
+    <text x="64" y="182">Publica todo dia, sem login,</text><text x="64" y="210">contratos e sanções</text>
+    <text x="454" y="182">Baixa e confere nos dias</text><text x="454" y="210">úteis, às 09:15 (Brasília)</text>
+    <text x="844" y="182">Valor, modalidade e CNPJ</text><text x="844" y="210">do fornecedor</text>
+  </g>
+  <g stroke="#1b8b80" stroke-width="4"><line x1="386" y1="175" x2="412" y2="175"/><line x1="776" y1="175" x2="802" y2="175"/></g>
+  <g fill="#1b8b80"><polygon points="426,175 410,166 410,184"/><polygon points="816,175 800,166 800,184"/></g>
+
+  <rect x="40" y="270" width="1120" height="275" rx="12" fill="#ffffff" stroke="#d3dfde"/>
+  <text x="64" y="310" font-size="22" font-weight="700" fill="#17323a">Como o painel liga um nome do Diário ao CNPJ</text>
+  <g fill="#f4f8f7" stroke="#c9d3d4"><rect x="64" y="335" width="440" height="110" rx="12"/><rect x="696" y="335" width="440" height="110" rx="12"/></g>
+  <g font-size="22" font-weight="700" fill="#17323a"><text x="84" y="370">Diário Oficial</text><text x="716" y="370">SIGA</text></g>
+  <g font-size="20" fill="#17323a">
+    <text x="84" y="402">Empresa Alfa, sem CNPJ</text><text x="84" y="428">Processo SEI-000000/000123/2025</text>
+    <text x="716" y="402">Empresa Alfa Ltda, com CNPJ</text><text x="716" y="428">Processo SEI-000000/000123/2025</text>
+  </g>
+  <g stroke="#1b8b80" stroke-width="5"><line x1="520" y1="390" x2="680" y2="390"/></g>
+  <text x="600" y="368" font-size="20" font-weight="700" fill="#1b8b80" text-anchor="middle">mesmo processo</text>
+  <text x="600" y="500" font-size="20" fill="#17323a" text-anchor="middle">O painel liga o nome ao CNPJ e passa a conhecer valor, modalidade e sanções.</text>
+</svg>

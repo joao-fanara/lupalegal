@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Indício A: doação a quem foi eleito e, depois, contrato no mandato</title>
+  <desc id="d">Exemplo fictício em linha do tempo: em 2022 dois sócios da Empresa Rho doam ao Candidato Y; em 2022 ele é eleito deputado estadual; em 2024 passa a chefiar a Secretaria X; meses depois a secretaria contrata a Rho pela primeira vez, por dispensa. O painel aponta o indício A, que não prova favorecimento.</desc>
+  <rect width="1200" height="680" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Indício A: a doação, o mandato e o contrato</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Exemplo fictício. Os quatro fatos precisam estar na mesma história para o painel apontar.</text>
+
+  <line x1="60" y1="340" x2="1140" y2="340" stroke="#c9d3d4" stroke-width="6"/>
+
+  <!-- fato 1, em cima -->
+  <line x1="180" y1="278" x2="180" y2="328" stroke="#4a646d" stroke-width="2"/>
+  <circle cx="180" cy="340" r="12" fill="#1b8b80"/>
+  <circle cx="180" cy="130" r="18" fill="#17323a"/>
+  <text x="180" y="137" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="180" y="176" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">2022</text>
+  <text x="180" y="208" font-size="20" fill="#17323a" text-anchor="middle">Dois sócios da</text>
+  <text x="180" y="234" font-size="20" fill="#17323a" text-anchor="middle">Empresa Rho doam</text>
+  <text x="180" y="260" font-size="20" fill="#17323a" text-anchor="middle">ao Candidato Y.</text>
+
+  <!-- fato 2, embaixo -->
+  <line x1="440" y1="352" x2="440" y2="400" stroke="#4a646d" stroke-width="2"/>
+  <circle cx="440" cy="340" r="12" fill="#1b8b80"/>
+  <circle cx="440" cy="418" r="18" fill="#17323a"/>
+  <text x="440" y="425" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="440" y="464" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">2022</text>
+  <text x="440" y="496" font-size="20" fill="#17323a" text-anchor="middle">O Candidato Y é</text>
+  <text x="440" y="522" font-size="20" fill="#17323a" text-anchor="middle">eleito deputado</text>
+  <text x="440" y="548" font-size="20" fill="#17323a" text-anchor="middle">estadual.</text>
+
+  <!-- fato 3, em cima -->
+  <line x1="700" y1="260" x2="700" y2="328" stroke="#4a646d" stroke-width="2"/>
+  <circle cx="700" cy="340" r="12" fill="#1b8b80"/>
+  <circle cx="700" cy="130" r="18" fill="#17323a"/>
+  <text x="700" y="137" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="700" y="176" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">2024</text>
+  <text x="700" y="208" font-size="20" fill="#17323a" text-anchor="middle">Ele passa a chefiar</text>
+  <text x="700" y="234" font-size="20" fill="#17323a" text-anchor="middle">a Secretaria X.</text>
+
+  <!-- fato 4, embaixo, alerta -->
+  <line x1="960" y1="352" x2="960" y2="400" stroke="#b4532a" stroke-width="2"/>
+  <circle cx="960" cy="340" r="12" fill="#b4532a"/>
+  <circle cx="960" cy="418" r="18" fill="#17323a"/>
+  <text x="960" y="425" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="960" y="464" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">Meses depois</text>
+  <text x="960" y="496" font-size="20" fill="#17323a" text-anchor="middle">A Secretaria X</text>
+  <text x="960" y="522" font-size="20" fill="#17323a" text-anchor="middle">contrata a Rho pela</text>
+  <text x="960" y="548" font-size="20" fill="#17323a" text-anchor="middle">primeira vez, por</text>
+  <text x="960" y="574" font-size="20" fill="#17323a" text-anchor="middle">dispensa.</text>
+
+  <rect x="40" y="596" width="1120" height="64" rx="12" fill="#fbeee8" stroke="#b4532a"/>
+  <text x="60" y="624" font-size="20" fill="#17323a">O painel aponta o indício A. Mas a doação não prova favorecimento:</text>
+  <text x="60" y="650" font-size="20" fill="#17323a">é um motivo para ler o processo da dispensa, não uma conclusão.</text>
+</svg>

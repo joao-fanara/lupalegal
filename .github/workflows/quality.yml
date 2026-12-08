@@ -1,0 +1,126 @@
+name: Qualidade
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testar:
+    # Fixo no 24.04: o Python 3.9 (o mesmo do servidor) não existe para o 26.04, que virou o latest.
+    runs-on: ubuntu-24.04
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql, dom, zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Testes unitarios do cron
+        run: python -m unittest discover -s tests -v
+      - name: Autotestes Python
+        run: |
+          python tools/doerj_download.py --autoteste
+          python tools/doerj_extrair.py --autoteste
+          python tools/doerj_temas.py --autoteste
+          python tools/doerj_carregar.py --autoteste
+          python tools/doerj_relacoes.py --autoteste
+          python tools/doerj_prazos.py --autoteste
+          python tools/lgpd.py
+          python tools/vocabulario.py
+          python tools/contraste.py
+      - name: Texto PHP
+        run: php app/provar_texto.php
+      - name: Menu do painel (render sem banco)
+        run: |
+          php -l app/Views/painel/_layout.php
+          php -l tests/provar_menu_painel.php
+          php tests/provar_menu_painel.php
+          php tests/provar_fluxos.php
+          php tests/provar_ploa.php
+      - name: Auditoria do painel (render sem banco)
+        run: |
+          php -l app/Views/painel/auditoria.php
+          php -l public/painel/index.php
+          php tests/provar_auditoria_painel.php
+      - name: Observatório de pessoal (PHP + MySQL real)
+        env:
+          DOERJ_HOST: 127.0.0.1
+          DOERJ_PORT: 3306
+          DOERJ_USER: root
+          DOERJ_SENHA: ""
+        run: |
+          for f in app/Pessoal.php app/Views/interno/pessoal.php public/interno/index.php tests/provar_pessoal.php; do php -l "$f"; done
+          php tests/provar_pessoal.php
+      - name: Esquema MySQL real
+        env:
+          DOERJ_HOST: 127.0.0.1
+          DOERJ_PORT: 3306
+          DOERJ_USER: root
+          DOERJ_SENHA: ""
+          DOERJ_BANCO: doerj_teste
+        run: python backend/db/provar_esquema.py
+      - name: Créditos (dados, CSV, Excel, HTTP e render)
+        env:
+          DOERJ_HOST: 127.0.0.1
+          DOERJ_PORT: 3306
+          DOERJ_USER: root
+          DOERJ_SENHA: ""
+        run: |
+          for f in app/Credito.php app/CreditoExportacao.php app/Planilha.php app/Views/creditos.php app/Views/_creditos_cards.php public/index.php tests/provar_credito*.php; do php -l "$f"; done
+          php tests/provar_credito.php
+          php tests/provar_credito_exportacao.php
+          php tests/provar_credito_http.php
+          bash tests/provar_credito_telas.sh
+      - name: Contratos e licitações (carga, MySQL e rotas)
+        env:
+          DOERJ_HOST: 127.0.0.1
+          DOERJ_PORT: 3306
+          DOERJ_USER: root
+          DOERJ_SENHA: ""
+        run: |
+          for f in app/Contratacoes.php app/Prazos.php app/Empresas.php app/Views/empresa*.php app/Views/interno/*.php app/Views/contratos.php app/Views/licitacoes.php app/Views/_contratacoes*.php app/Views/painel/prazos.php tests/provar_contratacoes*.php tests/provar_prazos.php app/PainelAcesso.php app/PncpPublicacao.php app/Mapa.php app/TomadasContas.php app/Views/painel/*.php public/painel/index.php public/interno/index.php tests/provar_painel_http.php tests/provar_pncp_publicacao.php tests/provar_tomadas.php; do php -l "$f"; done
+          python tests/provar_contratacoes_carga.py
+          python tests/provar_confirmar_cnpj.py
+          python tests/provar_cnpj_razao.py
+          php tests/provar_contratacoes.php
+          php tests/provar_prazos.php
+          php tests/provar_contratacoes_http.php
+          php tests/provar_pncp_publicacao.php
+          php tests/provar_interno_http.php
+          php tests/provar_painel_http.php
+          php tests/provar_tomadas.php
+          php -l app/Acordos.php && php -l app/Views/acordos.php
+          php tests/provar_acordos.php
+          php -l app/Tacs.php && php -l app/Views/tac.php
+          php tests/provar_tac.php
+          php -l app/Acervo.php && php -l app/Views/ato.php
+          php tests/provar_familia.php
+          php tests/provar_entidade_cargo.php
+          php -l app/Views/pessoal.php && php tests/provar_pessoal_publico.php
+          python tests/provar_entidade_cargo_carga.py
+          python tools/doerj_entidade_cargo.py --autoteste
+          python tools/doerj_titulares.py --autoteste
+          python tools/doerj_recarga.py --autoteste
+          python tests/provar_recarga_janela.py
+      - name: Instalador SQL reproduzivel
+        run: |
+          cp backend/db/instalar.sql /tmp/instalar.sql
+          python tools/gerar_instalador.py
+          cmp /tmp/instalar.sql backend/db/instalar.sql

@@ -1,0 +1,184 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Tradução da lógica do painel em fluxogramas, para que pessoas e outros sistemas possam auditar <strong>como o painel decide</strong>: quem entra, que regra marca cada fator, quanto ele pesa e o que tira um caso da fila.</p>
+<p>Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (<code>EMP-23</code>, <code>CON-15</code>...) que aponta o arquivo, a função, o trecho literal e a linha no <a href="/painel/auditoria/regras.json">catálogo <code>regras.json</code></a> (218 regras).</p>
+<h2 id="mapa-dos-documentos">Mapa dos documentos</h2>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Doc</th>
+<th>Assunto</th>
+<th>Telas</th>
+<th>Regras</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/painel/auditoria?doc=01-acesso">01-acesso</a></td>
+<td>Link pessoal, sessão, POST permitido, rotas</td>
+<td>todas</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#ACE-01">ACE-01</a>..17</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=02-score-empresa">02-score-empresa</a></td>
+<td>Universo, exclusões, grupos, pontos e níveis</td>
+<td><code>/painel</code>, <code>/painel/empresas</code>, <code>/painel/como-funciona</code></td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-01">EMP-01</a>..03, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-29">EMP-29</a>..37</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=03-fatores-empresa">03-fatores-empresa</a></td>
+<td>Os 21 fatores por empresa, um a um</td>
+<td><code>/painel/empresa/...</code></td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-04">EMP-04</a>..28</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=04-score-contrato">04-score-contrato</a></td>
+<td>Montagem do contrato e os 14 fatores por contrato</td>
+<td><code>/painel/contratos</code>, <code>/painel/contrato</code></td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-01">CON-01</a>..26</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=05-revisao">05-revisao</a></td>
+<td>Dúvida, parecer de IA, falso positivo, pacote para IA, exibição do fator</td>
+<td><code>/painel/consulta-ia</code> e marcações</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#REV-01">REV-01</a>..11</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=06-orgaos">06-orgaos</a></td>
+<td>Exposição das pastas, eixos e percentis</td>
+<td><code>/painel/orgaos</code>, <code>/painel/orgao/...</code></td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#ORG-01">ORG-01</a>..05</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=07-prazos">07-prazos</a></td>
+<td>Vencimentos, inconsistências de vigência, ordem da tabela</td>
+<td><code>/painel/prazos</code></td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#PRZ-01">PRZ-01</a>..14</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=08-sancionados">08-sancionados</a></td>
+<td>Fornecedores com sanção federal vigente</td>
+<td><code>/painel/sancionados</code></td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#SAN-01">SAN-01</a>..06</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=09-pncp">09-pncp</a></td>
+<td>Prazo de publicação no PNCP (indicador do órgão)</td>
+<td><code>/painel/pncp</code></td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#PNC-01">PNC-01</a>..04</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=10-fluxos">10-fluxos</a></td>
+<td>Carteiras por unidade, ano contra ano</td>
+<td><code>/painel/fluxos</code></td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#FLX-01">FLX-01</a>..04</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=11-tomada-de-contas">11-tomada-de-contas</a></td>
+<td>Classificação das matérias</td>
+<td><code>/painel/tomada-de-contas</code></td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#TDC-01">TDC-01</a>..04</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=12-mapa">12-mapa</a></td>
+<td>Cinco camadas por município</td>
+<td><code>/painel/mapa</code></td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#MAP-01">MAP-01</a>..08</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=13-dados">13-dados</a></td>
+<td>Ordem do cron que alimenta o painel</td>
+<td>—</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#DAD-01">DAD-01</a>..04</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=14-ficha-empresa">14-ficha-empresa</a></td>
+<td>O que a ficha calcula além do score: triagem, órgão citado, linha do tempo, coincidências, doações TSE, capacidade, grafo</td>
+<td><code>/painel/empresa/...</code></td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-01">FIC-01</a>..26</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=15-busca">15-busca</a></td>
+<td>Busca por nome, CNPJ e processo, acervo fora da fila, sanções fora do acervo, sugestões</td>
+<td><code>/painel/empresas</code>, <code>/painel/busca</code></td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#BUS-01">BUS-01</a>..11</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=16-pastas">16-pastas</a></td>
+<td>Como grafias do Diário viram um órgão, pasta reconhecida, períodos</td>
+<td><code>/painel/orgaos</code>, filtros</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#PAS-01">PAS-01</a>..09</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=17-coletores">17-coletores</a></td>
+<td>Regras dos coletores em Python: que CNPJ cada empresa recebe, vínculos, vigência, conferência das fontes, TSE, pessoal</td>
+<td>— (alimenta todas)</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#COL-01">COL-01</a>..32</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rotas cobertas (uma por linha da tabela de <a href="/painel/auditoria?doc=01-acesso#14-rotas">01-acesso</a>): <code>/painel</code>, <code>/painel/empresas</code>, <code>/painel/empresa/</code>, <code>/painel/contratos</code>, <code>/painel/contrato</code>, <code>/painel/orgaos</code>, <code>/painel/orgao/</code>, <code>/painel/prazos</code>, <code>/painel/sancionados</code>, <code>/painel/pncp</code>, <code>/painel/fluxos</code>, <code>/painel/tomada-de-contas</code>, <code>/painel/mapa</code>, <code>/painel/consulta-ia</code>, <code>/painel/como-funciona</code>, <code>/painel/manual</code>, <code>/painel/auditoria</code>, <code>/painel/auditoria/</code>, <code>/painel/tema</code>, <code>/painel/busca</code>.</p>
+<h2 id="versao-interativa-archify">Versão interativa (archify)</h2>
+<p><a href="/painel/auditoria/archify/painel-visao-geral.html" target="_blank" rel="noopener"><code>archify/painel-visao-geral.html</code></a> mostra as partes do sistema que alimentam o painel: fontes, coleta, banco, cache, funções, acesso por link e área interna. Clicar em "Funções do painel" abre <a href="/painel/auditoria/archify/painel-funcoes.html" target="_blank" rel="noopener"><code>archify/painel-funcoes.html</code></a>, com as funções de dados de cada tela, a rota e as ligações entre elas, inclusive a dúvida pelo link e a decisão na área interna. Ficam de fora as telas que só explicam (<code>/painel/como-funciona</code>, <code>/painel/manual</code>, <code>/painel/auditoria</code>) e as rotas utilitárias (<code>/painel/entrar</code>, <code>/painel/busca</code>, <code>/painel/tema</code>), que estão no documento 01.</p>
+<p>Cada caixa cita no máximo três trechos de código, sempre uma definição (função, constante, tabela) ou um trecho com início e fim, escolhidos em <a href="archify/ancoras.json"><code>archify/ancoras.json</code></a>. As linhas não são escritas à mão: <code>python tools/archify_painel.py</code> calcula-as do código, exige que o código citado seja igual ao do commit fixado nos links, gera as duas páginas em pt-BR com o archify na versão fixada no script (3.3.5, de github.com/tt-a1i/archify) e grava <a href="archify/autenticacao.json"><code>archify/autenticacao.json</code></a> com gerador, versão, commit, data e SHA-256 de cada arquivo. A geração é determinística: refazer no mesmo commit dá o mesmo SHA-256. <code>python tools/archify_painel.py --verificar</code> (e <code>tests/test_archify.py</code>) confere tudo sem Node. Os textos da interface vêm de <a href="archify/pt-BR.json"><code>archify/pt-BR.json</code></a>, feito a partir de <code>examples/locales/pt.json</code> do archify (Apache-2.0) e completado neste projeto.</p>
+<p>As páginas são material de triagem, não prova: os cartões repetem as ressalvas (pesos escolhidos pelo projeto, valor alto sem ponderar materialidade, PDF do Diário sem valor legal, limite da pseudonimização do pacote para IA). A ficha de quem responde pela peça, e do que ainda não existe, está em <a href="autenticacao.json"><code>autenticacao.json</code></a> e na tela Auditoria, em "Autenticação da peça".</p>
+<h2 id="no-painel">No painel</h2>
+<p>Estes documentos aparecem para quem tem o link do painel em <strong>Ajuda → Auditoria</strong> (<code>/painel/auditoria</code>), com os fluxogramas já desenhados, o catálogo com filtro por tema e palavra, a cobertura das telas e os arquivos para outros sistemas. A tela é gerada por <code>python tools/auditoria_painel.py</code> (<code>--desenhar</code> quando um fluxograma muda; precisa do mermaid-cli) e o teste <code>tests/test_auditoria_painel.py</code> falha se ela ficar atrás destes arquivos.</p>
+<h2 id="como-ler-um-fluxograma">Como ler um fluxograma</h2>
+<ul>
+<li>Retângulo: passo ou resultado. Losango: decisão (pergunta com "sim/não" ou faixas).</li>
+<li><code>[EMP-23]</code> no rótulo: a regra do catálogo que implementa aquele passo.</li>
+<li><code>fator +N</code>: o fator marcado e o seu peso no score.</li>
+<li>Os diagramas descrevem o código; quando o código tem comentário de decisão (data, lei, conferência), o fluxograma repete só o essencial.</li>
+</ul>
+<h2 id="como-auditar-pessoas-e-sistemas">Como auditar (pessoas e sistemas)</h2>
+<ol>
+<li><strong>Fluxogramas</strong> em <a href="https://mermaid.js.org/" rel="noopener noreferrer" target="_blank">Mermaid</a>, texto puro dentro dos <code>.md</code>: o GitHub os desenha, e qualquer ferramenta lê o texto, compara versões e valida a sintaxe.</li>
+<li><strong>Catálogo</strong> <a href="/painel/auditoria/regras.json"><code>regras.json</code></a>: lista de objetos com <code>id</code>, <code>area</code>, <code>titulo</code>, <code>arquivo</code>, <code>simbolo</code> (função onde a regra mora), <code>ancora</code> (trecho literal do código), <code>linha</code>, <code>regra</code> (condição) e <code>efeito</code>. É a entrada recomendada para auditoria automática.</li>
+<li><strong>Conferência contra o código</strong>: <code>python tools/conferir_fluxos.py</code> procura cada <code>ancora</code> a partir da função <code>simbolo</code>. Se um trecho sumiu, a regra mudou no código e o fluxograma precisa ser revisto; se só a linha andou, <code>--atualizar</code> regrava os números.</li>
+<li>
+<p><strong>Teste</strong> <code>tests/test_fluxos.py</code> (roda no CI com os demais; 8 testes): falha se um trecho do catálogo sumir, se uma linha estiver desatualizada, se uma rota do painel não aparecer aqui, se um fator ou peso de <code>PESOS</code> / <code>PESOS_CONTRATO</code> divergir das tabelas de 03 e 04, ou se um código de regra citado nos diagramas não existir no catálogo (e vice-versa).</p>
+</li>
+<li>
+<p><strong>Cobertura das telas</strong> <a href="/painel/auditoria/cobertura.json"><code>cobertura.json</code></a>: toda chamada <code>Classe::metodo</code> e toda função definida nas views do painel (73 chamadas e 87 funções em 06/12/2026) aparece uma vez, apontando as regras do catálogo que a cobrem ou dizendo por que só desenha a tela. O teste falha se surgir chamada ou função sem classificação, se uma regra citada não existir no catálogo ou se uma entrada ficar órfã.</p>
+</li>
+</ol>
+<p>Regra de manutenção: mudou fator, peso, limiar ou fluxo do painel, atualize o fluxograma e o catálogo <strong>no mesmo commit</strong>, como já se faz com o manual (<code>docs/manual-painel.md</code>).</p>
+<h2 id="decisao-de-ferramenta-06122026">Decisão de ferramenta (06/12/2026)</h2>
+<p>Pesquisa feita para esta tarefa (exigência do <code>AGENTS.md</code>). A busca no GitHub pela API não estava disponível na sessão; as opções abaixo vêm do conhecimento prévio do agente, e só o archify foi baixado e lido.</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Opção</th>
+<th>O que faz</th>
+<th>Por que sim / não aqui</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mermaid</strong> (<code>mermaid-js/mermaid</code>, MIT)</td>
+<td>Diagramas em texto</td>
+<td><strong>Escolhido</strong> como formato de auditoria: texto versionado, legível por máquina, desenhado pelo GitHub.</td>
+</tr>
+<tr>
+<td><strong>archify</strong> (<code>tt-a1i/archify</code>, Apache-2.0; lido em 06/12/2026, versão 3.3.5)</td>
+<td>Skill de agente que gera HTML interativo a partir de JSON validado, com trechos de código fixados num commit; lê Mermaid</td>
+<td>Bom para <strong>apresentação</strong> (uma página interativa por tela). Não analisa PHP; cada caixa cita no máximo 3 trechos e o fluxo tem até 6 colunas, apertado para o score. Fica como camada opcional sobre estes fluxogramas.</td>
+</tr>
+<tr>
+<td>DMN (<code>bpmn-io/dmn-js</code>)</td>
+<td>Tabelas de decisão padrão OMG</td>
+<td>Alternativa para os fatores, mas exige editor próprio e XML; adiado.</td>
+</tr>
+<tr>
+<td>code2flow, dephpend, Deptrac</td>
+<td>Grafo de chamadas e dependências de PHP</td>
+<td>Mostram estrutura, não regra de negócio; não atendem o foco (regras).</td>
+</tr>
+<tr>
+<td>tbls</td>
+<td>Diagrama ER a partir do banco</td>
+<td>Útil para as tabelas que alimentam o score; adiado.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Decisão: fluxogramas Mermaid escritos a partir do código, com catálogo de regras ancorado no código e conferido por teste. O foco são as regras de negócio, não a estrutura de classes.</p>

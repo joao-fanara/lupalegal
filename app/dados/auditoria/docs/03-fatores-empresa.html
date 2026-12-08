@@ -1,0 +1,348 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>app/Empresas.php</code> (<code>riscos</code>, <code>fatoresSiga</code>, <code>vinculosInterno</code>, <code>sucessao</code>, <code>servidoresEmpresas</code> e as funções puras citadas).
+A chave da empresa é a <strong>raiz do CNPJ</strong> (8 primeiros dígitos). Cada <code>[EMP-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
+<h2 id="31-tabela-dos-fatores-empresaspesos">3.1 Tabela dos fatores (<code>Empresas::PESOS</code>)</h2>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Fator</th>
+<th>Peso</th>
+<th>Grupo</th>
+<th>Fonte declarada no código</th>
+<th>Regras</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sancao_vigente</code></td>
+<td>+30</td>
+<td>sanções</td>
+<td>SIGA e CGU (CEIS e CNEP)</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-04">EMP-04</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-05">EMP-05</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-06">EMP-06</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-08">EMP-08</a></td>
+</tr>
+<tr>
+<td><code>condenada_lei_12846</code></td>
+<td>+25</td>
+<td>sanções</td>
+<td>CGU (CNEP)</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-07">EMP-07</a></td>
+</tr>
+<tr>
+<td><code>sancao_outro_ente</code></td>
+<td>+15</td>
+<td>sanções</td>
+<td>CGU (CEIS e CNEP)</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-04">EMP-04</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-05">EMP-05</a></td>
+</tr>
+<tr>
+<td><code>sancao_anterior</code></td>
+<td>+10</td>
+<td>sanções</td>
+<td>SIGA e CGU</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-04">EMP-04</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-08">EMP-08</a></td>
+</tr>
+<tr>
+<td><code>socio_sancionado</code></td>
+<td>+20</td>
+<td>—</td>
+<td>Receita (sócios) e CGU</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-09">EMP-09</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-10">EMP-10</a></td>
+</tr>
+<tr>
+<td><code>sucede_sancionada</code></td>
+<td>+30</td>
+<td>sucessão</td>
+<td>Receita e SIGA (sanções)</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-16">EMP-16</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-17">EMP-17</a></td>
+</tr>
+<tr>
+<td><code>sucessao</code></td>
+<td>+15</td>
+<td>sucessão</td>
+<td>Receita e Diário</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-16">EMP-16</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-17">EMP-17</a></td>
+</tr>
+<tr>
+<td><code>servidor_mesmo</code></td>
+<td>+25</td>
+<td>servidor</td>
+<td>Receita (sócios) e Diário (nomeações)</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-18">EMP-18</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-19">EMP-19</a></td>
+</tr>
+<tr>
+<td><code>servidor</code></td>
+<td>+12</td>
+<td>servidor</td>
+<td>Receita e Diário</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-18">EMP-18</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-19">EMP-19</a></td>
+</tr>
+<tr>
+<td><code>ex_servidor</code></td>
+<td>+6</td>
+<td>servidor</td>
+<td>Receita e Diário (exonerações)</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-18">EMP-18</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-19">EMP-19</a></td>
+</tr>
+<tr>
+<td><code>socio_mesmo_orgao</code></td>
+<td>+15</td>
+<td>—</td>
+<td>Receita (sócios)</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-14">EMP-14</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-15">EMP-15</a></td>
+</tr>
+<tr>
+<td><code>contato_mesmo_orgao</code></td>
+<td>+8</td>
+<td>—</td>
+<td>Receita (estabelecimentos e sócios)</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-14">EMP-14</a></td>
+</tr>
+<tr>
+<td><code>recem_aberta</code></td>
+<td>+12</td>
+<td>—</td>
+<td>Receita (abertura) e Diário</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-13">EMP-13</a></td>
+</tr>
+<tr>
+<td><code>situacao</code></td>
+<td>+15</td>
+<td>—</td>
+<td>Receita (situação cadastral)</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-11">EMP-11</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-12">EMP-12</a></td>
+</tr>
+<tr>
+<td><code>cnpj_divergente</code></td>
+<td>+5</td>
+<td>—</td>
+<td>Diário e Receita</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-20">EMP-20</a></td>
+</tr>
+<tr>
+<td><code>valor_alto</code></td>
+<td>+10</td>
+<td>valor</td>
+<td>SIGA, contratos</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-21">EMP-21</a></td>
+</tr>
+<tr>
+<td><code>valor_medio</code></td>
+<td>+5</td>
+<td>valor</td>
+<td>SIGA, contratos</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-21">EMP-21</a></td>
+</tr>
+<tr>
+<td><code>fracionamento</code></td>
+<td>+20</td>
+<td>—</td>
+<td>SIGA, contratos</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-22">EMP-22</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-23">EMP-23</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-24">EMP-24</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-28">EMP-28</a></td>
+</tr>
+<tr>
+<td><code>concentracao</code></td>
+<td>+10</td>
+<td>—</td>
+<td>SIGA, contratos</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-22">EMP-22</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-25">EMP-25</a></td>
+</tr>
+<tr>
+<td><code>escalada</code></td>
+<td>+10</td>
+<td>—</td>
+<td>SIGA, contratos</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-22">EMP-22</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-26">EMP-26</a></td>
+</tr>
+<tr>
+<td><code>heterogeneo</code></td>
+<td>+8</td>
+<td>—</td>
+<td>Diário e SIGA</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-22">EMP-22</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-27">EMP-27</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-28">EMP-28</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Os pesos são escolha do portal, não norma (comentário de <code>PESOS</code>). O teste <code>tests/test_fluxos.py</code> falha se um peso desta tabela divergir do código.</p>
+<h2 id="32-sancoes-da-propria-empresa">3.2 Sanções da própria empresa</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/03-fatores-empresa-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/03-fatores-empresa-1.svg" alt="Fluxograma 1 de 03 · Fatores do score por empresa" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/03-fatores-empresa-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    subgraph FED[&quot;CGU: sancao_federal, pessoa jurídica (lidas da mais recente para a mais antiga)&quot;]
+        A0([&quot;Sanção federal da raiz&quot;]) --&gt; CN{&quot;Cadastro = CNEP?&lt;br/&gt;[EMP-07]&quot;}
+        CN -- sim --&gt; CN1[&quot;condenada_lei_12846 +25&lt;br/&gt;(PAR, Lei 12.846; não expira)&quot;]
+        A0 --&gt; VG{&quot;Vigente? [EMP-06]&lt;br/&gt;com fim: fim maior ou igual a hoje&lt;br/&gt;sem fim: categoria impedimento, proibição,&lt;br/&gt;inidoneidade ou suspensão&quot;}
+        VG -- não --&gt; ANT1[&quot;sancao_anterior +10&quot;]
+        VG -- sim --&gt; AL{&quot;Alcança o Estado do RJ? [EMP-05]&lt;br/&gt;inidoneidade OU abrangência Todas as Esferas&lt;br/&gt;OU UF RJ e esfera estadual&quot;}
+        AL -- sim --&gt; VIG1[&quot;sancao_vigente +30&quot;]
+        AL -- não --&gt; OUT[&quot;sancao_outro_ente +15&lt;br/&gt;(Lei 14.133, art. 156, §§ 4º e 5º)&quot;]
+    end
+
+    subgraph EST[&quot;Estado: siga_sancao (depois das federais)&quot;]
+        B0([&quot;Sanção do SIGA da raiz&quot;]) --&gt; VS{&quot;status = Vigente&lt;br/&gt;ou fim maior ou igual a hoje? [EMP-08]&quot;}
+        VS -- sim --&gt; VIG2[&quot;sancao_vigente +30&quot;]
+        VS -- não --&gt; ANT2[&quot;sancao_anterior +10&quot;]
+    end
+
+    VIG1 &amp; OUT &amp; ANT1 &amp; CN1 &amp; VIG2 &amp; ANT2 --&gt; GR[&quot;Grupo das sanções: só o mais grave conta [EMP-33]&quot;]</code></pre></details></figure>
+<h2 id="33-socio-pessoa-fisica-sancionado">3.3 Sócio pessoa física sancionado</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/03-fatores-empresa-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/03-fatores-empresa-2.svg" alt="Fluxograma 2 de 03 · Fatores do score por empresa" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/03-fatores-empresa-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    S0([&quot;Sócio na base da Receita&quot;]) --&gt; M1{&quot;Existe PF no CEIS/CNEP com&lt;br/&gt;o mesmo nome normalizado&lt;br/&gt;e o mesmo CPF mascarado (6 dígitos)?&quot;}
+    M1 -- não --&gt; N[&quot;nada&quot;]
+    M1 -- sim --&gt; Q{&quot;Qualificação tem administrador, diretor,&lt;br/&gt;presidente, titular, empresário ou gerente?&lt;br/&gt;[EMP-10]&quot;}
+    Q -- &quot;não (procurador, conselheiro,&lt;br/&gt;sócio simples, nulo)&quot; --&gt; N
+    Q -- sim --&gt; F[&quot;socio_sancionado +20 [EMP-09]&lt;br/&gt;(Lei 14.133, art. 160)&quot;]</code></pre></details></figure>
+<h2 id="34-receita-situacao-cadastral-e-abertura">3.4 Receita: situação cadastral e abertura</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/03-fatores-empresa-3.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/03-fatores-empresa-3.svg" alt="Fluxograma 3 de 03 · Fatores do score por empresa" loading="lazy"></a><figcaption>Fluxograma 3. <a href="/painel/auditoria/desenho/03-fatores-empresa-3.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    R0([&quot;Cadastro da raiz na Receita&quot;]) --&gt; NOME[&quot;Razão social da Receita substitui o nome do Diário&quot;]
+    R0 --&gt; SIT{&quot;Situação diferente de Ativa?&quot;}
+    SIT -- não --&gt; X1[&quot;nada&quot;]
+    SIT -- sim --&gt; REF[&quot;Referência = maior entre:&lt;br/&gt;última publicação no Diário,&lt;br/&gt;última contratação no SIGA,&lt;br/&gt;menor entre maior fim no SIGA e hoje [EMP-12]&quot;]
+    REF --&gt; SC{&quot;Sem data da situação, OU sem referência,&lt;br/&gt;OU data da situação até a referência? [EMP-11]&quot;}
+    SC -- não --&gt; X2[&quot;nada: baixa depois do último ato&lt;br/&gt;com o Estado é fim normal da empresa&quot;]
+    SC -- sim --&gt; F1[&quot;situacao +15&quot;]
+
+    R0 --&gt; AB{&quot;Abertura até a primeira publicação&lt;br/&gt;(ou 1ª contratação no SIGA)&lt;br/&gt;e menos de 365 dias antes dela? [EMP-13]&quot;}
+    AB -- não --&gt; X3[&quot;nada (abertura depois do 1º ato não conta)&quot;]
+    AB -- sim --&gt; F2[&quot;recem_aberta +12&quot;]</code></pre></details></figure>
+<h2 id="35-ligacoes-entre-contratadas-empresa_vinculo">3.5 Ligações entre contratadas (empresa_vinculo)</h2>
+<p>Os pares vêm de <code>empresa_vinculo</code> (sócio, sociedade, endereço, telefone, e-mail), montados por <code>vinculosInterno</code> no recorte do governo inteiro.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/03-fatores-empresa-4.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/03-fatores-empresa-4.svg" alt="Fluxograma 4 de 03 · Fatores do score por empresa" loading="lazy"></a><figcaption>Fluxograma 4. <a href="/painel/auditoria/desenho/03-fatores-empresa-4.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    P0([&quot;Par de contratadas A e B com vínculo&quot;]) --&gt; DN{&quot;Há sócio PF (com CPF) dono nas duas?&lt;br/&gt;todas as qualificações são sócio, titular&lt;br/&gt;ou empresário, nenhuma procurador&lt;br/&gt;ou representante [EMP-15]&quot;}
+    DN --&gt; CO{&quot;As duas contratam com&lt;br/&gt;o mesmo órgão?&quot;}
+    CO -- não --&gt; SUC
+    CO -- sim --&gt; T{&quot;Tipo da ligação [EMP-14]&quot;}
+    T -- &quot;dono em comum&quot; --&gt; F1[&quot;socio_mesmo_orgao +15&lt;br/&gt;nas duas&quot;]
+    T -- &quot;sociedade, endereço,&lt;br/&gt;telefone ou e-mail&quot; --&gt; F2[&quot;contato_mesmo_orgao +8&lt;br/&gt;nas duas&quot;]
+    T -- &quot;só diretor ou conselheiro em comum&quot; --&gt; X1[&quot;nada (estrutura normal de S.A.)&quot;]
+    F1 --&gt; SUC
+    F2 --&gt; SUC
+    X1 --&gt; SUC
+
+    SUC{&quot;Ligadas por endereço,&lt;br/&gt;ou por sócio dono nas duas? [EMP-16]&quot;} -- não --&gt; X2[&quot;sem sucessão&quot;]
+    SUC -- sim --&gt; OR[&quot;Antiga = a que começou antes&lt;br/&gt;(início = abertura ou 1ª publicação)&quot;]
+    OR --&gt; JN{&quot;A nova aparece a partir de&lt;br/&gt;última publicação da antiga menos 365 dias&lt;br/&gt;E continua depois da última da antiga? [EMP-16]&quot;}
+    JN -- não --&gt; X2
+    JN -- sim --&gt; SA{&quot;A antiga tem sanção&lt;br/&gt;(Estado ou CGU)? [EMP-17]&quot;}
+    SA -- sim --&gt; F3[&quot;sucede_sancionada +30&lt;br/&gt;na nova&quot;]
+    SA -- não --&gt; F4[&quot;sucessao +15&lt;br/&gt;na nova&quot;]</code></pre></details></figure>
+<p>Na sucessão, os tipos que valem são os "efetivos" de <code>vinculosInterno</code>: <code>sociedade</code> nunca conta, e <code>socio</code> só conta quando há dono nas duas; sobra o endereço. Já para <code>contato_mesmo_orgao</code>, <code>sociedade</code> conta. A sucessão é avaliada em todos os pares, com ou sem órgão em comum.</p>
+<h2 id="36-socio-com-nome-de-servidor">3.6 Sócio com nome de servidor</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/03-fatores-empresa-5.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/03-fatores-empresa-5.svg" alt="Fluxograma 5 de 03 · Fatores do score por empresa" loading="lazy"></a><figcaption>Fluxograma 5. <a href="/painel/auditoria/desenho/03-fatores-empresa-5.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    D0([&quot;Decisões de pessoal no Diário:&lt;br/&gt;nomeação ou exoneração, não rejeitadas&quot;]) --&gt; N2{&quot;Nome com 2 palavras ou mais? [EMP-19]&quot;}
+    N2 -- não --&gt; X[&quot;ignorado&quot;]
+    N2 -- sim --&gt; UL[&quot;Situação pela ÚLTIMA decisão lida:&lt;br/&gt;nomeação = servidor, exoneração = ex-servidor&quot;]
+    UL --&gt; IG{&quot;Nome normalizado igual ao&lt;br/&gt;de um sócio de contratada?&quot;}
+    IG -- não --&gt; X
+    IG -- sim --&gt; SI{&quot;Situação&quot;}
+    SI -- &quot;ex-servidor&quot; --&gt; F3[&quot;ex_servidor +6&quot;]
+    SI -- servidor --&gt; MO{&quot;O órgão do cargo é um dos órgãos&lt;br/&gt;com que a empresa contrata?&quot;}
+    MO -- sim --&gt; F1[&quot;servidor_mesmo +25&quot;]
+    MO -- não --&gt; F2[&quot;servidor +12&quot;]
+    F1 &amp; F2 &amp; F3 --&gt; G[&quot;Grupo servidor: só o mais grave [EMP-18]&quot;]</code></pre></details></figure>
+<p>Nome igual é indício: homônimos existem. A área interna mostra quantos CPFs mascarados diferentes têm esse nome.</p>
+<h2 id="37-padroes-de-compra-no-siga">3.7 Padrões de compra no SIGA</h2>
+<p>Todas as contas usam só linhas válidas do SIGA: com data, com unidade e status diferente de Cancelado ou Rejeitado [<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-22">EMP-22</a>].</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/03-fatores-empresa-6.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/03-fatores-empresa-6.svg" alt="Fluxograma 6 de 03 · Fatores do score por empresa" loading="lazy"></a><figcaption>Fluxograma 6. <a href="/painel/auditoria/desenho/03-fatores-empresa-6.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    subgraph FR[&quot;Fracionamento [EMP-23]&quot;]
+        f0([&quot;Contratações da raiz&quot;]) --&gt; f1{&quot;Tipo = Pequenas Compras, Dispensa de Licitação&lt;br/&gt;ou Eletrônico de Dispensa; não emergencial;&lt;br/&gt;regime diferente de 13.303?&quot;}
+        f1 -- não --&gt; fx[&quot;fora&quot;]
+        f1 -- sim --&gt; f2[&quot;Categoria pelo objeto: obras ou compra [EMP-28]&lt;br/&gt;Limite pelo regime, ano e tipo [EMP-24]&quot;]
+        f2 --&gt; f3{&quot;Valor até o limite?&quot;}
+        f3 -- não --&gt; fx
+        f3 -- sim --&gt; f4[&quot;Agrupa por raiz, unidade, ano,&lt;br/&gt;regime, obra/compra e limite&quot;]
+        f4 --&gt; f5{&quot;3 ou mais no grupo E soma acima do limite?&quot;}
+        f5 -- sim --&gt; f6[&quot;fracionamento +20&lt;br/&gt;(detalhe do grupo de maior soma)&quot;]
+        f5 -- não --&gt; fx
+    end
+
+    subgraph CC[&quot;Concentração [EMP-25]&quot;]
+        c0([&quot;Unidade e ano, sem inexigibilidade&quot;]) --&gt; c1{&quot;Total de R$ 5 milhões ou mais,&lt;br/&gt;10 contratos ou mais&lt;br/&gt;e 3 fornecedores ou mais?&quot;}
+        c1 -- não --&gt; cx[&quot;fora&quot;]
+        c1 -- sim --&gt; c2{&quot;A raiz tem 50% ou mais do total?&quot;}
+        c2 -- sim --&gt; c3[&quot;concentracao +10&quot;]
+        c2 -- não --&gt; cx
+    end
+
+    subgraph ES[&quot;Escalada [EMP-26]&quot;]
+        e0([&quot;Contratações da raiz na unidade,&lt;br/&gt;em ordem de data&quot;]) --&gt; e1{&quot;A primeira vale de R$ 1 a R$ 100 mil?&quot;}
+        e1 -- não --&gt; ex[&quot;fora&quot;]
+        e1 -- sim --&gt; e2{&quot;Depois dela, em outro dia e em até 24 meses,&lt;br/&gt;uma de R$ 1 milhão ou mais&lt;br/&gt;e 20 vezes maior ou mais?&quot;}
+        e2 -- sim --&gt; e3[&quot;escalada +10&quot;]
+        e2 -- não --&gt; ex
+    end
+
+    subgraph HE[&quot;Fornecedor heterogêneo [EMP-27]&quot;]
+        h0([&quot;Contratos da raiz (SIGA + Diário),&lt;br/&gt;com categoria de objeto [EMP-28]&quot;]) --&gt; h1{&quot;20 ou mais contratos, em 5 ou mais&lt;br/&gt;categorias, nenhuma com 70% ou mais?&quot;}
+        h1 -- sim --&gt; h2[&quot;heterogeneo +8&quot;]
+        h1 -- não --&gt; hx[&quot;fora&quot;]
+    end
+
+    subgraph VL[&quot;Valor [EMP-21]&quot;]
+        v0([&quot;Soma de valor_total no SIGA&quot;]) --&gt; v1{&quot;10 milhões ou mais?&quot;}
+        v1 -- sim --&gt; v2[&quot;valor_alto +10&quot;]
+        v1 -- não --&gt; v3{&quot;1 milhão ou mais?&quot;}
+        v3 -- sim --&gt; v4[&quot;valor_medio +5&quot;]
+        v3 -- não --&gt; vx[&quot;fora&quot;]
+    end</code></pre></details></figure>
+<h3 id="limites-de-dispensa-por-valor-empresaslimitedispensa-emp-24">Limites de dispensa por valor (<code>Empresas::limiteDispensa</code>, [<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-24">EMP-24</a>])</h3>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Regime</th>
+<th>Período</th>
+<th>Compras e serviços</th>
+<th>Obras e engenharia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lei 8.666</td>
+<td>até 18/07/2018</td>
+<td>R$ 8.000,00</td>
+<td>R$ 15.000,00</td>
+</tr>
+<tr>
+<td>Lei 8.666</td>
+<td>desde 19/07/2018</td>
+<td>R$ 17.600,00</td>
+<td>R$ 33.000,00</td>
+</tr>
+<tr>
+<td>Lei 14.133</td>
+<td>até 2022</td>
+<td>R$ 50.000,00</td>
+<td>R$ 100.000,00</td>
+</tr>
+<tr>
+<td>Lei 14.133</td>
+<td>2023</td>
+<td>R$ 57.208,33</td>
+<td>R$ 114.416,65</td>
+</tr>
+<tr>
+<td>Lei 14.133</td>
+<td>2024</td>
+<td>R$ 59.906,02</td>
+<td>R$ 119.812,02</td>
+</tr>
+<tr>
+<td>Lei 14.133</td>
+<td>2025</td>
+<td>R$ 62.725,59</td>
+<td>R$ 125.451,15</td>
+</tr>
+<tr>
+<td>Lei 14.133</td>
+<td>2026 em diante</td>
+<td>R$ 65.492,11</td>
+<td>R$ 130.984,20</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="38-cnpj-divergente">3.8 CNPJ divergente</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/03-fatores-empresa-7.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/03-fatores-empresa-7.svg" alt="Fluxograma 7 de 03 · Fatores do score por empresa" loading="lazy"></a><figcaption>Fluxograma 7. <a href="/painel/auditoria/desenho/03-fatores-empresa-7.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart LR
+    a([&quot;Publicação com CNPJ da raiz&lt;br/&gt;e nome de outra empresa&quot;]) --&gt; b[&quot;cnpj_divergente +5 [EMP-20]&quot;]</code></pre></details></figure>
+<h2 id="39-categoria-do-objeto-usada-em-fracionamento-heterogeneo-prazos-e-pncp">3.9 Categoria do objeto (usada em fracionamento, heterogêneo, prazos e PNCP)</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/03-fatores-empresa-8.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/03-fatores-empresa-8.svg" alt="Fluxograma 8 de 03 · Fatores do score por empresa" loading="lazy"></a><figcaption>Fluxograma 8. <a href="/painel/auditoria/desenho/03-fatores-empresa-8.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    o0([&quot;Texto do objeto&quot;]) --&gt; o1[&quot;Sem acento, minúsculas, só letras e números;&lt;br/&gt;remove &#x27;mao de obra&#x27; (terceirização não é obra) [EMP-28]&quot;]
+    o1 --&gt; o2{&quot;Algum radical da categoria aparece no&lt;br/&gt;início de uma palavra? Testa na ordem:&lt;br/&gt;saúde, alimentação, limpeza, obras, informática,&lt;br/&gt;veículos, segurança, eventos, capacitação,&lt;br/&gt;escritório, predial, comunicação, mobiliário, vestuário&quot;}
+    o2 -- &quot;sim (a primeira)&quot; --&gt; o3[&quot;essa categoria&quot;]
+    o2 -- não --&gt; o4[&quot;null (genérico)&quot;]</code></pre></details></figure>

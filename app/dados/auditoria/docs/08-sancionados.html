@@ -1,0 +1,21 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>Sancionados::lista</code> (<code>app/Sancionados.php</code>). Tela: <code>/painel/sancionados?filtro=todos|alcanca|posterior</code>.
+<strong>Leitura pura</strong>: não cria fator nem muda score [<a class="regra-id" href="/painel/auditoria?doc=catalogo#SAN-06">SAN-06</a>]. Usa a mesma regra de alcance da ficha ([<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-05">EMP-05</a>]) para não haver duas verdades sobre a mesma sanção.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/08-sancionados-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/08-sancionados-1.svg" alt="Fluxograma 1 de 08 · Fornecedores sancionados" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/08-sancionados-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    S([&quot;Sanção federal de pessoa jurídica (CEIS/CNEP)&quot;]) --&gt; V{&quot;Vigente? [SAN-01]&lt;br/&gt;fim hoje ou depois, OU sem fim com categoria&lt;br/&gt;impedimento, proibição, inidoneidade ou suspensão&quot;}
+    V -- não --&gt; X[&quot;fora&quot;]
+    V -- sim --&gt; C{&quot;Há contrato no SIGA com o mesmo CNPJ,&lt;br/&gt;com data e não cancelado ou rejeitado? [SAN-02]&quot;}
+    C -- não --&gt; X
+    C -- sim --&gt; AG[&quot;Agrupa por CNPJ: soma o valor dos contratos distintos&lt;br/&gt;(processo, data, valor) e lista as unidades&quot;]
+    AG --&gt; AL{&quot;A sanção alcança o Estado do RJ? [SAN-03]&quot;}
+    AL -- não --&gt; NA[&quot;alcanca = não&quot;]
+    AL -- sim --&gt; SA[&quot;alcanca = sim&quot;]
+    SA --&gt; PO{&quot;Data do contrato depois do início da sanção? [SAN-04]&quot;}
+    PO -- sim --&gt; PS[&quot;posterior = sim; conta o contrato em &#x27;depois&#x27;&quot;]
+    PO -- não --&gt; PN[&quot;contrato anterior à punição: outra história&quot;]
+    NA &amp; PS &amp; PN --&gt; ORD[&quot;Ordena por valor decrescente; até 300 empresas [SAN-05]&quot;]
+    ORD --&gt; FI{&quot;filtro&quot;}
+    FI -- todos --&gt; T[&quot;todas&quot;]
+    FI -- alcanca --&gt; T2[&quot;só alcanca = sim&quot;]
+    FI -- posterior --&gt; T3[&quot;só posterior = sim&quot;]</code></pre></details></figure>
+<p>O resumo da tela (empresas, quantas alcançam, quantas têm contrato posterior, valor) é calculado antes do filtro.</p>

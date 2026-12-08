@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Matriz e filial têm a mesma raiz e viram uma ficha só</title>
+  <desc id="d">Exemplo fictício: o CNPJ da matriz 12.345.678/0001-90 e o da filial 12.345.678/0002-71 compartilham a raiz 12.345.678. Um contrato com a filial e uma sanção contra a matriz aparecem na mesma ficha da Beta Logística.</desc>
+  <rect width="1200" height="640" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Matriz e filial: mesma raiz, uma ficha só</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Exemplo fictício. Os 8 primeiros dígitos do CNPJ identificam a empresa.</text>
+  <text x="240" y="132" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">Raiz: a empresa</text>
+  <text x="560" y="132" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">Estabelecimento</text>
+  <text x="800" y="132" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">Verificadores</text>
+  <rect x="60" y="145" width="360" height="70" rx="10" fill="#a8d8d2" stroke="#1b8b80" stroke-width="2"/>
+  <text x="240" y="194" font-size="40" font-weight="700" fill="#17323a" text-anchor="middle">12.345.678</text>
+  <rect x="440" y="145" width="240" height="70" rx="10" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <text x="560" y="194" font-size="40" fill="#17323a" text-anchor="middle">/0001</text>
+  <rect x="700" y="145" width="200" height="70" rx="10" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <text x="800" y="194" font-size="40" fill="#17323a" text-anchor="middle">-90</text>
+  <text x="920" y="190" font-size="22" fill="#17323a">Matriz, Niterói</text>
+  <rect x="60" y="235" width="360" height="70" rx="10" fill="#a8d8d2" stroke="#1b8b80" stroke-width="2"/>
+  <text x="240" y="284" font-size="40" font-weight="700" fill="#17323a" text-anchor="middle">12.345.678</text>
+  <rect x="440" y="235" width="240" height="70" rx="10" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <text x="560" y="284" font-size="40" fill="#17323a" text-anchor="middle">/0002</text>
+  <rect x="700" y="235" width="200" height="70" rx="10" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <text x="800" y="284" font-size="40" fill="#17323a" text-anchor="middle">-71</text>
+  <text x="920" y="280" font-size="22" fill="#17323a">Filial, Campos</text>
+  <line x1="40" y1="345" x2="1160" y2="345" stroke="#d3dfde" stroke-width="2"/>
+  <rect x="60" y="390" width="440" height="64" rx="10" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <text x="280" y="430" font-size="22" fill="#17323a" text-anchor="middle">Contrato com a filial (0002)</text>
+  <rect x="60" y="490" width="440" height="64" rx="10" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <text x="280" y="530" font-size="22" fill="#17323a" text-anchor="middle">Sanção contra a matriz (0001)</text>
+  <line x1="500" y1="422" x2="698" y2="450" stroke="#4a646d" stroke-width="3"/>
+  <line x1="500" y1="522" x2="698" y2="494" stroke="#4a646d" stroke-width="3"/>
+  <rect x="700" y="400" width="440" height="144" rx="12" fill="#a8d8d2" stroke="#1b8b80" stroke-width="2"/>
+  <text x="920" y="456" font-size="26" font-weight="700" fill="#17323a" text-anchor="middle">Ficha única</text>
+  <text x="920" y="492" font-size="22" fill="#17323a" text-anchor="middle">Beta Logística</text>
+  <text x="920" y="522" font-size="20" fill="#4a646d" text-anchor="middle">raiz 12.345.678</text>
+</svg>

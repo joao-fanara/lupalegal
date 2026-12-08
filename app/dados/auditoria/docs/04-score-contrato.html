@@ -1,0 +1,220 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>Empresas::riscosContratos</code> (<code>app/Empresas.php</code>), pesos em <code>Empresas::PESOS_CONTRATO</code>, agrupamento em <code>Contratacoes::agruparContratos</code> (<code>app/Contratacoes.php</code>).
+Telas: <code>/painel/contratos</code> (fila), <code>/painel/contrato?chave=...</code> (um contrato), <code>/painel</code> e <code>/painel/orgaos</code> (agregados por pasta).
+Cada <code>[CON-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
+<h2 id="41-tabela-dos-fatores-empresaspesos_contrato">4.1 Tabela dos fatores (<code>Empresas::PESOS_CONTRATO</code>)</h2>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Fator</th>
+<th>Peso</th>
+<th>Grupo</th>
+<th>Fonte declarada no código</th>
+<th>Regras</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sancionada_na_assinatura</code></td>
+<td>+30</td>
+<td>—</td>
+<td>SIGA, CGU e Diário</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-06">CON-06</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-07">CON-07</a></td>
+</tr>
+<tr>
+<td><code>empresa_alto</code></td>
+<td>+20</td>
+<td>empresa</td>
+<td>score por empresa</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-08">CON-08</a></td>
+</tr>
+<tr>
+<td><code>empresa_medio</code></td>
+<td>+10</td>
+<td>empresa</td>
+<td>score por empresa</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-08">CON-08</a></td>
+</tr>
+<tr>
+<td><code>emergencial_irregular</code></td>
+<td>+25</td>
+<td>contratação</td>
+<td>SIGA e Diário</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-10">CON-10</a>..<a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-14">CON-14</a></td>
+</tr>
+<tr>
+<td><code>emergencial</code></td>
+<td>+15</td>
+<td>contratação</td>
+<td>SIGA, contratos</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-09">CON-09</a></td>
+</tr>
+<tr>
+<td><code>contratacao_direta</code></td>
+<td>+8</td>
+<td>contratação</td>
+<td>SIGA, contratos</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-09">CON-09</a></td>
+</tr>
+<tr>
+<td><code>aditivo_apos_fim</code></td>
+<td>+15</td>
+<td>—</td>
+<td>Diário</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-18">CON-18</a></td>
+</tr>
+<tr>
+<td><code>pago_acima</code></td>
+<td>+15</td>
+<td>—</td>
+<td>SIGA e Diário</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-19">CON-19</a></td>
+</tr>
+<tr>
+<td><code>vigencia_longa</code></td>
+<td>+8</td>
+<td>—</td>
+<td>Diário</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-13">CON-13</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-20">CON-20</a></td>
+</tr>
+<tr>
+<td><code>muitos_aditivos</code></td>
+<td>+8</td>
+<td>—</td>
+<td>Diário</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-21">CON-21</a></td>
+</tr>
+<tr>
+<td><code>rescindido</code></td>
+<td>+5</td>
+<td>—</td>
+<td>Diário</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-22">CON-22</a></td>
+</tr>
+<tr>
+<td><code>valor_alto</code></td>
+<td>+10</td>
+<td>valor</td>
+<td>SIGA, contratos</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-23">CON-23</a></td>
+</tr>
+<tr>
+<td><code>valor_medio</code></td>
+<td>+5</td>
+<td>valor</td>
+<td>SIGA, contratos</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-23">CON-23</a></td>
+</tr>
+<tr>
+<td><code>prazo_curto</code></td>
+<td>+15</td>
+<td>—</td>
+<td>PNCP</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-15">CON-15</a>..<a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-17">CON-17</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Grupos (só o mais grave conta, [<a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-24">CON-24</a>]): empresa (<code>empresa_alto</code> &gt; <code>empresa_medio</code>); contratação (<code>emergencial_irregular</code> &gt; <code>emergencial</code> &gt; <code>contratacao_direta</code>); valor (<code>valor_alto</code> &gt; <code>valor_medio</code>). Pontos: soma com teto 100; nível pela mesma régua do score por empresa: 50+ alto, 25+ médio [<a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-25">CON-25</a>].</p>
+<h2 id="42-montagem-do-contrato">4.2 Montagem do contrato</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/04-score-contrato-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/04-score-contrato-1.svg" alt="Fluxograma 1 de 04 · Score por contrato" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/04-score-contrato-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    I0([&quot;Instrumentos do Diário: contratada com CNPJ&lt;br/&gt;escrito ou pela razão (exceto aproximada), com tipo [CON-01]&quot;]) --&gt; I1[&quot;Agrupa pela raiz do CNPJ&quot;]
+    I1 --&gt; I2{&quot;Instrumento sem número, com título de aditivo,&lt;br/&gt;apostila, termo de ou prorrogação, no processo&lt;br/&gt;de exatamente 1 contrato numerado da raiz? [CON-02]&quot;}
+    I2 -- sim --&gt; I3[&quot;Junta ao contrato principal&lt;br/&gt;(herda número, tipo, processo, entidade)&quot;]
+    I2 -- não --&gt; I4[&quot;Fica como está&quot;]
+    I3 --&gt; K
+    I4 --&gt; K[&quot;Chave do contrato = entidade | processo | tipo | número&lt;br/&gt;sem processo ou número: ato:ID:ORDEM [CON-03]&quot;]
+    K --&gt; H[&quot;Histórico do mais recente ao mais antigo;&lt;br/&gt;vigência = instrumento mais recente com fim lido&quot;]
+    H --&gt; SI{&quot;Situação [CON-04]&quot;}
+    SI -- &quot;último instrumento com rescisão&quot; --&gt; R[&quot;rescindido&quot;]
+    SI -- &quot;nenhum fim lido&quot; --&gt; SP[&quot;sem_prazo&quot;]
+    SI -- &quot;fim antes de hoje&quot; --&gt; V[&quot;vencido&quot;]
+    SI -- &quot;fim hoje ou depois&quot; --&gt; FU[&quot;futuro&quot;]
+
+    K --&gt; SG[&quot;SIGA casado: mesmo processo (dígitos) e mesma raiz [CON-05]&lt;br/&gt;vale a linha de maior valor_total;&lt;br/&gt;emergencial e direta se qualquer linha for&quot;]
+    SG --&gt; RG[&quot;Regime [CON-13]: texto do SIGA (14.133, 13.303, 8.666);&lt;br/&gt;sem ele, 1ª publicação antes de 2024-01-01 = 8.666,&lt;br/&gt;depois = 14.133 (presumido)&quot;]
+    K --&gt; DB[&quot;Data base = assinatura do original;&lt;br/&gt;sem assinatura, a 1ª publicação&quot;]</code></pre></details></figure>
+<h2 id="43-fatores-do-contrato">4.3 Fatores do contrato</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/04-score-contrato-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/04-score-contrato-2.svg" alt="Fluxograma 2 de 04 · Score por contrato" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/04-score-contrato-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    C([&quot;Contrato montado (4.2)&quot;])
+
+    C --&gt; S1{&quot;Sanção impeditiva cobrindo a data base?&lt;br/&gt;início até a data base e fim depois dela ou sem fim [CON-06]&lt;br/&gt;SIGA: suspensão, impedimento ou inidoneidade;&lt;br/&gt;sem fim só se status Vigente [CON-07]&lt;br/&gt;CGU: só a que alcança o Estado [EMP-05];&lt;br/&gt;sem fim só categoria impeditiva&quot;}
+    S1 -- sim --&gt; F1[&quot;sancionada_na_assinatura +30&quot;]
+
+    C --&gt; E1{&quot;Nível da empresa no score por empresa [CON-08]&quot;}
+    E1 -- alto --&gt; F2[&quot;empresa_alto +20&quot;]
+    E1 -- médio --&gt; F3[&quot;empresa_medio +10&quot;]
+
+    C --&gt; G1{&quot;Há SIGA casado?&quot;}
+    G1 -- sim --&gt; G2{&quot;Alguma linha marcada emergencial? [CON-09]&quot;}
+    G2 -- sim --&gt; F4[&quot;emergencial +15&quot;]
+    G2 -- não --&gt; G3{&quot;Tipo de aquisição com&lt;br/&gt;dispensa ou inexigibilidade?&quot;}
+    G3 -- sim --&gt; F5[&quot;contratacao_direta +8&quot;]
+    F4 --&gt; IR{&quot;Emergencial irregular? ver 4.4 [CON-10]&lt;br/&gt;e a empresa não é ente público&quot;}
+    IR -- sim --&gt; F6[&quot;emergencial_irregular +25&quot;]
+
+    C --&gt; P1{&quot;Compra do PNCP do mesmo processo&lt;br/&gt;com menos de 8 dias úteis de prazo&lt;br/&gt;e compatível com o contrato? ver 4.5 [CON-15]&quot;}
+    P1 -- sim --&gt; F7[&quot;prazo_curto +15&lt;br/&gt;(vale a compatível de menor prazo)&quot;]
+
+    C --&gt; A1{&quot;Algum instrumento, que não seja rescisão,&lt;br/&gt;assinado (ou publicado, sem assinatura)&lt;br/&gt;mais de 30 dias depois do fim do anterior? [CON-18]&quot;}
+    A1 -- sim --&gt; F8[&quot;aditivo_apos_fim +15&quot;]
+
+    C --&gt; PG{&quot;SIGA casado, só o original no histórico&lt;br/&gt;e pago acima de 125% do valor total? [CON-19]&quot;}
+    PG -- sim --&gt; F9[&quot;pago_acima +15&quot;]
+
+    C --&gt; VL{&quot;Início + 120 meses (14.133)&lt;br/&gt;ou + 60 meses (8.666 e 13.303)&lt;br/&gt;antes do maior fim do histórico? [CON-20]&quot;}
+    VL -- sim --&gt; F10[&quot;vigencia_longa +8&quot;]
+
+    C --&gt; MA{&quot;5 ou mais instrumentos&lt;br/&gt;além do original? [CON-21]&quot;}
+    MA -- sim --&gt; F11[&quot;muitos_aditivos +8&quot;]
+
+    C --&gt; RS{&quot;Situação = rescindido? [CON-22]&quot;}
+    RS -- sim --&gt; F12[&quot;rescindido +5&quot;]
+
+    C --&gt; VA{&quot;Valor do SIGA casado [CON-23]&quot;}
+    VA -- &quot;10 milhões ou mais&quot; --&gt; F13[&quot;valor_alto +10&quot;]
+    VA -- &quot;1 milhão ou mais&quot; --&gt; F14[&quot;valor_medio +5&quot;]
+
+    F1 &amp; F2 &amp; F3 &amp; F4 &amp; F5 &amp; F6 &amp; F7 &amp; F8 &amp; F9 &amp; F10 &amp; F11 &amp; F12 &amp; F13 &amp; F14 --&gt; REV[&quot;Revisões dos analistas para a chave do contrato [EMP-31]&quot;]
+    REV --&gt; Z{&quot;Sobrou fator ou há descartado?&quot;}
+    Z -- não --&gt; FORA[&quot;Não entra na fila&quot;]
+    Z -- sim --&gt; GR[&quot;Só o mais grave de cada grupo [CON-24]&lt;br/&gt;Pontos (teto 100) e nível [CON-25]&quot;]
+    GR --&gt; ORD[&quot;Fila: pontos decrescentes,&lt;br/&gt;empate pela última publicação [CON-26]&quot;]</code></pre></details></figure>
+<h2 id="44-emergencial-irregular-calibragem-3">4.4 Emergencial irregular (calibragem 3)</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/04-score-contrato-3.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/04-score-contrato-3.svg" alt="Fluxograma 3 de 04 · Score por contrato" loading="lazy"></a><figcaption>Fluxograma 3. <a href="/painel/auditoria/desenho/04-score-contrato-3.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    E0([&quot;Contratação emergencial válida do SIGA&quot;]) --&gt; RG[&quot;Regime [CON-13]&quot;]
+    RG --&gt; CH[&quot;Encadeia para trás [CON-11]: procura emergencial anterior&lt;br/&gt;da mesma raiz e mesma unidade, processo diferente,&lt;br/&gt;de 90 dias a 36 meses antes e com o mesmo objeto [CON-14];&lt;br/&gt;repete a partir dela&quot;]
+    CH --&gt; C1{&quot;Cadeia com 2 ou mais?&quot;}
+    C1 -- sim --&gt; C2{&quot;Da 1ª contratação da cadeia até o fim&lt;br/&gt;da atual (sem fim, a data dela)&lt;br/&gt;passa do prazo legal? [CON-12]&quot;}
+    C2 -- sim --&gt; REC[&quot;recontratado pela mesma emergência&lt;br/&gt;(STF, ADI 6890)&quot;]
+    C1 -- não --&gt; PZ
+    C2 -- não --&gt; PZ{&quot;Início e fim no SIGA passam&lt;br/&gt;do prazo legal? [CON-12]&quot;}
+    PZ -- sim --&gt; ACI[&quot;acima do prazo&quot;]
+    PZ -- não --&gt; SD{&quot;SIGA sem início ou fim?&quot;}
+    SD -- sim --&gt; DI{&quot;Vigência somada do Diário&lt;br/&gt;(início do original até o maior fim)&lt;br/&gt;passa do prazo legal?&quot;}
+    DI -- sim --&gt; ACI
+    DI -- não --&gt; OK[&quot;não marca&quot;]
+    SD -- não --&gt; OK
+    REC --&gt; PUB{&quot;A empresa é ente público&lt;br/&gt;(natureza 1xxx)? [CON-10]&quot;}
+    ACI --&gt; PUB
+    PUB -- sim --&gt; OK
+    PUB -- não --&gt; F[&quot;emergencial_irregular +25&quot;]</code></pre></details></figure>
+<p>Prazo legal [<a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-12">CON-12</a>]: Lei 14.133 (art. 75, VIII) = 1 ano + 30 dias de tolerância; Lei 8.666 (art. 24, IV) e 13.303 = 180 dias + 30. Mesmo objeto [<a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-14">CON-14</a>]: semelhança de Jaccard de 0,5 ou mais entre as palavras de 4 letras ou mais que não estão na lista de palavras genéricas.</p>
+<h2 id="45-prazo-de-propostas-no-pncp">4.5 Prazo de propostas no PNCP</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/04-score-contrato-4.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/04-score-contrato-4.svg" alt="Fluxograma 4 de 04 · Score por contrato" loading="lazy"></a><figcaption>Fluxograma 4. <a href="/painel/auditoria/desenho/04-score-contrato-4.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    P0([&quot;Compra do PNCP com o mesmo processo (dígitos)&quot;]) --&gt; P1{&quot;Tem encerramento e não está cancelada,&lt;br/&gt;revogada, anulada ou deserta?&quot;}
+    P1 -- não --&gt; X[&quot;não mede&quot;]
+    P1 -- sim --&gt; P2[&quot;Divulgação = menor entre publicação e abertura&quot;]
+    P2 --&gt; P3{&quot;Encerramento antes da divulgação?&quot;}
+    P3 -- sim --&gt; X
+    P3 -- não --&gt; P4[&quot;Dias úteis depois da divulgação até o encerramento [CON-17]&lt;br/&gt;sem sábado, domingo e feriado nacional&lt;br/&gt;(20/11 desde 2024, Sexta-feira Santa, Corpus Christi);&lt;br/&gt;feriado estadual e ponto facultativo contam como úteis&quot;]
+    P4 --&gt; P5{&quot;Menos de 8 dias úteis?&lt;br/&gt;(Lei 14.133, art. 55, I, a)&quot;}
+    P5 -- não --&gt; X
+    P5 -- sim --&gt; P6{&quot;Compatível com o contrato? [CON-16]&quot;}
+    P6 --&gt; P7{&quot;As duas têm categoria de objeto?&quot;}
+    P7 -- sim --&gt; P8{&quot;Mesma categoria?&quot;}
+    P8 -- sim --&gt; OK[&quot;casa: objeto compatível&quot;]
+    P8 -- não --&gt; X
+    P7 -- &quot;não (uma é genérica)&quot; --&gt; P9{&quot;Valor homologado entre 0,5 e 2 vezes&lt;br/&gt;o valor do contrato no SIGA?&quot;}
+    P9 -- sim --&gt; OK2[&quot;casa: valor compatível&quot;]
+    P9 -- não --&gt; X</code></pre></details></figure>
+<p>O PNCP não traz o CNPJ do fornecedor na compra; por isso o processo sozinho não basta e a compatibilidade é exigida.</p>

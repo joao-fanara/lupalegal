@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Prazo de propostas: 7 dias úteis, abaixo do mínimo de 8</title>
+  <desc id="d">Linha do tempo de dias úteis. O edital é divulgado numa segunda-feira, as propostas fecham na quarta-feira da semana seguinte, 7 dias úteis depois, e o mínimo para compra de bens é 8.</desc>
+  <rect width="1200" height="540" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Prazo de propostas: 7 dias úteis, abaixo do mínimo de 8</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Exemplo fictício: pregão de medicamentos, compra de bens.</text>
+
+  <g stroke="#c9d3d4" fill="#f4f8f7">
+    <rect x="65" y="130" width="110" height="90" rx="10"/><rect x="185" y="130" width="110" height="90" rx="10"/><rect x="305" y="130" width="110" height="90" rx="10"/><rect x="425" y="130" width="110" height="90" rx="10"/><rect x="545" y="130" width="110" height="90" rx="10"/><rect x="665" y="130" width="110" height="90" rx="10"/><rect x="785" y="130" width="110" height="90" rx="10"/>
+  </g>
+  <rect x="905" y="130" width="110" height="90" rx="10" fill="#ffffff" stroke="#b4532a" stroke-width="4"/>
+  <rect x="1025" y="130" width="110" height="90" rx="10" fill="#ffffff" stroke="#1b8b80" stroke-width="3" stroke-dasharray="8 6"/>
+  <g font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">
+    <text x="120" y="165">Seg</text><text x="240" y="165">Ter</text><text x="360" y="165">Qua</text><text x="480" y="165">Qui</text><text x="600" y="165">Sex</text><text x="720" y="165">Seg</text><text x="840" y="165">Ter</text><text x="960" y="165">Qua</text><text x="1080" y="165">Qui</text>
+  </g>
+  <g font-size="20" fill="#4a646d" text-anchor="middle">
+    <text x="120" y="198">início</text><text x="240" y="198">1</text><text x="360" y="198">2</text><text x="480" y="198">3</text><text x="600" y="198">4</text><text x="720" y="198">5</text><text x="840" y="198">6</text><text x="960" y="198">7</text><text x="1080" y="198">8</text>
+  </g>
+  <line x1="240" y1="250" x2="960" y2="250" stroke="#b4532a" stroke-width="4"/>
+  <line x1="240" y1="238" x2="240" y2="262" stroke="#b4532a" stroke-width="4"/><line x1="960" y1="238" x2="960" y2="262" stroke="#b4532a" stroke-width="4"/>
+  <text x="600" y="290" font-size="20" font-weight="700" fill="#b4532a" text-anchor="middle">7 dias úteis entre a divulgação e a entrega</text>
+  <g font-size="20" font-weight="700" text-anchor="middle"><text x="960" y="330" fill="#b4532a">Propostas</text><text x="960" y="356" fill="#b4532a">fecham</text><text x="1080" y="330" fill="#1b8b80">8º dia:</text><text x="1080" y="356" fill="#1b8b80">o mínimo</text></g>
+  <text x="120" y="330" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">Edital</text><text x="120" y="356" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">divulgado</text>
+
+  <rect x="40" y="395" width="1120" height="110" rx="12" fill="#f4f8f7" stroke="#d3dfde"/>
+  <text x="64" y="435" font-size="22" font-weight="700" fill="#17323a">Menos de 8 dias úteis em compra de bens: fator prazo_curto</text>
+  <text x="64" y="470" font-size="20" fill="#4a646d">Lei 14.133, art. 55. O painel só marca abaixo de 8, o menor mínimo da lei.</text>
+</svg>

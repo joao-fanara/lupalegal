@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">A tela de Fornecedores sancionados, parte por parte</title>
+  <desc id="d">Esquema da tela com dados fictícios: texto de abertura, resumo do cruzamento com três abas de filtro e tabela com empresa, contratos, valor, sanção, se alcança o Estado e se há contrato depois da sanção.</desc>
+  <rect width="1200" height="800" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">A tela de Fornecedores sancionados, parte por parte</text>
+  <text x="40" y="86" font-size="20" fill="#4a646d">Exemplo fictício. Os números batem com a lista "Como a tela está organizada".</text>
+
+  <!-- 1 abertura -->
+  <rect x="80" y="108" width="1080" height="124" rx="12" fill="#f4f8f7" stroke="#d3dfde"/>
+  <text x="104" y="144" font-size="24" font-weight="700" fill="#17323a">Fornecedores sancionados</text>
+  <text x="104" y="180" font-size="20" fill="#17323a">Empresas com sanção federal vigente (CEIS ou CNEP) e contrato no Estado.</text>
+  <text x="104" y="210" font-size="20" fill="#17323a">Contrato antes da punição é uma coisa; depois dela, é o que merece verificação.</text>
+  <circle cx="58" cy="170" r="18" fill="#17323a"/><text x="58" y="177" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+
+  <!-- 2 resumo e abas -->
+  <rect x="80" y="252" width="1080" height="218" rx="12" fill="#ffffff" stroke="#d3dfde"/>
+  <text x="104" y="286" font-size="22" font-weight="700" fill="#17323a">O que o cruzamento mostra</text>
+  <text x="104" y="320" font-size="20" fill="#17323a">12 empresas, R$ 30.000.000,00 contratados. 5 com sanção que alcança</text>
+  <text x="104" y="348" font-size="20" fill="#17323a">o Estado e 2 com contrato assinado depois do início da sanção.</text>
+  <rect x="104" y="368" width="316" height="38" rx="19" fill="#e3f1ef" stroke="#1b8b80"/><text x="262" y="394" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">Todas com sanção vigente</text>
+  <rect x="436" y="368" width="340" height="38" rx="19" fill="#ffffff" stroke="#c9d3d4"/><text x="606" y="394" font-size="20" fill="#17323a" text-anchor="middle">Só as que alcançam o Estado</text>
+  <rect x="104" y="418" width="440" height="38" rx="19" fill="#ffffff" stroke="#c9d3d4"/><text x="324" y="444" font-size="20" fill="#17323a" text-anchor="middle">Só as com contrato posterior à sanção</text>
+  <circle cx="58" cy="361" r="18" fill="#17323a"/><text x="58" y="368" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+
+  <!-- 3 tabela -->
+  <rect x="80" y="490" width="1080" height="290" rx="12" fill="#ffffff" stroke="#d3dfde"/>
+  <text x="104" y="524" font-size="22" font-weight="700" fill="#17323a">Todas com sanção vigente (12)</text>
+  <g font-size="20" fill="#4a646d" font-weight="700">
+    <text x="104" y="560">Empresa</text><text x="324" y="560">Contratos</text>
+    <text x="450" y="560">Valor</text><text x="450" y="584">contratado</text>
+    <text x="640" y="560">Sanção vigente</text>
+    <text x="910" y="560">Alcança o</text><text x="910" y="584">Estado?</text>
+    <text x="1020" y="560">Depois da</text><text x="1020" y="584">sanção?</text>
+  </g>
+  <line x1="104" y1="596" x2="1136" y2="596" stroke="#d3dfde"/>
+  <g font-size="20" fill="#17323a">
+    <text x="104" y="630" fill="#1b8b80" font-weight="700">Empresa Alfa</text><text x="104" y="658" fill="#4a646d">00.000.000/0001-00</text>
+    <text x="324" y="630">3</text>
+    <text x="450" y="630">R$ 4.000.000,00</text>
+    <text x="640" y="630">Impedimento · CEIS</text><text x="640" y="658" fill="#4a646d">01/03/2026 a 01/03/2028</text>
+    <text x="910" y="630" font-weight="700">Sim</text>
+    <text x="1020" y="630" font-weight="700">Sim (1)</text>
+    <line x1="104" y1="680" x2="1136" y2="680" stroke="#d3dfde"/>
+    <text x="104" y="714" fill="#1b8b80" font-weight="700">Empresa Beta</text><text x="104" y="742" fill="#4a646d">00.000.000/0001-00</text>
+    <text x="324" y="714">1</text>
+    <text x="450" y="714">R$ 900.000,00</text>
+    <text x="640" y="714">Suspensão · CEIS</text><text x="640" y="742" fill="#4a646d">10/05/2025 a 10/05/2027</text>
+    <text x="910" y="714">Não</text>
+    <text x="1020" y="714">Não se</text><text x="1020" y="738">aplica</text>
+  </g>
+  <text x="104" y="770" font-size="20" fill="#4a646d">Na tela real: "Não, de outro ente" e "Não se aplica: a sanção não alcança o Estado".</text>
+  <circle cx="58" cy="640" r="18" fill="#17323a"/><text x="58" y="647" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+</svg>

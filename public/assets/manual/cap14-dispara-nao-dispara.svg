@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Quando um fator dispara e quando não dispara</title>
+  <desc id="d">Quatro fatores do score por empresa, cada um com um caso fictício que dispara e um parecido que não dispara: sanção, empresa recém-aberta, situação na Receita e fracionamento.</desc>
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Quando um fator dispara e quando não dispara</text>
+  <text x="40" y="88" font-size="20" fill="#4a646d">Exemplo fictício. Cada linha traz dois casos parecidos com resultados diferentes.</text>
+
+  <rect x="280" y="108" width="450" height="44" rx="8" fill="#1b8b80"/>
+  <text x="300" y="138" font-size="22" font-weight="700" fill="#ffffff">Dispara</text>
+  <rect x="740" y="108" width="420" height="44" rx="8" fill="#c9d3d4"/>
+  <text x="760" y="138" font-size="22" font-weight="700" fill="#17323a">Não dispara</text>
+
+  <!-- linha 1 -->
+  <text x="40" y="214" font-size="22" font-weight="700" fill="#17323a">Sanção</text>
+  <rect x="280" y="164" width="450" height="130" rx="8" fill="#f4f8f7" stroke="#d3dfde"/>
+  <g font-size="20" fill="#17323a"><text x="300" y="198">Empresa Alfa tem sanção do</text><text x="300" y="228">próprio Estado em vigor.</text><text x="300" y="258" font-weight="700">Peso 30.</text></g>
+  <rect x="740" y="164" width="420" height="130" rx="8" fill="#ffffff" stroke="#d3dfde"/>
+  <g font-size="20" fill="#17323a"><text x="760" y="198">Empresa Beta foi sancionada por</text><text x="760" y="228">uma prefeitura de outro estado.</text><text x="760" y="258" font-weight="700">Vale o fator menor: 15.</text></g>
+
+  <!-- linha 2 -->
+  <text x="40" y="354" font-size="22" font-weight="700" fill="#17323a">Recém-aberta</text>
+  <rect x="280" y="304" width="450" height="130" rx="8" fill="#f4f8f7" stroke="#d3dfde"/>
+  <g font-size="20" fill="#17323a"><text x="300" y="338">Empresa Gama abriu em março e</text><text x="300" y="368">fez o 1º contrato em agosto.</text><text x="300" y="398" font-weight="700">Foram 5 meses. Peso 12.</text></g>
+  <rect x="740" y="304" width="420" height="130" rx="8" fill="#ffffff" stroke="#d3dfde"/>
+  <g font-size="20" fill="#17323a"><text x="760" y="338">Empresa Delta abriu em 2017, mas</text><text x="760" y="368">o 1º contrato é de 2011. Ela</text><text x="760" y="398" font-weight="700">abriu depois: não conta.</text></g>
+
+  <!-- linha 3 -->
+  <text x="40" y="494" font-size="22" font-weight="700" fill="#17323a">Situação</text>
+  <rect x="280" y="444" width="450" height="130" rx="8" fill="#f4f8f7" stroke="#d3dfde"/>
+  <g font-size="20" fill="#17323a"><text x="300" y="478">Empresa Alfa está inapta desde</text><text x="300" y="508">março e foi contratada em junho.</text><text x="300" y="538" font-weight="700">Peso 15.</text></g>
+  <rect x="740" y="444" width="420" height="130" rx="8" fill="#ffffff" stroke="#d3dfde"/>
+  <g font-size="20" fill="#17323a"><text x="760" y="478">Empresa Beta foi baixada depois</text><text x="760" y="508">do último contrato: fim normal</text><text x="760" y="538" font-weight="700">da empresa. Não pontua.</text></g>
+
+  <!-- linha 4 -->
+  <text x="40" y="634" font-size="22" font-weight="700" fill="#17323a">Fracionamento</text>
+  <rect x="280" y="584" width="450" height="130" rx="8" fill="#f4f8f7" stroke="#d3dfde"/>
+  <g font-size="20" fill="#17323a"><text x="300" y="618">3 dispensas, mesma unidade e ano,</text><text x="300" y="648">cada uma abaixo do limite, mas</text><text x="300" y="678" font-weight="700">somadas passam dele. Peso 20.</text></g>
+  <rect x="740" y="584" width="420" height="130" rx="8" fill="#ffffff" stroke="#d3dfde"/>
+  <g font-size="20" fill="#17323a"><text x="760" y="618">Só 2 dispensas no ano, ou 1 obra</text><text x="760" y="648">e 2 compras (tipos diferentes).</text><text x="760" y="678" font-weight="700">Não pontua.</text></g>
+</svg>

@@ -1,0 +1,130 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>Empresas::riscos</code> (<code>app/Empresas.php</code>), com pesos em <code>Empresas::PESOS</code>.
+Telas: <code>/painel</code> (Visão geral), <code>/painel/empresas</code> (fila), <code>/painel/empresa/...</code> (ficha), <code>/painel/como-funciona</code>.
+Os fatores, um a um, estão em <a href="/painel/auditoria?doc=03-fatores-empresa">03-fatores-empresa</a>. Cada <code>[EMP-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a> com arquivo e linha.</p>
+<p>O score é <strong>indício para priorizar verificação, nunca prova</strong> (cabeçalho de <code>PESOS</code> e <code>AGENTS.md</code>, regra de falsos positivos).</p>
+<h2 id="21-visao-geral-do-calculo">2.1 Visão geral do cálculo</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/02-score-empresa-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/02-score-empresa-1.svg" alt="Fluxograma 1 de 02 · Score por empresa: da base à fila" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/02-score-empresa-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    subgraph U[&quot;1. Universo da fila&quot;]
+        U1[&quot;Contratadas citadas no Diário com CNPJ&lt;br/&gt;escrito ou achado pela razão social&lt;br/&gt;(origem aproximada fica fora) [EMP-01]&quot;]
+        U2[&quot;Contratadas do SIGA sem contrato lido no Diário&lt;br/&gt;origem = siga [EMP-02]&quot;]
+    end
+
+    subgraph F[&quot;2. Marcação dos fatores (ordem do código)&quot;]
+        F1[&quot;Sanções federais CEIS/CNEP [EMP-04..07]&quot;]
+        F2[&quot;Sócio sancionado [EMP-09]&quot;]
+        F3[&quot;Sanções do Estado - SIGA [EMP-08]&quot;]
+        F4[&quot;Receita: situação e abertura [EMP-11..13]&quot;]
+        F5[&quot;Vínculos entre contratadas e sucessão [EMP-14..17]&quot;]
+        F6[&quot;Sócio com nome de servidor [EMP-18]&quot;]
+        F7[&quot;CNPJ divergente [EMP-20]&quot;]
+        F8[&quot;Valor no SIGA [EMP-21]&quot;]
+        F9[&quot;Padrões de compra do SIGA [EMP-23..27]&quot;]
+        F1 --&gt; F2 --&gt; F3 --&gt; F4 --&gt; F5 --&gt; F6 --&gt; F7 --&gt; F8 --&gt; F9
+    end
+
+    U1 --&gt; F1
+    U2 --&gt; F1
+    NOTA[&quot;Cada fator guarda só o primeiro detalhe marcado&lt;br/&gt;e só para raiz que está no universo [EMP-03]&quot;] -.-&gt; F
+
+    F9 --&gt; E1{&quot;Natureza jurídica começa por 1&lt;br/&gt;(administração pública)? [EMP-29]&quot;}
+    E1 -- sim --&gt; FORA1[&quot;Sai da fila&lt;br/&gt;conta em excluidas_publicas&quot;]
+    E1 -- não --&gt; E2{&quot;Consórcio? natureza 2151, 1210, 1228&lt;br/&gt;ou nome começa por Consórcio [EMP-30]&quot;}
+    E2 -- sim --&gt; E2A[&quot;Remove recem_aberta, sucessao&lt;br/&gt;e sucede_sancionada&quot;]
+    E2 -- não --&gt; REV
+    E2A --&gt; REV[&quot;Aplica revisões dos analistas [EMP-31]&lt;br/&gt;falso positivo: fator sai da conta e aparece riscado&lt;br/&gt;dúvida: fator continua contando&quot;]
+    REV --&gt; E3{&quot;Sobrou fator ou há fator descartado? [EMP-32]&quot;}
+    E3 -- não --&gt; FORA2[&quot;Não entra na fila&quot;]
+    E3 -- sim --&gt; G[&quot;Só o mais grave de cada grupo [EMP-33]&quot;]
+    G --&gt; PT[&quot;Pontos = soma dos pesos, teto 100 [EMP-34]&quot;]
+    PT --&gt; NV{&quot;Pontos [EMP-35]&quot;}
+    NV -- &quot;50 ou mais&quot; --&gt; A[&quot;alto&quot;]
+    NV -- &quot;25 a 49&quot; --&gt; M[&quot;médio&quot;]
+    NV -- &quot;até 24&quot; --&gt; B[&quot;baixo&quot;]
+    A --&gt; ORD[&quot;Fila: pontos decrescentes,&lt;br/&gt;empate pelo valor no SIGA [EMP-36]&quot;]
+    M --&gt; ORD
+    B --&gt; ORD</code></pre></details></figure>
+<h2 id="22-grupos-so-o-fator-mais-grave-conta">2.2 Grupos: só o fator mais grave conta</h2>
+<p>Dentro de cada grupo vale o primeiro fator presente, na ordem abaixo; os outros do grupo não somam (<code>Empresas::fatoresQueContam</code>, [<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-33">EMP-33</a>]). Fatores fora de grupo somam sempre.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/02-score-empresa-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/02-score-empresa-2.svg" alt="Fluxograma 2 de 02 · Score por empresa: da base à fila" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/02-score-empresa-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart LR
+    subgraph S[&quot;Sanções&quot;]
+        direction LR
+        s1[&quot;sancao_vigente +30&quot;] --&gt; s2[&quot;condenada_lei_12846 +25&quot;] --&gt; s3[&quot;sancao_outro_ente +15&quot;] --&gt; s4[&quot;sancao_anterior +10&quot;]
+    end
+    subgraph SU[&quot;Sucessão&quot;]
+        direction LR
+        u1[&quot;sucede_sancionada +30&quot;] --&gt; u2[&quot;sucessao +15&quot;]
+    end
+    subgraph SV[&quot;Sócio com nome de servidor&quot;]
+        direction LR
+        v1[&quot;servidor_mesmo +25&quot;] --&gt; v2[&quot;servidor +12&quot;] --&gt; v3[&quot;ex_servidor +6&quot;]
+    end
+    subgraph VA[&quot;Valor&quot;]
+        direction LR
+        a1[&quot;valor_alto +10&quot;] --&gt; a2[&quot;valor_medio +5&quot;]
+    end
+    subgraph L[&quot;Sem grupo: somam sempre&quot;]
+        direction TB
+        l1[&quot;socio_sancionado +20&quot;]
+        l2[&quot;fracionamento +20&quot;]
+        l3[&quot;socio_mesmo_orgao +15&quot;]
+        l4[&quot;situacao +15&quot;]
+        l5[&quot;recem_aberta +12&quot;]
+        l6[&quot;concentracao +10&quot;]
+        l7[&quot;escalada +10&quot;]
+        l8[&quot;contato_mesmo_orgao +8&quot;]
+        l9[&quot;heterogeneo +8&quot;]
+        l10[&quot;cnpj_divergente +5&quot;]
+    end</code></pre></details></figure>
+<p>Seta = ordem de gravidade: se o da esquerda existe, os da direita não contam.</p>
+<h2 id="23-exemplo-de-conta">2.3 Exemplo de conta</h2>
+<p>Uma empresa com <code>sancao_vigente</code> e <code>sancao_anterior</code>, <code>servidor</code> e <code>ex_servidor</code>, <code>recem_aberta</code> e <code>valor_medio</code>:</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Fator presente</th>
+<th>Conta?</th>
+<th>Pontos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sancao_vigente</code></td>
+<td>sim (mais grave do grupo)</td>
+<td>30</td>
+</tr>
+<tr>
+<td><code>sancao_anterior</code></td>
+<td>não (mesmo grupo)</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>servidor</code></td>
+<td>sim</td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>ex_servidor</code></td>
+<td>não</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>recem_aberta</code></td>
+<td>sim (sem grupo)</td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>valor_medio</code></td>
+<td>sim</td>
+<td>5</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>59 → alto</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="24-quando-o-numero-muda">2.4 Quando o número muda</h2>
+<p>O resultado fica em cache e é recalculado quando muda qualquer item da versão [<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-37">EMP-37</a>]: a versão das regras (texto fixo no código), a edição da Receita, a data de extração do SIGA, o número de vínculos e de sócios, a tabela de pesos e as revisões (contagem, último id e última revogação). Marcar ou desfazer um falso positivo vale na hora.</p>
+<p>Cada cálculo registra as datas das fontes usadas (<code>fontes</code>: edição da Receita, extração do SIGA e última edição do Diário).</p>

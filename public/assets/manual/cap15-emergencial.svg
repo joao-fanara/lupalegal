@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Emergencial repetido: mesmo objeto dispara, objeto diferente não</title>
+  <desc id="d">Dois casos fictícios de contratos emergenciais da mesma empresa no mesmo hospital. No primeiro, o segundo contrato repete o objeto e o prazo total passa de 12 meses: 25 pontos. No segundo, o objeto é outro: 15 pontos.</desc>
+  <rect width="1200" height="650" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Emergencial repetido: o objeto decide</text>
+  <text x="40" y="88" font-size="20" fill="#4a646d">Exemplo fictício: dois contratos emergenciais da Empresa Alfa no Hospital Z.</text>
+
+  <text x="150" y="150" font-size="22" font-weight="700" fill="#17323a">A. Dispara: o mesmo serviço, 18 meses no total</text>
+  <text x="750" y="190" font-size="20" text-anchor="middle" fill="#b4532a">limite: 12 meses</text>
+  <rect x="150" y="206" width="600" height="56" fill="#1b8b80"/>
+  <rect x="750" y="206" width="300" height="56" fill="#a8d8d2"/>
+  <line x1="750" y1="198" x2="750" y2="272" stroke="#b4532a" stroke-width="3" stroke-dasharray="6 4"/>
+  <text x="170" y="241" font-size="20" font-weight="700" fill="#ffffff">Contrato 1: 12 meses</text>
+  <text x="770" y="241" font-size="20" font-weight="700" fill="#17323a">Contrato 2: 6 meses</text>
+  <text x="150" y="304" font-size="20" fill="#17323a">Os dois são "serviço de lavanderia hospitalar", da mesma empresa na mesma unidade.</text>
+  <text x="150" y="338" font-size="22" font-weight="700" fill="#17323a">Resultado: emergencial irregular, 25 pontos</text>
+
+  <text x="150" y="420" font-size="22" font-weight="700" fill="#17323a">B. Não dispara: o segundo contrato é de outra coisa</text>
+  <rect x="150" y="446" width="600" height="56" fill="#1b8b80"/>
+  <rect x="750" y="446" width="300" height="56" fill="#c9d3d4"/>
+  <text x="170" y="481" font-size="20" font-weight="700" fill="#ffffff">Contrato 1: 12 meses</text>
+  <text x="770" y="481" font-size="20" font-weight="700" fill="#17323a">Contrato 2: 6 meses</text>
+  <text x="150" y="544" font-size="20" fill="#17323a">Contrato 1: lavanderia hospitalar. Contrato 2: fornecimento de luvas.</text>
+  <text x="150" y="578" font-size="22" font-weight="700" fill="#17323a">Resultado: emergencial comum, 15 pontos</text>
+</svg>

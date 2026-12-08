@@ -1,0 +1,16 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>tools/doerj_cron.py</code> (<code>rodar_pipeline</code>). Cada <code>[DAD-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.
+Regra do projeto: <strong>200 não é sucesso</strong>. Cada coleta confere o conteúdo (tipo, tamanho, assinatura) e, se a fonte externa falhar, mantém os dados anteriores.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/13-dados-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/13-dados-1.svg" alt="Fluxograma 1 de 13 · Como os dados chegam ao painel (cron diário)" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/13-dados-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    T([&quot;Cron diário&quot;]) --&gt; TR[&quot;Trava exclusiva (uma execução por vez)&quot;]
+    TR --&gt; DL[&quot;doerj_download.py: edições do Diário da janela [DAD-01]&quot;]
+    DL --&gt; Q{&quot;Algum PDF na janela?&quot;}
+    Q -- não --&gt; FIM0[&quot;Encerra sem carregar&quot;]
+    Q -- sim --&gt; EX[&quot;doerj_extrair.py: texto em matérias&lt;br/&gt;doerj_temas.py: classificação&quot;]
+    EX --&gt; BK[&quot;Backup compactado do banco [DAD-02]&quot;]
+    BK --&gt; CA[&quot;doerj_carregar.py: carga das matérias&lt;br/&gt;doerj_titulares.py: titulares das pastas&quot;]
+    CA --&gt; SEQ[&quot;Em ordem [DAD-03]:&lt;br/&gt;1. relações&lt;br/&gt;2. prazos&lt;br/&gt;3. contratações (empresa e CNPJ dos extratos)&lt;br/&gt;4. SIGA (contratos e sanções do Estado)&lt;br/&gt;5. confirmação de CNPJ&lt;br/&gt;6. CGU (CEIS e CNEP)&lt;br/&gt;7. PNCP compras (prazo de propostas)&lt;br/&gt;8. PNCP contratos (prazo de publicação)&lt;br/&gt;9. acordos&lt;br/&gt;10. entidade do cargo&quot;]
+    SEQ --&gt; OUT[&quot;Créditos suplementares e pessoal&lt;br/&gt;(fora do escopo do painel; pessoal alimenta o fator servidor)&quot;]
+    OUT --&gt; AQ[&quot;aquecer_interno.php: recálculo dos caches [DAD-04]&quot;]
+    AQ --&gt; CNT[&quot;Contagens finais&quot;]</code></pre></details></figure>
+<p>Fora do cron (dependem de alguém): a busca de CNPJ pela razão social, a carga completa do cadastro da Receita, a tarefa semanal dos sócios e o TSE (ver <code>docs/manual-painel.md</code>, 6.5).</p>

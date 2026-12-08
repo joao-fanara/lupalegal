@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Indício, verificação e prova</title>
+  <desc id="d">Exemplo fictício: o painel só chega ao indício. A verificação nos autos e a prova ficam fora do painel.</desc>
+  <rect width="1200" height="520" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Indício, verificação e prova</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Exemplo fictício: Empresa Alfa e um sócio com nome igual ao de um servidor.</text>
+
+  <rect x="40" y="130" width="340" height="170" rx="12" fill="#a8d8d2" stroke="#1b8b80" stroke-width="2"/>
+  <text x="60" y="172" font-size="24" font-weight="700" fill="#17323a">Indício</text>
+  <text x="60" y="210" font-size="20" fill="#17323a">Sócio da Empresa Alfa</text>
+  <text x="60" y="238" font-size="20" fill="#17323a">tem o mesmo nome de</text>
+  <text x="60" y="266" font-size="20" fill="#17323a">um servidor do órgão.</text>
+
+  <path d="M388 203 L422 215 L388 227 Z" fill="#4a646d"/>
+
+  <rect x="430" y="130" width="340" height="170" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <text x="450" y="172" font-size="24" font-weight="700" fill="#17323a">Verificação</text>
+  <text x="450" y="210" font-size="20" fill="#17323a">Quem apura confere o</text>
+  <text x="450" y="238" font-size="20" fill="#17323a">CPF completo, as datas</text>
+  <text x="450" y="266" font-size="20" fill="#17323a">e os documentos.</text>
+
+  <path d="M778 203 L812 215 L778 227 Z" fill="#4a646d"/>
+
+  <rect x="820" y="130" width="340" height="170" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <text x="840" y="172" font-size="24" font-weight="700" fill="#17323a">Prova</text>
+  <text x="840" y="210" font-size="20" fill="#17323a">Só existe em processo,</text>
+  <text x="840" y="238" font-size="20" fill="#17323a">com direito de defesa</text>
+  <text x="840" y="266" font-size="20" fill="#17323a">e decisão.</text>
+
+  <line x1="40" y1="330" x2="380" y2="330" stroke="#1b8b80" stroke-width="5"/>
+  <text x="40" y="364" font-size="20" font-weight="700" fill="#17323a">O painel trabalha aqui:</text>
+  <text x="40" y="392" font-size="20" fill="#17323a">aponta onde olhar primeiro.</text>
+
+  <line x1="430" y1="330" x2="1160" y2="330" stroke="#c9d3d4" stroke-width="5"/>
+  <text x="430" y="364" font-size="20" font-weight="700" fill="#4a646d">Fora do painel:</text>
+  <text x="430" y="392" font-size="20" fill="#4a646d">quem apura confere e, depois, quem julga decide.</text>
+
+  <rect x="40" y="426" width="1120" height="56" rx="12" fill="#fbeee8" stroke="#b4532a"/>
+  <text x="60" y="461" font-size="20" fill="#17323a">Pode ser homônimo: o painel escreve <tspan font-weight="700">"nome igual ao de servidor"</tspan>, nunca "é o servidor".</text>
+</svg>

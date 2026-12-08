@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">O prazo para divulgar o contrato no PNCP</title>
+  <desc id="d">Linha do tempo em dias úteis depois da assinatura: até 10 dias é no prazo, de 11 a 20 só está fora do prazo se a contratação for direta, e acima de 20 está fora do prazo em qualquer caso.</desc>
+  <rect width="1200" height="520" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">O prazo para divulgar o contrato no PNCP</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Exemplo fictício. A contagem começa na assinatura e usa dias úteis.</text>
+
+  <!-- contrato fictício -->
+  <text x="1040" y="152" font-size="20" font-weight="700" fill="#b4532a" text-anchor="end">Contrato fictício: 27 dias úteis</text>
+  <line x1="1000" y1="162" x2="1000" y2="196" stroke="#b4532a" stroke-width="3"/>
+  <polygon points="990,190 1010,190 1000,202" fill="#b4532a"/>
+
+  <!-- faixa -->
+  <rect x="100" y="204" width="333" height="60" fill="#a8d8d2"/>
+  <rect x="433" y="204" width="334" height="60" fill="#c9d3d4"/>
+  <rect x="767" y="204" width="333" height="60" fill="#f1d9cc"/>
+  <g font-size="20" fill="#17323a" text-anchor="middle">
+    <text x="266" y="241" font-weight="700">No prazo</text>
+    <text x="600" y="241" font-weight="700">Só se for direta</text>
+    <text x="933" y="241" font-weight="700">Fora em qualquer caso</text>
+  </g>
+
+  <!-- régua -->
+  <g stroke="#17323a" stroke-width="2"><line x1="100" y1="264" x2="100" y2="280"/><line x1="433" y1="264" x2="433" y2="280"/><line x1="767" y1="264" x2="767" y2="280"/><line x1="1100" y1="264" x2="1100" y2="280"/></g>
+  <g font-size="20" fill="#17323a" text-anchor="middle">
+    <text x="100" y="308">Assinatura</text>
+    <text x="433" y="308">10 dias</text>
+    <text x="767" y="308">20 dias</text>
+    <text x="1100" y="308">30 ou mais</text>
+  </g>
+
+  <text x="100" y="380" font-size="20" fill="#17323a">Os 10 dias valem para a contratação direta e os 20 para a licitação.</text>
+  <text x="100" y="412" font-size="20" fill="#17323a">O painel ainda não separa as duas, por isso destaca só o que passou de 20.</text>
+  <text x="100" y="456" font-size="20" fill="#4a646d">Publicação em lote ou dado errado na origem também geram atraso aparente.</text>
+</svg>

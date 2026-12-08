@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">O menu do painel em quatro blocos</title>
+  <desc id="d">O menu agrupa as telas em Triagem, Cruzamentos, Recortes e Ajuda, na ordem da triagem.</desc>
+  <rect width="1200" height="540" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">O menu do painel em quatro blocos</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Da esquerda para a direita, na ordem em que se faz a triagem.</text>
+
+  <rect x="40" y="120" width="250" height="300" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <path d="M40 180 L40 132 A12 12 0 0 1 52 120 L278 120 A12 12 0 0 1 290 132 L290 180 Z" fill="#1b8b80"/>
+  <circle cx="70" cy="150" r="18" fill="#17323a"/><text x="70" y="157" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="100" y="157" font-size="22" font-weight="700" fill="#ffffff">Triagem</text>
+  <text x="60" y="222" font-size="20" fill="#17323a">Visão geral</text>
+  <text x="60" y="266" font-size="20" fill="#17323a">Empresas</text>
+  <text x="60" y="310" font-size="20" fill="#17323a">Contratos</text>
+
+  <rect x="330" y="120" width="250" height="300" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <path d="M330 180 L330 132 A12 12 0 0 1 342 120 L568 120 A12 12 0 0 1 580 132 L580 180 Z" fill="#1b8b80"/>
+  <circle cx="360" cy="150" r="18" fill="#17323a"/><text x="360" y="157" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="390" y="157" font-size="22" font-weight="700" fill="#ffffff">Cruzamentos</text>
+  <text x="350" y="222" font-size="20" fill="#17323a">Fluxos</text>
+  <text x="350" y="266" font-size="20" fill="#17323a">Sanções</text>
+  <text x="350" y="310" font-size="20" fill="#17323a">Prazos críticos</text>
+  <text x="350" y="354" font-size="20" fill="#17323a">Tomada de contas</text>
+  <text x="350" y="398" font-size="20" fill="#17323a">PNCP</text>
+
+  <rect x="620" y="120" width="250" height="300" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <path d="M620 180 L620 132 A12 12 0 0 1 632 120 L858 120 A12 12 0 0 1 870 132 L870 180 Z" fill="#1b8b80"/>
+  <circle cx="650" cy="150" r="18" fill="#17323a"/><text x="650" y="157" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="680" y="157" font-size="22" font-weight="700" fill="#ffffff">Recortes</text>
+  <text x="640" y="222" font-size="20" fill="#17323a">Órgãos</text>
+  <text x="640" y="266" font-size="20" fill="#17323a">Mapa</text>
+
+  <rect x="910" y="120" width="250" height="300" rx="12" fill="#ffffff" stroke="#c9d3d4" stroke-width="2"/>
+  <path d="M910 180 L910 132 A12 12 0 0 1 922 120 L1148 120 A12 12 0 0 1 1160 132 L1160 180 Z" fill="#4a646d"/>
+  <circle cx="940" cy="150" r="18" fill="#17323a"/><text x="940" y="157" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="970" y="157" font-size="22" font-weight="700" fill="#ffffff">Ajuda</text>
+  <text x="930" y="222" font-size="20" fill="#17323a">Como funciona</text>
+  <text x="930" y="266" font-size="20" fill="#17323a">Manual</text>
+
+  <rect x="40" y="454" width="1120" height="56" rx="12" fill="#a8d8d2" stroke="#1b8b80"/>
+  <text x="60" y="489" font-size="20" fill="#17323a">Em telas estreitas, o menu vira o botão <tspan font-weight="700">Menu</tspan>, com os mesmos grupos.</text>
+</svg>

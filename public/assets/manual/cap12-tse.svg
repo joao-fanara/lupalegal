@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Doou antes ou depois de ser sócia?</title>
+  <desc id="d">Duas linhas do tempo fictícias. Na Empresa Alfa, a sócia entrou em 2019 e doou em 2022, então a doação entra na lista. Na Empresa Beta, a sócia entrou em 2023, depois da doação de 2022, então a doação é só informação.</desc>
+  <rect width="1200" height="540" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Doou antes ou depois de ser sócia?</text>
+  <text x="40" y="84" font-size="20" fill="#4a646d">Exemplo fictício. A mesma pessoa é reconhecida pelo nome e pelos 6 dígitos centrais do CPF.</text>
+
+  <rect x="40" y="110" width="1120" height="195" rx="12" fill="#ffffff" stroke="#d3dfde"/>
+  <text x="64" y="148" font-size="22" font-weight="700" fill="#17323a">Empresa Alfa: sócia A entrou antes de doar</text>
+  <line x1="270" y1="210" x2="720" y2="210" stroke="#1b8b80" stroke-width="6"/>
+  <circle cx="270" cy="210" r="12" fill="#1b8b80"/><circle cx="720" cy="210" r="12" fill="#ffffff" stroke="#17323a" stroke-width="4"/>
+  <g font-size="20" fill="#17323a" text-anchor="middle"><text x="270" y="252">Entrou (2019)</text><text x="720" y="252">Doação (2022)</text></g>
+  <text x="495" y="288" font-size="20" font-weight="700" fill="#1b8b80" text-anchor="middle">Já era sócia: entra na lista</text>
+
+  <rect x="40" y="325" width="1120" height="195" rx="12" fill="#ffffff" stroke="#d3dfde"/>
+  <text x="64" y="363" font-size="22" font-weight="700" fill="#17323a">Empresa Beta: sócia A entrou depois de doar</text>
+  <line x1="720" y1="420" x2="870" y2="420" stroke="#c9d3d4" stroke-width="6"/>
+  <circle cx="720" cy="420" r="12" fill="#ffffff" stroke="#17323a" stroke-width="4"/><circle cx="870" cy="420" r="12" fill="#4a646d"/>
+  <text x="720" y="396" font-size="20" fill="#17323a" text-anchor="middle">Doação (2022)</text>
+  <text x="870" y="462" font-size="20" fill="#17323a" text-anchor="middle">Entrou (2023)</text>
+  <text x="795" y="498" font-size="20" font-weight="700" fill="#4a646d" text-anchor="middle">Ainda não era sócia: só informação</text>
+</svg>

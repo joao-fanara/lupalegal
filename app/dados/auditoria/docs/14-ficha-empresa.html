@@ -1,0 +1,111 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>app/Views/painel/empresa.php</code>, <code>app/Views/painel/_pecas.php</code>, <code>app/Views/painel/_grafo.php</code> e, em <code>app/Empresas.php</code>, <code>ficha</code>, <code>linhaDoTempo</code>, <code>coincidenciasTempo</code>, <code>doacoes</code>, <code>indicioA</code>, <code>capacidadeEconomica</code>, <code>inexigibilidades</code>.
+Os fatores e a pontuação da ficha são os do <a href="/painel/auditoria?doc=02-score-empresa">score por empresa</a>. Esta página cobre o que a ficha calcula <strong>além</strong> do score. Quase tudo aqui é <strong>contexto fora do score</strong>: não soma pontos.
+Cada <code>[FIC-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
+<p>A função <code>Empresas::ficha</code> também calcula alertas, troca de nome, pistas de CNPJ e o gráfico de vigências, mas a ficha <strong>do painel</strong> não os mostra (são da ficha pública <code>/empresas/...</code>), por isso ficam fora daqui.</p>
+<h2 id="141-abertura-da-ficha">14.1 Abertura da ficha</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/14-ficha-empresa-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/14-ficha-empresa-1.svg" alt="Fluxograma 1 de 14 · Ficha da empresa no painel (/painel/empresa/...)" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/14-ficha-empresa-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    A([&quot;/painel/empresa/ + 8 ou 14 dígitos [ACE-15]&quot;]) --&gt; F[&quot;Procura a empresa na fila do score,&lt;br/&gt;no Diário e no SIGA&quot;]
+    F --&gt; D[&quot;Ficha do Diário: a raiz inteira (matriz e filiais)&lt;br/&gt;e nomes sem CNPJ achados pela razão social,&lt;br/&gt;INCLUSIVE os de origem aproximada [FIC-03]&quot;]
+    F --&gt; Q{&quot;Está na ficha do Diário, na fila do score&lt;br/&gt;ou no SIGA com CNPJ de 14 dígitos? [FIC-01]&quot;}
+    Q -- não --&gt; N404[&quot;404: não aparece no acervo&lt;br/&gt;(Diário desde 2019, SIGA desde 2011);&lt;br/&gt;não quer dizer que nunca contratou&quot;]
+    Q -- sim --&gt; SS{&quot;Origem siga na fila,&lt;br/&gt;ou sem contrato lido no Diário? [FIC-02]&quot;}
+    SS -- sim --&gt; SEL[&quot;Selo &#x27;só no SIGA&#x27;&quot;]
+    SS -- não --&gt; FI[&quot;Ficha completa&quot;]
+    SEL --&gt; FI
+    FI --&gt; RJ{&quot;Razão social com recuperação judicial,&lt;br/&gt;liquidação ou falência? [FIC-11]&quot;}
+    RJ -- sim --&gt; AV[&quot;Aviso no topo (não é fator)&quot;]
+    FI --&gt; V[&quot;Valor no SIGA: o da fila; fora da fila,&lt;br/&gt;soma dos contratos da raiz com CNPJ de 14 dígitos [FIC-04]&quot;]</code></pre></details></figure>
+<p>Diferença para auditoria: o score exclui o CNPJ achado por nome <strong>aproximado</strong> [<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-01">EMP-01</a>], mas a ficha o inclui [<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-03">FIC-03</a>]. A ficha pode mostrar contratos que não entram no score da mesma raiz.</p>
+<h2 id="142-bloco-para-a-triagem-e-orgao-citado">14.2 Bloco "Para a triagem" e órgão citado</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/14-ficha-empresa-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/14-ficha-empresa-2.svg" alt="Fluxograma 2 de 14 · Ficha da empresa no painel (/painel/empresa/...)" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/14-ficha-empresa-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    T([&quot;Bloco Para a triagem [FIC-05]&lt;br/&gt;só fatos com fonte, sem pontos nem cor&quot;]) --&gt; T1[&quot;Situação na Receita e abertura&quot;]
+    T --&gt; T2[&quot;Sanções: quantas vigentes e anteriores,&lt;br/&gt;e a primeira vigente (tipo e órgão)&quot;]
+    T --&gt; T3[&quot;Órgãos contratantes [FIC-09]: Diário (entidades com contrato)&lt;br/&gt;+ SIGA (unidade SIGLA - NOME), unidos pela sigla;&lt;br/&gt;até 12, do que mais contratou ao que menos&quot;]
+    T --&gt; T4[&quot;Valor no SIGA [FIC-04]&quot;]
+    T --&gt; T5[&quot;Nº de fatores e nº de vínculos&quot;]
+    T3 --&gt; SG[&quot;Sigla da pasta do Diário = sigla do SIGA quando&lt;br/&gt;o nome por extenso casa (chave de 8+ letras;&lt;br/&gt;com várias, a mais usada) [FIC-08]&quot;]
+
+    O([&quot;?orgao=SIGLA (2 a 20 caracteres)&quot;]) --&gt; C{&quot;A sigla da base casa com a citada? [FIC-06]&lt;br/&gt;igual, OU equivalente cadastrada (SETRAM = SETRANS,&lt;br/&gt;SEE = SEEDUC) [FIC-07], OU seguida de hífen&quot;}
+    C -- sim --&gt; UP[&quot;Contrato sobe para o topo da lista;&lt;br/&gt;órgão destacado e contado&quot;]
+    C -- não --&gt; KEEP[&quot;Fica na ordem de antes (nada some)&quot;]</code></pre></details></figure>
+<h2 id="143-resumo-de-triagem-resumo1">14.3 Resumo de triagem (<code>?resumo=1</code>)</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/14-ficha-empresa-3.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/14-ficha-empresa-3.svg" alt="Fluxograma 3 de 14 · Ficha da empresa no painel (/painel/empresa/...)" loading="lazy"></a><figcaption>Fluxograma 3. <a href="/painel/auditoria/desenho/14-ficha-empresa-3.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart LR
+    R([&quot;?resumo=1&quot;]) --&gt; L[&quot;Contratos do Diário e do SIGA juntos,&lt;br/&gt;do mais recente ao mais antigo&quot;]
+    L --&gt; Q{&quot;Há órgão citado?&quot;}
+    Q -- sim --&gt; L1[&quot;Só os do órgão citado&quot;]
+    Q -- não --&gt; L2[&quot;Todos&quot;]
+    L1 &amp; L2 --&gt; M[&quot;Até 10 na tela; o resto fica para a ficha completa [FIC-10]&quot;]
+    M --&gt; TX[&quot;Texto para copiar: triagem, sanções e contratos;&lt;br/&gt;leva só a instituição de quem consultou,&lt;br/&gt;nunca o nome da pessoa&quot;]</code></pre></details></figure>
+<h2 id="144-linha-do-tempo-e-coincidencias-de-datas">14.4 Linha do tempo e coincidências de datas</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/14-ficha-empresa-4.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/14-ficha-empresa-4.svg" alt="Fluxograma 4 de 14 · Ficha da empresa no painel (/painel/empresa/...)" loading="lazy"></a><figcaption>Fluxograma 4. <a href="/painel/auditoria/desenho/14-ficha-empresa-4.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    E([&quot;Eventos da raiz&quot;]) --&gt; R1[&quot;Receita, comparando edições mensais:&lt;br/&gt;abertura, situação, sede, natureza, razão social,&lt;br/&gt;entrada e saída de sócio (com nome, CPF mascarado&lt;br/&gt;e qualificação, só no painel) [FIC-14]&quot;]
+    E --&gt; R2[&quot;Contratos do Diário, na data de início [FIC-15]:&lt;br/&gt;início da vigência, senão início, assinatura&lt;br/&gt;ou publicação do 1º instrumento&quot;]
+    E --&gt; R3[&quot;Licitações e sanções&quot;]
+    R1 &amp; R2 &amp; R3 --&gt; ORD[&quot;Ordem por data; sem data por último&quot;]
+    ORD --&gt; P{&quot;Ente público (natureza 1xxx)?&quot;}
+    P -- sim --&gt; X[&quot;Sem coincidências&quot;]
+    P -- não --&gt; C[&quot;Coincidências [FIC-16], fora do score:&lt;br/&gt;sócio entrou até 180 dias antes do 1º contrato;&lt;br/&gt;abertura até 365 dias antes do 1º contrato;&lt;br/&gt;situação passou a Ativa até 365 dias antes;&lt;br/&gt;sócio entrou ou saiu até 180 dias depois&lt;br/&gt;do início de uma sanção&quot;]</code></pre></details></figure>
+<h2 id="145-doacoes-eleitorais-tse-indicios-d-b-e-a">14.5 Doações eleitorais (TSE): indícios D, B e A</h2>
+<p>Fora do score. Ente público e consórcio não recebem os indícios D e A.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/14-ficha-empresa-5.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/14-ficha-empresa-5.svg" alt="Fluxograma 5 de 14 · Ficha da empresa no painel (/painel/empresa/...)" loading="lazy"></a><figcaption>Fluxograma 5. <a href="/painel/auditoria/desenho/14-ficha-empresa-5.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    L([&quot;Linhas de doação da raiz (empresa_doacao)&quot;]) --&gt; D0{&quot;Candidato eleito que já era sócio,&lt;br/&gt;para deputado estadual ou federal (4 anos)&lt;br/&gt;ou senador (8 anos)?&quot;}
+    D0 -- sim --&gt; D1{&quot;Contrato iniciado de 1º/fev do ano seguinte&lt;br/&gt;a 31/jan do fim do mandato? [FIC-17]&quot;}
+    D1 -- sim --&gt; DD[&quot;Indício D (Constituição, art. 54)&quot;]
+
+    L --&gt; B0{&quot;2 ou mais sócios distintos (nome + CPF mascarado),&lt;br/&gt;que já eram sócios, ao mesmo candidato&lt;br/&gt;na mesma eleição? [FIC-18]&quot;}
+    B0 -- sim --&gt; BB[&quot;Indício B&quot;]
+    BB --&gt; BF{&quot;Mesmo sobrenome entre os doadores&lt;br/&gt;ou com o candidato?&quot;}
+    BF -- sim --&gt; BFa[&quot;Acrescenta: pode ser família&quot;]
+
+    L --&gt; A0{&quot;Doação da empresa, ou de sócio que já era sócio,&lt;br/&gt;a candidato ELEITO?&quot;}
+    A0 -- sim --&gt; A1{&quot;Cargo&quot;}
+    A1 -- &quot;governador ou vice&quot; --&gt; A2[&quot;Mandato [FIC-20]; vale contrato com&lt;br/&gt;qualquer órgão do Executivo&quot;]
+    A1 -- &quot;deputado ou senador&quot; --&gt; A3[&quot;Mandato do parlamentar; vale só contrato&lt;br/&gt;com a pasta que ele chefiou, no período&lt;br/&gt;em que foi titular (pasta_titular)&quot;]
+    A2 &amp; A3 --&gt; A4{&quot;Contrato iniciado no mandato que seja&lt;br/&gt;o 1º da empresa com o órgão depois da doação,&lt;br/&gt;OU contratação direta ou emergencial no SIGA? [FIC-19]&quot;}
+    A4 -- sim --&gt; AA[&quot;Indício A&quot;]
+    A0 -.-&gt; DT[&quot;Data da doação ausente: 1º/out&lt;br/&gt;do ano da eleição [FIC-21]&quot;]</code></pre></details></figure>
+<p>Mandato do governador [<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-20">FIC-20</a>]: eleitos até 2018, de 1º/jan do ano seguinte a 31/dez do 4º ano; eleitos em 2022, até 05/01/2027; de 2026 em diante, de 06/01 a 05/01 (EC 111/2021).</p>
+<h2 id="146-capacidade-economica-inexigibilidades-e-grafo">14.6 Capacidade econômica, inexigibilidades e grafo</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/14-ficha-empresa-6.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/14-ficha-empresa-6.svg" alt="Fluxograma 6 de 14 · Ficha da empresa no painel (/painel/empresa/...)" loading="lazy"></a><figcaption>Fluxograma 6. <a href="/painel/auditoria/desenho/14-ficha-empresa-6.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    K([&quot;Cadastro da Receita da raiz&quot;]) --&gt; K0{&quot;Ente público?&quot;}
+    K0 -- sim --&gt; KX[&quot;Sem bloco de capacidade&lt;br/&gt;nem de inexigibilidade&quot;]
+    K0 -- não --&gt; K1[&quot;Valor contratado no SIGA por ano (linhas válidas);&lt;br/&gt;vale o ano de maior valor&quot;]
+    K1 --&gt; K2{&quot;ME ou EPP e o ano passa de R$ 4,8 milhões? [FIC-22]&quot;}
+    K2 -- sim --&gt; KA[&quot;Aviso: teto da EPP é de receita, não de contrato&quot;]
+    K1 --&gt; K3{&quot;Valor do ano de 100 vezes o capital social ou mais? [FIC-23]&quot;}
+    K3 -- sim --&gt; KB[&quot;Aviso: sociedades de profissionais&lt;br/&gt;têm capital baixo por natureza&quot;]
+    K0 -- não --&gt; I1{&quot;Contratada por inexigibilidade no SIGA&lt;br/&gt;em 2 unidades ou mais? [FIC-24]&quot;}
+    I1 -- sim --&gt; IB[&quot;Lista das unidades, por valor&quot;]
+
+    G([&quot;Grafo de relações [FIC-25]&quot;]) --&gt; G1[&quot;Até 6 sócios, 8 vinculadas, 8 órgãos, 6 sanções;&lt;br/&gt;o excedente vira um nó &#x27;+N&#x27;&quot;]
+    G --&gt; G2[&quot;Vinculada liga pelo sócio em comum quando o&lt;br/&gt;nome dele aparece no detalhe; senão, pelo tipo&quot;]
+    G --&gt; G3[&quot;Candidatos dos indícios A, B e D&quot;]
+    G --&gt; G4[&quot;Até 4 tomadas de contas que citam o CNPJ&lt;br/&gt;da raiz no texto (nunca por nome) [FIC-26]&quot;]</code></pre></details></figure>
+<h2 id="147-outras-secoes-da-ficha">14.7 Outras seções da ficha</h2>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Seção</th>
+<th>Regra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vínculos com outras contratadas</td>
+<td>Todos os pares da raiz no cálculo do governo inteiro; dono em comum primeiro, depois mais órgãos em comum [<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-12">FIC-12</a>]</td>
+</tr>
+<tr>
+<td>Servidores com nome igual</td>
+<td>Só aparece quando o fator de servidor existe no score [<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-13">FIC-13</a>]</td>
+</tr>
+<tr>
+<td>Sócios</td>
+<td>Todos os sócios da Receita, com CPF mascarado e qualificação</td>
+</tr>
+<tr>
+<td>Score e fatores</td>
+<td>Ver <a href="/painel/auditoria?doc=05-revisao">05-revisao</a>, exibição dos fatores [<a class="regra-id" href="/painel/auditoria?doc=catalogo#REV-09">REV-09</a>]</td>
+</tr>
+</tbody>
+</table></div>

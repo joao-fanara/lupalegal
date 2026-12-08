@@ -1,0 +1,503 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "Painel de Indícios RJ: visão geral",
+  "locale": "pt-BR",
+  "quality_profile": "showcase",
+  "output": "docs/fluxos/archify/painel-visao-geral.html",
+  "repository": {
+   "url": "https://github.com/joao-fanara/Portal-de-Normas-DOERJ.git",
+   "provider": "github",
+   "revision": "b54fab4fee2e1320e068b6db97ebf43cfcdf248b"
+  }
+ },
+ "layout": {
+  "mode": "grid",
+  "cols": 5,
+  "gapX": 110,
+  "gapY": 35
+ },
+ "components": [
+  {
+   "id": "convidado",
+   "type": "external",
+   "label": "Convidado do piloto",
+   "sublabel": "link pessoal 24 h a 30 dias",
+   "row": 5,
+   "col": 1
+  },
+  {
+   "id": "analista",
+   "type": "external",
+   "label": "Analista",
+   "sublabel": "usuário e senha do cPanel",
+   "row": 2,
+   "col": 4
+  },
+  {
+   "id": "ia",
+   "type": "external",
+   "label": "Ferramenta de IA",
+   "sublabel": "fora do sistema; copiar e colar",
+   "explanation": "O painel não chama nenhuma IA. Gera um texto com os dados do caso (nomes de pessoas trocados por pseudônimos) para o analista colar numa ferramenta externa; o parecer volta colado num formulário e só é exibido, nunca decide.",
+   "row": 4,
+   "col": 0
+  },
+  {
+   "id": "ioerj",
+   "type": "external",
+   "label": "Diário Oficial",
+   "sublabel": "IOERJ, PDF por edição",
+   "row": 0,
+   "col": 1
+  },
+  {
+   "id": "fontesExt",
+   "type": "external",
+   "label": "SIGA, CGU e PNCP",
+   "sublabel": "compras, sanções, contratos",
+   "row": 0,
+   "col": 2
+  },
+  {
+   "id": "fontesLocais",
+   "type": "external",
+   "label": "Receita e TSE",
+   "sublabel": "CNPJ aberto, doações",
+   "row": 0,
+   "col": 0
+  },
+  {
+   "id": "coletaDiario",
+   "type": "backend",
+   "label": "Coleta do Diário",
+   "sublabel": "matérias, contratos, pessoal",
+   "sources": [
+    {
+     "path": "tools/doerj_download.py",
+     "line": 209,
+     "end_line": 276,
+     "label": "baixar"
+    },
+    {
+     "path": "tools/doerj_contratacoes.py",
+     "line": 111,
+     "end_line": 138,
+     "label": "contratada"
+    },
+    {
+     "path": "tools/doerj_pessoal.py",
+     "line": 493,
+     "end_line": 589,
+     "label": "candidatos"
+    }
+   ],
+   "explanation": "Baixa o PDF e confere o conteúdo (200 não é sucesso), separa as matérias, mascara CPF e identidade antes de gravar, deriva contratos, atas e licitações com empresa e CNPJ, e lê nomeações e exonerações (base do fator de sócio com nome de servidor).",
+   "row": 1,
+   "col": 1,
+   "tag": "cron diário"
+  },
+  {
+   "id": "coletores",
+   "type": "backend",
+   "label": "Coletores externos",
+   "sublabel": "SIGA, CGU, PNCP, CNPJ",
+   "sources": [
+    {
+     "path": "tools/doerj_siga.py",
+     "line": 287,
+     "end_line": 317,
+     "label": "ligar_cnpj"
+    },
+    {
+     "path": "tools/doerj_cgu.py",
+     "line": 76,
+     "end_line": 100,
+     "label": "registros"
+    },
+    {
+     "path": "tools/doerj_pncp.py",
+     "line": 113,
+     "end_line": 126,
+     "label": "registro"
+    }
+   ],
+   "explanation": "SIGA: contratos e sanções do Estado e a ligação nome → CNPJ. Confirmação de CNPJ aproximado. CGU: sanções federais. PNCP: compras (prazo de propostas) e contratos (prazo de publicação).",
+   "row": 1,
+   "col": 2,
+   "tag": "cron diário"
+  },
+  {
+   "id": "cargasLocais",
+   "type": "backend",
+   "label": "Cargas manuais",
+   "sublabel": "no computador do mantenedor",
+   "sources": [
+    {
+     "path": "tools/receita_vinculos.py",
+     "line": 90,
+     "end_line": 110,
+     "label": "vinculos"
+    },
+    {
+     "path": "tools/doerj_vinculos.py",
+     "line": 29,
+     "end_line": 62,
+     "label": "aplicar"
+    },
+    {
+     "path": "tools/tse_doacoes.py",
+     "line": 267,
+     "end_line": 320,
+     "label": "cruzar"
+    }
+   ],
+   "explanation": "Rodam no computador do mantenedor, de tempos em tempos: cadastro, sócios e vínculos entre contratadas a partir da base aberta da Receita, e doações do TSE. A tarefa semanal dos sócios depende do computador ligado.",
+   "row": 1,
+   "col": 0
+  },
+  {
+   "id": "banco",
+   "type": "database",
+   "label": "MySQL",
+   "sublabel": "dados de todas as fontes",
+   "row": 2,
+   "col": 1,
+   "sources": [
+    {
+     "path": "backend/db/044-risco-revisao.sql",
+     "line": 9,
+     "end_line": 22,
+     "label": "risco_revisao"
+    },
+    {
+     "path": "backend/db/046-painel-acesso.sql",
+     "line": 6,
+     "end_line": 19,
+     "label": "painel_acesso"
+    },
+    {
+     "path": "backend/db/046-painel-acesso.sql",
+     "line": 21,
+     "end_line": 30,
+     "label": "painel_acesso_log"
+    }
+   ]
+  },
+  {
+   "id": "cache",
+   "type": "database",
+   "label": "Cache em arquivo",
+   "sublabel": "recalculado pelo cron",
+   "sources": [
+    {
+     "path": "app/Interno.php",
+     "line": 44,
+     "end_line": 64,
+     "label": "emCache"
+    },
+    {
+     "path": "tools/doerj_cron.py",
+     "line": 385,
+     "end_line": 525,
+     "label": "rodar_pipeline"
+    }
+   ],
+   "explanation": "Scores, mapa e prazos ficam em arquivo. A chave muda com a edição da Receita, a extração do SIGA, os vínculos, os pesos e as revisões; marcar falso positivo vale na hora. O cron recalcula tudo depois da carga.",
+   "row": 3,
+   "col": 0
+  },
+  {
+   "id": "painel",
+   "type": "frontend",
+   "label": "Painel /painel",
+   "sublabel": "roteador, telas, POST limitado",
+   "sources": [
+    {
+     "path": "public/painel/index.php",
+     "line": 133,
+     "end_line": 295,
+     "label": "roteador"
+    },
+    {
+     "path": "public/painel/index.php",
+     "line": 174,
+     "end_line": 209,
+     "label": "POST"
+    }
+   ],
+   "explanation": "Falha fechada: sem sessão válida, 403 igual para qualquer motivo. Log sem termos de busca e com IP truncado. POST só para dúvida e parecer, com CSRF.",
+   "row": 4,
+   "col": 1
+  },
+  {
+   "id": "acesso",
+   "type": "security",
+   "label": "Acesso por link",
+   "sublabel": "sha256, relido a cada pedido",
+   "sources": [
+    {
+     "path": "app/PainelAcesso.php",
+     "line": 37,
+     "end_line": 43,
+     "label": "entrar"
+    },
+    {
+     "path": "app/PainelAcesso.php",
+     "line": 46,
+     "end_line": 49,
+     "label": "valido"
+    },
+    {
+     "path": "app/PainelAcesso.php",
+     "line": 84,
+     "end_line": 91,
+     "label": "log"
+    }
+   ],
+   "row": 2,
+   "col": 2
+  },
+  {
+   "id": "interno",
+   "type": "frontend",
+   "label": "Área interna",
+   "sublabel": "/interno",
+   "sources": [
+    {
+     "path": "public/interno/index.php",
+     "line": 44,
+     "end_line": 56,
+     "label": "senha do cPanel"
+    },
+    {
+     "path": "public/interno/index.php",
+     "line": 109,
+     "end_line": 130,
+     "label": "links do painel"
+    },
+    {
+     "path": "public/interno/index.php",
+     "line": 131,
+     "end_line": 167,
+     "label": "revisões"
+    }
+   ],
+   "explanation": "Protegida pela senha do cPanel antes do PHP rodar e falha fechada sem REMOTE_USER. Cria e revoga links do painel e decide falsos positivos e dúvidas.",
+   "row": 2,
+   "col": 3
+  },
+  {
+   "id": "funcoes",
+   "type": "backend",
+   "label": "Funções do painel",
+   "sublabel": "scores, prazos, mapa",
+   "tag": "abrir detalhe",
+   "href": "painel-funcoes.html",
+   "sources": [
+    {
+     "path": "app/Empresas.php",
+     "line": 2160,
+     "end_line": 2294,
+     "label": "riscos"
+    },
+    {
+     "path": "app/Empresas.php",
+     "line": 2456,
+     "end_line": 2684,
+     "label": "riscosContratos"
+    },
+    {
+     "path": "app/Empresas.php",
+     "line": 1628,
+     "end_line": 1638,
+     "label": "marcarFalsoPositivo"
+    }
+   ],
+   "explanation": "Score por empresa (21 fatores), score por contrato (14), exposição das pastas, prazos, sancionados, publicação no PNCP, fluxos, tomada de contas, mapa, pacote para IA e revisões. Clique para abrir o diagrama das funções.",
+   "row": 3,
+   "col": 1
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "Fontes públicas",
+   "wraps": [
+    "ioerj",
+    "fontesExt",
+    "fontesLocais"
+   ]
+  },
+  {
+   "kind": "security-group",
+   "label": "Área interna: senha do cPanel",
+   "wraps": [
+    "interno"
+   ]
+  },
+  {
+   "kind": "security-group",
+   "label": "Painel: link pessoal",
+   "wraps": [
+    "painel"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "from": "ioerj",
+   "to": "coletaDiario",
+   "label": "PDF",
+   "id": "a00-ioerj-coletaDiario"
+  },
+  {
+   "id": "a90-fontes-coletores",
+   "from": "fontesExt",
+   "to": "coletores",
+   "label": "download diário"
+  },
+  {
+   "id": "a91-locais-cargas",
+   "from": "fontesLocais",
+   "to": "cargasLocais",
+   "label": "base pública"
+  },
+  {
+   "from": "coletaDiario",
+   "to": "banco",
+   "label": "grava",
+   "id": "a09-coletaDiario-banco"
+  },
+  {
+   "from": "coletores",
+   "to": "banco",
+   "label": "grava",
+   "id": "a10-coletores-banco"
+  },
+  {
+   "from": "cargasLocais",
+   "to": "banco",
+   "label": "envio manual",
+   "variant": "dashed",
+   "id": "a11-cargasLocais-banco"
+  },
+  {
+   "from": "banco",
+   "to": "funcoes",
+   "label": "consultas SQL",
+   "id": "a12-banco-funcoes"
+  },
+  {
+   "from": "funcoes",
+   "to": "cache",
+   "label": "guarda por versão",
+   "id": "a13-funcoes-cache"
+  },
+  {
+   "from": "convidado",
+   "to": "painel",
+   "label": "HTTPS",
+   "variant": "emphasis",
+   "id": "a14-convidado-painel"
+  },
+  {
+   "from": "painel",
+   "to": "acesso",
+   "label": "valida link",
+   "variant": "security",
+   "id": "a15-painel-acesso"
+  },
+  {
+   "from": "acesso",
+   "to": "banco",
+   "label": "painel_acesso",
+   "variant": "security",
+   "id": "a16-acesso-banco"
+  },
+  {
+   "from": "painel",
+   "to": "funcoes",
+   "label": "rota da tela",
+   "id": "a17-painel-funcoes"
+  },
+  {
+   "from": "analista",
+   "to": "interno",
+   "label": "senha",
+   "variant": "security",
+   "id": "a18-analista-interno"
+  },
+  {
+   "from": "interno",
+   "to": "acesso",
+   "label": "cria e revoga link",
+   "variant": "security",
+   "id": "a19-interno-acesso"
+  },
+  {
+   "from": "interno",
+   "to": "funcoes",
+   "label": "decide falso positivo",
+   "id": "a20-interno-funcoes"
+  },
+  {
+   "from": "analista",
+   "to": "convidado",
+   "label": "envia o link",
+   "variant": "dashed",
+   "id": "a21-analista-convidado"
+  },
+  {
+   "from": "funcoes",
+   "to": "ia",
+   "label": "texto copiado",
+   "variant": "dashed",
+   "id": "a22-funcoes-ia"
+  },
+  {
+   "from": "ia",
+   "to": "painel",
+   "label": "parecer colado",
+   "variant": "dashed",
+   "id": "a23-ia-painel"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "rose",
+   "title": "Indício, não prova",
+   "items": [
+    "Os scores ordenam a verificação; não acusam",
+    "Pesos são escolha do projeto, sem norma que os imponha",
+    "Falso positivo fica registrado, nunca apagado"
+   ]
+  },
+  {
+   "dot": "cyan",
+   "title": "Regras auditáveis",
+   "items": [
+    "Catálogo de regras em docs/fluxos/regras.json",
+    "O teste falha se código e fluxograma divergirem"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Cron diário",
+   "items": [
+    "Diário, contratações, SIGA, CNPJ, CGU, PNCP, pessoal",
+    "Backup antes da carga; fonte que falha mantém o anterior",
+    "Por fim recalcula scores e mapa"
+   ]
+  },
+  {
+   "dot": "cyan",
+   "title": "Fonte e dado pessoal",
+   "items": [
+    "O PDF do Diário não tem valor legal; cite a edição oficial",
+    "O pacote para IA só troca nomes completos; o analista confere"
+   ]
+  }
+ ]
+}
