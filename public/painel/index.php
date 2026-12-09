@@ -155,8 +155,14 @@ try {
         exit;
     }
 
-    // 2. Todo o resto exige sessão cujo acesso continue válido no banco.
+    // 2. Todo o resto exige sessão cujo acesso continue válido no banco. Exceção: GET /painel/ sem cookie de sessão mostra a
+    // tela de entrada (a home do lupalegal.rio), para ela funcionar em doerj.rio/painel/ antes do domínio próprio.
+    // Sessão que existia e venceu continua no 403, que diz para pedir um link novo.
     if (!isset($_COOKIE['doerj_painel']) || !is_string($_COOKIE['doerj_painel'])) {
+        if ($caminho === '/painel' && ($metodo === 'GET' || $metodo === 'HEAD')) {
+            ver('painel/entrada');
+            exit;
+        }
         painel_negado();
     }
     painel_sessao($https);

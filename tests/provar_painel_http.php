@@ -124,7 +124,9 @@ try {
 
     // Sem sessão.
     $sem = $req('/painel/');
-    $checa('sem sessão: /painel/ dá 403 com a página curta, sem cookie novo', $sem['status'] === 403 && str_contains($sem['corpo'], $negado) && $sem['cookie'] === '');
+    $checa('sem sessão: /painel/ dá 200 com a tela de entrada (form POST /painel/entrar), sem cookie novo e sem dado do banco', $sem['status'] === 200
+        && str_contains($sem['corpo'], 'action="/painel/entrar"') && !str_contains($sem['corpo'], $negado) && $sem['cookie'] === '' && !str_contains($sem['corpo'], 'FULANA'));
+    $checa('sem sessão: POST /painel/ e /painel/empresas continuam 403', $req('/painel/', ['acao' => 'duvida'])['status'] === 403 && $req('/painel/empresas')['status'] === 403);
     $checa('sem sessão: empresa e consulta dão 403 e não vazam a sócia', $req('/painel/empresa/29962016')['status'] === 403 && !str_contains($req('/painel/empresa/29962016')['corpo'], 'FULANA')
         && $req('/painel/consulta-ia?alvo=empresa&chave=29962016&fator=situacao')['status'] === 403);
 
@@ -201,7 +203,7 @@ try {
     $checa('tema: sem sessão /painel/tema dá 403 como as outras páginas, sem gravar cookie', $tSem['status'] === 403 && str_contains($tSem['corpo'], $negado) && !str_contains($tSem['cab'], 'painel_tema'));
     $checa('tema: a página de acesso negado não oferece o link nem data-tema (sem acesso não há o que escolher)', !str_contains($tSem['corpo'], 'Usar tema') && !str_contains($tSem['corpo'], 'data-tema="claro"'));
     $tNeg = $req('/painel/', null, 'painel_tema=claro');
-    $checa('tema: o cookie do tema sozinho não abre o painel (403)', $tNeg['status'] === 403);
+    $checa('tema: o cookie do tema sozinho não abre o painel (cai na tela de entrada)', str_contains($tNeg['corpo'], 'action="/painel/entrar"') && !str_contains($tNeg['corpo'], 'name="csrf"') && $tNeg['cookie'] === '');
     $css = $req('/assets/css/painel.css')['corpo'];
     $checa('tema: painel.css tem o bloco claro com color-scheme light e a impressão continua branca nos dois temas', preg_match('~html\[data-tema="claro"\] \{\s*color-scheme: light;~', $css) === 1
         && preg_match('~@media print \{.*?body \{ background: #fff none; color: #000;~s', $css) === 1 && strrpos($css, 'html[data-tema="claro"] {') < strrpos($css, '@media print'));
