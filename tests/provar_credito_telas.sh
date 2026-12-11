@@ -1,11 +1,13 @@
 #!/bin/bash
 # Render local das views de crédito contra o MySQL de teste (doerj_credito_teste, deixado cheio por tests/provar_credito.php).
 cd "$(dirname "$0")/.."
+DOERJ_BANCO_TESTE=$(cat tmp/banco-doerj_credito_teste.txt 2>/dev/null) || { echo "rode antes tests/provar_credito.php" >&2; exit 1; }
+export DOERJ_BANCO_TESTE
 rm -rf tmp/render && mkdir -p tmp/render/config && cp -r app tmp/render/app
 grep -v "^<?php" config/config.exemplo.php > /dev/null
 cat > tmp/render/config/config.php <<'PHP'
 <?php
-return ['banco' => ['host' => getenv('DOERJ_HOST') ?: '127.0.0.1', 'porta' => (int) (getenv('DOERJ_PORT') ?: 3307), 'nome' => 'doerj_credito_teste', 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''], 'debug' => true, 'ambiente' => 'desenvolvimento'];
+return ['banco' => ['host' => getenv('DOERJ_HOST') ?: '127.0.0.1', 'porta' => (int) (getenv('DOERJ_PORT') ?: 3307), 'nome' => getenv('DOERJ_BANCO_TESTE'), 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''], 'debug' => true, 'ambiente' => 'desenvolvimento'];
 PHP
 cat > tmp/render/run.php <<'PHP'
 <?php

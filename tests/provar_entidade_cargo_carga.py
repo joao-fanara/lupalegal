@@ -11,6 +11,7 @@ import unittest
 from datetime import date
 
 import pymysql
+from banco_teste import criar as criar_banco_teste
 from pymysql.constants import CLIENT
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -35,9 +36,8 @@ class CargaTest(unittest.TestCase):
                                 user=os.getenv("DOERJ_USER", "root"), password=os.getenv("DOERJ_SENHA", ""),
                                 charset="utf8mb4", client_flag=CLIENT.MULTI_STATEMENTS)
         with cls.c.cursor() as cur:
-            cur.execute("DROP DATABASE IF EXISTS doerj_entidade_cargo_carga_teste")
-            cur.execute("CREATE DATABASE doerj_entidade_cargo_carga_teste CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
-            cur.execute("USE doerj_entidade_cargo_carga_teste")
+            cls.banco = banco = criar_banco_teste(cur, 'doerj_entidade_cargo_carga_teste')
+            cur.execute(f'USE {banco}')
             for migracao in sorted((RAIZ / "backend/db").glob("[0-9]*.sql")):
                 cur.execute(migracao.read_text(encoding="utf-8"))
                 while cur.nextset():
@@ -52,7 +52,7 @@ class CargaTest(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         with cls.c.cursor() as cur:
-            cur.execute("DROP DATABASE IF EXISTS doerj_entidade_cargo_carga_teste")
+            cur.execute(f"DROP DATABASE IF EXISTS {cls.banco}")
         cls.c.close()
 
     def linhas(self):

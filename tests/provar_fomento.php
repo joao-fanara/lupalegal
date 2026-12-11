@@ -2,15 +2,16 @@
 /** Integração com esquema real, somente banco descartável local. */
 declare(strict_types=1);
 define('RAIZ', dirname(__DIR__));
-function config_valor(string $k, mixed $padrao = null): mixed { return $k === 'banco' ? ['host'=>'127.0.0.1','porta'=>3307,'nome'=>'doerj_fomento_teste','usuario'=>'root','senha'=>''] : $padrao; }
+require __DIR__ . '/banco_teste.php';
+$cfg = ['host'=>'127.0.0.1','porta'=>3307,'nome'=>'','usuario'=>'root','senha'=>''];
+function config_valor(string $k, mixed $padrao = null): mixed { global $cfg; return $k === 'banco' ? $cfg : $padrao; }
 require RAIZ.'/app/Banco.php';
 require RAIZ.'/app/Acervo.php';
 require RAIZ.'/app/Fomento.php';
 $falhas=0;
 function checa(string $nome, mixed $valor, mixed $esperado): void { global $falhas; $ok=$valor===$esperado; $falhas+=(int)!$ok; echo ($ok?'ok ':'FALHA ').$nome."\n"; }
 $adm=new PDO('mysql:host=127.0.0.1;port=3307','root','',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
-$adm->exec('DROP DATABASE IF EXISTS doerj_fomento_teste');
-$adm->exec('CREATE DATABASE doerj_fomento_teste CHARACTER SET utf8mb4');
+$cfg['nome'] = banco_teste_criar($adm, 'doerj_fomento_teste');
 foreach (glob(RAIZ.'/backend/db/[0-9]*.sql') as $arquivo) { Banco::pdo()->exec(file_get_contents($arquivo)); }
 Banco::pdo()->beginTransaction();
 for ($i=0;$i<23;$i++) {

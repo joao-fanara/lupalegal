@@ -2,13 +2,13 @@
 /** Prova em MySQL descartável: DOERJ_PORT=3307 php tests/provar_cobertura.php. */
 declare(strict_types=1);
 define('RAIZ', dirname(__DIR__));
-$cfg = ['host' => getenv('DOERJ_HOST') ?: '127.0.0.1', 'porta' => (int) (getenv('DOERJ_PORT') ?: 3307), 'nome' => 'doerj_cobertura_teste', 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''];
+require __DIR__ . '/banco_teste.php';
+$cfg = ['host' => getenv('DOERJ_HOST') ?: '127.0.0.1', 'porta' => (int) (getenv('DOERJ_PORT') ?: 3307), 'nome' => '', 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''];
 function config_valor(string $chave, mixed $padrao = null): mixed { global $cfg; return $chave === 'banco' ? $cfg : $padrao; }
 require RAIZ . '/app/Banco.php';
 require RAIZ . '/app/Cobertura.php';
 $adm = new PDO(sprintf('mysql:host=%s;port=%d', $cfg['host'], $cfg['porta']), $cfg['usuario'], $cfg['senha'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-$adm->exec('DROP DATABASE IF EXISTS doerj_cobertura_teste');
-$adm->exec('CREATE DATABASE doerj_cobertura_teste CHARACTER SET utf8mb4');
+$cfg['nome'] = banco_teste_criar($adm, 'doerj_cobertura_teste');
 $falhas = 0;
 function checa(string $nome, mixed $valor, mixed $esperado): void { global $falhas; if ($valor !== $esperado) { $falhas++; echo "FALHA $nome: " . var_export($valor, true) . "\n"; } else { echo "ok $nome\n"; } }
 try {
@@ -28,5 +28,5 @@ try {
     checa('mês sem observação mantém atos avulsos', [$d['meses'][2]['edicoes'], $d['meses'][2]['atos']], [[],1]);
     checa('fonte preservada', $d['meses'][1]['edicoes'][0]['url_pdf'], 'https://www.ioerj.com.br/a');
     foreach ([0,999,10000] as $ano) { try { Cobertura::ano($ano); checa('ano inválido', false,true); } catch (InvalidArgumentException) { checa('ano inválido',true,true); } }
-} finally { $adm->exec('DROP DATABASE doerj_cobertura_teste'); }
+} finally { $adm->exec('DROP DATABASE IF EXISTS ' . $cfg['nome']); }
 exit($falhas ? 1 : 0);

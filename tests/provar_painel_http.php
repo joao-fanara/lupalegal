@@ -11,6 +11,7 @@
  * de desfazer é recusado; cabeçalhos (CSP, no-referrer, no-store); nenhum style=""; log das páginas sem o token.
  */
 declare(strict_types=1);
+require __DIR__ . '/banco_teste.php';
 $raiz = dirname(__DIR__);
 $alvo = $raiz . '/tmp/painel-http';
 function copiar(string $origem, string $destino): void {
@@ -25,7 +26,7 @@ copiar($raiz . '/app', $alvo . '/app');
 copiar($raiz . '/public', $alvo . '/public');
 if (!is_dir($alvo . '/config')) { mkdir($alvo . '/config'); }
 $cfg = ['banco' => ['host' => getenv('DOERJ_HOST') ?: '127.0.0.1', 'porta' => (int)(getenv('DOERJ_PORT') ?: 3307),
-    'nome' => 'doerj_contratacoes_teste', 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''],
+    'nome' => banco_teste_ler('doerj_contratacoes_teste'), 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''],
     'debug' => true, 'ambiente' => 'desenvolvimento'];
 file_put_contents($alvo . '/config/config.php', '<?php return ' . var_export($cfg, true) . ';');
 // O mesmo que o .htaccess faz: /painel/... vai para public/painel/index.php; o resto, para o portal.

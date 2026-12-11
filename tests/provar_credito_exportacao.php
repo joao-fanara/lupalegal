@@ -1,9 +1,10 @@
 <?php
 /** Rodar depois de provar_credito.php. Usa somente doerj_credito_teste, com dados fictícios. */
 declare(strict_types=1);
+require __DIR__ . '/banco_teste.php';
 define('RAIZ', dirname(__DIR__));
 $cfg = ['host' => getenv('DOERJ_HOST') ?: '127.0.0.1', 'porta' => (int) (getenv('DOERJ_PORT') ?: 3307),
-    'nome' => 'doerj_credito_teste', 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''];
+    'nome' => banco_teste_ler('doerj_credito_teste'), 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''];
 function config_valor(string $chave, mixed $padrao = null): mixed { global $cfg; return $chave === 'banco' ? $cfg : $padrao; }
 require RAIZ . '/app/Banco.php';
 require RAIZ . '/app/Credito.php';

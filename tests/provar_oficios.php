@@ -9,10 +9,11 @@
 declare(strict_types=1);
 
 define('RAIZ', dirname(__DIR__));
+require __DIR__ . '/banco_teste.php';
 $cfg = [
     'host' => getenv('DOERJ_HOST') ?: '127.0.0.1',
     'porta' => (int) (getenv('DOERJ_PORT') ?: 3306),
-    'nome' => 'doerj_oficios_teste',
+    'nome' => '',
     'usuario' => getenv('DOERJ_USER') ?: 'root',
     'senha' => getenv('DOERJ_SENHA') ?: '',
 ];
@@ -41,8 +42,7 @@ function checa(string $oque, mixed $obtido, mixed $esperado): void
 
 $adm = new PDO(sprintf('mysql:host=%s;port=%d', $cfg['host'], $cfg['porta']), $cfg['usuario'], $cfg['senha'],
     [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-$adm->exec('DROP DATABASE IF EXISTS doerj_oficios_teste');
-$adm->exec('CREATE DATABASE doerj_oficios_teste CHARACTER SET utf8mb4');
+$cfg['nome'] = banco_teste_criar($adm, 'doerj_oficios_teste');
 $pdo = Banco::pdo();
 $migracoes = glob(RAIZ . '/backend/db/[0-9]*.sql');
 sort($migracoes);

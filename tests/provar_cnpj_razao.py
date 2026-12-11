@@ -5,6 +5,7 @@ import sys
 import unittest
 
 import pymysql
+from banco_teste import criar as criar_banco_teste
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.doerj_cnpj_razao import aplicar
@@ -21,9 +22,8 @@ class CnpjRazaoTest(unittest.TestCase):
         cls.c = pymysql.connect(host=os.getenv('DOERJ_HOST', '127.0.0.1'), port=int(os.getenv('DOERJ_PORT', '3307')),
                                 user=os.getenv('DOERJ_USER', 'root'), password=os.getenv('DOERJ_SENHA', ''), charset='utf8mb4')
         with cls.c.cursor() as cur:
-            cur.execute('DROP DATABASE IF EXISTS doerj_cnpj_razao_teste')
-            cur.execute('CREATE DATABASE doerj_cnpj_razao_teste CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
-            cur.execute('USE doerj_cnpj_razao_teste')
+            banco = criar_banco_teste(cur, 'doerj_cnpj_razao_teste')
+            cur.execute(f'USE {banco}')
             cur.execute((Path(__file__).resolve().parents[1] / 'backend/db/036-empresa-cnpj-razao.sql').read_text(encoding='utf8'))
 
     def setUp(self):
