@@ -36,6 +36,21 @@ function config_valor(string $chave, mixed $padrao = null): mixed
 }
 
 /**
+ * Endereço de uma página do portal público vista de qualquer host. No domínio próprio do painel (host de `painel_url`,
+ * ex.: lupalegal.rio) o portal não é servido (.htaccess), e um link relativo como /empresas/... dava 404 do painel
+ * (achado em 11/12/2026); ali o link sai absoluto, no endereço de `portal_url`. Em qualquer outro host, relativo.
+ */
+function portal(string $caminho): string
+{
+    $hostPainel = strtolower((string) parse_url((string) config_valor('painel_url', ''), PHP_URL_HOST));
+    $hostPedido = strtolower((string) preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+    if ($hostPainel === '' || $hostPedido !== $hostPainel) {
+        return $caminho;
+    }
+    return rtrim((string) config_valor('portal_url', 'https://doerj.rio'), '/') . $caminho;
+}
+
+/**
  * Escapa para HTML.
  *
  * O nome é curto porque aparece em toda interpolação de view, e função de

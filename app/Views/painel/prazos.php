@@ -283,7 +283,7 @@ ob_start();
     <section class="painel" aria-labelledby="pz-janela-nota">
       <h2 id="pz-janela-nota">Sobre a janela</h2>
       <p class="apoio">A janela é de 90 dias: vencidos nos últimos 90 e futuros em até 90. Contratos com fim fora dessa janela não entram nesta tela; ela é de atenção corrente, não inventário. Rescisão publicada não entra na conta. Sem vigência lida não é vencido: é dado que falta.</p>
-      <p class="apoio">A página pública <a href="/prazos">Prazos e compromissos</a> cobre o governo inteiro (a seção SECTI usa <a href="<?= Acervo::SECAO_SECTI ?>/prazos">/transparencia/secti/prazos</a>) e lê a tabela de prazos do Diário; esta tela restrita agrupa os contratos por instrumento.</p>
+      <p class="apoio">A página pública <a href="<?= e(portal('/prazos')) ?>">Prazos e compromissos</a> cobre o governo inteiro (a seção SECTI usa <a href="<?= e(portal(Acervo::SECAO_SECTI . '/prazos')) ?>">/transparencia/secti/prazos</a>) e lê a tabela de prazos do Diário; esta tela restrita agrupa os contratos por instrumento.</p>
     </section>
   </div>
 </div>

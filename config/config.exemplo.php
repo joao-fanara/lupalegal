@@ -14,6 +14,8 @@ return [
     // Endereço público do painel (ex.: 'https://lupalegal.rio'); vazio = o painel continua em /painel/ do próprio host.
     // Preenchido, qualquer outro host que receba /painel/... responde 301 para este. Ler com config_valor('painel_url').
     'painel_url' => '',
+    // Endereço do portal público, usado nos links do painel quando ele roda no domínio próprio (função portal()). Padrão: https://doerj.rio.
+    'portal_url' => 'https://doerj.rio',
     'debug'    => true,              // sempre false em produção
 
     'banco' => [

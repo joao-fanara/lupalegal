@@ -654,7 +654,7 @@ if (!function_exists('pn_nivel')) {
             $h .= '<h3>No Diário (' . count($r['diario']) . ')</h3><ul class="lista lista--blocos">';
             foreach ($r['diario'] as $x) {
                 $h .= '<li>' . pn_link_empresa($x['nome'], $x['cnpj'], $x['nome_normalizado']) . ' <span class="apoio">' . e(implode(', ', $x['papeis'])) . ' · '
-                    . ($x['cnpj'] ? e(Empresas::cnpjFormatado($x['cnpj'])) : 'sem CNPJ') . ' · <a href="/ato/' . e(rawurlencode((string) $x['ato_id'])) . '">publicação de ' . e(data_br($x['data_pub'])) . '</a></span> '
+                    . ($x['cnpj'] ? e(Empresas::cnpjFormatado($x['cnpj'])) : 'sem CNPJ') . ' · <a href="' . e(portal('/ato/' . rawurlencode((string) $x['ato_id']))) . '">publicação de ' . e(data_br($x['data_pub'])) . '</a></span> '
                     . $nivel($x['cnpj']) . '</li>';
             }
             $h .= '</ul>';
