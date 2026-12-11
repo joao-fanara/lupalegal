@@ -311,7 +311,7 @@ if (!function_exists('pn_grafo_empresa')) {
             [$x, $y] = $posT[$i];
             $arestas .= pn_grafo_aresta(PG_CX, PG_CY, $x, $y, 'g-aresta--fina', '', '', .5, 26, 'c', 't' . $i);
             $rot = (string) ($t['no'] ?? 'Tomada de contas');
-            $nos .= '<a class="g-no g-no--tomada"' . pn_grafo_no('t' . $i, $x, $y) . ' href="/ato/' . e(rawurlencode((string) $t['id'])) . '">'
+            $nos .= '<a class="g-no g-no--tomada"' . pn_grafo_no('t' . $i, $x, $y) . ' href="' . e(portal('/ato/' . rawurlencode((string) $t['id']))) . '">'
                 . '<title>' . e($rot . ' · ' . data_br((string) $t['data_pub']) . ' · ' . (string) $t['orgao'] . ' · abrir a publicação no Diário') . '</title>'
                 . pn_grafo_forma('tomada', $x, $y, 13, 'g-tomada')
                 . pn_grafo_rotulo(pn_grafo_corta($rot, 14), $x, $y, 13)

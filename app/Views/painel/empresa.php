@@ -168,7 +168,7 @@ if ($modoResumo) {
 <?= pn_aviso_do_get() ?>
 <p class="ficha-cnpj"><strong>CNPJ <?= $cnpj ? e(Empresas::cnpjFormatado((string) $cnpj)) : 'raiz ' . e($raiz) ?></strong>
 <?php if ($risco): ?> · <?= pn_pontos_ficha((int) $risco['pontos'], (string) $risco['nivel']) ?><?php endif; ?>
-<?php if ($ficha): ?> · <a href="/empresas/<?= e((string) $cnpj) ?>">Ficha pública</a><?php endif; ?>
+<?php if ($ficha): ?> · <a href="<?= e(portal('/empresas/' . (string) $cnpj)) ?>">Ficha pública</a><?php endif; ?>
 <?php if ($soSiga): ?> · <span class="selo">só no SIGA</span> <span class="apoio">sem contrato lido no Diário; contratos do Portal de Compras abaixo</span><?php endif; ?></p>
 <?php if ($cad && preg_match('/\b(em recuperacao judicial|em liquidacao(?: extrajudicial)?|massa falida|falida)\b/', Empresas::semAcento((string) $cad['razao_social']), $situacaoNome)): ?>
 <p class="aviso" role="note"><span class="selo"><?= e(mb_strtoupper($situacaoNome[1])) ?></span> consta na razão social da Receita: <?= e((string) $cad['razao_social']) ?>. Não pontua no score; confira a situação nas certidões e no processo.</p>
@@ -225,8 +225,8 @@ $grafoDados = [['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? 
     <p class="grafo-tomadas apoio">Tomadas de contas que citam a empresa:</p>
     <ul class="lista lista--fina">
 <?php foreach ($tomadas as $t): ?>
-      <li><a href="/ato/<?= e(rawurlencode((string) $t['id'])) ?>"><strong><?= e((string) $t['no']) ?></strong></a>
-        <span class="apoio"><?= data_br((string) $t['data_pub']) ?> · <?= e((string) $t['orgao']) ?> · <a class="apoio" href="/ato/<?= e(rawurlencode((string) $t['id'])) ?>">Abrir a publicação no Diário</a></span></li>
+      <li><a href="<?= e(portal('/ato/' . rawurlencode((string) $t['id']))) ?>"><strong><?= e((string) $t['no']) ?></strong></a>
+        <span class="apoio"><?= data_br((string) $t['data_pub']) ?> · <?= e((string) $t['orgao']) ?> · <a class="apoio" href="<?= e(portal('/ato/' . rawurlencode((string) $t['id']))) ?>">Abrir a publicação no Diário</a></span></li>
 <?php endforeach; ?>
     </ul>
 <?php endif; ?>
@@ -321,7 +321,7 @@ $edicoesLt = Empresas::edicoesComparadas();
       <p class="contratos-ficha__titulo"><strong><?= e(($c['tipo'] === 'ata' ? 'Ata ' : 'Contrato ') . ($c['numero'] ?: 'sem número lido')) ?></strong> <span class="apoio">· <?= e(Empresas::rotuloOrgao((string) $c['entidade'])) ?></span><?= pn_orgao_casa(pn_sigla_diario((string) $c['entidade']), $orgao) ? ' <span class="selo">órgão citado</span>' : '' ?></p>
       <p class="apoio"><?= e(Contratacoes::SITUACOES[$c['situacao']] ?? (string) $c['situacao']) ?><?= $c['fim'] ? ' · fim ' . data_br($c['fim']) : '' ?> · <?= e((string) ($c['ultimo']['valor'] ?: 'valor não lido')) ?></p>
       <p class="contratos-ficha__objeto"><?= e(mb_strimwidth((string) ($c['objeto'] ?: 'Objeto não lido no extrato'), 0, 220, '…')) ?></p>
-      <p class="apoio"><?= Contratacoes::processoHtml($c['processo']) ?> · <a href="/ato/<?= e(rawurlencode((string) $c['ultimo']['ato_id'])) ?>">Publicação no Diário</a></p>
+      <p class="apoio"><?= Contratacoes::processoHtml($c['processo']) ?> · <a href="<?= e(portal('/ato/' . rawurlencode((string) $c['ultimo']['ato_id']))) ?>">Publicação no Diário</a></p>
     </li>
 <?php };
     [$visiveis, $resto] = pn_dividir($contratosDiario, $completa ? PHP_INT_MAX : $cortaDiario); ?>

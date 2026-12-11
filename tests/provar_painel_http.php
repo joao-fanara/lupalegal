@@ -1222,7 +1222,12 @@ try {
     $checa('painel_url preenchido: outro host recebe 301 para o painel, com caminho e consulta preservados', $rd['status'] === 301 && $rd['local'] === 'https://lupalegal.rio/painel/entrar/abc?x=1');
     $checa('painel_url preenchido: no próprio host não redireciona (host sem porta, em maiúsculas)', $req('/painel/entrar/abc', null, '', ['Host' => 'LupaLegal.rio'])['status'] === 403
         && $req('/', null, '', ['Host' => 'lupalegal.rio'])['status'] === 200);
+    // O lupalegal.rio não serve o portal: o link "Ficha pública" relativo dava 404 do painel (11/12/2026). Ali ele sai absoluto.
+    $fLupa = $req('/painel/empresa/29962016000167', null, $pL['cookie'], $lupa)['corpo'];
+    $checa('painel_url preenchido: no domínio do painel, a ficha pública aponta para o portal (https://doerj.rio/empresas/...)',
+        str_contains($fLupa, 'href="https://doerj.rio/empresas/29962016000167"') && !str_contains($fLupa, 'href="/empresas/'));
     $gravaCfg([]);
+    $checa('painel_url vazio: a ficha pública continua relativa', str_contains($req('/painel/empresa/29962016000167', null, $pL['cookie'], $lupa)['corpo'], 'href="/empresas/29962016000167"'));
     $checa('painel_url vazio: nada muda (sem 301; /painel/entrar/abc dá 403 em qualquer host)', $req('/painel/entrar/abc?x=1', null, '', ['Host' => 'doerj.rio'])['status'] === 403 && $req('/painel/entrar/abc')['status'] === 403);
 
     // A lista e a lista de acessos no serviço.

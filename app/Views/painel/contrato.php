@@ -59,7 +59,7 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
 </div>
 <section class="painel" aria-labelledby="k-his"><h2 id="k-his">Histórico de publicações</h2>
 <?php if ($historico): ?>
-  <ol class="lista"><?php foreach ($historico as $h): ?><li><?= e($h['texto']) ?> <a class="apoio" href="/ato/<?= e(rawurlencode($h['ato_id'])) ?>">Abrir a publicação no Diário</a></li><?php endforeach; ?></ol>
+  <ol class="lista"><?php foreach ($historico as $h): ?><li><?= e($h['texto']) ?> <a class="apoio" href="<?= e(portal('/ato/' . rawurlencode($h['ato_id']))) ?>">Abrir a publicação no Diário</a></li><?php endforeach; ?></ol>
 <?php else: ?>
   <p class="apoio">Sem histórico de instrumentos carregado.</p>
 <?php endif; ?>
