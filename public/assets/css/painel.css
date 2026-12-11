@@ -375,6 +375,15 @@ textarea { resize: vertical; }
 .grafico-mes svg { display: block; width: 100%; min-width: 620px; height: auto; margin-top: .5rem; }
 .grafico-mes .eixo { fill: var(--apoio); font-size: 12px; font-variant-numeric: tabular-nums; }
 .grafico-mes .grade { stroke: var(--filete); stroke-width: 1; }
+/* Narrativa: as barras crescem quando o gráfico entra na tela. Só melhoria: sem suporte ou com movimento reduzido, as barras já estão lá.
+   A linha do tempo fica na figura, não no .grafico-mes__rolagem (contêiner de rolagem horizontal, onde ela ficaria inativa). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .grafico-mes { view-timeline: --grafico-mes block; }
+    .grafico-mes .seg-mes { transform-box: fill-box; transform-origin: 50% 100%; animation: seg-mes-sobe linear both; animation-timeline: --grafico-mes; animation-range: entry 10% entry 100%; }
+    @keyframes seg-mes-sobe { from { transform: scaleY(0); } to { transform: none; } }
+  }
+}
 .seg-mes--vencido { fill: var(--alto); }
 .seg-mes--alerta { fill: var(--medio); }
 .seg-mes--medio { fill: var(--link); }
