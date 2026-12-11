@@ -1,5 +1,27 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Narrativa dos gráficos (storytelling) — 10/12/2026
+
+**Decisão.** Nenhuma biblioteca de gráficos em JavaScript entra como dependência de runtime. Os gráficos continuam SVG gerado no servidor (regra de acessibilidade: a página lê inteira sem JS e sem CSS) e a narrativa vem de CSS puro, só como melhoria progressiva: o conteúdo existe por padrão e a animação só liga onde o navegador a suporta e o usuário não pediu menos movimento.
+
+**Fontes consultadas** (licença e último push conferidos pela API do GitHub em 10/12/2026): [SandDance](https://github.com/microsoft/SandDance) (MIT), [VChart](https://github.com/VisActor/VChart) (MIT), [Flint-Chart](https://github.com/microsoft/Flint-Chart) (MIT), [Data Formulator](https://github.com/microsoft/data-formulator) (MIT), [AVA](https://github.com/antvis/AVA) (MIT), [RAWGraphs](https://github.com/rawgraphs/rawgraphs-app) (Apache-2.0), [ipyvizzu-story](https://github.com/vizzuhq/ipyvizzu-story) (Apache-2.0, último push em 26/02/2025). Todas compatíveis com a AGPL-3.0 do projeto.
+
+| Ferramenta | Decisão | Motivo |
+|---|---|---|
+| RAWGraphs | bancada | exporta SVG estático para o manual e para páginas públicas, sem código no site |
+| SandDance | bancada interna | exploração de padrões nos cruzamentos; o que valer vira SVG nosso |
+| Data Formulator | bancada interna | consulta em linguagem natural serve para hipótese, não para evidência: o resultado não é reproduzível e envia dados a um modelo |
+| AVA | inspiração | a legenda automática ("o que mudou") se faz em PHP, com regra fixa |
+| Flint-Chart | adiado | depende de agente de IA para gerar o gráfico |
+| VChart | rejeitado | canvas/JS, não renderiza sem script e duplica o SVG existente |
+| ipyvizzu-story | rejeitado para o produto | Jupyter; exporta JS; manutenção parada |
+
+**Cuidado de conteúdo.** Animação não pode sugerir culpa: o painel aponta indício, não prova (AGENTS.md). A narrativa mostra a ressalva ao lado do número.
+
+**Piloto.** O gráfico "Vencimentos por mês" de `/painel/prazos` ganha, em `painel.css`, barras que crescem conforme a figura entra na tela, por `animation-timeline` ligada à `figure.grafico-mes` (a linha do tempo fica na figura, e não no `.grafico-mes__rolagem`, que é um contêiner de rolagem horizontal e deixaria a linha inativa). Tudo dentro de `@supports (animation-timeline: view())` e `prefers-reduced-motion: no-preference`. Trava: `tests/test_narrativa_css.py`.
+
+**Vídeo.** Para explicar o projeto fora da página, a skill `product-reel` (Remotion). Não entra no site sem legenda e transcrição em texto.
+
 ## Fluxogramas de auditoria do painel — 06/12/2026
 
 A pedido do usuário, a lógica do `/painel/` foi traduzida em fluxogramas para auditoria das regras de negócio por pessoas e por outros sistemas: [docs/fluxos](docs/fluxos/README.md). Estado em 06/12/2026, depois do parecer de auditoria independente da mesma noite.
