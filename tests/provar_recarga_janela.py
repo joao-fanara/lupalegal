@@ -1,4 +1,4 @@
-"""Prova o `--ate` de relações e contratações no MySQL descartável doerj_recarga_janela_teste.
+"""Prova o `--ate` de relações e contratações no MySQL descartável doerj_recarga_janela_teste_<hex>.
 
 A recarga histórica roda um mês por vez, porque "desde janeiro" lê dez meses de atos e passa dos 120 s de CPU da
 hospedagem. Cada janela só pode mexer nos atos que ela cobre: se apagasse ou regravasse os do mês seguinte, a
@@ -11,11 +11,11 @@ import sys
 import unittest
 
 import pymysql
+from banco_teste import criar as criar_banco_teste
 from pymysql.constants import CLIENT
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "tools"))
-os.environ.setdefault("DOERJ_BANCO", "doerj_recarga_janela_teste")
 import doerj_contratacoes  # noqa: E402
 import doerj_relacoes  # noqa: E402
 
@@ -26,13 +26,11 @@ CONTRATO = "INSTRUMENTO: Contrato nº 1/2026. PARTES: A e B. OBJETO: papel. VIG�
 class JanelaTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.base = os.environ["DOERJ_BANCO"]
         cls.c = pymysql.connect(host=os.getenv("DOERJ_HOST", "127.0.0.1"), port=int(os.getenv("DOERJ_PORT", "3307")),
                                 user=os.getenv("DOERJ_USER", "root"), password=os.getenv("DOERJ_SENHA", ""),
                                 charset="utf8mb4", client_flag=CLIENT.MULTI_STATEMENTS, autocommit=True)
         with cls.c.cursor() as cur:
-            cur.execute(f"DROP DATABASE IF EXISTS {cls.base}")
-            cur.execute(f"CREATE DATABASE {cls.base} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
+            cls.base = os.environ["DOERJ_BANCO"] = criar_banco_teste(cur, "doerj_recarga_janela_teste")
             cur.execute(f"USE {cls.base}")
             for migracao in sorted((RAIZ / "backend/db").glob("[0-9]*.sql")):
                 cur.execute(migracao.read_text(encoding="utf-8"))

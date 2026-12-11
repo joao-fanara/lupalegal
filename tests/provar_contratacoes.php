@@ -2,8 +2,9 @@
 /** MySQL descartável; nunca usa config/config.php ou banco de produção. */
 declare(strict_types=1);
 define('RAIZ', dirname(__DIR__));
+require __DIR__ . '/banco_teste.php';
 $cfg = ['host' => getenv('DOERJ_HOST') ?: '127.0.0.1', 'porta' => (int) (getenv('DOERJ_PORT') ?: 3307),
-    'nome' => 'doerj_contratacoes_teste', 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''];
+    'nome' => '', 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''];
 function config_valor(string $k, mixed $padrao = null): mixed { global $cfg; return $k === 'banco' ? $cfg : $padrao; }
 require RAIZ . '/app/Banco.php';
 require RAIZ . '/app/Acervo.php';
@@ -18,8 +19,8 @@ function checa(string $nome, mixed $valor, mixed $esperado): void {
     echo ($ok ? 'ok ' : 'FALHA ') . $nome . ($ok ? '' : ' ' . var_export([$valor, $esperado], true)) . "\n";
 }
 $adm = new PDO(sprintf('mysql:host=%s;port=%d', $cfg['host'], $cfg['porta']), $cfg['usuario'], $cfg['senha'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-$adm->exec('DROP DATABASE IF EXISTS doerj_contratacoes_teste');
-$adm->exec('CREATE DATABASE doerj_contratacoes_teste CHARACTER SET utf8mb4');
+$cfg['nome'] = banco_teste_criar($adm, 'doerj_contratacoes_teste', false);
+banco_teste_publicar($adm, 'doerj_contratacoes_teste', $cfg['nome']);
 foreach (glob(RAIZ . '/backend/db/[0-9]*.sql') as $arquivo) { Banco::pdo()->exec(file_get_contents($arquivo)); }
 Banco::pdo()->beginTransaction();
 function ato(string $id, string $pub, string $entidade = 'secti'): void {
@@ -682,6 +683,9 @@ checa('revisões: com falso positivo e dúvida ativos, vale o falso positivo, em
     [Empresas::ativaPorFator([$fp, $du])['empresa']['12345678']['x']['id'], Empresas::ativaPorFator([$du, $fp])['empresa']['12345678']['x']['id'],
      Empresas::ativaPorFator([$du, ['id' => 3] + $du])['empresa']['12345678']['x']['id']], [1, 1, 3]);
 $outra = new PDO('mysql:host=' . (getenv('DOERJ_HOST') ?: '127.0.0.1') . ';port=' . (getenv('DOERJ_PORT') ?: '3306'), getenv('DOERJ_USER') ?: 'root', (string) getenv('DOERJ_SENHA'));
+// GET_LOCK vale para o servidor MySQL inteiro (não por banco): serializa esta seção entre execuções simultâneas.
+$serie = fopen(sys_get_temp_dir() . '/doerj_prova_trava_revisao.lock', 'c');
+flock($serie, LOCK_EX);
 $outra->query("SELECT GET_LOCK('risco_revisao:" . sha1('empresa|39726824|' . $fatorE) . "', 0)");
 Empresas::$esperaTrava = 1;
 $nTrava = $linhasFp();
@@ -689,6 +693,7 @@ checa('revisões: com a trava tomada por outra conexão, a gravação recusa sem
     [$lanca(fn() => Empresas::marcarDuvida('empresa', '39726824', $fatorE, $motivoOk, 'bia')), $linhasFp() === $nTrava],
     ['Outra revisão deste fator está sendo gravada agora. Tente de novo.', true]);
 $outra->query("SELECT RELEASE_LOCK('risco_revisao:" . sha1('empresa|39726824|' . $fatorE) . "')");
+flock($serie, LOCK_UN);
 Empresas::$esperaTrava = 10;
 $pkc = Empresas::pacoteIa('contrato', $c0['chave'], 'aditivo_apos_fim', Empresas::riscosContratos(Empresas::riscos(), $hoje));
 checa('pacote do contrato: número, órgão, processo, histórico de instrumentos com data e título e a empresa; nenhuma pessoa',

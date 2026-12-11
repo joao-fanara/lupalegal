@@ -9,8 +9,9 @@
  */
 declare(strict_types=1);
 define('RAIZ', dirname(__DIR__));
+require __DIR__ . '/banco_teste.php';
 $cfg = ['host' => getenv('DOERJ_HOST') ?: '127.0.0.1', 'porta' => (int) (getenv('DOERJ_PORT') ?: 3307),
-    'nome' => 'doerj_prazos_teste', 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''];
+    'nome' => '', 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''];
 function config_valor(string $k, mixed $padrao = null): mixed { global $cfg; return $k === 'banco' ? $cfg : $padrao; }
 if (!function_exists('data_br')) {
     function data_br(?string $iso): string {
@@ -36,8 +37,7 @@ function checa(string $nome, mixed $valor, mixed $esperado): void {
 }
 
 $adm = new PDO(sprintf('mysql:host=%s;port=%d', $cfg['host'], $cfg['porta']), $cfg['usuario'], $cfg['senha'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-$adm->exec('DROP DATABASE IF EXISTS doerj_prazos_teste');
-$adm->exec('CREATE DATABASE doerj_prazos_teste CHARACTER SET utf8mb4');
+$cfg['nome'] = banco_teste_criar($adm, 'doerj_prazos_teste');
 foreach (glob(RAIZ . '/backend/db/[0-9]*.sql') as $arquivo) { Banco::pdo()->exec(file_get_contents($arquivo)); }
 
 function ato(string $id, string $pub, ?string $entidade = 'secti', ?string $slug = null, ?string $orgao = null): void {

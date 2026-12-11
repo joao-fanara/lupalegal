@@ -6,6 +6,7 @@ import sys
 import unittest
 
 import pymysql
+from banco_teste import criar as criar_banco_teste
 from pymysql.constants import CLIENT
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -30,9 +31,8 @@ class ConfirmarCnpjTest(unittest.TestCase):
                                 user=os.getenv('DOERJ_USER', 'root'), password=os.getenv('DOERJ_SENHA', ''), charset='utf8mb4',
                                 client_flag=CLIENT.MULTI_STATEMENTS)
         with cls.c.cursor() as cur:
-            cur.execute('DROP DATABASE IF EXISTS doerj_confirmar_cnpj_teste')
-            cur.execute('CREATE DATABASE doerj_confirmar_cnpj_teste CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
-            cur.execute('USE doerj_confirmar_cnpj_teste')
+            banco = criar_banco_teste(cur, 'doerj_confirmar_cnpj_teste')
+            cur.execute(f'USE {banco}')
             cur.execute('CREATE TABLE atos (id VARCHAR(191) PRIMARY KEY, data_pub DATE, cabecalho TEXT, '
                         'rotulo TEXT, processo VARCHAR(100), entidade_sistema VARCHAR(20)) ENGINE=InnoDB')
             cur.execute('CREATE TABLE ato_corpo (ato_id VARCHAR(191) PRIMARY KEY, texto TEXT) ENGINE=InnoDB')

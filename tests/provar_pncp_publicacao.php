@@ -5,8 +5,9 @@
  */
 declare(strict_types=1);
 define('RAIZ', dirname(__DIR__));
+require __DIR__ . '/banco_teste.php';
 $cfg = ['host' => getenv('DOERJ_HOST') ?: '127.0.0.1', 'porta' => (int) (getenv('DOERJ_PORT') ?: 3307),
-    'nome' => 'doerj_pncp_publicacao_teste', 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''];
+    'nome' => '', 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''];
 function config_valor(string $k, mixed $padrao = null): mixed { global $cfg; return $k === 'banco' ? $cfg : $padrao; }
 require RAIZ . '/app/Banco.php';
 require RAIZ . '/app/Acervo.php';
@@ -22,8 +23,7 @@ function checa(string $nome, mixed $valor, mixed $esperado): void {
     echo ($ok ? 'ok ' : 'FALHA ') . $nome . ($ok ? '' : ' ' . var_export([$valor, $esperado], true)) . "\n";
 }
 $adm = new PDO(sprintf('mysql:host=%s;port=%d', $cfg['host'], $cfg['porta']), $cfg['usuario'], $cfg['senha'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-$adm->exec('DROP DATABASE IF EXISTS doerj_pncp_publicacao_teste');
-$adm->exec('CREATE DATABASE doerj_pncp_publicacao_teste CHARACTER SET utf8mb4');
+$cfg['nome'] = banco_teste_criar($adm, 'doerj_pncp_publicacao_teste');
 foreach (glob(RAIZ . '/backend/db/[0-9]*.sql') as $arquivo) { Banco::pdo()->exec(file_get_contents($arquivo)); }
 
 // atraso(): puro, com fim de semana e feriado nacional (Tiradentes 21/04/2026 e Dia do Trabalho 01/05/2026 caem em dias úteis).

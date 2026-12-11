@@ -1,6 +1,7 @@
 <?php
 /** Integração da rota real: dados fictícios deixados por provar_credito.php. */
 declare(strict_types=1);
+require __DIR__ . '/banco_teste.php';
 $raiz = dirname(__DIR__);
 $alvo = $raiz . '/tmp/credito-http';
 function copiar(string $origem, string $destino): void {
@@ -15,7 +16,7 @@ copiar($raiz . '/app', $alvo . '/app');
 copiar($raiz . '/public', $alvo . '/public');
 if (!is_dir($alvo . '/config')) { mkdir($alvo . '/config', 0777, true); }
 $cfg = ['banco' => ['host' => getenv('DOERJ_HOST') ?: '127.0.0.1', 'porta' => (int) (getenv('DOERJ_PORT') ?: 3307),
-    'nome' => 'doerj_credito_teste', 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''],
+    'nome' => banco_teste_ler('doerj_credito_teste'), 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''],
     'debug' => true, 'ambiente' => 'desenvolvimento'];
 file_put_contents($alvo . '/config/config.php', '<?php return ' . var_export($cfg, true) . ';');
 file_put_contents($alvo . '/router.php', '<?php $p = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH); '
