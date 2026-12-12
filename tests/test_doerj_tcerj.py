@@ -165,24 +165,60 @@ class TcerjTest(TestCase):
         with patch.object(t, 'pedir', lambda raiz, p: pagina(1, proc)):
             self.assertEqual(t.consultar('54583975')[0], 'ok')
 
+    def test_descartes_contados_e_versao_do_classificador(self):
+        from collections import Counter
+        d = Counter()
+        self.assertEqual(len(t.documentos_da_resposta(resposta(PAGAMENTO), '54583975', d)), 1)
+        self.assertEqual(d, Counter())
+        t.documentos_da_resposta(resposta(PAGAMENTO, guid='sem-guid'), '54583975', d)                     # formato: GUID inválido
+        t.documentos_da_resposta(resposta('pagamentos sem cnpj no texto'), '54583975', d)                  # sem o CNPJ no recorte
+        t.documentos_da_resposta(resposta(PAGAMENTO, categoria='eTCERJ'), '54583975', d)                   # outra categoria: não é descarte
+        r = resposta(PAGAMENTO)
+        r['resultados'][0]['numero'] = None
+        r['resultados'][0]['resultados'][0]['numero'] = None
+        t.documentos_da_resposta(r, '54583975', d)                                                         # formato: sem número do processo
+        self.assertEqual((d['formato'], d['sem_cnpj']), (2, 1))
+        [v] = t.documentos_da_resposta(resposta(PAGAMENTO), '54583975')
+        self.assertEqual(v['versao_classificador'], t.VERSAO_CLASSIFICADOR)
+        self.assertIn('versao_classificador', t.COLUNAS)
+
     def test_gravar_parcial_nao_apaga(self):
+        con = self._gravar('parcial')
+        self.assertFalse(any('DELETE' in q for q, _ in con.sqls))
+        self.assertTrue(any('ON DUPLICATE KEY UPDATE' in q and 'medida=VALUES(medida)' in q and 'trecho=VALUES(trecho)' in q for q, _ in con.sqls))
+        self.assertTrue(any('tcerj_consulta' in q for q, _ in con.sqls))
+        self.assertTrue(any('DELETE' in q for q, _ in self._gravar('ok').sqls))
+
+    def _gravar(self, status, contagens=(3, 1), descartes=None):
         class Cur:
-            def __init__(self, sqls): self.sqls = sqls
+            def __init__(self, con): self.con = con
             def __enter__(self): return self
             def __exit__(self, *a): return False
-            def execute(self, q, p=()): self.sqls.append(q)
-            def executemany(self, q, p): self.sqls.append(q)
+            def execute(self, q, p=()): self.con.sqls.append((q, p))
+            def executemany(self, q, p): self.con.sqls.append((q, p))
+            def fetchone(self): return (next(self.con.contagens),)
         class Con:
-            def __init__(self): self.sqls = []
-            def cursor(self): return Cur(self.sqls)
+            def __init__(self, contagens): self.sqls, self.contagens = [], iter(contagens)
+            def cursor(self): return Cur(self)
             def commit(self): pass
             def rollback(self): pass
         [v] = t.documentos_da_resposta(resposta(PAGAMENTO), '54583975')
-        con = Con()
-        t.gravar(con, '54583975', 'parcial', 3, [v])
-        self.assertFalse(any('DELETE' in q for q in con.sqls))
-        self.assertTrue(any('ON DUPLICATE KEY UPDATE' in q and 'medida=VALUES(medida)' in q and 'trecho=VALUES(trecho)' in q for q in con.sqls))
-        self.assertTrue(any('tcerj_consulta' in q for q in con.sqls))
-        con = Con()
-        t.gravar(con, '54583975', 'ok', 1, [v])
-        self.assertTrue(any('DELETE' in q for q in con.sqls))
+        con = Con(contagens)
+        t.gravar(con, '54583975', status, 3, [v], descartes)
+        return con
+
+    def test_gravar_ok_registra_documentos_antes_depois_e_descartes(self):
+        from collections import Counter
+        con = self._gravar('ok', (3, 1), Counter(formato=2, sem_cnpj=5))
+        [(q, p)] = [x for x in con.sqls if 'INTO tcerj_consulta' in x[0]]
+        self.assertIn('ON DUPLICATE KEY UPDATE', q)
+        self.assertNotIn('REPLACE', q)
+        self.assertEqual((p[3], p[5], p[6], p[7], p[8]), ('ok', 1, 3, 2, 5))   # status, documentos, documentos_antes, formato, sem_cnpj
+        self.assertEqual(p[1], p[4])                                           # ultima_ok_em = consultado_em
+
+    def test_gravar_erro_nao_mexe_na_ultima_consulta_valida(self):
+        con = self._gravar('erro')
+        [(q, _)] = [x for x in con.sqls if 'INTO tcerj_consulta' in x[0]]
+        for coluna in ('ultima_ok_em', 'documentos', 'descartados'):
+            self.assertNotIn(coluna, q)
+        self.assertFalse(any('tcerj_voto' in x[0] for x in con.sqls))

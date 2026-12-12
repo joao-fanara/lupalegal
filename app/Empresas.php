@@ -2821,7 +2821,7 @@ final class Empresas
     /**
      * Cobertura da coleta do TCE-RJ (RF-TCE-4), leitura pura. Raízes elegíveis: as mesmas de `raizes()` em tools/doerj_tcerj.py (contratacao_empresa
      * e siga_contrato, CNPJ de 14 caracteres, por LEFT(cnpj, 8)); as que não têm 8 dígitos (CNPJ alfanumérico) ficam fora da fila e só são contadas.
-     * Sem a migração (tabela inexistente) volta null.
+     * Sem a migração 055 (tabela inexistente) volta null; sem a 056, volta o núcleo com migracao_056 = false.
      * @return array<string,mixed>|null
      */
     public static function coberturaTcerj(): ?array
@@ -2835,20 +2835,30 @@ final class Empresas
                 . " WHERE r.raiz REGEXP '^[0-9]{8}\$' GROUP BY s") as $l) {
                 $status[$l['s']] = (int) $l['n'];
             }
-            $idades = array_map('intval', array_column(Banco::todos("SELECT DATEDIFF(CURDATE(), DATE(c.consultado_em)) AS d FROM $elegiveis r JOIN tcerj_consulta c ON c.raiz = r.raiz"
-                . " WHERE r.raiz REGEXP '^[0-9]{8}\$' AND c.status <> 'erro' ORDER BY d"), 'd'));
-            $n = count($idades);
             $docs = Banco::um('SELECT COUNT(*) AS documentos, COUNT(DISTINCT guid) AS guids, COUNT(DISTINCT processo) AS processos, COUNT(DISTINCT raiz) AS raizes FROM tcerj_voto');
             $medidas = [];
             foreach (Banco::todos('SELECT medida, COUNT(*) AS n FROM tcerj_voto GROUP BY medida') as $l) { $medidas[$l['medida']] = (int) $l['n']; }
-            return ['elegiveis' => array_sum($status), 'fora_do_formato' => $fora, 'status' => $status,
-                'mais_antiga_dias' => $n ? max($idades) : null,
-                'mediana_dias' => $n ? ($n % 2 ? $idades[intdiv($n, 2)] : ($idades[$n / 2 - 1] + $idades[$n / 2]) / 2) : null,
-                'ultimo_lote' => Banco::valor('SELECT MAX(consultado_em) FROM tcerj_consulta'),
-                'docs' => $docs, 'medidas' => $medidas];
+            $c = ['elegiveis' => array_sum($status), 'fora_do_formato' => $fora, 'status' => $status,
+                'ultima_tentativa' => Banco::valor('SELECT MAX(consultado_em) FROM tcerj_consulta'), 'docs' => $docs, 'medidas' => $medidas];
         } catch (PDOException $e) {
             if ($e->getCode() !== '42S02') { throw $e; }
             return null;
+        }
+        try {   // colunas da migração 056: sem elas a página mostra o núcleo e avisa
+            $num = "r.raiz REGEXP '^[0-9]{8}$'";
+            $idades = array_map('intval', array_column(Banco::todos("SELECT DATEDIFF(CURDATE(), DATE(c.ultima_ok_em)) AS d FROM $elegiveis r JOIN tcerj_consulta c ON c.raiz = r.raiz"
+                . " WHERE $num AND c.ultima_ok_em IS NOT NULL ORDER BY d"), 'd'));
+            $n = count($idades);
+            $x = Banco::um("SELECT SUM(c.status = 'erro' AND c.ultima_ok_em IS NOT NULL) AS erro_com_valida, SUM(c.documentos_antes > 0 AND c.documentos = 0) AS quedas,"
+                . ' SUM(c.descartados_formato) AS d_formato, SUM(c.descartados_sem_cnpj) AS d_sem_cnpj'
+                . " FROM $elegiveis r JOIN tcerj_consulta c ON c.raiz = r.raiz WHERE $num");
+            return $c + ['migracao_056' => true, 'ultima_valida' => Banco::valor('SELECT MAX(ultima_ok_em) FROM tcerj_consulta'), 'idade_max' => $n ? max($idades) : null,
+                'idade_mediana' => $n ? ($n % 2 ? $idades[intdiv($n, 2)] : ($idades[$n / 2 - 1] + $idades[$n / 2]) / 2) : null,
+                'idade_p95' => $n ? $idades[(int) ceil(0.95 * $n) - 1] : null,   // nearest-rank
+                'erro_com_valida' => (int) $x['erro_com_valida'], 'quedas' => (int) $x['quedas'], 'descartados_formato' => (int) $x['d_formato'], 'descartados_sem_cnpj' => (int) $x['d_sem_cnpj']];
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '42S22') { throw $e; }   // só "coluna desconhecida": a migração 056 não foi aplicada
+            return $c + ['migracao_056' => false];
         }
     }
 

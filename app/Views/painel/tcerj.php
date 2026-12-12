@@ -10,7 +10,8 @@ require_once __DIR__ . '/_pecas.php';
 
 $c = Empresas::coberturaTcerj();
 $n = static fn (int|float|null $v): string => number_format((float) $v, 0, ',', '.');
-$dias = static fn (int|float|null $v): string => $v === null ? '—' : $n($v) . ($v == 1 ? ' dia' : ' dias');
+$dias = static fn (int|float|null $v): string => $v === null ? '—' : rtrim(rtrim(number_format((float) $v, 1, ',', '.'), '0'), ',') . ($v == 1 ? ' dia' : ' dias');
+$quando = static fn (?string $v): string => $v ? data_br($v) : '—';
 ob_start();
 ?>
 <h1 class="titulo">Cobertura do TCE-RJ</h1>
@@ -36,16 +37,37 @@ ob_start();
 </section>
 
 <section class="painel" aria-labelledby="t-idade">
-  <h2 id="t-idade">Idade da última consulta sem erro</h2>
+  <h2 id="t-idade">Última tentativa e última consulta válida</h2>
+  <p class="apoio">A tentativa pode ter dado erro; a consulta válida é a última que terminou ok ou parcial. A idade conta da consulta válida, só das raízes elegíveis que têm uma.</p>
+<?php if (!$c['migracao_056']): ?>
+  <p class="aviso" role="note">Migração 056 pendente: indicadores de última consulta válida, quedas e descartes indisponíveis.</p>
   <div class="tabela-rolagem">
   <table class="tabela">
     <tbody>
-      <tr><th scope="row">Mais antiga</th><td class="num"><?= e($dias($c['mais_antiga_dias'])) ?></td></tr>
-      <tr><th scope="row">Mediana</th><td class="num"><?= e($dias($c['mediana_dias'])) ?></td></tr>
-      <tr><th scope="row">Último lote</th><td class="num"><?= e($c['ultimo_lote'] ? data_br((string) $c['ultimo_lote']) : '—') ?></td></tr>
+      <tr><th scope="row">Última tentativa</th><td class="num"><?= e($quando($c['ultima_tentativa'])) ?></td></tr>
     </tbody>
   </table>
   </div>
+<?php else: ?>
+  <div class="tabela-rolagem">
+  <table class="tabela">
+    <tbody>
+      <tr><th scope="row">Última tentativa</th><td class="num"><?= e($quando($c['ultima_tentativa'])) ?></td></tr>
+      <tr><th scope="row">Última consulta válida</th><td class="num"><?= e($quando($c['ultima_valida'])) ?></td></tr>
+      <tr><th scope="row">Idade da consulta válida: mediana</th><td class="num"><?= e($dias($c['idade_mediana'])) ?></td></tr>
+      <tr><th scope="row">Idade da consulta válida: percentil 95</th><td class="num"><?= e($dias($c['idade_p95'])) ?></td></tr>
+      <tr><th scope="row">Idade da consulta válida: máxima</th><td class="num"><?= e($dias($c['idade_max'])) ?></td></tr>
+      <tr><th scope="row">Raízes com erro na última tentativa e consulta válida anterior</th><td class="num"><?= e($n($c['erro_com_valida'])) ?></td></tr>
+      <tr><th scope="row">Raízes que caíram para zero documentos na última consulta</th><td class="num"><?= e($n($c['quedas'])) ?></td></tr>
+      <tr><th scope="row">Documentos descartados na última consulta, por formato</th><td class="num"><?= e($n($c['descartados_formato'])) ?></td></tr>
+      <tr><th scope="row">Documentos descartados na última consulta, sem o CNPJ no recorte</th><td class="num"><?= e($n($c['descartados_sem_cnpj'])) ?></td></tr>
+    </tbody>
+  </table>
+  </div>
+<?php if ($c['quedas'] > 0): ?>
+  <p class="aviso" role="note">Mudança brusca: confira se a fonte mudou de formato.</p>
+<?php endif; ?>
+<?php endif; ?>
 </section>
 
 <section class="painel" aria-labelledby="t-docs">

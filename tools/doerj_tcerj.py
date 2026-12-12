@@ -25,6 +25,7 @@ import time
 import unicodedata
 import urllib.error
 import urllib.request
+from collections import Counter
 from datetime import datetime
 
 try:
@@ -45,6 +46,8 @@ SEM_RESULTADOS = 'sua pesquisa nao retornou resultados'
 CNPJ_RE = re.compile(r'\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}')
 CPF_RE = re.compile(r'(?<!\d)(\d{14}|\d{3}[.\s]?\d{3}[.\s]?\d{3}[-\s]?\d{2})(?!\d)')
 GUID_RE = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
+# Muda a cada mudança em `classificar` (ou nas regexes que ela usa): a validação contínua (RF-TCE-9) registra a versão de cada lote conferido.
+VERSAO_CLASSIFICADOR = '2026-12-12'
 MEDIDAS = ('pagamento', 'debito', 'citacao', 'multa', 'autora', 'mencao')
 
 AUTORA = re.compile(r'formulada por|formulada pela|oferecida por|interposta por|representante:|recorrente|impetrada por')
@@ -171,9 +174,11 @@ def interpretar_resposta(status: int, corpo: bytes | str) -> tuple[str, object]:
     return 'ok', js
 
 
-def documentos_da_resposta(js: dict, raiz: str) -> list[dict]:
-    """Os votos e acórdãos da página que citam a raiz como CNPJ no trecho, já com medida e CPF mascarado."""
+def documentos_da_resposta(js: dict, raiz: str, descartes: Counter | None = None) -> list[dict]:
+    """Os votos e acórdãos da página que citam a raiz como CNPJ no trecho, já com medida e CPF mascarado. Se `descartes` vier, soma nele
+    'sem_cnpj' (o recorte não cita a raiz) e 'formato' (sem GUID válido ou sem numero, dv e ano inteiros); outra categoria não conta."""
     saida = []
+    descartes = Counter() if descartes is None else descartes
     for proc in js.get('resultados') or []:
         for d in proc.get('resultados') or []:
             if sem_acento(str(d.get('categoria') or '')).upper() not in ('VOTO', 'ACORDAO'):
@@ -181,11 +186,13 @@ def documentos_da_resposta(js: dict, raiz: str) -> list[dict]:
             guid = str(d.get('guidDocumento') or '')
             texto = mascarar_cpfs(limpar_texto(str(d.get('texto') or '')))
             achado = achar_cnpj_da_raiz(texto, raiz)
-            if not achado or not GUID_RE.fullmatch(guid):
+            if not achado:
+                descartes['sem_cnpj'] += 1
                 continue
             cnpj, pos = achado
             numero, dv, ano = (d.get(k) if d.get(k) is not None else proc.get(k) for k in ('numero', 'dv', 'ano'))
-            if not all(isinstance(x, int) for x in (numero, dv, ano)):
+            if not GUID_RE.fullmatch(guid) or not all(isinstance(x, int) for x in (numero, dv, ano)):
+                descartes['formato'] += 1
                 continue
             titulo = str(d.get('titulo') or proc.get('titulo') or '')
             quando = re.match(r'\d{4}-\d{2}-\d{2}', str(d.get('dataDocumento') or ''))
@@ -197,7 +204,7 @@ def documentos_da_resposta(js: dict, raiz: str) -> list[dict]:
                 'natureza': (titulo.split(' - ', 1)[1].strip()[:200] or None) if ' - ' in titulo else None,
                 'orgao': (str(d.get('orgao') or proc.get('orgao') or '').strip()[:200] or None),
                 'data': quando.group() if quando else None, 'sessao': sessao or None, 'relator': relator, 'colegiado': colegiado,
-                'guid': guid.lower(), 'categoria': str(d['categoria'])[:20],
+                'guid': guid.lower(), 'categoria': str(d['categoria'])[:20], 'versao_classificador': VERSAO_CLASSIFICADOR,
                 'medida': classificar(tr, f'{cnpj[:2]}.{cnpj[2:5]}.{cnpj[5:8]}/{cnpj[8:12]}-{cnpj[12:]}'), 'trecho': tr})
     return saida
 
@@ -238,10 +245,11 @@ def sem_repeticao(docs: list[dict]) -> list[dict]:
     return list(melhor.values())
 
 
-def consultar(raiz: str) -> tuple[str, list[dict], int] | tuple[str, str]:
-    """('ok', votos, total) | ('parcial', votos, total) | ('vazio', [], 0) | ('erro', motivo). Pagina por quantidadeTotal (quantidadePaginas não
+def consultar(raiz: str) -> tuple[str, list[dict], int, Counter] | tuple[str, str]:
+    """('ok'|'parcial', votos, total, descartes) | ('vazio', [], 0, Counter()) | ('erro', motivo). Pagina por quantidadeTotal (quantidadePaginas não
     é confiável). 'parcial': a paginação acabou antes de ver todos os processos; não serve para apagar votos."""
     docs: dict[str, dict] = {}
+    descartes: Counter = Counter()
     vistos = total = 0
     for pagina in range(1, MAX_PAGINAS + 1):
         tipo, js = interpretar_resposta(*pedir(raiz, pagina))
@@ -249,19 +257,19 @@ def consultar(raiz: str) -> tuple[str, list[dict], int] | tuple[str, str]:
             return 'erro', str(js)
         if tipo == 'vazio':
             if pagina == 1:
-                return 'vazio', [], 0
+                return 'vazio', [], 0, Counter()
             break
         total = js['quantidadeTotal']
         if pagina == 1 and total > 0 and not js['resultados']:
             return 'erro', f'resposta inconsistente: total {total} sem resultados'
         vistos += len(js['resultados'])
-        for d in documentos_da_resposta(js, raiz):
+        for d in documentos_da_resposta(js, raiz, descartes):
             docs.setdefault(d['guid'], d)
         if not js['resultados'] or vistos >= total:
             break
     else:
         print(f'TCE-RJ {raiz}: parou em {MAX_PAGINAS} páginas de {total} processos', file=sys.stderr)
-    return ('ok' if vistos >= total else 'parcial'), sem_repeticao(list(docs.values())), total
+    return ('ok' if vistos >= total else 'parcial'), sem_repeticao(list(docs.values())), total, descartes
 
 
 def raizes(conexao, lote: int) -> list[str]:
@@ -273,22 +281,33 @@ def raizes(conexao, lote: int) -> list[str]:
         return [r[0] for r in cur.fetchall() if re.fullmatch(r'\d{8}', r[0] or '')]
 
 
-COLUNAS = ('raiz', 'cnpj', 'processo', 'numero', 'dv', 'ano', 'natureza', 'orgao', 'data', 'sessao', 'relator', 'colegiado', 'guid', 'categoria', 'medida', 'trecho')
+COLUNAS = ('raiz', 'cnpj', 'processo', 'numero', 'dv', 'ano', 'natureza', 'orgao', 'data', 'sessao', 'relator', 'colegiado', 'guid', 'categoria', 'medida', 'trecho', 'versao_classificador')
 
 
-def gravar(conexao, raiz: str, status: str, total: int, votos: list[dict]) -> None:
-    """Uma transação por raiz. 'ok' troca os votos da raiz; 'parcial' só insere/atualiza (upsert por raiz+guid), sem apagar; 'erro' só marca a consulta e mantém os votos e o total anteriores."""
+def gravar(conexao, raiz: str, status: str, total: int, votos: list[dict], descartes: Counter | None = None) -> None:
+    """Uma transação por raiz. 'ok' troca os votos da raiz; 'parcial' só insere/atualiza (upsert por raiz+guid), sem apagar; 'erro' só marca a consulta e mantém os votos, o total e as colunas de
+    cobertura da última consulta válida (ultima_ok_em, documentos, documentos_antes, descartes). ok e parcial registram os documentos da raiz antes e depois."""
+    descartes = descartes or Counter()
     agora = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     try:
         with conexao.cursor() as cur:
             if status in ('ok', 'parcial'):
+                cur.execute('SELECT COUNT(*) FROM tcerj_voto WHERE raiz = %s', (raiz,))
+                antes = cur.fetchone()[0]
                 if status == 'ok':
                     cur.execute('DELETE FROM tcerj_voto WHERE raiz = %s', (raiz,))
                 if votos:
                     atualiza = ','.join(f'{c}=VALUES({c})' for c in COLUNAS if c not in ('raiz', 'guid'))
                     cur.executemany(f'INSERT INTO tcerj_voto ({",".join(COLUNAS)}) VALUES ({",".join(["%s"] * len(COLUNAS))})'
                                     f' ON DUPLICATE KEY UPDATE {atualiza}', [tuple(v[c] for c in COLUNAS) for v in votos])
-                cur.execute('REPLACE INTO tcerj_consulta (raiz, consultado_em, total, status) VALUES (%s,%s,%s,%s)', (raiz, agora, total, status))
+                cur.execute('SELECT COUNT(*) FROM tcerj_voto WHERE raiz = %s', (raiz,))
+                depois = cur.fetchone()[0]
+                cur.execute('INSERT INTO tcerj_consulta (raiz, consultado_em, total, status, ultima_ok_em, documentos, documentos_antes, descartados_formato,'
+                            ' descartados_sem_cnpj) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) ON DUPLICATE KEY UPDATE consultado_em = VALUES(consultado_em),'
+                            ' total = VALUES(total), status = VALUES(status), ultima_ok_em = VALUES(ultima_ok_em), documentos = VALUES(documentos),'
+                            ' documentos_antes = VALUES(documentos_antes), descartados_formato = VALUES(descartados_formato),'
+                            ' descartados_sem_cnpj = VALUES(descartados_sem_cnpj)',
+                            (raiz, agora, total, status, agora, depois, antes, descartes['formato'], descartes['sem_cnpj']))
             else:
                 cur.execute('INSERT INTO tcerj_consulta (raiz, consultado_em, total, status) VALUES (%s,%s,0,%s)'
                             ' ON DUPLICATE KEY UPDATE consultado_em = VALUES(consultado_em), status = VALUES(status)', (raiz, agora, 'erro'))
@@ -314,10 +333,10 @@ def carregar(conexao, lista: list[str], limite_s: float) -> dict:
                 break
             continue
         seguidos = 0
-        votos, total = (r[1], r[2]) if r[0] in ('ok', 'parcial') else ([], 0)
+        votos, total, descartes = (r[1], r[2], r[3]) if r[0] in ('ok', 'parcial') else ([], 0, Counter())
         if r[0] == 'parcial':
             print(f'TCE-RJ {raiz}: consulta parcial ({total} processos), votos antigos mantidos.', file=sys.stderr)
-        gravar(conexao, raiz, 'parcial' if r[0] == 'parcial' else 'ok', total, votos)
+        gravar(conexao, raiz, 'parcial' if r[0] == 'parcial' else 'ok', total, votos, descartes)
         res['consultadas'] += 1
         res['com_votos'] += bool(votos)
     return res
