@@ -142,3 +142,28 @@ para `lupalegal.rio`. A primeira execução devolveu 301 em tudo e zero empresas
 O gabarito de T02 (raiz 33101177) saiu do acervo, não do acórdão: razão social idêntica e contratos com a SEPM.
 As duas falhas de busca têm a mesma causa: termo da denúncia que não está no nome ("asfalto", "blindado") zera o resultado.
 Achado do TCE é de execução (medição, entrega), que nenhum fator do painel mede; o que a ficha entrega é o contrato com o órgão e a sanção.
+
+### Rodada TCE ampliada (11/12/2026): 15 casos da Pesquisa Textual
+
+Casos T03 a T15 garimpados na base de **votos** da API do TCE-RJ (`docs/tcerj-pesquisa-textual.md`): busca por termos de medida
+contra contratada ("tutela provisória abstenha pagamentos CNPJ", "sobrepreço CNPJ comunicação empresa", "superfaturamento CNPJ
+empresa contratada"), só órgãos estaduais, só quando o trecho do voto mostra a medida contra a empresa (abstenção ou retenção de
+pagamento, tomada de contas com débito, citação). Ficaram fora representações em que a empresa é a autora (licitante reclamando
+do edital), o Banco Master (investimento, não fornecedor) e a Litorânea, que já está na bateria. A denúncia de cada caso só diz o que
+o trecho do voto sustenta; as alegações que passavam disso foram cortadas antes da execução.
+
+| Medida | Resultado |
+|---|---|
+| Empresa achada em 1º lugar no primeiro termo | 14 de 15 |
+| Fora do acervo | 1: JVA Serviços Médicos (SAMU, SES), nem pelo CNPJ |
+| Contrato com o órgão citado visível na ficha | 14 de 14 achadas |
+| Ficha com alguma sanção | 5 de 14; nenhuma é a medida do TCE-RJ |
+| Segundo termo com palavra fora do nome ("samu", "turismo", "der") | 10 de 15 voltam "nenhum nome igual" |
+
+- **A medida do TCE-RJ não aparece em ficha nenhuma.** Retenção de pagamento, tomada de contas e débito ficam fora da base de
+  sanções (o `docs/ceis.md` já dizia que sanção do TCE-RJ não entra). É a lacuna que esta rodada mede: o triador acha a empresa e o
+  contrato, mas não sabe que o Tribunal já mandou suspender o pagamento.
+- **A falha do termo com palavra fora do nome se confirma** em escala (10 de 15). Mesma causa da rodada TCE anterior.
+- **Erro de montagem, não do painel:** a Fundação Saúde é `FSERJ` no painel; com `FS` três casos davam zero contratos com o órgão.
+- **Gabarito tirado do acervo, não do voto:** T02 (Empresa Q) e T14 (Disk Med Pádua), por razão social idêntica.
+- A coleta usa um script de rascunho (fora do repositório); 4 páginas de 50 por termo, 2 s entre chamadas, sem bloqueio observado.

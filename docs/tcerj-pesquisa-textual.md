@@ -35,9 +35,10 @@ PDF, sem login: `GET www.tcerj.tc.br/documento-webapi-externo/api/documento/proc
 - **A base eTCERJ traz documentos dos autos com dado pessoal** (aposentadorias: nome, CTPS, vínculos). Não usar para coleta.
 - Busca por nome casa menção, não condenação: dos 122 da Metropolitana, a maioria é termo aditivo e contrato antigo.
   Gabarito exige ler o voto (cautelar, determinação, multa) e anotar a natureza da decisão.
+- **Paginação funciona** (verificado em 11/12): `pagina` 1 a 4 com 50 por página trouxe os 198 de um total de 198.
 
 ## Não verificado
 
-- Limite de requisições, paginação além da 1ª página, e se `quantidadePaginas` é confiável (veio 1 com 18 resultados em páginas de 20).
+- Limite de requisições (2 s entre chamadas, ~30 chamadas seguidas, sem bloqueio; limite real não medido). `quantidadePaginas` não é confiável (veio 1 com 18 resultados); usar `quantidadeTotal`.
 - Filtros por natureza, data de sessão e órgão (campos existem no objeto; não testados).
 - Página "Publicações - Orientação aos Gestores": manuais e notas técnicas. Serve a tipologia e fundamento, não traz casos.
