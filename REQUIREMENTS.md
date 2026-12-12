@@ -72,6 +72,25 @@ julgado, que não foi verificado.
 (se relatou processos não foi verificado). Decisões desse período existem na base que a ficha passou a mostrar. Isso reforça o aviso da seção "Decisões do TCE-RJ" e é exatamente
 o tipo de cruzamento que a lente faria; continua valendo a regra de não ligar sigla de relator a nome de pessoa no painel.
 
+**Um conselheiro titular afastado por decisão judicial em agosto de 2026 (conferido em 12/12/2026 nos atos do TCE-RJ).** A ficha
+mostrou um voto com rótulo "correção de voto do conselheiro JGG na sessão de 16/09/2026 (vencido)" (processo 110.097-2/24,
+representação da SGE contra o INEA). A sequência, toda em documento do próprio Tribunal:
+
+| Data | Fato | Fonte |
+|---|---|---|
+| 06/07 a 04/08/2026 | Férias; substituído no Plenário Virtual | Atas de 20/07 e 27/07/2026 |
+| 03/08/2026 | Assina digitalmente o voto-revisor do 110.097-2/24 (manutenção da cautelar), depois marcado "VENCIDO" | PDF do voto, Pesquisa Textual |
+| 05/08/2026 | Participa do Plenário; o relator (conselheiro-substituto) mantém seus votos nos quatro processos do INEA com voto-revisor | Ata de 05/08/2026 |
+| 12/08/2026 | Consta do quórum ("Conselheiros presentes") | Acórdão 28548/2026-PLEN, ata nº 28 |
+| 17/08/2026 | Ausente "em decorrência de decisão judicial" | Ata de 17/08/2026 |
+| 24/08 a 16/11/2026 | Um conselheiro-substituto atua "em substituição" a ele em todas as 14 sessões ordinárias achadas | Atas de 24/08 a 16/11/2026 |
+| 16/09/2026 | O relator vota pela retificação e retorno nos quatro processos; o voto-revisor de 03/08 fica registrado como vencido | Ata de 16/09/2026 |
+
+Portanto ele **não votou** em 16/09/2026: o documento dessa data é o voto escrito antes do afastamento, registrado como vencido
+quando o processo voltou à pauta. Desde 17/08/2026 ele não aparece votando. A ata não diz **qual** decisão judicial, de que
+tribunal nem com que número. Não verificado: se é a perda do cargo da APn 927 (o STJ e o MPF não dão o nome do condenado), um
+afastamento cautelar na APn 897 ou outra decisão; e se ela é definitiva. Não ligar o afastamento a uma ação sem ler a decisão.
+
 **Consequência para a lente:** sem decisão judicial que nomeie empresas e contratos, as alternativas A e C continuam sem base. O que
 existe de verificável é a moldura (período 1999–2016, percentuais sobre contratos estaduais), que serve à alternativa D e ao aviso
 da ficha.
@@ -85,6 +104,8 @@ item depende de nome de pessoa; nenhuma empresa aparece por associação sem dec
 |---|---|---|
 | RF-TCE-1 | A ficha da empresa, o resumo de triagem e o bloco "Para a triagem" mostram os votos e acórdãos do TCE-RJ que citam o CNPJ da empresa, com a medida classificada (pagamento, débito, multa, menção, autora), órgão, natureza, data, sessão, relator (sigla) e link do PDF. **Fora do score**: nenhum fator, nenhum peso. | `tests/provar_painel_http.php`: seção `c-tce` com contagem, rótulos, link com "indentificador", rodapé "Fora do score", ordem (pagamento antes de autora), linha do bloco, empresa sem consulta = "Ainda não consultado", score inalterado. |
 | RF-TCE-2 | O casamento é só pelo CNPJ (raiz) escrito no próprio trecho do voto; empresa autora do pedido nunca aparece como alvo; CPF nunca é gravado; só VOTO e ACÓRDÃO. | `tests/test_doerj_tcerj.py` (classificação, mascaramento, descarte sem a raiz, filial aceita, categoria eTCERJ ignorada). |
+| RF-TCE-4 (12/12/2026, parecer externo) | Medida `afastada`: documento que afasta, exclui, cancela, revoga ou julga improcedente a medida dirigida à empresa aparece como "Medida afastada ou revogada", não some em "Mencionada". No mesmo processo, ela é exibida junto da medida que modifica, nunca abaixo dela. Conta à parte das medidas adversas, no texto copiado também. | `test_doerj_tcerj.py` (afastar multa, revogar suspensão, improcedente → `afastada`); `provar_painel_http.php` (rótulo, ordem no processo, linha do bloco). |
+| RF-TCE-5 (12/12/2026, parecer externo) | Linha do tempo da empresa no painel inclui os documentos do TCE-RJ (data, rótulo da medida, processo) e as publicações posteriores de cada contrato (aditivos, prorrogações), junto dos eventos que já mostra. Só justapõe datas: não afirma ligação entre um voto e um contrato. Site público continua sem o TCE-RJ. | teste de `Empresas::linhaDoTempo` com voto e contrato de duas publicações; `provar_painel_http.php` (evento do TCE-RJ na seção da ficha; ausente na página pública). |
 | RF-TCE-3 | A coleta diária (600 raízes, 2 s entre pedidos) trata 200 sem o formato como erro e 400 "sem resultados" como vazio; erro mantém os votos anteriores e 5 erros seguidos param o lote sem derrubar o cron. | `test_doerj_tcerj.py::test_interpretar_resposta`; `tests/test_doerj_cron.py` (etapa no cron). |
 
 ## Exploração dos fluxos estaduais — 03/12/2026
