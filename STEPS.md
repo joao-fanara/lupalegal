@@ -11,26 +11,32 @@ Requisitos RF-TCE-P0 a RF-TCE-11 em [REQUIREMENTS.md](REQUIREMENTS.md); decisõe
 
 | Fase | Item | Prioridade | Depende de | Conclui quando | Status |
 |---|---|---|---|---|---|
-| P0 | Coletor (parcial, inconsistente, fila), classificador (falsos positivos do parecer), CPF, rótulos e texto copiado | P0 | — | testes de regressão verdes; votos das 15 empresas reclassificados e comparados com a versão anterior; publicado nos dois repositórios | código pronto (b850241); reclassificação e publicação pendentes |
-| P0 | Painel mínimo de cobertura (RF-TCE-4) | P0 | coletor do P0 | prova HTTP com contagens de banco conhecido | implementado: `/painel/tcerj`, `Empresas::coberturaTcerj`, prova HTTP com cenário de 4 raízes; aplicação em produção pendente |
-| 1 | Medida e resultado separados (RF-TCE-5), migração com `resultado` e `versao_classificador` | P1 | P0 | um teste por resultado; `indeterminado` como padrão; 15 empresas reclassificadas | pendente |
-| 1 | Agrupamento por processo, em ordem cronológica, sem propagar revogação (RF-TCE-6); rever `sem_repeticao` | P1 | resultado | prova HTTP com processo de aplicação e revogação | pendente |
-| 1 | Linha do tempo com tipo de data e nível de vínculo (RF-TCE-7) | P1 | resultado (para o rótulo) | testes de `linhaDoTempo`; TCE-RJ ausente na página pública | pendente |
-| 1 | Experimento dos 20 PDFs, incluindo documentos classificados como menção (RF-TCE-8) | P1 | P0 | `docs/tcerj-pdfs-experimento.md` com a decisão sobre a fase 2 | pendente |
-| 1 | Validação contínua: 30 aleatórios por lote, casos difíceis à parte, versão registrada (RF-TCE-9) | P1 | `versao_classificador` | primeiro lote conferido e registrado | pendente |
-| 2 | Processamento único por GUID (RF-TCE-11, estudo) | P2 | experimento dos PDFs | decisão registrada | pendente |
-| 2 | Ligação documental voto ↔ contrato pelo PDF (insight "o que a Administração fez depois") | P2 | GUID único; o experimento mostrar SEI recuperável | linha do tempo com vínculo `documental` em casos reais | pendente |
-| 2 | Visão por órgão com contagens distintas (RF-TCE-10) | P2 | resultado | prova com documento de duas raízes | pendente |
-| 3 | Exposição relativa da empresa (processos por contratos, com intervalo) | P3 | validação com precisão medida | — | adiado: denominador pequeno amplia o erro do classificador |
-| 3 | Base de precedentes por assunto | P3 | PDFs processados | — | adiado: o TCE-RJ já oferece a busca textual |
-| 3 | Observatório de consistência decisória (forma preferida da lente do controle externo) | P3 | acervo coletado por processo, não por CNPJ | — | adiado; ver a lente em REQUIREMENTS.md |
-| 3 | Pista por nome da empresa (sem CNPJ no trecho), separada e sujeita à confirmação | P3 | validação | — | adiado |
+| 0 | Coletor (parcial, inconsistente, fila), classificador (falsos positivos do parecer, citação própria), CPF, rótulos e texto copiado, testes de regressão | P0 | — | testes verdes; 161 documentos reais reclassificados (só 3 mudaram, corrigidos para `citacao`); publicado | código nos dois repositórios (lupalegal b850241, 2fb9146; portal ee283ca); produção pendente |
+| 0 | Painel mínimo de cobertura, núcleo (RF-TCE-4) | P0 | coletor | prova HTTP com banco conhecido | implementado (`/painel/tcerj`); produção pendente |
+| 0 | Cobertura, complemento: última consulta válida separada da tentativa, raízes que caíram de documentos > 0 para 0, descartados por formato, P95 da idade (RF-TCE-4) | P0 | migração em `tcerj_consulta` | prova HTTP com raiz que perdeu documentos e erro depois de consulta válida | pendente |
+| 1a | Experimento dos 20 PDFs, 4 por grupo, com a matriz completa (RF-TCE-8) | P1 | fase 0 | `docs/tcerj-pdfs-experimento.md` com a taxa de mudança de classificação e a decisão AD-TCE-7 | pendente; primeiro da fase 1 |
+| 1a | Linha do tempo integrada: tipos de data, três níveis de vínculo, filtros GET (RF-TCE-7) | P1 | fase 0 | testes de `linhaDoTempo`; TCE-RJ ausente na página pública | pendente |
+| 1a | Validação contínua: 15 aleatórios + 15 dirigidos por lote, IA independente às cegas, segunda leitura, conferência humana periódica (RF-TCE-9) | P1 | `versao_classificador` (pode entrar na migração da fase 0) | primeiro lote conferido e registrado | pendente |
+| 1b | Medida, resultado e papel separados, com os 9 casos sintéticos (RF-TCE-5) | P1 | decisão AD-TCE-7 (recorte ou PDF) | testes dos 9 casos; 15 empresas reclassificadas | pendente |
+| 1b | Agrupamento cronológico por processo, sem propagar afastamento; deduplicação só na tela (RF-TCE-6) | P1 | RF-TCE-5 | prova HTTP com aplicação e afastamento no mesmo processo | pendente |
+| 2 | Coleta uma vez por documento (AD-TCE-5, RF-TCE-11) | P2 | experimento favorável | decisão registrada; migração estrutural | pendente |
+| 2 | Extração do PDF: SEI, contrato, dispositivo, partes, determinações e prazos, valores, referências | P2 | coleta por documento | campos extraídos com taxa medida na validação | pendente |
+| 2 | Associação documental entre fontes (vínculo `contrato_confirmado` na linha do tempo) | P2 | extração | casos reais com vínculo confirmado | pendente |
+| 2 | Visão por órgão com contagens distintas e a ressalva do jurisdicionado (RF-TCE-10) | P2 | RF-TCE-5 | prova com documento de cinco raízes | pendente |
+| 3 | Acompanhamento do que a Administração fez depois das determinações (aditivos, prorrogações, novas contratações) | P3 | associação documental | — | pendente |
+| 3 | Histórico de reformas e afastamentos por processo; monitoramento de determinações e prazos | P3 | extração (dispositivo, prazos) | — | pendente |
+| 3 | Recorrência administrativa por órgão (o mesmo problema em várias empresas) | P3 | visão por órgão | — | pendente |
+| 3 | Padrões institucionais: observatório de consistência decisória (forma preferida da lente do controle externo) | P3 | acervo por processo, não por CNPJ | — | visão estratégica |
+| pesquisa | Exposição relativa ajustada (processos por contratos, com intervalo) | — | validação com precisão medida | — | adiado: denominador pequeno amplia o erro |
+| pesquisa | Pesquisa de precedentes por assunto | — | PDFs processados | — | adiado: o TCE-RJ já oferece a busca textual |
+| pesquisa | Pista por nome da empresa (sem CNPJ no trecho), separada e sujeita à confirmação | — | validação | — | adiado |
+| pesquisa | Integração ao score | — | validação em escala (limite inferior de confiança acima de 98% nas classes usadas), conferência humana, vigência conhecida | — | fora de escopo por ora: o módulo inteiro fica fora do score |
 | — | CNPJ alfanumérico em todo o projeto (SIGA, Diário, sanções, cadastro, TCE) | P1 | — | regex e colunas aceitam o novo formato, com teste | pendente, tarefa à parte do módulo |
 
 **Dúvidas e decisões pendentes (TCE-RJ):**
 
-1. Quem faz a conferência independente periódica da validação contínua, e de quanto em quanto tempo (proposta: uma segunda pessoa a cada 4 lotes).
-2. O que é um "lote" de validação: proposta, os documentos coletados numa semana de cron, sem passar de um lote por versão do classificador.
+1. Validação: qual IA faz a primeira leitura independente (outro modelo, numa sessão sem acesso às regras) e quem faz a conferência humana periódica, com que frequência (proposta: a cada 4 lotes).
+2. O que é um "lote": proposta, os documentos coletados numa semana de cron, sem passar de um lote por versão do classificador.
 3. A sigla do relator sai da visão inicial, como o parecer sugere? Hoje aparece na linha do documento.
 
 ## 11/12/2026 — Decisões do TCE-RJ na ficha da empresa
