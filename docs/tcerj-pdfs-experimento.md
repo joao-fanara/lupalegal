@@ -83,10 +83,25 @@ Consequências:
 3. **Leitura do dispositivo**: a expressão regular achou o dispositivo em 15 de 20 documentos, e o leitor automático em 20. Antes de escolher entre regra e modelo de linguagem, falta medir a regra melhorada nos 20 documentos (por exemplo, com "DEFIRO", "INDEFIRO", "DECIDO" e "VOTO:" como âncoras). Se ela chegar a 20/20 com o resultado certo, fica a regra. Se não chegar, a decisão de usar um modelo, com custo, privacidade e reprodutibilidade, volta ao usuário.
 4. Fora do score, como todo o módulo.
 
+## Regra de dispositivo, medida nos mesmos 20 (12/12/2026)
+
+**Localizar o dispositivo: 20 de 20.** A regra pega a **última** âncora do texto: `VOTO:`, `DECISÃO MONOCRÁTICA:`, `DECIDO`, `Ex positis`, `Diante/Ante/Em razão do exposto`, `Assim, por estar` ou um item `I – DEFIRO/INDEFIRO` no começo da linha. Como as transcrições de decisões anteriores vêm antes do dispositivo próprio, ficar com a última resolve os pedidos de prorrogação. Em todos os documentos, a posição cai no mesmo bloco que o leitor apontou. O dispositivo tem em média 4,6 mil caracteres (mediana de cerca de 2,4 mil; o maior tem 28 mil).
+
+**Ler a medida sobre a empresa dentro do dispositivo, por regra: 13 de 20.** O método procura os itens do dispositivo (I, II, III…) que citam a raiz do CNPJ ou o nome da empresa (as palavras antes do primeiro CNPJ no texto) e aplica as palavras de cada medida. O gabarito é a coluna "PDF" da matriz, só com medidas deste ato. Os erros têm três causas:
+
+- **A empresa não aparece pelo nome no item** (2, 18, 20). O item diz "a contratada" ou fala só do valor a reter.
+- **O Tribunal usa outro termo**: "notificação" para a defesa (1), e um pedido de restituição não acolhido, que não é débito aplicado (11).
+- **A medida está no item, mas é de outra parte** (3 e 16, citação ou pagamento a mais).
+
+Ficaram de fora o resultado (proposta, aplicação, manutenção…) e o papel. A regra não tenta nenhum dos dois, e são justamente o que a leitura integral mais acrescenta.
+
+**Conclusão.** Fica a regra para localizar o dispositivo, que é barata, reproduzível e acertou 20 de 20. Ler medida, resultado e papel dentro dele por regra não chega lá: acerta 13 de 20 só na medida e erra 4 dos 6 casos de medida escondida (11, 18 e 20 ficam sem a medida; no 16 a regra acrescenta um pagamento). A alternativa é um modelo de linguagem lendo **só o dispositivo**, com o texto já mascarado. São cerca de 1,2 mil tokens por documento, em média. Essa escolha envolve custo, privacidade (o texto vai para um serviço externo) e reprodutibilidade (fixar modelo e versão e guardar a resposta). **A decisão é do usuário.** Enquanto ela não sai, a regra do dispositivo pode entrar no coletor por documento, e medida, resultado e papel ficam `indeterminado`.
+
+O gabarito também não é conferência humana: é a leitura automática, conferida por mim em quatro pontos.
+
 ## O que não foi feito
 
 - Conferência humana dos 20. A validação contínua (RF-TCE-9) começa por estes documentos: 15 sorteados e 15 difíceis, segundo leitor independente.
 - A medição de quantos documentos cada raiz tem fora da bateria.
-- O teste da regra melhorada de dispositivo.
 
 Os PDFs, os textos e as respostas dos leitores ficaram numa pasta temporária fora do repositório. Nada disso entra no git.
