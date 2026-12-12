@@ -117,20 +117,24 @@ participou de sessões depois de ser condenado e antes de ser afastado de novo (
 | Afirmação | Situação | Fonte |
 |---|---|---|
 | Voltou em 09/2025 | **Verificado (STF)**: HC 235049, relator ministro Nunes Marques. Em 02/09/2025, numa reconsideração em agravo, a cautelar de afastamento é revogada por excesso de prazo (mais de dois anos na pendência da ação penal); publicada em 04/09/2025 | Portal do STF, andamentos do HC 235049; Jurisprudência do STF |
-| Em 08/2026 o STF "revogou" a volta | **Verificado, com correção**: em 03/08/2026 o relator julgou prejudicados o habeas corpus, o agravo e o pedido de extensão de outro conselheiro, por perda de objeto: o STJ tinha decretado a perda do cargo em 04/02/2026. Não é uma revogação com novo fundamento cautelar. Publicada em 06/08/2026, com ofício expedido no mesmo dia. A Segunda Turma negou o agravo da defesa (04/09/2026) e rejeitou os embargos; o HC transitou em julgado em 10/12/2026 | idem |
-| Em 14/08/2026 a relatora da APn 927 voltou a afastá-lo e oficiou o TCE-RJ | **Não achado**: nenhuma decisão monocrática de 2026 na Jurisprudência do STJ. O mais provável, pela sequência, é que a relatora tenha comunicado ao TCE-RJ o fim do efeito do HC, e não dado uma nova cautelar; não verificado | — |
+| Em 08/2026 o STF "revogou" a volta | **Verificado, com correção**: em 03/08/2026 o relator julgou prejudicados o habeas corpus, o agravo e o pedido de extensão de outro conselheiro, por perda de objeto: o STJ tinha decretado a perda do cargo em 04/02/2026. Não é uma revogação com novo fundamento cautelar. Publicada em 06/08/2026, com ofício expedido no mesmo dia. A Segunda Turma negou o agravo da defesa (acórdão de 08/09/2026, sessão virtual de 28/08 a 04/09) e rejeitou os embargos; o HC transitou em julgado em 10/12/2026. No agravo, a defesa alegava que a perda do cargo ainda não tinha transitado em julgado; a Turma respondeu que a declaração da perda do cargo "constitui novo título" que substitui a cautelar, sem dizer que a condenação é definitiva | idem; inteiro teor do acórdão de 08/09/2026 |
+| Afastamento no TCE-RJ em agosto de 2026 | **Verificado (DOERJ, Parte IB, 21/08/2026)**: o Ato Executivo 27.807, de 20/08/2026, do presidente do TCE-RJ, declara o afastamento do cargo "com efeitos a contar de 19 de agosto de 2026, em cumprimento à decisão do Superior Tribunal de Justiça", com base em parecer da Procuradoria-Geral no processo TCE-RJ 302.123-9/26. O Ato Executivo 27.808, da mesma data, convoca o substituto, cita o afastamento "decretado pelo Superior Tribunal de Justiça" e diz que o Tribunal passa a funcionar com quatro titulares e três substitutos. A decisão do STJ em si (data, número, se é a execução da perda do cargo) continua não lida: não está na Jurisprudência do STJ, e o processo 302.123-9/26 não está na Pesquisa Textual do TCE-RJ | DOERJ, Parte IB, 21/08/2026 (ids 2758248 e 2758249) |
 | Embargos de declaração contra a condenação | **Verificado (STJ)**: EDcl na APn 927, Corte Especial, 07/10/2026, DJEN 11/11/2026. Por maioria, acolhidos em parte só para aplicar a atenuante de idade (mais de 70 anos): pena reduzida para 10 anos e 10 meses e 264 dias-multa. Mantido todo o resto, inclusive a perda do cargo. Cinco ministros votaram por absolver | Jurisprudência do STJ, acórdãos |
 | Trânsito em julgado da APn 927 | **Não verificado**; a consulta processual do STJ não foi lida | — |
 | A remuneração continua | **Só imprensa** | — |
 
-A ata de 17/08/2026 não diz qual decisão judicial. A sequência das fontes primárias: o STF julga o habeas corpus prejudicado
-por causa da perda do cargo decretada pelo STJ (03/08/2026, ofício em 06/08); ele ainda vota em 12/08; em 17/08 o TCE-RJ registra
-o afastamento por decisão judicial. O ato que chegou ao TCE-RJ não foi lido, e sem o trânsito em julgado não dá para dizer se o
-afastamento é a perda do cargo já executada ou uma medida provisória.
-Verificado em 12/12/2026 no portal do STF e na Jurisprudência do STJ, pelo navegador. A consulta automática por script é
-recusada pelos dois tribunais (403). Ponto de partida: uma pesquisa feita por outro agente (DeepSeek), cujas afirmações foram
-todas conferidas. Ela acertou o HC e as datas; errou ao dar os embargos como "não achados" e afirmou sem fonte que não houve
-nova decisão de afastamento em agosto.
+A sequência nas fontes primárias: o STF julga o habeas corpus prejudicado por causa da perda do cargo decretada pelo STJ
+(03/08/2026, ofício em 06/08); ele ainda vota em 12/08; em 17/08 a ata o dá como ausente "em decorrência de decisão judicial";
+em 20/08 o presidente do TCE-RJ declara o afastamento a partir de 19/08, em cumprimento a decisão do STJ. Em agosto de 2026 a
+condenação ainda não tinha transitado em julgado (era o argumento da defesa no STF); se transitou depois dos embargos de
+07/10/2026 não foi verificado.
+Verificado em 12/12/2026: portal do STF e Jurisprudência do STJ pelo navegador (os dois recusam consulta por script, 403), e o
+caderno do Tribunal de Contas do DOERJ, baixado com `tools/doerj_download.py --todos`. Pontos de partida: pesquisas de dois
+outros agentes (DeepSeek e Codex), cujas afirmações foram todas conferidas. O DeepSeek errou ao dar os embargos como "não
+achados" e afirmou sem fonte que não houve nova decisão em agosto; o Codex achou os atos do TCE-RJ e o acórdão de 08/09/2026.
+
+**Nota para o projeto:** os atos do próprio TCE-RJ saem no DOERJ, na Parte IB (Tribunal de Contas). A coleta diária baixa só a
+Parte I; a Parte IB é a fonte primária para afastamentos, convocações e composição do Tribunal.
 
 **Presença depois da condenação, em documentos do TCE-RJ:** quórum de 17/11/2025 (ata 42); sessões de 04/02/2026 (o próprio dia
 da condenação) e de 11/03/2026; quórum de 25/05/2026; sessão de 01/07/2026; quórum de 12/08/2026. É uma amostra da busca, não a
