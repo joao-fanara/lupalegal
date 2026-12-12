@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.24**, de 07/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.25**, de 11/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -681,6 +681,14 @@ Sanção é a punição administrativa aplicada a uma empresa que descumpriu con
 
 O Portal de Compras do Estado (SIGA) publica as sanções aplicadas pelos órgãos do Rio de Janeiro: 3.084 registros, 341 vigentes, na verificação de 25/11/2026. Uma sanção do SIGA sem data final só conta como vigente se o status for "Vigente": uma suspensão de 2004 sem data final pontuava num contrato de 2020 (falso positivo #8).
 
+### 5.6a Decisões do TCE-RJ na ficha (contexto, fora do score)
+
+**Em palavras simples.** O Tribunal de Contas do Estado (TCE-RJ) publica seus **votos**: o texto em que o relator explica o que propõe ao colegiado. Um voto pode mandar a administração **suspender pagamentos** a uma empresa (uma **cautelar**, decisão provisória), mandar apurar um **débito** (devolução de dinheiro) ou aplicar **multa**. A ficha da empresa passa a listar os votos que citam o CNPJ dela, com a medida lida do trecho do voto, o órgão, a data, a sessão, o relator (a sigla, sem nome de pessoa) e o link do PDF. É como ver, na ficha, um recorte de jornal sobre a empresa: avisa onde olhar, mas não é a sentença.
+
+**Como ler.** (1) A classificação é **automática**, pelas palavras do trecho: confira no PDF. (2) Cautelar não é condenação, e citação não é culpa. (3) Quando a empresa é **autora** do pedido (por exemplo, uma representação que ela mesma apresentou), o rótulo é "Empresa autora do pedido" e nunca aparece como alvo de medida. (4) **Fora do score**: nenhum fator, nenhum ponto. (5) A ausência de medida do TCE-RJ não atesta regularidade: o Tribunal decide com seus próprios limites, e a decisão pode ser revista. (6) "Ainda não consultado" é diferente de "nenhum voto cita este CNPJ".
+
+**Técnica.** A coleta (`tools/doerj_tcerj.py`, migração 055) busca na Pesquisa Textual do TCE-RJ, base de votos, pela **raiz** do CNPJ formatada, um pedido por empresa, em lotes diários de 600 raízes; a varredura inicial está em andamento e ainda não há medição de cobertura. Só entra voto ou acórdão em que a raiz aparece como CNPJ no próprio trecho; CPF é mascarado. A seção aparece na ficha, no resumo de triagem (só pagamento, débito e multa) e numa linha do bloco "Para a triagem".
+
 ### 5.6 O grupo das sanções no score
 
 Uma empresa pode ter várias sanções, mas no score por empresa conta só a mais grave do grupo (`Empresas::fatoresQueContam`):
@@ -783,6 +791,7 @@ As setas mostram o caminho do dado. O que vem do computador local chega ao mesmo
 | --- | --- | --- | --- | --- |
 | Diário Oficial (IOERJ) | PDF da Parte I (Poder Executivo) de cada edição | Dias úteis, 09:15 | Servidor | Acervo desde 03/03/2008, primeira edição disponível na fonte |
 | SIGA (Portal de Compras RJ) | `CONTRATOS.zip` e `SANCOES.zip`, sem login | Dias úteis, no mesmo cron | Servidor | 127.660 contratos e 2.505 sanções com CNPJ (25/11/2026), de um total de 131.199 contratos e 3.084 sanções nos arquivos (Capítulo 9) |
+| TCE-RJ (votos) | Pesquisa Textual, base de votos, pela raiz do CNPJ de cada contratada; 2 s entre pedidos | Dias úteis, no mesmo cron, 600 raízes por dia | Servidor | Varredura em andamento (sem medição de cobertura) |
 | CGU (CEIS e CNEP) | Arquivo do dia; sem ele, tenta até 7 dias atrás | Dias úteis, no mesmo cron | Servidor | CEIS 23.568 e CNEP 1.856 registros (25/11/2026) |
 | PNCP, compras | Pregões e concorrências eletrônicas do CNPJ do Estado, dois últimos meses | Dias úteis, no mesmo cron, 4 s entre pedidos | Servidor | 6.254 compras de 01/2023 a 25/11/2026 |
 | PNCP, contratos (art. 94) | Termos de contrato do CNPJ do Estado | Dias úteis, no mesmo cron; relê os 2 últimos meses de publicação | Servidor | 16.885 registros, 8.849 termos iniciais assinados desde 2024, em 156 unidades (carga concluída em 27/11/2026) |
@@ -799,7 +808,7 @@ A ordem importa: cada passo usa o que o anterior gravou (`tools/doerj_cron.py`).
 3. **Contratos e licitações.** Lê dos extratos a empresa contratada e o CNPJ, quando escrito.
 4. **SIGA.** Contratos e sanções do Estado; em seguida, confere o CNPJ publicado no Diário contra o titular na Receita e no SIGA.
 5. **Confirmação de CNPJ.** Dá CNPJ a nomes que não o tinham, pelas regras do Capítulo 8.
-6. **CGU.** CEIS e CNEP.
+6. **CGU.** CEIS e CNEP, e em seguida os votos do TCE-RJ (lote de 600 raízes, contexto da ficha, fora do score).
 7. **PNCP.** Compras (prazo de propostas) e contratos (prazo de publicação).
 8. **Outras cargas do portal** (acordos, créditos, pessoal), fora do escopo do painel.
 9. **Recálculo dos caches.** Refaz os scores e as telas pesadas para que o painel abra rápido com o dado do dia.
@@ -3229,6 +3238,7 @@ Conferida contra `Empresas::PESOS`, `PESOS_CONTRATO`, `fatoresQueContam`, `GRUPO
 | Exposição das pastas (cinco eixos) | Painel, aba Órgãos | 20 |
 | Prazo de publicação no PNCP (art. 94) | Painel, aba PNCP e ficha do contrato | 20 |
 | Tomada de contas no Diário | Painel, aba Tomada de contas | 23 |
+| Decisões do TCE-RJ (votos que citam o CNPJ, medida classificada automaticamente) | Painel, ficha da empresa e resumo de triagem | 5 |
 | Prazos críticos (vencimentos, vigência não lida e inconsistências, por pasta) | Painel, aba Prazos críticos | 25 |
 
 ### A.4 Limiares numéricos
@@ -3335,6 +3345,7 @@ Nenhum código de terceiros foi copiado sem licença compatível (`AGENTS.md`). 
 | Apostila | Anotação de mudança que não altera o contrato em si, como o reajuste previsto | 3 |
 | Área interna | Parte restrita do site, protegida pela senha do servidor, onde se declara falso positivo | 2 |
 | Ata de registro de preços | Compromisso de preço: o fornecedor se obriga, o Estado compra quando precisar | 3 |
+| Cautelar | Decisão provisória, tomada antes do julgamento final (por exemplo, suspender um pagamento); não é condenação | 5 |
 | Cache | Resultado já calculado e guardado, para a tela abrir rápido | 6, 13 |
 | Participação | Fatia de um fornecedor no valor contratado por uma unidade, em porcentagem | 26 |
 | Ponto percentual (p.p.) | Unidade da diferença entre duas porcentagens | 26 |
@@ -3395,6 +3406,7 @@ Nenhum código de terceiros foi copiado sem licença compatível (`AGENTS.md`). 
 | Validação | Se já se mediu quantas vezes um sinal acerta casos reais | 1, 16 |
 | Vigência | Período em que o contrato vale | 3 |
 | Vinculada | Autarquia ou fundação ligada a uma secretaria, com CNPJ próprio | 3 |
+| Voto do TCE-RJ | Texto em que o relator do Tribunal de Contas explica o que propõe ao colegiado; a ficha mostra os que citam o CNPJ, com a medida lida do trecho | 5 |
 | Vínculo | Algo em comum entre duas contratadas na Receita (pessoa, sociedade, endereço, telefone, e-mail) | 18 |
 
 ## Apêndice D. Índice remissivo

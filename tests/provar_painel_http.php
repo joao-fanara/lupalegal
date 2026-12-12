@@ -957,6 +957,57 @@ try {
     $checa('I3: com valor do SIGA e fatores, o bloco traz o valor, o número de contratos e os links para fatores e vínculos',
         preg_match('/R\$ [\d.,]+ em \d+ contratos? no SIGA/', $bz) === 1 && str_contains($bz, 'href="#c-fat"') && str_contains($bloco($req('/painel/empresa/29962016', null, $cookie)['corpo']), 'href="#c-san"'));
 
+    // Decisões do TCE-RJ (migração 055): contexto da ficha, FORA DO SCORE. ALFA (raiz 29962016) ganha 3 votos (inseridos fora da ordem de exibição); a
+    // construtora só do SIGA (46100300) não tem consulta. O score da ALFA não pode mudar com os votos.
+    $linhaCnpj = static fn (string $c): string => preg_match('~<p class="ficha-cnpj">.*?</p>~s', $c, $mm) ? $mm[0] : '';
+    $limparCache();
+    $alfaAntes = $linhaCnpj($req('/painel/empresa/29962016', null, $cookie)['corpo']);
+    $pdo->exec("INSERT INTO tcerj_consulta (raiz, consultado_em, total, status) VALUES ('29962016', '2026-12-10 08:00:00', 3, 'ok')");
+    $semVoto = "INSERT INTO tcerj_voto (raiz,cnpj,processo,numero,dv,ano,natureza,orgao,data,sessao,relator,colegiado,guid,categoria,medida,trecho) VALUES ";
+    $pdo->exec($semVoto . "('29962016','29962016000167','112728-7/2024',112728,7,2024,'REPRESENTAÇÃO - ORDINÁRIA','SEPM - SECRETARIA','2023-03-15','Sessão de 15/03/2023-O-PLEN','ASM','O-PLEN','39b0283a-95d5-43fa-b774-164adbb3de35','VOTO','mencao','COMUNICAÇÃO à ALFA LTDA, CNPJ 29.962.016/0001-67 <b>negrito</b>'),"
+        . "('29962016','29962016000167','100644-5/2022',100644,5,2022,'DENÚNCIA','FS - FUNDAÇÃO SAÚDE','2025-01-10','Sessão de 10/01/2025-O-PLEN','MMW','O-PLEN','49b0283a-95d5-43fa-b774-164adbb3de35','VOTO','autora','Representação formulada pela ALFA LTDA, CNPJ 29.962.016/0001-67'),"
+        . "('29962016','29962016000167','112728-7/2024',112728,7,2024,'REPRESENTAÇÃO - ORDINÁRIA','SEPM - SECRETARIA','2024-05-10','Sessão de 10/05/2024-O-PLEN','MMW','O-PLEN','59b0283a-95d5-43fa-b774-164adbb3de35','VOTO','pagamento','se abstenha de realizar pagamentos à ALFA LTDA (CNPJ 29.962.016/0001-67)')");
+    $limparCache();
+    $rTce = $req('/painel/empresa/29962016', null, $cookie);
+    $secTce = str_contains($rTce['corpo'], 'id="c-tce"') ? explode('</section>', explode('id="c-tce"', $rTce['corpo'])[1])[0] : '';
+    $checa('TCE-RJ: a ficha tem a seção c-tce depois das sanções, com a contagem, os rótulos, a data da consulta e o rodapé "Fora do score"',
+        $rTce['status'] === 200 && strpos($rTce['corpo'], 'id="c-san"') < strpos($rTce['corpo'], 'id="c-tce"') && str_contains($secTce, 'Decisões do TCE-RJ <span class="apoio">(3)</span>')
+        && str_contains($secTce, 'Suspensão ou retenção de pagamento') && str_contains($secTce, 'Empresa autora do pedido') && str_contains($secTce, 'Citada no voto')
+        && str_contains($secTce, 'Consultado no TCE-RJ em 10/12/2026.') && str_contains($secTce, 'Classificação automática pelo trecho do voto: confira no PDF. Cautelar não é condenação; citação não é culpa. Fora do score.')
+        && str_contains($secTce, 'SEPM - SECRETARIA · REPRESENTAÇÃO - ORDINÁRIA · 10/05/2024 · Sessão de 10/05/2024-O-PLEN · relator MMW')
+        && str_contains($secTce, 'A ausência de medida do TCE-RJ não atesta regularidade: o Tribunal decide com seus próprios limites, e a decisão pode ser revista.'));
+    $checa('TCE-RJ: link do PDF no endereço do TCE ("indentificador"), número do processo em texto e trecho escapado',
+        str_contains($secTce, 'href="https://www.tcerj.tc.br/documento-webapi-externo/api/documento/processo/112728/7/2024/indentificador/59b0283a-95d5-43fa-b774-164adbb3de35">Voto (PDF)</a>')
+        && str_contains($secTce, 'Processo 112728-7/2024') && str_contains($secTce, '&lt;b&gt;negrito&lt;/b&gt;') && !str_contains($secTce, '<b>negrito'));
+    $checa('TCE-RJ: ordem pagamento, menção, autora (a autora, mais recente, vem por último: empresa autora não é alvo)',
+        ($p1 = strpos($secTce, 'Suspensão ou retenção')) < ($p2 = strpos($secTce, 'Citada no voto')) && $p2 < strpos($secTce, 'Empresa autora do pedido') && $p1 !== false);
+    $bTce = $bloco($rTce['corpo']);
+    $checa('TCE-RJ: o bloco de triagem tem a linha "TCE-RJ: 3 votos citam o CNPJ, 1 com suspensão de pagamento, débito ou multa" com link para #c-tce',
+        str_contains($bTce, '<dt>TCE-RJ</dt><dd><a href="#c-tce">3 votos citam o CNPJ, 1 com suspensão de pagamento, débito ou multa</a></dd>'));
+    $checa('TCE-RJ: o score da ALFA não muda com os votos (nenhum fator, nenhum ponto)', $alfaAntes !== '' && $linhaCnpj($rTce['corpo']) === $alfaAntes && !str_contains($bTce, 'nivel--'));
+    $rTceR = $req('/painel/empresa/29962016?resumo=1', null, $cookie);
+    $secTceR = str_contains($rTceR['corpo'], 'id="c-tce"') ? explode('</section>', explode('id="c-tce"', $rTceR['corpo'])[1])[0] : '';
+    $checa('TCE-RJ: o resumo de triagem mostra só a medida de pagamento (sem menção nem autora), o rodapé e a linha no texto copiável',
+        str_contains($secTceR, '(1)') && str_contains($secTceR, 'Suspensão ou retenção de pagamento') && !str_contains($secTceR, 'Empresa autora') && !str_contains($secTceR, 'Citada no voto')
+        && str_contains($secTceR, 'Fora do score.') && str_contains($rTceR['corpo'], 'TCE-RJ: 3 votos citam o CNPJ, 1 com suspensão de pagamento, débito ou multa'));
+    $checa('TCE-RJ: empresa sem consulta diz "Ainda não consultado" (nunca "nenhum voto") e a linha do bloco também',
+        ($rSem = $req('/painel/empresa/46100300', null, $cookie)) && str_contains($rSem['corpo'], 'Ainda não consultado no TCE-RJ.') && str_contains($bloco($rSem['corpo']), '<dt>TCE-RJ</dt><dd><a href="#c-tce">ainda não consultado</a></dd>')
+        && !str_contains($rSem['corpo'], 'Nenhum voto do TCE-RJ'));
+    // Mais de 5: a ficha recolhe o resto; a completa mostra tudo.
+    $pdo->exec($semVoto . implode(',', array_map(static fn (int $i) => "('29962016','29962016000167','1000$i-1/2020',1000$i,1,2020,'X','ORG','2022-0$i-01','S',NULL,NULL,'6{$i}b0283a-95d5-43fa-b774-164adbb3de35','VOTO','mencao','CNPJ 29.962.016/0001-67')", range(1, 4))));
+    $limparCache();
+    $secTce7 = static fn (string $c): string => explode('</section>', explode('id="c-tce"', $c)[1])[0];
+    $checa('TCE-RJ: com 7 votos a ficha mostra 5 e recolhe "Ver os outros 2"; a ficha completa não recolhe',
+        str_contains($secTce7($req('/painel/empresa/29962016', null, $cookie)['corpo']), 'Ver os outros 2') && !str_contains($secTce7($req('/painel/empresa/29962016?completa=1', null, $cookie)['corpo']), 'Ver os outros'));
+    $pdo->exec("UPDATE tcerj_consulta SET status = 'erro', consultado_em = '2026-12-11 09:00:00' WHERE raiz = '29962016'"); $limparCache();
+    $secErro = $secTce7($req('/painel/empresa/29962016', null, $cookie)['corpo']);
+    $checa('TCE-RJ: consulta com erro avisa que os dados podem estar desatualizados e mantém os votos',
+        str_contains($secErro, 'Última consulta ao TCE-RJ falhou em 11/12/2026; os dados podem estar desatualizados.') && str_contains($secErro, 'Suspensão ou retenção de pagamento'));
+    $pdo->exec("UPDATE tcerj_consulta SET status = 'ok' WHERE raiz = '29962016'"); $pdo->exec("DELETE FROM tcerj_voto WHERE raiz = '29962016'"); $limparCache();
+    $checa('TCE-RJ: consulta ok sem votos diz "Nenhum voto do TCE-RJ cita este CNPJ (consultado em ...)"',
+        str_contains($secTce7($req('/painel/empresa/29962016', null, $cookie)['corpo']), 'Nenhum voto do TCE-RJ cita este CNPJ (consultado em 11/12/2026).'));
+    $pdo->exec('DELETE FROM tcerj_consulta'); $limparCache();
+
     // Item 4: ?orgao=SIGLA põe primeiro, com selo, os contratos do órgão e marca a sigla no bloco; nada some da lista.
     $secaoContr = static fn (string $c, string $id): string => str_contains($c, 'id="' . $id . '"') ? explode('</section>', explode('id="' . $id . '"', $c)[1])[0] : '';
     $fSem = $secaoContr($rFichaZ['corpo'], 'c-con');

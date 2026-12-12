@@ -37,6 +37,13 @@ PDF, sem login: `GET www.tcerj.tc.br/documento-webapi-externo/api/documento/proc
   Gabarito exige ler o voto (cautelar, determinação, multa) e anotar a natureza da decisão.
 - **Paginação funciona** (verificado em 11/12): `pagina` 1 a 4 com 50 por página trouxe os 198 de um total de 198.
 
+## Uso no projeto
+
+`tools/doerj_tcerj.py` (migração 055, etapa do cron diário) consulta a base de votos pela **raiz do CNPJ formatada**, uma chamada por empresa
+(verificado em 11/12/2026: "04.216.957" achou o voto, que traz filiais; "90000009000195", sem pontuação, dá 400). Com `retornaTextoDocumento`
+a resposta traz o trecho no campo `texto`; o CNPJ vem como `<mark>04.216.957</mark>/0001-20`. Só VOTO e ACÓRDÃO entram, só se a raiz aparece no trecho; a
+ficha da empresa no painel mostra o resultado, fora do score. Ver ARCHITECTURE.md (decisão AD-TCE).
+
 ## Não verificado
 
 - Limite de requisições (2 s entre chamadas, ~30 chamadas seguidas, sem bloqueio; limite real não medido). `quantidadePaginas` não é confiável (veio 1 com 18 resultados); usar `quantidadeTotal`.

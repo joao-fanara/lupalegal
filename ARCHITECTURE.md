@@ -404,6 +404,12 @@ rápido exclui exatamente quem mais precisa dele.
 | AD-25 | Novas edições podem ser publicadas automaticamente, sem revisão humana prévia | decidido em 2026-09-24; campos inferidos continuam marcados como automáticos |
 | AD-26 | O cron principal roda na HostGator | Python 3.9, PyMuPDF, PyMySQL, MySQL e mysqldump foram comprovados no servidor; o fallback para Actions + SSH permanece apenas contingência |
 
+### Votos do TCE-RJ (11/12/2026)
+
+Fonte nova: Pesquisa Textual do TCE-RJ, base de votos (`docs/tcerj-pesquisa-textual.md`). Tabelas `tcerj_consulta` (uma linha por raiz: quando, total, ok/erro) e `tcerj_voto` (migração 055). `tools/doerj_tcerj.py` roda no cron depois da CGU, em lotes de 600 raízes (nunca consultadas primeiro), 2 s entre chamadas; a ficha (`Empresas::votosTcerj`) e o painel mostram o resultado, fora do score.
+
+- **AD-TCE: busca pela raiz do CNPJ, um pedido por empresa, em lotes.** Alternativa descartada: garimpar os votos por termos de medida ("abstenha-se", "tomada de contas") e depois casar a empresa, que depende de o CNPJ cair no trecho e perde votos. O GitHub não tem coletor do TCE-RJ; o padrão de pausa fixa entre chamadas segue o do juscraper (TJRJ). Erro mantém os votos anteriores; a varredura inicial (~14,7 mil raízes) leva ~25 dias a 600/dia.
+
 ## Decisões adiadas
 
 | # | Decisão | Quando decidir |

@@ -470,6 +470,9 @@ def rodar_pipeline(
         ("doerj_confirmar_cnpj.py", ["--aplicar"]),
         # CGU: sanções federais (CEIS e CNEP) da lista mais recente. Mesma regra: se falhar, ficam as anteriores.
         ("doerj_cgu.py", ["--carregar", "--trabalho", contexto.trabalho / "cgu"]),
+        # TCE-RJ: votos que citam o CNPJ das contratadas (contexto da ficha, fora do score), um pedido por raiz, em lotes.
+        # Site de fora: se falhar, ficam os anteriores; varredura inicial de ~14,7 mil raízes leva ~25 dias a 600/dia.
+        ("doerj_tcerj.py", ["--carregar", "--lote", "600", "--minutos", "25"]),
         # PNCP: compras do Estado dos 2 ultimos meses (prazo de propostas, R003). Mesma regra: se falhar, ficam as anteriores.
         ("doerj_pncp.py", ["--carregar"]),
         # PNCP, contratos: publicacao fora do prazo do art. 94 (indicador do orgao, fora do score). Os 2 ultimos meses por data de publicacao.

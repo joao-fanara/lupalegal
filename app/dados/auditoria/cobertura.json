@@ -216,6 +216,9 @@
     "BUS-02"
    ]
   },
+  "Empresas::votosTcerj": {
+   "apresentacao": "lê os votos do TCE-RJ da raiz para a seção de contexto da ficha; não pontua, não filtra e não entra no score"
+  },
   "Empresas::vinculosInterno": {
    "regras": [
     "EMP-14",
@@ -681,6 +684,27 @@
    "regras": [
     "FIC-06"
    ]
+  },
+  "pn_tcerj_contar": {
+   "apresentacao": "conta votos do TCE-RJ por medida para a linha do bloco; só exibição, fora do score"
+  },
+  "pn_tcerj_item": {
+   "apresentacao": "monta o HTML de um voto do TCE-RJ (rótulo, trecho, link do PDF); não decide o que entra"
+  },
+  "pn_tcerj_linha": {
+   "apresentacao": "monta a linha TCE-RJ do bloco da triagem a partir das contagens; só exibição, fora do score"
+  },
+  "pn_tcerj_medidas": {
+   "apresentacao": "rótulos e ordem de exibição das medidas dos votos do TCE-RJ; não pontua"
+  },
+  "pn_tcerj_ordenar": {
+   "apresentacao": "ordena os votos do TCE-RJ para exibir (pagamento, débito, multa, menção, autora); não filtra nem pontua"
+  },
+  "pn_tcerj_secao": {
+   "apresentacao": "monta a seção Decisões do TCE-RJ da ficha e do resumo; contexto fora do score, a classificação vem do coletor"
+  },
+  "pn_tcerj_url": {
+   "apresentacao": "monta o endereço do PDF do voto no site do TCE-RJ"
   },
   "pn_triagem_linhas": {
    "regras": [

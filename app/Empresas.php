@@ -626,6 +626,7 @@ final class Empresas
         return $e + ['pistas' => $pistas, 'eventos' => $eventos, 'gantt' => self::gantt($e['contratos']), 'cadastro' => $cadastro,
             'troca_nome' => $troca = self::trocaDeNome($e['grafias'], $cadastro['razao_social'] ?? null),
             'sancoes' => $sancoes = ($raiz ? self::sancoesDe($raiz) : []),
+            'tcerj' => $raiz ? self::votosTcerj($raiz) : ['consulta' => null, 'votos' => []],
             // Outras empresas a que o Diário atribuiu este CNPJ: erro de publicação ou troca de nome, a verificar.
             'outros_nomes' => $outros = ($raiz ? Banco::todos('SELECT e.nome, COUNT(*) AS n, MIN(a.data_pub) AS primeira, MAX(a.data_pub) AS ultima'
                 . ' FROM contratacao_empresa e JOIN atos a ON a.id = e.ato_id WHERE e.cnpj_divergente LIKE :r GROUP BY e.nome ORDER BY n DESC',
@@ -2799,6 +2800,22 @@ final class Empresas
         $todas = array_merge($estado, $federal);
         usort($todas, static fn($x, $y) => (string)($y['efetivacao'] ?? $y['inicio']) <=> (string)($x['efetivacao'] ?? $x['inicio']));
         return $todas;
+    }
+
+    /**
+     * Votos e acórdãos do TCE-RJ que citam o CNPJ da raiz (migração 055, tools/doerj_tcerj.py), do mais recente ao mais antigo, e a
+     * última consulta da raiz. Contexto para verificação, FORA DO SCORE. Sem a migração (tabela inexistente) volta vazio, sem quebrar.
+     * @return array{consulta:?array,votos:list<array>}
+     */
+    public static function votosTcerj(string $raiz): array
+    {
+        try {
+            return ['consulta' => Banco::um('SELECT * FROM tcerj_consulta WHERE raiz = :r', ['r' => $raiz]),
+                'votos' => Banco::todos('SELECT * FROM tcerj_voto WHERE raiz = :r ORDER BY data DESC, id DESC', ['r' => $raiz])];
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '42S02') { throw $e; }   // só "tabela não existe": qualquer outro erro do banco continua aparecendo
+            return ['consulta' => null, 'votos' => []];
+        }
     }
 
     /** Linha de sancao_federal no formato das sanções do SIGA (as views usam os mesmos campos). */

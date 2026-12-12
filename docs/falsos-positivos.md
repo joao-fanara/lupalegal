@@ -57,6 +57,10 @@ acusava, por que era falso, a regra que mudou e a prova que impede a volta.
 
 ## Proteções desde o desenho (não chegaram a errar em produção)
 
+- **Votos do TCE-RJ** (11/12/2026): o voto só entra se a raiz do CNPJ aparece, escrita como CNPJ, no próprio trecho (nada de casamento solto
+  por nome); a empresa que é **autora** do pedido (representação, recurso) é classificada como "autora" antes de qualquer medida, e nunca
+  aparece como alvo; só VOTO e ACÓRDÃO, CPF mascarado; fora do score; o rótulo é dito automático ("confira no PDF"), com o aviso de que
+  cautelar não é condenação e citação não é culpa. Prova: `tests/test_doerj_tcerj.py` e os testes "TCE-RJ" de `tests/provar_painel_http.php`.
 - **Homônimos:** sócio com nome igual ao de servidor é "nome igual", nunca "é o servidor"; a área interna mostra quantos CPFs
   diferentes têm esse nome. Prova: "servidora sócia de empresa que contrata com o mesmo órgão, com aviso de homônimo".
 - **CNPJ aproximado** (achado por nome parecido) fica fora do score. Prova: "CNPJ aproximado aparece com a origem marcada".

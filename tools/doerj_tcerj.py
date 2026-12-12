@@ -1,0 +1,290 @@
+"""Votos do TCE-RJ que citam o CNPJ de uma empresa contratada, como contexto da ficha (FORA DO SCORE).
+
+    python tools/doerj_tcerj.py --carregar [--lote 600] [--minutos 25] [--raiz 04216957 ...]
+
+Fonte (verificada em 11/12/2026, sem login, ver docs/tcerj-pesquisa-textual.md): API da Pesquisa Textual do TCE-RJ, base de votos,
+buscando pela RAIZ do CNPJ formatada ("04.216.957"; sem pontuação a API dá 400). Um pedido por empresa, em lotes: as raízes nunca
+consultadas vêm primeiro, depois as consultadas há mais tempo. Aplicar antes a migração 055.
+
+200 NÃO É SUCESSO e 400 NÃO É FALHA: 400 com "Sua pesquisa não retornou resultados." é zero votos. Qualquer outra coisa que não seja
+JSON com `resultados` (lista) e `quantidadeTotal` (inteiro) é erro: a raiz fica com os votos da consulta anterior e o lote segue;
+com 5 erros seguidos o lote para (site fora) e o programa sai com código 0, para não derrubar o cron.
+
+Só VOTO e ACÓRDÃO (a base eTCERJ traz dado pessoal dos autos). O voto só entra se a raiz aparecer, como CNPJ, no próprio trecho.
+CPF nunca é gravado: vira o formato mascarado do projeto. A `medida` é classificação automática pelo trecho, para o triador
+conferir no PDF; empresa que é autora do pedido nunca aparece como alvo de medida.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.request
+from datetime import datetime
+
+try:
+    from .doerj_prazos import ligar
+    from .doerj_cgu import mascarar_cpf
+except ImportError:
+    from doerj_prazos import ligar
+    from doerj_cgu import mascarar_cpf
+
+URL = 'https://www.tcerj.tc.br/liana-pesquisa-externo/api/pesquisatextual/pagina/{p}/tamanhoPagina/50'
+BASES = ['dadosCadastrais', 'infobase', 'votos', 'eTCERJ', 'oficios', 'registros', 'acordaos', 'anexos', 'certidoes',
+         'diariosOficiais', 'digitalizacoes', 'termos', 'transformados', 'condenacoes', 'atas']
+PAUSA = 2.0                 # segundos entre TODAS as chamadas (limite do site não medido)
+TIMEOUT = 120
+MAX_PAGINAS = 20            # 1000 processos por empresa; mais que isso estoura o tempo do lote (a empresa fica com os mais recentes que a API devolver)
+ERROS_SEGUIDOS = 5
+SEM_RESULTADOS = 'sua pesquisa nao retornou resultados'
+CNPJ_RE = re.compile(r'\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}')
+CPF_RE = re.compile(r'(?<!\d)(\d{14}|\d{3}\.?\d{3}\.?\d{3}-?\d{2})(?!\d)')
+GUID_RE = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
+MEDIDAS = ('pagamento', 'debito', 'multa', 'autora', 'mencao')
+
+AUTORA = re.compile(r'formulada por|formulada pela|oferecida por|interposta por|representante:|recorrente|impetrada por')
+PAGAMENTO = re.compile(r'abstenh[ae](?:-se)? de (?:(?:efetuar|realizar|promover) )?(?:(?:novos|quaisquer|qualquer) )?pagamento'
+                       r'|nao efetue pagamento|suspen(?:da|sao|der) (?:imediatamente )?(?:dos |de |os )?(?:empenhos e )?pagamentos'
+                       r'|\bretenha|retencao|retendo')
+DEBITO = re.compile(r'debito|ressarcimento|tomada de contas|citacao|dano ao erario|solidariamente')
+
+
+def formatar_raiz(raiz: str) -> str:
+    """'04216957' -> '04.216.957', a forma que a busca do TCE-RJ aceita."""
+    return f'{raiz[:2]}.{raiz[2:5]}.{raiz[5:8]}'
+
+
+def sem_acento(s: str) -> str:
+    return ''.join(c for c in unicodedata.normalize('NFKD', s) if not unicodedata.combining(c)).lower()
+
+
+def limpar_texto(texto: str) -> str:
+    """O texto do documento: `<br class="br">` vira quebra de linha, as demais tags (inclui <mark>) somem."""
+    texto = re.sub(r'<br[^>]*>', '\n', texto or '', flags=re.I)
+    return html.unescape(re.sub(r'<[^>]+>', '', texto))
+
+
+def extrair_sessao(sessao: str | None) -> tuple[str | None, str | None]:
+    """(colegiado, relator) de 'Sessão de 11/12/2024-O-PLEN Relator:MMW' -> ('O-PLEN', 'MMW'); o que não casar vira None."""
+    s = sessao or ''
+    rel = re.search(r'Relator:\s*([A-Za-z0-9]{1,10})(?![A-Za-z0-9])', s)
+    col = re.search(r'\d{4}\s*-\s*([^\s]{1,10})(?=\s|$)', s)
+    return (col.group(1) if col and not col.group(1).startswith('Relator') else None), (rel.group(1) if rel else None)
+
+
+def mascarar_cpfs(texto: str) -> str:
+    """Todo CPF (com ou sem pontuação) vira '***456789**'; CNPJ, com ou sem pontuação, fica como está."""
+    return CPF_RE.sub(lambda m: m.group(1) if m.group(1).isdigit() and len(m.group(1)) == 14 else (mascarar_cpf(m.group(1)) or m.group(1)), texto)
+
+
+def achar_cnpj_da_raiz(texto: str, raiz: str) -> tuple[str, int] | None:
+    """(CNPJ de 14 dígitos, posição) do primeiro CNPJ formatado do texto cuja raiz é a consultada; senão None."""
+    for m in CNPJ_RE.finditer(texto):
+        digitos = re.sub(r'\D', '', m.group())
+        if digitos[:8] == raiz:
+            return digitos, m.start()
+    return None
+
+
+def trecho(texto: str, pos: int, tamanho: int = 18, meia: int = 300) -> str:
+    """Janela de `meia` caracteres antes e depois do CNPJ (que ocupa `tamanho`), com os espaços colapsados."""
+    ini, fim = max(0, pos - meia), pos + tamanho + meia
+    return (('… ' if ini > 0 else '') + ' '.join(texto[ini:fim].split()) + (' …' if fim < len(texto) else ''))[:700]
+
+
+def classificar(trecho_: str, cnpj: str | None = None) -> str:
+    """A medida que o trecho indica para a empresa. Ordem importa: quem pede (autora) vem antes de tudo, para a empresa autora
+    de uma representação não aparecer como alvo de medida (proteção contra falso positivo)."""
+    m = re.escape(cnpj) if cnpj else CNPJ_RE.pattern
+    achado = re.search(m, trecho_)
+    pos = achado.start() if achado else len(trecho_) // 2
+    if AUTORA.search(sem_acento(trecho_[max(0, pos - 120):pos])):
+        return 'autora'
+    t = sem_acento(trecho_)
+    if PAGAMENTO.search(t):
+        return 'pagamento'
+    if DEBITO.search(t):
+        return 'debito'
+    if 'multa' in t:
+        return 'multa'
+    return 'mencao'
+
+
+def interpretar_resposta(status: int, corpo: bytes | str) -> tuple[str, object]:
+    """('ok', json) | ('vazio', None) | ('erro', motivo). 200 só é sucesso com o formato esperado; 400 só é vazio com a mensagem do site."""
+    try:
+        js = json.loads(corpo)
+    except (ValueError, TypeError):
+        js = None
+    if status == 400:
+        if isinstance(js, dict) and sem_acento(str(js.get('message', ''))).strip(' .') == SEM_RESULTADOS:
+            return 'vazio', None
+        return 'erro', f'HTTP 400 com outra mensagem: {str(corpo)[:120]}'
+    if status != 200:
+        return 'erro', f'HTTP {status}'
+    if not (isinstance(js, dict) and isinstance(js.get('resultados'), list) and isinstance(js.get('quantidadeTotal'), int)
+            and not isinstance(js.get('quantidadeTotal'), bool)):
+        return 'erro', 'HTTP 200 sem `resultados` e `quantidadeTotal`'
+    return 'ok', js
+
+
+def documentos_da_resposta(js: dict, raiz: str) -> list[dict]:
+    """Os votos e acórdãos da página que citam a raiz como CNPJ no trecho, já com medida e CPF mascarado."""
+    saida = []
+    for proc in js.get('resultados') or []:
+        for d in proc.get('resultados') or []:
+            if sem_acento(str(d.get('categoria') or '')).upper() not in ('VOTO', 'ACORDAO'):
+                continue
+            guid = str(d.get('guidDocumento') or '')
+            texto = mascarar_cpfs(limpar_texto(str(d.get('texto') or '')))
+            achado = achar_cnpj_da_raiz(texto, raiz)
+            if not achado or not GUID_RE.fullmatch(guid):
+                continue
+            cnpj, pos = achado
+            numero, dv, ano = (d.get(k) if d.get(k) is not None else proc.get(k) for k in ('numero', 'dv', 'ano'))
+            if not all(isinstance(x, int) for x in (numero, dv, ano)):
+                continue
+            titulo = str(d.get('titulo') or proc.get('titulo') or '')
+            quando = re.match(r'\d{4}-\d{2}-\d{2}', str(d.get('dataDocumento') or ''))
+            tr = trecho(texto, pos)
+            sessao = str(d.get('observacaoDocumento') or '').strip()[:200]
+            colegiado, relator = extrair_sessao(sessao)
+            saida.append({
+                'raiz': raiz, 'cnpj': cnpj, 'processo': f'{numero}-{dv}/{ano}', 'numero': numero, 'dv': dv, 'ano': ano,
+                'natureza': (titulo.split(' - ', 1)[1].strip()[:200] or None) if ' - ' in titulo else None,
+                'orgao': (str(d.get('orgao') or proc.get('orgao') or '').strip()[:200] or None),
+                'data': quando.group() if quando else None, 'sessao': sessao or None, 'relator': relator, 'colegiado': colegiado,
+                'guid': guid.lower(), 'categoria': str(d['categoria'])[:20],
+                'medida': classificar(tr, f'{cnpj[:2]}.{cnpj[2:5]}.{cnpj[5:8]}/{cnpj[8:12]}-{cnpj[12:]}'), 'trecho': tr})
+    return saida
+
+
+_ultima = 0.0
+
+
+def pedir(raiz: str, pagina: int) -> tuple[int, bytes | str]:
+    """Um POST ao TCE-RJ, no máximo um a cada PAUSA segundos. Rede caída volta como (0, motivo)."""
+    global _ultima
+    espera = PAUSA - (time.monotonic() - _ultima)
+    if espera > 0:
+        time.sleep(espera)
+    corpo = {'comTodasAsPalavras': formatar_raiz(raiz), 'naturezas': [], 'naturezasExcluidas': [], 'bases': {b: b == 'votos' for b in BASES},
+             'baseComplementar': 1, 'retornaTextoDocumento': True, 'pagina': pagina, 'quantidadePorPagina': 50}
+    req = urllib.request.Request(URL.format(p=pagina), json.dumps(corpo).encode(), {'Content-Type': 'application/json',
+                                 'User-Agent': 'portal-normas-doerj (carga diaria)'})
+    try:
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                return r.status, r.read()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read()
+    except (OSError, ValueError) as e:   # URLError, timeout e conexão derrubada são OSError
+        return 0, str(e)
+    finally:
+        _ultima = time.monotonic()
+
+
+def consultar(raiz: str) -> tuple[str, list[dict], int] | tuple[str, str]:
+    """('ok', votos, total) | ('vazio', [], 0) | ('erro', motivo). Pagina por quantidadeTotal (quantidadePaginas não é confiável)."""
+    docs: dict[str, dict] = {}
+    vistos = total = 0
+    for pagina in range(1, MAX_PAGINAS + 1):
+        tipo, js = interpretar_resposta(*pedir(raiz, pagina))
+        if tipo == 'erro':
+            return 'erro', str(js)
+        if tipo == 'vazio':
+            if pagina == 1:
+                return 'vazio', [], 0
+            break
+        total = js['quantidadeTotal']
+        vistos += len(js['resultados'])
+        for d in documentos_da_resposta(js, raiz):
+            docs.setdefault(d['guid'], d)
+        if not js['resultados'] or vistos >= total:
+            break
+    else:
+        print(f'TCE-RJ {raiz}: parou em {MAX_PAGINAS} páginas de {total} processos', file=sys.stderr)
+    return 'ok', list(docs.values()), total
+
+
+def raizes(conexao, lote: int) -> list[str]:
+    """Raízes de CNPJ dos contratos (Diário e SIGA): nunca consultadas primeiro, depois a consulta mais antiga."""
+    with conexao.cursor() as cur:
+        cur.execute('SELECT r.raiz FROM (SELECT LEFT(cnpj, 8) AS raiz FROM contratacao_empresa WHERE cnpj <> %s AND CHAR_LENGTH(cnpj) = 14'
+                    ' UNION SELECT LEFT(cnpj, 8) FROM siga_contrato WHERE CHAR_LENGTH(cnpj) = 14) r'
+                    ' LEFT JOIN tcerj_consulta c ON c.raiz = r.raiz ORDER BY c.raiz IS NOT NULL, c.consultado_em, r.raiz LIMIT %s', ('', lote))
+        return [r[0] for r in cur.fetchall() if re.fullmatch(r'\d{8}', r[0] or '')]
+
+
+COLUNAS = ('raiz', 'cnpj', 'processo', 'numero', 'dv', 'ano', 'natureza', 'orgao', 'data', 'sessao', 'relator', 'colegiado', 'guid', 'categoria', 'medida', 'trecho')
+
+
+def gravar(conexao, raiz: str, status: str, total: int, votos: list[dict]) -> None:
+    """Uma transação por raiz. 'ok' troca os votos da raiz; 'erro' só marca a consulta e mantém os votos e o total anteriores."""
+    agora = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    try:
+        with conexao.cursor() as cur:
+            if status == 'ok':
+                cur.execute('DELETE FROM tcerj_voto WHERE raiz = %s', (raiz,))
+                if votos:
+                    cur.executemany(f'INSERT INTO tcerj_voto ({",".join(COLUNAS)}) VALUES ({",".join(["%s"] * len(COLUNAS))})',
+                                    [tuple(v[c] for c in COLUNAS) for v in votos])
+                cur.execute('REPLACE INTO tcerj_consulta (raiz, consultado_em, total, status) VALUES (%s,%s,%s,%s)', (raiz, agora, total, 'ok'))
+            else:
+                cur.execute('INSERT INTO tcerj_consulta (raiz, consultado_em, total, status) VALUES (%s,%s,0,%s)'
+                            ' ON DUPLICATE KEY UPDATE consultado_em = VALUES(consultado_em), status = VALUES(status)', (raiz, agora, 'erro'))
+        conexao.commit()
+    except Exception:
+        conexao.rollback()
+        raise
+
+
+def carregar(conexao, lista: list[str], limite_s: float) -> dict:
+    inicio, res, seguidos = time.monotonic(), {'consultadas': 0, 'com_votos': 0, 'erros': 0}, 0
+    for raiz in lista:
+        if time.monotonic() - inicio > limite_s:
+            break
+        r = consultar(raiz)
+        if r[0] == 'erro':
+            res['erros'] += 1
+            seguidos += 1
+            gravar(conexao, raiz, 'erro', 0, [])
+            print(f'TCE-RJ {raiz}: erro, mantidos os votos anteriores. {r[1]}', file=sys.stderr)
+            if seguidos >= ERROS_SEGUIDOS:
+                print(f'TCE-RJ: {ERROS_SEGUIDOS} erros seguidos, lote interrompido (site fora?).', file=sys.stderr)
+                break
+            continue
+        seguidos = 0
+        votos, total = (r[1], r[2]) if r[0] == 'ok' else ([], 0)
+        gravar(conexao, raiz, 'ok', total, votos)
+        res['consultadas'] += 1
+        res['com_votos'] += bool(votos)
+    return res
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--carregar', action='store_true')
+    p.add_argument('--lote', type=int, default=600)
+    p.add_argument('--minutos', type=float, default=25)
+    p.add_argument('--raiz', nargs='*', help='força estas raízes (8 dígitos) em vez da fila')
+    a = p.parse_args()
+    if not a.carregar:
+        sys.exit(__doc__)
+    if a.raiz and not all(re.fullmatch(r'\d{8}', r) for r in a.raiz):
+        sys.exit('--raiz pede 8 dígitos')
+    c = ligar()
+    try:
+        print(carregar(c, a.raiz or raizes(c, a.lote), a.minutos * 60))
+    finally:
+        c.close()
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

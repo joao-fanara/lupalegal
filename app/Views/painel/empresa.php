@@ -54,6 +54,7 @@ foreach (['servidor_mesmo', 'servidor', 'ex_servidor'] as $k) {
     if (isset($risco['fatores'][$k])) { $servidores[] = [Empresas::PESOS[$k][1], $risco['fatores'][$k]]; }
 }
 $sancoes = $ficha['sancoes'] ?? Empresas::sancoesDe($raiz);
+$tcerj = $ficha['tcerj'] ?? Empresas::votosTcerj($raiz);   // votos do TCE-RJ que citam o CNPJ: contexto, fora do score
 $orgao = pn_orgao_citado();   // ?orgao=SIGLA: o órgão da denúncia; vem primeiro nos contratos e marca a sigla no bloco da triagem
 $modoResumo = ($_GET['resumo'] ?? '') === '1';
 $completa = ($_GET['completa'] ?? '') === '1';   // ficha sem recolher nada: é a versão que se imprime
@@ -65,7 +66,7 @@ if (!$risco || $valorSiga === null) {   // fora da fila (ou fila sem o total): s
     $vs = Banco::todos('SELECT SUM(valor_total) AS v, COUNT(*) AS n FROM siga_contrato WHERE cnpj LIKE ? AND CHAR_LENGTH(cnpj) = 14', [$raiz . '%'])[0] ?? [];
     $valorSiga = isset($vs['v']) ? (float) $vs['v'] : null; $nSiga = (int) ($vs['n'] ?? 0);
 }
-$triagem = ['cad' => $cad, 'sancoes' => $sancoes, 'orgaos' => $orgaosResumo, 'orgao' => $orgao, 'chave' => $chave, 'valor' => $valorSiga, 'n_siga' => $nSiga,
+$triagem = ['cad' => $cad, 'sancoes' => $sancoes, 'tcerj' => $tcerj, 'orgaos' => $orgaosResumo, 'orgao' => $orgao, 'chave' => $chave, 'valor' => $valorSiga, 'n_siga' => $nSiga,
     'n_fatores' => count($risco['fatores'] ?? []), 'n_vinc' => count($vinculos), 'links' => !$modoResumo];
 $contratosDiario = $ficha['contratos'] ?? [];
 if ($orgao !== '') {   // os do órgão citado primeiro (usort é estável: os demais ficam na ordem de antes); nada some da lista
@@ -131,6 +132,7 @@ if ($modoResumo) {
   <p class="apoio">Nenhuma sanção registrada.</p>
 <?php endif; ?>
 </section>
+<?= pn_tcerj_secao($tcerj, false, true) ?>
 <section class="painel" aria-labelledby="c-con"><h2 id="c-con"><?= e($tituloLin) ?></h2>
 <?php if ($mostrados): ?>
   <ul class="lista lista--fina">
@@ -179,7 +181,7 @@ if ($modoResumo) {
 $cortaDiario = max(10, count(array_filter($contratosDiario, static fn ($c) => pn_orgao_casa(pn_sigla_diario((string) $c['entidade']), $orgao))));
 $cortaSiga = max(10, count(array_filter($sigaContratos, static fn ($c) => pn_orgao_casa(pn_sigla_siga($c['unidade']), $orgao))));
 $lt = Empresas::linhaDoTempo($raiz, true, $ficha['contratos'] ?? [], $ficha['licitacoes'] ?? [], $sancoes);
-$temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $cortaSiga || count($lt) > 10;
+$temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $cortaSiga || count($lt) > 10 || count($tcerj['votos']) > 5;
 if ($temResto && !$completa): ?>
 <p class="nao-imprimir"><a class="botao" href="<?= e(pn_url_ficha($chave, $orgao, false, '', true)) ?>">Imprimir esta ficha</a> <span class="apoio">A impressão leva a ficha completa.</span></p>
 <p class="so-impressao apoio">Impresso em <?= date('d/m/Y H:i') ?>.</p>
@@ -314,6 +316,7 @@ $edicoesLt = Empresas::edicoesComparadas();
   <p class="apoio">Nenhuma sanção registrada.</p>
 <?php endif; ?>
 </section>
+<?= pn_tcerj_secao($tcerj, $completa, false) ?>
 <section class="painel" aria-labelledby="c-con"><h2 id="c-con">Contratos e atas <span class="apoio">(<?= count($contratosDiario) ?>)</span></h2>
 <?php if ($contratosDiario):
     $itemDiario = static function (array $c) use ($orgao): void { ?>

@@ -135,6 +135,7 @@ class PipelineTest(TestCase):
                 "doerj_siga.py",
                 "doerj_confirmar_cnpj.py",
                 "doerj_cgu.py",
+                "doerj_tcerj.py",
                 "doerj_pncp.py",
                 "doerj_pncp_contratos.py",
                 "doerj_acordos.py",
@@ -165,6 +166,8 @@ class PipelineTest(TestCase):
         # SIGA: baixa as extrações do dia na pasta de trabalho; se o site falhar, mantém os dados anteriores.
         self.assertEqual(comandos["doerj_siga.py"], ["--carregar", "--trabalho", str(contexto.trabalho / "siga")])
         self.assertEqual(comandos["doerj_cgu.py"], ["--carregar", "--trabalho", str(contexto.trabalho / "cgu")])
+        # TCE-RJ: lote de 600 raízes e no máximo 25 minutos por rodada, para caber no tempo do cron.
+        self.assertEqual(comandos["doerj_tcerj.py"], ["--carregar", "--lote", "600", "--minutos", "25"])
         self.assertEqual(comandos["doerj_pncp.py"], ["--carregar"])
         self.assertEqual(comandos["doerj_pncp_contratos.py"], ["--carregar"])
         # A confirmação de CNPJ grava (--aplicar) e vem logo depois do SIGA, que ela consulta.

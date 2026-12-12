@@ -2,6 +2,54 @@
 
 O menu compartilhado apresenta **Fluxos** no grupo **Cruzamentos**, com o mesmo destino no desktop e no celular.
 
+## Lente do controle externo (TCE-RJ como objeto de análise) — proposta em 11/12/2026
+
+Status: **pendente, bloqueado por decisão do usuário e por verificação de fontes**. Prioridade a definir. Nenhum código até a
+decisão.
+
+**Contexto (trazido pelo usuário, ainda não verificado nas fontes primárias):** as Operações Quinto do Ouro e Descontrole (2016–2017,
+desdobramentos da Lava Jato no Rio) apontaram um esquema em que conselheiros do TCE-RJ cobravam percentuais de empresas em troca de
+favorecimento na fiscalização de contratos (1999–2016). As ações penais tramitam no STJ (denúncia recebida em 2019; julgamento e
+condenação por lavagem em 2026, segundo o levantamento). Daí a pergunta: o painel trata o TCE-RJ como fonte de gabarito e de medida
+(seção "Decisões do TCE-RJ" da ficha); quem fiscaliza também precisa ser olhado.
+
+**O que a lente faria (alternativas, nenhuma escolhida):**
+
+| Alternativa | O que mostra | Risco principal |
+|---|---|---|
+| A. Decisões favoráveis em contratos depois judicializados | Empresas com contas ou contratos aprovados pelo TCE-RJ no período apurado (1999–2016) que aparecem nas ações penais ou em colaborações homologadas | Depende de lista de empresas tirada de decisão judicial; sem ela, vira suspeita por associação |
+| B. Decisões revistas | Votos do TCE-RJ depois anulados ou reformados (recurso, revisão, Judiciário), por empresa | Revisão é rotina processual; precisa de base de comparação para não acusar o normal |
+| C. Obras citadas nas operações | Contratos estaduais das obras nomeadas nas ações (ex.: Maracanã, Linha 4, PAC Favelas) e o que o TCE-RJ decidiu sobre eles | Cobertura do acervo para esses contratos antigos não medida |
+| D. Só aviso, sem lente | A ficha diz que ausência de medida do TCE-RJ não atesta regularidade (já entra com a seção "Decisões do TCE-RJ") | Nenhum; não responde à pergunta |
+
+**Regras, se for feita:**
+
+- Só entra fato com decisão judicial identificada (número do processo, tribunal, data); notícia é pista, não fonte. Nada de
+  inferência do tipo "o relator X decidiu, logo a decisão é suspeita".
+- A lente é sobre decisões, processos e empresas, não sobre pessoas: nenhum nome de conselheiro no painel, no score ou nos
+  registros de falso positivo (regra 5 de `docs/falsos-positivos.md`). A sigla do relator, que a API devolve, fica guardada só como
+  dado bruto do voto (`tcerj_voto.relator`), sem ligação a nome.
+- Fora do score até passar pela conferência do topo da fila e pela regra de falsos positivos.
+
+**A verificar antes de decidir:**
+
+1. Nas fontes primárias (STJ, MPF), a situação de cada ação penal: recebimento da denúncia, julgamento, condenações e recursos.
+   Divergência já vista: o Acórdão 083874/2024-PLEN do TCE-RJ (sessão de 11/12/2024, assinado em 20/12/2024) traz um dos
+   conselheiros citados no levantamento como "Presidente em exercício", e o levantamento o chama de ex-conselheiro.
+2. Se a Pesquisa Textual cobre votos de 1999–2016 (a API foi testada só com votos de 2018 a 2026).
+3. Se alguma decisão judicial lista as empresas e os contratos envolvidos (sem isso, as alternativas A e C ficam sem base).
+
+**Critério de aceitação (quando houver decisão):** cada item da lente mostra a decisão judicial de origem com número e data; nenhum
+item depende de nome de pessoa; nenhuma empresa aparece por associação sem decisão que a cite.
+
+## Decisões do TCE-RJ na ficha da empresa — 11/12/2026
+
+| # | Requisito | Critério de aceite |
+|---|---|---|
+| RF-TCE-1 | A ficha da empresa, o resumo de triagem e o bloco "Para a triagem" mostram os votos e acórdãos do TCE-RJ que citam o CNPJ da empresa, com a medida classificada (pagamento, débito, multa, menção, autora), órgão, natureza, data, sessão, relator (sigla) e link do PDF. **Fora do score**: nenhum fator, nenhum peso. | `tests/provar_painel_http.php`: seção `c-tce` com contagem, rótulos, link com "indentificador", rodapé "Fora do score", ordem (pagamento antes de autora), linha do bloco, empresa sem consulta = "Ainda não consultado", score inalterado. |
+| RF-TCE-2 | O casamento é só pelo CNPJ (raiz) escrito no próprio trecho do voto; empresa autora do pedido nunca aparece como alvo; CPF nunca é gravado; só VOTO e ACÓRDÃO. | `tests/test_doerj_tcerj.py` (classificação, mascaramento, descarte sem a raiz, filial aceita, categoria eTCERJ ignorada). |
+| RF-TCE-3 | A coleta diária (600 raízes, 2 s entre pedidos) trata 200 sem o formato como erro e 400 "sem resultados" como vazio; erro mantém os votos anteriores e 5 erros seguidos param o lote sem derrubar o cron. | `test_doerj_tcerj.py::test_interpretar_resposta`; `tests/test_doerj_cron.py` (etapa no cron). |
+
 ## Exploração dos fluxos estaduais — 03/12/2026
 
 O gráfico (04/12/2026) é de halteres, uma linha por empresa com o ponto do ano anterior e o do ano atual, com escala fixa de 0 a 100% do total da unidade, seleção das empresas na ordem escolhida e o saldo agregado em Demais fornecedores.
