@@ -475,7 +475,7 @@ if (!function_exists('pn_nivel')) {
 
     function pn_tcerj_item(array $v): string
     {
-        $dados = array_filter([(string) $v['orgao'], (string) $v['natureza'], $v['data'] ? data_br($v['data']) : '', (string) $v['sessao'],
+        $dados = array_filter([(string) $v['orgao'], (string) $v['natureza'], $v['data'] ? data_br($v['data']) : '', trim((string) preg_replace('/\s*Relator:\s*\S+/', '', (string) $v['sessao'])),   // o relator vem à parte, logo depois
             !empty($v['relator']) ? 'relator ' . $v['relator'] : ''], static fn ($x) => $x !== '');
         return '<li><strong>' . e(pn_tcerj_medidas()[$v['medida']] ?? 'Citada no voto') . '</strong> <span class="apoio">' . e(implode(' · ', $dados)) . '</span>'
             . '<blockquote class="tcerj-trecho apoio">' . e((string) $v['trecho']) . '</blockquote>'

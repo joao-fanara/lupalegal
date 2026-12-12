@@ -966,7 +966,7 @@ try {
     $semVoto = "INSERT INTO tcerj_voto (raiz,cnpj,processo,numero,dv,ano,natureza,orgao,data,sessao,relator,colegiado,guid,categoria,medida,trecho) VALUES ";
     $pdo->exec($semVoto . "('29962016','29962016000167','112728-7/2024',112728,7,2024,'REPRESENTAÇÃO - ORDINÁRIA','SEPM - SECRETARIA','2023-03-15','Sessão de 15/03/2023-O-PLEN','ASM','O-PLEN','39b0283a-95d5-43fa-b774-164adbb3de35','VOTO','mencao','COMUNICAÇÃO à ALFA LTDA, CNPJ 29.962.016/0001-67 <b>negrito</b>'),"
         . "('29962016','29962016000167','100644-5/2022',100644,5,2022,'DENÚNCIA','FS - FUNDAÇÃO SAÚDE','2025-01-10','Sessão de 10/01/2025-O-PLEN','MMW','O-PLEN','49b0283a-95d5-43fa-b774-164adbb3de35','VOTO','autora','Representação formulada pela ALFA LTDA, CNPJ 29.962.016/0001-67'),"
-        . "('29962016','29962016000167','112728-7/2024',112728,7,2024,'REPRESENTAÇÃO - ORDINÁRIA','SEPM - SECRETARIA','2024-05-10','Sessão de 10/05/2024-O-PLEN','MMW','O-PLEN','59b0283a-95d5-43fa-b774-164adbb3de35','VOTO','pagamento','se abstenha de realizar pagamentos à ALFA LTDA (CNPJ 29.962.016/0001-67)')");
+        . "('29962016','29962016000167','112728-7/2024',112728,7,2024,'REPRESENTAÇÃO - ORDINÁRIA','SEPM - SECRETARIA','2024-05-10','Sessão de 10/05/2024-O-PLEN Relator:MMW','MMW','O-PLEN','59b0283a-95d5-43fa-b774-164adbb3de35','VOTO','pagamento','se abstenha de realizar pagamentos à ALFA LTDA (CNPJ 29.962.016/0001-67)')");
     $limparCache();
     $rTce = $req('/painel/empresa/29962016', null, $cookie);
     $secTce = str_contains($rTce['corpo'], 'id="c-tce"') ? explode('</section>', explode('id="c-tce"', $rTce['corpo'])[1])[0] : '';
