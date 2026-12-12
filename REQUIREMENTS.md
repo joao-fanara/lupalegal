@@ -106,9 +106,23 @@ representação da SGE contra o INEA). A sequência, toda em documento do própr
 | 16/09/2026 | O relator vota pela retificação e retorno nos quatro processos; o voto-revisor de 03/08 fica registrado como vencido | Ata de 16/09/2026 |
 
 Portanto ele **não votou** em 16/09/2026: o documento dessa data é o voto escrito antes do afastamento, registrado como vencido
-quando o processo voltou à pauta. Desde 17/08/2026 ele não aparece votando. A ata não diz **qual** decisão judicial, de que
-tribunal nem com que número. Não verificado: se é a perda do cargo da APn 927 (o STJ e o MPF não dão o nome do condenado), um
-afastamento cautelar na APn 897 ou outra decisão; e se ela é definitiva. Não ligar o afastamento a uma ação sem ler a decisão.
+quando o processo voltou à pauta. Desde 17/08/2026 ele não aparece votando.
+
+**Quem é e por que voltou (12/12/2026).** As notícias oficiais do STJ (03/10/2025, 21/10/2025 e 05/02/2026) e do MPF (04/02/2026)
+dão o nome do réu da APn 927. É o mesmo nome do gabinete que assina o voto acima: o conselheiro condenado em 04/02/2026 a 13 anos,
+com perda do cargo, é este. Nenhuma dessas quatro notícias fala de afastamento, retorno, habeas corpus ou trânsito em julgado.
+Na ata de 15/10/2025 ele já estava de volta ao Plenário e diz, na própria fala, que esteve "afastado há muito tempo". Então
+participou de sessões depois de ser condenado e antes de ser afastado de novo (fevereiro a agosto de 2026).
+
+| Afirmação | Situação |
+|---|---|
+| Voltou em 09/2025 por habeas corpus concedido no STF | **Só imprensa**; a decisão não foi achada no STF |
+| Em 08/2026 o STF revogou a decisão que permitiu a volta | **Só imprensa** ([BandNews, 07/08/2026](https://www.band.com.br/bandnews-fm/rio-de-janeiro/noticias/ministro-do-stf-revoga-decisao-que-permitiu-volta-de-graciosa-ao-tce-rj-202608071607)); não achada no STF |
+| Em 14/08/2026 a relatora da APn 927 no STJ voltou a afastá-lo e oficiou o TCE-RJ | **Só imprensa** ([Bahia Notícias](https://www.bahianoticias.com.br/justica/noticia/75149-stj-afasta-conselheiro-do-tce-rj-que-havia-retornado-apos-condenacao-por-lavagem-de-dinheiro), [Tempo Real RJ](https://temporealrj.com/stj-manda-tce-rj-cumprir-afastamento-graciosa/)); combina com a ata de 17/08 ("decisão judicial"), mas a decisão não foi lida |
+| A remuneração continua; cabe recurso da condenação | **Só imprensa** |
+
+A ata não diz qual decisão judicial, de que tribunal nem com que número. A versão da imprensa combina com as datas das atas,
+mas continua sem fonte primária.
 
 **Consequência para a lente:** sem decisão judicial que nomeie empresas e contratos, as alternativas A e C continuam sem base. O que
 existe de verificável é a moldura (período 1999–2016, percentuais sobre contratos estaduais), que serve à alternativa D e ao aviso
