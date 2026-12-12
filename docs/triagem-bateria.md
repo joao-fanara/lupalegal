@@ -124,3 +124,21 @@ na linha do tempo; pedido à sessão de UX, dona do bloco. Depois, rodar a bater
 
 **Ficam para depois, pela ordem do que a medição mostrou:** sanção de empresa fora do acervo (busca no CEIS/CNEP mesmo sem contrato);
 OSS e contratos de gestão; sócio servidor sem CPF (depende de base com CPF parcial, não confirmada).
+
+## Rodada TCE (11/12/2026): casos de outro órgão de controle
+
+Primeiros casos que não vêm da CGE-RJ: `dados/triagem/bateria-tce.csv` (fora do Git), tirados do Acórdão 083874/2024-PLEN do
+TCE-RJ (processo 112.728-7/24) e de uma cautelar citada nele. São **cautelares, sem mérito julgado**: indício apurado, não condenação.
+Os dois casos municipais citados no acórdão (Câmara de Itaboraí, Prefeitura de São João de Meriti) ficaram fora: o acervo é estadual.
+
+**Defeito achado antes da medição:** `tools/medir_triagem.php` ainda batia em `doerj.rio`, que hoje responde 301 em `/painel`
+para `lupalegal.rio`. A primeira execução devolveu 301 em tudo e zero empresas, sem erro. Corrigido o endereço base. 301 não é resposta.
+
+| Caso | Busca | Ficha |
+|---|---|---|
+| T01 Empresa P (SEIOP, contrato 054/2022, asfalto fino) | "empresa p": 1º lugar; "empresa p asfalto campos": nenhum nome igual | 14 contratos com a SEIOP; 4 sanções (multa FAETEC 09/05/2025 no fator) |
+| T02 Empresa Q (SEPM, rádios não instalados nos blindados) | "empresa q": 1 resultado, a empresa; com "blindado": nenhum nome igual | 11 contratos com a SEPM; impedimento pela própria SEPM em 28/04/2023; Receita: inapta desde 06/07/2026 |
+
+O gabarito de T02 (raiz 33101177) saiu do acervo, não do acórdão: razão social idêntica e contratos com a SEPM.
+As duas falhas de busca têm a mesma causa: termo da denúncia que não está no nome ("asfalto", "blindado") zera o resultado.
+Achado do TCE é de execução (medição, entrega), que nenhum fator do painel mede; o que a ficha entrega é o contrato com o órgão e a sanção.

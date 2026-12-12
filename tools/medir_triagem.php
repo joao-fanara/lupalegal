@@ -13,7 +13,7 @@ require 'app/PainelAcesso.php';
 $token = PainelAcesso::criar('Bateria de triagem', 'Claude Code', 1, 'bateria-triagem');
 $idAcesso = (int) Banco::valor("SELECT MAX(id) FROM painel_acesso WHERE criado_por = 'bateria-triagem'");
 register_shutdown_function(static function () use ($idAcesso) { PainelAcesso::revogar($idAcesso, 'bateria-triagem'); fwrite(STDERR, "link revogado\n"); });
-$base = 'https://doerj.rio';
+$base = 'https://lupalegal.rio';   // o painel saiu do doerj.rio (que responde 301 em /painel); 301 não é resposta
 $jar = tempnam(sys_get_temp_dir(), 'bt');
 $get = static function (string $url) use ($jar): array {
     $c = curl_init($url);
