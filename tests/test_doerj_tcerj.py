@@ -96,10 +96,28 @@ class TcerjTest(TestCase):
         self.assertEqual(t.classificar('aplicação de multa à empresa X, CNPJ 04.216.957/0001-20'), 'multa')
         self.assertEqual(t.classificar(COMUNICACAO.replace('<mark class="highlight">', '').replace('</mark>', '')), 'mencao')
 
+    def test_medida_so_na_janela_da_empresa(self):
+        # Padrões dos votos reais da bateria (11/12/2026), com nomes trocados.
+        consorcio = ('Pela CITAÇÃO do Sr. Fulano, e do Consórcio A/B, CNPJ 16.805.990/0001-75, constituído pelas empresas A S/A, '
+                     'CNPJ 04.216.957/0001-20, e B Ltda, CNPJ 01.868.396/0001-56, na figura de seus representantes legais')
+        self.assertEqual(t.classificar(consorcio, '04.216.957/0001-20'), 'mencao')   # a citação é do consórcio
+        self.assertEqual(t.classificar(consorcio, '16.805.990/0001-75'), 'debito')
+        licitacao = 'despesas do Contrato nº 037/2020, decorrente da Dispensa de licitação nº 030/20; IV.3- EMPRESA X - CNPJ 04.216.957/0001-20'
+        self.assertEqual(t.classificar(licitacao), 'mencao')   # 'licitação' contém 'citação'
+        considerando = ('compras entre a Prefeitura e as empresas Y, CNPJ no 27.892.619/0001-04 e X, CNPJ no 04.216.957/0001-20 para '
+                        'aquisição de testes; Considerando que o pagamento com sobrepreço poderá resultar na imputação de débito aos responsáveis')
+        self.assertEqual(t.classificar(considerando, '04.216.957/0001-20'), 'mencao')
+        responsavel = 'I.2 Responsável 2: Sr. Fulano, CPF ***634797**, Secretário; I.3 Responsável 3: X EIRELI, CNPJ 04.216.957/0001-20, na pessoa de'
+        self.assertEqual(t.classificar(responsavel), 'debito')
+        solidarios = ('com o Sr. Fulano, CPF nº. ***314397**, Assessor; com o INSTITUTO X, CNPJ nº. 04.216.957/0001-20; e com a empresa Y, '
+                      'CNPJ nº. 30.284.142/0001-99, o montante de 51.325,92 UFIR-RJ; b) Sr. Beltrano')
+        self.assertEqual(t.classificar(solidarios, '04.216.957/0001-20'), 'debito')
+        self.assertEqual(t.classificar('o montante de 10 UFIR; b) com a empresa X, CNPJ 04.216.957/0001-20; c) outro'), 'mencao')
+
     def test_autora_so_vale_antes_do_cnpj(self):
         # "formulada por" depois do CNPJ não torna a empresa autora; e longe demais (mais de 120 caracteres) também não.
         self.assertEqual(t.classificar('suspenda os pagamentos à X, CNPJ 04.216.957/0001-20, na representação formulada por Y'), 'pagamento')
-        longe = 'formulada por Z ' + 'x' * 130 + ' empresa X, CNPJ 04.216.957/0001-20; retenha os valores'
+        longe = 'formulada por Z ' + 'x' * 130 + ' empresa X, CNPJ 04.216.957/0001-20, retenha os valores'
         self.assertEqual(t.classificar(longe), 'pagamento')
 
     def test_comunicacao_dos_votos_reais_vira_mencao(self):

@@ -51,7 +51,9 @@ AUTORA = re.compile(r'formulada por|formulada pela|oferecida por|interposta por|
 PAGAMENTO = re.compile(r'abstenh[ae](?:-se)? de (?:(?:efetuar|realizar|promover) )?(?:(?:novos|quaisquer|qualquer) )?pagamento'
                        r'|nao efetue pagamento|suspen(?:da|sao|der) (?:imediatamente )?(?:dos |de |os )?(?:empenhos e )?pagamentos'
                        r'|\bretenha|retencao|retendo')
-DEBITO = re.compile(r'debito|ressarcimento|tomada de contas|citacao|dano ao erario|solidariamente')
+DEBITO = re.compile(r'\bdebito|\bressarcimento|\btomada de contas|\bcitacao|\bdano ao erario|\bsolidariamente')   # \b: 'licitacao' contém 'citacao'
+RESPONSAVEL = re.compile(r'\bresponsavel\s*\d+\s*[:\-]')   # 'I.3 Responsável 3: EMPRESA, CNPJ ...': parte arrolada no débito
+FIM_DO_ITEM = re.compile(r'\.\s+(?=[A-ZÀ-Ú])|;\s*(?:[a-z]\)|[IVXivx]+\s*[-.)–]|\d+(?:\.\d+)*\s*[-.)–])')   # '. Frase', '; b)', '; II -', '; 12 -' ('nº. 30' não corta)
 
 
 def formatar_raiz(raiz: str) -> str:
@@ -97,18 +99,36 @@ def trecho(texto: str, pos: int, tamanho: int = 18, meia: int = 300) -> str:
     return (('… ' if ini > 0 else '') + ' '.join(texto[ini:fim].split()) + (' …' if fim < len(texto) else ''))[:700]
 
 
+def janela_da_empresa(trecho_: str, ini: int, fim: int) -> str:
+    """O pedaço do trecho que fala da empresa cujo CNPJ ocupa [ini, fim). Para trás, até o CNPJ de outra parte (o que vem antes dele
+    é dela: o consórcio citado, a outra contratada); para frente, até o próximo CNPJ ou o fim da frase (';' ou '. ').
+    Medido em 11/12/2026 nos 36 votos com medida da bateria: a janela inteira dava débito à integrante de consórcio citado e ao
+    "considerando" sobre sobrepreço de outra compra."""
+    antes = trecho_[:ini]
+    outros = list(CNPJ_RE.finditer(antes))
+    if outros:
+        antes = antes[outros[-1].end():]
+    depois = trecho_[fim:]
+    corte = re.search(CNPJ_RE.pattern + r'|;|\.\s', depois)
+    return antes + ' ' + (depois[:corte.start()] if corte else depois)
+
+
 def classificar(trecho_: str, cnpj: str | None = None) -> str:
-    """A medida que o trecho indica para a empresa. Ordem importa: quem pede (autora) vem antes de tudo, para a empresa autora
-    de uma representação não aparecer como alvo de medida (proteção contra falso positivo)."""
+    """A medida que o trecho indica para a empresa, lida só na janela dela (janela_da_empresa). Ordem importa: quem pede (autora)
+    vem antes de tudo, para a empresa autora de uma representação não aparecer como alvo de medida (proteção contra falso positivo)."""
     m = re.escape(cnpj) if cnpj else CNPJ_RE.pattern
     achado = re.search(m, trecho_)
-    pos = achado.start() if achado else len(trecho_) // 2
-    if AUTORA.search(sem_acento(trecho_[max(0, pos - 120):pos])):
+    if not achado:
+        return 'mencao'
+    if AUTORA.search(sem_acento(trecho_[max(0, achado.start() - 120):achado.start()])):
         return 'autora'
-    t = sem_acento(trecho_)
+    t = sem_acento(janela_da_empresa(trecho_, achado.start(), achado.end()))
     if PAGAMENTO.search(t):
         return 'pagamento'
-    if DEBITO.search(t):
+    item = trecho_[achado.end():]
+    fim = FIM_DO_ITEM.search(item)
+    item = sem_acento(item[:fim.start()] if fim else item)   # devedores solidários: '...com a EMPRESA, CNPJ X; e com a Y, CNPJ Z, o montante de ...'
+    if DEBITO.search(t) or RESPONSAVEL.search(sem_acento(trecho_[max(0, achado.start() - 120):achado.start()])) or re.search(r'\bo montante\b', item):
         return 'debito'
     if 'multa' in t:
         return 'multa'
