@@ -1,5 +1,5 @@
 <!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
-<p>Código: <code>app/Views/painel/empresa.php</code>, <code>app/Views/painel/_pecas.php</code>, <code>app/Views/painel/_grafo.php</code> e, em <code>app/Empresas.php</code>, <code>ficha</code>, <code>linhaDoTempo</code>, <code>coincidenciasTempo</code>, <code>doacoes</code>, <code>indicioA</code>, <code>capacidadeEconomica</code>, <code>inexigibilidades</code>.
+<p>Código: <code>app/Views/painel/empresa.php</code>, <code>app/Views/painel/_pecas.php</code>, <code>app/Views/painel/_grafo.php</code> e, em <code>app/Empresas.php</code>, <code>ficha</code>, <code>linhaDoTempo</code>, <code>coincidenciasTempo</code>, <code>doacoes</code>, <code>indicioA</code>, <code>capacidadeEconomica</code>, <code>inexigibilidades</code>, <code>sociosEmSancionadas</code>, <code>fraseSocioSancionada</code>.
 Os fatores e a pontuação da ficha são os do <a href="/painel/auditoria?doc=02-score-empresa">score por empresa</a>. Esta página cobre o que a ficha calcula <strong>além</strong> do score. Quase tudo aqui é <strong>contexto fora do score</strong>: não soma pontos.
 Cada <code>[FIC-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
 <p>A função <code>Empresas::ficha</code> também calcula alertas, troca de nome, pistas de CNPJ e o gráfico de vigências, mas a ficha <strong>do painel</strong> não os mostra (são da ficha pública <code>/empresas/...</code>), por isso ficam fora daqui.</p>
@@ -96,8 +96,20 @@ Cada <code>[FIC-nn]</code> está no <a href="/painel/auditoria/regras.json">cat�
 <td>Todos os pares da raiz no cálculo do governo inteiro; dono em comum primeiro, depois mais órgãos em comum [<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-12">FIC-12</a>]</td>
 </tr>
 <tr>
+<td>Sócio em comum com empresa sancionada</td>
+<td>Contexto, <strong>fora do score</strong>, só com sessão. Pessoa (nome e CPF mascarado) sócia da raiz e de outra raiz que não é ente público e tem sanção (SIGA ou CEIS/CNEP); a frase compara a entrada e a saída da pessoa na outra empresa com a data da sanção mais grave [<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-28">FIC-28</a>]. Depois de "Vínculos com outras contratadas" e antes de "Sanções"; fora do resumo de triagem e de toda página pública</td>
+</tr>
+<tr>
+<td>Decisões do TCE-RJ e cobertura da coleta</td>
+<td>Votos e acórdãos que citam o CNPJ da raiz (<code>tcerj_voto</code>), contexto <strong>fora do score</strong>, com a classificação automática avisada na tela. A página <code>/painel/tcerj</code> (só com sessão) mostra a cobertura da coleta: elegíveis, consultas por status, idade da última consulta válida e descartes; leitura pura, nada ali muda score, fila ou classificação</td>
+</tr>
+<tr>
 <td>Servidores com nome igual</td>
 <td>Só aparece quando o fator de servidor existe no score [<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-13">FIC-13</a>]</td>
+</tr>
+<tr>
+<td>Preço de medicamento</td>
+<td>Contexto, <strong>fora do score</strong>. Compras de comprimido e cápsula da empresa (<code>preco_medicamento</code>, migração 059, carregada por <code>tools/doerj_preco_medicamento.py</code>) que ficaram <strong>1,5 vez ou mais</strong> acima da mediana nacional do Banco de Preços em Saúde no mesmo ano (só com 5 ou mais compras) <strong>ou</strong> acima do menor preço pago por outra contratação do Estado no mesmo ano. Até 20 linhas, ordenadas pelo excesso estimado <code>(preço - referência) x quantidade</code> (com as duas referências, usa a maior); o resumo diz quantas das compras com comparação destoam. Seção só aparece se alguma destoa. Genérico e marca, importação por falta do produto e compra pequena explicam parte das diferenças, e o SIGA não informa a marca. [<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-27">FIC-27</a>] <code>PrecoMedicamento::daEmpresa</code></td>
 </tr>
 <tr>
 <td>Sócios</td>

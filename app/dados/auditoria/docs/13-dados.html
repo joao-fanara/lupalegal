@@ -9,7 +9,7 @@ Regra do projeto: <strong>200 não é sucesso</strong>. Cada coleta confere o co
     Q -- sim --&gt; EX[&quot;doerj_extrair.py: texto em matérias&lt;br/&gt;doerj_temas.py: classificação&quot;]
     EX --&gt; BK[&quot;Backup compactado do banco [DAD-02]&quot;]
     BK --&gt; CA[&quot;doerj_carregar.py: carga das matérias&lt;br/&gt;doerj_titulares.py: titulares das pastas&quot;]
-    CA --&gt; SEQ[&quot;Em ordem [DAD-03]:&lt;br/&gt;1. relações&lt;br/&gt;2. prazos&lt;br/&gt;3. contratações (empresa e CNPJ dos extratos)&lt;br/&gt;4. SIGA (contratos e sanções do Estado)&lt;br/&gt;5. confirmação de CNPJ&lt;br/&gt;6. CGU (CEIS e CNEP)&lt;br/&gt;7. PNCP compras (prazo de propostas)&lt;br/&gt;8. PNCP contratos (prazo de publicação)&lt;br/&gt;9. acordos&lt;br/&gt;10. entidade do cargo&quot;]
+    CA --&gt; SEQ[&quot;Em ordem [DAD-03]:&lt;br/&gt;1. relações&lt;br/&gt;2. prazos&lt;br/&gt;3. contratações (empresa e CNPJ dos extratos)&lt;br/&gt;4. SIGA (contratos e sanções do Estado)&lt;br/&gt;5. confirmação de CNPJ&lt;br/&gt;6. CGU (CEIS e CNEP) e responsabilização de empresas (Diário)&lt;br/&gt;7. PNCP compras (prazo de propostas)&lt;br/&gt;8. PNCP contratos (prazo de publicação)&lt;br/&gt;9. acordos&lt;br/&gt;10. entidade do cargo&quot;]
     SEQ --&gt; OUT[&quot;Créditos suplementares e pessoal&lt;br/&gt;(fora do escopo do painel; pessoal alimenta o fator servidor)&quot;]
     OUT --&gt; AQ[&quot;aquecer_interno.php: recálculo dos caches [DAD-04]&quot;]
     AQ --&gt; CNT[&quot;Contagens finais&quot;]</code></pre></details></figure>

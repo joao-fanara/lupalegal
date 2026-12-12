@@ -1,6 +1,6 @@
 <!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
 <p>Tradução da lógica do painel em fluxogramas, para que pessoas e outros sistemas possam auditar <strong>como o painel decide</strong>: quem entra, que regra marca cada fator, quanto ele pesa e o que tira um caso da fila.</p>
-<p>Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (<code>EMP-23</code>, <code>CON-15</code>...) que aponta o arquivo, a função, o trecho literal e a linha no <a href="/painel/auditoria/regras.json">catálogo <code>regras.json</code></a> (218 regras).</p>
+<p>Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (<code>EMP-23</code>, <code>CON-15</code>...) que aponta o arquivo, a função, o trecho literal e a linha no <a href="/painel/auditoria/regras.json">catálogo <code>regras.json</code></a> (237 regras).</p>
 <h2 id="mapa-dos-documentos">Mapa dos documentos</h2>
 <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
 <thead>
@@ -26,13 +26,13 @@
 </tr>
 <tr>
 <td><a href="/painel/auditoria?doc=03-fatores-empresa">03-fatores-empresa</a></td>
-<td>Os 21 fatores por empresa, um a um</td>
+<td>Os 25 fatores por empresa, um a um</td>
 <td><code>/painel/empresa/...</code></td>
-<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-04">EMP-04</a>..28</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-04">EMP-04</a>..28, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-42">EMP-42</a>..44</td>
 </tr>
 <tr>
 <td><a href="/painel/auditoria?doc=04-score-contrato">04-score-contrato</a></td>
-<td>Montagem do contrato e os 14 fatores por contrato</td>
+<td>Montagem do contrato e os 19 fatores por contrato</td>
 <td><code>/painel/contratos</code>, <code>/painel/contrato</code></td>
 <td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-01">CON-01</a>..26</td>
 </tr>
@@ -120,7 +120,7 @@
 <h2 id="versao-interativa-archify">Versão interativa (archify)</h2>
 <p><a href="/painel/auditoria/archify/painel-visao-geral.html" target="_blank" rel="noopener"><code>archify/painel-visao-geral.html</code></a> mostra as partes do sistema que alimentam o painel: fontes, coleta, banco, cache, funções, acesso por link e área interna. Clicar em "Funções do painel" abre <a href="/painel/auditoria/archify/painel-funcoes.html" target="_blank" rel="noopener"><code>archify/painel-funcoes.html</code></a>, com as funções de dados de cada tela, a rota e as ligações entre elas, inclusive a dúvida pelo link e a decisão na área interna. Ficam de fora as telas que só explicam (<code>/painel/como-funciona</code>, <code>/painel/manual</code>, <code>/painel/auditoria</code>) e as rotas utilitárias (<code>/painel/entrar</code>, <code>/painel/busca</code>, <code>/painel/tema</code>), que estão no documento 01.</p>
 <p>Cada caixa cita no máximo três trechos de código, sempre uma definição (função, constante, tabela) ou um trecho com início e fim, escolhidos em <a href="archify/ancoras.json"><code>archify/ancoras.json</code></a>. As linhas não são escritas à mão: <code>python tools/archify_painel.py</code> calcula-as do código, exige que o código citado seja igual ao do commit fixado nos links, gera as duas páginas em pt-BR com o archify na versão fixada no script (3.3.5, de github.com/tt-a1i/archify) e grava <a href="archify/autenticacao.json"><code>archify/autenticacao.json</code></a> com gerador, versão, commit, data e SHA-256 de cada arquivo. A geração é determinística: refazer no mesmo commit dá o mesmo SHA-256. <code>python tools/archify_painel.py --verificar</code> (e <code>tests/test_archify.py</code>) confere tudo sem Node. Os textos da interface vêm de <a href="archify/pt-BR.json"><code>archify/pt-BR.json</code></a>, feito a partir de <code>examples/locales/pt.json</code> do archify (Apache-2.0) e completado neste projeto.</p>
-<p>As páginas são material de triagem, não prova: os cartões repetem as ressalvas (pesos escolhidos pelo projeto, valor alto sem ponderar materialidade, PDF do Diário sem valor legal, limite da pseudonimização do pacote para IA). A ficha de quem responde pela peça, e do que ainda não existe, está em <a href="autenticacao.json"><code>autenticacao.json</code></a> e na tela Auditoria, em "Autenticação da peça".</p>
+<p>As páginas são material de triagem, não prova: os cartões repetem as ressalvas (pesos escolhidos pelo projeto, valor contratado só como contexto, sem pontos; nível alto só com dois tipos de sinal, PDF do Diário sem valor legal, limite da pseudonimização do pacote para IA). A ficha de quem responde pela peça, e do que ainda não existe, está em <a href="autenticacao.json"><code>autenticacao.json</code></a> e na tela Auditoria, em "Autenticação da peça".</p>
 <h2 id="no-painel">No painel</h2>
 <p>Estes documentos aparecem para quem tem o link do painel em <strong>Ajuda → Auditoria</strong> (<code>/painel/auditoria</code>), com os fluxogramas já desenhados, o catálogo com filtro por tema e palavra, a cobertura das telas e os arquivos para outros sistemas. A tela é gerada por <code>python tools/auditoria_painel.py</code> (<code>--desenhar</code> quando um fluxograma muda; precisa do mermaid-cli) e o teste <code>tests/test_auditoria_painel.py</code> falha se ela ficar atrás destes arquivos.</p>
 <h2 id="como-ler-um-fluxograma">Como ler um fluxograma</h2>

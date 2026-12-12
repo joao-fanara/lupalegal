@@ -33,12 +33,14 @@ Os fatores, um a um, estão em <a href="/painel/auditoria?doc=03-fatores-empresa
     E2 -- sim --&gt; E2A[&quot;Remove recem_aberta, sucessao&lt;br/&gt;e sucede_sancionada&quot;]
     E2 -- não --&gt; REV
     E2A --&gt; REV[&quot;Aplica revisões dos analistas [EMP-31]&lt;br/&gt;falso positivo: fator sai da conta e aparece riscado&lt;br/&gt;dúvida: fator continua contando&quot;]
-    REV --&gt; E3{&quot;Sobrou fator ou há fator descartado? [EMP-32]&quot;}
-    E3 -- não --&gt; FORA2[&quot;Não entra na fila&quot;]
-    E3 -- sim --&gt; G[&quot;Só o mais grave de cada grupo [EMP-33]&quot;]
+    REV --&gt; G[&quot;Só o mais grave de cada grupo [EMP-33]&quot;]
     G --&gt; PT[&quot;Pontos = soma dos pesos, teto 100 [EMP-34]&quot;]
-    PT --&gt; NV{&quot;Pontos [EMP-35]&quot;}
-    NV -- &quot;50 ou mais&quot; --&gt; A[&quot;alto&quot;]
+    PT --&gt; E3{&quot;Zero pontos, sem fator descartado nem em dúvida? [EMP-32]&quot;}
+    E3 -- sim --&gt; FORA2[&quot;Não entra na fila&lt;br/&gt;(a ficha abre e mostra o valor)&quot;]
+    E3 -- não --&gt; NV{&quot;Faixa dos pontos [EMP-35]&quot;}
+    NV -- &quot;50 ou mais&quot; --&gt; CV{&quot;Sinais de 2 perguntas diferentes&lt;br/&gt;ou violação objetiva? [EMP-38]&quot;}
+    CV -- sim --&gt; A[&quot;alto&quot;]
+    CV -- não --&gt; M
     NV -- &quot;25 a 49&quot; --&gt; M[&quot;médio&quot;]
     NV -- &quot;até 24&quot; --&gt; B[&quot;baixo&quot;]
     A --&gt; ORD[&quot;Fila: pontos decrescentes,&lt;br/&gt;empate pelo valor no SIGA [EMP-36]&quot;]
@@ -53,15 +55,23 @@ Os fatores, um a um, estão em <a href="/painel/auditoria?doc=03-fatores-empresa
     end
     subgraph SU[&quot;Sucessão&quot;]
         direction LR
-        u1[&quot;sucede_sancionada +30&quot;] --&gt; u2[&quot;sucessao +15&quot;]
+        u1[&quot;sucede_sancionada +30&quot;] --&gt; u2[&quot;sucessao +0 (contexto)&quot;]
     end
     subgraph SV[&quot;Sócio com nome de servidor&quot;]
         direction LR
-        v1[&quot;servidor_mesmo +25&quot;] --&gt; v2[&quot;servidor +12&quot;] --&gt; v3[&quot;ex_servidor +6&quot;]
+        v1[&quot;servidor_mesmo +25&quot;] --&gt; v2[&quot;servidor +12&quot;] --&gt; v3[&quot;ex_servidor +0 (contexto)&quot;]
+    end
+    subgraph CL[&quot;Concorrente ligado&quot;]
+        direction LR
+        c1[&quot;concorrente_ligado_dono +25&quot;] --&gt; c2[&quot;concorrente_ligado_contato +10&quot;]
+    end
+    subgraph CT[&quot;Contato (mesmo vínculo)&quot;]
+        direction LR
+        t1[&quot;concorrente_ligado_contato +10&quot;] --&gt; t2[&quot;contato_mesmo_orgao +8&quot;]
     end
     subgraph VA[&quot;Valor&quot;]
         direction LR
-        a1[&quot;valor_alto +10&quot;] --&gt; a2[&quot;valor_medio +5&quot;]
+        a1[&quot;valor_alto +0&quot;] --&gt; a2[&quot;valor_medio +0&quot;]
     end
     subgraph L[&quot;Sem grupo: somam sempre&quot;]
         direction TB
@@ -70,15 +80,15 @@ Os fatores, um a um, estão em <a href="/painel/auditoria?doc=03-fatores-empresa
         l3[&quot;socio_mesmo_orgao +15&quot;]
         l4[&quot;situacao +15&quot;]
         l5[&quot;recem_aberta +12&quot;]
+        l5b[&quot;capital_irrisorio +10&quot;]
         l6[&quot;concentracao +10&quot;]
         l7[&quot;escalada +10&quot;]
-        l8[&quot;contato_mesmo_orgao +8&quot;]
         l9[&quot;heterogeneo +8&quot;]
-        l10[&quot;cnpj_divergente +5&quot;]
+        l10[&quot;cnpj_divergente +0 (contexto)&quot;]
     end</code></pre></details></figure>
-<p>Seta = ordem de gravidade: se o da esquerda existe, os da direita não contam.</p>
+<p>Seta = ordem de gravidade: se o da esquerda existe, os da direita não contam. <code>concorrente_ligado_contato</code> aparece nos dois grupos (um fator em dois grupos): o dono vence o contato, e o contato vence <code>contato_mesmo_orgao</code>.</p>
 <h2 id="23-exemplo-de-conta">2.3 Exemplo de conta</h2>
-<p>Uma empresa com <code>sancao_vigente</code> e <code>sancao_anterior</code>, <code>servidor</code> e <code>ex_servidor</code>, <code>recem_aberta</code> e <code>valor_medio</code>:</p>
+<p>Uma empresa com <code>sancao_vigente</code> e <code>sancao_anterior</code>, <code>servidor</code> e <code>ex_servidor</code>, <code>recem_aberta</code> e <code>valor_medio</code> (o valor é contexto: peso 0):</p>
 <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
 <thead>
 <tr>
@@ -115,16 +125,18 @@ Os fatores, um a um, estão em <a href="/painel/auditoria?doc=03-fatores-empresa
 </tr>
 <tr>
 <td><code>valor_medio</code></td>
-<td>sim</td>
-<td>5</td>
+<td>sim, como contexto</td>
+<td>0</td>
 </tr>
 <tr>
 <td><strong>Total</strong></td>
 <td></td>
-<td><strong>59 → alto</strong></td>
+<td><strong>54 → alto</strong> (sanção vigente é violação objetiva; sem ela, só fatores da pergunta B seriam médio)</td>
 </tr>
 </tbody>
 </table></div>
+<h3 id="nivel-com-convergencia-emp-38">Nível com convergência [<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-38">EMP-38</a>]</h3>
+<p>Os 54 pontos caem na faixa alta [<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-35">EMP-35</a>], mas o nível "alto" também exige <strong>convergência</strong>: fatores de pelo menos duas das três perguntas (A: deveria ter sido licitado?; B: quem está por trás?; C: está caro ou cresceu demais?, [<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-39">EMP-39</a>]) ou uma violação objetiva (na empresa, <code>sancao_vigente</code>). Pontuação de alto sem isso fica em <strong>médio</strong>. <code>valor_alto</code> e <code>valor_medio</code> não têm pergunta e não somam.</p>
 <h2 id="24-quando-o-numero-muda">2.4 Quando o número muda</h2>
 <p>O resultado fica em cache e é recalculado quando muda qualquer item da versão [<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-37">EMP-37</a>]: a versão das regras (texto fixo no código), a edição da Receita, a data de extração do SIGA, o número de vínculos e de sócios, a tabela de pesos e as revisões (contagem, último id e última revogação). Marcar ou desfazer um falso positivo vale na hora.</p>
 <p>Cada cálculo registra as datas das fontes usadas (<code>fontes</code>: edição da Receita, extração do SIGA e última edição do Diário).</p>

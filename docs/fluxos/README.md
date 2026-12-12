@@ -24,8 +24,7 @@ Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`
 | [14-ficha-empresa](14-ficha-empresa.md) | O que a ficha calcula além do score: triagem, órgão citado, linha do tempo, coincidências, doações TSE, capacidade, grafo | `/painel/empresa/...` | FIC-01..26 |
 | [15-busca](15-busca.md) | Busca por nome, CNPJ e processo, acervo fora da fila, sanções fora do acervo, sugestões | `/painel/empresas`, `/painel/busca` | BUS-01..11 |
 | [16-pastas](16-pastas.md) | Como grafias do Diário viram um órgão, pasta reconhecida, períodos | `/painel/orgaos`, filtros | PAS-01..09 |
-| [17-coletores](17-coletores.md) | Regras dos coletores em Python: que CNPJ cada empresa recebe, vínculos, vigência, conferência das fontes, TSE, pessoal | — (alimenta todas) | COL-01..38 |
-| [18-medicoes](18-medicoes.md) | Por que cada regra entrou, mudou ou ficou fora: medições com gráficos, data, fonte e como refazer; diário de versões e retratos do score | — | LAN-01..04 |
+| [17-coletores](17-coletores.md) | Regras dos coletores em Python: que CNPJ cada empresa recebe, vínculos, vigência, conferência das fontes, TSE, pessoal | — (alimenta todas) | COL-01..32 |
 
 Rotas cobertas (uma por linha da tabela de [01-acesso](01-acesso.md#14-rotas)): `/painel`, `/painel/empresas`, `/painel/empresa/`, `/painel/contratos`, `/painel/contrato`, `/painel/orgaos`, `/painel/orgao/`, `/painel/prazos`, `/painel/sancionados`, `/painel/pncp`, `/painel/fluxos`, `/painel/tomada-de-contas`, `/painel/mapa`, `/painel/consulta-ia`, `/painel/como-funciona`, `/painel/manual`, `/painel/auditoria`, `/painel/auditoria/`, `/painel/tema`, `/painel/busca`.
 

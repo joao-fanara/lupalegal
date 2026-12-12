@@ -7,9 +7,9 @@
   "quality_profile": "showcase",
   "output": "docs/fluxos/archify/painel-visao-geral.html",
   "repository": {
-   "url": "https://github.com/joao-fanara/Portal-de-Normas-DOERJ.git",
+   "url": "https://github.com/joao-fanara/lupalegal.git",
    "provider": "github",
-   "revision": "b54fab4fee2e1320e068b6db97ebf43cfcdf248b"
+   "revision": "fd0d94c595a2ced11cda730d5522494eebcda84d"
   }
  },
  "layout": {
@@ -200,7 +200,7 @@
     {
      "path": "tools/doerj_cron.py",
      "line": 385,
-     "end_line": 525,
+     "end_line": 528,
      "label": "rodar_pipeline"
     }
    ],
@@ -217,13 +217,13 @@
     {
      "path": "public/painel/index.php",
      "line": 133,
-     "end_line": 295,
+     "end_line": 311,
      "label": "roteador"
     },
     {
      "path": "public/painel/index.php",
-     "line": 174,
-     "end_line": 209,
+     "line": 180,
+     "end_line": 223,
      "label": "POST"
     }
    ],
@@ -298,24 +298,24 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 2160,
-     "end_line": 2294,
+     "line": 2717,
+     "end_line": 2905,
      "label": "riscos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 2456,
-     "end_line": 2684,
+     "line": 3189,
+     "end_line": 3569,
      "label": "riscosContratos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1628,
-     "end_line": 1638,
+     "line": 1817,
+     "end_line": 1827,
      "label": "marcarFalsoPositivo"
     }
    ],
-   "explanation": "Score por empresa (21 fatores), score por contrato (14), exposição das pastas, prazos, sancionados, publicação no PNCP, fluxos, tomada de contas, mapa, pacote para IA e revisões. Clique para abrir o diagrama das funções.",
+   "explanation": "Score por empresa (25 fatores), score por contrato (19), exposição das pastas, prazos, sancionados, publicação no PNCP, fluxos, tomada de contas, mapa, pacote para IA e revisões. Clique para abrir o diagrama das funções.",
    "row": 3,
    "col": 1
   }

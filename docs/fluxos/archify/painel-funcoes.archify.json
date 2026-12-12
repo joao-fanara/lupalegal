@@ -7,9 +7,9 @@
   "quality_profile": "showcase",
   "output": "docs/fluxos/archify/painel-funcoes.html",
   "repository": {
-   "url": "https://github.com/joao-fanara/Portal-de-Normas-DOERJ.git",
+   "url": "https://github.com/joao-fanara/lupalegal.git",
    "provider": "github",
-   "revision": "b54fab4fee2e1320e068b6db97ebf43cfcdf248b"
+   "revision": "fd0d94c595a2ced11cda730d5522494eebcda84d"
   },
   "parentHref": "painel-visao-geral.html"
  },
@@ -25,24 +25,24 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 2160,
-     "end_line": 2294,
+     "line": 2717,
+     "end_line": 2905,
      "label": "riscos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1144,
-     "end_line": 1169,
+     "line": 1145,
+     "end_line": 1182,
      "label": "PESOS"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1449,
-     "end_line": 1529,
+     "line": 1573,
+     "end_line": 1702,
      "label": "fatoresSiga"
     }
    ],
-   "explanation": "21 fatores, teto 100. Sanções, sócio sancionado, Receita, vínculos e sucessão, sócio com nome de servidor, valores e padrões de compra do SIGA. Só o mais grave de cada grupo conta; 50+ alto, 25+ médio. Ente público sai da fila. Ver docs/fluxos/02 e 03."
+   "explanation": "25 fatores, teto 100. Sanções, sócio sancionado, Receita, vínculos e sucessão, sócio com nome de servidor, valores e padrões de compra do SIGA. Só o mais grave de cada grupo conta; 50+ alto, 25+ médio. Ente público sai da fila. Ver docs/fluxos/02 e 03."
   },
   {
    "id": "scoreCon",
@@ -52,18 +52,18 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 2456,
-     "end_line": 2684,
+     "line": 3189,
+     "end_line": 3569,
      "label": "riscosContratos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 2300,
-     "end_line": 2317,
+     "line": 2911,
+     "end_line": 2939,
      "label": "PESOS_CONTRATO"
     }
    ],
-   "explanation": "14 fatores, teto 100. Sanção na assinatura, risco da empresa, emergencial e direta, emergencial irregular, aditivo após o fim, pago acima, vigência longa, muitos aditivos, rescisão, valor e prazo curto no PNCP. Ver docs/fluxos/04."
+   "explanation": "19 fatores, teto 100. Sanção na assinatura, risco da empresa, emergencial e direta, emergencial irregular, aditivo após o fim, pago acima, vigência longa, muitos aditivos, prorrogações curtas em série, rescisão, valor e prazo curto no PNCP. Ver docs/fluxos/04."
   },
   {
    "id": "orgaos",
@@ -73,14 +73,14 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 2687,
-     "end_line": 2693,
+     "line": 3572,
+     "end_line": 3578,
      "label": "EIXOS_ORGAO"
     },
     {
      "path": "app/Empresas.php",
-     "line": 2703,
-     "end_line": 2737,
+     "line": 3588,
+     "end_line": 3622,
      "label": "exposicaoOrgaos"
     }
    ],
@@ -115,20 +115,20 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 1974,
-     "end_line": 2048,
+     "line": 2163,
+     "end_line": 2237,
      "label": "pacoteIa"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1897,
-     "end_line": 1902,
+     "line": 2086,
+     "end_line": 2091,
      "label": "pseudonimizar"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1830,
-     "end_line": 1837,
+     "line": 2019,
+     "end_line": 2026,
      "label": "CAUTELAS_IA"
     }
    ],
@@ -143,20 +143,20 @@
    "sources": [
     {
      "path": "public/painel/index.php",
-     "line": 174,
-     "end_line": 209,
+     "line": 180,
+     "end_line": 223,
      "label": "POST"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1645,
-     "end_line": 1656,
+     "line": 1834,
+     "end_line": 1845,
      "label": "marcarDuvida"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1688,
-     "end_line": 1701,
+     "line": 1877,
+     "end_line": 1890,
      "label": "guardarParecer"
     }
    ]
@@ -170,20 +170,20 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 1628,
-     "end_line": 1638,
+     "line": 1817,
+     "end_line": 1827,
      "label": "marcarFalsoPositivo"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1663,
-     "end_line": 1681,
+     "line": 1852,
+     "end_line": 1870,
      "label": "decidirDuvida"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1741,
-     "end_line": 1753,
+     "line": 1930,
+     "end_line": 1942,
      "label": "descartar"
     }
    ]
@@ -384,7 +384,7 @@
    "items": [
     "Indício para verificação, não prova",
     "Pesos são escolha do projeto, sem norma que os imponha",
-    "Valor alto pesa igual para R$ 10 milhões e para R$ 1 bilhão",
+    "Valor contratado é contexto: não soma pontos; o nível alto exige dois tipos de sinal",
     "O PDF do Diário não tem valor legal; cite a edição oficial"
    ]
   }
