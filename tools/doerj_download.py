@@ -87,6 +87,12 @@ LINK = re.compile(
 )
 
 
+# Sem --todos: a Parte I, que o pipeline processa, e a Parte IB, onde o TCE-RJ publica os
+# próprios atos (afastamento e convocação de conselheiros, composição). A IB só é guardada;
+# o pipeline lê a Parte I pelo nome do arquivo e não a toca.
+PADRAO = ("parte-i-poder-executivo", "parte-ib-tribunal-de-contas")
+
+
 def chave(guid: str) -> str:
     """Monta o valor de `?k=` a partir do GUID. Ver o cabeçalho do arquivo."""
     return guid[:12] + "P" + guid[12:]
@@ -230,7 +236,7 @@ def baixar(
             # escolhidos: assim o sufixo de edição extra não muda conforme o
             # filtro, e --todos e o padrão gravam a Parte I com o mesmo nome.
             caminho = destino_de(raiz, quando, nome, ja_vistos)
-            if not todos and not apelido(nome).startswith("parte-i-poder-executivo"):
+            if not todos and not apelido(nome).startswith(PADRAO):
                 continue
 
             if ja_baixado(caminho):
@@ -298,6 +304,8 @@ def autoteste() -> int:
     assert guid_do_token(embrulho) == g, guid_do_token(embrulho)
 
     assert apelido("Parte I (Poder Executivo)") == "parte-i-poder-executivo"
+    assert apelido("Parte IB (Tribunal de Contas)").startswith(PADRAO)
+    assert not apelido("Parte II (Poder Legislativo)").startswith(PADRAO)
     assert apelido("Parte V (Publicações a Pedido)") == "parte-v-publicacoes-a-pedido"
     assert apelido("Parte IB - (Tribunal de Contas)") == "parte-ib-tribunal-de-contas"
 
@@ -325,7 +333,7 @@ def main() -> int:
     p.add_argument(
         "--todos",
         action="store_true",
-        help="baixa todos os cadernos, e não só a Parte I (Poder Executivo)",
+        help="baixa todos os cadernos, e não só a Parte I e a Parte IB (Tribunal de Contas)",
     )
     p.add_argument(
         "--intervalo",

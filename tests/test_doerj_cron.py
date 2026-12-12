@@ -304,10 +304,15 @@ class OperacaoSeguraTest(TestCase):
             instante_antigo = (agora - timedelta(days=20)).timestamp()
             os.utime(antiga, (instante_antigo, instante_antigo))
 
-            limpar_antigos(pasta, 14, agora)
+            ib = pasta / "2026" / "08" / "2026-08-21-parte-ib-tribunal-de-contas.pdf"
+            ib.write_bytes(b"ib")
+            os.utime(ib, (instante_antigo, instante_antigo))
+
+            limpar_antigos(pasta, 14, agora, manter="*-parte-ib-tribunal-de-contas*.pdf")
 
             self.assertFalse(antiga.exists())
             self.assertTrue(nova.exists())
+            self.assertTrue(ib.exists())
 
     @skipIf(os.name == "nt", "fcntl é validado no runner Linux")
     def test_trava_recusa_segunda_execucao(self):

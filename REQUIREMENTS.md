@@ -133,8 +133,10 @@ caderno do Tribunal de Contas do DOERJ, baixado com `tools/doerj_download.py --t
 outros agentes (DeepSeek e Codex), cujas afirmações foram todas conferidas. O DeepSeek errou ao dar os embargos como "não
 achados" e afirmou sem fonte que não houve nova decisão em agosto; o Codex achou os atos do TCE-RJ e o acórdão de 08/09/2026.
 
-**Nota para o projeto:** os atos do próprio TCE-RJ saem no DOERJ, na Parte IB (Tribunal de Contas). A coleta diária baixa só a
-Parte I; a Parte IB é a fonte primária para afastamentos, convocações e composição do Tribunal.
+**Nota para o projeto:** os atos do próprio TCE-RJ saem no DOERJ, na Parte IB (Tribunal de Contas): é a fonte primária para
+afastamentos, convocações e composição do Tribunal. Desde 12/12/2026 a coleta diária baixa a Parte I e a Parte IB, e a limpeza de
+14 dias poupa a IB, que vira acervo (~300 KB por dia). Nada lê a IB ainda: o pipeline processa só a Parte I, pelo nome do arquivo.
+O acervo começa na data da publicação; dias anteriores se baixam com `tools/doerj_download.py --inicio ... --fim ...`.
 
 **Presença depois da condenação, em documentos do TCE-RJ:** quórum de 17/11/2025 (ata 42); sessões de 04/02/2026 (o próprio dia
 da condenação) e de 11/03/2026; quórum de 25/05/2026; sessão de 01/07/2026; quórum de 12/08/2026. É uma amostra da busca, não a

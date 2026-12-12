@@ -244,9 +244,11 @@ def consultar_contagens(contexto: Contexto) -> dict[str, int]:
     return dict(zip(("atos", "edicoes", "relacoes", "prazos"), valores))
 
 
-def limpar_antigos(pasta: Path, dias: int, agora: datetime) -> None:
+def limpar_antigos(pasta: Path, dias: int, agora: datetime, manter: str | None = None) -> None:
     limite = agora.timestamp() - dias * 86400
     for caminho in pasta.rglob("*"):
+        if manter and caminho.match(manter):
+            continue
         if caminho.is_file() and caminho.stat().st_mtime < limite:
             caminho.unlink()
     diretorios = (caminho for caminho in pasta.rglob("*") if caminho.is_dir())
@@ -350,7 +352,8 @@ def main(argv=None) -> int:
                     gravar_estado(estado / "ultimo-sucesso.json", payload)
                     limpar_antigos(contexto.trabalho / "backups", 14, agora)
                     limpar_antigos(logs, 30, agora)
-                    limpar_antigos(contexto.dados, 14, agora)
+                    # A Parte IB (atos do TCE-RJ) fica: ninguém a processa, é acervo (~300 KB por dia).
+                    limpar_antigos(contexto.dados, 14, agora, manter="*-parte-ib-tribunal-de-contas*.pdf")
                     limpar_antigos(contexto.extraido, 14, agora)
     except ExecucaoEmAndamento as erro:
         print(str(erro), file=sys.stderr)
