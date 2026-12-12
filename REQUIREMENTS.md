@@ -65,7 +65,7 @@ acima.
 | Afastamento cautelar de seis conselheiros por 180 dias, prorrogável (Op. Quinto do Ouro), a referendar pela Corte Especial | **Verificado** (07/04/2017; processo sob segredo, número não divulgado) | [STJ, 07/04/2017](https://www.stj.jus.br/sites/portalp/Paginas/Comunicacao/Noticias-antigas/2017/2017-04-07_17-06_Determinado-afastamento-de-seis-conselheiros-do-TCE-do-Rio.aspx) |
 | APn 897 (corrupção, organização criminosa), cinco conselheiros réus, relatora na Corte Especial; julgamento mantido no STJ; um dos réus aposentado desde 02/2022 | **Verificado** (sessão de 25/04/2023) | [STJ, 26/04/2023](https://www.stj.jus.br/sites/portalp/Paginas/Comunicacao/Noticias/2023/26042023-Julgamento-de-conselheiro-do-TCE-RJ-acusado-de-corrupcao-passiva-vai-continuar-no-STJ.aspx) |
 | APn 927 (lavagem): um conselheiro condenado a 13 anos, regime fechado, perda do cargo; a esposa também condenada; por maioria; corrupção antecedente prescrita, lavagem julgada; fatos de 1999 a 2016 | **Verificado** (julgamento em 04/02/2026) | [STJ, 05/02/2026](https://www.stj.jus.br/sites/portalp/paginas/comunicacao/noticias/2026/05022026-corte-especial-condena-conselheiro-do-tce-rj-a-13-anos-de-prisao-por-lavagem-de-dinheiro.aspx); [MPF, 04/02/2026](https://www.mpf.mp.br/o-mpf/unidades/procuradoria-geral-da-republica-pgr/noticias/apos-acao-do-mpf-stj-condena-conselheiro-do-tce-rj-e-esposa-por-lavagem-de-dinheiro) |
-| Pena da esposa na APn 927 | **Divergência entre as fontes oficiais**: STJ diz 3 anos; MPF diz 3 anos e 8 meses e R$ 3,8 milhões de ressarcimento | as duas acima |
+| Pena da esposa na APn 927 | **Resolvida no acórdão (12/12/2026)**: 3 anos e 8 meses, em regime aberto, substituída por restritivas de direito (o MPF estava certo, a notícia do STJ arredondou); reduzida para 2 anos e 8 meses nos embargos de 07/10/2026. O perdimento de R$ 3.799.872,57 é para a União | acórdão da APn 927 e dos EDcl, na Jurisprudência do STJ |
 | Relatora vota pela condenação dos cinco na APn 897 (penas de 27 a 55 anos) e pedido de vista suspende (16/09/2026) | **Não verificado em fonte oficial**: só imprensa regional (ex.: [Tribuna do Sertão](https://www.tribunadosertao.com.br/rj-em-foco/2026/09/17/980434-apos-relatora-no-stj-votar-para-condenar-conselheiros-do-tce-rj-ministro-pede-vista-e-julgamento-e-suspenso)); nenhuma notícia do STJ ou do MPF achada | — |
 | "Ex-conselheiros", aposentadorias (uma em 05/2025) e perda de cargo por outra condenação | **Não verificado em fonte oficial** (imprensa) | — |
 | Empresas e contratos do esquema | **As fontes oficiais não nomeiam empresas**: falam em percentuais sobre "contratos celebrados pelo estado" | as duas de 2026 |
@@ -114,16 +114,23 @@ com perda do cargo, é este. Nenhuma dessas quatro notícias fala de afastamento
 Na ata de 15/10/2025 ele já estava de volta ao Plenário e diz, na própria fala, que esteve "afastado há muito tempo". Então
 participou de sessões depois de ser condenado e antes de ser afastado de novo (fevereiro a agosto de 2026).
 
-| Afirmação | Situação |
-|---|---|
-| Voltou em 09/2025 por habeas corpus concedido no STF | **Só imprensa**; a decisão não foi achada no STF |
-| Em 08/2026 o STF revogou a decisão que permitiu a volta | **Só imprensa** ([BandNews, 07/08/2026](https://www.band.com.br/bandnews-fm/rio-de-janeiro/noticias/ministro-do-stf-revoga-decisao-que-permitiu-volta-de-graciosa-ao-tce-rj-202608071607)); não achada no STF |
-| Em 14/08/2026 a relatora da APn 927 no STJ voltou a afastá-lo e oficiou o TCE-RJ | **Só imprensa** ([Bahia Notícias](https://www.bahianoticias.com.br/justica/noticia/75149-stj-afasta-conselheiro-do-tce-rj-que-havia-retornado-apos-condenacao-por-lavagem-de-dinheiro), [Tempo Real RJ](https://temporealrj.com/stj-manda-tce-rj-cumprir-afastamento-graciosa/)); combina com a ata de 17/08 ("decisão judicial"), mas a decisão não foi lida |
-| A remuneração continua; cabe recurso da condenação | **Só imprensa** |
+| Afirmação | Situação | Fonte |
+|---|---|---|
+| Voltou em 09/2025 | **Verificado (STF)**: HC 235049, relator ministro Nunes Marques. Em 02/09/2025, numa reconsideração em agravo, a cautelar de afastamento é revogada por excesso de prazo (mais de dois anos na pendência da ação penal); publicada em 04/09/2025 | Portal do STF, andamentos do HC 235049; Jurisprudência do STF |
+| Em 08/2026 o STF "revogou" a volta | **Verificado, com correção**: em 03/08/2026 o relator julgou prejudicados o habeas corpus, o agravo e o pedido de extensão de outro conselheiro, por perda de objeto: o STJ tinha decretado a perda do cargo em 04/02/2026. Não é uma revogação com novo fundamento cautelar. Publicada em 06/08/2026, com ofício expedido no mesmo dia. A Segunda Turma negou o agravo da defesa (04/09/2026) e rejeitou os embargos; o HC transitou em julgado em 10/12/2026 | idem |
+| Em 14/08/2026 a relatora da APn 927 voltou a afastá-lo e oficiou o TCE-RJ | **Não achado**: nenhuma decisão monocrática de 2026 na Jurisprudência do STJ. O mais provável, pela sequência, é que a relatora tenha comunicado ao TCE-RJ o fim do efeito do HC, e não dado uma nova cautelar; não verificado | — |
+| Embargos de declaração contra a condenação | **Verificado (STJ)**: EDcl na APn 927, Corte Especial, 07/10/2026, DJEN 11/11/2026. Por maioria, acolhidos em parte só para aplicar a atenuante de idade (mais de 70 anos): pena reduzida para 10 anos e 10 meses e 264 dias-multa. Mantido todo o resto, inclusive a perda do cargo. Cinco ministros votaram por absolver | Jurisprudência do STJ, acórdãos |
+| Trânsito em julgado da APn 927 | **Não verificado**; a consulta processual do STJ não foi lida | — |
+| A remuneração continua | **Só imprensa** | — |
 
-A ata não diz qual decisão judicial, de que tribunal nem com que número. A versão da imprensa combina com as datas das atas,
-mas continua sem fonte primária. A busca de jurisprudência do STJ (SCON) recusa consulta automática (403); a decisão tem de ser
-procurada à mão. Na Pesquisa Textual do TCE-RJ não há ofício nem ato sobre o afastamento.
+A ata de 17/08/2026 não diz qual decisão judicial. A sequência das fontes primárias: o STF julga o habeas corpus prejudicado
+por causa da perda do cargo decretada pelo STJ (03/08/2026, ofício em 06/08); ele ainda vota em 12/08; em 17/08 o TCE-RJ registra
+o afastamento por decisão judicial. O ato que chegou ao TCE-RJ não foi lido, e sem o trânsito em julgado não dá para dizer se o
+afastamento é a perda do cargo já executada ou uma medida provisória.
+Verificado em 12/12/2026 no portal do STF e na Jurisprudência do STJ, pelo navegador. A consulta automática por script é
+recusada pelos dois tribunais (403). Ponto de partida: uma pesquisa feita por outro agente (DeepSeek), cujas afirmações foram
+todas conferidas. Ela acertou o HC e as datas; errou ao dar os embargos como "não achados" e afirmou sem fonte que não houve
+nova decisão de afastamento em agosto.
 
 **Presença depois da condenação, em documentos do TCE-RJ:** quórum de 17/11/2025 (ata 42); sessões de 04/02/2026 (o próprio dia
 da condenação) e de 11/03/2026; quórum de 25/05/2026; sessão de 01/07/2026; quórum de 12/08/2026. É uma amostra da busca, não a
