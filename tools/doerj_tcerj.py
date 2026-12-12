@@ -43,15 +43,20 @@ MAX_PAGINAS = 20            # 1000 processos por empresa; mais que isso estoura 
 ERROS_SEGUIDOS = 5
 SEM_RESULTADOS = 'sua pesquisa nao retornou resultados'
 CNPJ_RE = re.compile(r'\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}')
-CPF_RE = re.compile(r'(?<!\d)(\d{14}|\d{3}\.?\d{3}\.?\d{3}-?\d{2})(?!\d)')
+CPF_RE = re.compile(r'(?<!\d)(\d{14}|\d{3}[.\s]?\d{3}[.\s]?\d{3}[-\s]?\d{2})(?!\d)')
 GUID_RE = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
-MEDIDAS = ('pagamento', 'debito', 'multa', 'autora', 'mencao')
+MEDIDAS = ('pagamento', 'debito', 'citacao', 'multa', 'autora', 'mencao')
 
 AUTORA = re.compile(r'formulada por|formulada pela|oferecida por|interposta por|representante:|recorrente|impetrada por')
-PAGAMENTO = re.compile(r'abstenh[ae](?:-se)? de (?:(?:efetuar|realizar|promover) )?(?:(?:novos|quaisquer|qualquer) )?pagamento'
-                       r'|nao efetue pagamento|suspen(?:da|sao|der) (?:imediatamente )?(?:dos |de |os )?(?:empenhos e )?pagamentos'
-                       r'|\bretenha|retencao|retendo')
-DEBITO = re.compile(r'\bdebito|\bressarcimento|\btomada de contas|\bcitacao|\bdano ao erario|\bsolidariamente')   # \b: 'licitacao' contém 'citacao'
+PAGAMENTO = re.compile(r'abstenh[ae](?:-se)? de (?:(?:efetuar|realizar|promover) )?(?:(?:novos|quaisquer|qualquer) )?(?:pagamentos?|pagar)\b'
+                       r'|nao efetue pagamento|suspen(?:da|sao|der) (?:imediatamente )?(?:dos |de |os )?(?:empenhos e )?pagamentos')
+RETENCAO = re.compile(r'\bretenha|retencao|retendo')
+TRIBUTARIA = re.compile(r'\bimposto|\btribut|\binss\b|\biss\b|\birrf\b|\bfonte\b|\bprevidenci|\bcontribuic')   # retenção na fonte não é retenção de pagamento
+# ponytail: heurística de frase. Termo de afastamento na janela da empresa derruba a medida; não entende negação distante nem dupla negação.
+AFASTAMENTO = re.compile(r'\bafast|\bexclu[ia]|\bexclusao|\bcancel|\binsubsist|\bimprocedent|\bnao ha\b|\binexist|\bsem efeito|\brevog|\bdesconstitu|\bisent')
+CITACAO = re.compile(r'\bcita(?:cao|da|do|r)\b')
+SOLIDARIO = re.compile(r'\bsolidari|\bdebito|\bressarc|\brecolh|\bdevolv|\bconden')
+DEBITO = re.compile(r'\bdebito|\bressarcimento|\btomada de contas|\bdano ao erario|\bsolidariamente')
 RESPONSAVEL = re.compile(r'\bresponsavel\s*\d+\s*[:\-]')   # 'I.3 Responsável 3: EMPRESA, CNPJ ...': parte arrolada no débito
 FIM_DO_ITEM = re.compile(r'\.\s+(?=[A-ZÀ-Ú])|;\s*(?:[a-z]\)|[IVXivx]+\s*[-.)–]|\d+(?:\.\d+)*\s*[-.)–])')   # '. Frase', '; b)', '; II -', '; 12 -' ('nº. 30' não corta)
 
@@ -120,17 +125,27 @@ def classificar(trecho_: str, cnpj: str | None = None) -> str:
     achado = re.search(m, trecho_)
     if not achado:
         return 'mencao'
-    if AUTORA.search(sem_acento(trecho_[max(0, achado.start() - 120):achado.start()])):
+    antes = trecho_[max(0, achado.start() - 120):achado.start()]
+    outros = list(CNPJ_RE.finditer(antes))
+    if outros:
+        antes = antes[outros[-1].end():]   # o que vem antes de um CNPJ alheio é dele, não da empresa
+    antes = sem_acento(antes)
+    if AUTORA.search(antes):
         return 'autora'
     t = sem_acento(janela_da_empresa(trecho_, achado.start(), achado.end()))
-    if PAGAMENTO.search(t):
+    if AFASTAMENTO.search(t):
+        return 'mencao'
+    if PAGAMENTO.search(t) or (RETENCAO.search(t) and not TRIBUTARIA.search(t)):
         return 'pagamento'
     item = trecho_[achado.end():]
     fim = FIM_DO_ITEM.search(item)
     item = sem_acento(item[:fim.start()] if fim else item)   # devedores solidários: '...com a EMPRESA, CNPJ X; e com a Y, CNPJ Z, o montante de ...'
-    if DEBITO.search(t) or RESPONSAVEL.search(sem_acento(trecho_[max(0, achado.start() - 120):achado.start()])) or re.search(r'\bo montante\b', item):
+    # ponytail: 'o montante' só conta com termo de débito no trecho inteiro (em lista de devedores o termo vem antes do primeiro CNPJ); heurística.
+    if DEBITO.search(t) or RESPONSAVEL.search(antes) or (re.search(r'\bo montante\b', item) and SOLIDARIO.search(sem_acento(trecho_))):
         return 'debito'
-    if 'multa' in t:
+    if CITACAO.search(t):
+        return 'citacao'
+    if re.search(r'\bmultas?\b', t):
         return 'multa'
     return 'mencao'
 
@@ -221,7 +236,8 @@ def sem_repeticao(docs: list[dict]) -> list[dict]:
 
 
 def consultar(raiz: str) -> tuple[str, list[dict], int] | tuple[str, str]:
-    """('ok', votos, total) | ('vazio', [], 0) | ('erro', motivo). Pagina por quantidadeTotal (quantidadePaginas não é confiável)."""
+    """('ok', votos, total) | ('parcial', votos, total) | ('vazio', [], 0) | ('erro', motivo). Pagina por quantidadeTotal (quantidadePaginas não
+    é confiável). 'parcial': a paginação acabou antes de ver todos os processos; não serve para apagar votos."""
     docs: dict[str, dict] = {}
     vistos = total = 0
     for pagina in range(1, MAX_PAGINAS + 1):
@@ -233,6 +249,8 @@ def consultar(raiz: str) -> tuple[str, list[dict], int] | tuple[str, str]:
                 return 'vazio', [], 0
             break
         total = js['quantidadeTotal']
+        if pagina == 1 and total > 0 and not js['resultados']:
+            return 'erro', f'resposta inconsistente: total {total} sem resultados'
         vistos += len(js['resultados'])
         for d in documentos_da_resposta(js, raiz):
             docs.setdefault(d['guid'], d)
@@ -240,15 +258,15 @@ def consultar(raiz: str) -> tuple[str, list[dict], int] | tuple[str, str]:
             break
     else:
         print(f'TCE-RJ {raiz}: parou em {MAX_PAGINAS} páginas de {total} processos', file=sys.stderr)
-    return 'ok', sem_repeticao(list(docs.values())), total
+    return ('ok' if vistos >= total else 'parcial'), sem_repeticao(list(docs.values())), total
 
 
 def raizes(conexao, lote: int) -> list[str]:
-    """Raízes de CNPJ dos contratos (Diário e SIGA): nunca consultadas primeiro, depois a consulta mais antiga."""
+    """Raízes de CNPJ dos contratos (Diário e SIGA): nunca consultadas, depois as com erro, depois a consulta mais antiga."""
     with conexao.cursor() as cur:
         cur.execute('SELECT r.raiz FROM (SELECT LEFT(cnpj, 8) AS raiz FROM contratacao_empresa WHERE cnpj <> %s AND CHAR_LENGTH(cnpj) = 14'
                     ' UNION SELECT LEFT(cnpj, 8) FROM siga_contrato WHERE CHAR_LENGTH(cnpj) = 14) r'
-                    ' LEFT JOIN tcerj_consulta c ON c.raiz = r.raiz ORDER BY c.raiz IS NOT NULL, c.consultado_em, r.raiz LIMIT %s', ('', lote))
+                    ' LEFT JOIN tcerj_consulta c ON c.raiz = r.raiz ORDER BY c.raiz IS NOT NULL, c.status = \'erro\' DESC, c.consultado_em, r.raiz LIMIT %s', ('', lote))
         return [r[0] for r in cur.fetchall() if re.fullmatch(r'\d{8}', r[0] or '')]
 
 
@@ -256,16 +274,18 @@ COLUNAS = ('raiz', 'cnpj', 'processo', 'numero', 'dv', 'ano', 'natureza', 'orgao
 
 
 def gravar(conexao, raiz: str, status: str, total: int, votos: list[dict]) -> None:
-    """Uma transação por raiz. 'ok' troca os votos da raiz; 'erro' só marca a consulta e mantém os votos e o total anteriores."""
+    """Uma transação por raiz. 'ok' troca os votos da raiz; 'parcial' só insere/atualiza (upsert por raiz+guid), sem apagar; 'erro' só marca a consulta e mantém os votos e o total anteriores."""
     agora = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     try:
         with conexao.cursor() as cur:
-            if status == 'ok':
-                cur.execute('DELETE FROM tcerj_voto WHERE raiz = %s', (raiz,))
+            if status in ('ok', 'parcial'):
+                if status == 'ok':
+                    cur.execute('DELETE FROM tcerj_voto WHERE raiz = %s', (raiz,))
                 if votos:
-                    cur.executemany(f'INSERT INTO tcerj_voto ({",".join(COLUNAS)}) VALUES ({",".join(["%s"] * len(COLUNAS))})',
-                                    [tuple(v[c] for c in COLUNAS) for v in votos])
-                cur.execute('REPLACE INTO tcerj_consulta (raiz, consultado_em, total, status) VALUES (%s,%s,%s,%s)', (raiz, agora, total, 'ok'))
+                    atualiza = ','.join(f'{c}=VALUES({c})' for c in COLUNAS if c not in ('raiz', 'guid'))
+                    cur.executemany(f'INSERT INTO tcerj_voto ({",".join(COLUNAS)}) VALUES ({",".join(["%s"] * len(COLUNAS))})'
+                                    f' ON DUPLICATE KEY UPDATE {atualiza}', [tuple(v[c] for c in COLUNAS) for v in votos])
+                cur.execute('REPLACE INTO tcerj_consulta (raiz, consultado_em, total, status) VALUES (%s,%s,%s,%s)', (raiz, agora, total, status))
             else:
                 cur.execute('INSERT INTO tcerj_consulta (raiz, consultado_em, total, status) VALUES (%s,%s,0,%s)'
                             ' ON DUPLICATE KEY UPDATE consultado_em = VALUES(consultado_em), status = VALUES(status)', (raiz, agora, 'erro'))
@@ -291,8 +311,10 @@ def carregar(conexao, lista: list[str], limite_s: float) -> dict:
                 break
             continue
         seguidos = 0
-        votos, total = (r[1], r[2]) if r[0] == 'ok' else ([], 0)
-        gravar(conexao, raiz, 'ok', total, votos)
+        votos, total = (r[1], r[2]) if r[0] in ('ok', 'parcial') else ([], 0)
+        if r[0] == 'parcial':
+            print(f'TCE-RJ {raiz}: consulta parcial ({total} processos), votos antigos mantidos.', file=sys.stderr)
+        gravar(conexao, raiz, 'parcial' if r[0] == 'parcial' else 'ok', total, votos)
         res['consultadas'] += 1
         res['com_votos'] += bool(votos)
     return res

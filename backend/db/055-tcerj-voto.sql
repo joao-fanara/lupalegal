@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS tcerj_consulta (
   raiz CHAR(8) NOT NULL PRIMARY KEY COMMENT 'raiz do CNPJ (8 dígitos) consultada',
   consultado_em DATETIME NOT NULL,
   total INT UNSIGNED NOT NULL COMMENT 'resultados (processos) achados pela busca (quantidadeTotal), antes do filtro por categoria e por CNPJ no trecho',
-  status VARCHAR(10) NOT NULL COMMENT 'ok ou erro; erro mantém os votos da consulta anterior'
+  status VARCHAR(10) NOT NULL COMMENT 'ok, parcial ou erro; erro e parcial mantêm os votos da consulta anterior (parcial só acrescenta)'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS tcerj_voto (
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS tcerj_voto (
   colegiado VARCHAR(10) DEFAULT NULL COMMENT 'entre a data e "Relator" na sessão, ex.: O-PLEN, O-PLENV, M-MONO',
   guid CHAR(36) NOT NULL COMMENT 'identificador do documento (PDF)',
   categoria VARCHAR(20) DEFAULT NULL COMMENT 'VOTO ou ACÓRDÃO',
-  medida VARCHAR(12) NOT NULL COMMENT 'pagamento, debito, multa, autora ou mencao: classificação automática',
+  medida VARCHAR(12) NOT NULL COMMENT 'pagamento, debito, citacao, multa, autora ou mencao: classificação automática',
   trecho VARCHAR(700) NOT NULL COMMENT 'janela de texto em volta do CNPJ, com CPF mascarado',
   UNIQUE KEY ux_tcerj_voto (raiz, guid),
   KEY ix_tcerj_voto_raiz (raiz)

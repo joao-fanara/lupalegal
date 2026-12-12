@@ -434,11 +434,18 @@ if (!function_exists('pn_nivel')) {
     /** Medidas dos votos do TCE-RJ na ordem de exibição (a classificação é automática, pelo trecho do voto). */
     function pn_tcerj_medidas(): array
     {
-        return ['pagamento' => 'Suspensão ou retenção de pagamento', 'debito' => 'Débito, ressarcimento ou tomada de contas', 'multa' => 'Multa',
-            'mencao' => 'Citada no voto', 'autora' => 'Empresa autora do pedido'];
+        return ['pagamento' => 'Possível suspensão ou retenção de pagamento', 'debito' => 'Possível débito ou ressarcimento',
+            'citacao' => 'Citada para defesa (apuração de débito)', 'multa' => 'Possível multa',
+            'mencao' => 'Mencionada no documento', 'autora' => 'Empresa autora do pedido'];
     }
 
-    /** Pagamento, débito e multa primeiro, depois menção e autora; dentro de cada medida a ordem de entrada (já por data decrescente). */
+    /** Medidas que contam como "com medida" (contagem, resumo e linha copiada). */
+    function pn_tcerj_com_medida(): array
+    {
+        return ['pagamento', 'debito', 'citacao', 'multa'];
+    }
+
+    /** Pagamento, débito, citação e multa primeiro, depois menção e autora; dentro de cada medida a ordem de entrada (já por data decrescente). */
     function pn_tcerj_ordenar(array $votos): array
     {
         $ordem = array_flip(array_keys(pn_tcerj_medidas()));
@@ -446,10 +453,10 @@ if (!function_exists('pn_nivel')) {
         return $votos;
     }
 
-    /** Quantos votos citam o CNPJ e quantos têm medida (pagamento, débito ou multa). */
+    /** Quantos votos citam o CNPJ e quantos têm medida (pagamento, débito, citação ou multa). */
     function pn_tcerj_contar(array $votos): array
     {
-        return [count($votos), count(array_filter($votos, static fn ($v) => in_array($v['medida'], ['pagamento', 'debito', 'multa'], true)))];
+        return [count($votos), count(array_filter($votos, static fn ($v) => in_array($v['medida'], pn_tcerj_com_medida(), true)))];
     }
 
     /** A linha "TCE-RJ" do bloco da triagem: [texto puro, html]. Nunca diz "nenhuma decisão" sem consulta feita. */
@@ -459,9 +466,16 @@ if (!function_exists('pn_nivel')) {
         $c = $tc['consulta'];
         [$n, $k] = pn_tcerj_contar($tc['votos']);
         $falhou = $c && $c['status'] === 'erro' ? '; última consulta falhou em ' . data_br($c['consultado_em']) . ', dados podem estar desatualizados' : '';
+        $parcial = $c && $c['status'] === 'parcial' ? '; consulta parcial em ' . data_br($c['consultado_em']) . ', pode haver mais documentos' : '';
         if (!$c) { $txt = 'ainda não consultado'; }
-        elseif ($n > 0) { $txt = $n . ($n === 1 ? ' voto cita' : ' votos citam') . ' o CNPJ, ' . $k . ' com suspensão de pagamento, débito ou multa' . $falhou; }
-        elseif ($falhou !== '') { $txt = ltrim($falhou, '; '); }
+        elseif ($n > 0) {
+            $procs = array_values(array_unique(array_map(static fn ($v) => (string) $v['processo'], array_filter($tc['votos'], static fn ($v) => in_array($v['medida'], pn_tcerj_com_medida(), true)))));
+            $lista = implode(', ', array_slice($procs, 0, 5)) . (count($procs) > 5 ? ' e mais ' . (count($procs) - 5) : '');
+            $txt = $n . ($n === 1 ? ' documento do TCE-RJ menciona' : ' documentos do TCE-RJ mencionam') . ' o CNPJ; '
+                . ($k > 0 ? 'em ' . $k . ' a leitura automática indica possível medida (processos ' . $lista . '), a conferir no documento' : 'nenhum com medida identificada pela leitura automática')
+                . $falhou . $parcial;
+        }
+        elseif ($falhou !== '' || $parcial !== '') { $txt = ltrim($falhou . $parcial, '; '); }
         else { $txt = 'nenhum voto cita o CNPJ'; }
         return [$txt, $t['links'] ? '<a href="#c-tce">' . e($txt) . '</a>' : e($txt)];
     }
@@ -477,7 +491,7 @@ if (!function_exists('pn_nivel')) {
     {
         $dados = array_filter([(string) $v['orgao'], (string) $v['natureza'], $v['data'] ? data_br($v['data']) : '', trim((string) preg_replace('/\s*Relator:\s*\S+/', '', (string) $v['sessao'])),   // o relator vem à parte, logo depois
             !empty($v['relator']) ? 'relator ' . $v['relator'] : ''], static fn ($x) => $x !== '');
-        return '<li><strong>' . e(pn_tcerj_medidas()[$v['medida']] ?? 'Citada no voto') . '</strong> <span class="apoio">' . e(implode(' · ', $dados)) . '</span>'
+        return '<li><strong>' . e(pn_tcerj_medidas()[$v['medida']] ?? 'Mencionada no documento') . '</strong> <span class="apoio">' . e(implode(' · ', $dados)) . '</span>'
             . '<blockquote class="tcerj-trecho apoio">' . e((string) $v['trecho']) . '</blockquote>'
             . '<span class="apoio">Processo ' . e((string) $v['processo']) . ' · <a href="' . e(pn_tcerj_url($v)) . '">Voto (PDF)</a></span></li>';
     }
@@ -490,11 +504,14 @@ if (!function_exists('pn_nivel')) {
     {
         $c = $tc['consulta'];
         $votos = pn_tcerj_ordenar($tc['votos']);
-        if ($resumo) { $votos = array_values(array_filter($votos, static fn ($v) => in_array($v['medida'], ['pagamento', 'debito', 'multa'], true))); }
+        if ($resumo) { $votos = array_values(array_filter($votos, static fn ($v) => in_array($v['medida'], pn_tcerj_com_medida(), true))); }
         $quando = $c ? data_br($c['consultado_em']) : '';
         $h = '<section class="painel" aria-labelledby="c-tce"><h2 id="c-tce">Decisões do TCE-RJ' . ($c ? ' <span class="apoio">(' . count($votos) . ')</span>' : '') . '</h2>';
         if (!$c) {
             return $h . '<p class="apoio">Ainda não consultado no TCE-RJ.</p></section>';
+        }
+        if ($c['status'] === 'parcial') {
+            $h .= '<p class="aviso" role="note">Consulta ao TCE-RJ incompleta em ' . e($quando) . ': pode haver mais documentos.</p>';
         }
         if ($c['status'] === 'erro') {
             $h .= '<p class="aviso" role="note">Última consulta ao TCE-RJ falhou em ' . e($quando) . '; os dados podem estar desatualizados.</p>';
@@ -507,9 +524,9 @@ if (!function_exists('pn_nivel')) {
             } elseif ($resto) {
                 $h .= '<p class="apoio">Mais ' . count($resto) . ' na ficha completa.</p>';
             }
-        } elseif ($c['status'] === 'ok') {
+        } elseif (in_array($c['status'], ['ok', 'parcial'], true)) {
             $h .= '<p class="apoio">' . ($resumo && $tc['votos']
-                ? 'Nenhum voto do TCE-RJ com suspensão de pagamento, débito ou multa (' . count($tc['votos']) . ' citam o CNPJ; veja a ficha completa)'
+                ? 'Nenhum documento do TCE-RJ com medida identificada pela leitura automática (' . count($tc['votos']) . ' mencionam o CNPJ; veja a ficha completa)'
                 : 'Nenhum voto do TCE-RJ cita este CNPJ') . ' (consultado em ' . e($quando) . ').</p>';
         }
         return $h . '<p class="apoio">Classificação automática pelo trecho do voto: confira no PDF. Cautelar não é condenação; citação não é culpa. Fora do score. A ausência de medida do TCE-RJ não atesta regularidade: o Tribunal decide com seus próprios limites, e a decisão pode ser revista.</p>'

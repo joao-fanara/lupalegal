@@ -1,5 +1,6 @@
 import json
 from unittest import TestCase
+from unittest.mock import patch
 
 import tools.doerj_tcerj as t
 
@@ -101,7 +102,7 @@ class TcerjTest(TestCase):
         consorcio = ('Pela CITAÇÃO do Sr. Fulano, e do Consórcio A/B, CNPJ 16.805.990/0001-75, constituído pelas empresas A S/A, '
                      'CNPJ 04.216.957/0001-20, e B Ltda, CNPJ 01.868.396/0001-56, na figura de seus representantes legais')
         self.assertEqual(t.classificar(consorcio, '04.216.957/0001-20'), 'mencao')   # a citação é do consórcio
-        self.assertEqual(t.classificar(consorcio, '16.805.990/0001-75'), 'debito')
+        self.assertEqual(t.classificar(consorcio, '16.805.990/0001-75'), 'citacao')
         licitacao = 'despesas do Contrato nº 037/2020, decorrente da Dispensa de licitação nº 030/20; IV.3- EMPRESA X - CNPJ 04.216.957/0001-20'
         self.assertEqual(t.classificar(licitacao), 'mencao')   # 'licitação' contém 'citação'
         considerando = ('compras entre a Prefeitura e as empresas Y, CNPJ no 27.892.619/0001-04 e X, CNPJ no 04.216.957/0001-20 para '
@@ -109,7 +110,8 @@ class TcerjTest(TestCase):
         self.assertEqual(t.classificar(considerando, '04.216.957/0001-20'), 'mencao')
         responsavel = 'I.2 Responsável 2: Sr. Fulano, CPF ***634797**, Secretário; I.3 Responsável 3: X EIRELI, CNPJ 04.216.957/0001-20, na pessoa de'
         self.assertEqual(t.classificar(responsavel), 'debito')
-        solidarios = ('com o Sr. Fulano, CPF nº. ***314397**, Assessor; com o INSTITUTO X, CNPJ nº. 04.216.957/0001-20; e com a empresa Y, '
+        # o voto real traz o termo ('solidariamente') antes da lista de devedores, fora do primeiro CNPJ
+        solidarios = ('pelo que deverão recolher solidariamente, com o Sr. Fulano, CPF nº. ***314397**, Assessor; com o INSTITUTO X, CNPJ nº. 04.216.957/0001-20; e com a empresa Y, '
                       'CNPJ nº. 30.284.142/0001-99, o montante de 51.325,92 UFIR-RJ; b) Sr. Beltrano')
         self.assertEqual(t.classificar(solidarios, '04.216.957/0001-20'), 'debito')
         self.assertEqual(t.classificar('o montante de 10 UFIR; b) com a empresa X, CNPJ 04.216.957/0001-20; c) outro'), 'mencao')
@@ -125,3 +127,58 @@ class TcerjTest(TestCase):
         self.assertEqual(d['medida'], 'mencao')
         [a] = t.documentos_da_resposta(resposta(AUTORA), '05368424')
         self.assertEqual(a['medida'], 'autora')
+
+    def test_classificar_regressoes_p0(self):
+        A, B = '11.111.111/0001-11', '22.222.222/0001-22'
+        c = lambda txt, cnpj=A: t.classificar(txt, cnpj)
+        self.assertEqual(c(f'decide afastar a multa aplicada a EMPRESA, CNPJ {A}, por ausencia de dolo'), 'mencao')
+        self.assertEqual(c(f'EMPRESA, CNPJ {A}, recebeu simultaneamente os autos'), 'mencao')
+        self.assertEqual(c(f'EMPRESA, CNPJ {A}, nao ha dano ao erario atribuivel a ela'), 'mencao')
+        self.assertEqual(c(f'EMPRESA, CNPJ {A}, com retencao de imposto de renda na fonte'), 'mencao')
+        self.assertEqual(c(f'abstenha-se de pagar a EMPRESA, CNPJ {A}'), 'pagamento')
+        self.assertEqual(c(f'citacao da EMPRESA, CNPJ {A}, para apresentar defesa'), 'citacao')
+        self.assertNotEqual(c(f'Representante: X, CNPJ {A}, contra Y, CNPJ {B}', B), 'autora')
+        self.assertEqual(c(f'Empresa X, CNPJ {A}, e Empresa Y, CNPJ {B}, receberao o montante de cem reais'), 'mencao')
+        self.assertEqual(c(f'condenar solidariamente EMPRESA, CNPJ {A}, ao ressarcimento'), 'debito')
+        self.assertEqual(c(f'aplicar multa a EMPRESA, CNPJ {A}'), 'multa')
+        self.assertEqual(c(f'que suspenda os pagamentos a EMPRESA, CNPJ {A}'), 'pagamento')
+
+    def test_cpf_com_espacos_mascarado(self):
+        m = t.mascarar_cpfs('CPF 123 456 789 09 e CNPJ 11.111.111/0001-11')
+        self.assertNotIn('123 456 789 09', m)
+        self.assertIn('***456789**', m)
+        self.assertIn('11.111.111/0001-11', m)
+
+    def test_consultar_resposta_incompleta(self):
+        pagina = lambda n, res: (200, json.dumps({'quantidadeTotal': n, 'resultados': res}))
+        with patch.object(t, 'pedir', lambda raiz, p: pagina(42, [])):
+            self.assertEqual(t.consultar('54583975')[0], 'erro')
+        proc = resposta(PAGAMENTO)['resultados']
+        respostas = iter([pagina(3, proc), pagina(3, [])])
+        with patch.object(t, 'pedir', lambda raiz, p: next(respostas)):
+            r = t.consultar('54583975')
+        self.assertEqual((r[0], len(r[1]), r[2]), ('parcial', 1, 3))
+        with patch.object(t, 'pedir', lambda raiz, p: pagina(1, proc)):
+            self.assertEqual(t.consultar('54583975')[0], 'ok')
+
+    def test_gravar_parcial_nao_apaga(self):
+        class Cur:
+            def __init__(self, sqls): self.sqls = sqls
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def execute(self, q, p=()): self.sqls.append(q)
+            def executemany(self, q, p): self.sqls.append(q)
+        class Con:
+            def __init__(self): self.sqls = []
+            def cursor(self): return Cur(self.sqls)
+            def commit(self): pass
+            def rollback(self): pass
+        [v] = t.documentos_da_resposta(resposta(PAGAMENTO), '54583975')
+        con = Con()
+        t.gravar(con, '54583975', 'parcial', 3, [v])
+        self.assertFalse(any('DELETE' in q for q in con.sqls))
+        self.assertTrue(any('ON DUPLICATE KEY UPDATE' in q and 'medida=VALUES(medida)' in q and 'trecho=VALUES(trecho)' in q for q in con.sqls))
+        self.assertTrue(any('tcerj_consulta' in q for q in con.sqls))
+        con = Con()
+        t.gravar(con, '54583975', 'ok', 1, [v])
+        self.assertTrue(any('DELETE' in q for q in con.sqls))
