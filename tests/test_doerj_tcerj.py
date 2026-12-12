@@ -147,6 +147,14 @@ class TcerjTest(TestCase):
         self.assertEqual(c(f'aplicar multa a EMPRESA, CNPJ {A}'), 'multa')
         self.assertEqual(c(f'que suspenda os pagamentos a EMPRESA, CNPJ {A}'), 'pagamento')
 
+    def test_prorrogacao_de_prazo_nao_e_medida_nova(self):
+        A = '11.111.111/0001-11'
+        trecho_ = f'pela CITACAO dos responsaveis, solidariamente com EMPRESA, CNPJ {A}, para recolher o debito'
+        self.assertNotEqual(t.classificar(trecho_, A), 'mencao')
+        self.assertEqual(t.classificar(trecho_, A, 'SOLICITAÇÃO PRORROGAÇÃO DE PRAZO'), 'mencao')
+        self.assertEqual(t.classificar(trecho_, A, 'Solicitação de prorrogação de prazo'), 'mencao')
+        self.assertNotEqual(t.classificar(trecho_, A, 'REPRESENTAÇÃO'), 'mencao')
+
     def test_cpf_com_espacos_mascarado(self):
         m = t.mascarar_cpfs('CPF 123 456 789 09 e CNPJ 11.111.111/0001-11')
         self.assertNotIn('123 456 789 09', m)

@@ -47,7 +47,7 @@ CNPJ_RE = re.compile(r'\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}')
 CPF_RE = re.compile(r'(?<!\d)(\d{14}|\d{3}[.\s]?\d{3}[.\s]?\d{3}[-\s]?\d{2})(?!\d)')
 GUID_RE = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
 # Muda a cada mudança em `classificar` (ou nas regexes que ela usa): a validação contínua (RF-TCE-9) registra a versão de cada lote conferido.
-VERSAO_CLASSIFICADOR = '2026-12-12'
+VERSAO_CLASSIFICADOR = '2026-12-12.2'
 MEDIDAS = ('pagamento', 'debito', 'citacao', 'multa', 'autora', 'mencao')
 
 AUTORA = re.compile(r'formulada por|formulada pela|oferecida por|interposta por|representante:|recorrente|impetrada por')
@@ -121,13 +121,19 @@ def janela_da_empresa(trecho_: str, ini: int, fim: int) -> str:
     return antes + ' ' + (depois[:corte.start()] if corte else depois)
 
 
-def classificar(trecho_: str, cnpj: str | None = None) -> str:
-    """A medida que o trecho indica para a empresa, lida só na janela dela (janela_da_empresa). Ordem importa: quem pede (autora)
+PRORROGACAO_RE = re.compile(r'prorroga\w*\s+de\s+prazo', re.I)
+
+
+def classificar(trecho_: str, cnpj: str | None = None, natureza: str | None = None) -> str:
+    """Documento de prorrogação de prazo transcreve a decisão anterior: a medida dele não é nova e vira mencao (RF-TCE-12;
+    no experimento dos 20 PDFs, os 4 casos eram transcrição). Autora continua autora. A medida que o trecho indica para a empresa, lida só na janela dela (janela_da_empresa). Ordem importa: quem pede (autora)
     vem antes de tudo, para a empresa autora de uma representação não aparecer como alvo de medida (proteção contra falso positivo)."""
     m = re.escape(cnpj) if cnpj else CNPJ_RE.pattern
     achado = re.search(m, trecho_)
     if not achado:
         return 'mencao'
+    if natureza and PRORROGACAO_RE.search(natureza):
+        return 'autora' if classificar(trecho_, cnpj) == 'autora' else 'mencao'
     antes = trecho_[max(0, achado.start() - 120):achado.start()]
     outros = list(CNPJ_RE.finditer(antes))
     if outros:
@@ -199,13 +205,14 @@ def documentos_da_resposta(js: dict, raiz: str, descartes: Counter | None = None
             tr = trecho(texto, pos)
             sessao = str(d.get('observacaoDocumento') or '').strip()[:200]
             colegiado, relator = extrair_sessao(sessao)
+            natureza = (titulo.split(' - ', 1)[1].strip()[:200] or None) if ' - ' in titulo else None
             saida.append({
                 'raiz': raiz, 'cnpj': cnpj, 'processo': f'{numero}-{dv}/{ano}', 'numero': numero, 'dv': dv, 'ano': ano,
-                'natureza': (titulo.split(' - ', 1)[1].strip()[:200] or None) if ' - ' in titulo else None,
+                'natureza': natureza,
                 'orgao': (str(d.get('orgao') or proc.get('orgao') or '').strip()[:200] or None),
                 'data': quando.group() if quando else None, 'sessao': sessao or None, 'relator': relator, 'colegiado': colegiado,
                 'guid': guid.lower(), 'categoria': str(d['categoria'])[:20], 'versao_classificador': VERSAO_CLASSIFICADOR,
-                'medida': classificar(tr, f'{cnpj[:2]}.{cnpj[2:5]}.{cnpj[5:8]}/{cnpj[8:12]}-{cnpj[12:]}'), 'trecho': tr})
+                'medida': classificar(tr, f'{cnpj[:2]}.{cnpj[2:5]}.{cnpj[5:8]}/{cnpj[8:12]}-{cnpj[12:]}', natureza), 'trecho': tr})
     return saida
 
 
