@@ -7,7 +7,7 @@ O menu compartilhado apresenta **Fluxos** no grupo **Cruzamentos**, com o mesmo 
 Status: **pendente, bloqueado por decisão do usuário e por verificação de fontes**. Prioridade a definir. Nenhum código até a
 decisão.
 
-**Contexto (trazido pelo usuário, ainda não verificado nas fontes primárias):** as Operações Quinto do Ouro e Descontrole (2016–2017,
+**Contexto (trazido pelo usuário; conferido em parte nas fontes primárias, ver "Conferência" abaixo):** as Operações Quinto do Ouro e Descontrole (2016–2017,
 desdobramentos da Lava Jato no Rio) apontaram um esquema em que conselheiros do TCE-RJ cobravam percentuais de empresas em troca de
 favorecimento na fiscalização de contratos (1999–2016). As ações penais tramitam no STJ (denúncia recebida em 2019; julgamento e
 condenação por lavagem em 2026, segundo o levantamento). Daí a pergunta: o painel trata o TCE-RJ como fonte de gabarito e de medida
@@ -33,11 +33,48 @@ condenação por lavagem em 2026, segundo o levantamento). Daí a pergunta: o pa
 
 **A verificar antes de decidir:**
 
-1. Nas fontes primárias (STJ, MPF), a situação de cada ação penal: recebimento da denúncia, julgamento, condenações e recursos.
-   Divergência já vista: o Acórdão 083874/2024-PLEN do TCE-RJ (sessão de 11/12/2024, assinado em 20/12/2024) traz um dos
-   conselheiros citados no levantamento como "Presidente em exercício", e o levantamento o chama de ex-conselheiro.
+1. ~~Nas fontes primárias (STJ, MPF), a situação de cada ação penal.~~ **Conferido em 11/12/2026**; o resultado está abaixo. Ficam
+   em aberto o andamento atual da APn 897 e a situação funcional de cada réu.
 2. Se a Pesquisa Textual cobre votos de 1999–2016 (a API foi testada só com votos de 2018 a 2026).
 3. Se alguma decisão judicial lista as empresas e os contratos envolvidos (sem isso, as alternativas A e C ficam sem base).
+
+**Conferência nas fontes primárias (11/12/2026).** Lidas as páginas oficiais do STJ e do MPF; sem nome de pessoa aqui, pela regra
+acima.
+
+| Fato | Situação | Fonte oficial |
+|---|---|---|
+| Afastamento cautelar de seis conselheiros por 180 dias, prorrogável (Op. Quinto do Ouro), a referendar pela Corte Especial | **Verificado** (07/04/2017; processo sob segredo, número não divulgado) | [STJ, 07/04/2017](https://www.stj.jus.br/sites/portalp/Paginas/Comunicacao/Noticias-antigas/2017/2017-04-07_17-06_Determinado-afastamento-de-seis-conselheiros-do-TCE-do-Rio.aspx) |
+| APn 897 (corrupção, organização criminosa), cinco conselheiros réus, relatora na Corte Especial; julgamento mantido no STJ; um dos réus aposentado desde 02/2022 | **Verificado** (sessão de 25/04/2023) | [STJ, 26/04/2023](https://www.stj.jus.br/sites/portalp/Paginas/Comunicacao/Noticias/2023/26042023-Julgamento-de-conselheiro-do-TCE-RJ-acusado-de-corrupcao-passiva-vai-continuar-no-STJ.aspx) |
+| APn 927 (lavagem): um conselheiro condenado a 13 anos, regime fechado, perda do cargo; a esposa também condenada; por maioria; corrupção antecedente prescrita, lavagem julgada; fatos de 1999 a 2016 | **Verificado** (julgamento em 04/02/2026) | [STJ, 05/02/2026](https://www.stj.jus.br/sites/portalp/paginas/comunicacao/noticias/2026/05022026-corte-especial-condena-conselheiro-do-tce-rj-a-13-anos-de-prisao-por-lavagem-de-dinheiro.aspx); [MPF, 04/02/2026](https://www.mpf.mp.br/o-mpf/unidades/procuradoria-geral-da-republica-pgr/noticias/apos-acao-do-mpf-stj-condena-conselheiro-do-tce-rj-e-esposa-por-lavagem-de-dinheiro) |
+| Pena da esposa na APn 927 | **Divergência entre as fontes oficiais**: STJ diz 3 anos; MPF diz 3 anos e 8 meses e R$ 3,8 milhões de ressarcimento | as duas acima |
+| Relatora vota pela condenação dos cinco na APn 897 (penas de 27 a 55 anos) e pedido de vista suspende (16/09/2026) | **Não verificado em fonte oficial**: só imprensa regional (ex.: [Tribuna do Sertão](https://www.tribunadosertao.com.br/rj-em-foco/2026/09/17/980434-apos-relatora-no-stj-votar-para-condenar-conselheiros-do-tce-rj-ministro-pede-vista-e-julgamento-e-suspenso)); nenhuma notícia do STJ ou do MPF achada | — |
+| "Ex-conselheiros", aposentadorias (uma em 05/2025) e perda de cargo por outra condenação | **Não verificado em fonte oficial** (imprensa) | — |
+| Empresas e contratos do esquema | **As fontes oficiais não nomeiam empresas**: falam em percentuais sobre "contratos celebrados pelo estado" | as duas de 2026 |
+
+**Divergência resolvida nos atos do TCE-RJ (11/12/2026):** o réu da APn 897 que assina o Acórdão 083874/2024-PLEN como
+"Presidente em exercício" tinha voltado ao cargo. Sequência, toda em documento do próprio Tribunal salvo onde dito:
+
+| Data | Fato | Fonte |
+|---|---|---|
+| 07/04/2017 | Afastado com outros cinco conselheiros | STJ (acima) |
+| 08/08/2023 | "A Justiça" autoriza o retorno às funções; em 15/08/2023 ainda não tinha reassumido nem pedido aposentadoria. A nota não diz qual tribunal nem o número da decisão | [Nota da Presidência do TCE-RJ, 15/08/2023](https://www.tcerj.tc.br/portalnovo/noticia/presidencia_do_tribunal_de_contas_do_estado_do_rio_de_janeiro) |
+| 11/12/2024 | Preside a sessão plenária como presidente em exercício (assina em 20/12/2024) | Acórdão 083874/2024-PLEN (PDF da Pesquisa Textual) |
+| 17/02/2025 | Presente no Plenário Virtual | [Acórdão 005120/2025-PLENV](https://www.tcerj.tc.br/documento-webapi-externo/api/documento/acordao/5120/2025) |
+| sem data | Não consta da página "Composição Atual" | [Composição Atual](https://www.tcerj.tc.br/portalnovo/pagina/composicao-atual) |
+| 19/05/2025 | Aposentadoria | **Só imprensa**, não verificado em ato oficial |
+
+Duas observações para quem usar isto: (1) a decisão que autorizou o retorno não foi localizada; (2) a mesma página "Composição
+Atual", sem data, ainda lista como conselheiros o réu condenado na APn 927 com perda do cargo (04/02/2026) e o réu que a imprensa
+diz seguir afastado. Página sem data não serve para afirmar situação funcional; a perda do cargo pode depender do trânsito em
+julgado, que não foi verificado.
+
+**Implicação para o projeto:** um réu de ação penal por corrupção no próprio Tribunal compôs o quórum e presidiu sessões entre 2023 e 2025
+(se relatou processos não foi verificado). Decisões desse período existem na base que a ficha passou a mostrar. Isso reforça o aviso da seção "Decisões do TCE-RJ" e é exatamente
+o tipo de cruzamento que a lente faria; continua valendo a regra de não ligar sigla de relator a nome de pessoa no painel.
+
+**Consequência para a lente:** sem decisão judicial que nomeie empresas e contratos, as alternativas A e C continuam sem base. O que
+existe de verificável é a moldura (período 1999–2016, percentuais sobre contratos estaduais), que serve à alternativa D e ao aviso
+da ficha.
 
 **Critério de aceitação (quando houver decisão):** cada item da lente mostra a decisão judicial de origem com número e data; nenhum
 item depende de nome de pessoa; nenhuma empresa aparece por associação sem decisão que a cite.

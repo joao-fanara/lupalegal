@@ -52,6 +52,13 @@ class TcerjTest(TestCase):
         self.assertEqual(t.documentos_da_resposta(resposta(PAGAMENTO), '99999999'), [])   # CNPJ de outra raiz no texto
         self.assertEqual(t.documentos_da_resposta(resposta(PAGAMENTO, guid='sem-guid'), '54583975'), [])
 
+    def test_mesmo_trecho_no_mesmo_processo_conta_uma_vez(self):
+        a = {'processo': '1-1/2024', 'trecho': 'x', 'data': '2024-01-01', 'guid': 'a'}
+        b = {'processo': '1-1/2024', 'trecho': 'x', 'data': '2025-01-01', 'guid': 'b'}
+        c = {'processo': '1-1/2024', 'trecho': 'y', 'data': None, 'guid': 'c'}
+        d = {'processo': '2-2/2024', 'trecho': 'x', 'data': None, 'guid': 'd'}
+        self.assertEqual(sorted(v['guid'] for v in t.sem_repeticao([a, b, c, d])), ['b', 'c', 'd'])
+
     def test_extrair_sessao_colegiado_e_relator(self):
         self.assertEqual(t.extrair_sessao('Sessão de 11/12/2024-O-PLEN Relator:MMW'), ('O-PLEN', 'MMW'))
         self.assertEqual(t.extrair_sessao('Sessão de 15/03/2023-O-PLENV Relator:ASM  '), ('O-PLENV', 'ASM'))

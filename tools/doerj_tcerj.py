@@ -189,6 +189,17 @@ def pedir(raiz: str, pagina: int) -> tuple[int, bytes | str]:
         _ultima = time.monotonic()
 
 
+def sem_repeticao(docs: list[dict]) -> list[dict]:
+    """Um por (processo, trecho), o de data mais recente: cada fase do processo repete a mesma qualificação da empresa em voto novo
+    (medido em 11/12/2026: 33 votos e 19 trechos distintos para 10 processos de uma raiz), e contar cada cópia inflaria a ficha."""
+    melhor: dict[tuple, dict] = {}
+    for d in docs:
+        k = (d['processo'], d['trecho'])
+        if k not in melhor or (d['data'] or '') > (melhor[k]['data'] or ''):
+            melhor[k] = d
+    return list(melhor.values())
+
+
 def consultar(raiz: str) -> tuple[str, list[dict], int] | tuple[str, str]:
     """('ok', votos, total) | ('vazio', [], 0) | ('erro', motivo). Pagina por quantidadeTotal (quantidadePaginas não é confiável)."""
     docs: dict[str, dict] = {}
@@ -209,7 +220,7 @@ def consultar(raiz: str) -> tuple[str, list[dict], int] | tuple[str, str]:
             break
     else:
         print(f'TCE-RJ {raiz}: parou em {MAX_PAGINAS} páginas de {total} processos', file=sys.stderr)
-    return 'ok', list(docs.values()), total
+    return 'ok', sem_repeticao(list(docs.values())), total
 
 
 def raizes(conexao, lote: int) -> list[str]:
