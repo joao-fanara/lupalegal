@@ -12,7 +12,7 @@ Requisitos RF-TCE-P0 a RF-TCE-11 em [REQUIREMENTS.md](REQUIREMENTS.md); decisõe
 | Fase | Item | Prioridade | Depende de | Conclui quando | Status |
 |---|---|---|---|---|---|
 | P0 | Coletor (parcial, inconsistente, fila), classificador (falsos positivos do parecer), CPF, rótulos e texto copiado | P0 | — | testes de regressão verdes; votos das 15 empresas reclassificados e comparados com a versão anterior; publicado nos dois repositórios | código pronto (b850241); reclassificação e publicação pendentes |
-| P0 | Painel mínimo de cobertura (RF-TCE-4) | P0 | coletor do P0 | prova HTTP com contagens de banco conhecido | pendente |
+| P0 | Painel mínimo de cobertura (RF-TCE-4) | P0 | coletor do P0 | prova HTTP com contagens de banco conhecido | implementado: `/painel/tcerj`, `Empresas::coberturaTcerj`, prova HTTP com cenário de 4 raízes; aplicação em produção pendente |
 | 1 | Medida e resultado separados (RF-TCE-5), migração com `resultado` e `versao_classificador` | P1 | P0 | um teste por resultado; `indeterminado` como padrão; 15 empresas reclassificadas | pendente |
 | 1 | Agrupamento por processo, em ordem cronológica, sem propagar revogação (RF-TCE-6); rever `sem_repeticao` | P1 | resultado | prova HTTP com processo de aplicação e revogação | pendente |
 | 1 | Linha do tempo com tipo de data e nível de vínculo (RF-TCE-7) | P1 | resultado (para o rótulo) | testes de `linhaDoTempo`; TCE-RJ ausente na página pública | pendente |

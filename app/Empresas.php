@@ -2818,6 +2818,40 @@ final class Empresas
         }
     }
 
+    /**
+     * Cobertura da coleta do TCE-RJ (RF-TCE-4), leitura pura. Raízes elegíveis: as mesmas de `raizes()` em tools/doerj_tcerj.py (contratacao_empresa
+     * e siga_contrato, CNPJ de 14 caracteres, por LEFT(cnpj, 8)); as que não têm 8 dígitos (CNPJ alfanumérico) ficam fora da fila e só são contadas.
+     * Sem a migração (tabela inexistente) volta null.
+     * @return array<string,mixed>|null
+     */
+    public static function coberturaTcerj(): ?array
+    {
+        $elegiveis = "(SELECT LEFT(cnpj, 8) AS raiz FROM contratacao_empresa WHERE cnpj <> '' AND CHAR_LENGTH(cnpj) = 14"
+            . ' UNION SELECT LEFT(cnpj, 8) FROM siga_contrato WHERE CHAR_LENGTH(cnpj) = 14)';
+        try {
+            $fora = (int) Banco::valor("SELECT COUNT(*) FROM $elegiveis r WHERE r.raiz NOT REGEXP '^[0-9]{8}$'");
+            $status = ['nunca' => 0, 'ok' => 0, 'parcial' => 0, 'erro' => 0];
+            foreach (Banco::todos("SELECT COALESCE(c.status, 'nunca') AS s, COUNT(*) AS n FROM $elegiveis r LEFT JOIN tcerj_consulta c ON c.raiz = r.raiz"
+                . " WHERE r.raiz REGEXP '^[0-9]{8}\$' GROUP BY s") as $l) {
+                $status[$l['s']] = (int) $l['n'];
+            }
+            $idades = array_map('intval', array_column(Banco::todos("SELECT DATEDIFF(CURDATE(), DATE(c.consultado_em)) AS d FROM $elegiveis r JOIN tcerj_consulta c ON c.raiz = r.raiz"
+                . " WHERE r.raiz REGEXP '^[0-9]{8}\$' AND c.status <> 'erro' ORDER BY d"), 'd'));
+            $n = count($idades);
+            $docs = Banco::um('SELECT COUNT(*) AS documentos, COUNT(DISTINCT guid) AS guids, COUNT(DISTINCT processo) AS processos, COUNT(DISTINCT raiz) AS raizes FROM tcerj_voto');
+            $medidas = [];
+            foreach (Banco::todos('SELECT medida, COUNT(*) AS n FROM tcerj_voto GROUP BY medida') as $l) { $medidas[$l['medida']] = (int) $l['n']; }
+            return ['elegiveis' => array_sum($status), 'fora_do_formato' => $fora, 'status' => $status,
+                'mais_antiga_dias' => $n ? max($idades) : null,
+                'mediana_dias' => $n ? ($n % 2 ? $idades[intdiv($n, 2)] : ($idades[$n / 2 - 1] + $idades[$n / 2]) / 2) : null,
+                'ultimo_lote' => Banco::valor('SELECT MAX(consultado_em) FROM tcerj_consulta'),
+                'docs' => $docs, 'medidas' => $medidas];
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '42S02') { throw $e; }
+            return null;
+        }
+    }
+
     /** Linha de sancao_federal no formato das sanções do SIGA (as views usam os mesmos campos). */
     public static function sancaoFederal(array $s): array
     {

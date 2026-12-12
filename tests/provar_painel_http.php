@@ -1011,6 +1011,29 @@ try {
     $pdo->exec("UPDATE tcerj_consulta SET status = 'ok' WHERE raiz = '29962016'"); $pdo->exec("DELETE FROM tcerj_voto WHERE raiz = '29962016'"); $limparCache();
     $checa('TCE-RJ: consulta ok sem votos diz "Nenhum voto do TCE-RJ cita este CNPJ (consultado em ...)"',
         str_contains($secTce7($req('/painel/empresa/29962016', null, $cookie)['corpo']), 'Nenhum voto do TCE-RJ cita este CNPJ (consultado em 11/12/2026).'));
+    // Cobertura do TCE-RJ (RF-TCE-4): 4 raízes elegíveis em estados conhecidos (1 ok com 2 documentos, 1 parcial, 1 erro) e as demais nunca consultadas.
+    $pdo->exec('DELETE FROM tcerj_voto'); $pdo->exec('DELETE FROM tcerj_consulta');
+    $elegiveis = $pdo->query("SELECT DISTINCT r FROM (SELECT LEFT(cnpj, 8) r FROM contratacao_empresa WHERE cnpj <> '' AND CHAR_LENGTH(cnpj) = 14 UNION SELECT LEFT(cnpj, 8) FROM siga_contrato WHERE CHAR_LENGTH(cnpj) = 14) x WHERE r REGEXP '^[0-9]{8}$' ORDER BY r")->fetchAll(PDO::FETCH_COLUMN);
+    [$rOk, $rPar, $rErr] = $elegiveis;
+    $hoje = date('Y-m-d H:i:s'); $velha = date('Y-m-d H:i:s', strtotime('-10 days'));
+    $pdo->exec("INSERT INTO tcerj_consulta (raiz, consultado_em, total, status) VALUES ('$rOk', '$hoje', 2, 'ok'), ('$rPar', '$velha', 9, 'parcial'), ('$rErr', '$hoje', 0, 'erro')");
+    foreach ([['a', 'pagamento', '1-1/2024', 1, 1, 2024], ['b', 'mencao', '2-2/2024', 2, 2, 2024]] as [$g, $med, $procTce, $nu, $dv, $an]) {
+        $pdo->exec("INSERT INTO tcerj_voto (raiz,cnpj,processo,numero,dv,ano,guid,categoria,medida,trecho) VALUES ('$rOk','{$rOk}000100','$procTce',$nu,$dv,$an,'{$g}9b0283a-95d5-43fa-b774-164adbb3de35','VOTO','$med','x')");
+    }
+    $limparCache();
+    $sCob = $req('/painel/tcerj', null, $cookie);
+    $celula = static fn (string $rot): string => preg_match('~<th scope="row">' . preg_quote($rot, '~') . '</th><td class="num">([^<]*)</td>~u', $sCob['corpo'], $m) ? $m[1] : '?';
+    $n = count($elegiveis);
+    $checa('cobertura TCE-RJ: /painel/tcerj mostra elegíveis, nunca consultadas, ok, parcial e erro do cenário, com h1 e a frase de leitura pura',
+        $sCob['status'] === 200 && substr_count($sCob['corpo'], '<h1') === 1 && str_contains($sCob['corpo'], 'Leitura pura: nada aqui muda score, fila ou classificação.')
+        && $celula('Elegíveis') === (string) $n && $celula('Nunca consultadas') === (string) ($n - 3) && $celula('Consulta completa (ok)') === '1'
+        && $celula('Consulta parcial') === '1' && $celula('Última consulta com erro') === '1');
+    $checa('cobertura TCE-RJ: idade (mais antiga 10 dias, mediana 5), último lote de hoje, 2 documentos, 2 GUID, 2 processos, 1 raiz, 1 por medida',
+        $celula('Mais antiga') === '10 dias' && $celula('Mediana') === '5 dias' && $celula('Último lote') === data_br($hoje)
+        && $celula('Documentos (linhas)') === '2' && $celula('Documentos distintos (GUID)') === '2' && $celula('Processos distintos') === '2' && $celula('Raízes com documento') === '1'
+        && preg_match('~Possível suspensão ou retenção de pagamento</th><td class="num">1</td>~u', $sCob['corpo']) && preg_match('~Mencionada no documento</th><td class="num">1</td>~u', $sCob['corpo'])
+        && preg_match('~Possível multa</th><td class="num">0</td>~u', $sCob['corpo']));
+    $checa('cobertura TCE-RJ: sem sessão /painel/tcerj dá 403 e não mostra números', ($sSemCob = $req('/painel/tcerj'))['status'] === 403 && !str_contains($sSemCob['corpo'], 'Elegíveis'));
     $pdo->exec('DELETE FROM tcerj_consulta'); $limparCache();
 
     // Item 4: ?orgao=SIGLA põe primeiro, com selo, os contratos do órgão e marca a sigla no bloco; nada some da lista.

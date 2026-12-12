@@ -689,6 +689,8 @@ O Portal de Compras do Estado (SIGA) publica as sanções aplicadas pelos órgã
 
 **Técnica.** A coleta (`tools/doerj_tcerj.py`, migração 055) busca na Pesquisa Textual do TCE-RJ, base de votos, pela **raiz** do CNPJ formatada, um pedido por empresa, em lotes diários de 600 raízes; a varredura inicial está em andamento e ainda não há medição de cobertura. Só entra voto ou acórdão em que a raiz aparece como CNPJ no próprio trecho; CPF é mascarado. A seção aparece na ficha, no resumo de triagem (só pagamento, débito e multa) e numa linha do bloco "Para a triagem".
 
+**Cobertura da coleta.** A página `/painel/tcerj` (só leitura, só com acesso ao painel) mostra quantas raízes de CNPJ já foram consultadas (nunca, completas, parciais, com erro), a idade da última consulta sem erro (mais antiga e mediana), a data do último lote, os documentos gravados (linhas, GUID, processos, raízes) e quantos por medida. Raízes que não têm 8 dígitos, como o CNPJ alfanumérico, aparecem à parte e não entram na fila. Nada ali muda score, fila ou classificação.
+
 ### 5.6 O grupo das sanções no score
 
 Uma empresa pode ter várias sanções, mas no score por empresa conta só a mais grave do grupo (`Empresas::fatoresQueContam`):
