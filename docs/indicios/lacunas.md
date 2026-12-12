@@ -50,6 +50,7 @@ de que o sinal acerta fraude, não a força da norma.
 | `contrato:pago_acima` (15) | T16 | Lei 14.133, art. 125 (25%) | **Sim**, corrigido em 25/11 (#10). | — |
 | `contrato:vigencia_longa` (8) | T16 | Lei 8.666, art. 57, II (60 meses); Lei 14.133, arts. 106 e 107 (até **10 anos**) | **Só para a 8.666.** Contrato contínuo da 14.133 pode durar 10 anos: 60 meses ali não é irregular. **Aplicado em 26/11/2026:** limite por regime (60 meses na 8.666 e na 13.303; 120 na 14.133). | — |
 | `contrato:muitos_aditivos` (8) | T16 | OCP R064/R069; Fazekas (validação fraca) | **Fraco.** Contar aditivos mistura reajuste com acréscimo. | Fator "acréscimo acumulado acima de 25% (50% em reforma)" somando os valores dos aditivos do Diário. |
+| `contrato:prorrogacoes_curtas` (10) | T16 | Lei 14.133, arts. 106 e 107 (prorrogação lícita); desenho em `prorrogacoes-curtas.md` | **Sinal de planejamento, não de ilegalidade.** Piso de 7 dias por causa de data lida com ruído. | Medição em produção: 17 contratos. |
 | `contrato:rescindido` (5) | T19 | Nenhuma | **Não.** | — |
 | `contrato:valor_alto` / `valor_medio` | T18 | Materialidade | Ver acima. | — |
 | `contrato:empresa_alto` / `empresa_medio` (20/10) | T19 | Herança do score da empresa | **Conta duas vezes** os mesmos fatores. | Decisão. |

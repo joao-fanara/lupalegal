@@ -2,9 +2,24 @@
 
 O menu compartilhado apresenta **Fluxos** no grupo **Cruzamentos**, com o mesmo destino no desktop e no celular.
 
-## Experiência de fiscalização — 12/12/2026
+## Narrativa investigativa no painel (piloto) — 12/12/2026
 
-**Proposta pendente de validação.** Testar se o servidor consegue identificar, na ficha e no resumo, o fato datado, a fonte, uma explicação alternativa e a próxima diligência. O [estudo de UX](docs/ux-discovery/2026-12-12-painel-narrativa-investigativa.md) descreve os critérios propostos.
+Está no ar no lupalegal.rio desde 12/12/2026; este repositório é a cópia pública do piloto, portada do repositório de origem em 12/12/2026.
+
+Origem: [estudo de UX de 12/12/2026](docs/ux-discovery/2026-12-12-painel-narrativa-investigativa.md). Cada achado do estudo foi conferido no código antes de virar requisito; o que não foi conferido fica em "Dúvidas". **Nada aqui muda score, peso, fator, limiar ou regra de casamento.**
+
+| Id | Prio | Requisito | Aceite | Status |
+|---|---|---|---|---|
+| RF-NAR-1 | P0 | Ficha do contrato com sanção na assinatura abre por uma pergunta ("A restrição alcançava a empresa na assinatura?") e pelas datas, **acima da pontuação**: início e fim do intervalo da sanção, assinatura (ou "sem data de assinatura lida"), primeira publicação no Diário (ou contratação no SIGA), qual data o painel usou e a leitura pela outra data. | As datas e a pergunta estão no HTML cru, em ordem cronológica, antes de "de 100 pontos"; sem JS e sem CSS a página lê inteira. | implementado e publicado em 12/12/2026 |
+| RF-NAR-2 | P0 | Na mesma ficha: "O que pode mudar a leitura" (explicação legítima do roteiro e alternativas genéricas), "O que pedir primeiro" (roteiro: o que resolve e onde), duas ações igualmente visíveis, "Conferir documentos" e "Registrar por que o sinal pode não se aplicar" (formulário de dúvida existente, que não absolve), "Como verificar" aberto no fator da pergunta e os demais fatores listados como questões separadas. | Teste HTTP encontra as seções e os dois links; o formulário de dúvida continua o mesmo. | implementado e publicado em 12/12/2026 |
+| RF-NAR-3 | P0 | Resumo do contrato (`/painel/contrato?chave=...&resumo=1`), uma página para imprimir e copiar: pergunta, datas, alternativas, pedido documental, outros sinais à parte, fontes com data, data da consulta e limites. Texto gerado pelo painel separado da **decisão do analista** (pendente de documento, sinal afastado com justificativa, aprofundar análise), enviada por POST e só devolvida na página: **nada é gravado**. Sem nome de pessoa física no texto copiável. | O texto copiável contém o motivo, a ressalva e a referência; a decisão aparece rotulada como observação humana; nenhuma tabela nova. | implementado e publicado em 12/12/2026 |
+| RF-NAR-4 | P0 | Resumo da empresa leva **quais** fatores motivaram a triagem, com o detalhe pseudonimizado, e não só a contagem. Sanção sem datas diz "datas não informadas na fonte" (ou "a partir de X, sem data final"), nunca "— a —". | Teste com sanção sem datas; texto copiável com os fatores e sem nome de sócio. | implementado e publicado em 12/12/2026 |
+| RF-NAR-5 | P1 | Prazos críticos: dizer de que se compõe o total da janela (vencidos, a vencer em até 90, sem vigência lida, datas invertidas) e separar a agenda de prazos conhecidos da fila de saneamento. Os períodos de 30/60/90 são cumulativos e a tela diz isso. | A soma mostrada fecha com o total em teste. | implementado e publicado em 12/12/2026 |
+| RF-NAR-6 | P1 | Fluxos: quando o total da unidade muda 50% ou mais entre os períodos, a tela mostra o denominador e pede conferir cobertura antes de interpretar a variação. | Teste com queda de ~99%. | implementado e publicado em 12/12/2026 |
+| RF-NAR-7 | P1 | Visão geral: "Contratos com indício" vira "Contratos com risco alto ou médio"; "falsos positivos registrados (ativos)" diz que é contagem de marcações em vigor, não taxa de erro. | Teste HTTP nos rótulos. | implementado e publicado em 12/12/2026 |
+| RF-NAR-8 | P0 | Pergunta C separada de preço: texto por escopo (empresa: fatia grande ou crescente da unidade; contrato: cresceu além do previsto), pergunta de preço como nota à parte, sem letra e fora da contagem, com resposta fixa "em aberto"; chaves A/B/C, mapas por fator e regra de nível intactos. Decisão do usuário de 12/12/2026 (revê a decisão 5 de 08/12/2026). | Teste: nenhum "Está caro" no painel; `perguntasDe` e níveis iguais; nota de preço na ficha e no resumo. | implementado e publicado em 12/12/2026 |
+
+**Fora deste piloto (P1 a P3 do estudo), por decisão a tomar ou dado a conferir:** entrada por tarefa (três caminhos ou seis missões; exige o ensaio com usuários), vínculo ligado ao item disputado (P2), histórico de decisões por equipe (P3; exige decidir minimização, retenção e permissões), reconciliação dos universos de sanções (384, 82, 15 e 96 na sessão do estudo; exige conferir na base de produção) e o ensaio de usabilidade com seis pessoas.
 
 ## Lente do controle externo (TCE-RJ como objeto de análise) — proposta em 11/12/2026
 

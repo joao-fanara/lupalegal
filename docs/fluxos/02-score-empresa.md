@@ -38,12 +38,14 @@ flowchart TD
     E2 -- sim --> E2A["Remove recem_aberta, sucessao<br/>e sucede_sancionada"]
     E2 -- não --> REV
     E2A --> REV["Aplica revisões dos analistas [EMP-31]<br/>falso positivo: fator sai da conta e aparece riscado<br/>dúvida: fator continua contando"]
-    REV --> E3{"Sobrou fator ou há fator descartado? [EMP-32]"}
-    E3 -- não --> FORA2["Não entra na fila"]
-    E3 -- sim --> G["Só o mais grave de cada grupo [EMP-33]"]
+    REV --> G["Só o mais grave de cada grupo [EMP-33]"]
     G --> PT["Pontos = soma dos pesos, teto 100 [EMP-34]"]
-    PT --> NV{"Pontos [EMP-35]"}
-    NV -- "50 ou mais" --> A["alto"]
+    PT --> E3{"Zero pontos, sem fator descartado nem em dúvida? [EMP-32]"}
+    E3 -- sim --> FORA2["Não entra na fila<br/>(a ficha abre e mostra o valor)"]
+    E3 -- não --> NV{"Faixa dos pontos [EMP-35]"}
+    NV -- "50 ou mais" --> CV{"Sinais de 2 perguntas diferentes<br/>ou violação objetiva? [EMP-38]"}
+    CV -- sim --> A["alto"]
+    CV -- não --> M
     NV -- "25 a 49" --> M["médio"]
     NV -- "até 24" --> B["baixo"]
     A --> ORD["Fila: pontos decrescentes,<br/>empate pelo valor no SIGA [EMP-36]"]
@@ -63,15 +65,23 @@ flowchart LR
     end
     subgraph SU["Sucessão"]
         direction LR
-        u1["sucede_sancionada +30"] --> u2["sucessao +15"]
+        u1["sucede_sancionada +30"] --> u2["sucessao +0 (contexto)"]
     end
     subgraph SV["Sócio com nome de servidor"]
         direction LR
-        v1["servidor_mesmo +25"] --> v2["servidor +12"] --> v3["ex_servidor +6"]
+        v1["servidor_mesmo +25"] --> v2["servidor +12"] --> v3["ex_servidor +0 (contexto)"]
+    end
+    subgraph CL["Concorrente ligado"]
+        direction LR
+        c1["concorrente_ligado_dono +25"] --> c2["concorrente_ligado_contato +10"]
+    end
+    subgraph CT["Contato (mesmo vínculo)"]
+        direction LR
+        t1["concorrente_ligado_contato +10"] --> t2["contato_mesmo_orgao +8"]
     end
     subgraph VA["Valor"]
         direction LR
-        a1["valor_alto +10"] --> a2["valor_medio +5"]
+        a1["valor_alto +0"] --> a2["valor_medio +0"]
     end
     subgraph L["Sem grupo: somam sempre"]
         direction TB
@@ -80,19 +90,19 @@ flowchart LR
         l3["socio_mesmo_orgao +15"]
         l4["situacao +15"]
         l5["recem_aberta +12"]
+        l5b["capital_irrisorio +10"]
         l6["concentracao +10"]
         l7["escalada +10"]
-        l8["contato_mesmo_orgao +8"]
         l9["heterogeneo +8"]
-        l10["cnpj_divergente +5"]
+        l10["cnpj_divergente +0 (contexto)"]
     end
 ```
 
-Seta = ordem de gravidade: se o da esquerda existe, os da direita não contam.
+Seta = ordem de gravidade: se o da esquerda existe, os da direita não contam. `concorrente_ligado_contato` aparece nos dois grupos (um fator em dois grupos): o dono vence o contato, e o contato vence `contato_mesmo_orgao`.
 
 ## 2.3 Exemplo de conta
 
-Uma empresa com `sancao_vigente` e `sancao_anterior`, `servidor` e `ex_servidor`, `recem_aberta` e `valor_medio`:
+Uma empresa com `sancao_vigente` e `sancao_anterior`, `servidor` e `ex_servidor`, `recem_aberta` e `valor_medio` (o valor é contexto: peso 0):
 
 | Fator presente | Conta? | Pontos |
 |---|---|---|
@@ -101,8 +111,12 @@ Uma empresa com `sancao_vigente` e `sancao_anterior`, `servidor` e `ex_servidor`
 | `servidor` | sim | 12 |
 | `ex_servidor` | não | 0 |
 | `recem_aberta` | sim (sem grupo) | 12 |
-| `valor_medio` | sim | 5 |
-| **Total** | | **59 → alto** |
+| `valor_medio` | sim, como contexto | 0 |
+| **Total** | | **54 → alto** (sanção vigente é violação objetiva; sem ela, só fatores da pergunta B seriam médio) |
+
+### Nível com convergência [EMP-38]
+
+Os 54 pontos caem na faixa alta [EMP-35], mas o nível "alto" também exige **convergência**: fatores de pelo menos duas das três perguntas (A: deveria ter sido licitado?; B: quem está por trás?; C: está caro ou cresceu demais?, [EMP-39]) ou uma violação objetiva (na empresa, `sancao_vigente`). Pontuação de alto sem isso fica em **médio**. `valor_alto` e `valor_medio` não têm pergunta e não somam.
 
 ## 2.4 Quando o número muda
 

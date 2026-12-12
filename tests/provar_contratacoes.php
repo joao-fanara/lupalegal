@@ -259,7 +259,7 @@ $porNome = array_column($rs['itens'], null, 'cnpj');
 checa('GAMA: sanção vigente, situação irregular e sócio servidor (o mais grave do grupo; o ex-servidor não soma)', [array_keys($porNome['39726824000189']['fatores']), $porNome['39726824000189']['pontos'], $porNome['39726824000189']['nivel']],
     [['sancao_vigente', 'situacao', 'servidor'], 57, 'alto']);
 checa('ALFA: recém-aberta, servidora do mesmo órgão e CNPJ publicado com outro nome', [array_keys($porNome['29962016000167']['fatores']), $porNome['29962016000167']['pontos']],
-    [['recem_aberta', 'servidor_mesmo', 'cnpj_divergente'], 42]);
+    [['recem_aberta', 'servidor_mesmo', 'cnpj_divergente'], 37]);   // cnpj_divergente é contexto (decisão 8, 08/12/2026)
 checa('fila ordenada pelos pontos e nome pela Receita', [array_column($rs['itens'], 'cnpj')[0], $porNome['29962016000167']['nome']], ['39726824000189', 'OMEGA DIGITAL LTDA']);
 checa('dono nas duas empresas, não diretor', [Empresas::donoNasDuas('ANA (CPF ***1**): Sócio-Administrador em A; Sócio em B'),
     Empresas::donoNasDuas('ANA (CPF ***1**): Diretor em A; Sócio em B'), Empresas::donoNasDuas('ANA (CPF ***1**): Conselheiro de Administração em A; Presidente em B'),
@@ -312,6 +312,10 @@ function sigaContrato(int $cod, string $proc, string $cnpj, float $total, float 
 atoPasta('rc1', '2025-06-15'); instr('rc1', 'R1/2025', 'SEI-080001/000101/2025', '2025-06-01', '2025-06-01', '2026-06-01', 'Contrato nº R1/2025');
 empresa('rc1', 'instrumento', 'GAMA LTDA', 'gama ltda', '39726824000189');
 sigaContrato(9003, 'SEI-080001/000101/2025', '39726824000189', 12000000, 12000000, 'Pregão Eletrônico - Lei 8.666', 'N');
+// CTX: empresa e contrato que só têm o valor (R$ 5 milhões no SIGA, peso 0): fora das duas filas, e a ficha do contrato abre (F2, 08/12/2026).
+ato('ctx1', '2026-02-01', 'uerj'); instr('ctx1', 'CTX1/2026', 'SEI-090001/000001/2026', '2026-02-01', '2026-02-01', '2027-02-01', 'Contrato nº CTX1/2026');
+empresa('ctx1', 'instrumento', 'CTX VALOR LTDA', 'ctx valor ltda', '72999001000100');
+sigaContrato(9390, 'SEI-090001/000001/2026', '72999001000100', 5000000, 0, 'Pregão Eletrônico', 'N');
 // C2: ALFA, aditivo assinado em 05/03/2026, depois do fim da vigência (31/12/2025).
 ato('ad-orig', '2025-01-10'); instr('ad-orig', 'AD1/2025', 'SEI-260001/000202/2025', '2025-01-10', '2025-01-10', '2025-12-31', 'Contrato nº AD1/2025');
 ato('ad-1', '2026-03-10'); instr('ad-1', 'AD1/2025', 'SEI-260001/000202/2025', '2026-03-05', null, '2026-12-31', '1º Termo Aditivo ao Contrato nº AD1/2025');
@@ -343,6 +347,25 @@ foreach ([[1, '2019-12-01', '2021-01-01'], [2, '2020-12-01', '2022-01-01'], [3, 
 }
 ato('lg-6', '2025-06-05'); instr('lg-6', 'LG1/2019', 'SEI-260001/000808/2019', '2025-06-01', null, null, 'Rescisão do Contrato nº LG1/2019', 1);
 foreach (range(0, 6) as $n) { empresa('lg-' . $n, 'instrumento', 'ALFA LTDA', 'alfa ltda', '29962016000167'); }
+// PS1: ALFA, três aditivos de 30 dias (regras-fp-15, prorrogacoes_curtas). PS2: cinco aditivos de 30 dias, para o grupo com muitos_aditivos.
+foreach ([['PS1/2026', '001101', 3], ['PS2/2026', '001102', 5]] as [$ps, $pr, $qt]) {
+    $k = strtolower(substr($ps, 0, 3)); $fimPs = new DateTimeImmutable('2026-01-31');
+    ato($k . '-0', '2026-01-02'); instr($k . '-0', $ps, 'SEI-260001/' . $pr . '/2026', '2026-01-01', '2026-01-01', '2026-01-31', 'Contrato nº ' . $ps);
+    empresa($k . '-0', 'instrumento', 'ALFA LTDA', 'alfa ltda', '29962016000167');
+    foreach (range(1, $qt) as $n) {
+        $fimPs = $fimPs->modify('+30 days');
+        ato($k . '-' . $n, '2026-01-' . sprintf('%02d', 10 + $n)); instr($k . '-' . $n, $ps, 'SEI-260001/' . $pr . '/2026', '2026-01-' . sprintf('%02d', 10 + $n), null, $fimPs->format('Y-m-d'), $n . 'º Termo Aditivo ao Contrato nº ' . $ps);
+        empresa($k . '-' . $n, 'instrumento', 'ALFA LTDA', 'alfa ltda', '29962016000167');
+    }
+}
+// regras-fp-16: GAMA (impedimento de 01/05/2025 em diante). RS1: só o termo de rescisão, assinado na sanção. RS2: contrato antes da sanção, rescisão durante.
+// RS3: contrato assinado durante a sanção, rescisão depois (continua ganhando sancionada_na_assinatura, com a data do contrato).
+ato('rs1-1', '2025-06-02'); instr('rs1-1', 'RS1/2025', 'SEI-080001/000151/2025', '2025-06-01', null, null, 'Rescisão do Contrato nº RS1/2025', 1);
+ato('rs2-0', '2025-03-02'); instr('rs2-0', 'RS2/2025', 'SEI-080001/000152/2025', '2025-03-01', '2025-03-01', '2026-03-01', 'Contrato nº RS2/2025');
+ato('rs2-1', '2025-06-02'); instr('rs2-1', 'RS2/2025', 'SEI-080001/000152/2025', '2025-06-01', null, null, 'Rescisão do Contrato nº RS2/2025', 1);
+ato('rs3-0', '2025-06-12'); instr('rs3-0', 'RS3/2025', 'SEI-080001/000153/2025', '2025-06-10', '2025-06-10', '2026-06-10', 'Contrato nº RS3/2025');
+ato('rs3-1', '2026-01-16'); instr('rs3-1', 'RS3/2025', 'SEI-080001/000153/2025', '2026-01-15', null, null, 'Rescisão do Contrato nº RS3/2025', 1);
+foreach (['rs1-1', 'rs2-0', 'rs2-1', 'rs3-0', 'rs3-1'] as $a) { empresa($a, 'instrumento', 'GAMA LTDA', 'gama ltda', '39726824000189'); }
 // C8: empresa sem nenhum indício (ZETA): é avaliada, mas fica fora da fila.
 ato('zz-1', '2026-05-03'); instr('zz-1', 'ZZ1/2026', 'SEI-260001/000909/2026', '2026-05-03', null, '2026-12-31', 'Contrato nº ZZ1/2026');
 empresa('zz-1', 'instrumento', 'ZETA LTDA', 'zeta ltda', '11222333000181');
@@ -358,37 +381,91 @@ sigaContrato(9007, 'SEI-260001/001101/2024', '29962016000167', 100000, 200000, '
 // C11: suspensão do SIGA de 2004, sem data final e já decorrida: não conta para contrato de 2026.
 Banco::pdo()->exec("INSERT INTO siga_sancao (cnpj,fornecedor,enquadramento,processo,efetivacao,inicio,fim,motivo,orgao,status) VALUES "
     . "('11222333000181','ZETA LTDA','Lei 8.666/93, art. 87, Inc. III. (Suspensão)','SEI-9/9/2004','2004-01-27','2004-01-27',NULL,'Atraso','PCERJ','Decorrido')");
+$mGama = Empresas::minutas('empresa', '39726824', $rs);
+$aviso = 'Minuta para revisão humana. Indício para verificação, não acusação.';
+$cpfRx = '/\*{2,3}|(?<!\d)\d{3}[. ]?\d{3}[. ]?\d{3}[- ]?\d{2}(?!\d)/';
+$tudo = $mGama['lai'] . $mGama['tce'] . $mGama['mp'];
+checa('minutas (F3): as três começam com o aviso e levam o CNPJ; TCE cita o TCMRio e o MP cita a PGJ',
+    [str_starts_with($mGama['lai'], $aviso), str_starts_with($mGama['tce'], $aviso), str_starts_with($mGama['mp'], $aviso),
+     str_contains($mGama['lai'], '39.726.824/0001-89'), str_contains($mGama['tce'], '39.726.824/0001-89'), str_contains($mGama['mp'], '39.726.824/0001-89'),
+     str_contains($mGama['tce'], 'TCMRio'), str_contains($mGama['mp'], 'PGJ')], array_fill(0, 8, true));
+checa('minutas (F3): sem nome de sócio nem CPF no caso real; fatos com a fonte e pedido do roteiro',
+    [stripos($tudo, 'cicrano') !== false, stripos($tudo, 'fulana') !== false, preg_match($cpfRx, $tudo),
+     str_contains($mGama['lai'], 'Sanção vigente (Estado ou federal) (fonte: Portal de Compras (SIGA) e CGU (CEIS e CNEP))'), str_contains($mGama['lai'], 'documentos acima')],
+    [false, false, 0, true, true]);
+// Pseudonimização: se o detalhe do fator trouxer o nome do sócio e o CPF mascarado, a minuta troca por "Pessoa A" e some o CPF.
+$rsNome = $rs;
+foreach ($rsNome['itens'] as &$it) { if ($it['raiz'] === '39726824') { $it['fatores']['servidor'] = 'CICRANO SOUZA (CPF ***654321**) com nome igual ao de servidor'; } }
+unset($it);
+$mNome = Empresas::minutas('empresa', '39726824', $rsNome);
+$tudoN = $mNome['lai'] . $mNome['tce'] . $mNome['mp'];
+checa('minutas (F3): nome de sócio no detalhe vira "Pessoa A" nas três, CPF mascarado some, e a legenda (fora da minuta) guarda o nome',
+    [stripos($tudoN, 'cicrano') !== false, preg_match($cpfRx, $tudoN), substr_count($tudoN, 'Pessoa A') >= 3, $mNome['legenda']],
+    [false, 0, true, ['Pessoa A' => 'CICRANO SOUZA']]);
+$mCont = Empresas::minutas('contrato', array_column(Empresas::riscosContratos($rs, $hoje)['itens'], 'chave', 'numero')['R1/2025'], Empresas::riscosContratos($rs, $hoje));
+checa('minutas (F3): contrato traz número, processo e órgão; fator de contexto (empresa_alto) vai na seção Contexto e não nos fatos',
+    [str_contains($mCont['lai'], 'Contrato R1/2025'), str_contains($mCont['lai'], 'SEI-080001/000101/2025'), str_contains($mCont['lai'], 'Órgão: '), str_starts_with($mCont['mp'], $aviso),
+     preg_match($cpfRx, $mCont['lai'] . $mCont['tce'] . $mCont['mp'])],
+    [true, true, true, true, 0]);
 $rc = Empresas::riscosContratos(Empresas::riscos(), $hoje);
 $porNumero = [];
 foreach ($rc['itens'] as $i) { $porNumero[$i['numero']] = $i; }
 $fat = static fn(string $n): array => array_keys($porNumero[$n]['fatores'] ?? []);
 checa('conferência: aditivo 3 dias depois, pago acima com aditivo e suspensão antiga sem fim não pontuam',
     [in_array('aditivo_apos_fim', $fat('CF1/2025'), true), in_array('pago_acima', $fat('PA1/2024'), true), isset($porNumero['ZZ1/2026'])], [false, false, false]);
-checa('contrato: assinado dentro do impedimento do SIGA, empresa de risco alto e valor do SIGA', [$fat('R1/2025'), $porNumero['R1/2025']['pontos'], $porNumero['R1/2025']['nivel'], $porNumero['R1/2025']['siga']],
-    [['sancionada_na_assinatura', 'empresa_alto', 'valor_alto'], 60, 'alto', 9003]);
+checa('contrato: assinado dentro do impedimento do SIGA, empresa de risco alto e valor do SIGA (empresa_alto e valor são contexto; sanção na assinatura vale 50 e basta para alto)', [$fat('R1/2025'), $porNumero['R1/2025']['pontos'], $porNumero['R1/2025']['nivel'], $porNumero['R1/2025']['siga']],
+    [['sancionada_na_assinatura', 'empresa_alto', 'valor_alto'], 50, 'alto', 9003]);   // decisões 8 e 9: empresa_alto e valor_alto aparecem e não somam; peso 50 (regras-fp-11) basta para a violação objetiva
+checa('contrato: o item guarda as perguntas respondidas e tem o grupo de contexto (fora da fila)', [$porNumero['R1/2025']['perguntas'], isset($rc['contexto'])], [['B'], true]);
+$ctx = array_values(array_filter($rc['contexto'], static fn($c) => $c['numero'] === 'CTX1/2026'));
+checa('F2: contrato só com valor (peso 0) fica fora da fila e dentro do contexto, com o valor e sem pontos; a empresa só com valor também sai da fila',
+    [isset($porNumero['CTX1/2026']), count($ctx), $ctx[0]['pontos'] ?? null, array_keys($ctx[0]['fatores'] ?? []), $ctx[0]['valor'] ?? null, $ctx[0]['nivel'] ?? null, $ctx[0]['perguntas'] ?? null,
+     isset(array_column(Empresas::riscos()['itens'], null, 'raiz')['72999001'])], [false, 1, 0, ['valor_medio'], 5000000.0, 'baixo', [], false]);
 checa('contrato: o detalhe da sanção traz tipo, fonte, órgão, período e a data da assinatura', $porNumero['R1/2025']['fatores']['sancionada_na_assinatura'],
     'Impedimento (Estado (SIGA), SES - SAÚDE), de 01/05/2025 a 31/12/2099; contrato assinado em 01/06/2025');
 checa('contrato: aditivo assinado depois do fim da vigência anterior', [$fat('AD1/2025'), $porNumero['AD1/2025']['fatores']['aditivo_apos_fim'] ?? null],
     [['empresa_medio', 'aditivo_apos_fim'], '1º Termo Aditivo ao Contrato nº AD1/2025: assinado em 05/03/2026, depois do fim da vigência anterior, em 31/12/2025']);
 checa('contrato: emergencial (qualquer um do processo), pago acima de 125% do maior valor, e a raiz de outra empresa não casa',
-    [$fat('EM1/2026'), $porNumero['EM1/2026']['siga'], $porNumero['EM1/2026']['pontos']], [['empresa_medio', 'emergencial', 'pago_acima'], 9001, 40]);
+    [$fat('EM1/2026'), $porNumero['EM1/2026']['siga'], $porNumero['EM1/2026']['pontos']], [['empresa_medio', 'emergencial', 'pago_acima'], 9001, 30]);
 checa('contrato: atraso de publicação de 10 dias sem assinatura não é aditivo após o fim; de 46 dias é', [$fat('AT1/2025'), $fat('AT2/2025')],
-    [['empresa_medio'], ['empresa_medio', 'aditivo_apos_fim']]);
-checa('contrato: inexigibilidade é contratação direta; "Pequenas Compras" não', [$fat('DI1/2026'), $fat('PC1/2026')], [['empresa_medio', 'contratacao_direta'], ['empresa_medio']]);
+    [[], ['empresa_medio', 'aditivo_apos_fim']]);   // AT1 só com contexto sai da fila
+
+checa('contrato: inexigibilidade é contratação direta; "Pequenas Compras" não', [$fat('DI1/2026'), $fat('PC1/2026')], [['empresa_medio', 'contratacao_direta'], []]);
 checa('contrato: vigência de mais de 60 meses, cinco aditivos e rescisão publicada (rescisão não é aditivo após o fim)', $fat('LG1/2019'),
     ['empresa_medio', 'vigencia_longa', 'muitos_aditivos', 'rescindido']);
-checa('contrato: fila por pontos e depois pela publicação mais recente', [array_column($rc['itens'], 'numero')[0], array_slice(array_column($rc['itens'], 'pontos'), 0, 2) === [60, 50]],
+checa('regras-fp-15 (e): contrato com 3 aditivos de 30 dias ganha prorrogacoes_curtas, com o detalhe da quantidade e das extensões',
+    [$porNumero['PS1/2026']['fatores']['prorrogacoes_curtas'] ?? null, $fat('PS1/2026')], ['3 prorrogações seguidas de 30, 30 e 30 dias', ['empresa_medio', 'prorrogacoes_curtas']]);
+checa('regras-fp-15 (f): com muitos_aditivos também presente, só o de maior peso soma (10, não 18)',
+    [$fat('PS2/2026'), $porNumero['PS2/2026']['pontos'] ?? null, Empresas::pontuarContrato(['prorrogacoes_curtas' => 'x', 'muitos_aditivos' => 'y'])], [['empresa_medio', 'prorrogacoes_curtas'], 10, 10]);
+checa('regras-fp-15: peso 10, pergunta C, fora da violação objetiva e fora do score por empresa',
+    [Empresas::PESOS_CONTRATO['prorrogacoes_curtas'][0], Empresas::PERGUNTAS_CONTRATO['prorrogacoes_curtas'], in_array('prorrogacoes_curtas', Empresas::VIOLACAO_OBJETIVA['contrato'], true), isset(Empresas::PESOS['prorrogacoes_curtas'])],
+    [10, 'C', false, false]);
+$hPc = static fn(array $ext, array $extra = []): array => (static function () use ($ext, $extra) {
+    $d = new DateTimeImmutable('2026-01-31'); $h = [['fim' => $d->format('Y-m-d'), 'rescisao' => 0]];
+    foreach ($ext as $i => $e) { $d = $d->modify('+' . $e . ' days'); $h[] = ['fim' => $d->format('Y-m-d'), 'rescisao' => 0]; if (isset($extra[$i])) { $h[] = $extra[$i]; } }
+    return $h;
+})();
+checa('regras-fp-15 (a-d): função pura de prorrogações curtas',
+    [Empresas::prorrogacoesCurtas($hPc([30, 30, 60, 23, 31, 61])), Empresas::prorrogacoesCurtas($hPc([10, 12, 1])), Empresas::prorrogacoesCurtas($hPc([30, 120, 30, 30])),
+     Empresas::prorrogacoesCurtas($hPc([30, 30, 30], [0 => ['fim' => '2030-01-01', 'rescisao' => 1]])), Empresas::prorrogacoesCurtas($hPc([30, 30])),
+     Empresas::prorrogacoesCurtas($hPc([30, 3, 30, 30])), Empresas::prorrogacoesCurtas([['fim' => null, 'rescisao' => 0]])],
+    [[6, [30, 30, 60, 23, 31, 61]], null, null, [3, [30, 30, 30]], null, null, null]);
+$ctxAll = array_merge($rc['itens'], $rc['contexto']);
+$fatRs = static function (string $n) use ($ctxAll): ?array { foreach ($ctxAll as $i) { if ($i['numero'] === $n) { return $i['fatores']; } } return null; };
+checa('regras-fp-16: rescisão sozinha (a) e contrato anterior à sanção com rescisão durante (b) não ganham sancionada_na_assinatura; (c) assinado na sanção continua, com a data do contrato',
+    [isset($fatRs('RS1/2025')['sancionada_na_assinatura']), isset($fatRs('RS2/2025')['sancionada_na_assinatura']), $fatRs('RS3/2025')['sancionada_na_assinatura'] ?? null],
+    [false, false, 'Impedimento (Estado (SIGA), SES - SAÚDE), de 01/05/2025 a 31/12/2099; contrato assinado em 10/06/2025']);
+checa('contrato: fila por pontos e depois pela publicação mais recente', [array_column($rc['itens'], 'numero')[0], array_column($rc['itens'], 'pontos')[0] === 50],
     ['R1/2025', true]);
 $ordenada = true;
 for ($i = 1; $i < count($rc['itens']); $i++) {
     $a = $rc['itens'][$i - 1]; $b = $rc['itens'][$i];
-    $ordenada = $ordenada && [$b['pontos'], $b['ultima']] <= [$a['pontos'], $a['ultima']];
+    $ordenada = $ordenada && [$b['pontos'], $b['valor'] ?? 0, $b['ultima']] <= [$a['pontos'], $a['valor'] ?? 0, $a['ultima']];
 }
 checa('contrato: ordem da fila inteira', $ordenada, true);
 $raizes = array_unique(array_column($rc['itens'], 'raiz')); sort($raizes);
 checa('contrato: só entra quem tem CNPJ (BETA e DELTA não têm)', $raizes, ['29962016', '39726824']);
 checa('contrato: resumo por nível e por fator', [array_sum($rc['por_nivel']) === count($rc['itens']), $rc['por_fator']['aditivo_apos_fim'], $rc['por_fator']['sancionada_na_assinatura'], $rc['total'] > count($rc['itens'])],
-    [true, 2, 2, true]);   // sancionada: R1/2025 e o contrato 9/2026 de GAMA, sem assinatura (vale a 1ª publicação)
+    [true, 2, 3, true]);   // sancionada: R1/2025, RS3/2025 (regras-fp-16) e o contrato 9/2026 de GAMA, sem assinatura (vale a 1ª publicação)
 // Sanção federal que impede só no outro ente não conta; a que alcança o Estado, com fim, conta na data certa.
 Banco::pdo()->exec("INSERT INTO sancao_federal (cadastro,tipo_pessoa,cnpj,nome,nome_normalizado,categoria,inicio,fim,orgao,uf,esfera) VALUES "
     . "('CEIS','J','29962016000167','ALFA LTDA','alfa ltda','Declaração de Inidoneidade','2025-01-01','2025-03-01','CGU','RJ','FEDERAL')");
@@ -402,7 +479,7 @@ checa('contrato: o detalhe da sanção federal traz a fonte e o órgão', $porNu
     'Declaração de Inidoneidade (CGU (CEIS), CGU — RJ, federal), de 01/01/2025 a 01/03/2025; contrato assinado em 10/01/2025');
 checa('contrato: pontuar os grupos (só o mais grave) e o teto', [Empresas::pontuarContrato(['empresa_alto' => 'x', 'empresa_medio' => 'y']), Empresas::pontuarContrato(['emergencial' => 'x', 'contratacao_direta' => 'y']),
     Empresas::pontuarContrato(['valor_alto' => 'x', 'valor_medio' => 'y']), Empresas::pontuarContrato(['muitos_aditivos' => 'x', 'vigencia_longa' => 'y']),
-    Empresas::pontuarContrato(array_fill_keys(array_keys(Empresas::PESOS_CONTRATO), 'x'))], [20, 15, 10, 16, 100]);
+    Empresas::pontuarContrato(array_fill_keys(array_keys(Empresas::PESOS_CONTRATO), 'x'))], [0, 15, 0, 16, 100]);   // valor não soma (F2, 08/12/2026)
 checa('contrato: o CSV tem o cabeçalho, uma linha por item e o fator com o peso', [substr_count(Empresas::riscosContratosCsv($rc2['itens']), "\n"), str_contains(Empresas::riscosContratosCsv($rc2['itens']), 'Contratação emergencial (+15): ')],
     [count($rc2['itens']) + 1, true]);
 // Um acordo com processo do SEI: faz /acordos chamar o link do SEI (quebrou em produção em 25/11/2026).
@@ -459,7 +536,7 @@ function fxEmpresa(int $n): string {
     return $raiz;
 }
 $fxCod = 80000;
-function fxSiga(string $raiz, string $unidade, string $data, float $v, ?string $tipo, ?string $regime, ?string $emerg = 'N', string $status = 'Ativo', string $objeto = 'objeto fictício'): void {
+function fxSiga(string $raiz, string $unidade, string $data, float $v, ?string $tipo, ?string $regime, ?string $emerg = 'N', string $status = 'Ativo', string $objeto = 'Serviço de limpeza e conservação predial'): void {
     global $fxCod;
     Banco::pdo()->prepare('INSERT INTO siga_contrato (codigo,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total,tipo_aquisicao,emergencial,regime,objeto) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
         ->execute([++$fxCod, $unidade, 'FX', 'fx', $raiz . '000100', $status, $data, $v, $tipo, $emerg, $regime, $objeto]);
@@ -506,22 +583,50 @@ $r = $novo(32); fxSiga($r, 'UNID E', '2025-01-10', 50000, 'Pregão', $L8); fxSig
 $r = $novo(33); fxSiga($r, 'UNID E', '2025-01-10', 50000, 'Pregão', $L8); fxSiga($r, 'UNID E', '2025-06-10', 1500000, 'Pregão', $L8, 'N', 'Cancelado'); // cancelada: não
 $r = $novo(34); fxSiga($r, 'UNID E', '2025-01-10', 50000, 'Pregão', $L8); fxSiga($r, 'UNID E', '2025-06-10', 900000, 'Pregão', $L8);        // abaixo de R$ 1 milhão: não
 $r = $novo(35); fxSiga($r, 'UNID E', '2025-01-10', 5000, 'Pregão', $L8); fxSiga($r, 'UNID E', '2025-01-10', 1500000, 'Pregão', $L8);         // mesmo dia (itens do mesmo processo): não
+// F1 (08/12/2026): ramo do objeto, igualdade no teto, centavos, ano sem limite e fornecedores ligados por dono.
+$AGUA = 'Fornecimento de água mineral'; $ALIM = 'Fornecimento de alimentação'; $LIMP = 'Serviço de limpeza predial'; $GEN = 'PEDIDO DE EMPENHO';
+$r = $novo(80); foreach ([1, 2] as $i) { fxSiga($r, 'UNID A', "2026-03-0$i", 30000, 'Dispensa de Licitação', $L14, 'N', 'Ativo', $AGUA); } fxSiga($r, 'UNID A', '2026-03-03', 30000, 'Dispensa de Licitação', $L14, 'N', 'Ativo', $LIMP);   // água (genérica) + limpeza: não soma
+$r = $novo(81); foreach ([1, 2] as $i) { fxSiga($r, 'UNID A', "2026-03-0$i", 30000, 'Dispensa de Licitação', $L14, 'N', 'Ativo', $ALIM); } fxSiga($r, 'UNID A', '2026-03-03', 30000, 'Dispensa de Licitação', $L14, 'N', 'Ativo', $LIMP);   // alimentação + limpeza: não soma
+$r = $novo(82); foreach ([1, 2, 3] as $i) { fxSiga($r, 'UNID A', "2026-03-0$i", 30000, 'Dispensa de Licitação', $L14, 'N', 'Ativo', $LIMP); } foreach ([4, 5] as $i) { fxSiga($r, 'UNID A', "2026-03-0$i", 30000, 'Dispensa de Licitação', $L14, 'N', 'Ativo', $GEN); }   // mesmo ramo pontua; genérico fica fora
+$r = $novo(83); foreach ([1, 2, 3] as $i) { fxSiga($r, 'UNID A', "2026-03-0$i", 65492.11, 'Dispensa de Licitação', $L14); }                // cada uma igual ao teto: não é candidata
+$r = $novo(84); fxSiga($r, 'UNID A', '2026-03-01', 20000.00, 'Dispensa de Licitação', $L14); fxSiga($r, 'UNID A', '2026-03-02', 20000.00, 'Dispensa de Licitação', $L14); fxSiga($r, 'UNID A', '2026-03-03', 25492.11, 'Dispensa de Licitação', $L14);   // soma = 65.492,11: pontua
+$r = $novo(85); foreach ([1, 2, 3] as $i) { fxSiga($r, 'UNID A', "2026-03-0$i", 21830.71, 'Dispensa de Licitação', $L14); }                // 65.492,13 passa do teto por 2 centavos: pontua
+$r = $novo(86); foreach ([1, 2, 3] as $i) { fxSiga($r, 'UNID A', "2026-03-0$i", 21830.70, 'Dispensa de Licitação', $L14); }                // 65.492,10 fica 1 centavo abaixo: não
+$r = $novo(87); foreach ([1, 2, 3] as $i) { fxSiga($r, 'UNID A', "2027-03-0$i", 30000, 'Dispensa de Licitação', $L14); }                  // 2027: sem limite conhecido, não avaliável
+// Duas raízes com dono em comum, 2 dispensas do mesmo ramo, unidade e ano cada (nenhuma passa sozinha); só contato em comum; só diretor em comum.
+$ligar = static fn(int $a, int $b, string $tipo, string $detalhe) => Banco::pdo()->prepare('INSERT INTO empresa_vinculo_detalhe (raiz_a,raiz_b,tipo,detalhe) VALUES (?,?,?,?)')->execute([(string)(71000000 + $a), (string)(71000000 + $b), $tipo, $detalhe]);
+$r = $novo(90); foreach ([1, 2] as $i) { fxSiga($r, 'UNID A', "2026-03-0$i", 20000, 'Dispensa de Licitação', $L14); }
+$r = $novo(91); foreach ([3, 4] as $i) { fxSiga($r, 'UNID A', "2026-03-0$i", 20000, 'Dispensa de Licitação', $L14); }
+$ligar(90, 91, 'socio', 'ANA (CPF ***123456**): Sócio-Administrador em 71000090; Sócio em 71000091');
+$r = $novo(92); foreach ([1, 2] as $i) { fxSiga($r, 'UNID A', "2026-03-0$i", 20000, 'Dispensa de Licitação', $L14); }
+$r = $novo(93); foreach ([3, 4] as $i) { fxSiga($r, 'UNID A', "2026-03-0$i", 20000, 'Dispensa de Licitação', $L14); }
+$ligar(92, 93, 'telefone', '(21) 99999-0000'); $ligar(92, 93, 'endereco', 'Rua Fictícia, 1');
+$r = $novo(94); foreach ([1, 2] as $i) { fxSiga($r, 'UNID A', "2026-03-0$i", 20000, 'Dispensa de Licitação', $L14); }
+$r = $novo(95); foreach ([3, 4] as $i) { fxSiga($r, 'UNID A', "2026-03-0$i", 20000, 'Dispensa de Licitação', $L14); }
+$ligar(94, 95, 'socio', 'ANA (CPF ***123456**): Diretor em 71000094; Sócio em 71000095');
+// Uma raiz passa sozinha (3 dispensas) e a ligada, com 1, soma ao grupo: só a ligada recebe o detalhe "junto com".
+$r = $novo(96); foreach ([1, 2, 3] as $i) { fxSiga($r, 'UNID A', "2026-03-0$i", 25000, 'Dispensa de Licitação', $L14); }
+$r = $novo(97); fxSiga($r, 'UNID A', '2026-03-05', 20000, 'Dispensa de Licitação', $L14);
+$ligar(96, 97, 'socio', 'ANA (CPF ***123456**): Sócio em 71000096; Sócio em 71000097');
+// F2: empresa só com valor (peso 0) fica fora da fila.
+$r = $novo(100); fxSiga($r, 'UNID Z', '2026-03-01', 2000000, 'Pregão', $L14, 'N', 'Ativo', 'Contratação sem categoria');
 $fi = array_column(Empresas::riscos()['itens'], null, 'raiz');
+$contFp = Empresas::$contagemFracionamento;
 $tem = static fn(int $n, string $fator): ?string => $fi[(string)$fx[$n]]['fatores'][$fator] ?? null;
 checa('fracionamento: 8.666 em 2017, 14.133 em 2026 (sem acento e sem caixa; 2º grupo), sem regime antes e depois de 19/07/2018',
     [$tem(1, 'fracionamento'), $tem(3, 'fracionamento'), $tem(9, 'fracionamento'), $tem(10, 'fracionamento'), $fi[(string)$fx[1]]['pontos']],
-    ['3 dispensas na UNID A em 2017, somando R$ 21.000,00 (limite de compras e serviços de R$ 8.000,00 por contratação, Lei 8.666/1993)',
-     '3 dispensas na UNID A em 2026, somando R$ 90.000,00 (limite de compras e serviços de R$ 65.492,11 por contratação, Lei 14.133/2021) e mais 1',
-     '3 dispensas na UNID A em 2018, somando R$ 9.000,00 (limite de compras e serviços de R$ 8.000,00 por contratação, Lei 8.666/1993)',
-     '3 dispensas na UNID A em 2018, somando R$ 21.000,00 (limite de compras e serviços de R$ 17.600,00 por contratação, Lei 8.666/1993)', 20]);
+    ['3 dispensas de limpeza na UNID A em 2017, somando R$ 21.000,00 (limite de compras e serviços de R$ 8.000,00 por contratação, Lei 8.666/1993); maior parcela 88% do limite; 2 dias entre a primeira e a última',
+     '3 dispensas de limpeza na UNID A em 2026, somando R$ 90.000,00 (limite de compras e serviços de R$ 65.492,11 por contratação, Lei 14.133/2021); maior parcela 46% do limite; 2 dias entre a primeira e a última e mais 1',
+     '3 dispensas de limpeza na UNID A em 2018, somando R$ 9.000,00 (limite de compras e serviços de R$ 8.000,00 por contratação, Lei 8.666/1993); maior parcela 38% do limite; 2 dias entre a primeira e a última',
+     '3 dispensas de limpeza na UNID A em 2018, somando R$ 21.000,00 (limite de compras e serviços de R$ 17.600,00 por contratação, Lei 8.666/1993); maior parcela 40% do limite; 2 dias entre a primeira e a última', 20]);
 checa('fracionamento: não pontua abaixo do limite, com emergencial, cancelada, Dispensa - Especial, estatal, acima do limite cada uma',
     array_map(fn($n) => $tem($n, 'fracionamento'), [2, 4, 5, 6, 7, 8, 11]), array_fill(0, 7, null));
 checa('fracionamento de obras: 14.133 (150 mil > 130.984,20) e 8.666 (36 mil > 33 mil) pontuam; 120 mil, obra + 2 compras e 8.666 antes de 19/07/2018 não',
     [$tem(12, 'fracionamento'), $tem(13, 'fracionamento'), $tem(14, 'fracionamento'), $tem(15, 'fracionamento'), $tem(16, 'fracionamento')],
-    ['3 dispensas na UNID A em 2026, somando R$ 150.000,00 (limite de obras de R$ 130.984,20 por contratação, Lei 14.133/2021)', null, null,
-     '3 dispensas na UNID A em 2018, somando R$ 36.000,00 (limite de obras de R$ 33.000,00 por contratação, Lei 8.666/1993)', null]);
+    ['3 dispensas de obras na UNID A em 2026, somando R$ 150.000,00 (limite de obras de R$ 130.984,20 por contratação, Lei 14.133/2021); maior parcela 38% do limite; 2 dias entre a primeira e a última', null, null,
+     '3 dispensas de obras na UNID A em 2018, somando R$ 36.000,00 (limite de obras de R$ 33.000,00 por contratação, Lei 8.666/1993); maior parcela 36% do limite; 2 dias entre a primeira e a última', null]);
 checa('limiteDispensa: obras e compras, 14.133 por ano e 8.666 antes e depois de 19/07/2018', [Empresas::limiteDispensa(true, '2022-12-31', true), Empresas::limiteDispensa(true, '2023-06-01', true),
-    Empresas::limiteDispensa(true, '2024-06-01', true), Empresas::limiteDispensa(true, '2025-06-01', true), Empresas::limiteDispensa(true, '2027-01-01', true),
+    Empresas::limiteDispensa(true, '2024-06-01', true), Empresas::limiteDispensa(true, '2025-06-01', true), Empresas::limiteDispensa(true, '2026-12-31', true),
     Empresas::limiteDispensa(false, '2018-07-18', true), Empresas::limiteDispensa(false, '2018-07-19', true), Empresas::limiteDispensa(true, '2026-01-01', false), Empresas::limiteDispensa(false, '2018-07-19', false)],
     [100000.00, 114416.65, 119812.02, 125451.15, 130984.20, 15000.00, 33000.00, 65492.11, 17600.00]);
 checa('concentração: 60% da UNID C pontua; 2 fornecedores, fatia menor e inexigibilidade não',
@@ -530,8 +635,69 @@ checa('concentração: 60% da UNID C pontua; 2 fornecedores, fatia menor e inexi
 checa('escalada: 10 meses pontua; 30 meses, outra unidade, cancelada e abaixo de R$ 1 milhão não',
     [$tem(30, 'escalada'), $tem(31, 'escalada'), $tem(32, 'escalada'), $tem(33, 'escalada'), $tem(34, 'escalada'), $tem(35, 'escalada')],
     ['R$ 50.000,00 em 10/01/2025, depois R$ 1.500.000,00 em 10/11/2025, na UNID E', null, null, null, null, null]);
-checa('os três fatores novos somam com os outros grupos e valem 20, 10 e 10', [Empresas::PESOS['fracionamento'][0], Empresas::PESOS['concentracao'][0], Empresas::PESOS['escalada'][0],
-    Empresas::pontuar(['fracionamento' => 'x', 'concentracao' => 'x', 'escalada' => 'x', 'valor_alto' => 'x', 'valor_medio' => 'x'])], [20, 10, 10, 50]);
+checa('os três fatores novos somam com os outros grupos e valem 20, 10 e 10 (valor não soma)', [Empresas::PESOS['fracionamento'][0], Empresas::PESOS['concentracao'][0], Empresas::PESOS['escalada'][0],
+    Empresas::pontuar(['fracionamento' => 'x', 'concentracao' => 'x', 'escalada' => 'x', 'valor_alto' => 'x', 'valor_medio' => 'x'])], [20, 10, 10, 40]);
+checa('fracionamento por ramo: água mineral (genérica) + limpeza e alimentação + limpeza do mesmo fornecedor não somam',
+    [$tem(80, 'fracionamento'), $tem(81, 'fracionamento'), isset($fi[(string)$fx[80]]), isset($fi[(string)$fx[81]])], [null, null, false, false]);
+checa('fracionamento por ramo: 3 de limpeza pontuam e as 2 de objeto genérico ficam fora da soma',
+    $tem(82, 'fracionamento'), '3 dispensas de limpeza na UNID A em 2026, somando R$ 90.000,00 (limite de compras e serviços de R$ 65.492,11 por contratação, Lei 14.133/2021); maior parcela 46% do limite; 2 dias entre a primeira e a última');
+checa('fracionamento: linha igual ao teto não é candidata; soma exatamente igual ao teto pontua',
+    [$tem(83, 'fracionamento'), str_contains((string)$tem(84, 'fracionamento'), 'somando R$ 65.492,11 (limite de compras e serviços de R$ 65.492,11')], [null, true]);
+checa('fracionamento em centavos: 3 x 21.830,71 = 65.492,13 passa; 3 x 21.830,70 = 65.492,10 não',
+    [str_contains((string)$tem(85, 'fracionamento'), 'somando R$ 65.492,13'), $tem(86, 'fracionamento')], [true, null]);
+checa('limiteDispensa: 14.133 depois de 2026 é null (não avaliável); 2026 continua com limite; 8.666 não depende do ano',
+    [Empresas::limiteDispensa(true, '2027-03-01', false), Empresas::limiteDispensa(true, '2027-03-01', true), Empresas::limiteDispensa(true, '2026-12-31', false), Empresas::limiteDispensa(false, '2030-01-01', false)],
+    [null, null, 65492.11, 17600.00]);
+checa('fracionamento: linhas de 2027 ficam fora (não avaliável) e as de objeto genérico são contadas', [$tem(87, 'fracionamento'), $contFp['sem_limite'] >= 3, $contFp['objeto_generico'] >= 2], [null, true, true]);
+checa('fracionamento societário: duas raízes com dono em comum recebem o mesmo fator, com a outra no detalhe e o dono em comum',
+    [$tem(90, 'fracionamento'), $tem(91, 'fracionamento')],
+    ['4 dispensas de limpeza na UNID A em 2026, somando R$ 80.000,00 junto com FX EMPRESA 91 LTDA (dono em comum) (limite de compras e serviços de R$ 65.492,11 por contratação, Lei 14.133/2021); maior parcela 31% do limite; 3 dias entre a primeira e a última',
+     '4 dispensas de limpeza na UNID A em 2026, somando R$ 80.000,00 junto com FX EMPRESA 90 LTDA (dono em comum) (limite de compras e serviços de R$ 65.492,11 por contratação, Lei 14.133/2021); maior parcela 31% do limite; 3 dias entre a primeira e a última']);
+checa('fracionamento societário: só contato (telefone, endereço) ou só diretor em comum não liga ninguém',
+    [$tem(92, 'fracionamento'), $tem(93, 'fracionamento'), $tem(94, 'fracionamento'), $tem(95, 'fracionamento')], [null, null, null, null]);
+checa('fracionamento societário: quem já passava sozinha fica com o detalhe próprio; a ligada recebe o do grupo, "junto com" a outra',
+    [$tem(96, 'fracionamento'), str_contains((string)$tem(97, 'fracionamento'), 'somando R$ 95.000,00 junto com FX EMPRESA 96 LTDA (dono em comum)'), $contFp['grupos_ligados'] >= 2],
+    ['3 dispensas de limpeza na UNID A em 2026, somando R$ 75.000,00 (limite de compras e serviços de R$ 65.492,11 por contratação, Lei 14.133/2021); maior parcela 38% do limite; 2 dias entre a primeira e a última', true, true]);
+checa('F2: empresa só com valor (peso 0) fica fora da fila, e o peso do valor é 0 nos dois scores',
+    [isset($fi[(string)$fx[100]]), Empresas::PESOS['valor_alto'][0], Empresas::PESOS['valor_medio'][0], Empresas::PESOS_CONTRATO['valor_alto'][0], Empresas::PESOS_CONTRATO['valor_medio'][0],
+     Empresas::pontuar(['valor_alto' => 'x']), Empresas::pontuarContrato(['valor_medio' => 'x', 'valor_alto' => 'y'])], [false, 0, 0, 0, 0, 0, 0]);
+checa('F2: o fracionamento ainda soma 20 e o item da fila guarda as perguntas respondidas', [Empresas::pontuar(['fracionamento' => 'x']), $fi[(string)$fx[1]]['perguntas'], $fi[(string)$fx[1]]['nivel']], [20, ['A'], 'baixo']);
+// Três perguntas e convergência (F2).
+$mapaOk = static fn(array $pesos, array $mapa): array => [array_keys(array_diff_key($pesos, $mapa)), array_keys(array_diff_key($mapa, $pesos)),
+    array_values(array_filter($mapa, static fn($p) => $p !== null && !isset(Empresas::PERGUNTAS[$p])))];
+checa('três perguntas: todo fator de PESOS e de PESOS_CONTRATO tem pergunta (A, B, C ou null), sem sobra', [$mapaOk(Empresas::PESOS, Empresas::PERGUNTAS_EMPRESA), $mapaOk(Empresas::PESOS_CONTRATO, Empresas::PERGUNTAS_CONTRATO)],
+    [[[], [], []], [[], [], []]]);
+checa('roteiro (F3): todo fator de PESOS e de PESOS_CONTRATO tem roteiro de três textos não vazios, sem sobra',
+    [array_keys(array_diff_key(Empresas::PESOS, Empresas::ROTEIRO['empresa'])), array_keys(array_diff_key(Empresas::ROTEIRO['empresa'], Empresas::PESOS)),
+     array_keys(array_diff_key(Empresas::PESOS_CONTRATO, Empresas::ROTEIRO['contrato'])), array_keys(array_diff_key(Empresas::ROTEIRO['contrato'], Empresas::PESOS_CONTRATO)),
+     array_filter(array_merge(...array_values(Empresas::ROTEIRO)), static fn($r) => count($r) !== 3 || in_array('', array_map('trim', $r), true))],
+    [[], [], [], [], []]);
+checa('três perguntas: as respostas do usuário (fracionamento A; sanção B; concentração C; valor sem pergunta)',
+    [Empresas::PERGUNTAS_EMPRESA['fracionamento'], Empresas::PERGUNTAS_EMPRESA['sancao_vigente'], Empresas::PERGUNTAS_EMPRESA['heterogeneo'], Empresas::PERGUNTAS_EMPRESA['concentracao'], Empresas::PERGUNTAS_EMPRESA['valor_alto'], Empresas::PERGUNTAS_EMPRESA['cnpj_divergente'],
+     Empresas::PERGUNTAS_CONTRATO['prazo_curto'], Empresas::PERGUNTAS_CONTRATO['empresa_medio'], Empresas::PERGUNTAS_CONTRATO['pago_acima'], Empresas::PERGUNTAS_CONTRATO['rescindido']],
+    ['A', 'B', 'B', 'C', null, null, 'A', null, 'C', null]);
+checa('pergunta C separada de preço (12/12/2026): chaves A/B/C intactas, texto por escopo, nenhum "caro", preço sem letra; perguntas e nível dos mesmos fatores não mudam', [
+    array_keys(Empresas::PERGUNTAS), array_keys(Empresas::PERGUNTAS_TEXTO['empresa']), array_keys(Empresas::PERGUNTAS_TEXTO['contrato']),
+    stripos(json_encode([Empresas::PERGUNTAS, Empresas::PERGUNTAS_TEXTO], JSON_UNESCAPED_UNICODE), 'caro'), isset(Empresas::PERGUNTAS['P']), Empresas::PERGUNTA_PRECO,
+    Empresas::perguntasDe(['concentracao' => 'x', 'sancao_vigente' => 'y', 'fracionamento' => 'z'], 'empresa'), Empresas::letrasPerguntas(['pago_acima' => 'x', 'sancionada_na_assinatura' => 'y'], 'contrato'),
+    Empresas::nivelRisco(60), Empresas::nivelRisco(25)], [
+    ['A', 'B', 'C'], ['A', 'B', 'C'], ['A', 'B', 'C'], false, false, 'Há preço comparável para o mesmo item?',
+    ['A' => ['fracionamento'], 'B' => ['sancao_vigente'], 'C' => ['concentracao']], ['B', 'C'],
+    'alto', 'medio']);
+checa('perguntasDe: agrupa por pergunta (lista ou fator => detalhe), ignora contexto', [Empresas::perguntasDe(['fracionamento', 'sucessao', 'valor_alto'], 'empresa'), Empresas::perguntasDe(['pago_acima' => 'x', 'empresa_alto' => 'y'], 'contrato'),
+    Empresas::letrasPerguntas(['escalada' => 'x', 'situacao' => 'y'], 'empresa'), Empresas::letrasPerguntas(['valor_medio' => 'x'], 'empresa')],
+    [['A' => ['fracionamento'], 'B' => [], 'C' => []], ['A' => [], 'B' => [], 'C' => ['pago_acima']], ['B', 'C'], []]);
+checa('nivel: 60 pontos só com fatores B é médio; com A + B é alto; sanção vigente (violação objetiva) é alto mesmo sozinha',
+    [Empresas::nivel(60, ['socio_sancionado' => 'x', 'servidor_mesmo' => 'y'], 'empresa'), Empresas::nivel(60, ['socio_sancionado' => 'x', 'fracionamento' => 'y'], 'empresa'),
+     Empresas::nivel(60, ['sancao_vigente' => 'x'], 'empresa'), Empresas::nivel(60, ['escalada' => 'x', 'concentracao' => 'y'], 'empresa'), Empresas::nivel(60, ['concentracao' => 'x', 'socio_sancionado' => 'y'], 'empresa')],
+    ['medio', 'alto', 'alto', 'medio', 'alto']);
+checa('nivel: abaixo de 50 vale a faixa dos pontos (49 e 25 médio, 24 baixo); a lista de fatores também aceita chaves soltas',
+    [Empresas::nivel(49, ['sancao_vigente'], 'empresa'), Empresas::nivel(25, [], 'empresa'), Empresas::nivel(24, [], 'empresa'), Empresas::nivel(50, ['fracionamento', 'servidor'], 'empresa')], ['medio', 'medio', 'baixo', 'alto']);
+checa('nivel de contrato: sancionada na assinatura + empresa de risco alto (50, só B) é alto pela violação objetiva; só empresa_alto (contexto) com 55 é médio; emergencial irregular é violação',
+    [Empresas::nivel(50, ['sancionada_na_assinatura' => 'x', 'empresa_alto' => 'y'], 'contrato'), Empresas::nivel(55, ['empresa_alto' => 'y'], 'contrato'),
+     Empresas::nivel(50, ['emergencial_irregular' => 'x'], 'contrato'), Empresas::nivel(50, ['emergencial_irregular' => 'x'], 'empresa'), Empresas::nivel(55, ['emergencial' => 'x', 'pago_acima' => 'y'], 'contrato')],
+    ['alto', 'medio', 'alto', 'medio', 'alto']);
+checa('nivelRisco continua sendo a faixa por pontos (pn_limites depende dela)', [Empresas::nivelRisco(50), Empresas::nivelRisco(49), Empresas::nivelRisco(25), Empresas::nivelRisco(24)], ['alto', 'medio', 'medio', 'baixo']);
 // Fornecedor heterogêneo (R048): objetos reais do SIGA classificados por categoriaObjeto.
 checa('categoriaObjeto: casos reais, prioridade pela ordem e genéricos',
     array_map([Empresas::class, 'categoriaObjeto'], ['Aquisição de medicamentos diversos.', 'AQUISIÇÃO DE PAPEL HIGIÊNICO', 'FEIRA EXPO-RELIGIÃO 2019', 'Aquisição de Softwares',
@@ -784,7 +950,7 @@ foreach (['71000001', '71000003'] as $raiz) {
 }
 Banco::pdo()->exec("INSERT INTO empresa_vinculo (raiz_a,raiz_b,tipo,edicao) VALUES ('72222222','75555555','endereco','2026-10'),('73333333','75555555','endereco','2026-10'),('71111111','75555555','endereco','2026-10')");
 Banco::pdo()->exec("UPDATE contratacao_instrumento SET processo = 'SEI-777/000001/2026' WHERE ato_id = 'ente'");
-sigaContrato(9200, 'SEI-777/000001/2026', '71111111000111', 12000000, 0, 'Dispensa de Licitação', 'S');
+sigaContrato(9200, 'SEI-777/000001/2026', '71111111000111', 12000000, 20000000, 'Dispensa de Licitação', 'S');   // emergencial + pago acima (30, médio; o valor não soma)
 sigaContrato(9201, 'SEI-260001/000202/2025', '29962016000167', 100000, 100000, 'Pregão Eletrônico', 'N');
 Banco::pdo()->exec("UPDATE siga_contrato SET unidade = 'Hospital Estadual de Macaé' WHERE codigo IN (9200, 9201)");
 Banco::pdo()->exec("UPDATE siga_contrato SET unidade = 'Almoxarifado Central' WHERE codigo = 9003");
@@ -800,7 +966,7 @@ checa('mapa sedes: Niterói e Cabo Frio com uma empresa cada, sede em SP à part
     [1, 1, false, ['SP' => 1], 0, true]);
 checa('mapa fracionamento: duas empresas em Macaé, as outras sem sede conhecida; mapa redes: Cabo Frio 2, Macaé 1, 2 pares (o par com o ente não conta)',
     [$mp['fracionamento']['por_mun'][3302403]['n'], $mp['fracionamento']['sem_sede'], $mp['redes']['por_mun'][3300704]['n'], $mp['redes']['por_mun'][3302403]['n'], $mp['redes']['pares'], $mp['redes']['total']],
-    [2, 4, 2, 1, 2, 3]);
+    [2, 11, 2, 1, 2, 3]);   // sem sede: 4 do fracionamento antigo + 7 dos fixtures de 08/12/2026 (ramo, teto, centavos, ligadas)
 checa('mapa execução: unidade do SIGA (Macaé) e objeto (Angra), nada do ente público, contrato sem local contado à parte', [array_column($mp['execucao']['por_mun'][3302403]['itens'], 'precisao'),
     array_column($mp['execucao']['por_mun'][3300100]['itens'], 'precisao'), in_array('71111111', array_merge(...array_map($raizesDe, $mp['execucao']['por_mun'])), true),
     $mp['execucao']['unidade'] + $mp['execucao']['objeto'] + $mp['execucao']['sem_local'] === $mp['execucao']['total'], $mp['execucao']['sem_local'] > 0],
@@ -822,13 +988,53 @@ ato('a3c', '2026-02-20'); instr('a3c', null, 'SEI-260001/003001/2025', '2026-02-
 foreach (['a3p', 'a3a', 'a3q', 'a3r', 'a3b', 'a3c'] as $a) { empresa($a, 'instrumento', 'ALFA LTDA', 'alfa ltda', '29962016000167'); }
 $rcA3 = Empresas::riscosContratos(Empresas::riscos(), $hoje);
 $a3 = array_column($rcA3['itens'], null, 'numero');
-$semNumero = array_values(array_filter($rcA3['itens'], static fn($i) => ($i['numero'] ?? '') === ''));
+$semNumero = array_values(array_filter(array_merge($rcA3['itens'], $rcA3['contexto']), static fn($i) => ($i['numero'] ?? '') === ''));
 checa('A3: o aditivo sem número junta ao principal (aditivo_apos_fim e 2 instrumentos); em processo com 2 contratos numerados não junta',
     [isset($a3['A3C/2025']['fatores']['aditivo_apos_fim']), $a3['A3C/2025']['instrumentos'], isset($a3['A3D/2025']['fatores']['aditivo_apos_fim']), isset($a3['A3E/2025']['fatores']['aditivo_apos_fim']), $rcA3['aditivos_juntados']],
     [true, 2, false, false, 1]);
-checa('A3: continuam à parte o aditivo ambíguo e a ata sem número', array_column($semNumero, 'processo'), ['SEI-260001/003002/2025', 'SEI-260001/003001/2025']);
+checa('A3: continuam à parte (na fila ou no contexto) o aditivo ambíguo e a ata sem número', array_column($semNumero, 'processo'), ['SEI-260001/003002/2025', 'SEI-260001/003001/2025']);
 checa('A3: juntarAditivosSemNumero não junta sem processo', Empresas::juntarAditivosSemNumero([['processo' => '', 'numero' => null, 'tipo' => 'contrato', 'instrumento' => 'Termo Aditivo', 'entidade_sistema' => 'x']])[1], 0);
 Banco::pdo()->exec("DELETE FROM atos WHERE id IN ('a3p','a3a','a3q','a3r','a3b','a3c')");
+// regras-fp-17: contratoCitado (número do contrato no título, depois no objeto) e a junção dos aditivos sem número por ele.
+checa('regras-fp-17: contratoCitado lê N/AAAA do título (zeros à esquerda saem, ano de 2 dígitos vira 20AA) e recusa o que não é número de contrato',
+    [Empresas::contratoCitado('Sexto Termo Aditivo ao Contrato de Gestão nº 003/2021'), Empresas::contratoCitado('Aditivo nº 15 ao Contrato CEDAE nº 032/2004 (DM)'),
+     Empresas::contratoCitado('Segundo Termo Aditivo ao Contrato de Gestão 003/2021'), Empresas::contratoCitado('Termo Aditivo nº 01 ao Contrato 042/10'),
+     Empresas::contratoCitado('Contrato IPEM/RJ n° 002/2021'), Empresas::contratoCitado('1º Termo Aditivo ao Contrato nº 18/014'),
+     Empresas::contratoCitado('Termo Aditivo', 'prorrogação do Contrato nº 7/21'), Empresas::contratoCitado('Termo Aditivo ao Contrato de Gestão 10/03/2024'),
+     Empresas::contratoCitado('Aditivo ao Contrato nº 5/2020', 'Contrato nº 9/2021')],
+    ['3/2021', '32/2004', '3/2021', null, '2/2021', null, '7/2021', null, '5/2020']);
+// (b) dois contratos numerados no processo: cada aditivo sem número cai no grupo do contrato que cita. (c) sem contrato numerado: o original lido sem número e três
+// aditivos de 30 dias viram um só contrato (o original entra na sequência: são 3 diferenças de fim, logo 4 instrumentos).
+ato('f7a', '2025-03-01'); instr('f7a', '0101/2025', 'SEI-260002/007001/2025', '2025-03-01', null, '2025-12-31', 'Contrato nº 0101/2025');
+ato('f7b', '2025-03-02'); instr('f7b', '102/2025', 'SEI-260002/007001/2025', '2025-03-02', null, '2025-12-31', 'Contrato nº 102/2025');
+ato('f7c', '2025-06-01'); instr('f7c', null, 'SEI-260002/007001/2025', '2025-06-01', null, '2026-06-30', '1º Termo Aditivo ao Contrato nº 101/2025');
+ato('f7d', '2025-06-02'); instr('f7d', null, 'SEI-260002/007001/2025', '2025-06-02', null, '2026-06-30', '1º Termo Aditivo ao Contrato nº 102/25');
+ato('f7e', '2025-06-03'); instr('f7e', null, 'SEI-260002/007001/2025', '2025-06-03', null, '2027-12-31', '2º Termo Aditivo ao Contrato nº 102/2025');
+ato('f7f', '2025-02-01'); instr('f7f', null, 'SEI-260002/007002/2025', '2025-02-01', '2025-02-01', '2025-03-03', 'Contrato de Gestão nº 007/2021');
+foreach ([3 => '2025-04-02', 4 => '2025-05-02', 5 => '2025-06-01'] as $n => $fimC) {
+    ato('f7g' . $n, '2025-0' . ($n + 1) . '-01'); instr('f7g' . $n, null, 'SEI-260002/007002/2025', '2025-0' . ($n + 1) . '-01', null, $fimC, $n . 'º Termo Aditivo ao Contrato de Gestão nº 007/2021');
+}
+foreach (['f7a', 'f7b', 'f7c', 'f7d', 'f7e', 'f7f', 'f7g3', 'f7g4', 'f7g5'] as $a) { empresa($a, 'instrumento', 'ALFA LTDA', 'alfa ltda', '29962016000167'); }
+$rcF7 = Empresas::riscosContratos(Empresas::riscos(), $hoje);
+$f7 = array_column(array_merge($rcF7['itens'], $rcF7['contexto']), null, 'numero');
+checa('regras-fp-17 (b): em processo com dois contratos numerados, cada aditivo sem número cai no contrato que cita (2 e 3 instrumentos), e nenhum fica à parte',
+    [$f7['0101/2025']['instrumentos'] ?? null, $f7['102/2025']['instrumentos'] ?? null, count(array_filter(array_merge($rcF7['itens'], $rcF7['contexto']), static fn($i) => $i['processo'] === 'SEI-260002/007001/2025'))], [2, 3, 2]);
+checa('regras-fp-17 (c): sem contrato numerado no processo, o original sem número e três aditivos do mesmo contrato citado viram um contrato, com prorrogacoes_curtas',
+    [$f7['7/2021']['instrumentos'] ?? null, $f7['7/2021']['fatores']['prorrogacoes_curtas'] ?? null, count(array_filter(array_merge($rcF7['itens'], $rcF7['contexto']), static fn($i) => $i['processo'] === 'SEI-260002/007002/2025')), $rcF7['aditivos_juntados'] - $rcA3['aditivos_juntados']],
+    [4, '3 prorrogações seguidas de 30, 30 e 30 dias', 1, 6]);
+Banco::pdo()->exec("DELETE FROM atos WHERE id LIKE 'f7%'");
+// (d) salvaguarda de aditivo_apos_fim (falso positivo #9): o 2º aditivo só se compara com o fim do 1º; sem fim lido no 1º, não há comparação.
+ato('f8a', '2025-01-10'); instr('f8a', 'F8A/2025', 'SEI-260002/008001/2025', '2025-01-10', null, '2025-06-30', 'Contrato nº F8A/2025');
+ato('f8b', '2025-06-25'); instr('f8b', 'F8A/2025', 'SEI-260002/008001/2025', '2025-06-20', null, null, '1º Termo Aditivo ao Contrato nº F8A/2025');
+ato('f8c', '2025-09-20'); instr('f8c', 'F8A/2025', 'SEI-260002/008001/2025', '2025-09-15', null, '2025-12-31', '2º Termo Aditivo ao Contrato nº F8A/2025');
+ato('f8d', '2025-01-10'); instr('f8d', 'F8B/2025', 'SEI-260002/008002/2025', '2025-01-10', null, '2025-06-30', 'Contrato nº F8B/2025');
+ato('f8e', '2025-06-25'); instr('f8e', 'F8B/2025', 'SEI-260002/008002/2025', '2025-06-20', null, '2025-08-31', '1º Termo Aditivo ao Contrato nº F8B/2025');
+ato('f8f', '2025-12-20'); instr('f8f', 'F8B/2025', 'SEI-260002/008002/2025', '2025-12-15', null, '2026-03-31', '2º Termo Aditivo ao Contrato nº F8B/2025');
+foreach (['f8a', 'f8b', 'f8c', 'f8d', 'f8e', 'f8f'] as $a) { empresa($a, 'instrumento', 'ALFA LTDA', 'alfa ltda', '29962016000167'); }
+$f8 = array_column(array_merge(($rcF8 = Empresas::riscosContratos(Empresas::riscos(), $hoje))['itens'], $rcF8['contexto']), null, 'numero');
+checa('regras-fp-17 (d): 2º aditivo depois do fim do 1º não ganha aditivo_apos_fim quando o 1º não tem fim lido; com fim lido no anterior continua ganhando',
+    [isset($f8['F8A/2025']['fatores']['aditivo_apos_fim']), isset($f8['F8B/2025']['fatores']['aditivo_apos_fim'])], [false, true]);
+Banco::pdo()->exec("DELETE FROM atos WHERE id LIKE 'f8%'");
 // R003, prazo de propostas curto (PNCP): dias úteis (fim de semana, feriado nacional fixo, Sexta-feira Santa, Corpus Christi, 20/11 só desde 2024).
 checa('diasUteis: sexta a segunda = 1; sexta a sábado seguinte = 5; mesmo dia ou invertido = 0', [Empresas::diasUteis('2026-03-06', '2026-03-09'), Empresas::diasUteis('2026-03-06', '2026-03-14'),
     Empresas::diasUteis('2026-03-06', '2026-03-06'), Empresas::diasUteis('2026-03-09', '2026-03-06'), Empresas::diasUteis('2026-03-06 10:00:00', '2026-03-09 09:00:00')], [1, 5, 0, 0, 1]);
@@ -871,11 +1077,12 @@ $rcPz = Empresas::riscosContratos(Empresas::riscos(), $hoje);
 $pz = [];
 foreach ($rcPz['itens'] as $i) { $pz[$i['numero']] = $i; }
 $fatPz = static fn(string $n): array => array_keys($pz[$n]['fatores'] ?? []);
-checa('prazo_curto: 5 dias úteis casa por processo e pontua (15 + empresa média 10); vale a compra de menor prazo', [in_array('prazo_curto', $fatPz('PZ5/2026'), true), $pz['PZ5/2026']['pontos'], $pz['PZ5/2026']['fatores']['prazo_curto'] ?? null],
-    [true, 25, '5 dias úteis entre a divulgação (04/05/2026) e o fim das propostas (11/05/2026); mínimo legal de 8 (Lei 14.133, art. 55, I, a). PNCP 42498600000171-1-000005/2026; objeto compatível: área obras']);
+checa('prazo_curto: 5 dias úteis casa por processo e pontua (15; empresa média é contexto); vale a compra de menor prazo', [in_array('prazo_curto', $fatPz('PZ5/2026'), true), $pz['PZ5/2026']['pontos'], $pz['PZ5/2026']['fatores']['prazo_curto'] ?? null],
+    [true, 15, '5 dias úteis entre a divulgação (04/05/2026) e o fim das propostas (11/05/2026); mínimo legal de 8 (Lei 14.133, art. 55, I, a). PNCP 42498600000171-1-000005/2026; objeto compatível: área obras']);
 checa('prazo_curto: 7 dias úteis marca (divulgação = a publicação, sem abertura); 8 dias úteis não', [in_array('prazo_curto', $fatPz('PZ7/2026'), true), in_array('prazo_curto', $fatPz('PZ8/2026'), true)], [true, false]);
 checa('prazo_curto: compra cancelada, encerramento antes da divulgação e compra sem encerramento não marcam', [in_array('prazo_curto', $fatPz('PZC/2026'), true), in_array('prazo_curto', $fatPz('PZI/2026'), true), in_array('prazo_curto', $fatPz('PZS/2026'), true)], [false, false, false]);
-checa('prazo_curto: compra sem contrato no Diário não muda nada (só PZ5 e PZ7 pontuam; o resto da fila fica igual)', [$rcPz['por_fator']['prazo_curto'] ?? 0, $rcPz['total'] - $rcAntes['total'], count($rcPz['itens']) - count($rcAntes['itens'])], [3, 10, 10]);
+checa('prazo_curto: compra sem contrato no Diário não muda nada (só PZ5 e PZ7 pontuam; o resto da fila fica igual)', [$rcPz['por_fator']['prazo_curto'] ?? 0, $rcPz['total'] - $rcAntes['total'], count($rcPz['itens']) - count($rcAntes['itens'])], [3, 10, 3]);   // os outros 7 só têm contexto e ficam fora da fila
+
 checa('prazo_curto A6: objeto de outra área (medicamento x obra) não marca; genérico com valor homologado compatível marca; incompatível ou sem valor não',
     [in_array('prazo_curto', $fatPz('PZX/2026'), true), $pz['PZG/2026']['fatores']['prazo_curto'] ?? null, in_array('prazo_curto', $fatPz('PZH/2026'), true), in_array('prazo_curto', $fatPz('PZN/2026'), true)],
     [false, '5 dias úteis entre a divulgação (04/05/2026) e o fim das propostas (11/05/2026); mínimo legal de 8 (Lei 14.133, art. 55, I, a). PNCP 42498600000171-1-000013/2026; valor compatível', false, false]);
@@ -884,7 +1091,26 @@ checa('compraCompativel: mesma área; áreas diferentes (mesmo com valor igual);
      Empresas::compraCompativel(null, 'Obra', 50.0, 100.0), Empresas::compraCompativel('Serviços', null, 200.0, 100.0), Empresas::compraCompativel('Serviços', null, 201.0, 100.0),
      Empresas::compraCompativel('Serviços', 'Obra', 100.0, null), Empresas::compraCompativel('Serviços', 'Obra', null, 100.0)],
     ['objeto compatível: área obras', null, 'valor compatível', 'valor compatível', null, null, null]);
-checa('prazo_curto: o peso e o grupo (fora de grupos: soma com os outros)', [Empresas::PESOS_CONTRATO['prazo_curto'][0], Empresas::pontuarContrato(['prazo_curto' => 'x', 'empresa_alto' => 'y'])], [15, 35]);
+checa('prazo_curto: o peso e o grupo (fora de grupos: soma com os outros)', [Empresas::PESOS_CONTRATO['prazo_curto'][0], Empresas::pontuarContrato(['prazo_curto' => 'x', 'empresa_alto' => 'y'])], [15, 15]);
+// A7 (regras-fp-18): pregão só de serviço (natureza_itens S no PNCP) tem mínimo de 10 dias úteis; material, mista e não coletada ficam em 8.
+// Todas com 9 dias úteis (04/05 a 15/05/2026), menos PZV5: 7 dias com material.
+foreach ([['pzv1', 'PZV1/2026', '001601', '000021', '2026-05-15 09:00:00', 'S'], ['pzv2', 'PZV2/2026', '001602', '000022', '2026-05-15 09:00:00', 'M'], ['pzv3', 'PZV3/2026', '001603', '000023', '2026-05-15 09:00:00', 'MS'],
+          ['pzv4', 'PZV4/2026', '001604', '000024', '2026-05-15 09:00:00', null], ['pzv5', 'PZV5/2026', '001605', '000025', '2026-05-13 09:00:00', 'M']] as [$id, $num, $seq, $nc, $enc, $nat]) {
+    ato($id, '2025-06-02'); instr($id, $num, 'SEI-260001/' . $seq . '/2026', '2026-06-01', null, '2026-12-31', 'Contrato nº ' . $num, 0, 'Reforma do prédio da escola');
+    empresa($id, 'instrumento', 'ALFA LTDA', 'alfa ltda', '29962016000167');
+    pncpCompra($nc, 'SEI-260001/' . $seq . '/2026', '2026-05-04 10:00:00', null, $enc);
+    Banco::pdo()->prepare('UPDATE pncp_compra SET natureza_itens = ?, natureza_coletada = ? WHERE numero_controle = ?')->execute([$nat, $nat === null ? null : '2026-12-08 06:00:00', '42498600000171-1-' . $nc . '/2026']);
+}
+$pv = [];
+foreach (Empresas::riscosContratos(Empresas::riscos(), $hoje)['itens'] as $i) { $pv[$i['numero']] = $i; }
+$fatPv = static fn(string $n): bool => isset($pv[$n]['fatores']['prazo_curto']);
+checa('prazo_curto A7: 9 dias úteis marca só quando os itens são todos serviço (S); M, MS e não coletada não marcam; 7 dias com M continua marcando',
+    [$fatPv('PZV1/2026'), $fatPv('PZV2/2026'), $fatPv('PZV3/2026'), $fatPv('PZV4/2026'), $fatPv('PZV5/2026')], [true, false, false, false, true]);
+checa('prazo_curto A7: o texto do serviço cita o mínimo de 10 e o art. 55, II, a; o de material continua com 8 e o art. 55, I, a',
+    [$pv['PZV1/2026']['fatores']['prazo_curto'] ?? null, $pv['PZV5/2026']['fatores']['prazo_curto'] ?? null],
+    ['9 dias úteis entre a divulgação (04/05/2026) e o fim das propostas (15/05/2026); mínimo legal de 10 para serviço comum (Lei 14.133, art. 55, II, a; itens declarados como serviço no PNCP). PNCP 42498600000171-1-000021/2026; objeto compatível: área obras',
+     '7 dias úteis entre a divulgação (04/05/2026) e o fim das propostas (13/05/2026); mínimo legal de 8 (Lei 14.133, art. 55, I, a). PNCP 42498600000171-1-000025/2026; objeto compatível: área obras']);
+checa('prazo_curto A7: o rótulo do peso e a constante do serviço', [Empresas::PRAZO_MINIMO_SERVICO_DIAS_UTEIS, str_contains(Empresas::PESOS_CONTRATO['prazo_curto'][1], '10 para serviço comum')], [10, true]);
 // Filtro por processo: Diário + SIGA (CNPJ de 14 dígitos; CPF e documento mascarado nunca saem) e pistas de CNPJ na ficha sem CNPJ.
 Banco::pdo()->exec("INSERT INTO siga_contrato (codigo,processo,processo_digitos,fornecedor,nome_normalizado,cnpj) VALUES (9301,'SEI-260001/000303/2026','2600010003032026','PESSOA FISICA TESTE','pessoa fisica teste','***123456**')");
 $pp = Empresas::porProcesso('sei 260001/000303/2026');
@@ -977,6 +1203,42 @@ checa('coincidência: sócio que entrou depois do contrato não dispara', count(
 checa('coincidência: abertura até 365 dias antes (limite)', [count(Empresas::coincidenciasTempo([$it('abertura', '2023-02-20'), $c1], null)), count(Empresas::coincidenciasTempo([$it('abertura', '2023-02-19'), $c1], null))], [1, 0]);
 checa('coincidência: situação que passou a Ativa sim, outra situação não', [count(Empresas::coincidenciasTempo([$it('situacao', '2024-01-01', ['para' => 'Ativa']), $c1], null)), count(Empresas::coincidenciasTempo([$it('situacao', '2024-01-01', ['para' => 'Baixada']), $c1], null))], [1, 0]);
 checa('coincidência: só o primeiro contrato conta', count(Empresas::coincidenciasTempo([$it('socio_entrada', '2025-05-01'), $it('contrato', '2024-02-20'), $it('contrato', '2025-06-01')], null)), 0);
+
+// Sócio em comum com empresa sancionada: a frase é pura (dados fictícios). Linhas: [0] pessoa, [1] tempo, [2] sanção, [3] mesmo processo.
+$ref = ['tipo' => 'Suspensão', 'orgao' => 'SECRETARIA FICTICIA', 'efetivacao' => '2020-05-10', 'inicio' => '2020-05-09', 'fim' => '2022-05-09', 'processo' => 'SEI-1/2/2020', 'vigente' => false];
+$par = static fn(array $x = []): array => $x + ['pessoa' => 'ANA FICTICIA', 'qual_a' => 'Sócio-Administrador', 'qual_b' => 'Sócio', 'entrada_a' => '2019-03-01', 'entrada_b' => '2015-08-01',
+    'foto_a' => true, 'foto_b' => true, 'saidas_a' => [], 'saidas_b' => [], 'b_raiz' => '77100002', 'b_nome' => 'Beta Ltda', 'ref' => $ref, 'outras' => [], 'mesmo_processo' => null];
+$f = static fn(array $x = []): array => Empresas::fraseSocioSancionada($par($x));
+checa('frase: linha principal, consta, com datas', $f()[0], 'ANA FICTICIA é sócio-administrador desta empresa desde 01/03/2019 e consta como sócio da Beta Ltda desde 01/08/2015.');
+checa('frase: constou quando não está na foto atual de B', $f(['foto_b' => false])[0], 'ANA FICTICIA é sócio-administrador desta empresa desde 01/03/2019 e constou como sócio da Beta Ltda desde 01/08/2015.');
+checa('frase: fora da foto atual de A, "foi"/"constou", não "é"', [$f(['foto_a' => false])[0], $f(['foto_a' => false, 'qual_a' => null, 'entrada_a' => null])[0]],
+    ['ANA FICTICIA foi sócio-administrador desta empresa desde 01/03/2019 e consta como sócio da Beta Ltda desde 01/08/2015.', 'ANA FICTICIA constou no quadro desta empresa e consta como sócio da Beta Ltda desde 01/08/2015.']);
+checa('frase: sem qualificação e sem data', $f(['qual_a' => null, 'qual_b' => null, 'entrada_a' => null, 'entrada_b' => null])[0], 'ANA FICTICIA consta no quadro desta empresa e consta no quadro da Beta Ltda.');
+checa('tempo 1: na foto de B desde antes da sanção', $f()[1], 'Consta na Beta Ltda desde antes da sanção e continua no quadro.');
+checa('tempo 2: entrou 6 meses depois da sanção', $f(['entrada_b' => '2020-11-10'])[1], 'Entrou na Beta Ltda 6 meses depois da sanção.');
+checa('tempo 2: menos de 1 mês vira dias; 1 mês é "mês"', [$f(['entrada_b' => '2020-05-25'])[1], $f(['entrada_b' => '2020-06-10', 'foto_b' => false])[1]], ['Entrou na Beta Ltda 15 dias depois da sanção.', 'Entrou na Beta Ltda 1 mês depois da sanção.']);
+checa('tempo 3: saiu de B até a data, antes da sanção', $f(['foto_b' => false, 'saidas_b' => [['data' => '2020-01-15', 'data_min' => '2019-12-01']]])[1], 'Saiu da Beta Ltda até 15/01/2020, antes da sanção.');
+checa('tempo 4: estava na data da sanção, saiu depois', $f(['foto_b' => false, 'saidas_b' => [['data' => '2021-03-15', 'data_min' => '2021-02-01']]])[1], 'Estava na Beta Ltda na data da sanção: saiu depois, entre 01/02/2021 e 15/03/2021.');
+checa('tempo 5: saída em volta da data da sanção', $f(['foto_b' => false, 'saidas_b' => [['data' => '2020-06-15', 'data_min' => '2020-04-01']]])[1], 'Saiu da Beta Ltda entre 01/04/2020 e 15/06/2020, perto da data da sanção: não dá para dizer se antes ou depois.');
+checa('tempo 6: sem entrada nem saída conhecidas', $f(['foto_b' => false, 'entrada_b' => null])[1], 'Não se sabe se estava na Beta Ltda na data da sanção.');
+checa('tempo: saída de A acrescenta a frase', $f(['saidas_a' => [['data' => '2025-02-10', 'data_min' => '2025-01-05']]])[1], 'Consta na Beta Ltda desde antes da sanção e continua no quadro. Saiu desta empresa entre 05/01/2025 e 10/02/2025.');
+checa('sanção: sem vigência, com órgão, data e processo', $f()[2], 'A Beta Ltda recebeu suspensão de SECRETARIA FICTICIA em 10/05/2020, processo SEI-1/2/2020.');
+checa('sanção: vigente com fim e vigente sem fim', [$f(['ref' => ['vigente' => true] + $ref])[2], $f(['ref' => ['vigente' => true, 'fim' => null] + $ref])[2]],
+    ['A Beta Ltda recebeu suspensão de SECRETARIA FICTICIA em 10/05/2020, vigente até 09/05/2022, processo SEI-1/2/2020.', 'A Beta Ltda recebeu suspensão de SECRETARIA FICTICIA em 10/05/2020, vigente, processo SEI-1/2/2020.']);
+checa('sanção: mais n sanções (uma, mesmo ano; várias, anos diferentes)', [mb_substr($f(['outras' => [['inicio' => '2018-04-01']]])[2], -27), mb_substr($f(['outras' => [['inicio' => '2018-04-01'], ['efetivacao' => '2023-01-02', 'inicio' => '2022-12-01']]])[2], -35)],
+    [' Tem mais 1 sanção em 2018.', ' Tem mais 2 sanções de 2018 a 2023.']);
+// Referência por par: lista já em ordem (grave e recente primeiro); prefere a do período em que a pessoa estava em B.
+$sl = [['tipo' => 'Suspensão', 'efetivacao' => '2026-05-28'], ['tipo' => 'Suspensão', 'efetivacao' => '2022-03-10'], ['tipo' => 'Multa', 'efetivacao' => '2019-01-01']];
+$rs = static fn(?string $e, bool $foto, array $sai = []): int => Empresas::referenciaSancao($sl, $e, $foto, $sai);
+checa('referência: saiu de B em 2024, fica a suspensão de 2022 (não a de 2026)', $rs('2018-03-28', false, [['data' => '2024-05-01', 'data_min' => '2024-02-01']]), 1);
+checa('referência: no período só a multa, fica a multa', $rs('2018-03-28', false, [['data' => '2020-05-01', 'data_min' => '2020-02-01']]), 2);
+checa('referência: no quadro desde 2018, fica a mais grave e recente', $rs('2018-03-28', true), 0);
+checa('referência: período desconhecido ou sem sanção no período, a primeira', [$rs(null, false), $rs('2018-01-01', false), $rs('2027-01-01', true), $rs('2016-01-01', false, [['data' => '2017-01-01', 'data_min' => null]])], [0, 0, 0, 0]);
+checa('referência: saída perto da sanção conta só até o início da janela', $rs('2018-03-28', false, [['data' => '2022-06-01', 'data_min' => '2022-03-01']]), 2);
+$mp = $f(['mesmo_processo' => ['data' => '2021-01-04', 'processo' => 'SEI 1.2.2020']]);
+checa('mesmo processo: linha condicional só quando há', [count($f()), $mp[3] ?? ''], [3, 'A sanção desta empresa de 04/01/2021 tem o mesmo processo (SEI 1.2.2020): pode ser extensão da sanção da Beta Ltda. Confira o ato.']);
+$todas = array_merge($f(), $mp, $f(['foto_b' => false, 'saidas_b' => [['data' => '2020-06-15', 'data_min' => '2020-04-01']], 'outras' => [['inicio' => '2018-04-01']]]));
+checa('frase: nenhuma linha usa sucessora, burla, herdou ou punida', preg_match('/sucessora|burla|herdou|punida/iu', implode(' ', $todas)), 0);
 checa('coincidência: sócio entrou ou saiu até 180 dias depois do início de sanção', [count(Empresas::coincidenciasTempo([$it('sancao', '2024-06-01'), $it('socio_saida', '2024-11-28')], null)), count(Empresas::coincidenciasTempo([$it('sancao', '2024-06-01'), $it('socio_entrada', '2024-11-29')], null)),
     count(Empresas::coincidenciasTempo([$it('sancao', '2024-06-01'), $it('socio_entrada', '2024-05-31')], null))], [1, 0, 0]);
 checa('coincidência: ente público (natureza 1xxx) não recebe nenhuma', Empresas::coincidenciasTempo([$it('socio_entrada', '2024-01-09'), $c1], '1023'), []);
@@ -1106,7 +1368,7 @@ checa('doações: fora do score (nenhum peso de doação em PESOS)', array_value
 Banco::pdo()->exec('DELETE FROM empresa_doacao');
 Banco::pdo()->exec('DELETE FROM empresa_evento');
 // Sai da base o que só serviu a esta prova: a lista pública de contratos é paginada e a prova HTTP espera a fila de antes.
-Banco::pdo()->exec("DELETE FROM atos WHERE id IN ('pz5','pz7','pz8','pzc','pzi','pzs','pzx','pzg','pzh','pzn')"); Banco::pdo()->exec('DELETE FROM pncp_compra');
+Banco::pdo()->exec("DELETE FROM atos WHERE id IN ('pz5','pz7','pz8','pzc','pzi','pzs','pzx','pzg','pzh','pzn','pzv1','pzv2','pzv3','pzv4','pzv5')"); Banco::pdo()->exec('DELETE FROM pncp_compra');
 Banco::pdo()->exec('DELETE FROM siga_contrato WHERE codigo IN (9101, 9102, 9103)');
 Banco::pdo()->exec('DELETE FROM risco_revisao');   // as provas seguintes e a prova HTTP partem sem marcações
 // Eventos da linha do tempo da ALFA para as provas HTTP: a ficha pública não pode ter o nome nem o CPF; o painel tem.
@@ -1320,6 +1582,23 @@ fxSiga('73000004', 'SECRETARIA DE TESTE DO SIGA', '2026-06-01', 2500000.0, 'Preg
 Banco::pdo()->exec("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza) VALUES ('73000004','2026-08-01','Ativa','RJ','2026-10','2062')");
 $depois = array_column(Empresas::riscos()['itens'], null, 'cnpj')['73000004000100'] ?? null;
 checa('recém-aberta: abertura depois da primeira contratação não conta (só 0 a 12 meses antes)', isset($depois['fatores']['recem_aberta']), false);
+// capital_irrisorio (regras-fp-19, 08/12/2026): capital abaixo de 1% do maior contrato de R$ 1 milhão ou mais, só sociedade empresária sem as de capital simbólico.
+// 11: limitada, capital 5.000 e contrato de 2.000.000 (0,25%): marca. 12: mesma, natureza 2240 (sociedade simples): não. 13: capital 0: não.
+// 14: capital 30.000 (1,5%): não. 15: contrato de 900.000: não. 16: capital 5.000 e contrato de 2.000.000 só cancelado: não (contrato fora do válido).
+$codCap = $fxCod + 1;
+foreach ([['73000011', '2062', 5000, 2000000.0], ['73000012', '2240', 5000, 2000000.0], ['73000013', '2062', 0, 2000000.0], ['73000014', '2062', 30000, 2000000.0],
+    ['73000015', '2062', 5000, 900000.0], ['73000016', '2062', 5000, 2000000.0]] as [$rzC, $natC, $capC, $valC]) {
+    fxSiga($rzC, 'SECRETARIA DE TESTE DO SIGA', '2026-06-01', $valC, 'Pregão', $L14, 'N', $rzC === '73000016' ? 'Cancelado' : 'Ativo');
+    Banco::pdo()->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,capital_social) VALUES (?,'2000-01-01','Ativa','RJ','2026-10',?,?)")->execute([$rzC, $natC, $capC]);
+}
+$capIt = array_column(Empresas::riscos()['itens'], null, 'cnpj');
+checa('capital_irrisorio: marca só a sociedade limitada com capital abaixo de 1% do contrato (2240, capital 0, 1,5%, contrato menor e cancelado não)',
+    array_map(static fn($r) => isset($capIt[$r . '000100']['fatores']['capital_irrisorio']), ['73000011', '73000012', '73000013', '73000014', '73000015', '73000016']),
+    [true, false, false, false, false, false]);
+checa('capital_irrisorio: detalhe com capital, contrato, código do SIGA e percentual; peso 10 e pergunta B',
+    [$capIt['73000011000100']['fatores']['capital_irrisorio'] ?? null, Empresas::PESOS['capital_irrisorio'][0], Empresas::PERGUNTAS_EMPRESA['capital_irrisorio']],
+    ['capital social de R$ 5.000,00 (Receita, hoje) e contrato de R$ 2.000.000,00 (SIGA ' . $codCap . ', 01/06/2026): 0,25% do contrato', 10, 'B']);
+Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7300001%'"); Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7300001%'");
 checa('cobertura SIGA: ente público e contrato cancelado ficam fora; a do Diário continua origem diario e com os mesmos pontos',
     [isset($porSiga['73000002000100']), isset($porSiga['73000003000100']), $rSiga['excluidas_publicas'] - $antesRs['excluidas_publicas'],
      $porSiga['29962016000167']['origem'], $porSiga['29962016000167']['pontos'] === $antesSiga['29962016000167']['pontos'], count($porSiga) - count($antesSiga)],
@@ -1343,10 +1622,95 @@ checa('Lei 12.846: inidoneidade vigente e multa no CNEP contam só o grupo (30)'
 checa('Lei 12.846: só CEIS antigo continua sancao_anterior (10)', [array_keys($fL('73000007000100')), Empresas::pontuar($fL('73000007000100'))], [['sancao_anterior'], 10]);
 checa('Lei 12.846: peso 25, rótulo, fonte e grupo (vigente > condenada > outro ente > anterior)', [Empresas::PESOS['condenada_lei_12846'], Empresas::pontuar(['condenada_lei_12846' => 'x', 'sancao_anterior' => 'y']),
     Empresas::pontuar(['condenada_lei_12846' => 'x', 'sancao_outro_ente' => 'y'])], [[25, 'Condenada por ato lesivo à administração pública (Lei 12.846, PAR)', 'CGU (CNEP)'], 25, 25]);
+// Dispensa em série (P1), 13.979 como contratação direta (P2) e contrato só do SIGA na fila de contratos (P3), 08/12/2026. Raízes 7500xxxx, apagadas ao fim.
+function dsSiga(int $cod, int $n, string $proc, string $unidade, string $d, ?string $fim, string $objeto, string $tipo = 'Dispensa - Especial', ?string $regime = 'Lei 8.666/1993', string $emerg = 'N', float $v = 1000000.0, ?string $ini = null): void {
+    Banco::pdo()->prepare('INSERT INTO siga_contrato (codigo,processo,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,inicio,fim,emergencial,regime,objeto,tipo_aquisicao,valor_total) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        ->execute([$cod, $proc, preg_replace('/\D/', '', $proc), $unidade, 'DS EMPRESA ' . $n, 'ds empresa ' . $n, (75000000 + $n) . '000100', 'Ativo', $d, $ini, $fim, $emerg, $regime, $objeto, $tipo, $v]);
+}
+$OBJ = 'Serviço de vigilância patrimonial armada';
+$dsTres = static function (int $n, int $cod, string $unidade = 'UNID DS', array $objs = [], array $unids = []) use ($OBJ): void {
+    foreach (['2022-01-10', '2022-07-10', '2023-01-10'] as $i => $d) {
+        dsSiga($cod + $i, $n, sprintf('SEI-75%06d/%06d/2022', $n, $i + 1), $unids[$i] ?? $unidade, $d, null, $objs[$i] ?? $OBJ);
+    }
+};
+$dsTres(1, 99100);                                                                       // (a) três seguidas, 6 meses entre elas, mesmo objeto e unidade: marca
+$dsTres(8, 99110);                                                                       // (a) o mesmo, com a terceira também no Diário
+dsSiga(99120, 2, 'SEI-75000002/000001/2022', 'UNID DS', '2022-01-10', null, $OBJ); dsSiga(99121, 2, 'SEI-75000002/000002/2022', 'UNID DS', '2022-07-10', null, $OBJ);   // (b) só duas
+$dsTres(3, 99130, 'UNID DS', ['Fornecimento de gêneros alimentícios perecíveis', 'Locação de veículos leves com motorista', 'Manutenção preventiva de elevadores']);   // (b) objetos diferentes
+$dsTres(4, 99140, 'UNID DS', [], ['UNID DS', 'UNID OUTRA', 'UNID TERCEIRA']);              // (b) unidades diferentes
+$dsTres(5, 99150); $dsTres(6, 99160); $dsTres(7, 99170);                                  // (c) 5: ente público (1015); 6: empresa pública (2011); 7: sociedade de economia mista (2038)
+dsSiga(99180, 9, 'SEI-75000009/000001/2025', 'UNID DS', '2025-03-01', null, $OBJ, 'Dispensa de Licitação', 'Lei 14.133/2021');   // (d) só contratação direta: fora da fila
+dsSiga(99181, 10, 'SEI-75000010/000001/2025', 'UNID DS', '2025-03-01', null, $OBJ, 'Lei Fed. 13.979/20 art. 4º - Combate Corona Vírus', 'Lei 14.133/2021');   // (e) 13.979 é contratação direta (no Diário)
+dsSiga(99182, 11, 'SEI-75000011/000001/2025', 'UNID DS', '2025-03-01', null, $OBJ, 'Pregão', 'Lei 14.133/2021', 'N', 3000000.0);   // sancionada na assinatura, só no SIGA
+dsSiga(99183, 12, 'SEI-75000012/000001/2026', 'UNID DS', '2026-01-01', '2027-06-01', $OBJ, 'Pregão', 'Lei 14.133/2021', 'S', 500000.0, '2026-01-01');   // emergencial acima do prazo, só no SIGA
+Banco::pdo()->exec("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza) VALUES ('75000001','2000-01-01','Ativa','RJ','2026-10','2062'),('75000005','2000-01-01','Ativa','RJ','2026-10','1015'),"
+    . "('75000006','2000-01-01','Ativa','RJ','2026-10','2011'),('75000007','2000-01-01','Ativa','RJ','2026-10','2038'),('75000008','2000-01-01','Ativa','RJ','2026-10','2062')");
+Banco::pdo()->exec("INSERT INTO siga_sancao (cnpj,fornecedor,enquadramento,processo,efetivacao,inicio,fim,motivo,orgao,status) VALUES ('75000011000100','DS EMPRESA 11','Lei 8.666/93, art. 87, Inc. III. (Suspensão)','P','2024-01-01','2024-01-01',NULL,'m','ORGAO DS','Vigente')");
+cbDiario('75000008', 'DS8/2022', 'SEI-75000008/000003/2022', '2023-01-15', '2023-01-10', '2024-01-10');
+cbDiario('75000010', 'DS10/2025', 'SEI-75000010/000001/2025', '2025-03-05', '2025-03-01', '2025-12-01');
+$rsDs = Empresas::riscos();
+$rcDs = Empresas::riscosContratos($rsDs, $hoje);
+$eDs = array_column($rsDs['itens'], null, 'raiz');
+$cDs = array_column(array_merge($rcDs['itens'], array_values($rcDs['contexto'])), null, 'chave');
+$fDs = static fn(string $raiz): array => array_keys($eDs[$raiz]['fatores'] ?? []);
+$kDs = static fn(int $n, int $i): string => 'siga:75' . sprintf('%06d', $n) . sprintf('%06d', $i) . '2022|' . (75000000 + $n);
+checa('dispensa em série (a): três Dispensa - Especial seguidas, 6 meses entre elas, mesmo objeto e unidade: marca a empresa; o detalhe cita unidade, n, período e soma',
+    [in_array('dispensa_em_serie', $fDs('75000001'), true), $eDs['75000001']['fatores']['dispensa_em_serie'] ?? null],
+    [true, '3 dispensas seguidas ("Dispensa - Especial") na UNID DS, do mesmo objeto, de 10/01/2022 a 10/01/2023, somando R$ 3.000.000,00; prazo total acima do da emergência (Lei 8.666, art. 24, IV: 180 dias, vedada a prorrogação; Lei 14.133, art. 75, VIII: 1 ano; 30 dias de tolerância). O SIGA não marca estas como emergenciais']);
+checa('dispensa em série (a): no contrato (só no SIGA) marca só a terceira, com os processos, datas, SIGA, n da cadeia, "desde", a base legal e o aviso de que o SIGA não marca emergencial',
+    [isset($cDs[$kDs(1, 1)]), isset($cDs[$kDs(1, 2)]), array_keys($cDs[$kDs(1, 3)]['fatores'] ?? []),
+     array_map(static fn($t) => str_contains($cDs[$kDs(1, 3)]['fatores']['dispensa_em_serie'] ?? '', $t),
+        ['processo SEI-75000001/000003/2022 em 10/01/2023 (SIGA 99102)', 'depois do processo SEI-75000001/000002/2022 em 10/07/2022 (SIGA 99101)', 'encadeamento de 3 dispensas desde 10/01/2022', 'UNID DS',
+         'Lei 8.666, art. 24, IV', 'Lei 14.133, art. 75, VIII', 'O SIGA não marca estas como emergenciais']), $cDs[$kDs(1, 3)]['pontos'] ?? null],
+    [false, false, ['dispensa_em_serie', 'valor_medio'], [true, true, true, true, true, true, true], 25]);
+checa('dispensa em série: com a terceira também no Diário, o fator vai para o contrato do Diário (sem origem) e não nasce item só do SIGA para a mesma chave',
+    [array_keys(array_column($rcDs['itens'], null, 'numero')['DS8/2022']['fatores'] ?? []), isset(array_column($rcDs['itens'], null, 'numero')['DS8/2022']['origem']), isset($cDs[$kDs(8, 3)])],
+    [['dispensa_em_serie', 'valor_medio'], false, false]);
+checa('dispensa em série (b): duas só, objetos diferentes ou unidades diferentes não marcam (empresa)', [$fDs('75000002'), $fDs('75000003'), $fDs('75000004')], [[], [], []]);
+checa('dispensa em série (b): nem o contrato (só no SIGA) dessas raízes entra na fila', array_filter(array_keys($cDs), static fn($k) => preg_match('/\|7500000[234]$/', $k) === 1), []);
+checa('dispensa em série (c): ente público (1015), empresa pública (2011) e sociedade de economia mista (2038) não marcam, na empresa nem no contrato',
+    [$fDs('75000005'), $fDs('75000006'), $fDs('75000007'), array_filter(array_keys($cDs), static fn($k) => preg_match('/\|7500000[567]$/', $k) === 1)], [[], [], [], []]);
+checa('P3 (d): contrato só no SIGA com dispensa em série entra na fila com chave siga:processo|raiz, origem siga, número SIGA, unidade como órgão e 0 instrumentos',
+    [array_diff_key($cDs[$kDs(1, 3)] ?? [], ['fatores' => 1, 'descartados' => 1, 'em_duvida' => 1, 'perguntas' => 1])],
+    [['chave' => $kDs(1, 3), 'numero' => 'SIGA 99102', 'tipo' => 'contrato', 'orgao' => 'siga:UNID DS', 'orgao_nome' => 'UNID DS', 'processo' => 'SEI-75000001/000003/2022',
+      'empresa' => 'DS EMPRESA 1', 'cnpj' => '75000001000100', 'raiz' => '75000001', 'objeto' => $OBJ, 'primeira' => '2023-01-10', 'ultima' => '2023-01-10', 'fim' => null,
+      'situacao' => 'sem_prazo', 'instrumentos' => 0, 'siga' => '99102', 'valor' => 1000000.0, 'pontos' => 25, 'nivel' => 'medio', 'origem' => 'siga']]);
+checa('P3 (d): só com contratação direta (Dispensa de Licitação) não entra na fila; a ficha da empresa não muda', array_filter(array_keys($cDs), static fn($k) => str_ends_with($k, '|75000009')), []);
+checa('P3: sancionada na assinatura só no SIGA entra (50, alto, data da contratação) e o emergencial acima do prazo só no SIGA também; sem aditivo, pago nem vigência',
+    [array_keys($cDs['siga:75000011000001' . '2025|75000011']['fatores'] ?? ['x' => 1]), $cDs['siga:750000110000012025|75000011']['pontos'] ?? null, $cDs['siga:750000110000012025|75000011']['nivel'] ?? null,
+     array_keys($cDs['siga:750000120000012026|75000012']['fatores'] ?? ['x' => 1]), $cDs['siga:750000120000012026|75000012']['situacao'] ?? null],
+    [['sancionada_na_assinatura', 'empresa_medio', 'valor_medio'], 50, 'alto', ['emergencial_irregular'], 'futuro']);
+checa('P3: o contrato só do SIGA conta nos órgãos (chave siga:unidade) e no total avaliado', [$rcDs['por_orgao']['siga:UNID DS']['avaliados'] > 0, $rcDs['por_orgao']['siga:UNID DS']['fator']['dispensa_em_serie'] ?? 0, $rcDs['por_orgao']['siga:UNID DS']['nome']], [true, 1, 'UNID DS']);
+checa('P2: o tipo Lei Fed. 13.979/20 art. 4º é contratação direta (contrato com Diário)', array_keys(array_column($rcDs['itens'], null, 'numero')['DS10/2025']['fatores'] ?? []), ['contratacao_direta', 'valor_medio']);
+checa('dispensa em série: peso 25 no contrato e 20 na empresa, pergunta A, fora da violação objetiva, no eixo de contratação direta',
+    [Empresas::PESOS_CONTRATO['dispensa_em_serie'][0], Empresas::PESOS['dispensa_em_serie'][0], Empresas::PERGUNTAS_CONTRATO['dispensa_em_serie'], Empresas::PERGUNTAS_EMPRESA['dispensa_em_serie'],
+     in_array('dispensa_em_serie', Empresas::VIOLACAO_OBJETIVA['contrato'], true), in_array('dispensa_em_serie', Empresas::EIXOS_ORGAO['direta'][2], true)], [25, 20, 'A', 'A', false, true]);
+checa('dispensa em série (f): grupo com o emergencial_irregular e os outros da contratação conta só o mais grave',
+    [Empresas::pontuarContrato(['emergencial_irregular' => 'x', 'dispensa_em_serie' => 'y']), Empresas::pontuarContrato(['dispensa_em_serie' => 'y', 'emergencial' => 'z', 'contratacao_direta' => 'w']),
+     Empresas::pontuarContrato(['emergencial_irregular' => 'x', 'dispensa_em_serie' => 'y', 'emergencial' => 'z', 'contratacao_direta' => 'w'])], [25, 25, 25]);
+Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7500%'");
+Banco::pdo()->exec("DELETE FROM siga_sancao WHERE cnpj LIKE '7500%'");
+Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7500%'");
 // Cache: o score por empresa e o por contrato têm a mesma versão, com a versão das regras (muda a cada calibragem) e o hash dos pesos.
 $vr = (new ReflectionMethod(Empresas::class, 'versaoRiscos'))->invoke(null);
-checa('calibragens: a versão do cache do score tem a marca das regras de 26/11/2026 (o do contrato parte dela e do hash dos pesos de contrato)',
-    [str_contains($vr, 'regras-fp-8'), sha1(json_encode(Empresas::PESOS_CONTRATO)) !== sha1(json_encode(array_diff_key(Empresas::PESOS_CONTRATO, ['emergencial_irregular' => 1])))], [true, true]);
+checa('calibragens: a versão do cache do score tem a marca das regras (regras-fp-21, 09/12/2026; o do contrato parte dela e do hash dos pesos de contrato)',
+    [str_contains($vr, 'regras-fp-21'), sha1(json_encode(Empresas::PESOS_CONTRATO)) !== sha1(json_encode(array_diff_key(Empresas::PESOS_CONTRATO, ['emergencial_irregular' => 1])))], [true, true]);
+checa('regras-fp-13: frase-padrão do SIGA não é mesmo objeto ("conforme contrato em anexo" x "conforme documento em anexo"); objeto real continua casando',
+    [Empresas::mesmoObjeto('CONFORME CONTRATO EM ANEXO', 'CONFORME DOCUMENTO EM ANEXO'), Empresas::mesmoObjeto('CONFORME ANEXO', 'Conforme Anexo'),
+     Empresas::mesmoObjeto('Conforme Processo em comento', 'Conforme processo em comento (SEI-080001/002641/2022)'), Empresas::mesmoObjeto('Vigilância patrimonial armada', 'Serviço de vigilância patrimonial armada')],
+    [false, false, false, true]);
+// regras-fp-14 (08/12/2026): duas federais vigentes "Todas as Esferas" na mesma raiz (a sem publicação, TRF4 desde 10/03, e a municipal publicada depois) mais a cópia da
+// primeira em outra filial: o detalhe é o da que impede há mais tempo (TRF4) e conta só 1 outra (a cópia da filial não é distinta).
+fxSiga('75000090', 'SECRETARIA DE TESTE DO SIGA', '2026-06-01', 100000.0, 'Pregão', $L14);
+Banco::pdo()->exec("INSERT INTO sancao_federal (cadastro,tipo_pessoa,cnpj,nome,nome_normalizado,categoria,inicio,fim,publicacao,orgao,uf,esfera,abrangencia) VALUES "
+    . "('CEIS','J','75000090000100','F90','f90','Impedimento/proibição de contratar com prazo determinado','2026-08-07','2099-01-01','2026-08-20','Prefeitura de Caxias do Sul',NULL,'MUNICIPAL','Todas as Esferas'),"
+    . "('CEIS','J','75000090000100','F90','f90','Impedimento/proibição de contratar com prazo determinado','2026-03-10','2099-01-01',NULL,'TRF4',NULL,'FEDERAL','Todas as Esferas'),"
+    . "('CEIS','J','75000090000272','F90','f90','Impedimento/proibição de contratar com prazo determinado','2026-03-10','2099-01-01',NULL,'TRF4',NULL,'FEDERAL','Todas as Esferas')");
+$dV = array_column(Empresas::riscos()['itens'], null, 'cnpj')['75000090000100']['fatores']['sancao_vigente'] ?? '';
+checa('regras-fp-14: detalhe de sancao_vigente mostra a que impede há mais tempo (TRF4) e conta as demais distintas (filial repetida não conta)',
+    [str_contains($dV, 'TRF4'), str_contains($dV, 'Caxias'), str_ends_with($dV, 'e mais 1 vigente(s)')], [true, false, true]);
+Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '75000090%'");
+Banco::pdo()->exec("DELETE FROM sancao_federal WHERE cnpj LIKE '75000090%'");
 // Fundamento (catálogo de indícios): todo fator do score tem item com um dos 5 graus; o helper escapa e devolve '' sem item.
 $semFundamento = [];
 foreach (['empresa' => Empresas::PESOS, 'contrato' => Empresas::PESOS_CONTRATO] as $alvoF => $pesosF) {
@@ -1386,6 +1750,111 @@ checa('inexigibilidade: uma unidade só (e outra modalidade não conta) devolve 
 checa('inexigibilidade: ente público (natureza 1xxx) devolve null mesmo com 2 unidades; privada com 2 devolve', [Empresas::inexigibilidades('74000004'), Empresas::inexigibilidades('74000003')['n'] ?? null], [null, 2]);
 Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7400%'");
 Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7400%'");
+// Participantes do SIGA (regras-fp-20, 08/12/2026): concorrente_ligado_dono (25), concorrente_ligado_contato (10 desde regras-fp-21) e proposta_unica (contrato, 5). Raízes 7600xxxx, apagadas ao fim.
+function lgLic(int $id, string $numero, string $modalidade, string $status, string $homolog, ?string $proc = null): void {
+    Banco::pdo()->prepare('INSERT INTO siga_licitacao (id,numero,unidade,modalidade,status,homologacao) VALUES (?,?,?,?,?,?)')->execute([$id, $numero, 'UNID LIC', $modalidade, $status, $homolog . ' 10:00:00']);
+    if ($proc !== null) { Banco::pdo()->prepare('INSERT INTO siga_licitacao_processo (id_licitacao,processo_digitos) VALUES (?,?)')->execute([$id, preg_replace('/\D/', '', $proc)]); }
+}
+function lgPart(int $lic, int $item, int $raiz, int $venceu): void {
+    Banco::pdo()->prepare('INSERT INTO siga_participante (id_licitacao,id_item,raiz,cnpj,vencedor) VALUES (?,?,?,?,?)')->execute([$lic, $item, (string)$raiz, $raiz . '000100', $venceu]);
+}
+$PEL = 'Pregão Eletrônico - 14.133/2021'; $DISPL = 'Processo Eletrônico de Dispensa - Lei 14.133/21';
+foreach ([76000001, 76000002, 76000003, 76000004, 76000005, 76000006, 76000007, 76000008, 76000009, 76000010, 76000011, 76000012, 76000020, 76000021, 76000022, 76000023, 76000029, 76000050, 76000051, 76000052, 76000053, 76000056, 76000057, 76000058, 76000059] as $rzL) {
+    fxSiga((string)$rzL, 'SECRETARIA DE TESTE DO SIGA', '2026-06-01', 1500000.0, 'Pregão', $L14);
+    Banco::pdo()->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,capital_social) VALUES (?,'2000-01-01','Ativa','RJ','2026-10',?,?)")->execute([(string)$rzL, $rzL === 76000050 ? '2054' : ($rzL === 76000052 ? '2011' : '2062'), $rzL === 76000057 ? 150000000 : 5000]);
+}
+// Vínculos: 01-02 sócio dono nas duas; 03-04 só telefone; 05-06 dono; 07-08 sociedade; 09-10 sócio sem ser dono (diretor); 11-12 dono.
+Banco::pdo()->exec("INSERT INTO empresa_vinculo (raiz_a,raiz_b,tipo,edicao) VALUES ('76000001','76000002','socio','2026-10'),('76000003','76000004','telefone','2026-10'),('76000005','76000006','socio','2026-10'),"
+    . "('76000007','76000008','sociedade','2026-10'),('76000009','76000010','socio','2026-10'),('76000011','76000012','socio','2026-10'),('76000030','76000031','endereco','2026-10'),('76000050','76000051','telefone','2026-10'),('76000052','76000053','endereco','2026-10'),('76000056','76000057','telefone','2026-10'),('76000058','76000059','socio','2026-10'),('76000058','76000059','telefone','2026-10')");
+Banco::pdo()->exec("INSERT INTO empresa_vinculo_detalhe (raiz_a,raiz_b,tipo,detalhe) VALUES ('76000001','76000002','socio','FULANO DE TAL (CPF ***111111**): Sócio em 76000001; Sócio-Administrador em 76000002'),"
+    . "('76000005','76000006','socio','FULANO DE TAL (CPF ***111111**): Sócio em 76000005; Sócio em 76000006'),('76000009','76000010','socio','BELTRANO (CPF ***222222**): Diretor em 76000009; Diretor em 76000010'),"
+    . "('76000011','76000012','socio','FULANO DE TAL (CPF ***111111**): Sócio em 76000011; Sócio em 76000012')");
+// (a) 01 vence 2 itens de PE 001/26 e 1 de PE 007/26 contra 02 (ligada por dono); só a PE 001/26 é do processo do contrato de 01.
+lgLic(760001, 'PE 001/26', $PEL, 'Homologado', '2026-03-10', 'SEI-760001/000001/2026');
+lgLic(760002, 'PE 007/26', $PEL, 'Homologado', '2026-05-20', 'SEI-760009/000001/2026');
+foreach ([[760001, 1], [760001, 2], [760002, 1]] as [$lc, $it]) { lgPart($lc, $it, 76000001, 1); lgPart($lc, $it, 76000002, 0); }
+// (b) 04 vence contra 03, ligada só por telefone: contexto.
+lgLic(760003, 'PE 002/26', $PEL, 'Homologado', '2026-03-15', 'SEI-760002/000001/2026'); lgPart(760003, 1, 76000004, 1); lgPart(760003, 1, 76000003, 0);
+// (h) 51 vence contra 50 (S.A. fechada, 2054) e 53 vence contra 52 (empresa pública, 2011), ligadas só por contato: a exclusão estrutural não marca.
+lgLic(760008, 'PE 008/26', $PEL, 'Homologado', '2026-03-25'); lgPart(760008, 1, 76000051, 1); lgPart(760008, 1, 76000050, 0);
+lgLic(760009, 'PE 009/26', $PEL, 'Homologado', '2026-03-26'); lgPart(760009, 1, 76000053, 1); lgPart(760009, 1, 76000052, 0);
+// (i) 57 tem capital de R$ 150 mi e vence contra 56 (só telefone); 59 vence contra 58 (sócio não dono E telefone: é contato pelo telefone).
+lgLic(760013, 'PE 013/26', $PEL, 'Homologado', '2026-03-27'); lgPart(760013, 1, 76000057, 1); lgPart(760013, 1, 76000056, 0);
+lgLic(760014, 'PE 014/26', $PEL, 'Homologado', '2026-03-28'); lgPart(760014, 1, 76000059, 1); lgPart(760014, 1, 76000058, 0);
+// (c) 05 e 06 (ligadas por dono) na mesma licitação, em itens diferentes; 29 é só o terceiro que tira a proposta única.
+lgLic(760004, 'PE 003/26', $PEL, 'Homologado', '2026-03-20', 'SEI-760003/000001/2026');
+lgPart(760004, 1, 76000005, 1); lgPart(760004, 1, 76000029, 0); lgPart(760004, 2, 76000006, 1); lgPart(760004, 2, 76000029, 0);
+// Sociedade (07-08), sócio sem ser dono (09-10) e licitação revogada (11-12: sem resultado, não conta).
+lgLic(760005, 'PE 004/26', $PEL, 'Homologado', '2026-03-21'); lgPart(760005, 1, 76000007, 1); lgPart(760005, 1, 76000008, 0);
+lgLic(760006, 'PE 005/26', $PEL, 'Adjudicado', '2026-03-22'); lgPart(760006, 1, 76000009, 1); lgPart(760006, 1, 76000010, 0);
+lgLic(760007, 'PE 006/26', $PEL, 'Revogado', '2026-03-23'); lgPart(760007, 1, 76000011, 1); lgPart(760007, 1, 76000012, 0);
+// (e) proposta única: 20 vence 2 itens sozinha; 21 vence 2 itens e num deles há outro participante; 22 vence sozinha uma dispensa eletrônica; 23 não tem licitação.
+lgLic(760010, 'PE 010/26', $PEL, 'Homologado', '2026-04-10', 'SEI-760020/000001/2026'); lgPart(760010, 1, 76000020, 1); lgPart(760010, 2, 76000020, 1);
+lgLic(760011, 'PE 011/26', $PEL, 'Homologado', '2026-04-11', 'SEI-760021/000001/2026'); lgPart(760011, 1, 76000021, 1); lgPart(760011, 2, 76000021, 1); lgPart(760011, 2, 76000029, 0);
+lgLic(760012, 'DE 012/26', $DISPL, 'Homologado', '2026-04-12', 'SEI-760022/000001/2026'); lgPart(760012, 1, 76000022, 1);
+foreach ([[1, 'PU1/2026', 'SEI-760001/000001/2026'], [4, 'PU2/2026', 'SEI-760002/000001/2026'], [5, 'PU3/2026', 'SEI-760003/000001/2026'], [20, 'PU4/2026', 'SEI-760020/000001/2026'],
+    [21, 'PU5/2026', 'SEI-760021/000001/2026'], [22, 'PU6/2026', 'SEI-760022/000001/2026'], [23, 'PU7/2026', 'SEI-760023/000001/2026'], [30, 'PU8/2026', 'SEI-760030/000001/2026'], [31, 'PU9/2026', 'SEI-760031/000001/2026']] as [$nL, $numL, $procL]) {
+    $atoL = 'pu-' . $nL;
+    atoPasta($atoL, '2026-04-01'); instr($atoL, $numL, $procL, '2026-04-01', '2026-04-01', '2027-04-01', 'Contrato nº ' . $numL);
+    empresa($atoL, 'instrumento', 'LG EMPRESA ' . $nL, 'lg empresa ' . $nL, (76000000 + $nL) . '000100');
+}
+// (SIGA só) 40: contrato só do SIGA, suspensa vigente na data (qualifica) e vencedora única de um pregão do mesmo processo.
+Banco::pdo()->exec("INSERT INTO siga_contrato (codigo,processo,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total,tipo_aquisicao) VALUES (76040,'SEI-760040/000001/2026','7600400000012026','UNID LIC','LG 40','lg 40','76000040000100','Ativo','2026-02-01',100000,'Pregão')");
+Banco::pdo()->exec("INSERT INTO siga_sancao (cnpj,fornecedor,enquadramento,processo,efetivacao,inicio,fim,motivo,orgao,status) VALUES ('76000040000100','LG 40','Lei 8.666/93, art. 87, Inc. III. (Suspensão)','P','2024-01-01','2024-01-01',NULL,'m','ORGAO LG','Vigente')");
+lgLic(760040, 'PE 040/26', $PEL, 'Homologado', '2026-01-20', 'SEI-760040/000001/2026'); lgPart(760040, 1, 76000040, 1);
+$rsLg = Empresas::riscos();
+$rcLg = Empresas::riscosContratos($rsLg, $hoje);
+$eLg = array_column($rsLg['itens'], null, 'raiz');
+$cLg = array_column(array_merge($rcLg['itens'], array_values($rcLg['contexto'])), null, 'numero');
+$fLg = static fn(string $raiz): array => array_keys($eLg[$raiz]['fatores'] ?? ['x' => 1]);
+checa('concorrente ligado (a): vencedora que disputou com raiz ligada por dono leva o fator, com itens, licitações, vencidos, a mais recente e o CNPJ da outra (sem nome de pessoa)',
+    $eLg['76000001']['fatores']['concorrente_ligado_dono'] ?? null,
+    'disputou 3 itens em 2 licitações do SIGA com empresa ligada (sócio dono nas duas) e venceu 3; a mais recente: PE 007/26, UNID LIC, 20/05/2026; empresa ligada: 76.000.002/0001-00');
+checa('concorrente ligado (d): a ligada que perdeu tudo não leva nada', [$fLg('76000002'), isset($eLg['76000002']['fatores']['concorrente_ligado_dono']), isset($eLg['76000002']['fatores']['concorrente_ligado_contato'])], [['capital_irrisorio', 'valor_medio'], false, false]);
+checa('concorrente ligado (b): vínculo só de telefone vira contexto (peso 0): aparece, não soma e não vira dono',
+    [$eLg['76000004']['fatores']['concorrente_ligado_contato'] ?? null, isset($eLg['76000004']['fatores']['concorrente_ligado_dono']), $eLg['76000004']['pontos'], Empresas::PESOS['concorrente_ligado_contato'][0]],
+    ['disputou 1 item em 1 licitação do SIGA com empresa ligada (telefone) e venceu 1; a mais recente: PE 002/26, UNID LIC, 15/03/2026; empresa ligada: 76.000.003/0001-00', false, 20, 10]);
+checa('concorrente ligado: par só de contato com S.A. fechada (2054) ou empresa pública (2011) não marca nenhum dos dois lados',
+    [isset($eLg['76000051']['fatores']['concorrente_ligado_contato']), isset($eLg['76000050']['fatores']['concorrente_ligado_contato']), isset($eLg['76000053']['fatores']['concorrente_ligado_contato']), isset($eLg['76000052']['fatores']['concorrente_ligado_contato'])],
+    [false, false, false, false]);
+checa('concorrente ligado (i): par de contato com capital de R$ 150 mi numa das raízes não marca; sócio não dono junto com telefone é contato só pelo telefone',
+    [isset($eLg['76000057']['fatores']['concorrente_ligado_contato']), isset($eLg['76000056']['fatores']['concorrente_ligado_contato']), $eLg['76000059']['fatores']['concorrente_ligado_contato'] ?? null],
+    [false, false, 'disputou 1 item em 1 licitação do SIGA com empresa ligada (telefone) e venceu 1; a mais recente: PE 014/26, UNID LIC, 28/03/2026; empresa ligada: 76.000.058/0001-00']);
+checa('concorrente ligado: contato_mesmo_orgao e concorrente_ligado_contato são o mesmo vínculo e contam só o maior (10); com dono, o dono conta e o contato some',
+    [array_keys(Empresas::fatoresQueContam(['contato_mesmo_orgao' => 'x', 'concorrente_ligado_contato' => 'y'])), Empresas::pontuar(['contato_mesmo_orgao' => 'x', 'concorrente_ligado_contato' => 'y']),
+     array_keys(Empresas::fatoresQueContam(['concorrente_ligado_dono' => 'x', 'concorrente_ligado_contato' => 'y', 'contato_mesmo_orgao' => 'z']))],
+    [['concorrente_ligado_contato'], 10, ['concorrente_ligado_dono', 'contato_mesmo_orgao']]);
+checa('concorrente ligado (c): ligadas em itens diferentes da mesma licitação não marcam', [$fLg('76000005'), $fLg('76000006')], [['capital_irrisorio', 'valor_medio'], ['capital_irrisorio', 'valor_medio']]);
+checa('concorrente ligado: sociedade conta como dono; (h) sócio não dono (diretor) sozinho não marca nenhum dos dois; licitação revogada não conta',
+    [$eLg['76000007']['fatores']['concorrente_ligado_dono'] ?? null, isset($eLg['76000008']['fatores']['concorrente_ligado_dono']), isset($eLg['76000009']['fatores']['concorrente_ligado_contato']), isset($eLg['76000009']['fatores']['concorrente_ligado_dono']), $fLg('76000011')],
+    ['disputou 1 item em 1 licitação do SIGA com empresa ligada (sociedade) e venceu 1; a mais recente: PE 004/26, UNID LIC, 21/03/2026; empresa ligada: 76.000.008/0001-00', false,
+     false, false, ['capital_irrisorio', 'valor_medio']]);
+checa('concorrente ligado: dono pesa 25 e contato 10; os dois são o grupo (só o mais grave conta), no score da empresa e do contrato; pergunta B',
+    [Empresas::PESOS['concorrente_ligado_dono'][0], Empresas::pontuar(['concorrente_ligado_dono' => 'x', 'concorrente_ligado_contato' => 'y']), Empresas::pontuarContrato(['concorrente_ligado_dono' => 'x', 'concorrente_ligado_contato' => 'y']),
+     Empresas::PESOS_CONTRATO['concorrente_ligado_dono'][0], Empresas::PESOS_CONTRATO['concorrente_ligado_contato'][0], Empresas::PERGUNTAS_EMPRESA['concorrente_ligado_dono'], Empresas::PERGUNTAS_CONTRATO['concorrente_ligado_contato'],
+     array_keys(Empresas::fatoresQueContam(['concorrente_ligado_dono' => 'x', 'concorrente_ligado_contato' => 'y']))],
+    [25, 25, 25, 25, 10, 'B', 'B', ['concorrente_ligado_dono']]);
+checa('concorrente ligado: contrato de 01 só olha a licitação do SEU processo (1 licitação, 2 itens) e pontua 25',
+    [$cLg['PU1/2026']['fatores']['concorrente_ligado_dono'] ?? null, $cLg['PU1/2026']['pontos'] ?? null, $cLg['PU1/2026']['perguntas'] ?? null],
+    ['disputou 2 itens em 1 licitação do SIGA com empresa ligada (sócio dono nas duas) e venceu 2; a mais recente: PE 001/26, UNID LIC, 10/03/2026; empresa ligada: 76.000.002/0001-00', 25, ['B']]);
+checa('concorrente ligado: contrato de 04 (só telefone) pontua 10 e não é mais contexto', [array_keys($cLg['PU2/2026']['fatores'] ?? []), $cLg['PU2/2026']['pontos'] ?? null, isset($rcLg['contexto'][$cLg['PU2/2026']['chave'] ?? ''])], [['concorrente_ligado_contato'], 10, false]);
+checa('concorrente ligado (c) e proposta única com terceiro participante: o contrato de 05 não leva nenhum fator novo', isset($cLg['PU3/2026']), false);
+checa('proposta única (e): pregão homologado em que todo item vencido teve um só participante marca 5 no contrato, pergunta A',
+    [$cLg['PU4/2026']['fatores']['proposta_unica'] ?? null, $cLg['PU4/2026']['pontos'] ?? null, $cLg['PU4/2026']['perguntas'] ?? null, Empresas::PESOS_CONTRATO['proposta_unica'][0]],
+    ['venceu 2 itens com um só participante com CNPJ na licitação PE 010/26 (Pregão Eletrônico - 14.133/2021, UNID LIC, 10/04/2026)', 5, ['A'], 5]);
+checa('proposta única (e): com dois participantes em um item não marca; dispensa eletrônica com um participante não marca; contrato sem licitação casada não avalia nenhum dos três',
+    [isset($cLg['PU5/2026']), isset($cLg['PU6/2026']), isset($cLg['PU7/2026'])], [false, false, false]);
+checa('proposta única e ligados no contrato só do SIGA: entra pelo sancionada_na_assinatura e leva o proposta_unica da licitação do mesmo processo',
+    [array_keys(array_column(array_merge($rcLg['itens'], array_values($rcLg['contexto'])), null, 'chave')['siga:7600400000012026|76000040']['fatores'] ?? ['x' => 1])], [['sancionada_na_assinatura', 'empresa_medio', 'proposta_unica']]);
+// (g) selo de vínculo: só par em que as duas raízes são do acervo (Diário); 01-02, 03-04 etc. têm raiz que só aparece em siga_participante.
+$svLg = Empresas::raizesComVinculo();
+checa('selo de vínculo: par com raiz só do SIGA não acende; par com as duas no acervo acende', [isset($svLg['76000001']), isset($svLg['76000002']), isset($svLg['76000004']), isset($svLg['76000030']), isset($svLg['76000031'])], [false, false, false, true, true]);
+foreach (['siga_participante', 'siga_licitacao_processo'] as $tbL) { Banco::pdo()->exec("DELETE FROM $tbL WHERE " . ($tbL === 'siga_participante' ? 'id_licitacao' : 'id_licitacao') . ' >= 760000'); }
+Banco::pdo()->exec('DELETE FROM siga_licitacao WHERE id >= 760000');
+Banco::pdo()->exec("DELETE FROM empresa_vinculo WHERE raiz_a LIKE '7600%'"); Banco::pdo()->exec("DELETE FROM empresa_vinculo_detalhe WHERE raiz_a LIKE '7600%'");
+Banco::pdo()->exec("DELETE FROM siga_sancao WHERE cnpj LIKE '7600%'"); Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7600%'"); Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7600%'");
+foreach (['contratacao_empresa', 'contratacao_instrumento', 'ato_corpo'] as $tb) { Banco::pdo()->exec("DELETE FROM $tb WHERE ato_id LIKE 'pu-%'"); }
+Banco::pdo()->exec("DELETE FROM atos WHERE id LIKE 'pu-%'");
 // As fixtures das calibragens (ids 'cb-*', raízes 7200xxxx) saem do banco, que provar_painel_http.php e provar_contratacoes_http.php reaproveitam:
 // os contratos delas ficam na Saúde (atoPasta) e tiravam a pasta da "amostra pequena" do painel (achado em 27/11/2026).
 foreach (['contratacao_empresa', 'contratacao_instrumento', 'ato_corpo'] as $tb) { Banco::pdo()->exec("DELETE FROM $tb WHERE ato_id LIKE 'cb-%'"); }

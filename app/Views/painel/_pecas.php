@@ -28,21 +28,44 @@ if (!function_exists('pn_nivel')) {
         return $l;
     }
 
-    /** O corte de um nível em palavras: "a partir de 50", "de 25 a 49", "abaixo de 25". */
+    /** O corte de um nível em palavras: "a partir de 50, com dois tipos de sinal ou violação objetiva", "de 25 a 49", "abaixo de 25". */
     function pn_corte(string $nivel): string
     {
         $l = pn_limites();
         return match ($nivel) {
-            'alto' => 'a partir de ' . $l['alto'],
+            'alto' => 'a partir de ' . $l['alto'] . ', com dois tipos de sinal ou violação objetiva',
             'medio' => 'de ' . $l['medio'] . ' a ' . ($l['alto'] - 1),
             default => 'abaixo de ' . $l['medio'],
         };
     }
 
-    /** Pontos na ficha: "83 de 100 pontos · ▲ Alto (a partir de 50)". */
+    /** Pontos na ficha: "83 de 100 pontos · ▲ Alto (a partir de 50)". Médio com pontuação na faixa alta: diz por que (falta o segundo tipo de sinal). */
     function pn_pontos_ficha(int $pontos, string $nivel): string
     {
-        return '<strong>' . $pontos . ' de 100 pontos</strong> ' . pn_nivel($nivel) . ' <span class="apoio">(' . e(pn_corte($nivel)) . ')</span>';
+        $corte = $nivel === 'medio' && Empresas::nivelRisco($pontos) === 'alto' ? 'pontuação na faixa alta, sem dois tipos de sinal' : pn_corte($nivel);
+        return '<strong>' . $pontos . ' de 100 pontos</strong> ' . pn_nivel($nivel) . ' <span class="apoio">(' . e($corte) . ')</span>';
+    }
+
+    /**
+     * "As três perguntas": cada pergunta com os fatores que a respondem ou "sem sinal nesta pergunta" (lista semântica, sem JS). Se a pontuação
+     * é de alto mas o nível ficou médio, diz por quê. $alvo: 'empresa' ou 'contrato'.
+     */
+    function pn_tres_perguntas(array $item, string $alvo, bool $medicamento = false): string
+    {
+        $pesos = Empresas::REVISAO_FATORES[$alvo];
+        $resp = Empresas::perguntasDe($item['fatores'], $alvo);
+        $h = '<h3 class="subtitulo">As três perguntas</h3><ul class="lista lista--fina perguntas">';
+        foreach (Empresas::PERGUNTAS_TEXTO[$alvo] as $letra => $pergunta) {
+            $h .= '<li><strong>' . $letra . '. ' . e($pergunta) . '</strong> ' . ($resp[$letra]
+                ? e(implode('; ', array_map(static fn ($k) => $pesos[$k][1], $resp[$letra])))
+                : '<span class="apoio">sem sinal nesta pergunta</span>') . '</li>';
+        }
+        $h .= '</ul><p class="apoio"><strong>Preço:</strong> ' . e(Empresas::PERGUNTA_PRECO) . ' ' . e(Empresas::RESPOSTA_PRECO)
+            . ($medicamento ? ' Para medicamentos, veja a seção Preço de medicamento (contexto, fora do score).' : '') . '</p>';
+        if (Empresas::nivelRisco((int) $item['pontos']) === 'alto' && $item['nivel'] === 'medio') {
+            $h .= '<p class="apoio">A pontuação está na faixa alta, mas os sinais respondem a uma pergunta só: o nível fica médio até aparecer um segundo tipo de sinal.</p>';
+        }
+        return $h;
     }
 
     /** A nota nas filas: o número com "de 100 pontos" para leitor de tela (sem mudar o layout). */
@@ -120,7 +143,7 @@ if (!function_exists('pn_nivel')) {
     function pn_form_duvida(string $alvo, string $chave, string $fator, string $csrf): string
     {
         $id = pn_id();
-        return '<details class="fp"><summary>Marcar como em dúvida</summary>'
+        return '<details class="fp" id="duvida-' . e($fator) . '"' . (($_GET['duvida'] ?? null) === $fator ? ' open' : '') . '><summary>Marcar como em dúvida</summary>'
             . '<form method="post" action="/painel/">'
             . '<input type="hidden" name="csrf" value="' . e($csrf) . '"><input type="hidden" name="acao" value="duvida">'
             . '<input type="hidden" name="alvo" value="' . e($alvo) . '"><input type="hidden" name="chave" value="' . e($chave) . '">'
@@ -131,18 +154,50 @@ if (!function_exists('pn_nivel')) {
             . '<button type="submit" class="botao">Marcar como em dúvida</button></form></details>';
     }
 
+    /** "Como verificar": as três linhas do roteiro do fator (sem JS e sem CSS: details e dl). */
+    function pn_roteiro(string $alvo, string $fator, bool $aberto = false): string
+    {
+        $r = Empresas::ROTEIRO[$alvo][$fator] ?? null;
+        if (!$r) { return ''; }
+        return '<details class="roteiro"' . ($aberto ? ' open' : '') . '><summary>Como verificar</summary><dl>'
+            . '<dt>Explicação legítima provável</dt><dd>' . e($r[0]) . '</dd><dt>O que resolve</dt><dd>' . e($r[1]) . '</dd><dt>Onde</dt><dd>' . e($r[2]) . '</dd></dl></details>';
+    }
+
+    /**
+     * "Minutas para revisão": LAI, TCE-RJ e MP-RJ em textarea somente leitura (copiável sem JS). Nada é enviado.
+     * $comLegenda: só onde a ficha já mostra nomes de sócios; a legenda pseudônimo => nome nunca entra na minuta.
+     */
+    function pn_minutas(string $alvo, string $chave, bool $comLegenda): string
+    {
+        try { $m = Empresas::minutas($alvo, $chave); } catch (InvalidArgumentException) { return ''; }
+        $h = '<section class="painel" aria-labelledby="minutas-t"><h2 id="minutas-t">Minutas para revisão</h2>'
+            . '<p class="apoio">Rascunhos para a pessoa revisar e copiar. O painel não envia nada. Indício para verificação, não acusação. Pessoas físicas aparecem como "Pessoa A", "Pessoa B"; CPF não entra.</p>';
+        foreach (['lai' => 'Pedido de informação (LAI)', 'tce' => 'Representação ao TCE-RJ', 'mp' => 'Notícia de fato ao MP-RJ'] as $k => $titulo) {
+            $id = pn_id();
+            $h .= '<details class="minuta"><summary>' . e($titulo) . '</summary><p class="campo"><label for="' . $id . '">Texto da minuta: ' . e($titulo) . '</label>'
+                . '<textarea id="' . $id . '" rows="18" readonly>' . e($m[$k]) . '</textarea></p></details>';
+        }
+        if ($comLegenda && $m['legenda']) {
+            $h .= '<p class="apoio">Quem é quem (só nesta tela; não está nas minutas):</p><ul class="lista lista--fina">';
+            foreach ($m['legenda'] as $pseudo => $nome) { $h .= '<li>' . e((string) $pseudo) . ': ' . e((string) $nome) . '</li>'; }
+            $h .= '</ul>';
+        }
+        return $h . '</section>';
+    }
+
     /**
      * Os fatores de um caso (empresa ou contrato): detalhe, fonte, "em dúvida" (selo, motivo, autor, data) ou o formulário
      * de dúvida, e a consulta à IA; depois os descartados como falso positivo, riscados, só leitura.
      * @param array $item  item de Empresas::riscos() (alvo empresa) ou riscosContratos() (alvo contrato)
+     * @param string $abrir  fator cujo "Como verificar" já vem aberto (RF-NAR-2); nenhum por padrão
      */
-    function pn_fatores(array $item, string $alvo, string $chave, string $csrf): string
+    function pn_fatores(array $item, string $alvo, string $chave, string $csrf, string $abrir = ''): string
     {
         $pesos = Empresas::REVISAO_FATORES[$alvo];
         $h = '<ul class="fatores">';
         foreach ($item['fatores'] as $k => $detalhe) {
-            $h .= '<li><strong>' . e($pesos[$k][1]) . '</strong> <span class="apoio">(+' . $pesos[$k][0] . ')</span>: ' . e((string) $detalhe)
-                . ' <span class="apoio">[' . e($pesos[$k][2]) . ']</span>' . fundamento_html($alvo, $k);
+            $h .= '<li><strong>' . e($pesos[$k][1]) . '</strong> <span class="apoio">(' . ($pesos[$k][0] > 0 ? '+' . $pesos[$k][0] : 'contexto, não soma pontos') . ')</span>: ' . e((string) $detalhe)
+                . ' <span class="apoio">[' . e($pesos[$k][2]) . ']</span>' . fundamento_html($alvo, $k) . pn_roteiro($alvo, $k, $abrir === $k);
             if (isset($item['em_duvida'][$k])) {
                 $d = $item['em_duvida'][$k];
                 $h .= ' <span class="selo">em dúvida</span> <span class="apoio">' . e((string) $d['motivo']) . ' — ' . e((string) $d['autor']) . ', ' . data_br($d['criado']) . '</span>';
@@ -156,6 +211,82 @@ if (!function_exists('pn_nivel')) {
                 . e((string) $d['motivo']) . ' — ' . e((string) $d['autor']) . ', ' . data_br($d['criado']) . '</span>' . pn_link_ia($alvo, $chave, $k) . '</li>';
         }
         return $h . '</ul>';
+    }
+
+    /** O que o painel não mostra de um caso (empresa ou contrato); o mesmo texto nos dois resumos. */
+    function pn_texto_nao_mostra(): string
+    {
+        return 'Autos do processo no SEI; empenhos e pagamentos (SIAFE-Rio); propostas das outras licitantes; contratos com municípios e com a União; contratos fora do Diário (a partir de 2019) e do SIGA (a partir de 2011); apurações em andamento na CGE, no TCE ou no Ministério Público.';
+    }
+
+    /** O intervalo de uma sanção em palavras: "de X a Y", "a partir de X, sem data final", "até Y" ou "datas não informadas na fonte" (nunca "— a —"). */
+    function pn_intervalo_sancao(?string $inicio, ?string $fim): string
+    {
+        if ($inicio && $fim) { return 'de ' . data_br($inicio) . ' a ' . data_br($fim); }
+        if ($inicio) { return 'a partir de ' . data_br($inicio) . ', sem data final'; }
+        if ($fim) { return 'até ' . data_br($fim); }
+        return 'datas não informadas na fonte';
+    }
+
+    /**
+     * Tira nomes de pessoa física e CPF de uma lista de textos do caso da empresa $raiz (sócios e nomes de vínculo viram "Pessoa A", "Pessoa B"...),
+     * com o mesmo pseudônimo em todos os textos. Mantém as chaves. Para o resumo, que é copiado e impresso.
+     * @param array<array-key,string> $textos
+     * @return array<array-key,string>
+     */
+    function pn_sem_pessoas(array $textos, string $raiz): array
+    {
+        if (!$textos) { return []; }
+        [$junto] = Empresas::pseudonimizar(implode("\n", $textos), Empresas::nomesDePessoas($raiz));
+        $partes = explode("\n", $junto);
+        return count($partes) === count($textos) ? array_combine(array_keys($textos), $partes) : array_map(static fn ($t) => '[texto omitido: não foi possível retirar os nomes]', $textos);
+    }
+
+    /** O endereço do resumo de um contrato (RF-NAR-3). */
+    function pn_url_resumo_contrato(string $chave): string
+    {
+        return '/painel/contrato?' . http_build_query(['chave' => $chave, 'resumo' => '1']);
+    }
+
+    /** Os outros fatores do contrato, além do da pergunta, pelo nome. */
+    function pn_outros_sinais(array $item, string $fator): array
+    {
+        $pesos = Empresas::REVISAO_FATORES['contrato'];
+        return array_values(array_map(static fn ($k) => $pesos[$k][1], array_filter(array_keys($item['fatores']), static fn ($k) => $k !== $fator)));
+    }
+
+    /**
+     * RF-NAR-1 e 2: a pergunta que abre a ficha do contrato com sanção na assinatura, as datas em ordem, o que pode mudar a leitura e o que pedir.
+     * Só apresentação do dado `sancao_assinatura`; não muda pontos nem nível.
+     */
+    function pn_pergunta_triagem(array $c, bool $soSiga): string
+    {
+        $f = 'sancionada_na_assinatura';
+        $l = Empresas::leituraSancaoAssinatura($c['sancao_assinatura']);
+        $r = Empresas::ROTEIRO['contrato'][$f];
+        $h = '<section class="painel pergunta-triagem" aria-labelledby="pergunta-t"><p class="rotulo">Contrato · triagem em aberto</p>'
+            . '<h2 id="pergunta-t">A restrição alcançava a empresa na assinatura?</h2>'
+            . '<p>' . e($l['frase']) . ' Falta conferir o ato que definiu os efeitos da restrição.</p>'
+            . '<h3 class="subtitulo">O que o painel encontrou</h3><ol class="lista pergunta-datas">';
+        foreach ($l['eventos'] as [$data, $rotulo, $nota, $usada]) {
+            $h .= '<li><time datetime="' . e($data) . '">' . e(data_br($data)) . '</time> <strong>' . e($rotulo) . '</strong>'
+                . ($usada ? ' <span class="selo">data usada pelo painel</span>' : '') . ' <span class="apoio">' . e($nota) . '</span></li>';
+        }
+        $h .= '</ol>' . ($l['outra_data'] !== null ? '<p>' . e($l['outra_data']) . '</p>' : '')
+            . '<h3 class="subtitulo">O que pode mudar a leitura</h3><p>' . e($r[0]) . '.</p>'
+            . '<p>O ato pode ter alcance diferente do indicado, ter sido suspenso ou envolver outro destinatário; a data usada pode pertencer a outro instrumento. Nenhuma dessas explicações foi confirmada.</p>'
+            . '<h3 class="subtitulo">O que pedir primeiro</h3><p>' . e($r[1]) . '.</p><p><strong>Onde:</strong> ' . e($r[2]) . '.</p>'
+            . '<p class="pergunta-acoes nao-imprimir"><a class="botao" href="' . ($soSiga ? '#k-dados' : '#k-his') . '">Conferir documentos</a> ';
+        if (isset($c['em_duvida'][$f])) {
+            $h .= '<span class="botao"><span class="selo">em dúvida</span> ' . e((string) $c['em_duvida'][$f]['motivo']) . '</span>';
+        } else {
+            $h .= '<a class="botao" href="' . e('/painel/contrato?' . http_build_query(['chave' => (string) $c['chave'], 'duvida' => $f]) . '#duvida-' . $f) . '">Registrar por que o sinal pode não se aplicar</a>';
+        }
+        $h .= '</p><p class="apoio">Registrar dúvida não tira o fator da pontuação; quem decide é a equipe.</p>';
+        if ($outros = pn_outros_sinais($c, $f)) {
+            $h .= '<p class="apoio">Outros sinais deste contrato, a conferir em separado: ' . e(implode('; ', $outros)) . '. Uma dúvida sobre um não confirma o outro.</p>';
+        }
+        return $h . '<p class="nao-imprimir"><a href="' . e(pn_url_resumo_contrato((string) $c['chave'])) . '">Resumo para outra pessoa (1 página)</a></p></section>';
     }
 
     /** Os nomes dos fatores de um item, em texto curto, para as filas. */
@@ -198,7 +329,7 @@ if (!function_exists('pn_nivel')) {
             $h .= '<li class="fila__item">' . ($resumo ? '<span class="fila__pos">' . ($primeiro + $i) . '</span>' : '')
                 . '<div class="fila__corpo"><a class="fila__nome" href="/painel/contrato?' . e(http_build_query(['chave' => $c['chave']])) . '">'
                 . e(ucfirst((string) $c['tipo']) . ' ' . $c['numero']) . ' · ' . e((string) $c['empresa']) . '</a>'
-                . '<span class="apoio">' . e((string) $c['orgao_nome']) . ' · ' . e(mb_strimwidth((string) $c['objeto'], 0, $resumo ? 90 : 110, '…')) . '</span>'
+                . '<span class="apoio">' . e((string) $c['orgao_nome']) . (($c['origem'] ?? 'diario') === 'siga' ? ' <span class="selo">só no SIGA</span>' : '') . ' · ' . e(mb_strimwidth((string) $c['objeto'], 0, $resumo ? 90 : 110, '…')) . '</span>'
                 . ($resumo ? pn_chips($c, Empresas::PESOS_CONTRATO) : '<span class="apoio">' . e(pn_nomes_fatores($c, Empresas::PESOS_CONTRATO) ?: 'Nenhum fator ativo') . '</span>') . '</div>'
                 . '<div class="fila__nota">' . pn_nota((int) $c['pontos']) . ' ' . pn_nivel((string) $c['nivel']) . '</div></li>';
         }

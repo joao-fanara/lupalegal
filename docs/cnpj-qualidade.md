@@ -51,6 +51,11 @@ tem o mesmo processo (só dígitos) de um contrato do SIGA com fornecedor da mes
 matéria com esse nome traz CNPJ válido da mesma raiz. O critério guarda a prova. `razao`, `siga` e `manual` nunca mudam;
 a carga da Receita (`doerj_cnpj_razao.py`) não sobrescreve 'confirmada'; o SIGA (`ligar_cnpj`) pode promovê-la a 'siga'.
 
+Quarta passada (falso positivo #33), por último: se a 1ª publicação do nome no Diário (só instrumentos; licitação não conta) é anterior à abertura da raiz ligada
+(`empresa_receita.abertura`), o vínculo é de outra entidade que herdou o nome e o CNPJ sai (`cnpj = NULL`, critério com as
+datas). Vale para `razao`, `aproximada`, `confirmada` e `siga` (que o SIGA regrava todo dia, por isso roda depois dele); nunca
+para `manual`. Mesmo dia ou abertura desconhecida: não mexe. Nome que começa por "consorcio " fica de fora (o resultado da licitação sai em nome do consórcio antes de ele ter CNPJ).
+
 ## 3. Rodada local da Receita só com os nomes que mudaram
 
 Os nomes ficam na chave `nome_normalizado`; a limpeza cria chaves novas e deixa as antigas órfãs (inofensivas).

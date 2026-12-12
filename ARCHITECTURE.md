@@ -1,8 +1,13 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
-## Experiência de fiscalização — 12/12/2026
+## Narrativa investigativa no painel — 12/12/2026
 
-**Diagnóstico de apresentação.** A ficha apresenta fatores e fontes. No resumo de empresa observado, a contagem não preservou o motivo específico da investigação. O [piloto proposto](docs/ux-discovery/2026-12-12-painel-narrativa-investigativa.md) organiza as evidências existentes por pergunta, sem mudança aprovada de regras, score ou persistência.
+Decisões do piloto do [estudo de UX de 12/12/2026](docs/ux-discovery/2026-12-12-painel-narrativa-investigativa.md) (RF-NAR-1 a 7; a pergunta C do RF-NAR-8 só muda texto, sem decisão de arquitetura). Está no ar no lupalegal.rio desde 12/12/2026; este repositório é a cópia pública do piloto, portada do repositório de origem em 12/12/2026.
+
+- **AD-NAR-1. Datas estruturadas no item do score, não reconstruídas na tela.** `riscosContratos()` já tinha as quatro datas ao montar `sancionada_na_assinatura`, mas guardava só a frase. O item passa a levar `sancao_assinatura` (`inicio`, `fim`, `assinatura`, `publicacao`, `base`, `tipo`, `fonte`, `orgao`, `origem` diario|siga), só nos itens com esse fator. A leitura (eventos em ordem e frases) é uma função pura, `Empresas::leituraSancaoAssinatura()`, testável sem banco. Cache antigo sem o campo: a ficha cai no layout atual, sem erro.
+- **AD-NAR-2. Um sinal só no piloto.** A narrativa por pergunta vale para `sancionada_na_assinatura`, como o estudo recomenda; os demais fatores continuam na lista, marcados como questões separadas. Generalizar depois do ensaio.
+- **AD-NAR-3. Decisão do analista sem persistência.** O resumo recebe a decisão por POST (com CSRF) e a devolve na mesma página para imprimir ou copiar. Nada vai para banco, log ou URL. Histórico por equipe é P3 e depende de decisão sobre minimização e retenção.
+- **AD-NAR-4. Sem JavaScript novo.** Tudo é HTML do servidor (`details`, `dl`, `ol`, formulário comum); o botão de copiar existente só melhora.
 
 ## Narrativa dos gráficos (storytelling) — 10/12/2026
 

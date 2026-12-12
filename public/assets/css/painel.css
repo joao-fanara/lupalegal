@@ -328,6 +328,12 @@ textarea { resize: vertical; }
 .contratos-ficha p { margin: .2rem 0 0; max-width: 75ch; }
 .contratos-ficha .contratos-ficha__titulo { margin: 0; }
 .contratos-ficha__objeto { margin-top: .45rem; }
+.roteiro, .minuta { margin-top: var(--spacing-2, .35rem); }
+.roteiro summary, .minuta summary { cursor: pointer; color: var(--link); font-size: .9375rem; }
+.roteiro dl { margin: var(--spacing-2, .5rem) 0 0; padding: var(--spacing-3, .75rem); border: 1px solid var(--vidro-borda); border-radius: var(--radius-element, .5rem); }
+.roteiro dt { font-weight: 600; }
+.roteiro dd { margin: 0 0 var(--spacing-2, .5rem); }
+.minuta textarea { width: 100%; font: inherit; }
 .fp { margin-top: .35rem; }
 .fp summary { cursor: pointer; color: var(--link); font-size: .9375rem; }
 .fp form { margin-top: .5rem; padding: .75rem; border: 1px solid var(--vidro-borda); border-radius: .5rem; background: var(--vidro-campo); }
@@ -781,3 +787,15 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 .tabela--regras tr:target { background: var(--veu-hover); }
 @media (min-width: 760px) { .filtros--auditoria { grid-template-columns: 1fr 2fr auto; } }
 .auditoria__hash { font-size: .8em; overflow-wrap: anywhere; word-break: break-all; }
+/* Narrativa investigativa (RF-NAR-1 a 3): a pergunta que abre a ficha do contrato e o resumo. Nada some sem CSS: tudo é HTML comum. */
+.pergunta-triagem { border-left: var(--spacing-1, .25rem) solid var(--link); }
+.pergunta-triagem .rotulo, .resumo-pagina .rotulo { margin: 0 0 var(--spacing-1, .25rem); font-size: .8125rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--apoio); }
+.pergunta-triagem h2 { margin-top: 0; }
+.pergunta-datas { padding-left: var(--spacing-5, 1.25rem); }
+.pergunta-datas li { margin: 0 0 var(--spacing-2, .5rem); }
+.pergunta-datas time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pergunta-acoes { display: flex; flex-wrap: wrap; gap: var(--spacing-3, .75rem); }
+.pergunta-acoes .botao { flex: 1 1 14rem; text-align: center; }
+.decisao-analista { border-left: var(--spacing-1, .25rem) dashed var(--medio); }
+.decisao-analista__texto { padding: var(--spacing-3, .75rem); border: 1px solid var(--vidro-borda); border-radius: var(--radius-element, .5rem); }
+.resumo-pagina fieldset { border: 1px solid var(--vidro-borda); border-radius: var(--radius-element, .5rem); margin: 0 0 var(--spacing-3, .75rem); }

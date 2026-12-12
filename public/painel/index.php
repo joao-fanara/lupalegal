@@ -184,6 +184,14 @@ try {
         }
         $campo = static fn (string $k): string => is_string($_POST[$k] ?? null) ? $_POST[$k] : '';
         $acao = $campo('acao');
+        // RF-NAR-3: a decisão do analista no resumo do contrato volta na mesma página e NÃO é gravada (sem banco, sem sessão, sem log do conteúdo).
+        if ($acao === 'decisao_resumo' && $caminho === '/painel/contrato' && ($_GET['resumo'] ?? '') === '1') {
+            $reg = $_GET;
+            unset($reg['t'], $reg['aviso']);
+            PainelAcesso::log((int) $acesso['id'], $caminho . ($reg ? '?' . http_build_query($reg) : ''), $ip, $agente);
+            ver('painel/contrato', ['acesso' => $acesso, 'csrf' => $csrf, 'caminho' => $caminho]);
+            exit;
+        }
         if (!in_array($acao, ['duvida', 'parecer_ia'], true)) {
             http_response_code(403);
             exit('Este link não permite essa ação.');

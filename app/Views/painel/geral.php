@@ -28,12 +28,12 @@ $prop = static fn (int $n, int $total): string => $total > 0 ? number_format(100
 $destaques = [
     [(int) ($nivel['alto'] ?? 0), (int) $emp['total'], 'Empresas com risco alto', 'das empresas avaliadas', 'alto'],
     [(int) ($nivel['medio'] ?? 0), (int) $emp['total'], 'Empresas com risco médio', 'das empresas avaliadas', 'medio'],
-    [$nContratosIndicio, (int) $con['total'], 'Contratos com indício', 'dos contratos avaliados · risco alto ou médio', 'contrato'],
+    [$nContratosIndicio, (int) $con['total'], 'Contratos com risco alto ou médio', 'dos contratos avaliados · risco alto ou médio', 'contrato'],
 ];
 $secundarios = [
     [(int) $emp['total'], 'empresas avaliadas (com CNPJ) · ' . $fmt(count($emp['itens'])) . ' listadas (com ao menos um fator)'],
     [$sancionadas, 'com sanção vigente que alcança o Estado'],
-    [$fp, 'falsos positivos registrados (ativos)'],
+    [$fp, 'marcações de falso positivo em vigor (contagem, não taxa de erro)'],
 ];
 ?>
 <?= pn_aviso_do_get() ?>

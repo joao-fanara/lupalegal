@@ -78,7 +78,13 @@ ob_start();
 <p class="prosa">Contratos e atas do Estado com vigência na janela de atenção: vencidos nos últimos 90 dias e futuros em até 90 dias. Pasta: <strong><?= e($rotuloPasta) ?></strong>. A página mostra o fato, a data e o ato que o publicou; <strong>não registra providência nem responsável</strong> e não muda o score.</p>
 <p class="apoio">Cálculo em <?= e((string) $d['calculado']) ?> · Diário até <?= e(data_br($d['fontes']['diario'])) ?> · <?= $fmt((int) $r['total']) ?> contratos e atas na janela, <?= $fmt((int) $r['sem_prazo']) ?> sem vigência lida. Um item por contrato ou ata; original e aditivos ficam juntos, e vale o último instrumento com prazo.</p>
 
-<section class="numeros" aria-label="Resumo dos prazos">
+<?php
+// RF-NAR-5: de que se compõe o total. Só mostra se a conta fecha (um item rescindido com data invertida, por exemplo, está fora do total e a quebraria).
+$vencidosA = (int) $r['vencidos90']; $venceB = (int) $r['ate90']; $semC = (int) $r['sem_prazo']; $invertD = (int) $r['inconsistentes'];
+if ($vencidosA + $venceB + $semC + $invertD === (int) $r['total']): ?>
+<p class="apoio">Os <?= $fmt((int) $r['total']) ?> na janela são: <?= $fmt($vencidosA) ?> vencidos nos últimos 90 dias, <?= $fmt($venceB) ?> a vencer em até 90 dias (os de 30 e 60 dias estão dentro destes), <?= $fmt($semC) ?> sem vigência lida e <?= $fmt($invertD) ?> com datas invertidas.</p>
+<?php endif; ?>
+<section class="numeros" aria-label="Agenda de prazos conhecidos">
   <a class="painel numero numero--grande numero--alto" href="<?= e($link(['janela' => 'vencidos', 'pagina' => 1])) ?>">
     <strong><?= $fmt((int) $r['vencidos90']) ?></strong><span>vencidos nos últimos 90 dias</span>
   </a>
@@ -91,16 +97,22 @@ ob_start();
   <a class="painel numero numero--grande" href="<?= e($link(['janela' => '90', 'pagina' => 1])) ?>">
     <strong><?= $fmt((int) $r['ate90']) ?></strong><span>vencem em até 90 dias</span>
   </a>
-  <a class="painel numero numero--grande" href="<?= e($link(['janela' => 'sem', 'pagina' => 1])) ?>">
-    <strong><?= $fmt((int) $r['sem_prazo']) ?></strong><span>sem vigência lida</span>
-  </a>
   <a class="painel numero numero--grande" href="<?= e($link(['janela' => '90', 'continuado' => true, 'pagina' => 1])) ?>">
     <strong><?= $fmt((int) $r['continuados90']) ?></strong><span>serviços continuados na janela</span>
   </a>
 </section>
+<h2 class="subtitulo" id="pz-sanear">Para sanear</h2>
+<p class="apoio">Não são prazos a cumprir: são contratos e atas cujos dados de vigência faltam ou estão inconsistentes, a conferir no Diário.</p>
+<section class="numeros" aria-labelledby="pz-sanear">
+  <a class="painel numero numero--grande" href="<?= e($link(['janela' => 'sem', 'pagina' => 1])) ?>">
+    <strong><?= $fmt((int) $r['sem_prazo']) ?></strong><span>sem vigência lida</span>
+  </a>
+  <div class="painel numero numero--grande">
+    <strong><?= $fmt((int) $r['inconsistentes']) ?></strong><span>datas invertidas no Diário</span>
+  </div>
+</section>
 <ul class="numeros-sec" aria-label="Outros números">
   <li><strong><?= $fmt((int) $r['obras90']) ?></strong> <span>obras na janela (sem saldo calculado)</span></li>
-  <li><strong><?= $fmt((int) $r['inconsistentes']) ?></strong> <span>datas invertidas no Diário</span></li>
   <li><strong><?= $fmt((int) $d['pncp_total']) ?></strong> <span>publicações do PNCP antes da assinatura</span></li>
 </ul>
 

@@ -1,5 +1,32 @@
 {
  "fatores": {
+  "capital_irrisorio": {
+   "evidencia": "auditoria",
+   "falsos_positivos": [
+    "SPE e consórcio criados por exigência do edital (consórcio já excluído)",
+    "empresa nova de sócios experientes (spin-off, reorganização societária)",
+    "data de entrada de sócio na Receita atrasada em relação à junta comercial",
+    "capital antigo nunca atualizado, empresa de serviço com pouco ativo, ou valor do SIGA estimado de ata ou plurianual (capital_irrisorio)"
+   ],
+   "nome": "Empresa de fachada ou criada para o contrato",
+   "nota": "Não se achou estudo que valide a idade da empresa como preditor isolado. O sinal só ganha força combinado (TCU 1.691/2020: recém-criada + sem empregados + endereço do grupo + atestado suspeito).",
+   "referencias": [
+    {
+     "ref": "TCU, Acórdão 1.691/2020-Plenário (recurso no Ac. 2.771/2019): vencedora recém-criada, sem empregados, endereço de empresas ligadas ao emissor do atestado; inidoneidade (PDF lido em gov.br/mj; endereço exato não registrado na pesquisa)",
+     "url": null
+    },
+    {
+     "ref": "Lei 12.846/2013, art. 5º, IV, e (criar de modo fraudulento pessoa jurídica para participar de licitação)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12846.htm"
+    },
+    {
+     "ref": "Transparência Brasil (2019), Parte III 2.1 c), 2.2 d) e 3.4 (existência física, CNAE, porte ME/EPP)",
+     "url": "https://www.gov.br/dnit/pt-br/acesso-a-informacao/acoes-e-programas/integridade/MetodosDetecodeFraude.pdf"
+    }
+   ],
+   "tipologia": "T05",
+   "validacao": "nenhuma"
+  },
   "cnpj_divergente": {
    "evidencia": "opiniao",
    "falsos_positivos": [
@@ -34,6 +61,60 @@
    ],
    "tipologia": "T02",
    "validacao": "media"
+  },
+  "concorrente_ligado_contato": {
+   "evidencia": "jurisprudencia",
+   "falsos_positivos": [
+    "grupo econômico legítimo que fornece objetos diferentes ao mesmo órgão",
+    "endereço de contador ou coworking",
+    "parentes com empresas em cidade pequena",
+    "sozinho não basta: o TCU exige indícios convergentes (Ac. 1.798/2024)"
+   ],
+   "nome": "Licitantes ligados simulando concorrência",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 14, V (controladora, controlada ou coligada não competem entre si)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "TCU, Acórdão 1.798/2024-Plenário (indícios somados provam conluio; parentesco sozinho não)",
+     "url": "https://conlicitacao.com.br/participacao-de-empresas-com-vinculos-de-parentesco-em-licitacoes-estudo-do-acordao-1798-2024-do-tcu/"
+    },
+    {
+     "ref": "TCU, Acórdão 754/2015-Plenário (empresas do mesmo grupo; uma desiste, a outra assina mais caro)",
+     "url": "https://portal.tcu.gov.br/imprensa/noticias/tcu-fiscaliza-conduta-de-empresas-participantes-de-pregoes-eletronicos-realizados-pela-uniao"
+    }
+   ],
+   "tipologia": "T11",
+   "validacao": "fraca"
+  },
+  "concorrente_ligado_dono": {
+   "evidencia": "jurisprudencia",
+   "falsos_positivos": [
+    "grupo econômico legítimo que fornece objetos diferentes ao mesmo órgão",
+    "endereço de contador ou coworking",
+    "parentes com empresas em cidade pequena",
+    "sozinho não basta: o TCU exige indícios convergentes (Ac. 1.798/2024)"
+   ],
+   "nome": "Licitantes ligados simulando concorrência",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 14, V (controladora, controlada ou coligada não competem entre si)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "TCU, Acórdão 1.798/2024-Plenário (indícios somados provam conluio; parentesco sozinho não)",
+     "url": "https://conlicitacao.com.br/participacao-de-empresas-com-vinculos-de-parentesco-em-licitacoes-estudo-do-acordao-1798-2024-do-tcu/"
+    },
+    {
+     "ref": "TCU, Acórdão 754/2015-Plenário (empresas do mesmo grupo; uma desiste, a outra assina mais caro)",
+     "url": "https://portal.tcu.gov.br/imprensa/noticias/tcu-fiscaliza-conduta-de-empresas-participantes-de-pregoes-eletronicos-realizados-pela-uniao"
+    }
+   ],
+   "tipologia": "T11",
+   "validacao": "fraca"
   },
   "condenada_lei_12846": {
    "evidencia": "lei",
@@ -104,6 +185,60 @@
    "tipologia": "T16",
    "validacao": "fraca"
   },
+  "contrato:concorrente_ligado_contato": {
+   "evidencia": "jurisprudencia",
+   "falsos_positivos": [
+    "grupo econômico legítimo que fornece objetos diferentes ao mesmo órgão",
+    "endereço de contador ou coworking",
+    "parentes com empresas em cidade pequena",
+    "sozinho não basta: o TCU exige indícios convergentes (Ac. 1.798/2024)"
+   ],
+   "nome": "Licitantes ligados simulando concorrência",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 14, V (controladora, controlada ou coligada não competem entre si)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "TCU, Acórdão 1.798/2024-Plenário (indícios somados provam conluio; parentesco sozinho não)",
+     "url": "https://conlicitacao.com.br/participacao-de-empresas-com-vinculos-de-parentesco-em-licitacoes-estudo-do-acordao-1798-2024-do-tcu/"
+    },
+    {
+     "ref": "TCU, Acórdão 754/2015-Plenário (empresas do mesmo grupo; uma desiste, a outra assina mais caro)",
+     "url": "https://portal.tcu.gov.br/imprensa/noticias/tcu-fiscaliza-conduta-de-empresas-participantes-de-pregoes-eletronicos-realizados-pela-uniao"
+    }
+   ],
+   "tipologia": "T11",
+   "validacao": "fraca"
+  },
+  "contrato:concorrente_ligado_dono": {
+   "evidencia": "jurisprudencia",
+   "falsos_positivos": [
+    "grupo econômico legítimo que fornece objetos diferentes ao mesmo órgão",
+    "endereço de contador ou coworking",
+    "parentes com empresas em cidade pequena",
+    "sozinho não basta: o TCU exige indícios convergentes (Ac. 1.798/2024)"
+   ],
+   "nome": "Licitantes ligados simulando concorrência",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 14, V (controladora, controlada ou coligada não competem entre si)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "TCU, Acórdão 1.798/2024-Plenário (indícios somados provam conluio; parentesco sozinho não)",
+     "url": "https://conlicitacao.com.br/participacao-de-empresas-com-vinculos-de-parentesco-em-licitacoes-estudo-do-acordao-1798-2024-do-tcu/"
+    },
+    {
+     "ref": "TCU, Acórdão 754/2015-Plenário (empresas do mesmo grupo; uma desiste, a outra assina mais caro)",
+     "url": "https://portal.tcu.gov.br/imprensa/noticias/tcu-fiscaliza-conduta-de-empresas-participantes-de-pregoes-eletronicos-realizados-pela-uniao"
+    }
+   ],
+   "tipologia": "T11",
+   "validacao": "fraca"
+  },
   "contrato:contratacao_direta": {
    "evidencia": "lei",
    "falsos_positivos": [
@@ -127,6 +262,27 @@
     }
    ],
    "tipologia": "T15",
+   "validacao": "fraca"
+  },
+  "contrato:dispensa_em_serie": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "serviço contínuo contratado por dispensa enquanto a licitação está em andamento, com justificativa no processo",
+    "dispensa de outro inciso que o SIGA não distingue (todas entram como \"Dispensa - Especial\")"
+   ],
+   "nome": "Dispensa em série (emergência sem a marca de emergencial)",
+   "nota": "Validação empírica: Empresa S, FSERJ, 2022-2023 (docs/indicios/f5-retroativo.md). Em produção, 50 pares fornecedor-unidade tinham três ou mais \"Dispensa - Especial\" seguidas (R$ 1,15 bilhão), e nenhum acionava emergencial, que o SIGA marca em só 322 contratos.",
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 75, VIII (até 1 ano; vedadas prorrogação e recontratação da mesma empresa); Lei 8.666, art. 24, IV (180 dias, vedada a prorrogação)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "STF, ADI 6890 (plenário virtual, encerrado em 06/09/2024, rel. Zanin): a vedação de recontratar a mesma empresa só incide pela MESMA situação emergencial com prazo total acima de 1 ano",
+     "url": "https://noticias.stf.jus.br/?p=93808"
+    }
+   ],
+   "tipologia": "T23",
    "validacao": "fraca"
   },
   "contrato:emergencial": {
@@ -264,7 +420,7 @@
     "datas mal preenchidas no PNCP"
    ],
    "nome": "Prazo de propostas abaixo do mínimo legal",
-   "nota": null,
+   "nota": "Mínimo de 8 dias úteis (bens, art. 55, I, a); desde 08/12/2026 (regras-fp-18), 10 quando o PNCP declara todos os itens da compra como serviço (art. 55, II, a). Serviço especial e obra seguem fora.",
    "referencias": [
     {
      "ref": "Lei 14.133/2021, art. 55 (8, 10, 15, 25, 35 e 60 dias úteis conforme objeto e critério)",
@@ -280,6 +436,53 @@
     }
    ],
    "tipologia": "T14",
+   "validacao": "fraca"
+  },
+  "contrato:proposta_unica": {
+   "evidencia": "estudo",
+   "falsos_positivos": [
+    "mercado com um único fornecedor capaz; objeto muito técnico",
+    "licitação repetida após deserta"
+   ],
+   "nome": "Competição restrita (proposta única, edital sob medida)",
+   "nota": "É o indicador com mais validação empírica na literatura. O PNCP não traz participantes (Manual de Integração, item 11.17, conferido em 26/11/2026); desde 08/12/2026 a fonte é o PARTICIPANTES.CSV do SIGA. Comum (13% a 25% dos itens de pregão), por isso peso 5 e só em convergência. Limite: o SIGA só traz participante com CNPJ; item disputado também por pessoa física aparece como \"um só\".",
+   "referencias": [
+    {
+     "ref": "Fazekas, Tóth e King (2013): proposta única é a âncora do CRI; validada contra preço e lucro (não contra condenações)",
+     "url": "https://www.crcb.eu/wp-content/uploads/2013/12/Fazekas-Toth-King_Composite-indicator_v2_2013.pdf"
+    },
+    {
+     "ref": "FMI, Working Paper 2022/094 (CRI em 5 países; proposta única é o flag mais consistente)",
+     "url": "https://www.imf.org/-/media/files/publications/wp/2022/english/wpiea2022094-print-pdf.pdf"
+    }
+   ],
+   "tipologia": "T13",
+   "validacao": "media"
+  },
+  "contrato:prorrogacoes_curtas": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "reajuste e repactuação (não são acréscimo de objeto)",
+    "data de fim lida errado do texto (tolerância de 30 dias)",
+    "contrato da Lei 14.133 pode durar até 10 anos (arts. 106 e 107)"
+   ],
+   "nome": "Aditivos, prorrogações e jogo de planilha",
+   "nota": null,
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 125 (acréscimos até 25%; 50% em reforma)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Lei 14.133/2021, arts. 106 e 107 (contínuos: até 5 anos, prorrogáveis até 10)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "Lei 8.666/1993, art. 57, II (contínuos: limitada a 60 meses)",
+     "url": "https://www.planalto.gov.br/ccivil_03/leis/l8666cons.htm"
+    }
+   ],
+   "tipologia": "T16",
    "validacao": "fraca"
   },
   "contrato:rescindido": {
@@ -367,6 +570,27 @@
     }
    ],
    "tipologia": "T16",
+   "validacao": "fraca"
+  },
+  "dispensa_em_serie": {
+   "evidencia": "lei",
+   "falsos_positivos": [
+    "serviço contínuo contratado por dispensa enquanto a licitação está em andamento, com justificativa no processo",
+    "dispensa de outro inciso que o SIGA não distingue (todas entram como \"Dispensa - Especial\")"
+   ],
+   "nome": "Dispensa em série (emergência sem a marca de emergencial)",
+   "nota": "Validação empírica: Empresa S, FSERJ, 2022-2023 (docs/indicios/f5-retroativo.md). Em produção, 50 pares fornecedor-unidade tinham três ou mais \"Dispensa - Especial\" seguidas (R$ 1,15 bilhão), e nenhum acionava emergencial, que o SIGA marca em só 322 contratos.",
+   "referencias": [
+    {
+     "ref": "Lei 14.133/2021, art. 75, VIII (até 1 ano; vedadas prorrogação e recontratação da mesma empresa); Lei 8.666, art. 24, IV (180 dias, vedada a prorrogação)",
+     "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    },
+    {
+     "ref": "STF, ADI 6890 (plenário virtual, encerrado em 06/09/2024, rel. Zanin): a vedação de recontratar a mesma empresa só incide pela MESMA situação emergencial com prazo total acima de 1 ano",
+     "url": "https://noticias.stf.jus.br/?p=93808"
+    }
+   ],
+   "tipologia": "T23",
    "validacao": "fraca"
   },
   "escalada": {
@@ -469,7 +693,8 @@
    "falsos_positivos": [
     "SPE e consórcio criados por exigência do edital (consórcio já excluído)",
     "empresa nova de sócios experientes (spin-off, reorganização societária)",
-    "data de entrada de sócio na Receita atrasada em relação à junta comercial"
+    "data de entrada de sócio na Receita atrasada em relação à junta comercial",
+    "capital antigo nunca atualizado, empresa de serviço com pouco ativo, ou valor do SIGA estimado de ata ou plurianual (capital_irrisorio)"
    ],
    "nome": "Empresa de fachada ou criada para o contrato",
    "nota": "Não se achou estudo que valide a idade da empresa como preditor isolado. O sinal só ganha força combinado (TCU 1.691/2020: recém-criada + sem empregados + endereço do grupo + atestado suspeito).",

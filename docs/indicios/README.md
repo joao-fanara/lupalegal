@@ -5,7 +5,7 @@ certo**, para que os apontamentos fiquem mais assertivos e menos especulativos.
 
 | Arquivo | O que tem |
 |---|---|
-| [catalogo.yml](catalogo.yml) | 20 tipologias: como o fraudador opera, sinais, dado e onde está, regra, falsos positivos, grau de evidência e referências |
+| [catalogo.yml](catalogo.yml) | 23 tipologias: como o fraudador opera, sinais, dado e onde está, regra, falsos positivos, grau de evidência e referências |
 | [lacunas.md](lacunas.md) | Cada fator do score contra a literatura, e os indícios fundamentados que o portal ainda não tem |
 | [fontes.md](fontes.md) | Bases candidatas (preço por item, execução financeira, servidores, capital e CNAE, licitantes, RAIS, SIAPE, TCU, CNJ): o que foi conferido e o veredito |
 | [cge-rj.md](cge-rj.md) | Como a CGE-RJ trabalha e o que encontra (acervo do SISGED), o teste do score contra os casos dela e onde o portal pode ajudar |
@@ -97,12 +97,16 @@ jurisprudência. O PNCP não publica esses dados.
 
 ## Decisões que cabem ao usuário
 
+**Situação em 08/12/2026:** os itens 1 a 5 e o de doações do item 7 já foram decididos e estão no ar (calibragens 1 a 5 em `regras-fp-3`; decisões 8 e 9, contexto, em `regras-fp-9`/`regras-fp-10`, falsos positivos #26; convergência em `regras-fp-9`; doações D e B em 26/11/2026). Continuam abertos: o item 6 (peso do `prazo_curto`), a fonte de participantes dos pregões (item 7) e os fatores novos da proposta acima (porte e capital incompatíveis com o valor, CNAE contra objeto, desconto nulo ou excessivo). O acréscimo acima de 25% é coberto em parte pelo `pago_acima` (pago acima de 125% do contratado no SIGA). **Medição e desenho das cinco frentes em [frentes-2026-12-08.md](frentes-2026-12-08.md)**, com a fonte de participantes achada no SIGA.
+
 1. Aprovar a integração (catálogo → JSON → "Fundamento" na ficha).
 2. Quais das cinco correções de calibragem aplicar.
 3. **Materialidade e qualidade de dado fora da soma?** `valor_alto`, `valor_medio`, `cnpj_divergente` e a herança
    `empresa_alto`/`empresa_medio` não são indícios de fraude; hoje somam pontos como se fossem.
+   **Decidido pelo usuário em 08/12/2026:** a materialidade sai da soma (`valor_alto` e `valor_medio` passam a peso 0 e ficam como contexto; a empresa ou o contrato que só tem valor sai da fila e o valor desempata a fila de contratos). `cnpj_divergente` e a herança `empresa_alto`/`empresa_medio` continuam na soma por ora.
 4. **Fatores sem fundamento:** `sucessao` (sem sanção), `ex_servidor` e `rescindido`: manter, reduzir ou tornar contexto.
 5. **Convergência em vez de soma?** Exigir, para "risco alto", fatores de pelo menos duas tipologias diferentes (a lógica do
    TCU no Ac. 1.798/2024), em vez de só pontos.
+   **Decidido pelo usuário em 08/12/2026:** o nível "alto" exige 50 pontos ou mais e fatores de pelo menos duas das três perguntas (A, deveria ter sido licitado?; B, quem está por trás?; C, está caro ou cresceu demais?), ou uma violação objetiva (empresa: `sancao_vigente`; contrato: `sancionada_na_assinatura` e `emergencial_irregular`). Sem isso, a faixa alta fica em médio (`regras-fp-9`, `Empresas::nivel`).
 6. Peso de `prazo_curto` (15) diante da evidência conflitante.
 7. Investigar a fonte de participantes dos pregões e se vale coletar doações eleitorais do TSE (dado pessoal, leitura política).

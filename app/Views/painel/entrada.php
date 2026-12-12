@@ -31,8 +31,10 @@ $fontes = [
         'M240,208H224V96a16,16,0,0,0-16-16H144V32a16,16,0,0,0-24.88-13.32L39.12,72A16,16,0,0,0,32,85.34V208H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM208,96V208H144V96ZM48,85.34,128,32V208H48ZM112,112v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm-32,0v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm0,56v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Zm32,0v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Z'],
     ['TSE', 'Tribunal Superior Eleitoral', 'Doações de campanha.',
         'M224,48V208a16,16,0,0,1-16,16H136a8,8,0,0,1,0-16h72V48H48v96a8,8,0,0,1-16,0V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM125.66,154.34a8,8,0,0,0-11.32,0L64,204.69,45.66,186.34a8,8,0,0,0-11.32,11.32l24,24a8,8,0,0,0,11.32,0l56-56A8,8,0,0,0,125.66,154.34Z'],
-    ['SEI', 'Sistema Eletrônico de Informações do RJ', 'Processos administrativos do Estado.',
-        'M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z'],
+    ['BPS', 'Banco de Preços em Saúde, Ministério da Saúde', 'Preço pago por medicamento em compras públicas do país.',
+        'M216.42,39.6a53.26,53.26,0,0,0-75.32,0L39.6,141.09a53.26,53.26,0,0,0,75.32,75.31h0L216.43,114.91A53.31,53.31,0,0,0,216.42,39.6ZM103.61,205.09h0a37.26,37.26,0,0,1-52.7-52.69L96,107.31,148.7,160ZM205.11,103.6,160,148.69,107.32,96l45.1-45.09a37.26,37.26,0,0,1,52.69,52.69ZM189.68,82.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,1,1-11.31-11.32l24-24A8,8,0,0,1,189.68,82.34Z'],
+    ['IBGE', 'Instituto Brasileiro de Geografia e Estatística', 'Malha dos municípios do Estado, para o mapa.',
+        'M228.92,49.69a8,8,0,0,0-6.86-1.45L160.93,63.52,99.58,32.84a8,8,0,0,0-5.52-.6l-64,16A8,8,0,0,0,24,56V200a8,8,0,0,0,9.94,7.76l61.13-15.28,61.35,30.68A8.15,8.15,0,0,0,160,224a8,8,0,0,0,1.94-.24l64-16A8,8,0,0,0,232,200V56A8,8,0,0,0,228.92,49.69ZM104,52.94l48,24V203.06l-48-24ZM40,62.25l48-12v127.5l-48,12Zm176,131.5-48,12V78.25l48-12Z'],
 ];
 ?>
 <!DOCTYPE html>
@@ -82,7 +84,7 @@ $fontes = [
   <section id="fontes" class="fontes-secao" aria-labelledby="titulo-fontes">
     <div class="miolo">
       <h2 id="titulo-fontes">As fontes que o painel cruza</h2>
-      <p class="fontes-frase">Sete bases públicas, cruzadas todos os dias úteis.</p>
+      <p class="fontes-frase">Oito bases públicas, cruzadas no mesmo painel.</p>
       <ul class="fontes">
 <?php foreach ($fontes as [$sigla, $nomeFonte, $descFonte, $dIcone]): ?>
         <li class="fonte">
@@ -131,8 +133,8 @@ $fontes = [
 $menu = [
     'Triagem' => [
         ['Visão geral', 'O que olhar primeiro: as duas filas, os fatores mais frequentes e o resumo do mapa.'],
-        ['Empresas', 'Fornecedores por nível de risco, com ficha de sócios, sanções, vínculos e histórico.'],
-        ['Contratos', 'A fila completa dos contratos, com filtros por nível, órgão, fator e texto.'],
+        ['Empresas', 'Fornecedores por nível de risco, com ficha de contratos e licitações, sócios, sanções, vínculos e histórico.'],
+        ['Contratos', 'A fila completa dos contratos, com filtros por nível, órgão, fator e texto. Na ficha, o preço pago por comprimido ou cápsula, comparado ao Banco de Preços em Saúde.'],
     ],
     'Cruzamentos' => [
         ['Fluxos', 'Quais fornecedores ganharam espaço no valor contratado por cada unidade.'],

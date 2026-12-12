@@ -76,3 +76,35 @@ Sem os quatro, a fila de 1.038 é ruído com aparência de achado — e falso po
 **Não** existe fator de score, **não** existe tela e **não** existe número de excesso publicado. Quando houver
 normalização de unidade e uma amostra conferida à mão, esta decisão se revê — com o mesmo procedimento das outras:
 medir o topo da fila antes de ligar o fator.
+
+## Revisão de 09/12/2026: o preço que vale medir é o da licitação, não o do item
+
+Duas medições novas, sobre os arquivos do SIGA de 09/12/2026:
+
+1. **A embalagem não está no catálogo.** Cada `ID Item` corresponde a um único código detalhado (67.870 IDs, só 1 com dois códigos), e o campo "Fornecimento" da descrição aparece em 31% dos itens, quase sempre como "unidade". Não há onde buscar a embalagem fora do texto livre. Refeita a conta com piso de 10 compras: 5.044 itens a 3× a mediana ou mais; 4.259 com cara de digitação, 403 em múltiplo de embalagem comum e 382 restantes, quase todos hortifrúti e papelaria de poucos reais. A decisão de 30/11 fica de pé.
+2. **O desconto sobre o estimado separa competição de ausência dela, e cobre obra e serviço.** Em 24.678 licitações com valor estimado e homologado, a razão homologado/estimado cai com o número de participantes:
+
+| Participantes | Licitações | Razão mediana | Desconto abaixo de 2% |
+|---|---|---|---|
+| 1 | 2.915 | 0,986 | 55% |
+| 2 | 2.901 | 0,953 | 39% |
+| 3 | 2.865 | 0,894 | 28% |
+| 4 | 2.481 | 0,844 | 19% |
+| 5 | 2.197 | 0,824 | 16% |
+| 8 ou mais | 7.987 | 0,704 | 5% |
+
+**Próximo passo:** candidato a fator "desconto quase nulo" (homologado ≥ 98% do estimado com 2 ou mais participantes, que é onde a falta de desconto deixa de ser explicada pela falta de concorrente). Só vira fator depois de passar pelo teste retroativo com o rótulo de fraude R5, descontado o volume. Ressalva conhecida: estimado de ata de registro de preço é teto, não previsão, e precisa ser medido à parte.
+
+**Resultado (09/12/2026):** o candidato não passou no teste retroativo. Entre empresas que venceram licitação elegível, a razão de risco ficou em 0,85 a 1,21, com intervalos que cruzam 1, para fraude e para sanção (documento 18). Não vira fator.
+
+## Piloto de 09/12/2026: itens de unidade inequívoca contra referência
+
+Combustível contra a média mensal da ANP no Estado e papel A4 contra a mediana do próprio ano (detalhe e gráfico em `docs/fluxos/18-medicoes.md`, "Piloto de preço: combustível e papel A4").
+
+- **Combustível:** 328 de 331 linhas são de empresas de gestão de abastecimento por cartão. O preço do SIGA é o estimado da ata, copiado em cada adesão (R$ 6,113 na ata de 2022, igual à média da ANP de julho de 2022). O preço pago em cada abastecimento não está no SIGA; está nos relatórios de transação das empresas de cartão, que só um pedido de acesso à informação traz.
+- **Papel A4:** catálogo limpo e dispersão baixa; a caixa com 5 ou 10 resmas se reconhece pelo valor. Sobram 8 compras a 1,5–1,7 vezes a mediana do ano, de poucos milhares de reais no total.
+- **Medicamento (comprimido e cápsula, 2022–2024, contra a mediana nacional do Banco de Preços em Saúde):** 1.424 compras casadas, R$ 15,1 milhões, 12,8% acima da mediana; 110 a 2 vezes ou mais, R$ 525 mil de excesso, concentrado no orlistate da Fundação Saúde (R$ 330 mil). O caso mais forte compara com o próprio Estado: a SES comprou espironolactona e pregabalina a menos da metade do que a Fundação Saúde pagou no mesmo ano. Serve de contexto na ficha, não de fator (genérico e marca, importação, compra pequena).
+
+Nada vira fator nem vai para o site sem decisão do usuário.
+
+**Atualização (09/12/2026):** a comparação de medicamento virou **contexto nas fichas do contrato e da empresa** (fora do score), carregada por `tools/doerj_preco_medicamento.py` (migração 059, classe `PrecoMedicamento`). Combustível e papel A4 continuam só como medição.

@@ -5,9 +5,28 @@ privado de origem, que guarda também a operação do servidor. Daqui em diante,
 cada mudança que vale para o projeto é registrada aqui, com a data e o que mudou
 de verdade (não o que se pretendia fazer).
 
-## Experiência de fiscalização — 12/12/2026
+## Narrativa investigativa no painel — 12/12/2026
 
-**Documentação concluída.** [Inspeção de 13 telas e recomendações](docs/ux-discovery/2026-12-12-painel-narrativa-investigativa.md) · [PDF](docs/ux-discovery/2026-12-12-painel-narrativa-investigativa.pdf). **Piloto pendente de validação**, com prioridade P0 sugerida dentro do estudo. Comparar ficha de contrato e resumo no caso de possível sobreposição entre assinatura e impedimento. A sequência das fases do TCE-RJ permanece inalterada.
+**Avaliação do [estudo de UX de 12/12/2026](docs/ux-discovery/2026-12-12-painel-narrativa-investigativa.md).** Achados conferidos no código: o resumo da empresa só conta os fatores (perde o motivo) e imprime "— a —" em sanção sem data; a ficha do contrato põe a pontuação antes das datas, que existem no cálculo mas só viajam dentro de uma frase; o total de Prazos é a soma de vencidos, a vencer em 90 dias, sem vigência lida e datas invertidas (a hipótese do estudo, 15.937 + 51, confere com `Prazos::resumo`); Fluxos mostra o total da unidade mas não destaca a queda; os rótulos da visão geral são os citados. "As três perguntas", "Como verificar" e as minutas já existem e são reaproveitados.
+
+**No ar em 12/12/2026** no lupalegal.rio. Este repositório é a cópia pública do piloto, portada em 12/12/2026 do repositório de origem por junção de três vias a partir do primeiro commit público. Medido em produção em 12/12/2026, antes da publicação: 253 contratos com sanção na assinatura, todos com as datas estruturadas; níveis iguais aos de antes (253 altos, 674 médios); o primeiro da fila é o caso do estudo (assinatura 06/10/2025 dentro de 03/10 a 21/11/2025; publicação 08/12/2025, depois do fim). Provas do porte, neste repositório: (preenchido no commit seguinte)
+
+**Fase NAR-1 (P0):** RF-NAR-1 a 4. **Fase NAR-2 (P1 parcial):** RF-NAR-5 a 7. Critério de conclusão: testes PHP e HTTP verdes, manual do painel atualizado e regenerado, página lida com JS e CSS desligados.
+
+**Pendente:** ensaio com seis pessoas (dois perfis por papel), entrada por tarefa, vínculos ligados ao item, histórico de decisões, reconciliação dos universos de sanções. A redação da pergunta C (RF-NAR-8, decisão do usuário de 12/12/2026) entrou junto.
+
+**Recomendações do estudo de UX ainda sem item no plano RF-NAR (comparação de 12/12/2026, só leitura; nem implementadas nem marcadas fora do piloto):**
+
+| Seção do estudo | Recomendação | Prioridade sugerida | Situação |
+|---|---|---|---|
+| 08, sanções | Na fila, dizer se a assinatura foi antes, durante ou depois do intervalo da sanção; "posterior ao início" não diz se a sanção já tinha acabado. Separado da reconciliação dos universos, que já está pendente. | P1 | pendente |
+| 04, resumo da empresa | Legenda dos totais de volume, que contam universos diferentes (ex.: 43 contratos no SIGA × "10 de 92" no resumo); fonte e período quando dois órgãos têm siglas parecidas. | P1 | pendente |
+| 07, órgãos e radar | Trocar a leitura por percentil por "maior proporção entre as N pastas comparadas" e abrir os instrumentos que explicam o número. | P2 | pendente |
+| 08, PNCP e Tomada de contas | Abrir pela pergunta ("Quais instrumentos exigem conferir a publicação?") e pela fase observada. | P2 | pendente |
+| 03, listas de empresas e contratos | Mostrar o filtro ativo e a quantidade resultante, e voltar à mesma posição ao retornar da ficha. Decidir se entra em "entrada por tarefa" ou como item próprio. | P2 | pendente |
+| Apêndice, painel de qualidade | Além do rótulo (RF-NAR-7): total revisado, confirmados, descartados, inconclusivos e período. | P1 | pendente |
+
+**O que o porte trouxe junto, porque as fichas passaram a exigir.** "As três perguntas", o roteiro "Como verificar", as minutas, a regra de nível e o contrato só no SIGA; o preço de medicamento (`PrecoMedicamento`), os fatores de concorrentes ligados, capital irrisório, dispensa em série e prorrogações curtas, e o bloco de sócio em comum com empresa sancionada, com `app/indicios.json`. Migrações novas deste repositório, numeradas depois da 056: `057-pncp-natureza-itens` (portal 055), `058-siga-licitacao-participante` (portal 056) e `059-preco-medicamento` (portal 060); `instalar.sql` regenerado. Não vieram os coletores que preenchem essas tabelas (SIGA licitações, preço de medicamento, natureza dos itens do PNCP), nem a Lei da ALERJ, os lances, o teste retroativo e as análises de sócios: sem eles as tabelas ficam vazias e os fatores correspondentes não disparam até haver carga.
 
 ## Próximas fases — TCE-RJ (plano de 12/12/2026, a partir do parecer externo)
 

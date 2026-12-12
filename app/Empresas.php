@@ -1149,17 +1149,27 @@ final class Empresas
         'sancao_anterior'  => [10, 'Sanção anterior (Estado ou federal)', 'Portal de Compras (SIGA) e CGU (CEIS e CNEP)'],
         'socio_sancionado' => [20, 'Sócio pessoa física sancionado no CEIS ou CNEP', 'Receita (sócios) e CGU (CEIS e CNEP)'],
         'sucede_sancionada' => [30, 'Possível sucessora de empresa sancionada (CNPJ novo, mesmos donos ou endereço)', 'Receita (sócios, endereço) e SIGA (sanções)'],
-        'sucessao'         => [15, 'Possível sucessão de outra contratada (CNPJ novo, mesmos donos ou endereço)', 'Receita (sócios, endereço, abertura) e Diário'],
+        // Decisões 8 e 9 do usuário (08/12/2026): sucessão sem sanção, ex-servidor, CNPJ divergente, risco da empresa herdado pelo contrato e rescisão
+        // têm explicação legítima frequente (ou contam duas vezes o mesmo fato); ficam como contexto, peso 0, como valor_alto.
+        'sucessao'         => [0, 'Contexto, não soma pontos: possível sucessão de outra contratada (CNPJ novo, mesmos donos ou endereço)', 'Receita (sócios, endereço, abertura) e Diário'],
         'servidor_mesmo'   => [25, 'Sócio com nome igual ao de servidor do mesmo órgão que contrata a empresa', 'Receita (sócios) e Diário (nomeações)'],
         'servidor'         => [12, 'Sócio com nome igual ao de servidor do Estado', 'Receita (sócios) e Diário (nomeações)'],
-        'ex_servidor'      => [6,  'Sócio com nome igual ao de ex-servidor do Estado', 'Receita (sócios) e Diário (exonerações)'],
+        'ex_servidor'      => [0,  'Contexto, não soma pontos: sócio com nome igual ao de ex-servidor do Estado', 'Receita (sócios) e Diário (exonerações)'],
         'socio_mesmo_orgao' => [15, 'Dono em comum (sócio nas duas) com outra contratada do mesmo órgão', 'Receita (sócios)'],
         'contato_mesmo_orgao' => [8, 'Mesmo endereço, telefone ou e-mail, ou mesmo grupo societário, de outra contratada do mesmo órgão', 'Receita (estabelecimentos e sócios)'],
         'recem_aberta'     => [12, 'CNPJ aberto menos de 12 meses antes da primeira publicação no Diário', 'Receita (abertura) e Diário'],
+        // Capital irrisório (08/12/2026, decisão do usuário, docs/indicios/frentes-2026-12-08.md): indício de capacidade econômica, não de ilegalidade (Lei 14.133, art. 69, § 4º). Sozinho, fora de grupos.
+        'capital_irrisorio' => [10, 'Capital social abaixo de 1% do maior contrato de R$ 1 milhão ou mais (sociedade empresária)', 'Receita (capital social) e Portal de Compras (SIGA), contratos'],
+        // Concorrentes ligados (08/12/2026, decisão do usuário, frente 5 de docs/indicios/frentes-2026-12-08.md): a empresa venceu item de licitação do SIGA em que
+        // disputou o MESMO item com outra raiz ligada a ela. Por dono em comum (sócio dono nas duas, donoNasDuas) ou sociedade: 25. Só por endereço, telefone, e-mail
+        // ou sócio sem ser dono nas duas: contexto, peso 0. Desde regras-fp-21 (09/12/2026): só endereço, telefone ou e-mail valem 10 (sócio não dono sai das duas classes), sem par com S.A., estatal, ente público ou capital de R$ 100 milhões ou mais. Os dois formam um grupo (só o mais grave conta), e o de contato também com contato_mesmo_orgao.
+        'concorrente_ligado_dono' => [25, 'Venceu item de licitação do SIGA em que disputou com empresa ligada por dono em comum ou por sociedade', 'Portal de Compras (SIGA), participantes das licitações, e Receita (sócios)'],
+        'concorrente_ligado_contato' => [10, 'Venceu item de licitação do SIGA em que disputou com empresa ligada por endereço, telefone ou e-mail (exceto S.A., estatais e empresas com capital de R$ 100 milhões ou mais)', 'Portal de Compras (SIGA), participantes das licitações, e Receita'],
         'situacao'         => [15, 'Situação irregular na Receita (baixada, inapta, suspensa ou nula)', 'Receita (situação cadastral)'],
-        'cnpj_divergente'  => [5,  'O Diário publicou CNPJ desta empresa com nome de outra (erro de publicação ou troca de nome)', 'Diário e Receita'],
-        'valor_alto'       => [10, 'Valor contratado no Estado de R$ 10 milhões ou mais', 'Portal de Compras (SIGA), contratos'],
-        'valor_medio'      => [5,  'Valor contratado no Estado de R$ 1 milhão ou mais', 'Portal de Compras (SIGA), contratos'],
+        'cnpj_divergente'  => [0,  'Contexto, não soma pontos: o Diário publicou CNPJ desta empresa com nome de outra (erro de publicação ou troca de nome)', 'Diário e Receita'],
+        // Materialidade fora da soma (decisão 3, usuário, 08/12/2026): peso 0, só contexto na ficha. Vale o rótulo "contexto, não soma pontos".
+        'valor_alto'       => [0, 'Contexto, não soma pontos: valor contratado no Estado de R$ 10 milhões ou mais', 'Portal de Compras (SIGA), contratos'],
+        'valor_medio'      => [0, 'Contexto, não soma pontos: valor contratado no Estado de R$ 1 milhão ou mais', 'Portal de Compras (SIGA), contratos'],
         // Os três abaixo vêm do guia "Red Flags in Public Procurement" (Open Contracting, 2024): R011/R049/R055 (fracionamento),
         // R040/R050 (concentração) e R052 (compra pequena seguida de outras muito maiores). Independentes de todos os grupos.
         'fracionamento'    => [20, 'Várias dispensas por valor na mesma unidade, no mesmo ano, que somadas passam do limite legal', 'Portal de Compras (SIGA), contratos'],
@@ -1167,6 +1177,8 @@ final class Empresas
         'escalada'         => [10, 'Primeira contratação pequena e, em até 24 meses, uma muito maior na mesma unidade', 'Portal de Compras (SIGA), contratos'],
         // R048 "Heterogeneous supplier" (mesmo guia): fornecedor de objetos muito diferentes entre si. Fora de grupos.
         'heterogeneo'      => [8, 'Contratos de objetos muito diferentes entre si (fornecedor heterogêneo)', 'Diário e Portal de Compras (SIGA)'],
+        // Dispensa em série (08/12/2026, f5-retroativo.md): o SIGA quase não marca emergencial; a recontratação de seis em seis meses aparece como "Dispensa - Especial". Fator novo: passa pela conferência do topo da fila em produção.
+        'dispensa_em_serie' => [20, 'Três ou mais dispensas seguidas da mesma empresa, mesma unidade e mesmo objeto, com prazo total acima do da emergência', 'Portal de Compras (SIGA)'],
     ];
 
     /**
@@ -1294,7 +1306,10 @@ final class Empresas
     public const PALAVRAS_GENERICAS_OBJETO = ['aquisicao', 'contratacao', 'emergencial', 'emergencia', 'insumos', 'vitais', 'grade', 'geral', 'grande',
         'medicamento', 'medicamentos', 'industrializado', 'industrializados', 'material', 'materiais', 'item', 'itens', 'servico', 'servicos',
         'fornecimento', 'prestacao', 'empresa', 'especializada', 'atender', 'demanda', 'unidade', 'fundacao', 'saude', 'estado', 'para', 'pelo',
-        'pela', 'conforme', 'termo', 'referencia', 'processo', 'objeto', 'presente', 'apostilamento', 'contrato', 'lote'];
+        'pela', 'conforme', 'termo', 'referencia', 'processo', 'objeto', 'presente', 'apostilamento', 'contrato', 'lote',
+        // regras-fp-13 (08/12/2026): frases-padrão do SIGA ("conforme contrato em anexo", "conforme processo em comento") casavam como mesmo objeto
+        // e encadeavam contratos de gestão de hospitais diferentes (IDEAS, FES) como dispensa em série.
+        'anexo', 'anexos', 'documento', 'documentos', 'comento', 'aditivo', 'instrumento', 'constitui', 'constituem', 'contratos'];
 
     /**
      * Calibragem 3 (corrigida em 26/11/2026, ADI 6890): dois objetos são o MESMO se a similaridade de Jaccard entre as palavras distintivas
@@ -1339,7 +1354,7 @@ final class Empresas
         if (count($cadeia) < 2) { return null; }
         $primeira = $cadeia[count($cadeia) - 1];
         if (!self::emergencialPrazoExcedido($primeira['d'], ($e['fim'] ?: $e['d']), $regime)) { return null; }
-        return ['anterior' => $cadeia[1], 'primeira' => $primeira, 'n' => count($cadeia)];
+        return ['anterior' => $cadeia[1], 'primeira' => $primeira, 'n' => count($cadeia), 'cadeia' => $cadeia];
     }
 
     /**
@@ -1385,6 +1400,61 @@ final class Empresas
     }
 
     /**
+     * Dispensa em série (08/12/2026; docs/indicios/f5-retroativo.md): três ou mais "Dispensa - Especial" do SIGA seguidas da mesma raiz, na mesma unidade, de
+     * processos diferentes e do mesmo objeto, com prazo total acima do da emergência. O SIGA não marca essas como emergenciais (emergencial = 'N'), mas o
+     * padrão é o da recontratação de seis em seis meses (Lei 8.666, art. 24, IV: 180 dias, vedada a prorrogação; Lei 14.133, art. 75, VIII). Reaproveita o
+     * encadeamento de emergencialRecontratado. Ficam de fora o ente público (natureza 1xxx), a empresa pública (2011) e a sociedade de economia mista (2038):
+     * contratar estatal por dispensa é previsto em lei (Lei 8.666, art. 24, VIII; Lei 14.133, art. 75, IX). Lê sem buffer só as dispensas (HostGator: 512 MB).
+     * Devolve ['codigos' => código do SIGA => detalhe do contrato, 'raizes' => raiz => detalhe da empresa (a cadeia mais longa)].
+     */
+    private static function dispensasEmSerie(): array
+    {
+        $porRaiz = [];
+        $pdo = Banco::pdo();
+        $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
+        try {
+            $q = $pdo->query('SELECT codigo, LEFT(cnpj, 8) AS raiz, unidade, processo, processo_digitos AS p, data_contratacao AS d, inicio, fim, regime, valor_total AS v, LEFT(objeto, 300) AS objeto'
+                . " FROM siga_contrato WHERE tipo_aquisicao = 'Dispensa - Especial' AND cnpj REGEXP '^[0-9]{14}\$' AND " . self::sigaValido());
+            foreach ($q as $r) {
+                $r['p'] = (string)$r['p'];
+                $porRaiz[$r['raiz']][] = $r;
+            }
+            $q->closeCursor();
+        } finally {
+            $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, true);
+        }
+        $fora = array_flip(array_column(Banco::todos("SELECT raiz FROM empresa_receita WHERE natureza LIKE '1%' OR natureza IN ('2011', '2038')"), 'raiz'));
+        $codigos = [];
+        $melhor = [];
+        $base = 'prazo total acima do da emergência (Lei 8.666, art. 24, IV: 180 dias, vedada a prorrogação; Lei 14.133, art. 75, VIII: 1 ano; 30 dias de tolerância)';
+        foreach ($porRaiz as $raiz => $lista) {
+            if (count($lista) < 3 || isset($fora[$raiz])) { continue; }
+            foreach ($lista as $e) {
+                [$regime] = self::regimeContrato($e['regime'], $e['d']);
+                $a = self::emergencialRecontratado($e, $lista, $regime);
+                if (!$a || $a['n'] < 3) { continue; }
+                $proc = static fn(array $x): string => (string)($x['processo'] ?: $x['p']);
+                $codigos[(int)$e['codigo']] = 'dispensas seguidas da mesma empresa, unidade (' . $e['unidade'] . ') e objeto, de processos diferentes: processo ' . $proc($e) . ' em '
+                    . self::dataBr($e['d']) . ' (SIGA ' . $e['codigo'] . '), depois do processo ' . $proc($a['anterior']) . ' em ' . self::dataBr($a['anterior']['d']) . ' (SIGA ' . $a['anterior']['codigo']
+                    . '), encadeamento de ' . $a['n'] . ' dispensas desde ' . self::dataBr($a['primeira']['d']) . '; ' . $base . '; regime do contrato: Lei ' . ($regime === '14133' ? '14.133' : ($regime === '13303' ? '13.303' : '8.666'))
+                    . '. O SIGA não marca estas como emergenciais (tipo "Dispensa - Especial")';
+                $atual = $melhor[$raiz] ?? null;
+                if ($atual === null || [$a['n'], $e['d']] > [$atual['n'], $atual['ate']]) {
+                    $melhor[$raiz] = ['n' => $a['n'], 'unidade' => $e['unidade'], 'de' => $a['primeira']['d'], 'ate' => $e['d'], 'regime' => $regime,
+                        'soma' => array_sum(array_map(static fn($x) => (float)$x['v'], $a['cadeia']))];
+                }
+            }
+        }
+        unset($porRaiz);
+        $raizes = [];
+        foreach ($melhor as $raiz => $m) {
+            $raizes[(string)$raiz] = $m['n'] . ' dispensas seguidas ("Dispensa - Especial") na ' . $m['unidade'] . ', do mesmo objeto, de ' . self::dataBr($m['de']) . ' a ' . self::dataBr($m['ate'])
+                . ', somando R$ ' . number_format($m['soma'], 2, ',', '.') . '; ' . $base . '. O SIGA não marca estas como emergenciais';
+        }
+        return ['codigos' => $codigos, 'raizes' => $raizes];
+    }
+
+    /**
      * Por raiz, quantos contratos há em cada categoria de objeto (SIGA válido, um por codigo, e instrumentos do Diário, um por contrato).
      * Duas leituras sem buffer, só raiz e objeto, guardando só os contadores (HostGator: 512 MB).
      */
@@ -1402,8 +1472,9 @@ final class Empresas
             $q = $pdo->query('SELECT LEFT(COALESCE(e.cnpj, r.cnpj), 8) AS raiz, i.ato_id, i.ordem, LEFT(i.objeto, 300) AS objeto'
                 . ' FROM contratacao_empresa e JOIN contratacao_instrumento i ON i.ato_id = e.ato_id AND i.ordem = e.ordem'
                 . ' LEFT JOIN empresa_cnpj_razao r ON r.nome_normalizado = e.nome_normalizado AND e.cnpj IS NULL'
+                . (self::$corte === null ? '' : ' JOIN atos a ON a.id = e.ato_id')
                 . " WHERE e.fonte = 'instrumento' AND i.tipo IS NOT NULL AND i.objeto IS NOT NULL AND COALESCE(e.cnpj, r.cnpj) IS NOT NULL"
-                . " AND (e.cnpj IS NOT NULL OR r.origem <> 'aproximada')");
+                . " AND (e.cnpj IS NOT NULL OR r.origem <> 'aproximada') AND " . self::ate('a.data_pub'));
             $vistos = [];   // a mesma contratação com duas linhas da mesma raiz conta uma vez
             foreach ($q as $r) {
                 $k = $r['raiz'] . '|' . $r['ato_id'] . '|' . $r['ordem'];
@@ -1418,10 +1489,56 @@ final class Empresas
         return $contagem;
     }
 
-    /** Linhas do SIGA que contam em fracionamento, concentração e escalada: com data e unidade, sem contratação cancelada ou rejeitada. */
+    /**
+     * Modo de corte do TESTE RETROATIVO (docs/indicios/teste-retroativo.md): o score "como era em T". Sem corte (null), nada muda. Só se liga por comCorte(),
+     * que sempre repõe o estado anterior.
+     *
+     * Fonte por fonte, em riscos():
+     *  - CORTÁVEIS (só o que tem data <= T): contratos e licitações do SIGA (data_contratacao; COALESCE(homologacao, abertura, publicacao)), publicações do Diário
+     *    (atos.data_pub), sanções federais (início e publicação) e do SIGA (efetivação ou início), vigência calculada em T e não hoje, abertura da empresa
+     *    (empresa que abriu depois de T não existe), situação cadastral com data_situacao <= T. Fatores: sancao_*, condenada_lei_12846, recem_aberta, situacao,
+     *    cnpj_divergente, valor_*, fracionamento (só donos próprios), concentracao, escalada, heterogeneo, dispensa_em_serie.
+     *  - FOTO ATUAL (sem data, é o dado de hoje): capital, natureza, porte, quadro de sócios, empresa_vinculo(_detalhe), servidores, empresa_doacao. No modo ESTRITO
+     *    os fatores que dependem delas ficam DESLIGADOS: capital_irrisorio, socio_sancionado, socio_mesmo_orgao, contato_mesmo_orgao, sucessao, sucede_sancionada,
+     *    servidor_mesmo, servidor, ex_servidor, concorrente_ligado_dono e concorrente_ligado_contato, e o fracionamento deixa de ligar raízes por dono em comum.
+     *    No modo COMPLETO entram como hoje (otimista: vazamento possível). A natureza também filtra ente público e consórcio nos dois modos (não é fator).
+     *  - empresa_evento não alimenta o score (só a linha do tempo da ficha). risco_revisao (revisão humana) é ignorada em qualquer corte.
+     */
+    private static ?string $corte = null;
+    private static bool $estrito = false;
+
+    /** Roda $f com o corte $data (AAAA-MM-DD) e o modo estrito ou completo; repõe o estado anterior ao sair. $data null = comportamento de hoje. */
+    public static function comCorte(?string $data, bool $estrito, callable $f): mixed
+    {
+        if ($data !== null && !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $data)) { throw new InvalidArgumentException('corte inválido: ' . $data); }
+        [$c, $e] = [self::$corte, self::$estrito];
+        [self::$corte, self::$estrito] = [$data, $estrito];
+        try { return $f(); } finally { [self::$corte, self::$estrito] = [$c, $e]; }
+    }
+
+    /** A condição SQL "a coluna de data é de T ou antes" (toda a data T entra, também em DATETIME); '1=1' sem corte. */
+    private static function ate(string $coluna): string
+    {
+        return self::$corte === null ? '1=1' : "{$coluna} < '" . date('Y-m-d', strtotime(self::$corte . ' +1 day')) . "'";
+    }
+
+    /** A sanção federal (alias $a, com ponto) é conhecida em T: a mais tarde entre início e publicação é de T ou antes. '1=1' sem corte. */
+    private static function federalAte(string $a = ''): string
+    {
+        return self::ate("GREATEST(COALESCE({$a}inicio, {$a}publicacao), COALESCE({$a}publicacao, {$a}inicio))");
+    }
+
+    /** Com corte estrito, a foto atual (Receita, sócios, vínculos, servidores) fica de fora; no completo e sem corte entra. */
+    private static function fotoAtual(): bool
+    {
+        return self::$corte === null || !self::$estrito;
+    }
+
+    /** Linhas do SIGA que contam em fracionamento, concentração e escalada: com data e unidade, sem contratação cancelada ou rejeitada (e, no corte, até T). */
     private static function sigaValido(string $a = ''): string
     {
-        return "({$a}data_contratacao IS NOT NULL AND {$a}unidade IS NOT NULL AND ({$a}status IS NULL OR {$a}status NOT IN ('Cancelado', 'Rejeitado')))";
+        return "({$a}data_contratacao IS NOT NULL AND {$a}unidade IS NOT NULL AND ({$a}status IS NULL OR {$a}status NOT IN ('Cancelado', 'Rejeitado'))"
+            . (self::$corte === null ? '' : ' AND ' . self::ate("{$a}data_contratacao")) . ')';
     }
 
     /** Maior limite de dispensa por valor (obras, 14.133 desde 2026): pré-filtro do SQL do fracionamento. */
@@ -1432,30 +1549,44 @@ final class Empresas
      * 12.343/2024 e 12.807/2025) e art. 24, II da 8.666 (R$ 8.000,00; R$ 17.600,00 desde 19/07/2018, Decreto 9.412). Obras e serviços de engenharia:
      * art. 75, I da 14.133 (R$ 100.000,00 até 2022; depois 114.416,65, 119.812,02, 125.451,15 e 130.984,20 pelos mesmos decretos) e art. 24, I da 8.666
      * (10% do convite de obras: R$ 15.000,00; R$ 33.000,00 desde 19/07/2018). Conferido nos decretos em 25/11/2026. Sem regime, vale a 8.666;
-     * a 13.303 (estatais) fica de fora na consulta. Pura.
+     * a 13.303 (estatais) fica de fora na consulta. Na 14.133, ano depois de 2026 (sem decreto conhecido) devolve null: "não avaliável", nunca o limite
+     * de 2026 repetido (08/12/2026). Pura.
      */
-    public static function limiteDispensa(bool $nova, string $data, bool $obra): float
+    public static function limiteDispensa(bool $nova, string $data, bool $obra): ?float
     {
         if ($nova) {
             $anos = $obra ? [2023 => 114416.65, 2024 => 119812.02, 2025 => 125451.15, 2026 => 130984.20] : [2023 => 57208.33, 2024 => 59906.02, 2025 => 62725.59, 2026 => 65492.11];
-            return $data < '2023-01-01' ? ($obra ? 100000.00 : 50000.00) : $anos[min(2026, (int)substr($data, 0, 4))];
+            return $data < '2023-01-01' ? ($obra ? 100000.00 : 50000.00) : ($anos[(int)substr($data, 0, 4)] ?? null);
         }
         return $data < '2018-07-19' ? ($obra ? 15000.00 : 8000.00) : ($obra ? 33000.00 : 17600.00);
     }
 
+    /** Contagens da última execução de fatoresSiga() (diagnóstico do fracionamento: o que ficou fora e por quê). */
+    public static array $contagemFracionamento = [];
+
     /**
      * Fatores calculados sobre o SIGA inteiro (127 mil linhas), agregados no SQL: [[raiz, fator, detalhe], ...]. Marcar só o que já está
      * no score fica com quem chama. A escalada lê as linhas em ordem, sem buffer, guardando só a primeira de cada raiz e unidade (HostGator: 512 MB).
+     *
+     * @param array<string,array<string,string>> $donos raiz => [outra raiz com dono em comum => razão social da outra]; liga raízes no fracionamento
      */
-    public static function fatoresSiga(): array
+    public static function fatoresSiga(array $donos = []): array
     {
         $brl = static fn(float $v): string => 'R$ ' . number_format($v, 2, ',', '.');
         $saida = [];
-        // Fracionamento: 3 ou mais dispensas por valor, cada uma até o limite, que somadas passam dele. Mesma unidade, ano civil, regime, limite e
-        // tipo (obra ou compra: limites diferentes, não se somam). O SIGA não separa obra de compra: a categoria vem do objeto (categoriaObjeto).
-        // ponytail: as linhas candidatas (até o limite de obras, milhares) vêm sem buffer e o grupo é montado aqui; objeto genérico vale como compra
-        // (limite menor: pode acusar a mais). Se virar centenas de milhares de linhas, pré-filtrar no SQL por palavra-chave do objeto.
-        $acum = [];
+        // Fracionamento (Lei 14.133, art. 75, II e § 1º: soma por unidade, ano e RAMO de atividade; valores INFERIORES ao limite). 3 ou mais dispensas
+        // por valor, cada uma abaixo do limite, que somadas chegam a ele (soma igual ao teto pontua; linha igual ao teto não é candidata). Mesma
+        // unidade, ano civil, regime, limite e ramo = categoriaObjeto(objeto); obra tem o limite de obras (inciso I). Objeto genérico (categoria null)
+        // fica fora: não se sabe se é do mesmo ramo. Ano sem limite conhecido (limiteDispensa null) fica fora: "não avaliável". Tudo em centavos inteiros.
+        // Duplicata/retificação: siga_contrato tem `codigo` como PRIMARY KEY, então não há linha repetida a somar duas vezes.
+        // Fornecedores ligados: raízes com DONO em comum (mesma relação do socio_mesmo_orgao, donoNasDuas) formam um grupo por unidade, ano, regime e
+        // ramo; se o grupo passa e a raiz sozinha não passava, cada raiz recebe o mesmo fator. Contato ou endereço comum NÃO liga (prédio comercial e
+        // contador dão falso positivo).
+        // ponytail: as linhas candidatas (até o limite de obras, milhares) vêm sem buffer e o grupo é montado aqui. Se virar centenas de milhares de
+        // linhas, pré-filtrar no SQL por palavra-chave do objeto.
+        $cont = ['candidatas' => 0, 'objeto_generico' => 0, 'sem_limite' => 0, 'grupos_proprios' => 0, 'grupos_ligados' => 0, 'raizes_ligadas' => 0];
+        $acum = [];   // chave do grupo (sem a raiz) => raiz => parcelas
+        $meta = [];
         $pdo = Banco::pdo();
         $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
         try {
@@ -1464,29 +1595,70 @@ final class Empresas
                 . ' AND (emergencial IS NULL OR emergencial <> \'S\') AND tipo_aquisicao IN (\'Pequenas Compras\', \'Dispensa de Licitação\','
                 . ' \'Processo Eletrônico de Dispensa - Lei 14.133/21\') AND valor_total <= ' . self::LIMITE_OBRA_MAX);
             foreach ($q as $r) {
-                $obra = self::categoriaObjeto($r['objeto']) === 'obras';
-                $limite = self::limiteDispensa((bool)$r['nova'], $r['d'], $obra);
-                if ((float)$r['v'] > $limite) { continue; }
-                $k = implode('|', [$r['raiz'], $r['unidade'], substr($r['d'], 0, 4), (int)$r['nova'], (int)$obra, $limite]);
-                $a = &$acum[$k];
-                $a ??= ['raiz' => $r['raiz'], 'unidade' => $r['unidade'], 'ano' => substr($r['d'], 0, 4), 'nova' => (bool)$r['nova'], 'obra' => $obra, 'limite' => $limite, 'n' => 0, 'soma' => 0.0];
-                $a['n']++; $a['soma'] += (float)$r['v'];
+                $ramo = self::categoriaObjeto($r['objeto']);
+                if ($ramo === null) { $cont['objeto_generico']++; continue; }
+                $limite = self::limiteDispensa((bool)$r['nova'], $r['d'], $ramo === 'obras');
+                if ($limite === null) { $cont['sem_limite']++; continue; }
+                [$cent, $lim] = [(int)round((float)$r['v'] * 100), (int)round($limite * 100)];
+                if ($cent >= $lim) { continue; }
+                $cont['candidatas']++;
+                $k = implode('|', [$r['unidade'], substr($r['d'], 0, 4), (int)$r['nova'], $ramo, $lim]);
+                $meta[$k] ??= ['unidade' => $r['unidade'], 'ano' => substr($r['d'], 0, 4), 'nova' => (bool)$r['nova'], 'ramo' => $ramo, 'lim' => $lim];
+                $a = &$acum[$k][$r['raiz']];
+                $a ??= ['n' => 0, 'soma' => 0, 'max' => 0, 'de' => $r['d'], 'ate' => $r['d']];
+                $a['n']++; $a['soma'] += $cent; $a['max'] = max($a['max'], $cent); $a['de'] = min($a['de'], $r['d']); $a['ate'] = max($a['ate'], $r['d']);
                 unset($a);
             }
             $q->closeCursor();
         } finally {
             $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, true);
         }
-        $grupos = [];
-        foreach ($acum as $g) {
-            if ($g['n'] >= 3 && $g['soma'] > $g['limite']) { $grupos[$g['raiz']][] = $g; }
+        $nomes = [];
+        foreach ($donos as $ligadas) { foreach ($ligadas as $outra => $nome) { $nomes[$outra] = $nome; } }
+        $passa = static fn(array $g, int $lim): bool => $g['n'] >= 3 && $g['soma'] >= $lim;
+        $grupos = [];   // raiz => grupos que passam
+        foreach ($acum as $k => $porRaiz) {
+            $m = $meta[$k];
+            $proprias = [];
+            foreach ($porRaiz as $raiz => $g) {
+                if ($passa($g, $m['lim'])) { $grupos[$raiz][] = $m + $g + ['junto' => []]; $proprias[$raiz] = true; $cont['grupos_proprios']++; }
+            }
+            if (count($porRaiz) < 2 || !$donos) { continue; }
+            $visto = [];
+            foreach (array_keys($porRaiz) as $ini) {
+                if (isset($visto[$ini])) { continue; }
+                $comp = []; $pilha = [$ini]; $visto[$ini] = true;
+                while ($pilha) {
+                    $x = array_pop($pilha); $comp[] = $x;
+                    foreach (array_keys($donos[$x] ?? []) as $y) {
+                        if (isset($porRaiz[$y]) && !isset($visto[$y])) { $visto[$y] = true; $pilha[] = $y; }
+                    }
+                }
+                if (count($comp) < 2) { continue; }
+                $j = ['n' => 0, 'soma' => 0, 'max' => 0, 'de' => '9999-12-31', 'ate' => '0000-00-00'];
+                foreach ($comp as $x) {
+                    $g = $porRaiz[$x];
+                    $j['n'] += $g['n']; $j['soma'] += $g['soma']; $j['max'] = max($j['max'], $g['max']); $j['de'] = min($j['de'], $g['de']); $j['ate'] = max($j['ate'], $g['ate']);
+                }
+                if (!$passa($j, $m['lim'])) { continue; }
+                $cont['grupos_ligados']++;
+                foreach ($comp as $x) {
+                    if (isset($proprias[$x])) { continue; }
+                    $grupos[$x][] = $m + $j + ['junto' => array_map(static fn($o) => $nomes[$o] ?? $o, array_values(array_diff($comp, [$x])))];
+                    $cont['raizes_ligadas']++;
+                }
+            }
         }
-        unset($acum);
+        unset($acum, $meta);
+        self::$contagemFracionamento = $cont;
         foreach ($grupos as $raiz => $lista) {
             usort($lista, static fn($x, $y) => $y['soma'] <=> $x['soma']);
             $g = $lista[0];
-            $saida[] = [(string)$raiz, 'fracionamento', $g['n'] . ' dispensas na ' . $g['unidade'] . ' em ' . $g['ano'] . ', somando ' . $brl($g['soma'])
-                . ' (limite de ' . ($g['obra'] ? 'obras' : 'compras e serviços') . ' de ' . $brl($g['limite']) . ' por contratação, Lei ' . ($g['nova'] ? '14.133/2021' : '8.666/1993') . ')'
+            $dias = (int)(new DateTimeImmutable($g['de']))->diff(new DateTimeImmutable($g['ate']))->days;
+            $saida[] = [(string)$raiz, 'fracionamento', $g['n'] . ' dispensas de ' . (self::ROTULOS_OBJETO[$g['ramo']] ?? $g['ramo']) . ' na ' . $g['unidade'] . ' em ' . $g['ano']
+                . ', somando ' . $brl($g['soma'] / 100) . ($g['junto'] ? ' junto com ' . implode(', ', $g['junto']) . ' (dono em comum)' : '')
+                . ' (limite de ' . ($g['ramo'] === 'obras' ? 'obras' : 'compras e serviços') . ' de ' . $brl($g['lim'] / 100) . ' por contratação, Lei ' . ($g['nova'] ? '14.133/2021' : '8.666/1993') . ')'
+                . '; maior parcela ' . (int)round(100 * $g['max'] / $g['lim']) . '% do limite; ' . $dias . ' dias entre a primeira e a última'
                 . (count($lista) > 1 ? ' e mais ' . (count($lista) - 1) : '')];
         }
         // Concentração: por unidade e ano, sem inexigibilidade (concessionárias de luz e água seriam sempre as maiores).
@@ -1532,6 +1704,7 @@ final class Empresas
     /** O score do cache da área interna; refeito quando muda a edição da Receita, a extração do SIGA ou o Diário. */
     public static function riscosEmCache(bool $forcar = false): array
     {
+        if (self::$corte !== null) { return self::riscos(); }   // corte: nunca lê nem grava o cache
         return Interno::emCache('riscos-' . substr(sha1(self::versaoRiscos()), 0, 12), static fn () => self::riscos(), $forcar, 'riscos');
     }
 
@@ -1540,6 +1713,20 @@ final class Empresas
     {
         // 'em_duvida-1': o formato do item mudou com a migração 045; sem isto, o cache antigo (sem a chave) seria servido depois da publicação.
         // 'regras-fp-2': fracionamento de obras, aditivo sem número e casamento do prazo curto (A2, A3, A6) mudam o resultado sem mudar os dados.
+        // narrativa-1 (12/12/2026): item do contrato leva sancao_assinatura (RF-NAR-1); só apresentação, pontos e níveis iguais.
+        // regras-fp-16 (08/12/2026): termo de rescisão sozinho não é assinatura (sancionada_na_assinatura).
+        // regras-fp-21 (09/12/2026): concorrente_ligado_contato passa de 0 a 10, sem par com S.A., estatal, ente público ou capital de R$ 100 mi ou mais, sem sócio não dono, e no grupo de contato_mesmo_orgao (decisão do usuário).
+        // regras-fp-20 (08/12/2026): fatores concorrente_ligado_dono (25), concorrente_ligado_contato (contexto) e proposta_unica (contrato 5), dos participantes do SIGA, decisão do usuário.
+        // regras-fp-19 (08/12/2026): fator capital_irrisorio (empresa 10), decisão do usuário.
+        // regras-fp-18 (08/12/2026): prazo curto em pregão só de serviço (natureza_itens 'S' no PNCP): mínimo de 10 dias úteis, A7.
+        // regras-fp-17 (08/12/2026): aditivos sem número juntados pelo contrato citado no título; aditivo_apos_fim só compara com o anterior que tem fim.
+        // regras-fp-15 (08/12/2026): fator prorrogacoes_curtas (contrato 10), decisão do usuário.
+        // 'regras-fp-14' (08/12/2026): detalhe de sanção vigente mostra a que impede há mais tempo, e conta as demais.
+        // 'regras-fp-13' (08/12/2026): frases-padrão do SIGA ("conforme contrato em anexo") deixam de casar como mesmo objeto (PALAVRAS_GENERICAS_OBJETO).
+        // 'regras-fp-12' (08/12/2026): fator dispensa_em_serie (empresa 20, contrato 25), 13.979 como contratação direta e contrato só do SIGA na fila de contratos.
+        // 'regras-fp-11' (08/12/2026): decisão do usuário: sancionada_na_assinatura passa a 50 (violação objetiva basta sozinha para o nível alto).
+        // 'regras-fp-10' (08/12/2026): decisões 8 e 9: sucessão, ex-servidor, CNPJ divergente, empresa_alto/medio e rescisão viram contexto (peso 0).
+        // 'regras-fp-9' (08/12/2026): fracionamento por ramo, igualdade no teto e raízes ligadas por dono; valor fora da soma; nível alto exige convergência.
         // 'regras-fp-8' (26/11/2026): fator condenada_lei_12846 (CNEP, Lei 12.846) no grupo das sanções.
         // 'regras-fp-7' (26/11/2026): recem_aberta exige abertura antes do primeiro ato (abertura depois não conta).
         // 'regras-fp-6' (26/11/2026): a fila inclui as contratadas do SIGA sem contrato lido no Diário (origem 'siga').
@@ -1547,7 +1734,8 @@ final class Empresas
         // 'regras-fp-4' (26/11/2026): emergencial recontratado só pelo mesmo objeto e com prazo total acima do legal (ADI 6890).
         // 'regras-fp-3' (26/11/2026): calibragens 1 a 5 (situação com data de referência, vigência por regime, emergencial irregular, heterogêneo com
         // mínimo de 20, sócio sancionado só administrador) mudam o resultado sem mudar os dados. O score por contrato usa esta mesma versão.
-        return implode('|', ['em_duvida-1', 'natureza-1', 'regras-fp-8', 'orgaos-2',Banco::valor('SELECT MAX(edicao) FROM empresa_receita'), Banco::valor('SELECT MAX(data_extracao) FROM siga_extracao'),
+        return implode('|', ['em_duvida-1', 'natureza-1', 'regras-fp-21', 'narrativa-1', 'orgaos-2',Banco::valor('SELECT MAX(edicao) FROM empresa_receita'), Banco::valor('SELECT MAX(data_extracao) FROM siga_extracao'),
+            Banco::valor("SELECT MAX(carregado_em) FROM siga_extracao WHERE arquivo = 'LICITACOES'"),
             Banco::valor('SELECT COUNT(*) FROM empresa_vinculo'), Banco::valor('SELECT COUNT(*) FROM empresa_socio'), sha1(json_encode(self::PESOS)),
             // Marcar ou desfazer um falso positivo vale na hora, sem esperar o cron.
             Banco::valor("SELECT CONCAT(COUNT(*), '-', COALESCE(MAX(id), 0), '-', COALESCE(MAX(revogado), '')) FROM risco_revisao")]);
@@ -1903,7 +2091,7 @@ final class Empresas
     }
 
     /** Nomes de pessoas que podem aparecer no pacote: sócios das raízes (e das ligadas por vínculo) e os nomes dos detalhes de vínculo. */
-    private static function nomesDePessoas(string $raiz): array
+    public static function nomesDePessoas(string $raiz): array
     {
         $raizes = [$raiz];
         foreach (Banco::todos('SELECT raiz_a, raiz_b FROM empresa_vinculo WHERE raiz_a = ? OR raiz_b = ?', [$raiz, $raiz]) as $v) { array_push($raizes, $v['raiz_a'], $v['raiz_b']); }
@@ -2048,6 +2236,59 @@ final class Empresas
         return ['texto' => $texto, 'dados' => $dados, 'legenda' => array_column($feitos, 1, 0)];
     }
 
+    /**
+     * Três minutas (LAI, TCE-RJ, MP-RJ) a partir de um caso do score, para o analista revisar e copiar. O painel não envia nada.
+     * Só fatores que somam pontos e não foram marcados como falso positivo entram nos fatos; os de contexto (peso 0) vão numa seção à parte.
+     * Nenhuma pessoa física sai com nome nem CPF: sócios e nomes de vínculo viram "Pessoa A", "Pessoa B"...; a legenda é só para a tela restrita.
+     * $riscos: o retorno de riscos() (empresa) ou riscosContratos() (contrato); sem ele, o do cache.
+     *
+     * @return array{lai: string, tce: string, mp: string, legenda: array<string,string>}
+     * @throws InvalidArgumentException alvo ou caso que não existem no score
+     */
+    public static function minutas(string $alvo, string $chave, ?array $riscos = null): array
+    {
+        if (!isset(self::REVISAO_FATORES[$alvo])) { throw new InvalidArgumentException('Alvo inválido.'); }
+        $chave = trim($chave);
+        $pesos = self::REVISAO_FATORES[$alvo];
+        $riscos ??= $alvo === 'empresa' ? self::riscosEmCache() : self::riscosContratosEmCache();
+        $caso = null;
+        foreach ($riscos['itens'] as $i) {
+            if (($alvo === 'empresa' ? (string)$i['raiz'] : $i['chave']) === $chave) { $caso = $i; break; }
+        }
+        if (!$caso) { throw new InvalidArgumentException('Caso não encontrado no score.'); }
+        $fatos = $contexto = [];
+        foreach ($caso['fatores'] as $k => $detalhe) {
+            $linha = '- ' . $pesos[$k][1] . ' (fonte: ' . $pesos[$k][2] . '): ' . $detalhe;
+            if ($pesos[$k][0] > 0) { $fatos[$k] = $linha; } else { $contexto[$k] = $linha; }
+        }
+        $aviso = 'Minuta para revisão humana. Indício para verificação, não acusação.';
+        $quem = $alvo === 'empresa'
+            ? ['Empresa: ' . $caso['nome'], 'CNPJ: ' . self::cnpjFormatado($caso['cnpj'])]
+            : ['Contrato: ' . ucfirst((string)$caso['tipo']) . ' ' . $caso['numero'], 'Processo: ' . ($caso['processo'] ?: 'não informado'), 'Órgão: ' . $caso['orgao_nome'],
+                'Empresa contratada: ' . $caso['empresa'], 'CNPJ: ' . self::cnpjFormatado($caso['cnpj'])];
+        $bloco = static fn(string $titulo, array $linhas): string => "\n\n" . $titulo . "\n" . ($linhas ? implode("\n", $linhas) : '- Nenhum.');
+        $base = $aviso . $bloco('Identificação', array_map(static fn($l) => '- ' . $l, $quem)) . $bloco('Fatos observados', $fatos);
+        $ctx = $contexto ? $bloco('Contexto (não soma pontos)', $contexto) : '';
+        $r = static fn(string $k, int $i): string => self::ROTEIRO[$alvo][$k][$i];
+        $fim = "\n";
+
+        $lai = $base . $ctx . $bloco('Pedido (Lei 12.527/2011, Lei de Acesso à Informação)',
+            array_map(static fn($k) => '- Sobre "' . $pesos[$k][1] . '": ' . $r($k, 1) . ' (onde: ' . $r($k, 2) . ').', array_keys($fatos)))
+            . "\n\nSolicito cópia ou acesso aos documentos acima, no prazo da lei." . $fim;
+        $tce = $base . $ctx . $bloco('Explicações legítimas ainda não afastadas', array_map(static fn($k) => '- ' . $pesos[$k][1] . ': ' . $r($k, 0), array_keys($fatos)))
+            . "\n\nPedido\nSolicito a apuração dos fatos acima, com a verificação das explicações legítimas listadas."
+            . "\n\nObservação\nO TCE-RJ fiscaliza o Estado do Rio de Janeiro. Fatos da prefeitura da capital são com o TCMRio." . $fim;
+        $mp = $base . $ctx
+            . "\n\nRessalva\nEsta notícia só cabe se houver indício de crime ou de ato de improbidade administrativa; sem isso, a via é o pedido de informação ou a representação ao tribunal de contas."
+            . " Se a autoridade envolvida tem foro por prerrogativa de função, a notícia vai à Procuradoria-Geral de Justiça (PGJ)."
+            . $bloco('Explicações legítimas ainda não afastadas', array_map(static fn($k) => '- ' . $pesos[$k][1] . ': ' . $r($k, 0), array_keys($fatos))) . $fim;
+
+        $mapa = self::mapaNomes(self::nomesDePessoas((string)$caso['raiz']));
+        $feitos = [];
+        $limpa = static function (string $t) use ($mapa, &$feitos): string { return self::trocarNomes($t, $mapa, $feitos); };
+        return ['lai' => $limpa($lai), 'tce' => $limpa($tce), 'mp' => $limpa($mp), 'legenda' => array_column($feitos, 1, 0)];
+    }
+
     /** Detalhe do fator da Lei 12.846: a condenação mais recente (a lista vem da mais recente) e "e mais N". Puro. */
     public static function detalheCondenacao(array $lista): string
     {
@@ -2057,17 +2298,142 @@ final class Empresas
             . (count($lista) > 1 ? ' e mais ' . (count($lista) - 1) : '');
     }
 
-    /** Alto, médio ou baixo. */
+    /** Alto, médio ou baixo, só pelos pontos (a "faixa"; pn_limites() lê os cortes daqui). O nível mostrado é nivel(), que também olha a convergência. */
     public static function nivelRisco(int $pontos): string
     {
         return $pontos >= 50 ? 'alto' : ($pontos >= 25 ? 'medio' : 'baixo');
+    }
+
+    /** Roteiro de verificação por fator (F3): [explicação legítima provável, o que resolve, onde]. Fonte: docs/indicios/roteiro-verificacao.md; um teste confere a cobertura de PESOS e PESOS_CONTRATO. */
+    public const ROTEIRO = [
+        'empresa' => [
+            'sancao_vigente' => ['A sanção pode ter sido suspensa por decisão judicial ou administrativa ainda não lançada no cadastro', 'Situação atual da sanção e, se houver, a decisão que a suspendeu; data de cada contratação diante da vigência', 'CEIS/CNEP (Portal da Transparência), SIGA (sanções) e o processo sancionador'],
+            'condenada_lei_12846' => ['A condenação pode ser de outro ente e de fato antigo, sem relação com o Estado; pode haver acordo de leniência', 'Decisão do PAR, data, ato lesivo (art. 5º) e se há acordo de leniência ou recurso', 'CNEP e o órgão que conduziu o PAR'],
+            'sancao_outro_ente' => ['Impedimento de prefeitura ou de outro estado, em regra, só vale para quem sancionou (Lei 14.133, art. 156, §§ 4º e 5º)', 'Abrangência da sanção e o motivo; se o motivo também se aplica a contratos do Estado', 'CEIS/CNEP e o processo do ente que sancionou'],
+            'sancao_anterior' => ['Sanção já cumprida; a empresa pode ter corrigido a conduta', 'Motivo da sanção antiga e se o mesmo problema se repete nos contratos atuais', 'CEIS/CNEP e SIGA'],
+            'socio_sancionado' => ['Homônimo, ou o sócio já saiu da gestão', 'Quadro de sócios na data do contrato e documento do sócio na sanção (CPF mascarado bate?)', 'Receita (QSA), CEIS/CNEP e a linha do tempo societária da ficha'],
+            'sucede_sancionada' => ['Troca regular de CNPJ (fusão, reorganização) sem intenção de escapar da sanção', 'Atos societários da nova empresa, data de abertura diante da sanção da antiga, sócios e endereço em comum', 'Junta Comercial, Receita e a ficha das duas empresas'],
+            'sucessao' => ['Reorganização societária ou mudança de nome comum no mercado (contexto, não soma pontos)', 'Atos societários e se a antiga deixou contratos ou obrigações pendentes', 'Junta Comercial e Receita'],
+            'servidor_mesmo' => ['Homônimo: nome igual não é a mesma pessoa', 'Confirmação de identidade (CPF completo, só em canal oficial) e vínculo funcional na data do contrato; Lei 14.133, art. 9º, § 1º', 'Recursos humanos do órgão (pedido oficial) e Diário (nomeação e exoneração)'],
+            'servidor' => ['Homônimo, ou servidor de órgão sem relação com o contrato', 'Mesma confirmação de identidade; órgão e cargo do servidor', 'Diário e recursos humanos do órgão'],
+            'ex_servidor' => ['Ex-servidor pode ser sócio de empresa (contexto, não soma pontos)', 'Data da exoneração diante da contratação; quarentena se for cargo de direção', 'Diário'],
+            'socio_mesmo_orgao' => ['Grupo econômico legítimo, em que cada empresa disputa de fato', 'Se as duas empresas disputaram o mesmo certame entre si; propostas e vencedores', 'Atas e propostas no processo (SEI) e no PNCP'],
+            'contato_mesmo_orgao' => ['Prédio comercial, coworking ou contador comum', 'Se o endereço é sala própria ou de escritório compartilhado; se as empresas disputaram juntas', 'Receita (estabelecimento) e o processo'],
+            'capital_irrisorio' => ['Capital antigo nunca atualizado, empresa de serviço com pouco ativo, ou o valor do SIGA é estimado de ata ou plurianual', 'Capital e patrimônio líquido na data da proposta (balanço exigido no edital, Lei 14.133, art. 69)', 'Edital, ata da sessão e Receita'],
+            'concorrente_ligado_dono' => ['Consórcio ou grupo econômico declarado, filial que disputa por conta própria, endereço de contador ou de prédio comercial', 'Ata da sessão e mapa de lances: as ligadas disputaram de fato (lances), uma desistiu para a outra vencer, preços em degrau?', 'SIGA (ata e mapa de lances), Receita (quadro de sócios)'],
+            'concorrente_ligado_contato' => ['Consórcio ou grupo econômico declarado, filial que disputa por conta própria, escritório de contabilidade, prédio comercial ou condomínio logístico', 'Ata da sessão e mapa de lances: as ligadas disputaram de fato (lances), uma desistiu para a outra vencer, preços em degrau?', 'SIGA (ata e mapa de lances), Receita (quadro de sócios)'],
+            'recem_aberta' => ['Empresa nova que nasceu de profissionais já experientes, ou MEI', 'Atestados de capacidade técnica apresentados na habilitação e quem os emitiu', 'Processo de contratação (SEI)'],
+            'situacao' => ['Erro cadastral ou regularização em andamento', 'Situação na data de cada contratação e certidões de regularidade apresentadas', 'Receita (comprovante com data) e o processo'],
+            'cnpj_divergente' => ['Erro de digitação do órgão na publicação (contexto, não soma pontos)', 'Contrato assinado com o CNPJ correto', 'Processo (SEI) e Diário'],
+            'valor_alto' => ['Materialidade: empresa grande, não indício (contexto, não soma pontos)', 'Serve para decidir a prioridade entre casos com os mesmos sinais', 'SIGA'],
+            'valor_medio' => ['Materialidade: empresa grande, não indício (contexto, não soma pontos)', 'Serve para decidir a prioridade entre casos com os mesmos sinais', 'SIGA'],
+            'fracionamento' => ['Compras de itens realmente diferentes, demanda imprevisível, ou parcelamento justificado em estudo', 'Plano de contratações anual (PCA), estudo técnico preliminar e a justificativa de cada dispensa; se a soma anual do ramo foi conferida', 'Processo de cada dispensa (SEI), PCA do órgão e SIGA'],
+            'concentracao' => ['Mercado com poucos fornecedores, ou contrato único grande licitado com disputa', 'Quantas empresas disputaram; se foi licitação ou contratação direta', 'Atas, PNCP e SIGA'],
+            'escalada' => ['Primeira compra de teste seguida de contrato grande licitado', 'Modalidade do contrato grande e quantos concorrentes teve', 'Processo (SEI), PNCP'],
+            'heterogeneo' => ['Distribuidora ou empresa de serviços gerais com atuação ampla', 'CNAEs da empresa e atestados para cada área contratada', 'Receita (CNAE principal e secundários) e o processo'],
+            'dispensa_em_serie' => ['Serviço contínuo contratado por dispensa enquanto a licitação não termina, com justificativa no processo', 'Justificativa de cada dispensa, o andamento da licitação do serviço e por que não terminou; o mesmo objeto nas três', 'Processo de cada dispensa (SEI) e SIGA'],
+        ],
+        'contrato' => [
+            'sancionada_na_assinatura' => ['Sanção suspensa por decisão judicial na data, ou cadastro atrasado', 'Certidão de sanções juntada no processo na data da assinatura e a decisão que suspendeu a sanção', 'Processo (SEI), CEIS/CNEP e SIGA'],
+            'concorrente_ligado_dono' => ['Consórcio ou grupo econômico declarado, filial que disputa por conta própria, endereço de contador ou de prédio comercial', 'Ata da sessão e mapa de lances: as ligadas disputaram de fato (lances), uma desistiu para a outra vencer, preços em degrau?', 'SIGA (ata e mapa de lances), Receita (quadro de sócios)'],
+            'concorrente_ligado_contato' => ['Consórcio ou grupo econômico declarado, filial que disputa por conta própria, escritório de contabilidade, prédio comercial ou condomínio logístico', 'Ata da sessão e mapa de lances: as ligadas disputaram de fato (lances), uma desistiu para a outra vencer, preços em degrau?', 'SIGA (ata e mapa de lances), Receita (quadro de sócios)'],
+            'proposta_unica' => ['Objeto muito específico, mercado pequeno, exclusividade ME/EPP', 'Publicidade do edital, prazo, exigências de habilitação restritivas, pesquisa de preço', 'Edital e ata no SIGA'],
+            'empresa_alto' => ['Os sinais são da empresa, não deste contrato (contexto, não soma pontos)', 'Abrir a ficha da empresa e ver se algum sinal dela toca este contrato', 'Ficha da empresa no painel'],
+            'empresa_medio' => ['Os sinais são da empresa, não deste contrato (contexto, não soma pontos)', 'Abrir a ficha da empresa e ver se algum sinal dela toca este contrato', 'Ficha da empresa no painel'],
+            'emergencial_irregular' => ['Nova emergência, de outra causa (STF, ADI 6890), e não a mesma prorrogada', 'Justificativa de cada emergencial e se a causa é a mesma; prazo total', 'Processo de cada contratação (SEI) e Diário'],
+            'dispensa_em_serie' => ['Serviço contínuo contratado por dispensa enquanto a licitação não termina, com justificativa no processo', 'Justificativa de cada dispensa, o andamento da licitação do serviço e por que não terminou; o mesmo objeto nas três', 'Processo de cada dispensa (SEI) e SIGA'],
+            'emergencial' => ['Emergência real e documentada', 'Justificativa da emergência, o fato que a causou e o prazo', 'Processo (SEI)'],
+            'contratacao_direta' => ['Dispensa ou inexigibilidade prevista em lei para o caso', 'Inciso legal usado e a justificativa; pesquisa de preços', 'Processo (SEI) e PNCP'],
+            'aditivo_apos_fim' => ['Data lida do texto do Diário com erro, ou aditivo assinado antes e publicado depois', 'Data de assinatura do aditivo e a vigência anterior no processo', 'Processo (SEI) e Diário'],
+            'pago_acima' => ['Reajuste ou aditivo não publicado no Diário', 'Termos aditivos e apostilamentos no processo; notas de empenho', 'Processo (SEI) e SIAFE-Rio'],
+            'vigencia_longa' => ['Serviço continuado com prorrogação permitida pela lei do contrato', 'Regime do contrato (8.666 ou 14.133) e a justificativa de cada prorrogação', 'Processo (SEI)'],
+            'muitos_aditivos' => ['Contrato longo com reajustes anuais e repactuações', 'Objeto de cada aditivo: prazo, reajuste ou acréscimo de quantidade (acima de 25% exige justificativa)', 'Processo (SEI) e Diário'],
+            'prorrogacoes_curtas' => ['Contrato-ponte enquanto a nova licitação termina; retomada de contrato suspenso; obra atrasada por chuva ou desapropriação', 'Justificativa de cada prorrogação e o andamento da nova licitação ou seleção', 'Processo (SEI) e Diário'],
+            'rescindido' => ['Rescisão amigável ou por fim da necessidade (contexto, não soma pontos)', 'Motivo da rescisão e se houve penalidade', 'Diário e processo'],
+            'valor_alto' => ['Materialidade, não indício (contexto, não soma pontos)', 'Prioridade entre casos com os mesmos sinais', 'SIGA'],
+            'valor_medio' => ['Materialidade, não indício (contexto, não soma pontos)', 'Prioridade entre casos com os mesmos sinais', 'SIGA'],
+            'prazo_curto' => ['Pregão de bens com o prazo mínimo exato, ou republicação do edital', 'Data da publicação do edital, data da abertura e o tipo de objeto (bens, serviço comum, obra)', 'PNCP e o edital'],
+        ],
+    ];
+
+    /**
+     * As três perguntas da triagem (decisão 5, usuário, 08/12/2026; estudo-licitacoes-rj.md), só as chaves e um texto neutro. Decisão 5 revista pelo
+     * usuário em 12/12/2026: concentração e crescimento não medem preço; o texto por escopo está em PERGUNTAS_TEXTO e o preço é nota à parte (PERGUNTA_PRECO).
+     * Só texto mostrado: as chaves A/B/C, os mapas por fator e a regra de nível não mudam.
+     */
+    public const PERGUNTAS = ['A' => 'Deveria ter sido licitado?', 'B' => 'Quem está por trás?', 'C' => 'Concentrou ou cresceu demais?'];
+
+    /** O texto de cada pergunta por escopo (empresa ou contrato). */
+    public const PERGUNTAS_TEXTO = [
+        'empresa' => ['A' => 'Deveria ter sido licitado?', 'B' => 'Quem está por trás?', 'C' => 'Esta empresa ficou com fatia grande ou crescente da unidade?'],
+        'contrato' => ['A' => 'Deveria ter sido licitado?', 'B' => 'Quem está por trás?', 'C' => 'O contrato cresceu além do previsto?'],
+    ];
+
+    /** A pergunta de preço: não pontua, não tem letra e não entra na contagem das três. A resposta é fixa. */
+    public const PERGUNTA_PRECO = 'Há preço comparável para o mesmo item?';
+    public const RESPOSTA_PRECO = 'Pergunta em aberto: o score não compara preço. Sem referência de preço para o mesmo item, não dá para dizer se está caro.';
+
+    /** Fator da empresa => pergunta (A, B ou C); null = contexto ou qualidade de dado, sem pergunta. Todo fator de PESOS tem de estar aqui (teste). */
+    public const PERGUNTAS_EMPRESA = [
+        'fracionamento' => 'A', 'dispensa_em_serie' => 'A',
+        'sancao_vigente' => 'B', 'condenada_lei_12846' => 'B', 'sancao_outro_ente' => 'B', 'sancao_anterior' => 'B', 'socio_sancionado' => 'B',
+        'sucede_sancionada' => 'B', 'servidor_mesmo' => 'B', 'servidor' => 'B', 'socio_mesmo_orgao' => 'B',
+        'contato_mesmo_orgao' => 'B', 'recem_aberta' => 'B', 'capital_irrisorio' => 'B', 'situacao' => 'B', 'heterogeneo' => 'B',
+        'concorrente_ligado_dono' => 'B', 'concorrente_ligado_contato' => 'B',
+        'concentracao' => 'C', 'escalada' => 'C',
+        'valor_alto' => null, 'valor_medio' => null, 'cnpj_divergente' => null, 'sucessao' => null, 'ex_servidor' => null,
+    ];
+
+    /** Fator do contrato => pergunta; mesmas regras de PERGUNTAS_EMPRESA, para PESOS_CONTRATO. */
+    public const PERGUNTAS_CONTRATO = [
+        'emergencial_irregular' => 'A', 'dispensa_em_serie' => 'A', 'emergencial' => 'A', 'contratacao_direta' => 'A', 'prazo_curto' => 'A',
+        'sancionada_na_assinatura' => 'B', 'concorrente_ligado_dono' => 'B', 'concorrente_ligado_contato' => 'B', 'proposta_unica' => 'A',
+        'pago_acima' => 'C', 'aditivo_apos_fim' => 'C', 'muitos_aditivos' => 'C', 'prorrogacoes_curtas' => 'C', 'vigencia_longa' => 'C',
+        'valor_alto' => null, 'valor_medio' => null, 'rescindido' => null, 'empresa_alto' => null, 'empresa_medio' => null,
+    ];
+
+    /** Violação objetiva (fato verificável, não inferência): sozinha, com 50 pontos ou mais, já basta para o nível alto. */
+    public const VIOLACAO_OBJETIVA = ['empresa' => ['sancao_vigente'], 'contrato' => ['sancionada_na_assinatura', 'emergencial_irregular']];
+
+    /**
+     * Os fatores agrupados pelas perguntas que respondem: ['A' => [fatores], 'B' => [...], 'C' => [...]]. $fatores: lista de chaves ou chave => detalhe.
+     * $escopo: 'empresa' ou 'contrato'. Fator sem pergunta (contexto) não entra. Pura.
+     */
+    public static function perguntasDe(array $fatores, string $escopo): array
+    {
+        $mapa = $escopo === 'contrato' ? self::PERGUNTAS_CONTRATO : self::PERGUNTAS_EMPRESA;
+        $saida = ['A' => [], 'B' => [], 'C' => []];
+        foreach (array_is_list($fatores) ? $fatores : array_keys($fatores) as $k) {
+            if (($p = $mapa[$k] ?? null) !== null) { $saida[$p][] = $k; }
+        }
+        return $saida;
+    }
+
+    /**
+     * Nível mostrado: a faixa dos pontos (nivelRisco), mas "alto" só com 50 pontos ou mais E sinais de pelo menos duas perguntas diferentes OU uma
+     * violação objetiva (VIOLACAO_OBJETIVA). Pontos de alto sem isso ficam em médio. $fatoresQueContam: lista de chaves ou chave => detalhe. Pura.
+     */
+    public static function nivel(int $pontos, array $fatoresQueContam, string $escopo): string
+    {
+        $faixa = self::nivelRisco($pontos);
+        if ($faixa !== 'alto') { return $faixa; }
+        $chaves = array_is_list($fatoresQueContam) ? $fatoresQueContam : array_keys($fatoresQueContam);
+        $convergem = count(array_filter(self::perguntasDe($chaves, $escopo))) >= 2;
+        return $convergem || array_intersect($chaves, self::VIOLACAO_OBJETIVA[$escopo] ?? []) ? 'alto' : 'medio';
+    }
+
+    /** As letras das perguntas respondidas pelos fatores, em ordem (['A', 'B']). */
+    public static function letrasPerguntas(array $fatores, string $escopo): array
+    {
+        return array_keys(array_filter(self::perguntasDe($fatores, $escopo)));
     }
 
     /** Os fatores que contam: em cada grupo (sanção, sucessão, sócio servidor, valor), só o mais grave. */
     public static function fatoresQueContam(array $fatores): array
     {
         return self::soOMaisGrave($fatores, [['sancao_vigente', 'condenada_lei_12846', 'sancao_outro_ente', 'sancao_anterior'], ['sucede_sancionada', 'sucessao'],
-            ['servidor_mesmo', 'servidor', 'ex_servidor'], ['valor_alto', 'valor_medio']]);
+            ['servidor_mesmo', 'servidor', 'ex_servidor'], ['valor_alto', 'valor_medio'], ['concorrente_ligado_dono', 'concorrente_ligado_contato'],
+            ['concorrente_ligado_contato', 'contato_mesmo_orgao']]);
     }
 
     /** Soma dos fatores que contam (teto 100). $fatores: chave de PESOS => detalhe. Puro, para testar os pesos. */
@@ -2153,6 +2519,196 @@ final class Empresas
         return in_array($natureza, ['2151', '1210', '1228'], true) || preg_match('/^cons[óo]rcio/iu', $nome) === 1;
     }
 
+    /** Status da licitação do SIGA que indicam resultado (itens com vencedor): Homologado e Homologado Parcial; Adjudicado é o resultado das concorrências, tomadas de preços e convites antigos. */
+    private const STATUS_RESULTADO = ['Homologado', 'Homologado Parcial', 'Adjudicado'];
+
+    /** Modalidade competitiva (pregão, concorrência, tomada de preços ou convite); a dispensa eletrônica já é contratação direta e fica de fora da proposta única. Entrada sem acento. */
+    private static function modalidadeCompetitiva(?string $modalidade): bool
+    {
+        return preg_match('/^(preg|concorr|tomada|convite)/', self::semAcento((string)$modalidade)) === 1;
+    }
+
+    /**
+     * Classe do vínculo de cada par de raízes (raiz_a < raiz_b) para os fatores de concorrente ligado: 'a|b' => [classe, rótulos].
+     * 'dono': sócio dono nas duas (donoNasDuas, o mesmo critério do fracionamento societário e de vinculosInterno) ou sociedade (uma é sócia da outra).
+     * 'contato': só endereço, telefone ou e-mail, sem S.A., estatal nem capital de R$ 100 milhões ou mais; sócio sem ser dono nas duas (diretor, conselheiro: estrutura normal de S.A.) não é vínculo de nenhuma classe. Duas consultas, sem laço por empresa.
+     */
+    private static function paresLigados(): array
+    {
+        $dono = [];
+        foreach (Banco::todos("SELECT raiz_a, raiz_b, detalhe FROM empresa_vinculo_detalhe WHERE tipo = 'socio'") as $d) {
+            if (self::donoNasDuas((string)$d['detalhe'])) { $dono[$d['raiz_a'] . '|' . $d['raiz_b']] = true; }
+        }
+        // regras-fp-21: S.A. (2046, 2054), empresa pública (2011), economia mista (2038), ente público (1xxx) e capital de R$ 100 milhões ou mais dividem endereço e telefone por estrutura; o par só de contato não vale (o de dono vale).
+        $estrutural = [];
+        foreach (Banco::todos("SELECT raiz FROM empresa_receita WHERE natureza IN ('2046', '2054', '2011', '2038') OR natureza LIKE '1%' OR capital_social >= 100000000") as $n) { $estrutural[$n['raiz']] = true; }
+        $pares = [];
+        foreach (Banco::todos('SELECT raiz_a, raiz_b, GROUP_CONCAT(tipo ORDER BY tipo) AS tipos FROM empresa_vinculo GROUP BY raiz_a, raiz_b') as $p) {
+            $k = $p['raiz_a'] . '|' . $p['raiz_b'];
+            $tipos = explode(',', (string)$p['tipos']);
+            $rot = [];
+            if (isset($dono[$k])) { $rot[] = 'sócio dono nas duas'; }
+            if (in_array('sociedade', $tipos, true)) { $rot[] = 'sociedade'; }
+            if ($rot) { $pares[$k] = ['dono', $rot]; continue; }
+            foreach (['endereco' => 'endereço', 'telefone' => 'telefone', 'email' => 'e-mail'] as $t => $r) {
+                if (in_array($t, $tipos, true)) { $rot[] = $r; }
+            }
+            if ($rot && !isset($estrutural[$p['raiz_a']]) && !isset($estrutural[$p['raiz_b']])) { $pares[$k] = ['contato', $rot]; }
+        }
+        return $pares;
+    }
+
+    /**
+     * Itens de licitações do SIGA (com resultado) em que as DUAS raízes de um par ligado (empresa_vinculo) participaram. Uma consulta agregada, que parte dos pares
+     * e usa os índices de siga_participante (raiz; licitação e item); STRAIGHT_JOIN fixa a ordem (a licitação por último, só nos itens já em comum: metade do tempo na base local).
+     * Linhas compactas (HostGator, 512 MB): [a, b, lic, item, va, vb (quem venceu), ca, cb (CNPJs)], uma por par e item; os dados da licitação vão à parte, por id.
+     * @return array{0: list<array>, 1: array<int, array{0:string,1:string,2:string}>} [linhas, licitação => [numero, unidade, data Y-m-d]]
+     * Tabela ausente (migração 058 ainda não aplicada): sem disputas, o score segue sem os fatores novos.
+     */
+    private static function disputasLigadas(): array
+    {
+        // Memória do processo: riscos() e riscosContratos() rodam juntos no cron e a consulta é a parte cara (cerca de 10 a 20 s de MySQL na base local).
+        // ponytail: chave = versaoRiscos() (contagem de vínculos, carga das licitações, pesos); carga nova dos participantes sem mudar isso só vale no processo seguinte.
+        static $memo = null;
+        $chave = self::versaoRiscos() . '|' . self::$corte;   // com corte, o resultado é outro: a chave leva a data
+        if ($memo !== null && $memo[0] === $chave) { return $memo[1]; }
+        return ($memo = [$chave, self::consultarDisputasLigadas()])[1];
+    }
+
+    private static function consultarDisputasLigadas(): array
+    {
+        $status = "'" . implode("', '", self::STATUS_RESULTADO) . "'";
+        $linhas = []; $info = [];
+        try {
+            $q = Banco::pdo()->query('SELECT v.raiz_a, v.raiz_b, p1.id_licitacao, p1.id_item, MAX(p1.vencedor), MAX(p2.vencedor), MIN(p1.cnpj), MIN(p2.cnpj)'
+                . ' FROM (SELECT DISTINCT raiz_a, raiz_b FROM empresa_vinculo) v'
+                . ' STRAIGHT_JOIN siga_participante p1 ON p1.raiz = v.raiz_a'
+                . ' STRAIGHT_JOIN siga_participante p2 ON p2.id_licitacao = p1.id_licitacao AND p2.id_item = p1.id_item AND p2.raiz = v.raiz_b'
+                . ' STRAIGHT_JOIN siga_licitacao l ON l.id = p1.id_licitacao'
+                . ' WHERE l.status IN (' . $status . ') AND ' . self::ate('COALESCE(l.homologacao, l.abertura, l.publicacao)') . ' GROUP BY v.raiz_a, v.raiz_b, p1.id_licitacao, p1.id_item');
+            $q->setFetchMode(PDO::FETCH_NUM);
+            foreach ($q as $l) {
+                $linhas[] = [(string)$l[0], (string)$l[1], (int)$l[2], (int)$l[3], (int)$l[4], (int)$l[5], (string)$l[6], (string)$l[7]];
+                $info[(int)$l[2]] = true;
+            }
+            foreach (array_chunk(array_keys($info), 1000) as $lote) {
+                foreach (Banco::todos('SELECT id, numero, unidade, COALESCE(homologacao, abertura, publicacao) AS data FROM siga_licitacao WHERE id IN (' . implode(',', array_fill(0, count($lote), '?')) . ')', $lote) as $l) {
+                    $info[(int)$l['id']] = [(string)$l['numero'], (string)$l['unidade'], $l['data'] === null ? '' : substr((string)$l['data'], 0, 10)];
+                }
+            }
+        } catch (PDOException $e) {
+            return [[], []];
+        }
+        return [$linhas, $info];
+    }
+
+    /**
+     * Disputas ligadas vistas de quem venceu: raiz vencedora => classe ('dono' ou 'contato') => itens disputados, licitações, itens vencidos, rótulos do vínculo dos itens
+     * vencidos e a licitação mais recente entre as vencidas. $raizes: só estas raízes (chaves) contam como vencedoras. Pura sobre o que disputasLigadas e paresLigados devolvem.
+     */
+    private static function agruparLigadas(array $disputas, array $infoLic, array $pares, array $raizes): array
+    {
+        $g = [];
+        foreach ($disputas as [$a, $b, $lic, $item, $va, $vb, $ca, $cb]) {
+            $par = $pares[$a . '|' . $b] ?? null;
+            if (!$par) { continue; }
+            [$classe, $rot] = $par;
+            $ik = $lic . '|' . $item;
+            [$numero, $unidade, $data] = $infoLic[$lic] ?? ['', '', ''];
+            foreach ([[$a, $va, $cb], [$b, $vb, $ca]] as [$w, $venceu, $cnpjOutra]) {
+                if (!isset($raizes[$w])) { continue; }
+                $x = &$g[$w][$classe];
+                $x ??= ['itens' => [], 'lics' => [], 'venceu' => [], 'rot' => [], 'ult' => null];
+                $x['itens'][$ik] = true;
+                $x['lics'][$lic] = true;
+                if ($venceu) {
+                    $x['venceu'][$ik] = true;
+                    foreach ($rot as $r) { $x['rot'][$r] = true; }
+                    if ($x['ult'] === null || [$data, $lic] > [$x['ult']['data'], $x['ult']['lic']]) {
+                        $x['ult'] = ['data' => $data, 'lic' => $lic, 'numero' => $numero, 'unidade' => $unidade, 'cnpj' => $cnpjOutra];
+                    }
+                }
+                unset($x);
+            }
+        }
+        return $g;
+    }
+
+    /** Detalhe do fator de concorrente ligado: de uma classe de agruparLigadas com pelo menos um item vencido. Sem nome de pessoa nem valor do contato; a outra empresa só pelo CNPJ. */
+    private static function detalheLigada(array $x): string
+    {
+        $n = count($x['itens']); $m = count($x['lics']); $u = $x['ult'];
+        return 'disputou ' . $n . ($n === 1 ? ' item' : ' itens') . ' em ' . $m . ($m === 1 ? ' licitação' : ' licitações') . ' do SIGA com empresa ligada ('
+            . implode(', ', array_keys($x['rot'])) . ') e venceu ' . count($x['venceu']) . '; a mais recente: ' . $u['numero'] . ', ' . $u['unidade'] . ', ' . self::dataBr($u['data'])
+            . '; empresa ligada: ' . self::cnpjFormatado($u['cnpj']);
+    }
+
+    /**
+     * Licitações do SIGA (com resultado) ligadas a processos por siga_licitacao_processo e, das competitivas, quantos itens cada raiz venceu e quantos desses tiveram um só
+     * participante. Em lotes pela chave indexada; só agregados voltam (HostGator, 512 MB). Participante sem CNPJ válido não está na carga: "um só participante" é "um só com CNPJ".
+     * @param list<string> $processos processos em dígitos (como siga_contrato.processo_digitos)
+     * @return array{0: array<string, list<array>>, 1: array<string, array{venceu:int,unicos:int}>} [processo => licitações], ['id|raiz' => itens vencidos e únicos]
+     */
+    private static function licitacoesDosProcessos(array $processos): array
+    {
+        $lics = []; $venc = [];
+        $status = "'" . implode("', '", self::STATUS_RESULTADO) . "'";
+        try {
+            foreach (array_chunk(array_values(array_unique($processos)), 1000) as $lote) {
+                $ids = [];
+                foreach (Banco::todos('SELECT lp.processo_digitos AS p, l.id, l.numero, l.unidade, l.modalidade, COALESCE(l.homologacao, l.abertura, l.publicacao) AS data'
+                    . ' FROM siga_licitacao_processo lp JOIN siga_licitacao l ON l.id = lp.id_licitacao WHERE l.status IN (' . $status . ')'
+                    . ' AND lp.processo_digitos IN (' . implode(',', array_fill(0, count($lote), '?')) . ')', $lote) as $l) {
+                    $competitiva = self::modalidadeCompetitiva($l['modalidade']);
+                    $lics[$l['p']][] = ['id' => (int)$l['id'], 'numero' => (string)$l['numero'], 'unidade' => (string)$l['unidade'], 'modalidade' => (string)$l['modalidade'],
+                        'data' => $l['data'] === null ? '' : substr((string)$l['data'], 0, 10), 'competitiva' => $competitiva];
+                    if ($competitiva) { $ids[(int)$l['id']] = true; }
+                }
+                foreach (array_chunk(array_keys($ids), 1000) as $loteIds) {
+                    $in = implode(',', array_fill(0, count($loteIds), '?'));
+                    foreach (Banco::todos('SELECT w.id_licitacao AS lic, w.raiz, COUNT(*) AS venceu, SUM(c.n = 1) AS unicos FROM'
+                        . ' (SELECT DISTINCT id_licitacao, id_item, raiz FROM siga_participante WHERE vencedor = 1 AND id_licitacao IN (' . $in . ')) w'
+                        . ' JOIN (SELECT id_licitacao, id_item, COUNT(DISTINCT raiz) AS n FROM siga_participante WHERE id_licitacao IN (' . $in . ') GROUP BY id_licitacao, id_item) c'
+                        . ' ON c.id_licitacao = w.id_licitacao AND c.id_item = w.id_item GROUP BY w.id_licitacao, w.raiz', array_merge($loteIds, $loteIds)) as $v) {
+                        $venc[$v['lic'] . '|' . $v['raiz']] = ['venceu' => (int)$v['venceu'], 'unicos' => (int)$v['unicos']];
+                    }
+                }
+            }
+        } catch (PDOException $e) {
+            return [[], []];
+        }
+        return [$lics, $venc];
+    }
+
+    /**
+     * Os três fatores dos participantes do SIGA para UM contrato: só nas licitações ligadas ao contrato pelo processo ($lics), com a raiz da contratada como vencedora de algum item.
+     * Sem licitação casada, nada é avaliado. proposta_unica: nas licitações competitivas, todo item vencido pela raiz teve um só participante.
+     * @param list<array> $lics licitações do processo (licitacoesDosProcessos)
+     * @param array $venc ['id|raiz' => venceu, unicos] (licitacoesDosProcessos)
+     * @param array $porLic licitação => disputas ligadas (linhas de disputasLigadas agrupadas pela licitação)
+     * @param array $infoLic licitação => [numero, unidade, data] (disputasLigadas)
+     * @return array<string,string> fator => detalhe
+     */
+    private static function fatoresDaLicitacao(array $lics, string $raiz, array $venc, array $porLic, array $infoLic, array $pares): array
+    {
+        $saida = [];
+        $linhas = [];
+        foreach ($lics as $l) { foreach ($porLic[$l['id']] ?? [] as $d) { $linhas[] = $d; } }
+        $g = $linhas ? self::agruparLigadas($linhas, $infoLic, $pares, [$raiz => true])[$raiz] ?? [] : [];
+        foreach (['dono' => 'concorrente_ligado_dono', 'contato' => 'concorrente_ligado_contato'] as $classe => $fator) {
+            if (!empty($g[$classe]['venceu'])) { $saida[$fator] = self::detalheLigada($g[$classe]); }
+        }
+        $venceu = 0; $unicos = 0; $usadas = [];
+        foreach ($lics as $l) {
+            $v = $l['competitiva'] ? ($venc[$l['id'] . '|' . $raiz] ?? null) : null;
+            if ($v) { $venceu += $v['venceu']; $unicos += $v['unicos']; $usadas[$l['numero'] . ' (' . $l['modalidade'] . ', ' . $l['unidade'] . ', ' . self::dataBr($l['data']) . ')'] = true; }
+        }
+        if ($venceu > 0 && $venceu === $unicos) {
+            $saida['proposta_unica'] = 'venceu ' . $venceu . ($venceu === 1 ? ' item' : ' itens') . ' com um só participante com CNPJ na licitação ' . implode('; ', array_keys($usadas));
+        }
+        return $saida;
+    }
+
     /**
      * ÁREA RESTRITA. Score de risco de cada contratada com CNPJ: fila para a corregedoria verificar primeiro. Cada fator
      * traz o detalhe, a fonte e a data dos dados. Reúne o que o portal já calcula (sanções, sucessão, servidores sócios,
@@ -2160,8 +2716,8 @@ final class Empresas
      */
     public static function riscos(): array
     {
-        $vinc = self::vinculosInterno(['recorte' => 'governo']);
-        $hoje = date('Y-m-d');
+        $vinc = self::fotoAtual() ? self::vinculosInterno(['recorte' => 'governo']) : ['todos' => []];   // vínculos são foto atual
+        $hoje = self::$corte ?? date('Y-m-d');
         $empresas = [];   // raiz => dados e fatores
         $ultimaPub = [];  // raiz => última publicação no Diário (referência da situação)
         $info = static function (array $x) use (&$empresas): void {
@@ -2172,7 +2728,7 @@ final class Empresas
             . ' MIN(a.data_pub) AS primeira, MAX(a.data_pub) AS ultima, GROUP_CONCAT(DISTINCT COALESCE(a.entidade_sistema, a.orgao_slug)) AS orgaos,'
             . ' MAX(a.entidade_sistema IS NOT NULL) AS secti FROM contratacao_empresa e JOIN atos a ON a.id = e.ato_id'
             . ' LEFT JOIN empresa_cnpj_razao r ON r.nome_normalizado = e.nome_normalizado AND e.cnpj IS NULL'
-            . " WHERE COALESCE(e.cnpj, r.cnpj) IS NOT NULL AND (e.cnpj IS NOT NULL OR r.origem <> 'aproximada')"
+            . " WHERE COALESCE(e.cnpj, r.cnpj) IS NOT NULL AND (e.cnpj IS NOT NULL OR r.origem <> 'aproximada') AND " . self::ate('a.data_pub')
             . ' GROUP BY LEFT(COALESCE(e.cnpj, r.cnpj), 8)') as $x) {
             $info($x);
             $ultimaPub[$x['raiz']] = $x['ultima'];
@@ -2196,33 +2752,48 @@ final class Empresas
         $marcar = static function (string $raiz, string $fator, string $detalhe) use (&$empresas): void {
             if (isset($empresas[$raiz]) && !isset($empresas[$raiz]['fatores'][$fator])) { $empresas[$raiz]['fatores'][$fator] = $detalhe; }
         };
+        $vigentes = [];      // raiz => sanções federais vigentes que alcançam o Estado, distintas
         $condenacoes = [];   // raiz => condenações do CNEP (Lei 12.846), da mais recente à mais antiga
-        foreach (Banco::todos("SELECT * FROM sancao_federal WHERE tipo_pessoa = 'J' ORDER BY COALESCE(publicacao, inicio) DESC") as $s) {
-            $f = self::sancaoFederal($s);
+        foreach (Banco::todos("SELECT * FROM sancao_federal WHERE tipo_pessoa = 'J' AND " . self::federalAte() . ' ORDER BY COALESCE(publicacao, inicio) DESC') as $s) {
+            $f = self::sancaoFederal($s, self::$corte);
             if ($s['cadastro'] === 'CNEP') { $condenacoes[substr($s['cnpj'], 0, 8)][] = $f; }
-            $marcar(substr($s['cnpj'], 0, 8), $f['vigente'] ? (self::alcancaEstado($s) ? 'sancao_vigente' : 'sancao_outro_ente') : 'sancao_anterior',
-                $f['tipo'] . ($f['efetivacao'] ? ' em ' . self::dataBr($f['efetivacao']) : '') . ' (' . $f['fonte'] . ', ' . $f['orgao'] . ')');
+            $texto = $f['tipo'] . ($f['efetivacao'] ? ' em ' . self::dataBr($f['efetivacao']) : '') . ' (' . $f['fonte'] . ', ' . $f['orgao'] . ')';
+            if ($f['vigente'] && self::alcancaEstado($s)) {
+                // regras-fp-14: a vigente que impede há mais tempo (menor início) dá o detalhe; a mesma sanção em filiais da raiz conta uma vez.
+                $chave = $s['categoria'] . '|' . $s['orgao'] . '|' . $s['inicio'];
+                $vigentes[substr($s['cnpj'], 0, 8)][$chave] ??= [(string)($s['inicio'] ?: $s['publicacao']), $texto];
+                continue;
+            }
+            $marcar(substr($s['cnpj'], 0, 8), $f['vigente'] ? 'sancao_outro_ente' : 'sancao_anterior', $texto);
+        }
+        foreach ($vigentes as $raiz => $lista) {
+            $lista = array_values($lista);
+            usort($lista, static fn($a, $b) => strcmp($a[0], $b[0]) ?: 0);   // estável no PHP 8: empate fica na ordem da consulta
+            $marcar((string)$raiz, 'sancao_vigente', $lista[0][1] . (count($lista) > 1 ? '; e mais ' . (count($lista) - 1) . ' vigente(s)' : ''));
         }
         // Lei 12.846 (26/11/2026): o CNEP é o cadastro das sanções dessa lei; qualquer categoria é condenação apurada em PAR e não expira.
         foreach ($condenacoes as $raiz => $lista) { $marcar((string)$raiz, 'condenada_lei_12846', self::detalheCondenacao($lista)); }
         // Sócio pessoa física no CEIS/CNEP: mesmo nome e mesmo CPF mascarado (6 dígitos) que a Receita mostra.
         // Calibragem 5: só sócio com poder de administração (Lei 14.133, art. 160); qualificação nula não conta.
-        foreach (Banco::todos("SELECT s.raiz, s.nome, s.qualificacao, f.categoria, f.cadastro, f.orgao, f.fim FROM empresa_socio s JOIN sancao_federal f"
-            . " ON f.tipo_pessoa = 'F' AND f.nome_normalizado = s.nome_normalizado AND f.cpf_mascarado = s.cpf_mascarado") as $s) {
+        foreach (!self::fotoAtual() ? [] : Banco::todos("SELECT s.raiz, s.nome, s.qualificacao, f.categoria, f.cadastro, f.orgao, f.fim FROM empresa_socio s JOIN sancao_federal f"
+            . " ON f.tipo_pessoa = 'F' AND f.nome_normalizado = s.nome_normalizado AND f.cpf_mascarado = s.cpf_mascarado AND " . self::federalAte('f.')) as $s) {
             if (!self::qualificacaoAdministra($s['qualificacao'])) { continue; }
             $marcar($s['raiz'], 'socio_sancionado', $s['nome'] . ' (' . $s['qualificacao'] . '): ' . $s['categoria'] . ' (CGU ' . $s['cadastro'] . ', ' . $s['orgao'] . ($s['fim'] ? ', até ' . self::dataBr($s['fim']) : '') . ')');
         }
-        foreach (Banco::todos('SELECT LEFT(cnpj, 8) AS raiz, enquadramento, status, fim, COALESCE(efetivacao, inicio) AS quando, orgao FROM siga_sancao ORDER BY quando DESC') as $s) {
+        foreach (Banco::todos('SELECT LEFT(cnpj, 8) AS raiz, enquadramento, status, fim, COALESCE(efetivacao, inicio) AS quando, orgao FROM siga_sancao WHERE '
+            . self::ate('COALESCE(efetivacao, inicio)') . ' ORDER BY quando DESC') as $s) {
             $texto = self::tipoSancao((string)$s['enquadramento']) . ($s['quando'] ? ' em ' . self::dataBr($s['quando']) : '') . ($s['orgao'] ? ' (' . $s['orgao'] . ')' : '');
-            $marcar($s['raiz'], self::sancaoVigente($s) ? 'sancao_vigente' : 'sancao_anterior', $texto);
+            $marcar($s['raiz'], self::sancaoVigente($s, self::$corte) ? 'sancao_vigente' : 'sancao_anterior', $texto);
         }
         $naturezas = [];
         foreach (Banco::todos('SELECT raiz, abertura, situacao, data_situacao, razao_social, natureza FROM empresa_receita') as $r) {
             $e = $empresas[$r['raiz']] ?? null;
             if (!$e) { continue; }
+            if (self::$corte !== null && $r['abertura'] && $r['abertura'] > self::$corte) { unset($empresas[$r['raiz']]); continue; }   // ainda não existia em T
             $naturezas[$r['raiz']] = (string)$r['natureza'];
             if ($r['razao_social']) { $empresas[$r['raiz']]['nome'] = $r['razao_social']; }
-            if ($r['situacao'] && $r['situacao'] !== 'Ativa') {
+            // Com corte, a situação só vale com data e até T: sem data não há como saber se já era assim em T.
+            if ($r['situacao'] && $r['situacao'] !== 'Ativa' && (self::$corte === null || ($r['data_situacao'] && $r['data_situacao'] <= self::$corte))) {
                 // Calibragem 1 (26/11/2026): baixa ou inaptidão depois do último ato com o Estado é o fim normal da empresa, não indício.
                 $ref = self::referenciaSituacao($ultimaPub[$r['raiz']] ?? null, $sigaRef[$r['raiz']]['d'] ?? null, $sigaRef[$r['raiz']]['fim'] ?? null, $hoje);
                 if (self::situacaoConta($r['data_situacao'], $ref)) {
@@ -2235,6 +2806,21 @@ final class Empresas
                 $marcar($r['raiz'], 'recem_aberta', 'aberta em ' . self::dataBr($r['abertura']) . '; ' . ($e['origem'] === 'siga' ? 'primeira contratação no SIGA' : 'primeira publicação')
                     . ' em ' . self::dataBr($e['primeira']));
             }
+        }
+        // capital_irrisorio: sociedade empresária (2xxx) sem as de capital simbólico por natureza (cooperativa 2143, consórcio 2151, empresa pública 2011,
+        // economia mista 2038, sociedades simples 2232/2240 e unipessoal de advocacia 2321); capital nulo ou zero é dado ausente e não marca.
+        $maiores = [];
+        foreach (Banco::todos('SELECT LEFT(cnpj, 8) AS raiz, codigo, data_contratacao AS d, valor_total AS v FROM siga_contrato WHERE ' . self::sigaValido()
+            . ' AND valor_total >= 1000000 ORDER BY valor_total DESC, codigo') as $c) {
+            $maiores[$c['raiz']] ??= $c;
+        }
+        foreach (!self::fotoAtual() ? [] : Banco::todos("SELECT raiz, capital_social FROM empresa_receita WHERE capital_social > 0 AND natureza LIKE '2%'"
+            . " AND natureza NOT IN ('2143', '2151', '2011', '2038', '2232', '2240', '2321')") as $r) {
+            $c = $maiores[$r['raiz']] ?? null;
+            if (!$c || (float)$r['capital_social'] >= 0.01 * (float)$c['v']) { continue; }
+            $marcar($r['raiz'], 'capital_irrisorio', 'capital social de R$ ' . number_format((float)$r['capital_social'], 2, ',', '.') . ' (Receita, hoje) e contrato de R$ '
+                . number_format((float)$c['v'], 2, ',', '.') . ' (SIGA ' . $c['codigo'] . ', ' . self::dataBr($c['d']) . '): '
+                . number_format(100 * (float)$r['capital_social'] / (float)$c['v'], 2, ',', '.') . '% do contrato');
         }
         foreach ($vinc['todos'] as $v) {
             [$a, $b] = [$v['a']['raiz'], $v['b']['raiz']];
@@ -2253,24 +2839,44 @@ final class Empresas
                 $marcar($sucessora['raiz'], $fator, $antiga['nome'] . ' -> ' . $sucessora['nome'] . ': ' . implode('; ', $v['sucessao']['motivos']));
             }
         }
-        foreach (self::servidoresEmpresas()['itens'] as $p) {
+        foreach (self::fotoAtual() ? self::servidoresEmpresas()['itens'] : [] as $p) {
             foreach ($p['empresas'] as $l) {
                 $fator = $p['situacao'] === 'servidor' ? ($l['mesmo_orgao'] ? 'servidor_mesmo' : 'servidor') : 'ex_servidor';
                 $marcar($l['raiz'], $fator, 'nome igual ao de ' . ($p['situacao'] === 'servidor' ? 'servidor' : 'ex-servidor') . ' (' . $p['cargo'] . ', ' . $p['orgao'] . ')');
             }
         }
-        foreach (Banco::todos('SELECT DISTINCT LEFT(cnpj_divergente, 8) AS raiz FROM contratacao_empresa WHERE cnpj_divergente IS NOT NULL') as $d) {
+        foreach (Banco::todos('SELECT DISTINCT LEFT(e.cnpj_divergente, 8) AS raiz FROM contratacao_empresa e'
+            . (self::$corte === null ? '' : ' JOIN atos a ON a.id = e.ato_id') . ' WHERE e.cnpj_divergente IS NOT NULL AND ' . self::ate('a.data_pub')) as $d) {
             $marcar($d['raiz'], 'cnpj_divergente', 'há publicação com este CNPJ e nome de outra empresa');
         }
         $valores = [];
-        foreach (Banco::todos('SELECT LEFT(cnpj, 8) AS raiz, SUM(valor_total) AS v, COUNT(*) AS n FROM siga_contrato GROUP BY LEFT(cnpj, 8)') as $s) {
+        foreach (Banco::todos('SELECT LEFT(cnpj, 8) AS raiz, SUM(valor_total) AS v, COUNT(*) AS n FROM siga_contrato WHERE ' . self::ate('data_contratacao') . ' GROUP BY LEFT(cnpj, 8)') as $s) {
             $valores[$s['raiz']] = ['valor' => (float)$s['v'], 'contratos' => (int)$s['n']];
             if ((float)$s['v'] >= 1e7) { $marcar($s['raiz'], 'valor_alto', 'R$ ' . number_format((float)$s['v'], 0, ',', '.') . ' em ' . $s['n'] . ' contratos'); }
             elseif ((float)$s['v'] >= 1e6) { $marcar($s['raiz'], 'valor_medio', 'R$ ' . number_format((float)$s['v'], 0, ',', '.') . ' em ' . $s['n'] . ' contratos'); }
         }
-        foreach (self::fatoresSiga() as [$raiz, $fator, $detalhe]) { $marcar($raiz, $fator, $detalhe); }
+        // Fracionamento societário: raízes com DONO em comum (a relação do socio_mesmo_orgao, donoNasDuas), mesmo as só do SIGA.
+        $donos = [];
+        foreach (!self::fotoAtual() ? [] : Banco::todos("SELECT raiz_a, raiz_b, detalhe FROM empresa_vinculo_detalhe WHERE tipo = 'socio'") as $d) {
+            if (isset($empresas[$d['raiz_a']], $empresas[$d['raiz_b']]) && self::donoNasDuas((string)$d['detalhe'])) {
+                $donos[$d['raiz_a']][$d['raiz_b']] = (string)$empresas[$d['raiz_b']]['nome'];
+                $donos[$d['raiz_b']][$d['raiz_a']] = (string)$empresas[$d['raiz_a']]['nome'];
+            }
+        }
+        foreach (self::fatoresSiga($donos) as [$raiz, $fator, $detalhe]) { $marcar($raiz, $fator, $detalhe); }
+        foreach (self::dispensasEmSerie()['raizes'] as $raiz => $detalhe) { $marcar((string)$raiz, 'dispensa_em_serie', $detalhe); }
+        // Concorrentes ligados (regras-fp-20): vencedoras do SIGA que disputaram o mesmo item com raiz ligada. Os pares e as disputas vêm em uma consulta cada; nada por empresa.
+        if (self::fotoAtual() && ($pares = self::paresLigados())) {
+            [$disputas, $infoLic] = self::disputasLigadas();
+            foreach (self::agruparLigadas($disputas, $infoLic, $pares, $empresas) as $raiz => $porClasse) {
+                foreach (['dono' => 'concorrente_ligado_dono', 'contato' => 'concorrente_ligado_contato'] as $classe => $fator) {
+                    if (!empty($porClasse[$classe]['venceu'])) { $marcar((string)$raiz, $fator, self::detalheLigada($porClasse[$classe])); }
+                }
+            }
+        }
+        unset($pares, $disputas, $infoLic);
         $saida = [];
-        $rev = self::revisoesAtivas();
+        $rev = self::$corte === null ? self::revisoesAtivas() : ['empresa' => []];   // revisão humana é posterior a T: vazamento
         $publicas = 0;
         foreach ($empresas as $raiz => $e) {
             // A1: ente da administração pública (natureza 1xxx) contratado por outro órgão não é fornecedor a pontuar.
@@ -2281,9 +2887,13 @@ final class Empresas
             }
             [$e['descartados'], $e['em_duvida']] = self::descartar($e['fatores'], $rev['empresa'][$raiz] ?? []);
             if (!$e['fatores'] && !$e['descartados']) { continue; }
+            if (self::$corte !== null) { $e['brutos'] = $e['fatores']; }   // antes de agrupar: o teste retroativo refaz o score sem uma família de fatores
             $e['fatores'] = self::fatoresQueContam($e['fatores']);
             $e['pontos'] = self::pontuar($e['fatores']);
-            $e['nivel'] = self::nivelRisco($e['pontos']);
+            // Só contexto (valor, peso 0), sem revisão: fora da fila; a ficha continua abrindo e mostra o valor do SIGA.
+            if ($e['pontos'] === 0 && !$e['descartados'] && !$e['em_duvida']) { continue; }
+            $e['nivel'] = self::nivel($e['pontos'], $e['fatores'], 'empresa');
+            $e['perguntas'] = self::letrasPerguntas($e['fatores'], 'empresa');
             $e['valor'] = $valores[$raiz]['valor'] ?? null;
             $e['contratos_siga'] = $valores[$raiz]['contratos'] ?? 0;
             $saida[] = $e;
@@ -2299,9 +2909,10 @@ final class Empresas
      * priorizar a verificação, nunca prova. Grupos (em GRUPOS_CONTRATO): só o mais grave de cada um conta.
      */
     public const PESOS_CONTRATO = [
-        'sancionada_na_assinatura' => [30, 'Empresa com sanção que impede contratar com o Estado na data da assinatura', 'Portal de Compras (SIGA), CGU (CEIS e CNEP) e Diário'],
-        'empresa_alto'      => [20, 'Empresa contratada com risco alto no score por empresa', 'Score por empresa'],
-        'empresa_medio'     => [10, 'Empresa contratada com risco médio no score por empresa', 'Score por empresa'],
+        'sancionada_na_assinatura' => [50, 'Empresa com sanção que impede contratar com o Estado na data da assinatura', 'Portal de Compras (SIGA), CGU (CEIS e CNEP) e Diário'],
+        // Decisões 8 e 9 do usuário (08/12/2026): o risco da empresa herdado contava duas vezes o mesmo fato; rescisão tem explicação legítima frequente. Contexto, peso 0.
+        'empresa_alto'      => [0, 'Contexto, não soma pontos: empresa contratada com risco alto no score por empresa', 'Score por empresa'],
+        'empresa_medio'     => [0, 'Contexto, não soma pontos: empresa contratada com risco médio no score por empresa', 'Score por empresa'],
         // Calibragem 3 (26/11/2026): Lei 14.133, art. 75, VIII (até 1 ano; vedadas prorrogação e recontratação da mesma empresa); Lei 8.666,
         // art. 24, IV (180 dias, vedada a prorrogação); TCU Ac. 1.156/2020-1ª Câmara; STF, ADI 6890 (a recontratação só é vedada pela mesma emergência, com prazo total acima do legal). Fator novo: passa pela conferência do topo da fila em produção.
         'emergencial_irregular' => [25, 'Emergencial recontratado com a mesma empresa ou acima do prazo legal', 'Portal de Compras (SIGA) e Diário'],
@@ -2311,16 +2922,30 @@ final class Empresas
         'pago_acima'        => [15, 'Valor pago mais de 25% acima do valor do contrato, sem aditivo publicado', 'Portal de Compras (SIGA) e Diário'],
         'vigencia_longa'    => [8,  'Vigência acima do máximo legal (60 meses na Lei 8.666; 10 anos na 14.133), somados os aditivos', 'Diário'],
         'muitos_aditivos'   => [8,  'Cinco ou mais aditivos ou apostilas', 'Diário'],
-        'rescindido'        => [5,  'Rescisão publicada', 'Diário'],
-        'valor_alto'        => [10, 'Contrato de R$ 10 milhões ou mais', 'Portal de Compras (SIGA), contratos'],
-        'valor_medio'       => [5,  'Contrato de R$ 1 milhão ou mais', 'Portal de Compras (SIGA), contratos'],
-        'prazo_curto'       => [15, 'Prazo de propostas abaixo do mínimo legal (menos de 8 dias úteis no PNCP)', 'PNCP (Portal Nacional de Contratações Públicas)'],
+        // Prorrogações curtas em série (08/12/2026, peso decidido pelo usuário): docs/indicios/prorrogacoes-curtas.md. Não é violação objetiva.
+        'prorrogacoes_curtas' => [10, 'Três ou mais prorrogações seguidas de 7 a 90 dias cada', 'Diário'],
+        'rescindido'        => [0,  'Contexto, não soma pontos: rescisão publicada', 'Diário'],
+        'valor_alto'        => [0, 'Contexto, não soma pontos: contrato de R$ 10 milhões ou mais', 'Portal de Compras (SIGA), contratos'],
+        'valor_medio'       => [0, 'Contexto, não soma pontos: contrato de R$ 1 milhão ou mais', 'Portal de Compras (SIGA), contratos'],
+        'prazo_curto'       => [15, 'Prazo de propostas abaixo do mínimo legal (8 dias úteis para bens, 10 para serviço comum, no PNCP)', 'PNCP (Portal Nacional de Contratações Públicas)'],
+        // Dispensa em série (08/12/2026): mesma ideia do emergencial_irregular, para a "Dispensa - Especial" que o SIGA não marca como emergencial. Não é violação objetiva.
+        'dispensa_em_serie' => [25, 'Três ou mais dispensas seguidas da mesma empresa, mesma unidade e mesmo objeto, com prazo total acima do da emergência', 'Portal de Compras (SIGA)'],
+        // Participantes do SIGA (08/12/2026, decisão do usuário): só nas licitações ligadas AO CONTRATO pelo processo, em que a contratada venceu algum item.
+        // Concorrente ligado: mesmas regras da empresa (dono 25; contato é contexto, peso 0). Proposta única: licitação competitiva (pregão, concorrência, tomada de preços ou convite;
+        // dispensa eletrônica não) em que todo item vencido teve uma só raiz participando; comum (13% a 25%), por isso peso baixo.
+        'concorrente_ligado_dono' => [25, 'Venceu item da licitação deste contrato em que disputou com empresa ligada por dono em comum ou por sociedade', 'Portal de Compras (SIGA), participantes das licitações, e Receita (sócios)'],
+        'concorrente_ligado_contato' => [10, 'Venceu item da licitação deste contrato em que disputou com empresa ligada por endereço, telefone ou e-mail (exceto S.A., estatais e empresas com capital de R$ 100 milhões ou mais)', 'Portal de Compras (SIGA), participantes das licitações, e Receita'],
+        'proposta_unica' => [5, 'Licitação competitiva deste contrato em que todo item vencido pela empresa teve um só participante', 'Portal de Compras (SIGA), participantes das licitações'],
     ];
 
-    public const GRUPOS_CONTRATO = [['empresa_alto', 'empresa_medio'], ['emergencial_irregular', 'emergencial', 'contratacao_direta'], ['valor_alto', 'valor_medio']];
+    public const GRUPOS_CONTRATO = [['empresa_alto', 'empresa_medio'], ['emergencial_irregular', 'dispensa_em_serie', 'emergencial', 'contratacao_direta'], ['valor_alto', 'valor_medio'], ['prorrogacoes_curtas', 'muitos_aditivos'],
+        ['concorrente_ligado_dono', 'concorrente_ligado_contato']];
 
     /** Menor prazo de propostas da Lei 14.133 (art. 55, I, a: bens, menor preço ou maior desconto), em dias úteis. */
     public const PRAZO_MINIMO_DIAS_UTEIS = 8;
+
+    /** Menor prazo para serviço comum por menor preço ou maior desconto (art. 55, II, a): vale quando o PNCP declara todos os itens como serviço (natureza_itens = 'S'). */
+    public const PRAZO_MINIMO_SERVICO_DIAS_UTEIS = 10;
 
     /** Feriados nacionais do ano (Y-m-d => true): os fixos, o 20/11 a partir de 2024, Sexta-feira Santa e Corpus Christi (pela Páscoa). */
     private static function feriadosNacionais(int $ano): array
@@ -2356,6 +2981,34 @@ final class Empresas
         return $n;
     }
 
+    /**
+     * Maior sequência de prorrogações de 7 a 90 dias (extensão = novo fim menos o maior fim visto antes). Histórico do mais antigo ao mais novo;
+     * rescisão e instrumento sem fim são ignorados; extensão de 1 a 6 dias (data lida com ruído) ou acima de 90 zera; fim que não avança não muda a sequência.
+     * @return array{0:int,1:int[]}|null [quantidade, extensões em dias] se a maior sequência tem 3 ou mais; senão null.
+     */
+    public static function prorrogacoesCurtas(array $historico): ?array
+    {
+        $maior = null; $seq = []; $melhor = [];
+        foreach ($historico as $x) {
+            if (!empty($x['rescisao']) || empty($x['fim'])) { continue; }
+            $fim = new DateTimeImmutable($x['fim']);
+            if ($maior !== null) {
+                $dias = (int)$maior->diff($fim)->format('%r%a');
+                if ($dias >= 7 && $dias <= 90) { $seq[] = $dias; } elseif ($dias > 0) { $seq = []; }
+                if (count($seq) > count($melhor)) { $melhor = $seq; }
+            }
+            if ($maior === null || $fim > $maior) { $maior = $fim; }
+        }
+        return count($melhor) >= 3 ? [count($melhor), $melhor] : null;
+    }
+
+    /** "29, 31, 30 e 31". */
+    private static function listaDias(array $d): string
+    {
+        $u = array_pop($d);
+        return $d ? implode(', ', $d) . ' e ' . $u : (string)$u;
+    }
+
     /** Em cada grupo, só o fator mais grave (o primeiro do grupo que existir). */
     private static function soOMaisGrave(array $fatores, array $grupos): array
     {
@@ -2387,7 +3040,8 @@ final class Empresas
     /**
      * Prazo de propostas de uma compra do PNCP: [dias úteis, divulgação Y-m-d], ou null se não vale medir (sem datas, encerramento antes da
      * divulgação, cancelada, revogada, anulada ou deserta). Divulgação = a mais antiga entre publicação e abertura.
-     * Limite: o mínimo é o do art. 55, I, a (8 dias úteis, vale para qualquer objeto); serviço comum exige 10, e esses casos de 8 ou 9 não são pegos.
+     * O mínimo de quem chama é o do art. 55, I, a (8 dias úteis) e, quando o coletor já leu os itens no PNCP e todos são serviço
+     * (natureza_itens = 'S'), o do art. 55, II, a (10). Compra de 8 ou 9 dias úteis ainda sem natureza coletada, ou com material, continua fora.
      */
     public static function diasUteisDaCompra(array $p): ?array
     {
@@ -2409,6 +3063,43 @@ final class Empresas
         $b = self::categoriaObjeto($objetoContrato);
         if ($a !== null && $b !== null) { return $a === $b ? 'objeto compatível: área ' . self::ROTULOS_OBJETO[$a] : null; }
         return $homologado > 0 && $valorContrato > 0 && $homologado >= 0.5 * $valorContrato && $homologado <= 2 * $valorContrato ? 'valor compatível' : null;
+    }
+
+    /**
+     * A leitura da sanção na assinatura (RF-NAR-1), a partir de `sancao_assinatura` do item: os eventos em ordem cronológica
+     * [data ISO, rótulo, nota, usada], a frase da data que o painel usou e a leitura pela outra data. Só apresentação: não decide nada. Pura.
+     *
+     * @return array{eventos: list<array{0: string, 1: string, 2: string, 3: bool}>, frase: string, outra_data: ?string}
+     */
+    public static function leituraSancaoAssinatura(array $s): array
+    {
+        $base = (string)($s['base'] ?? 'assinatura');
+        $ini = (string)$s['inicio'];
+        $fim = ($s['fim'] ?? null) ?: null;
+        $ass = ($s['assinatura'] ?? null) ?: null;
+        $pub = ($s['publicacao'] ?? null) ?: null;
+        $siga = $base === 'contratacao';
+        $ev = [[$ini, 'Início do intervalo da sanção registrado na fonte', trim((string)$s['tipo'] . ' (' . $s['fonte'] . ($s['orgao'] !== '' ? ', ' . $s['orgao'] : '') . '). Abrir o registro e localizar o ato que lhe deu origem.'), false]];
+        if ($fim) { $ev[] = [$fim, 'Fim do intervalo da sanção registrado na fonte', 'Conferir se houve prorrogação, suspensão ou reabilitação.', false]; }
+        if ($ass) { $ev[] = [$ass, 'Assinatura indicada pelo painel', 'Conferir a via assinada no processo administrativo.', $base === 'assinatura']; }
+        if ($pub) {
+            $ev[] = $siga ? [$pub, 'Contratação registrada no SIGA', 'Data da contratação no SIGA. Conferir o contrato no processo.', true]
+                : [$pub, 'Primeira publicação no Diário', 'Abrir o extrato e comparar com o instrumento.', $base === 'publicacao'];
+        }
+        usort($ev, static fn($a, $b) => $a[0] <=> $b[0]);   // o sort do PHP 8 é estável: mesma data fica na ordem de inserção
+        $usada = $siga ? 'a contratação no SIGA' : ($base === 'assinatura' ? 'a assinatura indicada pelo painel' : 'a primeira publicação no Diário');
+        $dUsada = $siga || $base === 'publicacao' ? $pub : $ass;
+        $frase = 'A data usada pelo painel (' . $usada . ', ' . self::dataBr($dUsada) . ') cai dentro '
+            . ($fim ? 'do intervalo da sanção, de ' . self::dataBr($ini) . ' a ' . self::dataBr($fim) . '.' : 'do período da sanção, que começa em ' . self::dataBr($ini) . ' e não tem data final na fonte.');
+        $outra = null;
+        if ($base === 'assinatura' && $pub) {
+            if ($fim && $pub > $fim) { $outra = 'Pela data de publicação (' . self::dataBr($pub) . '), o intervalo já tinha terminado em ' . self::dataBr($fim) . '.'; }
+            elseif ($pub < $ini) { $outra = 'Pela data de publicação (' . self::dataBr($pub) . '), o intervalo ainda não tinha começado (início em ' . self::dataBr($ini) . ').'; }
+            else { $outra = 'A publicação também cai dentro do intervalo.'; }
+        } elseif ($base === 'publicacao') {
+            $outra = 'Sem data de assinatura lida: o painel usou a primeira publicação.';
+        }
+        return ['eventos' => $ev, 'frase' => $frase, 'outra_data' => $outra];
     }
 
     /** A sanção da lista (raiz já filtrada) que cobria a data: inicio <= data <= fim; sem fim, sem data final. */
@@ -2444,7 +3135,48 @@ final class Empresas
             [$l['numero'], $l['tipo'], $l['processo'], $l['entidade_sistema']] = [$p['numero'], $p['tipo'], $p['processo'], $p['entidade_sistema']];
             $juntados++;
         }
+        unset($l);
+        // regras-fp-17: sem principal único, o número do contrato citado no título (ou no objeto) decide o grupo; se o processo tem esse contrato numerado, cai nele.
+        foreach ($linhas as &$l) {
+            $d = preg_replace('/\D/', '', (string)$l['processo']);
+            if ($d === '' || (string)$l['numero'] !== '' || count($principais[$d] ?? []) === 1
+                || !preg_match('/aditiv|apostil|termo de|prorroga|rescis|contrato/', self::semAcento((string)$l['instrumento']))) { continue; }
+            $ref = self::contratoCitado((string)$l['instrumento'], (string)($l['objeto'] ?? ''));
+            if ($ref === null) { continue; }
+            $l['numero'] = $ref;
+            foreach ($principais[$d] ?? [] as $p) {
+                if (self::normalizaNumeroContrato((string)$p['numero']) === $ref) {
+                    [$l['numero'], $l['tipo'], $l['processo'], $l['entidade_sistema']] = [$p['numero'], $p['tipo'], $p['processo'], $p['entidade_sistema']];
+                    break;
+                }
+            }
+            $juntados++;
+        }
+        unset($l);
         return [$linhas, $juntados];
+    }
+
+    /** "003/21" e "3/2021" são o mesmo número; o que não tem a forma N/AA ou N/AAAA só muda de caixa. Pura. */
+    private static function normalizaNumeroContrato(string $n): string
+    {
+        $n = trim($n);
+        if (preg_match('~^(\d{1,5})\s*/\s*(\d{4}|\d{2})$~', $n, $m)) { return (ltrim($m[1], '0') ?: '0') . '/' . (strlen($m[2]) === 2 ? '20' . $m[2] : $m[2]); }
+        return mb_strtoupper($n);
+    }
+
+    /**
+     * Número do contrato citado no título do instrumento ("Aditivo nº 15 ao Contrato CEDAE nº 032/2004" => "32/2004") e, se o título não traz, no objeto.
+     * Aceita "Contrato de Gestão 003/2021" (sem "nº", só ano de 4 dígitos, para não confundir com data). Ano de 2 dígitos vira 20AA. Pura.
+     */
+    public static function contratoCitado(string $titulo, string $objeto = ''): ?string
+    {
+        foreach ([$titulo, $objeto] as $t) {
+            if (preg_match('~\bcontrato\b[^0-9\n]{0,90}?\bn(?:[º°o]|r|um)?\.?\s*(\d{1,5})\s*/\s*(\d{4}|\d{2})(?!\d)~iu', $t, $m)
+                || preg_match('~\bcontrato\s+de\s+gest[aã]o\s+(\d{1,5})\s*/\s*(\d{4})(?!\d)~iu', $t, $m)) {
+                return self::normalizaNumeroContrato($m[1] . '/' . $m[2]);
+            }
+        }
+        return null;
     }
 
     /**
@@ -2472,6 +3204,7 @@ final class Empresas
             . " WHERE e.fonte = 'instrumento' AND i.tipo IS NOT NULL AND COALESCE(e.cnpj, r.cnpj) IS NOT NULL AND (e.cnpj IS NOT NULL OR r.origem <> 'aproximada')");
         $porRaiz = [];
         $processos = [];
+        $chavesDiario = [];   // processo|raiz de cada instrumento do Diário: o contrato do SIGA com esta chave tem par no Diário (P3)
         foreach ($linhas as $l) {
             if (isset($l['orgao_slug'], $l['orgao']) && !isset(self::$nomesOrgao[$l['orgao_slug']])) { self::$nomesOrgao[$l['orgao_slug']] = $l['orgao']; }
             $l['entidade_sistema'] = $l['entidade_sistema'] ?? (isset($l['orgao_slug']) ? self::canonico($l['orgao_slug']) : '?');
@@ -2479,10 +3212,11 @@ final class Empresas
             unset($l['orgao_slug'], $l['orgao']);
             $porRaiz['r' . substr($l['cnpj'], 0, 8)][] = $l;
             $d = substr(preg_replace('/\D/', '', (string)$l['processo']), 0, 40);
-            if ($d !== '') { $processos['p' . $d] = true; }
+            if ($d !== '') { $processos['p' . $d] = true; $chavesDiario[$d . '|' . substr($l['cnpj'], 0, 8)] = true; }
         }
         unset($linhas);
         Banco::pdo()->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, true);
+        $serie = self::dispensasEmSerie()['codigos'];   // código do SIGA => detalhe do fator dispensa_em_serie
         // 2. SIGA: só os contratos dos processos que o Diário cita, em lotes pela chave indexada; por processo e raiz.
         $siga = [];
         foreach (array_chunk(array_keys($processos), 1000) as $lote) {
@@ -2493,10 +3227,11 @@ final class Empresas
                 // Um resumo por processo e raiz (não as linhas): o de maior valor_total, e se algum é emergencial ou contratação direta.
                 $k = 'p' . $s['p'] . '|' . $s['raiz'];
                 $g = &$siga[$k];
-                $g ??= ['codigo' => null, 'valor_total' => -1.0, 'valor_pago' => 0.0, 'emergencial' => null, 'direta' => null, 'regime' => null, 'emerg' => []];
+                $g ??= ['codigo' => null, 'valor_total' => -1.0, 'valor_pago' => 0.0, 'emergencial' => null, 'direta' => null, 'regime' => null, 'emerg' => [], 'serie' => null];
                 if ((float)$s['valor_total'] > $g['valor_total']) { [$g['codigo'], $g['valor_total'], $g['valor_pago'], $g['regime']] = [$s['codigo'], (float)$s['valor_total'], (float)$s['valor_pago'], $s['regime']]; }
                 if ($s['emergencial'] === 'S') { $g['emergencial'] ??= $s['codigo']; $g['emerg'][] = (int)$s['codigo']; }
-                if (preg_match('/dispensa|inexigibilidade/', self::semAcento((string)$s['tipo_aquisicao']))) { $g['direta'] ??= [$s['tipo_aquisicao'], $s['codigo']]; }
+                if (isset($serie[(int)$s['codigo']])) { $g['serie'] ??= $serie[(int)$s['codigo']]; }
+                if (preg_match('/dispensa|inexigibilidade|13\.979/', self::semAcento((string)$s['tipo_aquisicao']))) { $g['direta'] ??= [$s['tipo_aquisicao'], $s['codigo']]; }
                 unset($g);
             }
         }
@@ -2507,14 +3242,24 @@ final class Empresas
         $pncp = [];
         foreach (array_chunk(array_keys($processos), 1000) as $lote) {
             $lote = array_map(static fn($k) => substr($k, 1), $lote);
-            foreach (Banco::todos('SELECT numero_controle, processo_digitos AS p, publicacao, abertura, encerramento, situacao, objeto, valor_homologado FROM pncp_compra'
+            foreach (Banco::todos('SELECT numero_controle, processo_digitos AS p, publicacao, abertura, encerramento, situacao, objeto, valor_homologado, natureza_itens FROM pncp_compra'
                 . ' WHERE encerramento IS NOT NULL AND processo_digitos IN (' . implode(',', array_fill(0, count($lote), '?')) . ')', $lote) as $p) {
                 $dias = self::diasUteisDaCompra($p);
-                if ($dias !== null && $dias[0] < self::PRAZO_MINIMO_DIAS_UTEIS) {
-                    $pncp['p' . $p['p']][] = ['dias' => $dias[0], 'de' => $dias[1], 'ate' => substr($p['encerramento'], 0, 10), 'nc' => $p['numero_controle'],
+                $minimo = $p['natureza_itens'] === 'S' ? self::PRAZO_MINIMO_SERVICO_DIAS_UTEIS : self::PRAZO_MINIMO_DIAS_UTEIS;
+                if ($dias !== null && $dias[0] < $minimo) {
+                    $pncp['p' . $p['p']][] = ['dias' => $dias[0], 'minimo' => $minimo, 'de' => $dias[1], 'ate' => substr($p['encerramento'], 0, 10), 'nc' => $p['numero_controle'],
                         'objeto' => $p['objeto'], 'homologado' => $p['valor_homologado'] === null ? null : (float)$p['valor_homologado']];
                 }
             }
+        }
+        // 2c. Participantes do SIGA (regras-fp-20): licitações dos mesmos processos e as disputas entre raízes ligadas, indexadas por licitação.
+        [$licsPorProc, $vencLic] = self::licitacoesDosProcessos(array_map(static fn($k) => substr((string)$k, 1), array_keys($processos)));
+        $paresLig = self::paresLigados();
+        $disputasPorLic = []; $infoLicLig = [];
+        if ($paresLig) {
+            [$disputasLig, $infoLicLig] = self::disputasLigadas();
+            foreach ($disputasLig as $dl) { $disputasPorLic[$dl[2]][] = $dl; }
+            unset($disputasLig);
         }
         unset($processos);
         // Ente público (natureza 1xxx) fora do emergencial_irregular, como a fila de empresas (A1 de falsos-positivos.md).
@@ -2525,19 +3270,20 @@ final class Empresas
             $tipo = self::tipoSancao((string)$s['enquadramento']);
             // Sem data final, só a que está vigente hoje (conferência de 25/11/2026: suspensão de 2004 sem fim, já decorrida, pontuava em 2020).
             if (!$s['fim'] && $s['status'] !== 'Vigente') { continue; }
-            if (isset($porRaiz['r' . $s['raiz']]) && preg_match('/suspens|impediment|inidone/iu', $tipo)) {
+            if (preg_match('/suspens|impediment|inidone/iu', $tipo)) {
                 $sancoes['r' . $s['raiz']][] = ['tipo' => $tipo, 'fonte' => 'Estado (SIGA)', 'orgao' => (string)$s['orgao'], 'inicio' => $s['inicio'], 'fim' => $s['fim']];
             }
         }
         foreach (Banco::todos("SELECT * FROM sancao_federal WHERE tipo_pessoa = 'J'") as $s) {
             $r = 'r' . substr((string)$s['cnpj'], 0, 8);
-            if (!isset($porRaiz[$r]) || !self::alcancaEstado($s)) { continue; }
+            if (!self::alcancaEstado($s)) { continue; }
             if (!$s['fim'] && !preg_match('/impediment|proibi|inidone|suspens/iu', (string)$s['categoria'])) { continue; }
             $f = self::sancaoFederal($s);
             $sancoes[$r][] = ['tipo' => $f['tipo'], 'fonte' => $f['fonte'], 'orgao' => $f['orgao'], 'inicio' => $s['inicio'], 'fim' => $s['fim']];
         }
         // 4. Cada contrato.
         $itens = [];
+        $contexto = [];   // chave => item que só tem fator de contexto (peso 0): fora da fila, mas a ficha do contrato abre e mostra o valor
         $avaliados = 0;
         $po = [];          // pasta canônica => contadores (só números: HostGator, 512 MB)
         $forn = [];        // pasta canônica => 'r'.raiz => contratos com a pasta
@@ -2565,15 +3311,25 @@ final class Empresas
                 }
                 $nomeRaiz[$r] = [(string)$ultimo['nome'], (string)$ultimo['cnpj']];
                 $dataBase = $original['assinatura'] ?: $original['data_pub'];
+                // regras-fp-16: o termo de rescisão sozinho (contrato original não lido) não é assinatura; a sanção na assinatura olha o mais antigo que não é rescisão.
+                $baseSemRescisao = null;
+                foreach (array_reverse($h) as $x) { if (empty($x['rescisao'])) { $baseSemRescisao = $x; break; } }
                 $fatores = [];
+                $sancaoAssinatura = null;   // AD-NAR-1: as datas do fator, estruturadas (só nos itens com sancionada_na_assinatura)
                 // Calibragem 2: regime do contrato SIGA casado; sem ele (ou sem regime nele), presumido pela data da primeira publicação.
                 $d = substr(preg_replace('/\D/', '', (string)$c['processo']), 0, 40);
                 $sg = $d === '' ? null : ($siga['p' . $d . '|' . $raiz] ?? null);
                 [$regime, $regimeOrigem] = self::regimeContrato($sg['regime'] ?? null, (string)$original['data_pub']);
                 $regimeTxt = 'Lei ' . ['8666' => '8.666', '14133' => '14.133', '13303' => '13.303'][$regime] . ' (' . ($regimeOrigem === 'SIGA' ? 'regime do SIGA' : 'regime presumido pela data') . ')';
-                if ($s = self::sancaoNaData($sancoes[$r] ?? [], $dataBase)) {
-                    $fatores['sancionada_na_assinatura'] = $s['tipo'] . ' (' . $s['fonte'] . ($s['orgao'] !== '' ? ', ' . $s['orgao'] : '') . '), de ' . self::dataBr($s['inicio'])
-                        . ($s['fim'] ? ' a ' . self::dataBr($s['fim']) : ', sem data final') . '; ' . ($original['assinatura'] ? 'contrato assinado em ' : 'primeira publicação em ') . self::dataBr($dataBase);
+                if ($baseSemRescisao) {
+                    $dataSan = $baseSemRescisao['assinatura'] ?: $baseSemRescisao['data_pub'];
+                    if ($s = self::sancaoNaData($sancoes[$r] ?? [], $dataSan)) {
+                        $fatores['sancionada_na_assinatura'] = $s['tipo'] . ' (' . $s['fonte'] . ($s['orgao'] !== '' ? ', ' . $s['orgao'] : '') . '), de ' . self::dataBr($s['inicio'])
+                            . ($s['fim'] ? ' a ' . self::dataBr($s['fim']) : ', sem data final') . '; ' . ($baseSemRescisao['assinatura'] ? 'contrato assinado em ' : 'primeira publicação em ') . self::dataBr($dataSan);
+                        $sancaoAssinatura = ['inicio' => $s['inicio'], 'fim' => $s['fim'] ?: null, 'assinatura' => $baseSemRescisao['assinatura'] ? (string)$baseSemRescisao['assinatura'] : null,
+                            'publicacao' => $baseSemRescisao['data_pub'] ?: null, 'base' => $baseSemRescisao['assinatura'] ? 'assinatura' : 'publicacao',
+                            'tipo' => $s['tipo'], 'fonte' => $s['fonte'], 'orgao' => $s['orgao'], 'origem' => 'diario'];
+                    }
                 }
                 $emp = $empresas[$r] ?? null;
                 if ($emp && in_array($emp['nivel'], ['alto', 'medio'], true)) {
@@ -2599,6 +3355,7 @@ final class Empresas
                     } elseif ($sg['direta']) {
                         $fatores['contratacao_direta'] = $sg['direta'][0] . ' (SIGA, contrato ' . $sg['direta'][1] . ')';
                     }
+                    if ($sg['serie']) { $fatores['dispensa_em_serie'] = $sg['serie']; }
                 }
                 $pc = null;
                 foreach ($d === '' ? [] : ($pncp['p' . $d] ?? []) as $x) {
@@ -2607,9 +3364,13 @@ final class Empresas
                 }
                 if ($pc) {
                     $fatores['prazo_curto'] = $pc['dias'] . ' dias úteis entre a divulgação (' . self::dataBr($pc['de']) . ') e o fim das propostas (' . self::dataBr($pc['ate'])
-                        . '); mínimo legal de ' . self::PRAZO_MINIMO_DIAS_UTEIS . ' (Lei 14.133, art. 55, I, a). PNCP ' . $pc['nc'] . '; ' . $pc['compat'];
+                        . '); mínimo legal de ' . $pc['minimo'] . ($pc['minimo'] === self::PRAZO_MINIMO_SERVICO_DIAS_UTEIS
+                            ? ' para serviço comum (Lei 14.133, art. 55, II, a; itens declarados como serviço no PNCP)' : ' (Lei 14.133, art. 55, I, a)') . '. PNCP ' . $pc['nc'] . '; ' . $pc['compat'];
                 }
-                // Aditivo assinado depois do fim conhecido do instrumento anterior (rescisão não é aditivo).
+                // Participantes do SIGA: só licitações ligadas a ESTE contrato pelo processo, em que a contratada venceu item (regras-fp-20).
+                if ($d !== '' && isset($licsPorProc[$d])) { $fatores += self::fatoresDaLicitacao($licsPorProc[$d], $raiz, $vencLic, $disputasPorLic, $infoLicLig, $paresLig); }
+                // Aditivo assinado depois do fim conhecido do instrumento anterior (rescisão não é aditivo). regras-fp-17 (falso positivo #9): só vale o fim do
+                // instrumento imediatamente anterior; se ele não tem fim lido, não há comparação (o fim de um mais antigo pode ter sido prorrogado por ele).
                 $fimAnterior = null;
                 foreach (array_reverse($h) as $i => $x) {
                     if ($i > 0 && $fimAnterior && empty($x['rescisao'])) {
@@ -2621,7 +3382,7 @@ final class Empresas
                             break;
                         }
                     }
-                    if ($x['fim']) { $fimAnterior = $x['fim']; }
+                    if (empty($x['rescisao'])) { $fimAnterior = $x['fim'] ?: null; }
                 }
                 // Só sem aditivo publicado: com prorrogações, pagar mais que o valor original é o normal (conferência de 25/11/2026).
                 if ($sg && count($h) === 1 && (float)$sg['valor_total'] > 0 && (float)$sg['valor_pago'] > 1.25 * (float)$sg['valor_total']) {
@@ -2633,6 +3394,9 @@ final class Empresas
                 if ($maisLonge && new DateTimeImmutable($inicio . ' +' . $limiteMeses . ' months') < new DateTimeImmutable($maisLonge)) {
                     $fatores['vigencia_longa'] = 'de ' . self::dataBr($inicio) . ' a ' . self::dataBr($maisLonge) . ', acima de ' . $limiteMeses . ' meses; ' . $regimeTxt;
                 }
+                if ($pc = self::prorrogacoesCurtas(array_reverse($h))) {
+                    $fatores['prorrogacoes_curtas'] = $pc[0] . ' prorrogações seguidas de ' . self::listaDias($pc[1]) . ' dias';
+                }
                 if (count($h) - 1 >= 5) { $fatores['muitos_aditivos'] = (count($h) - 1) . ' instrumentos além do original'; }
                 if ($c['situacao'] === 'rescindido') { $fatores['rescindido'] = 'rescisão publicada em ' . self::dataBr($ultimo['data_pub']); }
                 if ($sg && (float)$sg['valor_total'] >= 1e6) {
@@ -2642,19 +3406,139 @@ final class Empresas
                 if (!$fatores && !$descartados) { continue; }
                 $fatores = self::soOMaisGrave($fatores, self::GRUPOS_CONTRATO);
                 $pontos = self::pontuarContrato($fatores);
-                foreach ($bl === null ? ['todos'] : ['todos', $bl] as $b) {
-                    foreach (array_keys($fatores) as $k) { $po[$org][$b]['fator'][$k] = ($po[$org][$b]['fator'][$k] ?? 0) + 1; }
-                    if (in_array(self::nivelRisco($pontos), ['alto', 'medio'], true)) { $po[$org][$b]['com_indicio']++; }
+                $nivel = self::nivel($pontos, $fatores, 'contrato');
+                $semFila = $pontos === 0 && !$descartados && !$duvidas;
+                if (!$semFila) {
+                    foreach ($bl === null ? ['todos'] : ['todos', $bl] as $b) {
+                        foreach (array_keys($fatores) as $k) { $po[$org][$b]['fator'][$k] = ($po[$org][$b]['fator'][$k] ?? 0) + 1; }
+                        if (in_array($nivel, ['alto', 'medio'], true)) { $po[$org][$b]['com_indicio']++; }
+                    }
                 }
-                $itens[] = ['chave' => $c['chave'], 'numero' => $c['numero'], 'tipo' => $c['tipo'], 'orgao' => $c['entidade'], 'orgao_nome' => self::rotuloOrgao($c['entidade']),
+                $item = ['chave' => $c['chave'], 'numero' => $c['numero'], 'tipo' => $c['tipo'], 'orgao' => $c['entidade'], 'orgao_nome' => self::rotuloOrgao($c['entidade']),
                     'processo' => $c['processo'], 'empresa' => $ultimo['nome'], 'cnpj' => $ultimo['cnpj'], 'raiz' => $raiz, 'objeto' => $c['objeto'],
                     'primeira' => $original['data_pub'], 'ultima' => $ultimo['data_pub'], 'fim' => $c['fim'], 'situacao' => $c['situacao'],
                     'instrumentos' => count($h), 'siga' => $sg['codigo'] ?? null, 'valor' => $sg ? (float)$sg['valor_total'] : null,
-                    'fatores' => $fatores, 'descartados' => $descartados, 'em_duvida' => $duvidas, 'pontos' => $pontos, 'nivel' => self::nivelRisco($pontos)];
+                    'fatores' => $fatores, 'descartados' => $descartados, 'em_duvida' => $duvidas, 'pontos' => $pontos, 'nivel' => $nivel,
+                    'perguntas' => self::letrasPerguntas($fatores, 'contrato')];
+                if ($sancaoAssinatura !== null) { $item['sancao_assinatura'] = $sancaoAssinatura; }
+                if ($semFila) { $contexto[$c['chave']] = $item; } else { $itens[] = $item; }
             }
             unset($porRaiz[$r]);
         }
-        usort($itens, static fn($x, $y) => [$y['pontos'], $y['ultima']] <=> [$x['pontos'], $x['ultima']]);
+        // 4b. P3 (08/12/2026): contrato que só existe no SIGA (processo e raiz sem par no Diário) entra na fila SÓ SE tiver sancionada_na_assinatura,
+        // emergencial_irregular ou dispensa_em_serie. Sem o Diário não se vê aditivo, pagamento, vigência nem rescisão: esses fatores não se calculam.
+        // Primeira leitura (sem buffer, só quatro colunas): as chaves que qualificam. Segunda: as linhas dessas chaves, em lotes pelo processo indexado.
+        unset($porRaiz);
+        $qualifica = [];
+        $pdo = Banco::pdo();
+        $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
+        try {
+            $q = $pdo->query('SELECT codigo, processo_digitos AS p, LEFT(cnpj, 8) AS raiz, data_contratacao AS d FROM siga_contrato WHERE ' . self::sigaValido()
+                . " AND processo_digitos IS NOT NULL AND processo_digitos <> '' AND cnpj REGEXP '^[0-9]{14}\$'");
+            foreach ($q as $r) {
+                $k = $r['p'] . '|' . $r['raiz'];
+                if (isset($chavesDiario[$k]) || isset($qualifica[$k])) { continue; }
+                $cod = (int)$r['codigo'];
+                if (isset($serie[$cod]) || (isset($emergIrreg[$cod]) && ($emergIrreg[$cod]['recontratado'] ?? $emergIrreg[$cod]['prazo'] ?? null) !== null && !isset($publicas[$r['raiz']]))
+                    || self::sancaoNaData($sancoes['r' . $r['raiz']] ?? [], (string)$r['d'])) { $qualifica[$k] = true; }
+            }
+            $q->closeCursor();
+        } finally {
+            $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, true);
+        }
+        unset($chavesDiario);
+        $soSiga = [];   // chave => resumo do processo e raiz (como $siga): o código de maior valor_total é o representante
+        $procsSiga = array_values(array_unique(array_map(static fn($k) => explode('|', (string)$k)[0], array_keys($qualifica))));
+        foreach (array_chunk($procsSiga, 1000) as $lote) {
+            foreach (Banco::todos('SELECT codigo, processo_digitos AS p, LEFT(cnpj, 8) AS raiz, cnpj, fornecedor, unidade, processo, LEFT(objeto, 200) AS objeto, data_contratacao AS d, fim,'
+                . ' valor_total, tipo_aquisicao, emergencial FROM siga_contrato WHERE ' . self::sigaValido() . ' AND processo_digitos IN (' . implode(',', array_fill(0, count($lote), '?')) . ')', $lote) as $s) {
+                $k = $s['p'] . '|' . $s['raiz'];
+                if (!isset($qualifica[$k])) { continue; }
+                $g = &$soSiga[$k];
+                $g ??= ['rep' => null, 'valor' => -1.0, 'emerg' => [], 'direta' => null, 'serie' => null, 'sancao' => null];
+                if ((float)$s['valor_total'] > $g['valor']) { $g['rep'] = $s; $g['valor'] = (float)$s['valor_total']; }
+                if ($s['emergencial'] === 'S') { $g['emerg'][] = (int)$s['codigo']; }
+                if (preg_match('/dispensa|inexigibilidade|13\.979/', self::semAcento((string)$s['tipo_aquisicao']))) { $g['direta'] ??= [$s['tipo_aquisicao'], $s['codigo']]; }
+                if (isset($serie[(int)$s['codigo']])) { $g['serie'] ??= $serie[(int)$s['codigo']]; }
+                $g['sancao'] ??= ($x = self::sancaoNaData($sancoes['r' . $s['raiz']] ?? [], (string)$s['d'])) ? [$x, (string)$s['d']] : null;
+                unset($g);
+            }
+        }
+        // Participantes do SIGA para o contrato só do SIGA: as licitações dos processos que qualificaram (os do Diário já foram lidos acima).
+        [$licsSiga, $vencSiga] = self::licitacoesDosProcessos($procsSiga);
+        $licsPorProc += $licsSiga;
+        $vencLic += $vencSiga;
+        unset($qualifica, $procsSiga, $licsSiga, $vencSiga);
+        foreach ($soSiga as $k => $g) {
+            $s = $g['rep'];
+            $raiz = (string)$s['raiz'];
+            $r = 'r' . $raiz;
+            $fatores = [];
+            $sancaoAssinatura = null;
+            if ($g['sancao']) {
+                [$sn, $dataSn] = $g['sancao'];
+                $sancaoAssinatura = ['inicio' => $sn['inicio'], 'fim' => $sn['fim'] ?: null, 'assinatura' => null, 'publicacao' => $dataSn, 'base' => 'contratacao',
+                    'tipo' => $sn['tipo'], 'fonte' => $sn['fonte'], 'orgao' => $sn['orgao'], 'origem' => 'siga'];
+                $fatores['sancionada_na_assinatura'] = $sn['tipo'] . ' (' . $sn['fonte'] . ($sn['orgao'] !== '' ? ', ' . $sn['orgao'] : '') . '), de ' . self::dataBr($sn['inicio'])
+                    . ($sn['fim'] ? ' a ' . self::dataBr($sn['fim']) : ', sem data final') . '; contrato assinado em ' . self::dataBr($dataSn) . ' (data da contratação no SIGA)';
+            }
+            $emp = $empresas[$r] ?? null;
+            if ($emp && in_array($emp['nivel'], ['alto', 'medio'], true)) {
+                $fatores['empresa_' . $emp['nivel']] = 'risco ' . $emp['nivel'] . ': ' . implode('; ', array_map(static fn($f) => self::PESOS[$f][1], $emp['fatores']));
+            }
+            if ($g['emerg']) {
+                $fatores['emergencial'] = 'marcado como emergencial no SIGA (contrato ' . $g['emerg'][0] . ')';
+                foreach ($g['emerg'] as $cod) {
+                    $det = $emergIrreg[$cod]['recontratado'] ?? $emergIrreg[$cod]['prazo'] ?? null;
+                    if ($det !== null && !isset($publicas[$raiz])) { $fatores['emergencial_irregular'] = $det; break; }
+                }
+            } elseif ($g['direta']) {
+                $fatores['contratacao_direta'] = $g['direta'][0] . ' (SIGA, contrato ' . $g['direta'][1] . ')';
+            }
+            if ($g['serie']) { $fatores['dispensa_em_serie'] = $g['serie']; }
+            if (isset($licsPorProc[$s['p']])) { $fatores += self::fatoresDaLicitacao($licsPorProc[$s['p']], $raiz, $vencLic, $disputasPorLic, $infoLicLig, $paresLig); }
+            if ($g['valor'] >= 1e6) {
+                $fatores[$g['valor'] >= 1e7 ? 'valor_alto' : 'valor_medio'] = 'R$ ' . number_format($g['valor'], 2, ',', '.') . ' (SIGA ' . $s['codigo'] . ')';
+            }
+            if (!array_intersect(['sancionada_na_assinatura', 'emergencial_irregular', 'dispensa_em_serie'], array_keys($fatores))) { continue; }
+            $chave = 'siga:' . $k;
+            $avaliados++;
+            $org = 'siga:' . $s['unidade'];
+            self::$nomesOrgao[$org] = (string)$s['unidade'];
+            $bl = self::blocoPeriodo($s['d']);
+            foreach ($bl === null ? ['todos'] : ['todos', $bl] as $b) {
+                $po[$org][$b] ??= ['avaliados' => 0, 'com_indicio' => 0, 'fator' => []];
+                $po[$org][$b]['avaliados']++;
+                $forn[$org][$b][$r] = ($forn[$org][$b][$r] ?? 0) + 1;
+            }
+            $nomeRaiz[$r] = [(string)$s['fornecedor'], (string)$s['cnpj']];
+            [$descartados, $duvidas] = self::descartar($fatores, $rev['contrato'][$chave] ?? []);
+            if (!$fatores && !$descartados) { continue; }
+            $fatores = self::soOMaisGrave($fatores, self::GRUPOS_CONTRATO);
+            $pontos = self::pontuarContrato($fatores);
+            $nivel = self::nivel($pontos, $fatores, 'contrato');
+            $semFila = $pontos === 0 && !$descartados && !$duvidas;
+            if (!$semFila) {
+                foreach ($bl === null ? ['todos'] : ['todos', $bl] as $b) {
+                    foreach (array_keys($fatores) as $f) { $po[$org][$b]['fator'][$f] = ($po[$org][$b]['fator'][$f] ?? 0) + 1; }
+                    if (in_array($nivel, ['alto', 'medio'], true)) { $po[$org][$b]['com_indicio']++; }
+                }
+            }
+            $fim = $s['fim'] ?: null;
+            $situacao = $fim === null ? 'sem_prazo' : ($fim < $hoje->format('Y-m-d') ? 'vencido' : ($fim <= $hoje->modify('+90 days')->format('Y-m-d') ? 'ate90' : 'futuro'));
+            $item = ['chave' => $chave, 'numero' => 'SIGA ' . $s['codigo'], 'tipo' => 'contrato', 'orgao' => $org, 'orgao_nome' => (string)$s['unidade'],
+                'processo' => (string)($s['processo'] ?: $s['p']), 'empresa' => $s['fornecedor'], 'cnpj' => $s['cnpj'], 'raiz' => $raiz, 'objeto' => $s['objeto'],
+                'primeira' => $s['d'], 'ultima' => $s['d'], 'fim' => $fim, 'situacao' => $situacao,
+                'instrumentos' => 0, 'siga' => (string)$s['codigo'], 'valor' => (float)$s['valor_total'],
+                'fatores' => $fatores, 'descartados' => $descartados, 'em_duvida' => $duvidas, 'pontos' => $pontos, 'nivel' => $nivel,
+                'perguntas' => self::letrasPerguntas($fatores, 'contrato'), 'origem' => 'siga'];
+            if ($sancaoAssinatura !== null) { $item['sancao_assinatura'] = $sancaoAssinatura; }
+            if ($semFila) { $contexto[$chave] = $item; } else { $itens[] = $item; }
+            unset($soSiga[$k]);
+        }
+        unset($soSiga);
+        // Pontos, depois valor do SIGA (materialidade só desempata), depois a última publicação.
+        usort($itens, static fn($x, $y) => [$y['pontos'], $y['valor'] ?? 0, $y['ultima']] <=> [$x['pontos'], $x['valor'] ?? 0, $x['ultima']]);
         $porNivel = array_count_values(array_column($itens, 'nivel'));
         $porFator = [];
         foreach ($itens as $i) { foreach (array_keys($i['fatores']) as $k) { $porFator[$k] = ($porFator[$k] ?? 0) + 1; } }
@@ -2679,7 +3563,7 @@ final class Empresas
             $porOrgao[(string)$o] = $periodos['todos'] + ['nome' => self::rotuloOrgao((string)$o), 'fornecedores' => $top, 'periodos' => $periodos];
         }
         unset($po, $forn, $nomeRaiz);
-        return ['itens' => $itens, 'total' => $avaliados, 'por_orgao' => $porOrgao, 'aditivos_juntados' => $juntados, 'por_nivel' => $porNivel, 'por_fator' => $porFator, 'calculado' => $hoje->format('Y-m-d'),
+        return ['itens' => $itens, 'contexto' => $contexto, 'total' => $avaliados, 'por_orgao' => $porOrgao, 'aditivos_juntados' => $juntados, 'por_nivel' => $porNivel, 'por_fator' => $porFator, 'calculado' => $hoje->format('Y-m-d'),
             'fontes' => ['Receita' => Banco::valor('SELECT MAX(edicao) FROM empresa_receita'),
                 'SIGA' => Banco::valor('SELECT MAX(data_extracao) FROM siga_extracao'), 'Diário' => Acervo::ultimaEdicao()]];
     }
@@ -2688,7 +3572,7 @@ final class Empresas
     public const EIXOS_ORGAO = [
         'sancao' => ['Contratou empresa com sanção vigente na data da assinatura', 'Sanção na assinatura', ['sancionada_na_assinatura']],
         'indicio' => ['Contratou empresa de risco alto ou médio', 'Empresa de risco', ['empresa_alto', 'empresa_medio']],
-        'direta' => ['Contratação direta ou emergencial', 'Direta ou emergencial', ['contratacao_direta', 'emergencial', 'emergencial_irregular']],
+        'direta' => ['Contratação direta ou emergencial', 'Direta ou emergencial', ['contratacao_direta', 'emergencial', 'emergencial_irregular', 'dispensa_em_serie']],
         'prazo' => ['Prazo de propostas abaixo do mínimo legal', 'Prazo curto', ['prazo_curto']],
         'top5' => ['Concentração nos 5 maiores fornecedores', 'Concentração', null],
     ];
@@ -2863,12 +3747,12 @@ final class Empresas
     }
 
     /** Linha de sancao_federal no formato das sanções do SIGA (as views usam os mesmos campos). */
-    public static function sancaoFederal(array $s): array
+    public static function sancaoFederal(array $s, ?string $em = null): array
     {
         return ['fonte' => 'CGU (' . $s['cadastro'] . ')', 'tipo' => (string)($s['categoria'] ?: 'Sanção'), 'enquadramento' => $s['fundamentacao'],
             'orgao' => trim((string)$s['orgao'] . ($s['uf'] ? ' — ' . $s['uf'] : '') . ($s['esfera'] ? ', ' . mb_strtolower((string)$s['esfera']) : '')),
             'efetivacao' => $s['publicacao'] ?: $s['inicio'], 'inicio' => $s['inicio'], 'fim' => $s['fim'], 'processo' => $s['processo'],
-            'motivo' => $s['abrangencia'], 'status' => null, 'vigente' => self::sancaoFederalVigente($s)];
+            'motivo' => $s['abrangencia'], 'status' => null, 'vigente' => self::sancaoFederalVigente($s, $em)];
     }
 
     /**
@@ -2883,9 +3767,9 @@ final class Empresas
     }
 
     /** Federal vigente: fim ainda não alcançado; sem fim, só se impede contratar (impedimento, suspensão, inidoneidade). */
-    public static function sancaoFederalVigente(array $s): bool
+    public static function sancaoFederalVigente(array $s, ?string $em = null): bool
     {
-        if (!empty($s['fim'])) { return $s['fim'] >= date('Y-m-d'); }
+        if (!empty($s['fim'])) { return $s['fim'] >= ($em ?? date('Y-m-d')); }
         return (bool)preg_match('/impediment|proibi|inidone|suspens/iu', (string)$s['categoria']);
     }
 
@@ -2896,9 +3780,212 @@ final class Empresas
     }
 
     /** Vigente pelo status do SIGA ou pelo fim ainda não alcançado. Multa e advertência não impedem contratar. */
-    public static function sancaoVigente(array $s): bool
+    public static function sancaoVigente(array $s, ?string $em = null): bool
     {
+        // Em uma data passada ($em), o status de hoje não vale: com fim, vale o fim; sem fim, só o status "Vigente" (sem outra data, é o que há).
+        if ($em !== null) { return !empty($s['fim']) ? $s['fim'] >= $em : ($s['status'] ?? '') === 'Vigente'; }
         return ($s['status'] ?? '') === 'Vigente' || (!empty($s['fim']) && $s['fim'] >= date('Y-m-d'));
+    }
+
+    /** Gravidade da sanção pelo tipo: inidoneidade 4; impedimento, suspensão, proibição 3; multa 2; advertência 1; outro 2. Pura. */
+    private static function gravidadeSancao(string $tipo): int
+    {
+        return match (true) {
+            (bool)preg_match('/inidon/iu', $tipo) => 4,
+            (bool)preg_match('/impedi|suspens|proibi/iu', $tipo) => 3,
+            (bool)preg_match('/advert/iu', $tipo) => 1,
+            default => 2,   // multa e outros
+        };
+    }
+
+    private static function dataSancao(array $s): ?string
+    {
+        $d = (string)(($s['efetivacao'] ?? null) ?: ($s['inicio'] ?? ''));
+        return $d !== '' ? substr($d, 0, 10) : null;
+    }
+
+    /**
+     * Sócio em comum com empresa sancionada (só a ficha do painel; contexto, sem pontos). Pares (pessoa, empresa B): a pessoa
+     * (nome normalizado + CPF mascarado; sem um dos dois, fora) é sócia desta raiz (foto atual ou evento socio_entrada) e de outra
+     * raiz B, que não é administração pública e tem sanção (SIGA ou CEIS/CNEP). Consultas fixas por ficha, não uma por sócio.
+     * Referência por par: a mais grave do período da pessoa em B (referenciaSancao). Dado pessoal: nunca em página pública.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public static function sociosEmSancionadas(string $raiz): array
+    {
+        $chave = static fn(string $nome, ?string $cpf): string => $nome . '|' . $cpf;
+        $a = [];   // chave => ['nome','qual','entrada','foto']
+        $guarda = static function (&$m, string $k, string $nome, ?string $qual, ?string $ent, bool $foto): void {
+            $x = $m[$k] ?? ['nome' => $nome, 'qual' => $qual, 'entrada' => $ent, 'foto' => false];
+            if ($foto && !$x['foto']) { $x['nome'] = $nome; $x['qual'] = $qual ?: $x['qual']; }
+            $x['qual'] = $x['qual'] ?: $qual;
+            $x['entrada'] = $ent !== null && ($x['entrada'] === null || $ent < $x['entrada']) ? $ent : $x['entrada'];
+            $x['foto'] = $x['foto'] || $foto;
+            $m[$k] = $x;
+        };
+        foreach (Banco::todos('SELECT nome, nome_normalizado, cpf_mascarado, qualificacao, entrada FROM empresa_socio WHERE raiz = ?', [$raiz]) as $s) {
+            if ((string)$s['nome_normalizado'] === '' || (string)$s['cpf_mascarado'] === '') { continue; }
+            $guarda($a, $chave((string)$s['nome_normalizado'], $s['cpf_mascarado']), (string)$s['nome'], $s['qualificacao'], $s['entrada'], true);
+        }
+        try {
+            foreach (Banco::todos("SELECT pessoa, cpf_mascarado, qualificacao, data FROM empresa_evento WHERE raiz = ? AND tipo = 'socio_entrada'", [$raiz]) as $e) {
+                $nn = self::nomePessoa((string)$e['pessoa']);
+                if ($nn === '' || (string)$e['cpf_mascarado'] === '') { continue; }
+                $guarda($a, $chave($nn, $e['cpf_mascarado']), (string)$e['pessoa'], $e['qualificacao'], $e['data'], false);
+            }
+        } catch (Throwable $e) {
+            // migração 050 ainda não aplicada: só a foto atual
+        }
+        if (!$a) { return []; }
+        $nomes = array_values(array_unique(array_map(static fn($k) => explode('|', $k)[0], array_keys($a))));
+        $cpfs = array_values(array_unique(array_map(static fn($k) => explode('|', $k, 2)[1], array_keys($a))));
+        $in = static fn(array $v): string => implode(',', array_fill(0, count($v), '?'));
+
+        $b = [];       // raiz B => chave => dados (mesma forma de $a)
+        foreach (Banco::todos('SELECT raiz, nome, nome_normalizado, cpf_mascarado, qualificacao, entrada FROM empresa_socio WHERE raiz <> ? AND nome_normalizado IN (' . $in($nomes)
+            . ') AND cpf_mascarado IN (' . $in($cpfs) . ')', array_merge([$raiz], $nomes, $cpfs)) as $s) {
+            $k = $chave((string)$s['nome_normalizado'], $s['cpf_mascarado']);
+            if (isset($a[$k])) { $guarda($b[$s['raiz']], $k, (string)$s['nome'], $s['qualificacao'], $s['entrada'], true); }
+        }
+        $saidas = [];   // raiz => chave => lista de ['data', 'data_min']
+        try {
+            foreach (Banco::todos("SELECT raiz, tipo, pessoa, cpf_mascarado, qualificacao, data, data_min FROM empresa_evento WHERE tipo IN ('socio_entrada', 'socio_saida') AND cpf_mascarado IN ("
+                . $in($cpfs) . ')', $cpfs) as $e) {
+                $k = $chave(self::nomePessoa((string)$e['pessoa']), $e['cpf_mascarado']);
+                if (!isset($a[$k])) { continue; }
+                if ($e['tipo'] === 'socio_saida') {
+                    $saidas[$e['raiz']][$k][] = ['data' => $e['data'] ?: null, 'data_min' => $e['data_min'] ?: null];
+                } elseif ($e['raiz'] !== $raiz) {
+                    $guarda($b[$e['raiz']], $k, (string)$e['pessoa'], $e['qualificacao'], $e['data'], false);
+                }
+            }
+        } catch (Throwable $e) {
+            // migração 050 ainda não aplicada
+        }
+        if (!$b) { return []; }
+
+        $receita = [];
+        foreach (Banco::todos('SELECT raiz, razao_social, natureza FROM empresa_receita WHERE raiz IN (' . $in(array_keys($b)) . ')', array_map('strval', array_keys($b))) as $r) { $receita[$r['raiz']] = $r; }
+        $sancA = self::sancoesDe($raiz);
+        $pares = [];
+        foreach ($b as $rb => $pessoas) {
+            $rb = (string)$rb;
+            if (self::ehAdministracaoPublica(isset($receita[$rb]['natureza']) ? (string)$receita[$rb]['natureza'] : null)) { continue; }
+            $sancB = self::sancoesDe($rb);
+            if (!$sancB) { continue; }
+            usort($sancB, static fn($x, $y) => [self::gravidadeSancao((string)$y['tipo']), (string)self::dataSancao($y)] <=> [self::gravidadeSancao((string)$x['tipo']), (string)self::dataSancao($x)]);
+            $nomeB = trim((string)($receita[$rb]['razao_social'] ?? '')) ?: trim((string)($sancB[0]['fornecedor'] ?? '')) ?: 'empresa de raiz ' . $rb;
+            $mesmo = null;
+            $procB = [];
+            foreach ($sancB as $s) { $d = preg_replace('/\D+/', '', (string)($s['processo'] ?? '')); if ($d !== '') { $procB[$d] = true; } }
+            foreach ($sancA as $s) {
+                $d = preg_replace('/\D+/', '', (string)($s['processo'] ?? ''));
+                if ($d !== '' && isset($procB[$d])) { $mesmo = ['data' => self::dataSancao($s), 'processo' => (string)$s['processo']]; break; }
+            }
+            foreach ($pessoas as $k => $pb) {
+                $pa = $a[$k];
+                $sb = $saidas[$rb][$k] ?? [];
+                $i = self::referenciaSancao($sancB, $pb['entrada'], $pb['foto'], $sb);
+                $outras = $sancB;
+                array_splice($outras, $i, 1);
+                $pares[] = ['pessoa' => $pa['foto'] ? $pa['nome'] : ($pb['foto'] ? $pb['nome'] : $pa['nome']),
+                    'qual_a' => $pa['qual'] ?: null, 'qual_b' => $pb['qual'] ?: null, 'entrada_a' => $pa['entrada'], 'entrada_b' => $pb['entrada'],
+                    'foto_a' => $pa['foto'], 'foto_b' => $pb['foto'], 'saidas_a' => $saidas[$raiz][$k] ?? [], 'saidas_b' => $sb,
+                    'b_raiz' => $rb, 'b_nome' => $nomeB, 'ref' => $sancB[$i], 'outras' => $outras, 'mesmo_processo' => $mesmo];
+            }
+        }
+        usort($pares, static fn($x, $y) => [self::gravidadeSancao((string)$y['ref']['tipo']), (string)self::dataSancao($y['ref']), $x['b_raiz'], $x['pessoa']]
+            <=> [self::gravidadeSancao((string)$x['ref']['tipo']), (string)self::dataSancao($x['ref']), $y['b_raiz'], $y['pessoa']]);
+        return $pares;
+    }
+
+    /**
+     * Índice da sanção de referência em $sancB (já em ordem: mais grave, depois mais recente). Prefere a primeira com data dentro
+     * do período em que a pessoa com certeza estava em B: da entrada (sem entrada, só se ainda está no quadro) até hoje, se está
+     * no quadro, ou até o início da janela da saída mais recente. Sem nenhuma assim, a primeira da lista. Pura.
+     */
+    public static function referenciaSancao(array $sancB, ?string $entradaB, bool $fotoB, array $saidasB): int
+    {
+        $fim = null;
+        if (!$fotoB) {
+            foreach ($saidasB as $s) { $x = ($s['data_min'] ?? null) ?: ($s['data'] ?? null); if ($x && ($fim === null || $x > $fim)) { $fim = substr((string)$x, 0, 10); } }
+            if ($fim === null || $entradaB === null) { return 0; }   // fora do quadro sem saída datada ou sem entrada: período desconhecido
+        }
+        $ini = $entradaB !== null ? substr($entradaB, 0, 10) : null;
+        foreach (array_values($sancB) as $i => $s) {
+            $d = self::dataSancao($s);
+            if ($d !== null && ($ini === null || $d >= $ini) && ($fim === null || $d <= $fim)) { return $i; }
+        }
+        return 0;
+    }
+
+    /**
+     * Frases de um par de sociosEmSancionadas, só o fato registral com datas (nunca "sucessora", "burla" ou "punida"). Pura.
+     * Linhas: [0] a pessoa nas duas empresas, [1] o tempo contra a data da sanção de referência, [2] a sanção, [3] (se houver) mesmo processo.
+     *
+     * @return list<string>
+     */
+    public static function fraseSocioSancionada(array $p): array
+    {
+        $b = (string)$p['b_nome'];
+        $desde = static fn(?string $d): string => $d ? ' desde ' . self::dataBr($d) : '';
+        // Fora da foto atual de A (só por evento), a pessoa já saiu: "foi", não "é".
+        $qa = $p['qual_a'] ? ($p['foto_a'] ? 'é ' : 'foi ') . mb_strtolower((string)$p['qual_a']) . ' desta empresa'
+            : ($p['foto_a'] ? 'consta' : 'constou') . ' no quadro desta empresa';
+        $qb = ($p['foto_b'] ? 'consta' : 'constou') . ($p['qual_b'] ? ' como ' . mb_strtolower((string)$p['qual_b']) . ' da ' . $b : ' no quadro da ' . $b);
+        $linhas = [$p['pessoa'] . ' ' . $qa . $desde($p['entrada_a']) . ' e ' . $qb . $desde($p['entrada_b']) . '.'];
+
+        $ref = $p['ref'];
+        $d = self::dataSancao($ref);
+        $eb = $p['entrada_b'] ? substr((string)$p['entrada_b'], 0, 10) : null;
+        $sb = null;   // a saída de B mais recente com data
+        foreach ($p['saidas_b'] as $s) { if (!empty($s['data']) && ($sb === null || $s['data'] > $sb['data'])) { $sb = $s; } }
+        $tempo = 'Não se sabe se estava na ' . $b . ' na data da sanção.';
+        if ($d !== null) {
+            if ($p['foto_b'] && $eb !== null && $eb <= $d) {
+                $tempo = 'Consta na ' . $b . ' desde antes da sanção e continua no quadro.';
+            } elseif ($eb !== null && $eb > $d) {
+                $df = (new DateTimeImmutable($d))->diff(new DateTimeImmutable($eb));
+                $m = $df->y * 12 + $df->m;
+                $tempo = $m >= 1 ? 'Entrou na ' . $b . ' ' . $m . ($m === 1 ? ' mês' : ' meses') . ' depois da sanção.'
+                    : 'Entrou na ' . $b . ' ' . $df->days . ($df->days === 1 ? ' dia' : ' dias') . ' depois da sanção.';
+            } elseif ($sb !== null) {
+                $dm = $sb['data_min'] ? substr((string)$sb['data_min'], 0, 10) : null;
+                $ds = substr((string)$sb['data'], 0, 10);
+                if ($ds <= $d) {
+                    $tempo = 'Saiu da ' . $b . ' até ' . self::dataBr($ds) . ', antes da sanção.';
+                } elseif ($dm !== null && $dm >= $d && $eb !== null && $eb <= $d) {
+                    $tempo = 'Estava na ' . $b . ' na data da sanção: saiu depois, entre ' . self::dataBr($dm) . ' e ' . self::dataBr($ds) . '.';
+                } elseif ($dm !== null && $dm < $d) {
+                    $tempo = 'Saiu da ' . $b . ' entre ' . self::dataBr($dm) . ' e ' . self::dataBr($ds) . ', perto da data da sanção: não dá para dizer se antes ou depois.';
+                }
+            }
+        }
+        $sa = null;
+        foreach ($p['saidas_a'] as $s) { if (!empty($s['data']) && ($sa === null || $s['data'] > $sa['data'])) { $sa = $s; } }
+        if ($sa !== null) {
+            $tempo .= ' Saiu desta empresa ' . ($sa['data_min'] ? 'entre ' . self::dataBr($sa['data_min']) . ' e ' . self::dataBr($sa['data']) : 'até ' . self::dataBr($sa['data'])) . '.';
+        }
+        $linhas[] = $tempo;
+
+        $orgao = trim((string)($ref['orgao'] ?? ''));
+        $s = 'A ' . $b . ' recebeu ' . mb_strtolower((string)$ref['tipo']) . ($orgao !== '' ? ' de ' . $orgao : '') . ($d !== null ? ' em ' . self::dataBr($d) : '');
+        if (!empty($ref['vigente'])) { $s .= !empty($ref['fim']) ? ', vigente até ' . self::dataBr($ref['fim']) : ', vigente'; }
+        if (trim((string)($ref['processo'] ?? '')) !== '') { $s .= ', processo ' . trim((string)$ref['processo']); }
+        $s .= '.';
+        if ($p['outras']) {
+            $anos = [];
+            foreach ($p['outras'] as $o) { if ($x = self::dataSancao($o)) { $anos[] = (int)substr($x, 0, 4); } }
+            $n = count($p['outras']);
+            $s .= ' Tem mais ' . $n . ($n === 1 ? ' sanção' : ' sanções') . ($anos ? (min($anos) === max($anos) ? ' em ' . min($anos) : ' de ' . min($anos) . ' a ' . max($anos)) : '') . '.';
+        }
+        $linhas[] = $s;
+        if (!empty($p['mesmo_processo'])) {
+            $linhas[] = 'A sanção desta empresa' . ($p['mesmo_processo']['data'] ? ' de ' . self::dataBr($p['mesmo_processo']['data']) : '') . ' tem o mesmo processo ('
+                . $p['mesmo_processo']['processo'] . '): pode ser extensão da sanção da ' . $b . '. Confira o ato.';
+        }
+        return $linhas;
     }
 
     public static function alertasSancao(array $sancoes): array
@@ -2925,10 +4012,19 @@ final class Empresas
         return $r;
     }
 
-    /** Raízes com algum vínculo detectado, para o selo da lista. */
+    /**
+     * Raízes com algum vínculo detectado, para o selo da lista. Só conta o par em que as DUAS raízes são empresas do acervo (contratação no Diário, pelo CNPJ do texto ou
+     * pelo achado pela Receita ou SIGA: o critério de vinculosDe/empresasPorRaiz). Os vínculos ampliados aos participantes do SIGA não acendem o selo.
+     */
     public static function raizesComVinculo(): array
     {
-        return array_fill_keys(array_column(Banco::todos('SELECT raiz_a AS r FROM empresa_vinculo UNION SELECT raiz_b FROM empresa_vinculo'), 'r'), true);
+        $acervo = array_fill_keys(array_column(Banco::todos('SELECT DISTINCT LEFT(cnpj, 8) AS r FROM contratacao_empresa WHERE cnpj IS NOT NULL UNION'
+            . ' SELECT LEFT(r.cnpj, 8) FROM empresa_cnpj_razao r JOIN contratacao_empresa e ON e.nome_normalizado = r.nome_normalizado AND e.cnpj IS NULL'), 'r'), true);
+        $saida = [];
+        foreach (Banco::todos('SELECT DISTINCT raiz_a, raiz_b FROM empresa_vinculo') as $p) {
+            if (isset($acervo[$p['raiz_a']], $acervo[$p['raiz_b']])) { $saida[$p['raiz_a']] = true; $saida[$p['raiz_b']] = true; }
+        }
+        return $saida;
     }
 
     /**
@@ -3153,7 +4249,7 @@ final class Empresas
             try {
                 $q = array_map('strval', array_keys($procs));
                 foreach (Banco::todos('SELECT DISTINCT processo_digitos p, tipo_aquisicao, emergencial FROM siga_contrato WHERE LEFT(cnpj, 8) = ? AND processo_digitos IN (' . implode(',', array_fill(0, count($q), '?')) . ')', array_merge([$raiz], $q)) as $s) {
-                    if ($s['emergencial'] === 'S' || preg_match('/dispensa|inexigibilidade/', self::semAcento((string)$s['tipo_aquisicao']))) { $diretos[(string)$s['p']] = true; }
+                    if ($s['emergencial'] === 'S' || preg_match('/dispensa|inexigibilidade|13\.979/', self::semAcento((string)$s['tipo_aquisicao']))) { $diretos[(string)$s['p']] = true; }
                 }
             } catch (Throwable $e) { $diretos = []; }
         }

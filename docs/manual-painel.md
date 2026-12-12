@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.26**, de 12/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.27**, de 12/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -458,7 +458,7 @@ O painel lê publicações e cadastros do Estado. Para entender o que ele aponta
 
 **Base.** Lei 14.133, art. 124 (alterações) e art. 125 (acréscimos até 25% do valor inicial; 50% em reforma).
 
-**No painel.** O histórico de cada contrato junta o original e seus aditivos. Aditivo publicado sem número é juntado ao contrato numerado do mesmo processo e da mesma empresa, quando há um só (falso positivo A3, corrigido em 26/11/2026).
+**No painel.** O histórico de cada contrato junta o original e seus aditivos. Aditivo publicado sem número é juntado ao contrato numerado do mesmo processo e da mesma empresa, quando há um só (falso positivo A3, corrigido em 26/11/2026). Desde 08/12/2026 (`regras-fp-17`), sem contrato único no processo, o aditivo é juntado pelo número do contrato que o próprio título cita ("ao Contrato de Gestão nº 003/2021", ou o objeto, se o título não traz): zeros à esquerda saem e ano de 2 dígitos vira 20AA. Isso vale também quando o processo tem vários contratos, e o contrato original lido sem número recebe o número citado. Só o score por contrato usa isso; a lista pública continua como estava.
 
 > **Exemplo.** Um contrato de manutenção de elevadores vence em 31 de março. O aditivo de prorrogação é assinado em 20 de março: normal. Se fosse assinado em 15 de maio, prorrogaria um contrato que já tinha acabado, o que é indício (fator `aditivo_apos_fim`, Capítulo 15).
 
@@ -800,6 +800,7 @@ As setas mostram o caminho do dado. O que vem do computador local chega ao mesmo
 | Receita Federal, sócios | Arquivos de sócios de cada edição, só das empresas contratadas | Toda semana, domingo às 3h (tarefa do Windows) | Computador local | 16 edições comparadas; 42.622 eventos, 7.073 saídas (26/11/2026) |
 | Receita Federal, cadastro e vínculos | Edição completa (hoje, a de 2026-10) | À mão, a cada nova rodada | Computador local | 15.459 empresas, 4.028 vínculos, 31.917 sócios (26/11/2026) |
 | TSE | Doações das eleições gerais de 2014, 2018, 2022 e 2026, só o arquivo do RJ | À mão, por eleição | Computador local | 1.147 linhas em 337 empresas (26/11/2026) |
+| Banco de Preços em Saúde (Ministério da Saúde) | Bases anuais compiladas de compras de medicamento (2019 a 2023–2024), cruzadas com os itens dos contratos do SIGA | À mão, a cada base nova (anual) | Servidor | 2.416 compras do Estado casadas em 2019–2024 (10/12/2026, seção 9.4) |
 
 ### 6.3 A ordem do cron diário
 
@@ -1065,6 +1066,7 @@ O Diário quase nunca traz valor, modalidade e CNPJ de forma organizada. O SIGA 
 2. **Fila de empresas.** Desde 26/11/2026, empresas só do SIGA também entram na fila.
 3. **Fatores do score.** Valor contratado, contratação direta e emergencial, fracionamento, concentração e escalada (Capítulos 14 e 15).
 4. **Tela de Fluxos.** Todo o valor vem do SIGA (Capítulo 26).
+5. **Preço de medicamento.** Na ficha do contrato e na da empresa, o preço pago por comprimido ou cápsula, ao lado da mediana nacional do ano e do menor preço pago por outro órgão do Estado (seção 9.4). É contexto: não soma pontos.
 
 #### O caminho do dado
 
@@ -1118,6 +1120,17 @@ Os dois são texto separado por ponto e vírgula, sem login, atualizados diariam
 - **Sanção sem data final.** Só conta como vigente se o status for "Vigente" (falso positivo #8).
 - **Listas próprias dos órgãos não foram usadas.** Na tentativa de 25/11/2026, uma deu erro 404, outra carregava por JavaScript e outra falhou no certificado.
 
+### 9.4 Preço de medicamento (contexto, 09/12/2026)
+
+**Em palavras simples.** É como conferir a nota do mercado com o folheto de ofertas: se a farmácia do hospital pagou R$ 0,60 por um comprimido que outras prefeituras compraram a R$ 0,22 no mesmo ano, a ficha mostra os dois números lado a lado. Não diz que houve sobrepreço; diz onde vale perguntar. Exemplo fictício: um órgão pagou R$ 0,95 a cápsula; a mediana do país no ano foi R$ 0,35; outro órgão do Estado pagou R$ 0,38. A ficha mostra "2,7 vezes a mediana" e "2,5 vezes o menor do Estado".
+
+- **Fontes.** Itens dos contratos do SIGA (`CONTRATOS.zip`, arquivo de itens, com quantidade e preço unitário) e o Banco de Preços em Saúde do Ministério da Saúde (bases anuais compiladas, compras públicas de todo o país com preço unitário; de 2019 a 2023–2024; as de 2019 a 2021 usam outros nomes de coluna, traduzidos na leitura desde 10/12/2026). Coletor `tools/doerj_preco_medicamento.py`.
+- **O que entra.** Só comprimido e cápsula sem qualificador (orodispersível, revestido e de liberação prolongada ficam de fora), porque aí a unidade é inequívoca. O casamento é por princípio ativo (em qualquer ordem: "cloridrato de fluoxetina" = "fluoxetina cloridrato"), dose e forma, no mesmo ano. Linhas repetidas do BPS contam uma vez.
+- **As duas referências.** A **mediana nacional** do ano, só com 5 ou mais compras no BPS (com o 1º e o 3º quartis), e o **menor preço pago por outra contratação do Estado** no mesmo ano, com o órgão.
+- **Onde aparece.** Na ficha do contrato, todos os itens de medicamento casados daquele contrato. Na ficha da empresa, só as compras que ficaram 1,5 vez ou mais acima de uma das referências, as 20 de maior excesso estimado, com o resumo de quantas foram comparadas.
+- **Medição (medido em produção em 10/12/2026; o documento de medições não faz parte deste repositório).** Em 2019–2024, 2.416 compras casadas, R$ 20,7 milhões; ao preço mediano do BPS custariam R$ 19,1 milhões, e o Estado pagou 8,5% acima. 189 compras a 2 vezes a mediana ou mais, R$ 665 mil de excesso estimado. Só com 2022–2024 (09/12/2026) eram 1.517 compras e 12,7% acima. O caso mais forte compara com o próprio Estado: a Secretaria de Saúde comprou espironolactona e pregabalina a menos da metade do que outro órgão pagou no mesmo ano.
+- **Limites.** O SIGA não informa a marca, e o BPS mistura genérico e marca; importação por falta do produto e compra pequena custam mais com razão legítima; o BPS só tem o que estados e municípios registraram; o ano é o da contratação, não o da entrega. Por isso é contexto e **fica fora do score**.
+
 ## 10. Fonte: PNCP
 
 ### Em palavras simples: o que é o PNCP
@@ -1133,7 +1146,7 @@ Prazo curto demais pode atrapalhar a concorrência: quem não estava preparado n
 - **Não mostra quem perdeu.** Só o vencedor de cada item, sem os participantes nem o número de propostas.
 - **Não cobre a Lei 8.666.** Só a era da Lei 14.133.
 - **Não cobre todo o Estado.** Só o CNPJ do Estado. Autarquias e fundações com CNPJ próprio podem ter publicado fora dele.
-- **Não é regra rígida.** O painel só marca menos de 8 dias úteis, o menor mínimo da lei, porque ainda não sabe se o objeto é bem, serviço ou obra. Prazos entre 8 e 24 dias em serviços e obras passam sem marcação. É um erro a favor da empresa.
+- **Não é regra rígida.** O painel marca menos de 8 dias úteis, o mínimo para bens. Desde 08/12/2026 marca menos de 10 quando o PNCP declara **todos** os itens da compra como serviço (serviço comum, art. 55, II, a). Serviço especial e obra, com mínimos maiores, e compra ainda sem os itens lidos passam sem marcação. É um erro a favor da empresa.
 - **Conta só feriado nacional.** Sem os estaduais, o painel conta dias úteis a mais.
 
 #### As palavras deste capítulo
@@ -1144,7 +1157,7 @@ Prazo curto demais pode atrapalhar a concorrência: quem não estava preparado n
 | Edital | O aviso que abre a compra e diz as regras |
 | Prazo de propostas | Dias úteis entre a divulgação do edital e a entrega das propostas |
 | Dia útil | Dia sem fim de semana nem feriado nacional |
-| `prazo_curto` | Fator que marca um contrato cujo prazo ficou abaixo do mínimo de 8 dias úteis |
+| `prazo_curto` | Fator que marca um contrato cujo prazo ficou abaixo do mínimo de 8 dias úteis (10 para serviço comum) |
 | Contratação direta | Compra feita sem licitação |
 | Termo de contrato | O documento do contrato, que a lei manda divulgar no PNCP |
 
@@ -1199,7 +1212,7 @@ Um segundo coletor, dos **contratos** publicados no PNCP, está no ar desde 27/1
 - **Só a era da Lei 14.133.** Contratos da 8.666 não estão lá.
 - **Só o CNPJ do Estado.** Autarquias e fundações com CNPJ próprio podem publicar fora dele e ficar de fora; está registrado como ponto a conferir.
 - **Casamento com o contrato.** A compra do PNCP é ligada ao contrato do Diário pelo processo e, além disso, pela área do objeto ou por valor compatível (entre 0,5 e 2 vezes). Antes dessa exigência, o casamento só pelo processo marcava 147 contratos; com ela, 108 (falso positivo A6).
-- **Regra conservadora.** O painel só marca menos de 8 dias úteis, o menor mínimo da lei, porque ainda não sabe se o objeto é bem, serviço ou obra. Prazos de 8 a 24 dias em serviços e obras passam sem marcação: é falso negativo, não falso positivo (aberto A7).
+- **Regra conservadora.** O painel marca menos de 8 dias úteis e, quando o PNCP declara todos os itens como serviço, menos de 10 (A7, corrigido em 08/12/2026, `regras-fp-18`; o coletor lê a natureza dos itens só das compras de 8 ou 9 dias úteis, 200 por execução, então o acúmulo leva algumas execuções). Compra mista (bem e serviço) usa o mínimo de bens. Serviço especial e obra (25 dias úteis), técnica e preço e contratação integrada passam sem marcação: é falso negativo, não falso positivo. O órgão pode declarar o item errado no PNCP: o detalhe do fator diz "itens declarados como serviço" e a conferência é o edital.
 - **Feriados.** Contam-se só os feriados nacionais. Sem os estaduais, o painel conta dias úteis a mais, o que também erra a favor da empresa.
 - **Republicação e dado errado.** Edital republicado com prazo reaberto e data mal preenchida na origem podem gerar prazo curto aparente; o cartão traz o número do PNCP para conferir.
 
@@ -1407,7 +1420,7 @@ O painel tem milhares de empresas e dezenas de milhares de contratos. Ninguém c
 - **Não é uma nota de qualidade da empresa.** Mede a prioridade de olhar, não o quanto a empresa é boa ou ruim.
 - **Não é calibrado.** Os pesos são escolha do projeto e não foram ajustados contra casos já apurados. O capítulo registra isso como crítica do próprio projeto.
 - **Não usa inteligência artificial.** É uma soma de pesos escrita no código, e qualquer pessoa pode conferir a conta.
-- **Mistura tamanho com risco.** Empresas e contratos de valor alto ganham pontos só por serem grandes, e isso não é indício de problema.
+- **Não mistura mais tamanho com risco.** O valor contratado aparece na ficha como contexto e não soma pontos (desde 08/12/2026). Uma empresa grande, sem nenhum outro sinal, deixa de entrar na fila.
 
 Os dados vêm de várias fontes: Diário Oficial, SIGA (compras do Estado), PNCP, Receita Federal e CGU. Cada fator diz de onde veio.
 
@@ -1418,41 +1431,50 @@ Os dados vêm de várias fontes: Diário Oficial, SIGA (compras do Estado), PNCP
 | Score | A soma dos pontos dos fatores encontrados, de 0 a 100. Se a soma passa de 100, fica em 100 |
 | Fator | Um sinal que o painel procura, como "empresa aberta pouco antes do primeiro contrato" |
 | Peso | Quantos pontos vale um fator. Um fator de peso 20 soma 20 pontos quando aparece |
-| Nível | A faixa do score: baixo (abaixo de 25), médio (25 a 49) ou alto (50 ou mais) |
+| Nível | Baixo (abaixo de 25), médio (25 a 49) ou alto. Para ser alto, o score precisa de 50 pontos ou mais **e** de convergência: sinais de pelo menos duas das três perguntas, ou uma violação objetiva. Com 50 pontos ou mais sem isso, o nível é médio |
 | Grupo | Um conjunto de fatores que medem a mesma coisa em graus diferentes. Dentro do grupo, só o mais grave conta: uma empresa com sanção vigente (30) e sanção antiga (10) soma 30, e não 40, porque as duas falam do mesmo assunto |
-| Teto de 100 | O score para em 100 mesmo que os pontos passem disso. A partir de 50 a empresa já está no nível alto, então passar de 100 não muda a faixa |
+| Teto de 100 | O score para em 100 mesmo que os pontos passem disso. A partir de 50 pontos a pontuação já está na faixa alta, então passar de 100 não muda nada. Faixa é só o número; o **nível** (baixo, médio ou alto) olha também as três perguntas |
 | Score por empresa | A nota de uma empresa, contada por raiz de CNPJ, ou seja, o conjunto de matriz e filiais |
 | Score por contrato | A nota de um contrato publicado no Diário, junto com seus aditivos |
 | Fila | A lista de empresas ou de contratos, em ordem de score |
 | Falso positivo | O caso em que o analista decide que um fator não se sustenta para aquele alvo, com motivo escrito |
 | Em dúvida | Marca provisória do analista: o fator continua contando até haver decisão |
+| As três perguntas | O jeito de agrupar os sinais: **A. Deveria ter sido licitado?** (fracionamento, emergencial, contratação direta, prazo curto); **B. Quem está por trás?** (sanções, sucessão, sócios, servidores, endereço, situação na Receita); **C. Concentrou ou cresceu demais?** (concentração, escalada, pagamento acima, aditivos, vigência; não mede preço). O **preço** é uma pergunta à parte, sem letra: *Há preço comparável para o mesmo item?* O painel a deixa em aberto, porque o score não compara preço |
+| Convergência | Sinais de pelo menos duas perguntas diferentes na mesma empresa ou contrato. Dois sinais da mesma pergunta não convergem |
+| Violação objetiva | Um fato verificável, e não uma inferência: na empresa, a sanção vigente que alcança o Estado; no contrato, a empresa sancionada na data da assinatura ou a recontratação emergencial irregular. Com 50 pontos ou mais, basta para o nível alto |
 
 #### Onde isto aparece no painel
 
 1. **Fila de empresas.** Lista as empresas em ordem de score por empresa. O nível aparece com forma e rótulo, além da cor, para quem não distingue cores.
 2. **Fila de contratos.** Lista os contratos em ordem de score por contrato.
-3. **Fichas.** Na ficha de uma empresa ou de um contrato, cada fator encontrado aparece com seus pontos e o motivo.
+3. **Fichas.** Na ficha de uma empresa ou de um contrato, cada fator encontrado aparece com seus pontos e o motivo. Logo abaixo, o bloco **As três perguntas** mostra, para cada pergunta, os fatores que a respondem ou a frase "sem sinal nesta pergunta".
 4. **Área interna do analista.** Só ali se marca falso positivo ou dúvida.
 
-![A régua do score vai de 0 a 100 e tem três faixas; a conta de uma empresa soma pontos de fatores, e o total de 52 cai em risco alto](/assets/manual/cap13-regua-score.svg)
+![A régua do score vai de 0 a 100 e tem três faixas; a conta de uma empresa soma pontos de fatores, e o total de 57 cai em risco alto, com sinais de três perguntas](/assets/manual/cap13-regua-score.svg)
 
 #### Exemplo 1: a conta de uma empresa
 
 *Os nomes e valores abaixo são fictícios, só para ilustrar.*
 
-A Empresa Alfa tem cinco coisas a conferir. Tem uma sanção vigente de uma prefeitura de outro estado (15 pontos) e uma sanção antiga, já encerrada (10 pontos). Foi aberta cinco meses antes do primeiro contrato (12 pontos). Fez quatro dispensas na mesma unidade, no mesmo ano, e a soma passa do limite (20 pontos). Contratou R$ 2,3 milhões (5 pontos).
+A Empresa Alfa tem seis coisas a olhar. Tem uma sanção vigente de uma prefeitura de outro estado (15 pontos) e uma sanção antiga, já encerrada (10 pontos). Foi aberta cinco meses antes do primeiro contrato (12 pontos). Fez quatro dispensas de limpeza na mesma unidade, no mesmo ano, e a soma passa do limite (20 pontos). Fica com 60% do valor que uma unidade contratou no ano (10 pontos). E contratou R$ 2,3 milhões, o que aparece na ficha mas **não soma pontos**: é contexto.
 
-Mas as duas sanções são do mesmo grupo, e só a mais grave conta. Fica 15 + 12 + 20 + 5 = **52 pontos**, risco alto. A sanção antiga de 10 pontos não entra na soma. A Alfa vai para o topo da fila. Isso não diz que houve fraude: diz que há quatro coisas a conferir. O próximo passo é abrir a ficha e ler, fator por fator, a fonte de cada um.
+As duas sanções são do mesmo grupo, e só a mais grave conta. Fica 15 + 12 + 20 + 10 = **57 pontos**. Os sinais vêm de três perguntas: quem está por trás (sanção, empresa nova), deveria ter sido licitado (as dispensas) e concentrou ou cresceu demais (a concentração). Há convergência, então o nível é **alto**. Isso não diz que houve fraude: diz que há quatro coisas a conferir. O próximo passo é abrir a ficha e ler, fator por fator, a fonte de cada um.
 
 #### Exemplo 2: a armadilha, o tamanho que parece risco
 
-*Fictício.* A Empresa Beta é uma grande fornecedora de combustível. Contratou R$ 12 milhões no Estado (10 pontos por valor) e tem contratos com várias secretarias. Seus 10 pontos vêm só do tamanho. Nenhum sinal de problema apareceu.
+*Fictício.* A Empresa Beta é uma grande fornecedora de combustível. Contratou R$ 12 milhões no Estado e tem contratos com várias secretarias. Antes, esse tamanho somava 10 pontos e a Beta aparecia na fila só por ser grande. Hoje o valor não soma: sem nenhum outro sinal, a Beta nem entra na fila. A ficha dela continua abrindo e mostra os R$ 12 milhões como contexto.
 
-Já a Empresa Gama tem 12 pontos por outra razão: um sócio com nome igual ao de servidor de algum órgão do Estado. As duas ficam lado a lado na fila, mas por motivos muito diferentes: o da Beta é o tamanho, o da Gama é um nome a conferir. **Dois scores iguais não querem dizer a mesma coisa.** O próximo passo é sempre abrir a ficha e ver quais fatores formam o total.
+Já a Empresa Gama tem 12 pontos por outra razão: um sócio com nome igual ao de servidor de algum órgão do Estado. Ela entra na fila por um nome a conferir, e não por tamanho. **Quem está na fila está lá por um sinal, nunca por ser grande.** O próximo passo é sempre abrir a ficha e ver quais fatores formam o total.
 
-#### Exemplo 3: o score sobe sem a empresa fazer nada
+#### Exemplo 3: pontuação na faixa alta, nível médio
 
-*Fictício.* A Empresa Gama estava com 20 pontos, risco baixo. Na semana seguinte, a CGU registrou uma sanção vigente que alcança o Estado (30 pontos), e o painel recalculou: 20 + 30 = 50, risco alto.
+*Fictício.* A Empresa Delta soma 67 pontos: um sócio com nome de servidor do mesmo órgão (25), uma sucessora de empresa sancionada (30) e uma empresa recém-aberta (12). Os três sinais respondem à mesma pergunta: **quem está por trás?** Pelos pontos, seria alto. Mas falta um segundo tipo de sinal, e o nível fica **médio**. A ficha traz a frase: "A pontuação está na faixa alta, mas os sinais respondem a uma pergunta só: o nível fica médio até aparecer um segundo tipo de sinal.".
+
+Se a mesma Delta tivesse também três dispensas somando acima do limite (pergunta A, deveria ter sido licitado), os sinais convergiriam e o nível passaria a **alto**. Se a Delta tivesse uma sanção vigente que alcança o Estado, seria uma violação objetiva, e o nível seria alto mesmo sem outra pergunta. O próximo passo é abrir a ficha, ver em qual pergunta cada fator cai e procurar o que falta para confirmar ou descartar.
+
+#### Exemplo 4: o score sobe sem a empresa fazer nada
+
+*Fictício.* A Empresa Gama estava com 20 pontos, risco baixo. Na semana seguinte, a CGU registrou uma sanção vigente que alcança o Estado (30 pontos), e o painel recalculou: 20 + 30 = 50, risco alto. Aqui basta uma pergunta, porque a sanção vigente que alcança o Estado é uma violação objetiva, um fato verificável, e não uma inferência.
 
 O score também pode descer. Se uma regra for corrigida, empresas que pontuavam por engano saem da fila. Por isso o manual diz a data de cada medição. O próximo passo ao ver uma mudança é abrir a ficha e conferir qual fator entrou ou saiu.
 
@@ -1460,7 +1482,7 @@ O score também pode descer. Se uma regra for corrigida, empresas que pontuavam 
 
 1. Abra a fila e olhe o nível, mas não pare nele.
 2. Abra a ficha e leia a lista de fatores: quais são, quantos pontos cada um deu e de onde veio o dado.
-3. Separe o que é sinal do que é só tamanho: os fatores de valor (alto e médio) medem materialidade, não problema.
+3. Veja as três perguntas e o nível: um score alto com sinais de uma pergunta só fica em médio. O valor contratado é contexto e não soma pontos.
 4. Para cada fator que parecer sério, vá à fonte primária (publicação no Diário, processo no SEI, registro da CGU).
 5. Se um fator não se sustenta naquele caso, o analista pode marcá-lo como falso positivo, com motivo. Se há dúvida, o fator continua contando até a decisão.
 
@@ -1473,7 +1495,7 @@ O score é uma **soma de pesos** de 0 a 100. Cada indício encontrado (um *fator
 |  | Score por empresa | Score por contrato |
 | --- | --- | --- |
 | Unidade | Raiz de CNPJ | Contrato do Diário com seus aditivos |
-| Pesos | `Empresas::PESOS` (21 fatores) | `Empresas::PESOS_CONTRATO` (14 fatores) |
+| Pesos | `Empresas::PESOS` (25 fatores) | `Empresas::PESOS_CONTRATO` (19 fatores) |
 | Pergunta | Esta empresa merece atenção? | Este contrato merece atenção? |
 | Ligação | — | Empresa de risco alto ou médio passa 20 ou 10 pontos ao contrato |
 
@@ -1488,28 +1510,43 @@ Alguns fatores medem a mesma coisa em graus diferentes. Dentro de um grupo, só 
 | Empresa | Sanção: vigente 30, condenada pela Lei 12.846 25, de outro ente 15, anterior 10 |
 | Empresa | Sucessão: sucessora de sancionada 30, sucessão 15 |
 | Empresa | Sócio servidor: do mesmo órgão 25, do Estado 12, ex-servidor 6 |
-| Empresa | Valor: R$ 10 milhões ou mais 10, R$ 1 milhão ou mais 5 |
+| Empresa | Valor (contexto, peso 0 desde 08/12/2026): R$ 10 milhões ou mais 0, R$ 1 milhão ou mais 0 |
 | Contrato | Risco da empresa: alto 20, médio 10 |
 | Contrato | Contratação direta: emergencial irregular 25, emergencial 15, dispensa ou inexigibilidade 8 |
-| Contrato | Valor: R$ 10 milhões ou mais 10, R$ 1 milhão ou mais 5 |
+| Contrato | Valor (contexto, peso 0 desde 08/12/2026): R$ 10 milhões ou mais 0, R$ 1 milhão ou mais 0 |
 
 Os demais fatores somam sem restrição.
 
-### 13.3 Níveis
+### 13.3 Níveis e convergência
 
-`Empresas::nivelRisco`: **alto** com 50 pontos ou mais, **médio** de 25 a 49, **baixo** abaixo de 25. Os cortes são escolha do projeto. Na tela, o nível aparece com forma e rótulo, além da cor, para quem não distingue cores.
+`Empresas::nivelRisco` dá a **faixa** pelos pontos: 50 ou mais, faixa alta; 25 a 49, média; abaixo de 25, baixa. O **nível** mostrado vem de `Empresas::nivel`, que só dá "alto" quando a faixa é alta **e** há convergência (versão das regras `regras-fp-9`, de 08/12/2026, decisão 5 do usuário; Ac. 1.798/2024 do TCU, que pede indícios convergentes):
 
-> **Exemplo — a conta de uma empresa fictícia.**
+- sinais de pelo menos **duas perguntas diferentes**, ou
+- uma **violação objetiva**: na empresa, `sancao_vigente`; no contrato, `sancionada_na_assinatura` ou `emergencial_irregular`.
+
+Faixa alta sem isso fica em **médio**. Médio e baixo continuam pelos pontos. `empresa_alto` e `empresa_medio`, no contrato, seguem o nível novo da empresa. Os cortes e o mapa de perguntas são escolha do projeto. Na tela, o nível aparece com forma e rótulo, além da cor, para quem não distingue cores, e a ficha mostra o bloco **As três perguntas**.
+
+| Pergunta | Fatores da empresa | Fatores do contrato |
+| --- | --- | --- |
+| A. Deveria ter sido licitado? | `fracionamento`, `dispensa_em_serie` | `emergencial_irregular`, `dispensa_em_serie`, `emergencial`, `contratacao_direta`, `prazo_curto`, `proposta_unica` |
+| B. Quem está por trás? | `sancao_vigente`, `condenada_lei_12846`, `sancao_outro_ente`, `sancao_anterior`, `socio_sancionado`, `sucede_sancionada`, `sucessao`, `servidor_mesmo`, `servidor`, `ex_servidor`, `socio_mesmo_orgao`, `contato_mesmo_orgao`, `recem_aberta`, `capital_irrisorio`, `concorrente_ligado_dono`, `concorrente_ligado_contato`, `situacao`, `heterogeneo` | `sancionada_na_assinatura`, `concorrente_ligado_dono`, `concorrente_ligado_contato`, `empresa_alto`, `empresa_medio` |
+| C. Concentrou ou cresceu demais? (na empresa, fatia grande ou crescente da unidade; no contrato, cresceu além do previsto) | `concentracao`, `escalada` | `pago_acima`, `aditivo_apos_fim`, `muitos_aditivos`, `prorrogacoes_curtas`, `vigencia_longa` |
+| Sem pergunta (contexto e qualidade de dado) | `valor_alto`, `valor_medio`, `cnpj_divergente` | `valor_alto`, `valor_medio`, `rescindido` |
+
+Uma empresa, ou um contrato, cujos fatores que contam somam 0 pontos e que não tem fator descartado nem em dúvida **não entra na fila**: é o caso de quem só tem o valor. A ficha continua abrindo e mostra o valor do SIGA. Na fila de contratos, a ordem é pontos, depois valor do SIGA, depois a última publicação.
+
+> **Exemplo: a conta de uma empresa fictícia.**
 >
-> | Fator encontrado | Pontos | Conta? |
-> | --- | --- | --- |
-> | Sanção vigente de uma prefeitura de outro estado (`sancao_outro_ente`) | 15 | Sim, é a mais grave do grupo |
-> | Sanção anterior, já encerrada (`sancao_anterior`) | 10 | Não, mesmo grupo e menos grave |
-> | Aberta 5 meses antes do primeiro contrato (`recem_aberta`) | 12 | Sim |
-> | 4 dispensas na mesma unidade, no mesmo ano, somando acima do limite (`fracionamento`) | 20 | Sim |
-> | R$ 2,3 milhões contratados (`valor_medio`) | 5 | Sim |
+> | Fator encontrado | Pontos | Pergunta | Conta? |
+> | --- | --- | --- | --- |
+> | Sanção vigente de uma prefeitura de outro estado (`sancao_outro_ente`) | 15 | B | Sim, é a mais grave do grupo |
+> | Sanção anterior, já encerrada (`sancao_anterior`) | 10 | B | Não, mesmo grupo e menos grave |
+> | Aberta 5 meses antes do primeiro contrato (`recem_aberta`) | 12 | B | Sim |
+> | 4 dispensas de limpeza na mesma unidade, no mesmo ano, somando acima do limite (`fracionamento`) | 20 | A | Sim |
+> | 60% do valor de uma unidade no ano (`concentracao`) | 10 | C | Sim |
+> | R$ 2,3 milhões contratados (`valor_medio`) | 0 | sem pergunta | Aparece na ficha, não soma |
 >
-> Total: 15 + 12 + 20 + 5 = **52 pontos, risco alto**. A empresa vai para o topo da fila. Nada disso diz que houve fraude: diz que há quatro coisas a conferir, e quais são.
+> Total: 15 + 12 + 20 + 10 = **57 pontos**, faixa alta, com sinais de três perguntas: **risco alto**. A empresa vai para o topo da fila. Nada disso diz que houve fraude: diz que há quatro coisas a conferir, e quais são.
 
 ### 13.4 Quem entra na fila
 
@@ -1530,8 +1567,8 @@ O score é recalculado quando muda a edição da Receita, a extração do SIGA, 
 ### 13.7 O que o score não é (críticas registradas pelo próprio projeto)
 
 - **Não é calibrado.** Os pesos não foram ajustados contra casos já apurados (aberto A5). No teste contra os casos da CGE-RJ, contratos dos processos apontados pela ação coordenada de 2026 tinham risco médio ou alto em 6,4% dos casos, contra 4,3% nos demais: ganho pequeno, e a amostra é enviesada (`docs/indicios/cge-rj.md`).
-- **Mistura tamanho com risco.** `valor_alto` e `valor_medio` não são indício de fraude; nenhuma fonte trata valor alto como tal (catálogo, T18). Tirar materialidade e qualidade de dado da soma está entre as decisões pendentes do usuário.
-- **Soma, não convergência.** O TCU exige indícios convergentes (Ac. 1.798/2024). Exigir, para risco alto, fatores de pelo menos duas tipologias diferentes é proposta registrada e ainda não decidida (`docs/indicios/README.md`, decisão 5).
+- **Resolvido em 08/12/2026: tamanho não soma mais.** `valor_alto` e `valor_medio` não são indício de fraude; nenhuma fonte trata valor alto como tal (catálogo, T18). Pesam 0 e aparecem como contexto (decisão 3 do usuário). `cnpj_divergente` e a herança `empresa_alto`/`empresa_medio` no contrato continuam na soma por ora.
+- **Convergência exigida para o nível alto (08/12/2026).** O TCU exige indícios convergentes (Ac. 1.798/2024). Desde `regras-fp-9`, o nível alto pede fatores de pelo menos duas perguntas ou uma violação objetiva (decisão 5 do usuário, `docs/indicios/README.md`). A conferência dos efeitos no topo da fila em produção ainda não foi feita: este manual não registra contagens novas de risco alto até essa medição.
 
 ## 14. Fatores do score por empresa
 
@@ -1560,7 +1597,9 @@ Os dados vêm da Receita Federal (sócios, endereço, abertura, situação), do 
 | Sanção vigente | Punição que ainda vale e que impede contratar com o Estado |
 | Sucessão | CNPJ novo com os mesmos donos ou o mesmo endereço, que começa a contratar quando o antigo para |
 | Dispensa | Contratação sem licitação, em casos que a lei permite |
-| Fracionamento | Dividir uma compra em várias dispensas pequenas, cada uma abaixo do limite, que juntas passam dele |
+| Fracionamento | Dividir uma compra em várias dispensas pequenas, cada uma abaixo do limite, que juntas chegam a ele. Só soma o que é do mesmo ramo (limpeza com limpeza, não limpeza com alimentação) |
+| Ramo | A área do objeto do contrato (limpeza, saúde, alimentação, obras...). Vem de palavras do texto do objeto. Objeto genérico, como "pedido de empenho", não tem ramo |
+| Não avaliável | Quando falta o dado para decidir (por exemplo, ano sem limite de dispensa conhecido). Não é "limpo": só quer dizer que o painel não consegue avaliar |
 | Situação cadastral | O estado do CNPJ na Receita: ativa, baixada, inapta, suspensa ou nula |
 | Concentração | Uma empresa ficar com 50% ou mais do valor que uma unidade contratou no ano |
 | Falso positivo | Fator que apareceu, mas não se sustenta naquele caso |
@@ -1605,11 +1644,9 @@ Já a Empresa Alfa está inapta desde março e foi contratada em junho. Aí a si
 
 #### Exemplo 4: compra dividida
 
-*Fictício.* **Dispara.** A Empresa Alfa fez três dispensas na mesma unidade e no mesmo ano, para o mesmo tipo de objeto. Cada uma ficou abaixo do limite, mas somadas passam dele: 20 pontos de fracionamento.
+*Fictício.* **Dispara.** A Empresa Alfa fez quatro dispensas de limpeza na mesma unidade e no mesmo ano. Cada uma ficou abaixo do limite, mas somadas passam dele: 20 pontos de fracionamento. A ficha diz o ramo (limpeza), quanto a maior parcela pesa no limite (por exemplo, 97%) e quantos dias passaram entre a primeira e a última. Se a Alfa e a Empresa Beta têm o mesmo dono (sócio nas duas) e as duas contrataram a mesma unidade, no mesmo ano e ramo, as dispensas das duas se somam e as duas recebem o fator, com a frase "junto com" a outra.
 
-**Não dispara.** A Empresa Gama fez só duas dispensas no ano, ou uma obra e duas compras, que são tipos diferentes. Compras de material de consumo feitas aos poucos também podem ser normais.
-
-O próximo passo: abrir os contratos no SIGA e perguntar se a necessidade era única ou foram necessidades diferentes.
+**Não dispara.** A Empresa Gama fez só duas dispensas no ano, ou uma dispensa de limpeza e outra de alimentação, que são ramos diferentes e não se somam. Uma dispensa exatamente igual ao limite também não é candidata: a lei fala em valores inferiores. Duas empresas que só dividem telefone ou endereço não se ligam: prédio comercial e escritório de contabilidade dão falso positivo. Compras de material de consumo feitas aos poucos também podem ser normais. O próximo passo, se disparou: abrir as dispensas no SIGA e ler o processo de cada uma, para ver se havia um único planejamento.
 
 #### Sócio com nome de servidor
 
@@ -1625,7 +1662,7 @@ Esse fator não precisa de exemplo extra porque tem uma regra simples: o painel 
 
 As seções a seguir explicam em detalhe cada fator, com peso, limiar, fundamento legal e proteções adotadas, para quem precisa conferir os números.
 
-Os 21 fatores de `Empresas::PESOS`, agrupados pela tipologia de fraude que sustentam no catálogo de indícios. Para cada um: o que mede, peso, limiar, fundamento com o grau de evidência e a validação (Capítulo 1), falsos positivos conhecidos e a proteção adotada. **Todos os pesos são escolha do projeto.**
+Os 25 fatores de `Empresas::PESOS`, agrupados pela tipologia de fraude que sustentam no catálogo de indícios. Para cada um: o que mede, peso, limiar, fundamento com o grau de evidência e a validação (Capítulo 1), falsos positivos conhecidos e a proteção adotada. **Todos os pesos são escolha do projeto.**
 
 ### 14.1 Sanções (tipologias T07 e T21)
 
@@ -1662,24 +1699,31 @@ Grupo: só o mais grave conta.
 - **`socio_mesmo_orgao` — 15.** Dono em comum com outra contratada do mesmo órgão.
 - **`contato_mesmo_orgao` — 8.** Mesmo endereço, telefone, e-mail ou grupo societário de outra contratada do mesmo órgão.
 
-*Fundamento:* Lei 14.133, art. 14, V; TCU, Acórdãos 1.798/2024 e 754/2015-Plenário (jurisprudência; validação: fraca). *Limite importante:* a tipologia jurídica exige o vínculo entre concorrentes **do mesmo certame**. O painel não conhece os concorrentes (só a vencedora é publicada) e usa uma aproximação: contratadas do mesmo órgão, em qualquer época. *Falsos positivos:* grupo econômico legítimo que vende coisas diferentes ao mesmo órgão; endereço de contador ou *coworking*; parentes com empresas em cidade pequena.
+*Fundamento:* Lei 14.133, art. 14, V; TCU, Acórdãos 1.798/2024 e 754/2015-Plenário (jurisprudência; validação: fraca). *Limite importante:* a tipologia jurídica exige o vínculo entre concorrentes **do mesmo certame**. Os dois fatores acima são a aproximação (contratadas do mesmo órgão, em qualquer época); os dois abaixo olham o certame de verdade, com os participantes do SIGA (`regras-fp-20`, 09/12/2026).
+
+- **`concorrente_ligado_dono` — 25** (decisão do usuário, 08/12/2026; `regras-fp-20`; pergunta B). A empresa **venceu** item de licitação do SIGA em que disputou o **mesmo item** com outra raiz de CNPJ ligada a ela por **dono em comum** (sócio dono nas duas, a mesma regra de `donoNasDuas`: diretor ou conselheiro em comum é estrutura normal de sociedade anônima e não conta) ou por **sociedade** (uma é sócia da outra). Só licitação com resultado (status Homologado, Homologado Parcial ou Adjudicado, este o resultado das concorrências, tomadas de preços e convites antigos). O detalhe diz quantos itens e licitações ela disputou com a ligada, quantos venceu, a licitação mais recente e o CNPJ da outra empresa; nunca o nome de pessoa. A empresa ligada que perdeu tudo não recebe o fator. Ligadas em itens diferentes da mesma licitação não marcam.
+- **`concorrente_ligado_contato` — 10** (decisão do usuário, 09/12/2026; `regras-fp-21`; antes era contexto, peso 0). Mesma situação, mas o vínculo é só **endereço, telefone ou e-mail**. A conferência de uma amostra de 44 pares mostrou que escritório de contabilidade, prédio comercial e condomínio logístico geram coincidência, e por isso há quatro travas. (1) **Exclusão estrutural:** se uma das duas empresas é sociedade anônima (natureza 2046 ou 2054), empresa pública (2011), economia mista (2038) ou ente público (começada por 1), ou tem capital social de **R$ 100 milhões ou mais**, o par não conta para este fator (o `concorrente_ligado_dono` não muda). (2) **Sócio que não é dono nas duas** (diretor, conselheiro) deixa de ser vínculo de qualquer dos dois fatores; se o par tem esse sócio **e** endereço, telefone ou e-mail, vale pelo contato e o detalhe não cita o sócio. (3) **Sem contar o mesmo vínculo duas vezes:** no score da empresa, este fator forma grupo com `contato_mesmo_orgao` (só o maior, o de 10, conta) e, como antes, com `concorrente_ligado_dono` (só o mais grave conta). (4) No contrato mantém-se o grupo com `concorrente_ligado_dono`; o contrato não tem `contato_mesmo_orgao`.
+- *Fundamento:* Lei 14.133, art. 14, V e art. 155, IX e XI; Código Penal, art. 337-F (citado de memória); OCP/Cardinal R032 e R033 (jurisprudência e opinião; validação: fraca). *Falsos positivos:* consórcio ou grupo econômico declarado, filial que disputa por conta própria, escritório de contabilidade, prédio comercial ou condomínio logístico. *O que conferir:* ata da sessão e mapa de lances (as ligadas disputaram de fato? uma desistiu para a outra vencer? preços em degrau?).
+- *Em palavras simples:* é como dois irmãos que entram no mesmo campeonato de xadrez, sentam na mesma mesa e um deles ganha. Pode ser coincidência, ou os dois terem jogado de verdade; o painel só avisa que a disputa não foi entre desconhecidos. Quando o elo é só o mesmo endereço ou telefone, é como dois vizinhos de prédio no mesmo campeonato: o prédio pode ser um escritório de contabilidade ou um condomínio logístico que abriga dezenas de empresas, por isso esse sinal pesa pouco (10) e não conta para empresa grande, sociedade anônima ou estatal. Para conferir, olhe a ata e os lances. *Falsos positivos:* grupo econômico legítimo que vende coisas diferentes ao mesmo órgão; endereço de contador ou *coworking*; parentes com empresas em cidade pequena.
 
 ### 14.5 Empresa de fachada e situação cadastral (T05 e T06)
 
 - **`recem_aberta` — 12.** CNPJ aberto de 0 a 12 meses **antes** da primeira publicação no Diário ou da primeira contratação no SIGA. *Fundamento:* TCU, Acórdão 1.691/2020-Plenário; Lei 12.846, art. 5º, IV, "e" (auditoria; validação: nenhuma). O catálogo registra que nenhum estudo valida a idade da empresa como preditor isolado. *Proteção:* abertura depois do primeiro ato não conta; antes da correção, uma empresa aberta em 2017 com contrato de 2011 pontuava (#18). Consórcio não conta.
+- **`capital_irrisorio` — 10** (decisão do usuário, 08/12/2026; `regras-fp-19`). Empresa cujo capital social declarado na Receita é **menor que 1%** do maior contrato do SIGA de R$ 1 milhão ou mais. Só vale para sociedade empresária (natureza jurídica começada por 2) e deixa de fora cooperativa (2143), consórcio (2151), empresa pública (2011), sociedade de economia mista (2038), sociedade simples (2232 e 2240) e sociedade unipessoal de advocacia (2321), que operam com capital simbólico. Capital nulo ou zero é dado ausente e não marca; contrato cancelado ou rejeitado não conta. O detalhe mostra o capital, o contrato (código e data do SIGA) e o percentual. *Em palavras simples:* é como alguém com R$ 5 mil no bolso assinar a compra de uma casa de R$ 2 milhões: pode ter uma boa explicação (o capital é antigo, ou o valor do SIGA é de uma ata de vários anos), mas vale perguntar como se garantiu o cumprimento. *Fundamento:* Lei 14.133, art. 69, § 4º (o edital pode exigir capital mínimo de até 10% do valor estimado, mas não é obrigatório); TCU, Acórdão 1.691/2020-Plenário (auditoria; validação: nenhuma). Em 08/12/2026, 102 empresas tinham capital abaixo de 1% do maior contrato de R$ 1 milhão ou mais (18 abaixo de 0,1%; conta refeita por `tools/medicoes.py capital`). Pergunta B; fica sozinho, fora de grupos. *Falsos positivos:* o capital é o de hoje, não o da proposta; o "valor total" do SIGA pode ser valor estimado de ata ou contrato plurianual; o que conferir é capital e patrimônio líquido na data da proposta (balanço exigido no edital, art. 69).
 - **`situacao` — 15.** Situação baixada, inapta, suspensa ou nula na Receita, **só se começou até a data de referência**: a mais recente entre a última publicação no Diário, a última contratação no SIGA e o menor entre hoje e o maior fim de contrato. *Fundamento:* regra do projeto Serenata de Amor (licença MIT), que só marca situação anterior ao gasto (auditoria; nenhuma). *Proteção:* a baixa depois do último contrato é o fim normal da empresa (#13; de 368 para 69 empresas). Sem data da situação, conta, e o detalhe avisa.
 
 ### 14.6 Padrões de compra no SIGA (T01 a T04)
 
-- **`fracionamento` — 20.** Três ou mais dispensas por valor da mesma empresa, na mesma unidade, no mesmo ano, regime e tipo (obra ou compra), cada uma até o limite, que somadas passam dele. Entram "Pequenas Compras", "Dispensa de Licitação" e a dispensa eletrônica da Lei 14.133; ficam fora "Dispensa - Especial", inexigibilidade e emergencial (\`Empresas::fatoresSiga\`). *Fundamento:* Lei 14.133, art. 75, § 1º; TCU, Ac. 3.412/2013-Plenário; guia de *red flags* da Open Contracting Partnership (OCP), R011, R049 e R055 (lei; validação: nenhuma). *Falsos positivos:* material de consumo comprado aos poucos; compras de uma ata de registro de preços; obra classificada como compra (corrigido em A2).
+- **`fracionamento` — 20.** Três ou mais dispensas por valor da mesma empresa, na mesma unidade, no mesmo ano, regime e **ramo do objeto**, cada uma **abaixo** do limite, que somadas **chegam** a ele (soma em centavos inteiros; uma linha igual ao teto não é candidata e uma soma exatamente igual ao teto pontua). Entram "Pequenas Compras", "Dispensa de Licitação" e a dispensa eletrônica da Lei 14.133; ficam fora "Dispensa - Especial", inexigibilidade e emergencial (`Empresas::fatoresSiga`). Obra tem o limite de obras (art. 75, I); os demais ramos, o de compras e serviços (art. 75, II). Objeto genérico, sem ramo, fica fora (a lei soma por mesmo ramo de atividade, art. 75, § 1º, II). Ano sem limite conhecido (Lei 14.133 depois de 2026) fica fora como "não avaliável". **Fornecedores ligados:** raízes com sócio em comum (a mesma relação do `socio_mesmo_orgao`) formam um grupo por unidade, ano, regime e ramo; se o grupo passa e a raiz sozinha não passava, cada raiz recebe o mesmo fator, com o detalhe "junto com <razão social> (dono em comum)". Endereço, telefone e e-mail comuns não ligam. O detalhe diz o ramo, a maior parcela em % do limite e os dias entre a primeira e a última contratação, sem mudar pontos. O `codigo` do SIGA é chave primária, então não há linha repetida a somar duas vezes. *Fundamento:* Lei 14.133, art. 75, § 1º; TCU, Ac. 3.412/2013-Plenário; guia de *red flags* da Open Contracting Partnership (OCP), R011, R049 e R055 (lei; validação: nenhuma). *Falsos positivos:* material de consumo comprado aos poucos; compras de uma ata de registro de preços; obra classificada como compra (corrigido em A2); ramos distintos somados e objeto genérico tratado como compra (corrigidos em 08/12/2026, #25 do registro de falsos positivos). Os grupos ligados só enxergam raízes com vínculo societário já carregado; a contagem em produção ainda não foi medida.
 - **`concentracao` — 10.** A empresa fica com 50% ou mais do valor contratado por uma unidade num ano, em unidades com R$ 5 milhões, 10 contratos e 3 fornecedores no ano; inexigibilidade fora, para não pôr concessionárias de luz e água no topo. *Fundamento:* OCP R040 e R050; Fazekas, Tóth e King (2013) (estudo; validação: média). *Falsos positivos:* mercado com um só fornecedor capaz; contrato único muito grande no ano.
 - **`escalada` — 10.** Primeira contratação na unidade de R$ 1 a R$ 100 mil e, em outro dia e em até 24 meses, uma de 20 vezes ou mais e de R$ 1 milhão ou mais. *Fundamento:* OCP R052 (opinião; nenhuma). *Proteção:* contratações do mesmo dia são itens do mesmo processo e não contam (#11).
+- **`dispensa_em_serie` — 20 (empresa) e 25 (contrato, em 15.2).** Três ou mais "Dispensa - Especial" do SIGA seguidas da mesma empresa, na mesma unidade, em processos diferentes e com o mesmo objeto, de 90 dias a 36 meses uma da outra, com prazo total acima do da emergência (180 + 30 dias na Lei 8.666; 12 meses + 30 dias na 14.133). Usa a mesma cadeia do `emergencial_irregular` (`Empresas::emergencialRecontratado`). O SIGA quase não marca emergencial (322 contratos); a recontratação de seis em seis meses aparece como "Dispensa - Especial". Ficam de fora o ente público (natureza 1xxx), a empresa pública (2011) e a sociedade de economia mista (2038), cuja contratação por dispensa a lei prevê (Lei 8.666, art. 24, VIII; Lei 14.133, art. 75, IX). *Fundamento:* Lei 8.666, art. 24, IV; Lei 14.133, art. 75, VIII; STF, ADI 6890 (lei; validação: fraca, T23). *Medido em 08/12/2026:* 50 pares fornecedor-unidade com três ou mais dispensas seguidas (R$ 1,15 bilhão), entre eles a Empresa S na Fundação Saúde (`docs/indicios/f5-retroativo.md`). *Falso positivo possível:* serviço contínuo contratado por dispensa enquanto a licitação anda, com justificativa no processo; ou dispensa de outro inciso, que o SIGA não distingue.
 - **`heterogeneo` — 8.** 20 ou mais contratos em 5 ou mais das 14 áreas de objeto, nenhuma com 70% ou mais. *Fundamento:* OCP R048 e o programa Cardinal, que só calcula a partir de 20 processos (opinião; validação: fraca). *Limite:* a área do objeto vem de radicais de palavra ("medicament" → saúde); "obra" chegou a casar com "mão de obra" (#12). O mínimo era 8 contratos até 26/11/2026 (#16).
 
 ### 14.7 Qualidade de dado e materialidade (T18 e T19)
 
 - **`cnpj_divergente` — 5.** O Diário publicou o CNPJ desta empresa com o nome de outra. Indica erro de publicação ou troca de nome; não descreve um modo de fraudar (opinião; nenhuma).
-- **`valor_alto` — 10 e `valor_medio` — 5.** Valor contratado no Estado, pelo SIGA, de R$ 10 milhões ou mais, ou de R$ 1 milhão ou mais. **Não é indício de fraude:** é critério de prioridade (onde há mais dinheiro, o dano possível é maior). Nenhuma fonte o trata como indício; a literatura usa o valor para ponderar, não para pontuar (catálogo, T18).
+- **`valor_alto` e `valor_medio` — 0 (contexto).** Valor contratado no Estado, pelo SIGA, de R$ 10 milhões ou mais, ou de R$ 1 milhão ou mais. **Não soma pontos desde 08/12/2026** (decisão 3 do usuário): aparece na ficha com o rótulo "contexto, não soma pontos". **Não é indício de fraude:** é critério de prioridade (onde há mais dinheiro, o dano possível é maior). Nenhuma fonte o trata como indício; a literatura usa o valor para ponderar, não para pontuar (catálogo, T18). A empresa que só tem valor não entra na fila; a ficha continua abrindo e mostra o valor.
 
 ## 15. Fatores do score por contrato
 
@@ -1767,7 +1811,7 @@ Se o prazo fosse de 10 dias úteis, não dispara. A literatura diverge sobre o e
 
 As seções a seguir explicam em detalhe cada fator, com peso, fundamento legal e proteções, para quem precisa conferir os números.
 
-Os 14 fatores de `Empresas::PESOS_CONTRATO`. A unidade é o contrato publicado no Diário com todos os seus aditivos; o SIGA é casado pelo número do processo e pela raiz do CNPJ, e o PNCP pelo processo e pela compatibilidade do objeto ou do valor. **Todos os pesos são escolha do projeto.**
+Os 19 fatores de `Empresas::PESOS_CONTRATO`. A unidade é o contrato publicado no Diário com todos os seus aditivos; o SIGA é casado pelo número do processo e pela raiz do CNPJ, e o PNCP pelo processo e pela compatibilidade do objeto ou do valor. **Todos os pesos são escolha do projeto.**
 
 ### 15.1 Sanção e risco da empresa
 
@@ -1779,8 +1823,9 @@ Os 14 fatores de `Empresas::PESOS_CONTRATO`. A unidade é o contrato publicado n
 Grupo: só o mais grave conta.
 
 - **`emergencial_irregular` — 25.** Emergencial recontratado com a mesma empresa ou acima do prazo legal. Duas formas: (a) uma cadeia de emergenciais da mesma empresa, na mesma unidade, em processos diferentes, de 90 dias a 36 meses entre um e outro, com o **mesmo objeto** (pelo menos metade das palavras distintivas em comum, medida de Jaccard ≥ 0,5) e prazo total acima de 12 meses + 30 dias (Lei 14.133) ou 180 + 30 dias (Lei 8.666); (b) vigência própria acima desses prazos. Ente público fica fora.
+- **`dispensa_em_serie` — 25.** A mesma cadeia, aplicada às "Dispensa - Especial" que o SIGA não marca como emergenciais: três ou mais seguidas, da mesma empresa, unidade e objeto, com prazo total acima do da emergência. Não é violação objetiva. Vale a mesma ressalva do 14.6 (ente público, empresa pública e economia mista ficam fora). Entra no grupo: com o `emergencial_irregular`, conta só o mais grave.
 - **`emergencial` — 15.** Contrato marcado como emergencial no SIGA.
-- **`contratacao_direta` — 8.** Dispensa ou inexigibilidade no SIGA. "Pequenas Compras" não conta.
+- **`contratacao_direta` — 8.** Dispensa ou inexigibilidade no SIGA, e desde 08/12/2026 também o tipo "Lei Fed. 13.979/20 art. 4º - Combate Corona Vírus" (252 contratos). "Pequenas Compras" não conta.
 
 *Fundamento:* Lei 14.133, art. 75, VIII (até 1 ano, vedadas prorrogação e recontratação); Lei 8.666, art. 24, IV (180 dias); TCU, Ac. 1.156/2020-1ª Câmara (refazer o emergencial nas mesmas condições é prorrogação indevida); STF, ADI 6890, julgada em 06/09/2024: a vedação de recontratar só vale para a **mesma** emergência (lei; validação: fraca).
 
@@ -1788,23 +1833,54 @@ Grupo: só o mais grave conta.
 
 > **Exemplo.** A fictícia Mu Hospitalar fornece, por emergência, "serviço de lavanderia hospitalar" a um hospital estadual por 12 meses. Ao fim, é contratada de novo, por emergência, para "serviço de lavanderia hospitalar", por mais 6. Prazo total: 18 meses, mesma empresa, mesmo objeto, mesma unidade: `emergencial_irregular`, 25 pontos. Se o segundo contrato fosse de "fornecimento de luvas", seria outra emergência, e não marcaria.
 
+> **Exemplo.** A fictícia Segurança Beta presta vigilância a uma fundação. Em janeiro de 2022, julho de 2022 e janeiro de 2023 recebe três dispensas ("Dispensa - Especial"), de processos diferentes, para o mesmo serviço de vigilância patrimonial. Nenhuma está marcada como emergencial no SIGA, mas são três elos de seis meses, 12 meses no total, acima de 180 + 30 dias: `dispensa_em_serie`, 25 pontos no contrato. Se a fundação mostrar que a licitação do serviço estava em andamento e justificou cada dispensa, o sinal se explica.
+
 ### 15.3 Execução do contrato (T16)
 
-- **`aditivo_apos_fim` — 15.** Aditivo assinado mais de 30 dias depois do fim da vigência anterior (sem data de assinatura, vale a de publicação). Contrato vencido não se prorroga. *Proteção:* a tolerância de 30 dias existe porque o fim é lido do texto e casos de 1 a 3 dias dominavam o fator (#9). Rescisão não conta como aditivo.
+- **`aditivo_apos_fim` — 15.** Aditivo assinado mais de 30 dias depois do fim da vigência anterior (sem data de assinatura, vale a de publicação). Contrato vencido não se prorroga. *Proteção:* a tolerância de 30 dias existe porque o fim é lido do texto e casos de 1 a 3 dias dominavam o fator (#9). Rescisão não conta como aditivo. Desde 08/12/2026 (`regras-fp-17`), a comparação é só com o instrumento imediatamente anterior e só se ele tem fim lido: aditivo anterior sem fim impede a comparação (o fim de um instrumento mais antigo pode ter sido prorrogado por ele).
 - **`pago_acima` — 15.** Valor pago no SIGA mais de 25% acima do valor do contrato, **sem aditivo publicado**. *Fundamento:* Lei 14.133, art. 125 (acréscimos até 25%). *Proteção:* com aditivos, pagar acima do valor original é normal; um contrato de R$ 174 mil com 5 aditivos e R$ 11 milhões pagos pontuava (#10).
 - **`vigencia_longa` — 8.** Vigência, somados os aditivos, acima do máximo do regime: 60 meses na Lei 8.666 (art. 57, II) e na 13.303 (art. 71, conferido de memória, como o próprio código avisa), 120 meses na Lei 14.133 (arts. 106 e 107). O regime vem do SIGA ou, sem ele, é presumido pela data (#14).
 - **`muitos_aditivos` — 8.** Cinco ou mais aditivos ou apostilas. *Fundamento:* OCP R064 (opinião). *Falso positivo:* reajustes anuais de um contrato longo são apostilas normais.
+- **`prorrogacoes_curtas` — 10.** Três ou mais prorrogações seguidas, cada uma de 7 a 90 dias (o novo fim menos o maior fim conhecido antes; rescisão e instrumento sem fim não contam). A ficha diz, por exemplo, "3 prorrogações seguidas de 30, 30 e 30 dias". Está no mesmo grupo de `muitos_aditivos`: vale só o de maior peso. Peso decidido pelo usuário em 08/12/2026 (`regras-fp-15`). Não é violação objetiva e não entra no score por empresa. *Fundamento:* Lei 14.133, arts. 106 e 107 (a prorrogação é lícita; o que chama atenção é o padrão de esticar o contrato mês a mês). *Falso positivo:* contrato-ponte enquanto a nova licitação termina, retomada de contrato suspenso e obra atrasada por chuva ou desapropriação; extensões de 1 a 6 dias não contam por serem, em geral, data lida com ruído.
 - **`rescindido` — 5.** Rescisão publicada. *Fundamento:* nenhum específico; rescisão pode ser a pedido do Estado ou por fim do objeto (catálogo, T19). Está entre os fatores sem fundamento cuja manutenção o usuário ainda vai decidir.
 
 *Lacuna registrada:* o painel não soma o acréscimo de valor dos aditivos; "acréscimo acumulado acima de 25%" é fator proposto, não implementado.
 
 ### 15.4 Prazo de propostas (T14)
 
-- **`prazo_curto` — 15.** Menos de 8 dias úteis entre a divulgação da compra no PNCP e o fim das propostas. *Fundamento:* Lei 14.133, art. 55, I, "a" (lei; validação: fraca). A literatura diverge: um estudo húngaro associa prazo excepcional a mais proposta única, e um estudo italiano achou efeito pequeno ou negativo contra casos investigados (Fazekas, Tóth e King, 2013; Decarolis e Giorgiantonio, 2022). O peso de 15 diante dessa evidência conflitante é decisão pendente. Limites no Capítulo 10.
+- **`prazo_curto` — 15.** Menos de 8 dias úteis (menos de 10 quando o PNCP declara todos os itens como serviço, `regras-fp-18`) entre a divulgação da compra no PNCP e o fim das propostas. *Fundamento:* Lei 14.133, art. 55, I, "a" (lei; validação: fraca). A literatura diverge: um estudo húngaro associa prazo excepcional a mais proposta única, e um estudo italiano achou efeito pequeno ou negativo contra casos investigados (Fazekas, Tóth e King, 2013; Decarolis e Giorgiantonio, 2022). O peso de 15 diante dessa evidência conflitante é decisão pendente. Limites no Capítulo 10.
 
 ### 15.5 Materialidade
 
-- **`valor_alto` — 10 e `valor_medio` — 5.** Contrato de R$ 10 milhões ou mais, ou de R$ 1 milhão ou mais, pelo SIGA. Como no score por empresa, é prioridade por tamanho, não indício de fraude.
+- **`valor_alto` e `valor_medio` — 0 (contexto).** Contrato de R$ 10 milhões ou mais, ou de R$ 1 milhão ou mais, pelo SIGA. Como no score por empresa, não soma pontos desde 08/12/2026: é prioridade por tamanho, não indício de fraude. O contrato que só tem valor fica fora da fila, mas a ficha abre e mostra o valor; na fila, o valor desempata contratos com os mesmos pontos.
+
+### 15.6 Contrato só no SIGA (`regras-fp-12`, 08/12/2026)
+
+O score por contrato parte do Diário. Desde `regras-fp-12`, o contrato que só existe no SIGA (processo e raiz do CNPJ sem par em nenhum contrato do Diário) entra na fila **só se** tiver `sancionada_na_assinatura`, `emergencial_irregular` ou `dispensa_em_serie`, com a etiqueta "só no SIGA". Os acompanhantes que o SIGA permite calcular (`emergencial`, `contratacao_direta`, valor, `empresa_alto` e `empresa_medio`) vêm junto; `pago_acima`, `aditivo_apos_fim`, `vigencia_longa`, `muitos_aditivos`, `prazo_curto` e `rescindido` não se calculam, porque sem o Diário não se veem aditivos. A chave é `siga:` mais o processo e a raiz; a unidade do SIGA faz de órgão e aparece fora da aba Órgãos (não é pasta). A ficha diz "Só no SIGA: sem extrato no Diário". Motivo: no teste retroativo (`docs/indicios/f5-retroativo.md`), o Iebas tinha 11 contratos no SIGA e nenhum na fila de contratos.
+
+### 15.7 Participantes do SIGA no contrato (T11 e T13, `regras-fp-20`, 09/12/2026)
+
+Os fatores abaixo só olham a licitação **ligada ao contrato**: o processo do contrato (para contrato do Diário, o processo do instrumento em dígitos; para contrato só do SIGA, o do próprio contrato) tem de constar em `siga_licitacao_processo`, com status de resultado, e a raiz da contratada tem de ter vencido algum item dela. Sem licitação casada, nenhum dos três é avaliado.
+
+- **`concorrente_ligado_dono` — 25** e **`concorrente_ligado_contato` — 10.** As regras do Capítulo 14.4, contadas só nas licitações do processo do contrato. Pergunta B; formam um grupo.
+- **`proposta_unica` — 5** (pergunta A: houve disputa de verdade?). O contrato veio de licitação **competitiva** do SIGA (pregão, concorrência, tomada de preços ou convite; a dispensa eletrônica não, porque já é contratação direta) em que **todo item vencido pela contratada teve um só participante** (uma só raiz de CNPJ). *Fundamento:* OCP/Cardinal R018 (opinião) e Fazekas, Tóth e King (2013), com a proposta única como âncora do indicador (estudo; validação: média). É comum (de 13% a 25% dos itens de pregão), por isso o peso é baixo e só pesa junto com outros sinais. *Limite:* o SIGA só traz participante com CNPJ válido; item disputado também por pessoa física aparece como "um só". *Falsos positivos:* objeto muito específico, mercado pequeno, exclusividade para ME e EPP. *O que conferir:* publicidade do edital, prazo, exigências de habilitação restritivas, pesquisa de preço (edital e ata no SIGA).
+- *Em palavras simples:* é como um leilão em que só uma pessoa aparece e leva o prêmio sem concorrência. Muitas vezes é porque ninguém mais vende aquilo; às vezes é porque o aviso do leilão foi pouco divulgado. O painel só diz "veio sozinho"; quem confere é o edital.
+- No contrato só do SIGA (Capítulo 15.6), os três são calculados, mas **não fazem o contrato entrar na fila**: ele continua entrando só pelos três fatores do 15.6.
+
+### 15.8 A pergunta, as datas e o resumo na ficha do contrato (12/12/2026)
+
+#### Em palavras simples
+
+Quando um contrato tem o sinal "sancionada na assinatura", a ficha deixa de começar pela nota e começa por uma pergunta: **a restrição alcançava a empresa no dia da assinatura?** Logo abaixo vêm as datas em ordem (início da sanção, assinatura, fim da sanção, publicação), com a marca da data que o painel usou e a leitura pela outra data. É como um bilhete de quem fez a triagem: "olhe estas datas, falta ver o ato que definiu os efeitos". Nada disso muda a pontuação: é só a forma de contar a mesma história.
+
+**Roteiro de uso.** (1) Leia a pergunta e as datas. (2) Veja "O que pode mudar a leitura" e "O que pedir primeiro". (3) Use **Conferir documentos** ou **Registrar por que o sinal pode não se aplicar** (o registro de dúvida existente, que não tira o fator da pontuação). (4) Abra o **Resumo para outra pessoa (1 página)** para imprimir ou copiar.
+
+#### Parte técnica
+
+- **Dado.** O item do contrato passa a levar `sancao_assinatura` (início, fim, assinatura, publicação, data-base, tipo, fonte, órgão e origem), só nos contratos com o fator. Cache antigo sem o campo: a ficha abre como antes. A versão do cálculo ganhou o tag `narrativa-1`, sem mudar pontos nem níveis.
+- **Resumo (`?resumo=1`).** Página de uma página com o texto gerado pelo painel (sem nome de pessoa física) e o texto copiável. O analista pode incluir uma **decisão** (pendente de documento, sinal afastado com justificativa, aprofundar análise) com observação de até 1000 caracteres: ela volta na própria página, rotulada como observação humana, e **nada é gravado** (sem banco, sem sessão, sem registro do conteúdo).
+- **Resumo da empresa.** Passa a dizer **por que a empresa está na fila** (cada fator, com o detalhe sem nomes de pessoas), as três perguntas e a nota de preço. Sanção sem datas diz "datas não informadas na fonte", nunca "— a —".
+- **Pergunta C e preço.** A pergunta C tem texto por escopo e não fala mais em "caro"; o preço é nota à parte, em aberto (o score não compara preço), com remissão à seção Preço de medicamento quando ela existe.
 
 ## 16. Falsos positivos, proteções e o banco de indícios
 
@@ -1931,7 +2007,7 @@ Regras que nasceram para evitar um erro antes que ele acontecesse:
 ### 16.4 O que continua aberto
 
 - **A5 — pesos não calibrados** com casos apurados. A correção possível é calibrar com casos reais da corregedoria.
-- **A7 — prazo curto conservador:** prazos irregulares de serviços e obras passam sem marca (falso negativo).
+- **A7 — prazo curto conservador (serviço comum corrigido em 08/12/2026):** prazos irregulares de serviço especial e obra passam sem marca (falso negativo).
 - **A8 — cobertura do SIGA:** resolvido em 26/11/2026, mas as empresas que entraram só pelo SIGA não têm órgão canônico, e os fatores de órgão não disparam para elas.
 
 ### 16.5 Consulta à inteligência artificial
@@ -2069,6 +2145,10 @@ A ficha pública da empresa mostra a linha do tempo cadastral sem nomes: o event
 - Troca de diretor em empresa grande é rotina.
 - Abertura e situação vêm de uma só edição completa (2026-10); a tarefa semanal só atualiza os sócios.
 - A atualização depende do computador local ligado (Capítulo 6).
+
+### 17.6 Sócio em comum com empresa sancionada
+
+Na ficha com sessão, a seção **Sócio em comum com empresa sancionada** lista as pessoas que são sócias da empresa e também de outra empresa que tem sanção (SIGA ou CEIS/CNEP, de qualquer data; ente público fica de fora). A mesma pessoa é a que tem o mesmo nome e o mesmo CPF mascarado; quem não tem CPF não entra, por causa dos homônimos. Cada item conta quando a pessoa entrou nas duas empresas e compara isso com a data da sanção mais grave da outra empresa: consta desde antes, entrou depois, saiu antes, saiu depois ou não se sabe, porque a base só registra saídas a partir de 2023. É contexto: **não dá pontos**, não entra no score nem na fila, e nunca aparece em página pública. Sócio em comum não prova irregularidade: estender uma sanção a outra empresa exige comprovar o propósito de burlar a sanção ou o abuso da personalidade jurídica (Lei 14.133, art. 14, § 1º, e art. 160).
 
 ## 18. Vínculos entre empresas e o grafo de relações
 
@@ -2700,7 +2780,7 @@ O painel prioriza; não julga. Este capítulo reúne, num só lugar, o que ele n
 
 - Atualizações manuais: CNPJ de nomes novos, cadastro e vínculos da Receita, TSE (Capítulo 6).
 - A tarefa semanal de sócios depende do computador local ligado.
-- Decisões pendentes do usuário que mudariam o score: tirar materialidade e qualidade de dado da soma; o destino de `sucessao`, `ex_servidor` e `rescindido`; exigir convergência de tipologias para risco alto; o peso de `prazo_curto`; investigar a fonte de participantes dos pregões (`docs/indicios/README.md`).
+- Decisões pendentes do usuário que mudariam o score: tirar da soma a qualidade de dado (`cnpj_divergente`) e a herança `empresa_alto`/`empresa_medio`; o destino de `sucessao`, `ex_servidor` e `rescindido`; o peso de `prazo_curto`; (a materialidade fora da soma e a convergência para o nível alto foram decididas em 08/12/2026, Capítulo 13); investigar a fonte de participantes dos pregões (`docs/indicios/README.md`).
 
 ### 22.4 Perguntas que um perito pode fazer
 
@@ -2918,6 +2998,7 @@ Ela não acusa ninguém e **não muda o score** de empresa ou de contrato: prazo
 #### Como a tela está organizada
 
 1. **Abertura.** O título, a **Pasta** em uso, a data do Diário mais recente e quantos contratos e atas estão na janela, com quantos estão sem vigência lida.
+2. **De que se compõe o total (12/12/2026).** Uma frase abaixo da abertura diz que os contratos e atas na janela são a soma de vencidos nos últimos 90 dias, a vencer em até 90 dias (os de 30 e 60 estão dentro destes), sem vigência lida e com datas invertidas; ela só aparece quando a conta fecha com o total. A agenda de prazos conhecidos (vencidos, 30, 60, 90 e continuados) fica separada do bloco **Para sanear** (sem vigência lida e datas invertidas), que é fila de conferência de dados, não prazo a cumprir. As contagens não mudaram.
 2. **Seis números em cartões e três números menores.** Cada cartão é um atalho para a lista: **vencidos nos últimos 90 dias**, **vencem em até 30 dias**, **até 60**, **até 90**, **sem vigência lida** e **serviços continuados na janela**. Abaixo deles, uma linha com as **obras na janela** (sem saldo calculado), as **datas invertidas no Diário** e as **publicações do PNCP antes da assinatura**.
 3. **Filtros.** Escolha a **Janela**, o **Tipo** (contrato ou ata de registro de preços), a **Pasta** e, se quiser, escreva na **Busca** (número, objeto, processo ou parte). As caixas **Só serviço continuado** e **Só obra** estreitam ainda mais. Clique em **Aplicar**; **Limpar** volta ao início.
 4. **Gráfico "Vencimentos por mês".** Barras empilhadas por urgência: **Já venceu**, **Até 30 dias**, **31 a 60 dias** e **61 a 90 dias**. O que está sem vigência lida não entra nas barras.
@@ -3028,6 +3109,8 @@ A pergunta que ela ajuda a responder é: **alguma empresa passou a receber, de r
 2. **Gráfico de halteres.** Cada empresa ocupa uma linha, numa régua de 0% a 100% do que a unidade contratou. O **círculo vazio** marca a fatia da empresa no ano anterior; o **círculo cheio**, no ano atual. Um traço liga os dois: verde e para a direita quando a empresa ganhou espaço, cinza e para a esquerda quando perdeu. À direita, os números escritos ("0,0% → 94,2%") e a variação ("+94,2 p.p."). Clique no nome de uma empresa para ver os contratos dela.
 3. **Tabela "Unidades e fornecedores".** Cada linha é uma dupla unidade + empresa, com o número de contratos, o valor deste ano, a fatia do ano anterior, a fatia atual e a variação.
 4. **Detalhe da empresa.** Ao clicar em uma empresa, aparecem os totais dos dois anos e a lista de contratos (código SIGA, data, valor e número do processo). **Abrir ficha** leva à ficha completa da empresa no painel.
+
+**Aviso de total (12/12/2026).** Se o total da unidade subir ou cair 50% ou mais entre os dois períodos, a tela mostra os dois valores e pede para conferir os instrumentos e a cobertura dos dois períodos antes de interpretar as variações de participação: com um total muito pequeno, qualquer fatia parece enorme.
 
 ![A tela de Fluxos em quatro partes: filtros, gráfico de halteres, tabela e detalhe com os contratos](/assets/manual/fluxos-tela.svg)
 
@@ -3171,7 +3254,7 @@ Quem vai usar a auditoria fora da equipe (um órgão de controle, uma procurador
 
 A página também diz, com todas as letras, o que **ainda não existe**: ato que adote a metodologia, norma de credenciamento de quem recebe o link do painel e política de retenção das revisões e do registro de acessos. Enquanto não houver, o painel é ferramenta interna de triagem: serve para escolher o que verificar, não como fundamento de ato nem como prova.
 
-Os diagramas interativos repetem as ressalvas que valem para todo o painel: os pesos são escolha do projeto, sem norma que os imponha; o fator de valor alto soma os mesmos pontos para um contrato de R$ 10 milhões e para um de R$ 1 bilhão, por isso a fila não mede materialidade; o PDF do Diário não tem valor legal, e o achado cita a edição oficial; o pacote para IA troca por pseudônimos só os nomes completos já conhecidos, e o analista confere o texto antes de enviar (16.5).
+Os diagramas interativos repetem as ressalvas que valem para todo o painel: os pesos são escolha do projeto, sem norma que os imponha; o valor contratado é contexto e não soma pontos (desde 08/12/2026), e o nível alto exige sinais de duas das três perguntas ou uma violação objetiva (13.3); o PDF do Diário não tem valor legal, e o achado cita a edição oficial; o pacote para IA troca por pseudônimos só os nomes completos já conhecidos, e o analista confere o texto antes de enviar (16.5).
 
 **Como as citações se mantêm certas.** Cada caixa dos diagramas interativos cita uma função, constante ou tabela, ou um trecho com começo e fim, escolhidos em `docs/fluxos/archify/ancoras.json`. O programa `tools/archify_painel.py` calcula as linhas a partir do código e só gera as páginas se o código citado for igual ao do commit fixado nos links. O teste `tests/test_archify.py` refaz a conta a cada mudança e falha se uma citação, um número de fatores ou um SHA-256 deixar de bater.
 
@@ -3184,7 +3267,7 @@ A exploração de fluxos, incluída em 03/12/2026, tem peso zero no score.
 
 Conferida contra `Empresas::PESOS`, `PESOS_CONTRATO`, `fatoresQueContam`, `GRUPOS_CONTRATO` e `nivelRisco` em 27/11/2026. Todos os pesos e cortes são escolha do projeto. Evidência e validação vêm da tipologia do catálogo (Capítulo 1).
 
-**Cortes:** alto ≥ 50; médio ≥ 25; baixo < 25. Soma limitada a 100. Em cada grupo, só o fator mais grave conta.
+**Cortes:** faixa alta ≥ 50; média ≥ 25; baixa < 25. O nível alto exige ainda convergência (fatores de 2 das 3 perguntas) ou violação objetiva (`sancao_vigente` na empresa; `sancionada_na_assinatura` e `emergencial_irregular` no contrato); sem isso, a faixa alta fica em médio. `valor_alto` e `valor_medio` pesam 0 (contexto). Soma limitada a 100. Em cada grupo, só o fator mais grave conta.
 
 ### A.1 Score por empresa
 
@@ -3196,21 +3279,25 @@ Conferida contra `Empresas::PESOS`, `PESOS_CONTRATO`, `fatoresQueContam`, `GRUPO
 | `servidor_mesmo` | 25 | Servidor | T10 | jurisprudência | nenhuma |
 | `socio_sancionado` | 20 | — | T08 | lei | nenhuma |
 | `fracionamento` | 20 | — | T01 | lei | nenhuma |
+| `dispensa_em_serie` | 20 | — | T23 | lei | fraca |
 | `sancao_outro_ente` | 15 | Sanção | T07 | lei | nenhuma |
 | `sucessao` | 15 | Sucessão | T09 | opinião (critério do projeto) | nenhuma |
 | `socio_mesmo_orgao` | 15 | — | T11 | jurisprudência | fraca |
 | `situacao` | 15 | — | T06 | auditoria | nenhuma |
 | `servidor` | 12 | Servidor | T10 | jurisprudência | nenhuma |
 | `recem_aberta` | 12 | — | T05 | auditoria | nenhuma |
+| `capital_irrisorio` | 10 | — | T05 | auditoria | nenhuma |
+| `concorrente_ligado_dono` | 25 | Concorrente ligado | T11 | jurisprudência | fraca |
+| `concorrente_ligado_contato` | 10 | Concorrente ligado | T11 | endereço, telefone ou e-mail, sem S.A., estatal nem capital de R$ 100 mi ou mais | fraca |
 | `sancao_anterior` | 10 | Sanção | T07 | lei | nenhuma |
 | `concentracao` | 10 | — | T02 | estudo | média |
 | `escalada` | 10 | — | T03 | opinião | nenhuma |
-| `valor_alto` | 10 | Valor | T18 | opinião (materialidade) | nenhuma |
+| `valor_alto` | 0 | Valor | T18 | contexto (materialidade, sem pontos) | nenhuma |
 | `contato_mesmo_orgao` | 8 | — | T11 | jurisprudência | fraca |
 | `heterogeneo` | 8 | — | T04 | opinião | fraca |
 | `ex_servidor` | 6 | Servidor | T10 | jurisprudência (sem vedação geral na lei) | nenhuma |
 | `cnpj_divergente` | 5 | — | T19 | opinião (qualidade de dado) | nenhuma |
-| `valor_medio` | 5 | Valor | T18 | opinião (materialidade) | nenhuma |
+| `valor_medio` | 0 | Valor | T18 | contexto (materialidade, sem pontos) | nenhuma |
 
 ### A.2 Score por contrato
 
@@ -3218,18 +3305,23 @@ Conferida contra `Empresas::PESOS`, `PESOS_CONTRATO`, `fatoresQueContam`, `GRUPO
 | --- | --- | --- | --- | --- | --- |
 | `sancionada_na_assinatura` | 30 | — | T07 | lei | nenhuma |
 | `emergencial_irregular` | 25 | Direta | T15 | lei | fraca |
+| `dispensa_em_serie` | 25 | Direta | T23 | lei | fraca |
 | `empresa_alto` | 20 | Empresa | T19 | opinião (herança) | nenhuma |
 | `emergencial` | 15 | Direta | T15 | lei | fraca |
 | `aditivo_apos_fim` | 15 | — | T16 | lei | fraca |
 | `pago_acima` | 15 | — | T16 | lei | fraca |
 | `prazo_curto` | 15 | — | T14 | lei | fraca |
 | `empresa_medio` | 10 | Empresa | T19 | opinião (herança) | nenhuma |
-| `valor_alto` | 10 | Valor | T18 | opinião (materialidade) | nenhuma |
+| `valor_alto` | 0 | Valor | T18 | contexto (materialidade, sem pontos) | nenhuma |
 | `contratacao_direta` | 8 | Direta | T15 | lei | fraca |
 | `vigencia_longa` | 8 | — | T16 | lei | fraca |
 | `muitos_aditivos` | 8 | — | T16 | lei | fraca |
+| `concorrente_ligado_dono` | 25 | Concorrente ligado | T11 | jurisprudência | fraca |
+| `concorrente_ligado_contato` | 10 | Concorrente ligado | T11 | endereço, telefone ou e-mail, sem S.A., estatal nem capital de R$ 100 mi ou mais | fraca |
+| `proposta_unica` | 5 | — | T13 | estudo | média |
+| `prorrogacoes_curtas` | 10 | — | T16 | lei | fraca |
 | `rescindido` | 5 | — | T19 | opinião | nenhuma |
-| `valor_medio` | 5 | Valor | T18 | opinião (materialidade) | nenhuma |
+| `valor_medio` | 0 | Valor | T18 | contexto (materialidade, sem pontos) | nenhuma |
 
 ### A.3 Fora do score
 
@@ -3242,13 +3334,14 @@ Conferida contra `Empresas::PESOS`, `PESOS_CONTRATO`, `fatoresQueContam`, `GRUPO
 | Tomada de contas no Diário | Painel, aba Tomada de contas | 23 |
 | Decisões do TCE-RJ (votos que citam o CNPJ, medida classificada automaticamente) | Painel, ficha da empresa e resumo de triagem | 5 |
 | Prazos críticos (vencimentos, vigência não lida e inconsistências, por pasta) | Painel, aba Prazos críticos | 25 |
+| Preço de medicamento (mediana nacional do BPS e menor preço do Estado no ano) | Ficha do contrato e ficha da empresa | 9 |
 
 ### A.4 Limiares numéricos
 
 | Regra | Valor | Natureza |
 | --- | --- | --- |
 | Recém-aberta | 0 a 12 meses antes do primeiro ato | escolha do projeto |
-| Fracionamento | 3 ou mais dispensas, soma acima do limite legal do ano | limite: norma; contagem mínima: escolha |
+| Fracionamento | 3 ou mais dispensas do mesmo ramo, cada uma abaixo e a soma igual ou acima do limite legal do ano |
 | Concentração | 50% do valor da unidade no ano; unidade com R$ 5 mi, 10 contratos, 3 fornecedores | referência técnica (OCP usa 40% ou Tukey) e escolha |
 | Escalada | De R$ 1 a 100 mil, depois 20 vezes e R$ 1 mi em até 24 meses | escolha do projeto |
 | Heterogêneo | 20 contratos, 5 áreas, nenhuma com 70% | mínimo: referência técnica (Cardinal); resto: escolha |
@@ -3258,7 +3351,7 @@ Conferida contra `Empresas::PESOS`, `PESOS_CONTRATO`, `fatoresQueContam`, `GRUPO
 | Vigência longa | 60 ou 120 meses por regime | norma |
 | Muitos aditivos | 5 ou mais | escolha do projeto |
 | Emergencial irregular | 12 meses + 30 dias (14.133) ou 180 + 30 dias (8.666); 90 dias a 36 meses entre elos; Jaccard ≥ 0,5 | prazos: norma; tolerância, janela e similaridade: escolha |
-| Prazo curto | menos de 8 dias úteis | norma (art. 55) |
+| Prazo curto | menos de 8 dias úteis (10 se todos os itens são serviço) | norma (art. 55) |
 | Vínculo por contato | repetido em até 10 empresas na base | escolha do projeto |
 | Exposição de pasta | percentil entre pastas com 30+ contratos | escolha do projeto |
 | Janela de prazos críticos | 90 dias para vencidos recentes e futuros; 30/60/90 cumulativos | escolha do projeto |
@@ -3346,9 +3439,11 @@ Nenhum código de terceiros foi copiado sem licença compatível (`AGENTS.md`). 
 | Aditivo | Documento que altera um contrato assinado (prazo, quantidade, condições) | 3 |
 | Apostila | Anotação de mudança que não altera o contrato em si, como o reajuste previsto | 3 |
 | Área interna | Parte restrita do site, protegida pela senha do servidor, onde se declara falso positivo | 2 |
+| As três perguntas | Os três tipos de sinal do score: A, deveria ter sido licitado?; B, quem está por trás?; C, concentrou ou cresceu demais? (o preço é pergunta à parte, sem letra, e fica em aberto) | 13 |
 | Ata de registro de preços | Compromisso de preço: o fornecedor se obriga, o Estado compra quando precisar | 3 |
 | Cautelar | Decisão provisória, tomada antes do julgamento final (por exemplo, suspender um pagamento); não é condenação | 5 |
 | Cache | Resultado já calculado e guardado, para a tela abrir rápido | 6, 13 |
+| Banco de Preços em Saúde (BPS) | Base do Ministério da Saúde com compras públicas de medicamento de todo o país e o preço por unidade; referência do preço de medicamento | 9 |
 | Participação | Fatia de um fornecedor no valor contratado por uma unidade, em porcentagem | 26 |
 | Ponto percentual (p.p.) | Unidade da diferença entre duas porcentagens | 26 |
 | CEIS | Cadastro Nacional de Empresas Inidôneas e Suspensas (CGU) | 5, 11 |
@@ -3361,6 +3456,7 @@ Nenhum código de terceiros foi copiado sem licença compatível (`AGENTS.md`). 
 | Código da regra | Etiqueta como EMP-23 que liga o fluxograma ao catálogo | 27 |
 | Conferência do topo da fila | Abrir à mão os primeiros casos de um fator novo, em produção, antes de dar o fator por pronto | 16 |
 | Contratação direta | Compra sem licitação, por dispensa ou inexigibilidade | 3 |
+| Convergência | Sinais de pelo menos duas perguntas diferentes; exigida, com 50 pontos ou mais, para o nível alto (a violação objetiva a dispensa) | 13 |
 | CPF mascarado | CPF com só os 6 dígitos centrais visíveis, como a Receita publica | 4 |
 | Cron | Agendador de tarefas do servidor | 6 |
 | Diário Oficial (DOERJ) | Jornal oficial do Estado do Rio de Janeiro, editado pela Imprensa Oficial | 3, 7 |
@@ -3385,6 +3481,7 @@ Nenhum código de terceiros foi copiado sem licença compatível (`AGENTS.md`). 
 | Linha do tempo societária | Eventos da empresa na Receita junto dos contratos e sanções | 17 |
 | MEI | Microempreendedor individual; a razão social contém o nome da pessoa | 8, 21 |
 | Modalidade | Tipo de licitação (pregão, concorrência e outras) | 3 |
+| Não avaliável | Quando falta o dado para decidir (por exemplo, ano sem limite de dispensa conhecido). Nunca é lido como "limpo" | 14 |
 | Natureza jurídica | Código da Receita que diz o tipo de entidade | 4 |
 | Órgão | Unidade da administração pública | 3 |
 | PAR | Processo administrativo de responsabilização da Lei 12.846 | 5 |
@@ -3402,7 +3499,7 @@ Nenhum código de terceiros foi copiado sem licença compatível (`AGENTS.md`). 
 | Raiz | Os 8 primeiros dígitos do CNPJ, comuns a matriz e filiais | 4 |
 | Score | Soma de pesos de 0 a 100 que ordena a fila | 13 |
 | SIGA | Sistema de compras do Estado do Rio de Janeiro (Portal de Compras) | 9 |
-| Tipologia | Modo de fraudar descrito no catálogo de indícios (T01 a T22) | 16 |
+| Tipologia | Modo de fraudar descrito no catálogo de indícios (T01 a T23) | 16 |
 | Tomada de contas | Procedimento que apura responsabilidade por omissão na prestação de contas ou por dano ao erário | 23 |
 | Tomada de contas especial | Tomada de contas instaurada quando a prestação de contas é omitida ou reprovada sem regularização | 23 |
 | Validação | Se já se mediu quantas vezes um sinal acerta casos reais | 1, 16 |
@@ -3410,6 +3507,7 @@ Nenhum código de terceiros foi copiado sem licença compatível (`AGENTS.md`). 
 | Vinculada | Autarquia ou fundação ligada a uma secretaria, com CNPJ próprio | 3 |
 | Voto do TCE-RJ | Texto em que o relator do Tribunal de Contas explica o que propõe ao colegiado; a ficha mostra os que citam o CNPJ, com a medida lida do trecho | 5 |
 | Vínculo | Algo em comum entre duas contratadas na Receita (pessoa, sociedade, endereço, telefone, e-mail) | 18 |
+| Violação objetiva | Fato verificável (sanção vigente na empresa; sancionada na assinatura ou emergencial irregular no contrato) que, com 50 pontos ou mais, basta para o nível alto | 13 |
 
 ## Apêndice D. Índice remissivo
 
@@ -3431,8 +3529,11 @@ As referências são por seção, que se mantêm na impressão. Nomes de campo d
 | CNEP | 5.3, 11 |
 | CNPJ, origem da ligação | 4.2 |
 | `cnpj_divergente` | 7.3, 9.2, 14.7 |
+| Convergência | 13.3, 13.7 |
 | Coincidências de datas | 17.3 |
 | `concentracao` | 14.6 |
+| `concorrente_ligado_contato` | 14.4, 15.7 |
+| `concorrente_ligado_dono` | 14.4, 15.7 |
 | `condenada_lei_12846` | 5.3, 5.4, 14.1 |
 | Consórcio | 4.3, 13.4, 14.2 |
 | `contato_mesmo_orgao` | 14.4 |
@@ -3446,7 +3547,9 @@ As referências são por seção, que se mantêm na impressão. Nomes de campo d
 | Dispensa, limites por valor | 3.5 |
 | Doações eleitorais | 12, 19 |
 | Edição 2023-08 da Receita | 6.5, 8.3, 17.1 |
+| `dispensa_em_serie` | 14.6, 15.2 |
 | `emergencial_irregular` | 3.5, 15.2 |
+| Contrato só no SIGA | 15.6 |
 | `empresa_alto`, `empresa_medio` | 13.1, 15.1 |
 | Ente público | 4.3, 13.4 |
 | `escalada` | 14.6 |
@@ -3471,11 +3574,13 @@ As referências são por seção, que se mantêm na impressão. Nomes de campo d
 | Mapa | 2.1, 7.3, 22.2 |
 | MEI | 8.3, 21.5 |
 | `muitos_aditivos` | 15.3 |
+| `prorrogacoes_curtas` | 15.3 |
 | Natureza jurídica | 4.3 |
 | Níveis de risco | 13.3 |
 | `pago_acima` | 15.3 |
 | PAR | 5.4 |
 | Pesos, tabela completa | Apêndice A |
+| `proposta_unica` | 15.7 |
 | PNCP | 10 |
 | `prazo_curto` | 10.2, 15.4 |
 | Prazos críticos | 2.1, 25 |
@@ -3486,6 +3591,7 @@ As referências são por seção, que se mantêm na impressão. Nomes de campo d
 | Pseudonimização | 16.5 |
 | Raiz do CNPJ | 4.1 |
 | `recem_aberta` | 14.5 |
+| `capital_irrisorio` | 14.5 |
 | Receita Federal | 8 |
 | `rescindido` | 15.3 |
 | "200 não é sucesso" | 6.4 |
@@ -3499,7 +3605,7 @@ As referências são por seção, que se mantêm na impressão. Nomes de campo d
 | `socio_mesmo_orgao` | 14.4 |
 | `socio_sancionado` | 4.3, 14.2 |
 | `sucede_sancionada`, `sucessao` | 14.2 |
-| Tipologias T01 a T22 | 16.6, Apêndice A |
+| Tipologias T01 a T23 | 16.6, Apêndice A |
 | Sanção federal em fornecedor | 5.2, 11, 24 |
 | Tomada de contas | 23 |
 | Tomada de contas especial | 23 |

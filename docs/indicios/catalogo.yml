@@ -150,18 +150,24 @@ tipologias:
     regra: >-
       Portal: CNPJ aberto menos de 12 meses antes da primeira publicação no Diário (score). Fora do score: abertura ou
       reativação até 365 dias e entrada de sócio até 180 dias antes do primeiro contrato. Consórcio e ente público fora.
+      Capital irrisório (`capital_irrisorio`, peso 10, regras-fp-19, 08/12/2026): sociedade empresária (natureza 2xxx, sem cooperativa,
+      consórcio, empresa pública e mista, sociedades simples e unipessoal de advocacia) com capital social abaixo de 1% do maior contrato
+      do SIGA de R$ 1 milhão ou mais; capital nulo ou zero não marca. É indício de capacidade econômica, não de ilegalidade: o edital pode
+      exigir capital mínimo de até 10% do valor estimado (Lei 14.133, art. 69, § 4º), mas não é obrigatório.
     falsos_positivos:
       - SPE e consórcio criados por exigência do edital (consórcio já excluído)
       - empresa nova de sócios experientes (spin-off, reorganização societária)
       - data de entrada de sócio na Receita atrasada em relação à junta comercial
+      - capital antigo nunca atualizado, empresa de serviço com pouco ativo, ou valor do SIGA estimado de ata ou plurianual (capital_irrisorio)
     evidencia: auditoria
     validacao: nenhuma
-    fatores: [recem_aberta, "tempo:abertura", "tempo:socio_entrada", "tempo:reativacao"]
+    fatores: [recem_aberta, capital_irrisorio, "tempo:abertura", "tempo:socio_entrada", "tempo:reativacao"]
     situacao: parcial
     referencias:
       - {ref: "TCU, Acórdão 1.691/2020-Plenário (recurso no Ac. 2.771/2019): vencedora recém-criada, sem empregados, endereço de empresas ligadas ao emissor do atestado; inidoneidade (PDF lido em gov.br/mj; endereço exato não registrado na pesquisa)", url: null, grau: auditoria, conferido: true}
       - {ref: "Lei 12.846/2013, art. 5º, IV, e (criar de modo fraudulento pessoa jurídica para participar de licitação)", url: "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12846.htm", grau: lei, conferido: true}
       - {ref: "Transparência Brasil (2019), Parte III 2.1 c), 2.2 d) e 3.4 (existência física, CNAE, porte ME/EPP)", url: "https://www.gov.br/dnit/pt-br/acesso-a-informacao/acoes-e-programas/integridade/MetodosDetecodeFraude.pdf", grau: auditoria, conferido: true}
+      - {ref: "Lei 14.133/2021, art. 69, § 4º (capital mínimo ou patrimônio líquido mínimo de até 10% do valor estimado da contratação, como qualificação econômico-financeira)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
       - {ref: "CGU e PF, Operação Antracito (2025): subcontratadas recém-criadas com sócios ligados à OS contratante", url: "https://agenciagov.ebc.com.br/noticias/202509/cgu-e-pf-apuram-desvios-de-recursos-do-sus-em-municipios-do-rio-de-janeiro/", grau: auditoria, conferido: true}
     nota: >-
       Não se achou estudo que valide a idade da empresa como preditor isolado. O sinal só ganha força combinado (TCU 1.691/2020:
@@ -314,11 +320,16 @@ tipologias:
       - desistência de quem deu o menor lance em favor de empresa ligada
     dados:
       - {dado: sócios, endereço, telefone, e-mail, onde: Receita, no_portal: sim}
-      - {dado: participantes de cada certame (não só o vencedor), onde: atas do pregão (SIGA/Compras RJ); o PNCP não publica, no_portal: nao}
-      - {dado: IP, contador, procurador, onde: só nos autos, no_portal: nao}
+      - {dado: participantes de cada item (não só o vencedor), onde: SIGA, PARTICIPANTES.CSV (siga_participante); o PNCP não publica, no_portal: sim}
+      - {dado: atas e mapa de lances, IP, contador, procurador, onde: atas no SIGA e só nos autos, no_portal: nao}
     regra: >-
-      Portal hoje (aproximação): dono em comum (15) ou mesmo endereço, telefone, e-mail ou grupo societário (8) com OUTRA
-      CONTRATADA DO MESMO ÓRGÃO, em qualquer época. A tipologia jurídica exige o vínculo entre concorrentes do mesmo certame.
+      Portal: (1) dono em comum (15) ou mesmo endereço, telefone, e-mail ou grupo societário (8) com OUTRA CONTRATADA DO MESMO ÓRGÃO,
+      em qualquer época (aproximação). (2) `concorrente_ligado_dono` (peso 25, regras-fp-20, 08/12/2026): a empresa venceu item de
+      licitação do SIGA (status Homologado, Homologado Parcial ou Adjudicado) em que disputou o MESMO item com outra raiz ligada a ela por dono
+      em comum (sócio dono nas duas) ou por sociedade; no contrato, só nas licitações do processo do contrato. `concorrente_ligado_contato`
+      (peso 10, regras-fp-21, 09/12/2026): mesma situação com vínculo de endereço, telefone ou e-mail, exceto quando uma das empresas é S.A.
+      (natureza 2046 ou 2054), estatal (2011, 2038), ente público (1xxx) ou tem capital de R$ 100 milhões ou mais; sócio em comum sem ser dono
+      não é vínculo de nenhum dos dois fatores. No score da empresa, entra no mesmo grupo de `contato_mesmo_orgao` (só o maior conta).
     falsos_positivos:
       - grupo econômico legítimo que fornece objetos diferentes ao mesmo órgão
       - endereço de contador ou coworking
@@ -326,14 +337,15 @@ tipologias:
       - "sozinho não basta: o TCU exige indícios convergentes (Ac. 1.798/2024)"
     evidencia: jurisprudencia
     validacao: fraca
-    fatores: [socio_mesmo_orgao, contato_mesmo_orgao]
-    situacao: parcial
+    fatores: [socio_mesmo_orgao, contato_mesmo_orgao, concorrente_ligado_dono, concorrente_ligado_contato, "contrato:concorrente_ligado_dono", "contrato:concorrente_ligado_contato"]
+    situacao: implementado
     referencias:
       - {ref: "Lei 14.133/2021, art. 14, V (controladora, controlada ou coligada não competem entre si)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
       - {ref: "TCU, Acórdão 1.798/2024-Plenário (indícios somados provam conluio; parentesco sozinho não)", url: "https://conlicitacao.com.br/participacao-de-empresas-com-vinculos-de-parentesco-em-licitacoes-estudo-do-acordao-1798-2024-do-tcu/", grau: jurisprudencia, conferido: true}
       - {ref: "TCU, Acórdão 754/2015-Plenário (empresas do mesmo grupo; uma desiste, a outra assina mais caro)", url: "https://portal.tcu.gov.br/imprensa/noticias/tcu-fiscaliza-conduta-de-empresas-participantes-de-pregoes-eletronicos-realizados-pela-uniao", grau: jurisprudencia, conferido: true}
       - {ref: "Velasco et al. (2021), A decision support system for fraud detection in public procurement (UFF/MPF): sócios e endereços comuns só pesam combinados", url: "https://ic.unicamp.br/~ruben/publications/2021%20-%20A%20DSS%20for%20fraud%20detection%20in%20public%20procurement.pdf", grau: estudo, conferido: true}
       - {ref: "OCP Red Flags (2024), R032 e R033", url: "https://open-contracting.org/wp-content/uploads/2024/12/OCP2024-RedFlagProcurement-1.pdf", grau: opiniao, conferido: true}
+      - {ref: "Lei 14.133/2021, art. 155, IX e XI (fraudar a licitação; atos ilícitos para frustrar os objetivos da licitação) e Código Penal, art. 337-F (frustrar o caráter competitivo da licitação; artigo do Código Penal citado de memória, não conferido no texto)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: false}
 
   - id: T12
     nome: Cartel entre licitantes (rodízio, cobertura, supressão, preços combinados)
@@ -370,23 +382,29 @@ tipologias:
       - uma só proposta ou uma só proposta válida em procedimento competitivo
       - todos desclassificados menos o vencedor
     dados:
-      - {dado: número de propostas e de desclassificados por certame, onde: atas do pregão; o PNCP não publica, no_portal: nao}
-    regra: "Não implementado. OCP/Cardinal R018 (=1 proposta em procedimento competitivo) e R035."
+      - {dado: participantes por item e quem venceu, onde: SIGA, PARTICIPANTES.CSV (siga_participante); só com CNPJ válido, no_portal: sim}
+      - {dado: número de propostas válidas e de desclassificados por certame, onde: atas do pregão; o PNCP não publica, no_portal: nao}
+    regra: >-
+      Portal (`contrato:proposta_unica`, peso 5, regras-fp-20, 08/12/2026): o contrato veio de licitação competitiva do SIGA (pregão, concorrência,
+      tomada de preços ou convite, com resultado; dispensa eletrônica não) ligada ao contrato pelo processo, e TODO item vencido pela contratada
+      teve uma só raiz de CNPJ participando. Participante sem CNPJ válido não está na carga. OCP/Cardinal R018 (=1 proposta em procedimento
+      competitivo) e R035 seguem como referência.
     falsos_positivos:
       - mercado com um único fornecedor capaz; objeto muito técnico
       - licitação repetida após deserta
     evidencia: estudo
     validacao: media
-    fatores: []
-    situacao: lacuna
+    fatores: ["contrato:proposta_unica"]
+    situacao: implementado
     referencias:
       - {ref: "Fazekas, Tóth e King (2013): proposta única é a âncora do CRI; validada contra preço e lucro (não contra condenações)", url: "https://www.crcb.eu/wp-content/uploads/2013/12/Fazekas-Toth-King_Composite-indicator_v2_2013.pdf", grau: estudo, conferido: true}
       - {ref: "FMI, Working Paper 2022/094 (CRI em 5 países; proposta única é o flag mais consistente)", url: "https://www.imf.org/-/media/files/publications/wp/2022/english/wpiea2022094-print-pdf.pdf", grau: estudo, conferido: true}
+      - {ref: "Lei 14.133/2021, art. 155, IX e XI, e Código Penal, art. 337-F (frustrar o caráter competitivo da licitação; o do Código Penal citado de memória, não conferido no texto)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: false}
       - {ref: "TCU, Súmula 248 (convite exige 3 propostas válidas)", url: "https://www.gov.br/dnit/pt-br/acesso-a-informacao/acoes-e-programas/integridade/MetodosDetecodeFraude.pdf", grau: jurisprudencia, conferido: false}
     nota: >-
-      É o indicador com mais validação empírica na literatura, e o portal não tem a fonte. Conferido em 26/11/2026 no Manual de
-      Integração do PNCP (item 11.17, resultados do item): só vencedor, valor homologado e percentual de desconto; nem
-      participantes nem número de propostas. Fonte possível, não verificada: atas e resultados do pregão no SIGA/Compras RJ.
+      É o indicador com mais validação empírica na literatura. O PNCP não traz participantes (Manual de Integração, item 11.17, conferido em
+      26/11/2026); desde 08/12/2026 a fonte é o PARTICIPANTES.CSV do SIGA. Comum (13% a 25% dos itens de pregão), por isso peso 5 e só em
+      convergência. Limite: o SIGA só traz participante com CNPJ; item disputado também por pessoa física aparece como "um só".
 
   - id: T14
     nome: Prazo de propostas abaixo do mínimo legal
@@ -408,6 +426,9 @@ tipologias:
     validacao: fraca
     fatores: ["contrato:prazo_curto"]
     situacao: implementado
+    nota: >-
+      Mínimo de 8 dias úteis (bens, art. 55, I, a); desde 08/12/2026 (regras-fp-18), 10 quando o PNCP declara todos os itens da compra como
+      serviço (art. 55, II, a). Serviço especial e obra seguem fora.
     referencias:
       - {ref: "Lei 14.133/2021, art. 55 (8, 10, 15, 25, 35 e 60 dias úteis conforme objeto e critério)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
       - {ref: "OCP Red Flags (2024), R003; Cardinal R003 (padrão: menos de 15 dias, configurável por modalidade)", url: "https://github.com/open-contracting/cardinal-rs", grau: opiniao, conferido: true}
@@ -458,20 +479,21 @@ tipologias:
       - vigência total acima do máximo legal
       - pagamento acima do contratado sem aditivo
       - muitos aditivos
+      - três ou mais prorrogações seguidas de 7 a 90 dias cada (regras-fp-15)
     dados:
       - {dado: aditivos, valores, datas, vigências, onde: Diário (contratacao_instrumento), no_portal: sim}
       - {dado: valor pago, onde: SIGA, no_portal: sim}
     regra: >-
       Portal: aditivo mais de 30 dias depois do fim (15); pago mais de 25% acima sem aditivo publicado (15); vigência acima do
       máximo do regime (8; desde 26/11/2026: 60 meses na 8.666 e na 13.303, 120 meses na 14.133; regime do SIGA ou, sem ele, presumido
-      pela data da primeira publicação); 5 ou mais aditivos ou apostilas (8). Não soma o acréscimo de valor dos aditivos.
+      pela data da primeira publicação); 5 ou mais aditivos ou apostilas (8); três ou mais prorrogações seguidas de 7 a 90 dias cada (10; mesmo grupo de muitos_aditivos, vale o de maior peso). Não soma o acréscimo de valor dos aditivos.
     falsos_positivos:
       - reajuste e repactuação (não são acréscimo de objeto)
       - data de fim lida errado do texto (tolerância de 30 dias)
       - contrato da Lei 14.133 pode durar até 10 anos (arts. 106 e 107)
     evidencia: lei
     validacao: fraca
-    fatores: ["contrato:aditivo_apos_fim", "contrato:pago_acima", "contrato:vigencia_longa", "contrato:muitos_aditivos"]
+    fatores: ["contrato:aditivo_apos_fim", "contrato:pago_acima", "contrato:vigencia_longa", "contrato:muitos_aditivos", "contrato:prorrogacoes_curtas"]
     situacao: parcial
     referencias:
       - {ref: "Lei 14.133/2021, art. 125 (acréscimos até 25%; 50% em reforma)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
@@ -616,3 +638,35 @@ tipologias:
       (27/11/2026): 2.180 termos iniciais, mediana de 2 dias úteis, 24% acima de 10, 10% acima de 20.
     referencias:
       - {ref: "Lei 14.133/2021, art. 94 (divulgação no PNCP como condição de eficácia; 10 dias úteis na contratação direta e 20 na licitação; §1º, urgência)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+
+  - id: T23
+    nome: Dispensa em série (emergência sem a marca de emergencial)
+    roteiro: >-
+      O serviço contínuo é contratado por dispensa, de seis em seis meses, com a mesma empresa e na mesma unidade, enquanto a licitação
+      não termina ou nem começa. O SIGA classifica cada uma como "Dispensa - Especial" e não como emergencial; o conjunto, porém, repete
+      o padrão que a lei veda: a recontratação da mesma situação além do prazo da emergência.
+    sinais:
+      - três ou mais "Dispensa - Especial" seguidas, de processos diferentes, da mesma empresa, na mesma unidade e com o mesmo objeto
+      - intervalo de 90 dias a 36 meses entre uma e a seguinte (seis meses é o padrão do caso Empresa S)
+      - prazo total, da primeira à última, acima de 180 dias (Lei 8.666) ou de 1 ano (Lei 14.133), com 30 dias de tolerância
+    dados:
+      - {dado: tipo de aquisição "Dispensa - Especial", unidade, processo, objeto, datas, onde: SIGA (siga_contrato), no_portal: sim}
+    regra: >-
+      Portal (regras-fp-12, 08/12/2026): a mesma cadeia do emergencial recontratado (Empresas::emergencialRecontratado: mesma raiz de CNPJ, mesma
+      unidade, processos diferentes, mesmo objeto, elos de 90 dias a 36 meses), aplicada às "Dispensa - Especial", e só com 3 ou mais elos e prazo
+      total acima do da emergência. Contrato: 25, no grupo da contratação (só o mais grave conta). Empresa: 20. Fica de fora o ente público
+      (natureza 1xxx), a empresa pública (2011) e a sociedade de economia mista (2038), cuja contratação por dispensa a lei prevê
+      (Lei 8.666, art. 24, VIII; Lei 14.133, art. 75, IX). Não é violação objetiva.
+    falsos_positivos:
+      - serviço contínuo contratado por dispensa enquanto a licitação está em andamento, com justificativa no processo
+      - dispensa de outro inciso que o SIGA não distingue (todas entram como "Dispensa - Especial")
+    evidencia: lei
+    validacao: fraca
+    fatores: [dispensa_em_serie, "contrato:dispensa_em_serie"]
+    situacao: implementado
+    nota: >-
+      Validação empírica: Empresa S, FSERJ, 2022-2023 (docs/indicios/f5-retroativo.md). Em produção, 50 pares fornecedor-unidade tinham três ou mais
+      "Dispensa - Especial" seguidas (R$ 1,15 bilhão), e nenhum acionava emergencial, que o SIGA marca em só 322 contratos.
+    referencias:
+      - {ref: "Lei 14.133/2021, art. 75, VIII (até 1 ano; vedadas prorrogação e recontratação da mesma empresa); Lei 8.666, art. 24, IV (180 dias, vedada a prorrogação)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
+      - {ref: "STF, ADI 6890 (plenário virtual, encerrado em 06/09/2024, rel. Zanin): a vedação de recontratar a mesma empresa só incide pela MESMA situação emergencial com prazo total acima de 1 ano", url: "https://noticias.stf.jus.br/?p=93808", grau: jurisprudencia, conferido: true}

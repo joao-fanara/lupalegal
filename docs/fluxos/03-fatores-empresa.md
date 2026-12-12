@@ -13,21 +13,25 @@ A chave da empresa é a **raiz do CNPJ** (8 primeiros dígitos). Cada `[EMP-nn]`
 | `sancao_anterior` | +10 | sanções | SIGA e CGU | EMP-04, EMP-08 |
 | `socio_sancionado` | +20 | — | Receita (sócios) e CGU | EMP-09, EMP-10 |
 | `sucede_sancionada` | +30 | sucessão | Receita e SIGA (sanções) | EMP-16, EMP-17 |
-| `sucessao` | +15 | sucessão | Receita e Diário | EMP-16, EMP-17 |
+| `sucessao` | +0 | sucessão | Receita e Diário | EMP-16, EMP-17 |
 | `servidor_mesmo` | +25 | servidor | Receita (sócios) e Diário (nomeações) | EMP-18, EMP-19 |
 | `servidor` | +12 | servidor | Receita e Diário | EMP-18, EMP-19 |
-| `ex_servidor` | +6 | servidor | Receita e Diário (exonerações) | EMP-18, EMP-19 |
+| `ex_servidor` | +0 | servidor | Receita e Diário (exonerações) | EMP-18, EMP-19 |
 | `socio_mesmo_orgao` | +15 | — | Receita (sócios) | EMP-14, EMP-15 |
 | `contato_mesmo_orgao` | +8 | — | Receita (estabelecimentos e sócios) | EMP-14 |
 | `recem_aberta` | +12 | — | Receita (abertura) e Diário | EMP-13 |
+| `capital_irrisorio` | +10 | — | Receita (capital social) e SIGA, contratos | EMP-42 |
+| `concorrente_ligado_dono` | +25 | concorrente ligado | SIGA (participantes das licitações) e Receita (sócios) | EMP-43, EMP-44 |
+| `concorrente_ligado_contato` | +10 | concorrente ligado | SIGA (participantes das licitações) e Receita | EMP-43, EMP-44 |
 | `situacao` | +15 | — | Receita (situação cadastral) | EMP-11, EMP-12 |
-| `cnpj_divergente` | +5 | — | Diário e Receita | EMP-20 |
-| `valor_alto` | +10 | valor | SIGA, contratos | EMP-21 |
-| `valor_medio` | +5 | valor | SIGA, contratos | EMP-21 |
-| `fracionamento` | +20 | — | SIGA, contratos | EMP-22, EMP-23, EMP-24, EMP-28 |
+| `cnpj_divergente` | +0 | — | Diário e Receita | EMP-20 |
+| `valor_alto` | +0 | valor | SIGA, contratos | EMP-21 |
+| `valor_medio` | +0 | valor | SIGA, contratos | EMP-21 |
+| `fracionamento` | +20 | — | SIGA, contratos | EMP-22, EMP-23, EMP-24, EMP-28, EMP-40 |
 | `concentracao` | +10 | — | SIGA, contratos | EMP-22, EMP-25 |
 | `escalada` | +10 | — | SIGA, contratos | EMP-22, EMP-26 |
 | `heterogeneo` | +8 | — | Diário e SIGA | EMP-22, EMP-27, EMP-28 |
+| `dispensa_em_serie` | +20 | — | SIGA | EMP-41 |
 
 Os pesos são escolha do portal, não norma (comentário de `PESOS`). O teste `tests/test_fluxos.py` falha se um peso desta tabela divergir do código.
 
@@ -80,6 +84,16 @@ flowchart TD
     R0 --> AB{"Abertura até a primeira publicação<br/>(ou 1ª contratação no SIGA)<br/>e menos de 365 dias antes dela? [EMP-13]"}
     AB -- não --> X3["nada (abertura depois do 1º ato não conta)"]
     AB -- sim --> F2["recem_aberta +12"]
+
+    R0 --> CP{"Sociedade empresária (2xxx, sem cooperativa, consórcio,<br/>pública, mista e sociedades simples),<br/>capital > 0 e abaixo de 1% do maior contrato<br/>de R$ 1 milhão ou mais no SIGA? [EMP-42]"}
+    CP -- não --> X4["nada (capital nulo ou zero é dado ausente)"]
+    CP -- sim --> F3["capital_irrisorio +10"]
+
+    R0 --> CL{"Venceu item de licitação do SIGA com resultado em que<br/>disputou o MESMO item com raiz ligada? [EMP-43]"}
+    CL -- não --> X5["nada (a ligada que só perdeu não recebe)"]
+    CL -- sim --> CLC{"Classe do vínculo [EMP-44]"}
+    CLC -- "sócio dono nas duas ou sociedade" --> F4["concorrente_ligado_dono +25"]
+    CLC -- "só endereço, telefone ou e-mail, sem S.A., estatal nem capital de R$ 100 mi ou mais" --> F5["concorrente_ligado_contato +10"]
 ```
 
 ## 3.5 Ligações entre contratadas (empresa_vinculo)
@@ -105,7 +119,7 @@ flowchart TD
     JN -- não --> X2
     JN -- sim --> SA{"A antiga tem sanção<br/>(Estado ou CGU)? [EMP-17]"}
     SA -- sim --> F3["sucede_sancionada +30<br/>na nova"]
-    SA -- não --> F4["sucessao +15<br/>na nova"]
+    SA -- não --> F4["sucessao +0 (contexto)<br/>na nova"]
 ```
 
 Na sucessão, os tipos que valem são os "efetivos" de `vinculosInterno`: `sociedade` nunca conta, e `socio` só conta quando há dono nas duas; sobra o endereço. Já para `contato_mesmo_orgao`, `sociedade` conta. A sucessão é avaliada em todos os pares, com ou sem órgão em comum.
@@ -120,7 +134,7 @@ flowchart TD
     UL --> IG{"Nome normalizado igual ao<br/>de um sócio de contratada?"}
     IG -- não --> X
     IG -- sim --> SI{"Situação"}
-    SI -- "ex-servidor" --> F3["ex_servidor +6"]
+    SI -- "ex-servidor" --> F3["ex_servidor +0 (contexto)"]
     SI -- servidor --> MO{"O órgão do cargo é um dos órgãos<br/>com que a empresa contrata?"}
     MO -- sim --> F1["servidor_mesmo +25"]
     MO -- não --> F2["servidor +12"]
@@ -138,13 +152,15 @@ flowchart TD
     subgraph FR["Fracionamento [EMP-23]"]
         f0(["Contratações da raiz"]) --> f1{"Tipo = Pequenas Compras, Dispensa de Licitação<br/>ou Eletrônico de Dispensa; não emergencial;<br/>regime diferente de 13.303?"}
         f1 -- não --> fx["fora"]
-        f1 -- sim --> f2["Categoria pelo objeto: obras ou compra [EMP-28]<br/>Limite pelo regime, ano e tipo [EMP-24]"]
-        f2 --> f3{"Valor até o limite?"}
+        f1 -- sim --> f2["Ramo pelo objeto [EMP-28]: sem categoria (genérico) fica fora<br/>Limite pelo regime, ano e ramo (obras ou compras) [EMP-24]:<br/>ano sem limite conhecido fica fora (não avaliável)"]
+        f2 --> f3{"Valor abaixo do limite?<br/>(igual ao teto não é candidata)"}
         f3 -- não --> fx
-        f3 -- sim --> f4["Agrupa por raiz, unidade, ano,<br/>regime, obra/compra e limite"]
-        f4 --> f5{"3 ou mais no grupo E soma acima do limite?"}
-        f5 -- sim --> f6["fracionamento +20<br/>(detalhe do grupo de maior soma)"]
-        f5 -- não --> fx
+        f3 -- sim --> f4["Agrupa por raiz, unidade, ano,<br/>regime, ramo e limite; soma em centavos"]
+        f4 --> f5{"3 ou mais no grupo E soma igual ou acima do limite?"}
+        f5 -- sim --> f6["fracionamento +20<br/>(detalhe do grupo de maior soma: ramo,<br/>maior parcela em % do limite, dias entre a primeira e a última)"]
+        f5 -- não --> f7{"Raízes ligadas por dono em comum [EMP-40]<br/>somam 3 ou mais, soma igual ou acima do limite?"}
+        f7 -- sim --> f8["fracionamento +20 em cada raiz do grupo<br/>('junto com ... (dono em comum)')"]
+        f7 -- não --> fx
     end
 
     subgraph CC["Concentração [EMP-25]"]
@@ -171,9 +187,9 @@ flowchart TD
 
     subgraph VL["Valor [EMP-21]"]
         v0(["Soma de valor_total no SIGA"]) --> v1{"10 milhões ou mais?"}
-        v1 -- sim --> v2["valor_alto +10"]
+        v1 -- sim --> v2["valor_alto +0 (contexto)"]
         v1 -- não --> v3{"1 milhão ou mais?"}
-        v3 -- sim --> v4["valor_medio +5"]
+        v3 -- sim --> v4["valor_medio +0 (contexto)"]
         v3 -- não --> vx["fora"]
     end
 ```
@@ -188,13 +204,14 @@ flowchart TD
 | Lei 14.133 | 2023 | R$ 57.208,33 | R$ 114.416,65 |
 | Lei 14.133 | 2024 | R$ 59.906,02 | R$ 119.812,02 |
 | Lei 14.133 | 2025 | R$ 62.725,59 | R$ 125.451,15 |
-| Lei 14.133 | 2026 em diante | R$ 65.492,11 | R$ 130.984,20 |
+| Lei 14.133 | 2026 | R$ 65.492,11 | R$ 130.984,20 |
+| Lei 14.133 | depois de 2026 | sem limite conhecido (não avaliável) | sem limite conhecido (não avaliável) |
 
 ## 3.8 CNPJ divergente
 
 ```mermaid
 flowchart LR
-    a(["Publicação com CNPJ da raiz<br/>e nome de outra empresa"]) --> b["cnpj_divergente +5 [EMP-20]"]
+    a(["Publicação com CNPJ da raiz<br/>e nome de outra empresa"]) --> b["cnpj_divergente +0 (contexto) [EMP-20]"]
 ```
 
 ## 3.9 Categoria do objeto (usada em fracionamento, heterogêneo, prazos e PNCP)

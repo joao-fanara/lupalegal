@@ -42,6 +42,9 @@
   "Empresas::cnpjFormatado": {
    "apresentacao": "pontua o CNPJ para leitura"
   },
+  "Empresas::coberturaTcerj": {
+   "apresentacao": "leitura pura para a página de cobertura da coleta do TCE-RJ: contagens por status, idade da última consulta válida e descartes; não pontua, não filtra e não entra no score"
+  },
   "Empresas::coincidenciasTempo": {
    "regras": [
     "FIC-16"
@@ -77,6 +80,11 @@
     "FIC-03"
    ]
   },
+  "Empresas::fraseSocioSancionada": {
+   "regras": [
+    "FIC-28"
+   ]
+  },
   "Empresas::fundamento": {
    "apresentacao": "mostra a base legal e os falsos positivos conhecidos de cada fator, lidos de app/indicios.json; texto, não pontua"
   },
@@ -90,6 +98,9 @@
     "FIC-24"
    ]
   },
+  "Empresas::leituraSancaoAssinatura": {
+   "apresentacao": "ordena as datas já usadas pelo fator sancionada_na_assinatura e escreve a leitura (RF-NAR-1); não decide nem pontua"
+  },
   "Empresas::linhaDoTempo": {
    "regras": [
     "FIC-14"
@@ -100,6 +111,11 @@
     "REV-03"
    ]
   },
+  "Empresas::minutas": {
+   "regras": [
+    "REV-08"
+   ]
+  },
   "Empresas::nivelRisco": {
    "regras": [
     "EMP-35"
@@ -107,6 +123,9 @@
   },
   "Empresas::nomePessoa": {
    "apresentacao": "normaliza o nome do candidato para juntar o mesmo nó no grafo"
+  },
+  "Empresas::nomesDePessoas": {
+   "apresentacao": "lista os nomes de sócios e de vínculo para tirá-los do texto copiável do resumo; só privacidade, não pontua"
   },
   "Empresas::orgaosCanonicos": {
    "regras": [
@@ -134,6 +153,11 @@
     "PAS-08"
    ]
   },
+  "Empresas::perguntasDe": {
+   "regras": [
+    "EMP-39"
+   ]
+  },
   "Empresas::periodosOrgao": {
    "regras": [
     "PAS-07"
@@ -143,6 +167,9 @@
    "regras": [
     "BUS-07"
    ]
+  },
+  "Empresas::pseudonimizar": {
+   "apresentacao": "troca nomes de pessoa física por Pessoa A, B no resumo copiável; só privacidade, não pontua"
   },
   "Empresas::revisoesAtivas": {
    "regras": [
@@ -206,6 +233,11 @@
     "PAS-06"
    ]
   },
+  "Empresas::sociosEmSancionadas": {
+   "regras": [
+    "FIC-28"
+   ]
+  },
   "Empresas::tipoSancao": {
    "regras": [
     "CON-06"
@@ -216,9 +248,6 @@
     "BUS-02"
    ]
   },
-  "Empresas::votosTcerj": {
-   "apresentacao": "lê os votos do TCE-RJ da raiz para a seção de contexto da ficha; não pontua, não filtra e não entra no score"
-  },
   "Empresas::vinculosInterno": {
    "regras": [
     "EMP-14",
@@ -226,6 +255,9 @@
     "EMP-16",
     "FIC-12"
    ]
+  },
+  "Empresas::votosTcerj": {
+   "apresentacao": "lê os votos do TCE-RJ da raiz para a seção de contexto da ficha; não pontua, não filtra e não entra no score"
   },
   "Fluxos::analisar": {
    "regras": [
@@ -346,6 +378,16 @@
   },
   "Prazos::url": {
    "apresentacao": "monta o endereço dos filtros"
+  },
+  "PrecoMedicamento::daEmpresa": {
+   "regras": [
+    "FIC-27"
+   ]
+  },
+  "PrecoMedicamento::doContrato": {
+   "regras": [
+    "CON-36"
+   ]
   },
   "Sancionados::lista": {
    "regras": [
@@ -522,6 +564,9 @@
   "pn_id": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
   },
+  "pn_intervalo_sancao": {
+   "apresentacao": "escreve o intervalo da sanção em palavras; não decide nada"
+  },
   "pn_limites": {
    "regras": [
     "EMP-35"
@@ -578,6 +623,9 @@
   "pn_mapa_url": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
   },
+  "pn_minutas": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
   "pn_nivel": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
   },
@@ -620,11 +668,17 @@
   "pn_orgaos_tabela": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
   },
+  "pn_outros_sinais": {
+   "apresentacao": "lista os nomes dos demais fatores do contrato; apresentação"
+  },
   "pn_paginacao": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
   },
   "pn_pct": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_pergunta_triagem": {
+   "apresentacao": "monta a seção da pergunta e das datas na ficha do contrato (RF-NAR-1 e 2) a partir de dado já calculado; não pontua"
   },
   "pn_periodo": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
@@ -640,6 +694,15 @@
   },
   "pn_pontos_ficha": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_preco_medicamento_nota": {
+   "apresentacao": "texto fixo de apoio da seção de preço de medicamento"
+  },
+  "pn_preco_medicamento_tabela": {
+   "apresentacao": "desenha a tabela de preço de medicamento com os valores já calculados por PrecoMedicamento"
+  },
+  "pn_preco_reais": {
+   "apresentacao": "formata o preço em reais, com 4 casas abaixo de R$ 1"
   },
   "pn_processo": {
    "regras": [
@@ -660,10 +723,16 @@
     "BUS-08"
    ]
   },
+  "pn_roteiro": {
+   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
   "pn_sancoes_fora": {
    "regras": [
     "BUS-05"
    ]
+  },
+  "pn_sem_pessoas": {
+   "apresentacao": "tira nomes de pessoa física dos textos do resumo; só privacidade"
   },
   "pn_sigla_diario": {
    "regras": [
@@ -680,10 +749,8 @@
     "BUS-06"
    ]
   },
-  "pn_triagem_citado": {
-   "regras": [
-    "FIC-06"
-   ]
+  "pn_tcerj_com_medida": {
+   "apresentacao": "lista as medidas do TCE-RJ que contam como \"com medida\" na contagem, no resumo e na linha copiada; é só rótulo da tela, não entra no score"
   },
   "pn_tcerj_contar": {
    "apresentacao": "conta votos do TCE-RJ por medida para a linha do bloco; só exibição, fora do score"
@@ -706,6 +773,17 @@
   "pn_tcerj_url": {
    "apresentacao": "monta o endereço do PDF do voto no site do TCE-RJ"
   },
+  "pn_texto_nao_mostra": {
+   "apresentacao": "texto fixo dos limites da ficha"
+  },
+  "pn_tres_perguntas": {
+   "apresentacao": "monta a lista das três perguntas com os fatores de cada uma; a regra está em EMP-38 e EMP-39"
+  },
+  "pn_triagem_citado": {
+   "regras": [
+    "FIC-06"
+   ]
+  },
   "pn_triagem_linhas": {
    "regras": [
     "FIC-05"
@@ -716,6 +794,9 @@
   },
   "pn_url_lista": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_url_resumo_contrato": {
+   "apresentacao": "monta o endereço do resumo do contrato"
   },
   "pn_volta": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"

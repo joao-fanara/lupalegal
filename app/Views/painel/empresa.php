@@ -10,6 +10,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/_pecas.php';
 require_once __DIR__ . '/_grafo.php';
+require_once __DIR__ . '/_preco_medicamento.php';
 $raiz = substr($chave, 0, 8);
 $risco = null;
 $calculado = Empresas::riscosEmCache()['calculado'] ?? null;
@@ -101,10 +102,23 @@ if ($modoResumo) {
     $txt = ['RESUMO DE TRIAGEM', $nome . ' - CNPJ ' . ($cnpj ? Empresas::cnpjFormatado((string) $cnpj) : 'raiz ' . $raiz), $consultaTxt, ''];
     foreach (pn_triagem_linhas($triagem) as [$rot, $plano]) { $txt[] = $rot . ': ' . $plano; }
     if ($orgao !== '') { $txt[] = pn_triagem_citado($triagem, $nCitado); }
+    // RF-NAR-4: quais fatores motivaram a triagem, com o detalhe sem nome de pessoa física nem CPF (o resumo é copiado e impresso).
+    $pesosEmp = Empresas::REVISAO_FATORES['empresa'];
+    $porque = $risco ? pn_sem_pessoas(array_map('strval', $risco['fatores']), $raiz) : [];
+    $respostas = $risco ? Empresas::perguntasDe($risco['fatores'], 'empresa') : [];
+    if ($risco) {
+        array_push($txt, '', 'Por que esta empresa está na fila (' . count($porque) . ($porque ? '):' : '): nenhum fator ativo'));
+        foreach ($porque as $k => $det) { $txt[] = '- ' . $pesosEmp[$k][1] . ' (fonte: ' . $pesosEmp[$k][2] . '): ' . $det; }
+        $txt[] = 'As três perguntas:';
+        foreach (Empresas::PERGUNTAS_TEXTO['empresa'] as $letra => $pergunta) {
+            $txt[] = '- ' . $letra . '. ' . $pergunta . ' ' . ($respostas[$letra] ? implode('; ', array_map(static fn ($k) => $pesosEmp[$k][1], $respostas[$letra])) : 'sem sinal nesta pergunta');
+        }
+        $txt[] = '- Preço: ' . Empresas::PERGUNTA_PRECO . ' ' . Empresas::RESPOSTA_PRECO;
+    }
     $txt[] = '';
     $txt[] = 'Sanções (' . count($sancoes) . ')' . ($sancoes ? ':' : ': nenhuma registrada');
     foreach ($sancoes as $s) {
-        $txt[] = '- ' . $s['tipo'] . ($s['vigente'] ? ' (vigente)' : ' (' . $s['status'] . ')') . ' | ' . ($s['fonte'] ?? 'Estado (SIGA)') . ' | ' . $s['orgao'] . ' | ' . data_br($s['inicio']) . ' a ' . data_br($s['fim']);
+        $txt[] = '- ' . $s['tipo'] . ($s['vigente'] ? ' (vigente)' : ' (' . $s['status'] . ')') . ' | ' . ($s['fonte'] ?? 'Estado (SIGA)') . ' | ' . $s['orgao'] . ' | ' . pn_intervalo_sancao($s['inicio'], $s['fim']);
     }
     $txt[] = '';
     $txt[] = $tituloLin . ($mostrados ? ':' : ': nenhum');
@@ -120,12 +134,26 @@ if ($modoResumo) {
 <p class="ficha-cnpj"><strong>CNPJ <?= $cnpj ? e(Empresas::cnpjFormatado((string) $cnpj)) : 'raiz ' . e($raiz) ?></strong></p>
 <p class="apoio"><?= e($consulta) ?></p>
 <?= pn_bloco_triagem($triagem, $nCitado) ?>
+<?php if ($risco): ?>
+<section class="painel" aria-labelledby="c-porque"><h2 id="c-porque">Por que esta empresa está na fila <span class="apoio">(<?= count($porque) ?>)</span></h2>
+<?php if ($porque): ?>
+  <ul class="lista lista--fina">
+<?php foreach ($porque as $k => $det): ?>
+    <li><strong><?= e($pesosEmp[$k][1]) ?></strong> <span class="apoio">[<?= e($pesosEmp[$k][2]) ?>]</span>: <?= e($det) ?></li>
+<?php endforeach; ?>
+  </ul>
+<?php else: ?>
+  <p class="apoio">Nenhum fator ativo.</p>
+<?php endif; ?>
+  <?= pn_tres_perguntas($risco, 'empresa') ?>
+</section>
+<?php endif; ?>
 <section class="painel" aria-labelledby="c-san"><h2 id="c-san">Sanções <span class="apoio">(<?= count($sancoes) ?>)</span></h2>
 <?php if ($sancoes): ?>
   <ul class="lista lista--fina">
 <?php foreach ($sancoes as $s): ?>
     <li><strong><?= e((string) $s['tipo']) ?></strong> <?= $s['vigente'] ? '<span class="selo">vigente</span>' : '<span class="apoio">(' . e((string) $s['status']) . ')</span>' ?>
-      <span class="apoio"><?= e((string) ($s['fonte'] ?? 'Estado (SIGA)')) ?> · <?= e((string) $s['orgao']) ?> · <?= data_br($s['inicio']) ?> a <?= data_br($s['fim']) ?></span></li>
+      <span class="apoio"><?= e((string) ($s['fonte'] ?? 'Estado (SIGA)')) ?> · <?= e((string) $s['orgao']) ?> · <?= e(pn_intervalo_sancao($s['inicio'], $s['fim'])) ?></span></li>
 <?php endforeach; ?>
   </ul>
 <?php else: ?>
@@ -147,7 +175,7 @@ if ($modoResumo) {
 <?php endif; ?>
 </section>
 <section class="painel" aria-labelledby="c-nao"><h2 id="c-nao">O que esta ficha não mostra</h2>
-  <p class="apoio">Autos do processo no SEI; empenhos e pagamentos (SIAFE-Rio); propostas das outras licitantes; contratos com municípios e com a União; contratos fora do Diário (a partir de 2019) e do SIGA (a partir de 2011); apurações em andamento na CGE, no TCE ou no Ministério Público.</p>
+  <p class="apoio"><?= e(pn_texto_nao_mostra()) ?></p>
   <p><strong>Para a triagem:</strong> nenhum indício nesta ficha quer dizer que nada apareceu nestas bases públicas, e não que não haja problema. Passos comuns: abrir no SEI o processo citado na denúncia; pedir ao denunciante o que as bases não trazem; conferir as certidões oficiais (CEIS, CNEP e regularidade fiscal) antes de concluir.</p>
 </section>
 <p class="aviso" role="note">Indícios para verificação, não prova de irregularidade.</p>
@@ -209,10 +237,12 @@ if ($temResto && !$completa): ?>
 <?php if ($risco): ?>
     <p class="apoio">Cada fator traz o detalhe e a fonte. Dentro de cada grupo (sanção, sucessão, sócio servidor, valor) conta só o mais grave. Indício para verificação, não prova.</p>
     <?= pn_fatores($risco, 'empresa', $raiz, $csrf) ?>
+    <?= pn_tres_perguntas($risco, 'empresa') ?>
 <?php else: ?>
     <p>Nenhum indício encontrado: a empresa não pontua em nenhum fator.</p>
 <?php endif; ?>
   </section>
+<?php if ($risco) { echo pn_minutas('empresa', $raiz, true); } ?>
   <section class="painel painel--grafo" aria-labelledby="c-gra"><h2 id="c-gra">Grafo de relações</h2>
 <?php
 $dc = Empresas::doacoes($raiz, true, $cad['natureza'] ?? null, $ficha['contratos'] ?? [], $nome);
@@ -302,12 +332,37 @@ $edicoesLt = Empresas::edicoesComparadas();
   <p class="apoio">Nenhum vínculo detectado.</p>
 <?php endif; ?>
 </section>
+<?php $socSan = Empresas::sociosEmSancionadas($raiz); if ($socSan): ?>
+<section class="painel" aria-labelledby="c-socsan"><h2 id="c-socsan">Sócio em comum com empresa sancionada <span class="apoio">(<?= count($socSan) ?>)</span></h2>
+  <p class="aviso" role="note">Sócio em comum não prova irregularidade. Para estender uma sanção a outra empresa, a Lei 14.133 exige comprovar o propósito de burlar a sanção (art. 14, § 1º) ou o abuso da personalidade jurídica, com contraditório e ampla defesa (art. 160).</p>
+<?php
+    $itemSocSan = static function (array $p): void { ?>
+    <li><a href="/painel/empresa/<?= e((string) $p['b_raiz']) ?>"><strong><?= e((string) $p['b_nome']) ?></strong></a>
+<?php foreach (Empresas::fraseSocioSancionada($p) as $linha): ?>
+      <span class="apoio"><?= e($linha) ?></span>
+<?php endforeach; ?>
+    </li>
+<?php };
+    [$ssVis, $ssResto] = pn_dividir($socSan, $completa ? PHP_INT_MAX : 10); ?>
+  <ul class="lista">
+<?php foreach ($ssVis as $p) { $itemSocSan($p); } ?>
+  </ul>
+<?php if ($ssResto): ?>
+  <details class="mais"><summary>Ver os outros <?= count($ssResto) ?></summary>
+    <ul class="lista">
+<?php foreach ($ssResto as $p) { $itemSocSan($p); } ?>
+    </ul>
+  </details>
+<?php endif; ?>
+  <p class="apoio">Fonte: quadro de sócios da Receita (foto atual e edições desde 05/2023; saídas anteriores não aparecem) e sanções do SIGA e do CEIS/CNEP. Mesma pessoa = nome e CPF mascarado (6 de 11 dígitos); homônimos são possíveis. Dado pessoal: uso restrito à fiscalização (LGPD). Fora do score.</p>
+</section>
+<?php endif; ?>
 <section class="painel" aria-labelledby="c-san"><h2 id="c-san">Sanções <span class="apoio">(<?= count($sancoes) ?>)</span></h2>
 <?php if ($sancoes): ?>
   <ul class="lista">
 <?php foreach ($sancoes as $s): ?>
     <li><strong><?= e((string) $s['tipo']) ?></strong> <?= $s['vigente'] ? '<span class="selo">vigente</span>' : '<span class="apoio">(' . e((string) $s['status']) . ')</span>' ?>
-      <span class="apoio"><?= e((string) ($s['fonte'] ?? 'Estado (SIGA)')) ?> · <?= e((string) $s['orgao']) ?> · <?= $s['efetivacao'] ? 'aplicada em ' . data_br($s['efetivacao']) . ' · ' : '' ?><?= data_br($s['inicio']) ?> a <?= data_br($s['fim']) ?></span>
+      <span class="apoio"><?= e((string) ($s['fonte'] ?? 'Estado (SIGA)')) ?> · <?= e((string) $s['orgao']) ?> · <?= $s['efetivacao'] ? 'aplicada em ' . data_br($s['efetivacao']) . ' · ' : '' ?><?= e(pn_intervalo_sancao($s['inicio'], $s['fim'])) ?></span>
       <span class="apoio"><?= e((string) $s['motivo']) ?> · <?= Contratacoes::processoHtml($s['processo'], '') ?></span></li>
 <?php endforeach; ?>
   </ul>
@@ -361,6 +416,14 @@ $edicoesLt = Empresas::edicoesComparadas();
     </ul>
   </details>
 <?php endif; ?>
+</section>
+<?php endif; ?>
+<?php $precoMed = PrecoMedicamento::daEmpresa($raiz); // contexto, fora do score
+if (!empty($precoMed['linhas'])): $pmr = $precoMed['resumo']; ?>
+<section class="painel" aria-labelledby="k-preco-med"><h2 id="k-preco-med">Preço de medicamento <span class="apoio">(<?= (int) $pmr['destoam'] ?>)</span></h2>
+  <p><?= (int) $pmr['destoam'] ?> de <?= (int) $pmr['comparadas'] ?> compras de medicamento com comparação ficaram <?= e(number_format(PrecoMedicamento::RAZAO_MINIMA, 1, ',', '')) ?> vez ou mais acima da referência<?= (int) $pmr['destoam'] > count($precoMed['linhas']) ? ' (as ' . count($precoMed['linhas']) . ' de maior excesso estimado estão abaixo)' : '' ?>.</p>
+  <?= pn_preco_medicamento_nota() ?>
+  <?= pn_preco_medicamento_tabela($precoMed['linhas'], 'Compras de medicamento desta empresa acima da mediana nacional ou do menor preço de outro órgão do Estado', true) ?>
 </section>
 <?php endif; ?>
 <section class="painel" aria-labelledby="c-nao"><h2 id="c-nao">O que esta ficha não mostra</h2>

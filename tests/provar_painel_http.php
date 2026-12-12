@@ -229,7 +229,7 @@ try {
     $checa('visão geral: 200, com o nome, a instituição, a validade e o aviso permanente', $g['status'] === 200 && str_contains($g['corpo'], 'Acesso de Maria Teste (Tribunal de Contas Fictício)')
         && preg_match('~válido até <time[^>]*>\d{2}/\d{2}/\d{4} \d{2}:\d{2}</time>~', $g['corpo']) === 1
         && str_contains($g['corpo'], 'Indícios para verificação, não prova de irregularidade. Dados pessoais protegidos pela LGPD: uso restrito à fiscalização.'));
-    $checa('visão geral: números, as duas filas e o mapa das sedes', str_contains($g['corpo'], 'empresas avaliadas') && str_contains($g['corpo'], 'falsos positivos registrados')
+    $checa('visão geral: números, as duas filas e o mapa das sedes', str_contains($g['corpo'], 'empresas avaliadas') && str_contains($g['corpo'], 'marcações de falso positivo em vigor') && str_contains($g['corpo'], 'Contratos com risco alto ou médio') && !str_contains($g['corpo'], 'Contratos com indício')
         && str_contains($g['corpo'], 'Empresas em evidência') && str_contains($g['corpo'], 'Contratos em evidência') && str_contains($g['corpo'], 'Onde ficam as sedes das empresas com indício?')
         && str_contains($g['corpo'], 'href="/painel/empresas"') && str_contains($g['corpo'], 'href="/painel/contratos"') && str_contains($g['corpo'], 'ALFA'));
     $checa('cabeçalhos: CSP, no-referrer, no-store e noindex', str_contains($g['cab'], "default-src 'self'") && stripos($g['cab'], 'Referrer-Policy: no-referrer') !== false
@@ -301,6 +301,9 @@ try {
     $htmls[] = $ct['corpo'];
     $checa('contrato: abre com fatores, histórico, processo e link para a empresa', $urlContrato !== '' && $ct['status'] === 200 && str_contains($ct['corpo'], 'Histórico de publicações')
         && str_contains($ct['corpo'], 'Fatores') && str_contains($ct['corpo'], '/painel/empresa/') && str_contains($ct['corpo'], 'Pesquisar no SEI'));
+    $checa('F3: ficha do contrato traz "Como verificar" em cada fator e as três minutas em textarea somente leitura, sem CPF',
+        str_contains($ct['corpo'], '<details class="roteiro"><summary>Como verificar</summary>') && str_contains($ct['corpo'], 'Minutas para revisão') && substr_count($ct['corpo'], '<textarea') >= 3
+        && substr_count($ct['corpo'], 'readonly>Minuta para revisão humana.') === 3 && !preg_match('/\*{3}\d{6}\*{2}/', $ct['corpo']));
     $checa('contrato inexistente: 404 dentro do painel', $req('/painel/contrato?chave=nao|existe', null, $cookie)['status'] === 404 && $req('/painel/nada', null, $cookie)['status'] === 404);
 
     // Publicação no PNCP (art. 94): indicador do órgão, fora do score. Todo processo de contrato do Diário ganha um registro do PNCP atrasado
@@ -328,8 +331,13 @@ try {
     $checa('PNCP: sem sessão é 403, e o menu leva à página', $req('/painel/pncp')['status'] === 403 && str_contains($g['corpo'], 'href="/painel/pncp"') && str_contains($pn['corpo'], '<a href="/painel/pncp" aria-current="page">PNCP</a>'));
     $limparCache();
     // O contrato 1/2024 da ALFA, processo SEI-260001/000001/2024 (a busca da lista casa pelos dígitos do processo).
-    preg_match('~href="/painel/contrato\?chave=([^"]+)"~', $req('/painel/contratos?q=2600010000012024', null, $cookie)['corpo'], $mc);
-    $chaveCt = rawurldecode(html_entity_decode($mc[1] ?? '', ENT_QUOTES));
+    // Desde as decisões 8 e 9 (08/12/2026) este contrato só tem contexto (empresa_medio, peso 0) e sai da fila: a chave vem do score (fila ou contexto).
+    // Em outro processo PHP: calcular o score aqui deixaria estado estático que muda o md5 do grafo, provado mais abaixo.
+    $scriptCt = $alvo . '/chave-contrato.php';
+    file_put_contents($scriptCt, '<?php require __DIR__ . "/app/bootstrap.php"; foreach (["Interno", "Contratacoes", "Empresas", "PncpPublicacao"] as $c) { require_once __DIR__ . "/app/" . $c . ".php"; }'
+        . ' $r = Empresas::riscosContratos(Empresas::riscos()); foreach (array_merge($r["itens"], $r["contexto"]) as $i) { if (($i["processo"] ?? "") === "SEI-260001/000001/2024") { echo $i["chave"]; break; } }');
+    $chaveCt = trim((string) shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($scriptCt)));
+    unlink($scriptCt);
     $cp = $req('/painel/contrato?chave=' . rawurlencode($chaveCt), null, $cookie);
     $checa('contrato com processo no PNCP: aviso de conformidade com os dias úteis, a lei, "fora do score" e o link', $cp['status'] === 200
         && preg_match('~<p class="aviso">Publicado no PNCP \d{2,} dias úteis depois da assinatura \(art\. 94 da Lei 14\.133: contrato ineficaz até a publicação\)\. Indicador do órgão, fora do score\.~', $cp['corpo']) === 1
@@ -342,6 +350,83 @@ try {
     $checa('contrato sem registro no PNCP: nenhum aviso', $cs['status'] === 200 && !str_contains($cs['corpo'], 'Publicado no PNCP') && !str_contains($cs['corpo'], 'No PNCP a publicação'));
     $checa('PNCP sem dados: a página avisa em vez de quebrar', str_contains($req('/painel/pncp', null, $cookie)['corpo'], 'Ainda não há contratos do PNCP carregados'));
     $limparCache();
+    // P3 (08/12/2026): contrato que só existe no SIGA (sem par no Diário), de empresa com sanção vigente na contratação, entra na fila de contratos; a ficha abre
+    // (200, sem warning) com "Só no SIGA: sem extrato no Diário", e a lista traz a etiqueta "só no SIGA".
+    $pdo->exec("INSERT INTO siga_contrato (codigo,processo,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total,tipo_aquisicao,emergencial,regime) VALUES (98201,'SEI-76/001/2026','760012026','UNID SO SIGA','SO SIGA LTDA','so siga ltda','76000001000100','Ativo','2026-05-01',500000,'Pregão','N','Lei 14.133/2021')");
+    $pdo->exec("INSERT INTO siga_sancao (cnpj,fornecedor,enquadramento,processo,efetivacao,inicio,fim,motivo,orgao,status) VALUES ('76000001000100','SO SIGA LTDA','Lei 8.666/93, art. 87, Inc. III. (Suspensão)','P','2026-01-01','2026-01-01',NULL,'m','TESTE','Vigente')");
+    $limparCache();
+    // Preço de medicamento (contexto, fora do score; migração 059): a SO SIGA tem uma compra a 3x a mediana do BPS, uma a 2x o menor preço do Estado e uma igual à referência.
+    $pdo->exec("DELETE FROM preco_medicamento WHERE raiz = '76000001'");
+    foreach ([['2026000771', 3.0, 1000, 1.0, 5, null], ['2026000772', 2.0, 100, null, 0, 1.0], ['2026000773', 1.0, 50, 1.0, 5, null]] as [$ctr, $pago, $qt, $med, $nb, $estado]) {
+        $pdo->prepare("INSERT INTO preco_medicamento (contratacao,codigo_siga,raiz,unidade,ano,id_item,medicamento,chave,qtde,vl_unit,bps_n,bps_mediana,bps_p25,bps_p75,estado_n,estado_min,estado_min_unidade,estado_min_contratacao,carregado_em) VALUES (?,98201,'76000001','UNID <SO SIGA>',2026,1,?,?,?,?,?,?,?,?,?,?,?,?,NOW())")
+            ->execute([$ctr, 'FLUOXETINA 20 MG, comprimido', 'FLUOXETINA | 20 MG | COMPRIMIDO', $qt, $pago, $nb, $med, $med !== null ? 0.8 : null, $med !== null ? 1.3 : null, $estado !== null ? 1 : 0, $estado, $estado !== null ? 'SES' : null, $estado !== null ? '2026000999' : null]);
+    }
+    $chaveSiga = 'siga:760012026|76000001';
+    $fs = $req('/painel/contrato?chave=' . rawurlencode($chaveSiga), null, $cookie);
+    $ls = $req('/painel/contratos?q=SO+SIGA', null, $cookie);
+    $htmls[] = $fs['corpo'];
+    $pmC = $req('/painel/contrato?chave=' . rawurlencode($chaveSiga), null, $cookie);
+    $pmE = $req('/painel/empresa/76000001', null, $cookie);
+    $htmls[] = $pmC['corpo']; $htmls[] = $pmE['corpo'];
+    $pdo->exec("DELETE FROM preco_medicamento WHERE raiz = '76000001'");
+    $pmS = $req('/painel/contrato?chave=' . rawurlencode($chaveSiga), null, $cookie);
+    // Narrativa investigativa (RF-NAR-1 a 3): a pergunta e as datas vêm antes da pontuação; o resumo; a decisão do analista por POST, sem gravar nada.
+    $urlRes = '/painel/contrato?chave=' . rawurlencode($chaveSiga) . '&resumo=1';
+    $nrRes = $req($urlRes, null, $cookie);
+    $htmls[] = $fs['corpo']; $htmls[] = $nrRes['corpo'];
+    preg_match('/name="csrf" value="([0-9a-f]{64})"/', $nrRes['corpo'], $mCs); $csrfRes = $mCs[1] ?? '';
+    $nRev = static function () use ($pdo): int { return (int) $pdo->query('SELECT COUNT(*) FROM risco_revisao')->fetchColumn(); };
+    $revAntes = $nRev();
+    $decOk = $req($urlRes, ['csrf' => $csrfRes, 'acao' => 'decisao_resumo', 'decisao' => 'afastado', 'observacao' => "Certidão <b>juntada</b> SEGREDO-JUSTIFICATIVA"], $cookie);
+    $decVazia = $req($urlRes, ['csrf' => $csrfRes, 'acao' => 'decisao_resumo', 'decisao' => 'afastado', 'observacao' => ''], $cookie);
+    $decRuim = $req($urlRes, ['csrf' => $csrfRes, 'acao' => 'decisao_resumo', 'decisao' => 'inventada', 'observacao' => 'x'], $cookie);
+    $decCsrf = $req($urlRes, ['csrf' => str_repeat('0', 64), 'acao' => 'decisao_resumo', 'decisao' => 'pendente', 'observacao' => 'x'], $cookie);
+    $decSem = $req($urlRes, ['csrf' => $csrfRes, 'acao' => 'decisao_resumo', 'decisao' => 'pendente', 'observacao' => 'x']);
+    array_push($htmls, $decOk['corpo'], $decVazia['corpo'], $decRuim['corpo']);
+    $txtRes = static fn (string $c): string => preg_match('~<textarea readonly class="resumo__texto"[^>]*>(.*?)</textarea>~s', $c, $m) ? html_entity_decode($m[1]) : '';
+    $logRes = implode("\n", $pdo->query('SELECT caminho FROM painel_acesso_log')->fetchAll(PDO::FETCH_COLUMN));
+    $checa('RF-NAR-1/2: a ficha do contrato com sanção na assinatura abre pela pergunta e pelas datas, ANTES de "de 100 pontos", com "O que pode mudar a leitura", "O que pedir primeiro", as duas ações e o "Como verificar" aberto',
+        $fs['status'] === 200 && ($pRes = strpos($fs['corpo'], 'A restrição alcançava a empresa na assinatura?')) !== false && $pRes < (int) strpos($fs['corpo'], ' de 100 pontos')
+        && str_contains($fs['corpo'], 'Contrato · triagem em aberto') && str_contains($fs['corpo'], '<time datetime="2026-01-01">01/01/2026</time>') && str_contains($fs['corpo'], '<time datetime="2026-05-01">01/05/2026</time>')
+        && str_contains($fs['corpo'], 'data usada pelo painel') && str_contains($fs['corpo'], 'não tem data final') && str_contains($fs['corpo'], 'O que o painel encontrou') && str_contains($fs['corpo'], 'O que pode mudar a leitura')
+        && str_contains($fs['corpo'], 'O que pedir primeiro') && str_contains($fs['corpo'], '>Conferir documentos</a>') && str_contains($fs['corpo'], '>Registrar por que o sinal pode não se aplicar</a>')
+        && str_contains($fs['corpo'], 'duvida=sancionada_na_assinatura#duvida-sancionada_na_assinatura">Registrar') && !str_contains($fs['corpo'], 'id="duvida-sancionada_na_assinatura" open') && str_contains($fs['corpo'], 'id="duvida-sancionada_na_assinatura"') && str_contains($fs['corpo'], 'Registrar dúvida não tira o fator da pontuação')
+        && str_contains($fs['corpo'], '<details class="roteiro" open>') && str_contains($fs['corpo'], 'resumo=1">Resumo para outra pessoa (1 página)</a>') && !preg_match('/Warning|Notice|Deprecated|Fatal error/', $fs['corpo']));
+    $fsDuv = $req('/painel/contrato?chave=' . rawurlencode($chaveSiga) . '&duvida=sancionada_na_assinatura', null, $cookie);
+    $checa('RF-NAR-2: o link "Registrar por que o sinal pode não se aplicar" abre o formulário de dúvida do fator sem JS', $fsDuv['status'] === 200 && str_contains($fsDuv['corpo'], 'id="duvida-sancionada_na_assinatura" open>'));
+    $checa('RF-NAR-3: o resumo (GET) traz o rótulo "Texto gerado pelo painel", a pergunta, as datas, a ressalva, o pedido, os limites, o aviso, o formulário com csrf e o texto copiável sem nome de pessoa',
+        $nrRes['status'] === 200 && $csrfRes !== '' && str_contains($nrRes['corpo'], 'Texto gerado pelo painel') && str_contains($nrRes['corpo'], 'Resumo de triagem: ') && str_contains($nrRes['corpo'], 'A restrição alcançava a empresa na assinatura?')
+        && str_contains($nrRes['corpo'], 'O que pode mudar a leitura') && str_contains($nrRes['corpo'], 'O que esta ficha não mostra') && str_contains($nrRes['corpo'], 'Indícios para verificação, não prova de irregularidade.')
+        && str_contains($nrRes['corpo'], 'Pendente de documento') && str_contains($nrRes['corpo'], 'Incluir no resumo') && str_contains($nrRes['corpo'], 'Voltar à ficha completa') && !str_contains($nrRes['corpo'], 'Decisão do analista <span')
+        && str_contains($txtRes($nrRes['corpo']), '01/01/2026') && str_contains($txtRes($nrRes['corpo']), 'Consultado pelo painel (Tribunal de Contas Fictício)') && !str_contains($txtRes($nrRes['corpo']), 'Maria Teste')
+        && preg_match('/\sstyle\s*=|\sonclick\s*=|<script(?![^>]*\ssrc=)/i', $nrRes['corpo']) === 0 && $req('/painel/contrato?chave=' . rawurlencode($chaveSiga) . '&resumo=1')['status'] === 403);
+    $checa('RF-NAR-3: POST válido devolve a decisão rotulada "observação humana, não gravada", escapada, também no texto copiável; nada é gravado (sem tabela, sem log, sem endereço)',
+        $decOk['status'] === 200 && str_contains($decOk['corpo'], 'Decisão do analista <span class="apoio">(observação humana, não gravada)</span>') && str_contains($decOk['corpo'], 'Certidão &lt;b&gt;juntada&lt;/b&gt; SEGREDO-JUSTIFICATIVA')
+        && !str_contains($decOk['corpo'], '<b>juntada</b>') && str_contains($txtRes($decOk['corpo']), 'DECISÃO DO ANALISTA') && str_contains($txtRes($decOk['corpo']), 'Sinal afastado com justificativa') && str_contains($txtRes($decOk['corpo']), 'SEGREDO-JUSTIFICATIVA')
+        && $nRev() === $revAntes && !str_contains($logRes, 'SEGREDO') && !str_contains($logRes, 'afastado') && $decOk['local'] === '' && !str_contains($decOk['cab'], 'SEGREDO'));
+    $checa('RF-NAR-3: POST inválido (afastado sem justificativa; decisão inventada) mostra o erro e o resumo sem decisão; CSRF errado e sem sessão são recusados',
+        $decVazia['status'] === 200 && str_contains($decVazia['corpo'], 'Decisão não incluída') && !str_contains($decVazia['corpo'], '(observação humana, não gravada)</span>') && !str_contains($txtRes($decVazia['corpo']), 'DECISÃO DO ANALISTA')
+        && str_contains($decRuim['corpo'], 'Decisão não incluída') && !str_contains($txtRes($decRuim['corpo']), 'DECISÃO DO ANALISTA') && $decCsrf['status'] === 403 && !str_contains($decCsrf['corpo'], 'Decisão do analista') && $decSem['status'] === 403);
+    $checa('RF-NAR-8: pergunta C sem "caro", com a nota de preço em aberto e a remissão ao preço de medicamento na ficha do contrato; sem a seção, sem a remissão',
+        str_contains($pmC['corpo'], 'Concentrou') === false && str_contains($pmC['corpo'], 'O contrato cresceu além do previsto?') && str_contains($pmC['corpo'], 'Há preço comparável para o mesmo item?') && str_contains($pmC['corpo'], 'o score não compara preço')
+        && str_contains($pmC['corpo'], 'veja a seção Preço de medicamento (contexto, fora do score)') && !str_contains($pmC['corpo'], 'Está caro') && !str_contains($pmS['corpo'], 'veja a seção Preço de medicamento'));
+    $pdo->exec("DELETE FROM siga_contrato WHERE codigo = 98201"); $pdo->exec("DELETE FROM siga_sancao WHERE cnpj = '76000001000100'"); $limparCache();
+    $checa('P3: a ficha de um contrato só do SIGA (chave siga:) abre com 200, traz "Só no SIGA: sem extrato no Diário", o selo, o fator da sanção e não mostra aviso do PHP',
+        $fs['status'] === 200 && str_contains($fs['corpo'], 'Só no SIGA: sem extrato no Diário') && str_contains($fs['corpo'], '<span class="selo">só no SIGA</span>')
+        && str_contains($fs['corpo'], 'Empresa com sanção que impede contratar com o Estado na data da assinatura') && str_contains($fs['corpo'], 'SIGA 98201')
+        && !preg_match('/Warning|Notice|Deprecated|Fatal error/', $fs['corpo']));
+    $checa('P3: a lista de contratos traz o item só do SIGA com a etiqueta "só no SIGA"', $ls['status'] === 200 && str_contains($ls['corpo'], 'SIGA 98201') && str_contains($ls['corpo'], 'só no SIGA'));
+    $checa('preço de medicamento (contrato): h2 próprio, tabela com legenda e th scope, 3 linhas, razão 3,00, "sem 5 compras no BPS" e nota "fora do score"; unidade escapada',
+        $pmC['status'] === 200 && str_contains($pmC['corpo'], '<h2 id="k-preco-med">Preço de medicamento</h2>') && str_contains($pmC['corpo'], '<caption>') && str_contains($pmC['corpo'], '<th scope="col">Medicamento</th>')
+        && substr_count($pmC['corpo'], '<th scope="row">FLUOXETINA 20 MG, comprimido</th>') === 3 && str_contains($pmC['corpo'], '3,00 vezes') && str_contains($pmC['corpo'], 'sem 5 compras no BPS')
+        && str_contains($pmC['corpo'], 'R$ 3,00') && str_contains($pmC['corpo'], 'Contexto, fora do score') && str_contains($pmC['corpo'], 'UNID &lt;SO SIGA&gt;') && !str_contains($pmC['corpo'], 'UNID <SO SIGA>')
+        && strpos($pmC['corpo'], 'id="k-dados"') < strpos($pmC['corpo'], 'id="k-preco-med"') && strpos($pmC['corpo'], 'id="k-preco-med"') < strpos($pmC['corpo'], 'id="k-fat"')
+        && !preg_match('/Warning|Notice|Deprecated|Fatal error/', $pmC['corpo']));
+    $checa('preço de medicamento (empresa): resumo "2 de 3 compras ... 1,5 vez ou mais", só as que destoam, coluna Contratação SIGA e a de razão 1 fora',
+        $pmE['status'] === 200 && str_contains($pmE['corpo'], '<h2 id="k-preco-med">Preço de medicamento') && str_contains($pmE['corpo'], '2 de 3 compras de medicamento com comparação ficaram 1,5 vez ou mais acima da referência')
+        && str_contains($pmE['corpo'], '<th scope="col">Contratação SIGA</th>') && str_contains($pmE['corpo'], '2026000771') && str_contains($pmE['corpo'], '2026000772') && !str_contains($pmE['corpo'], '2026000773')
+        && !preg_match('/Warning|Notice|Deprecated|Fatal error/', $pmE['corpo']));
+    $checa('preço de medicamento: sem linhas a ficha do contrato não mostra a seção', $pmS['status'] === 200 && !str_contains($pmS['corpo'], 'k-preco-med') && !str_contains($pmS['corpo'], 'Preço de medicamento'));
 
     // UX do painel (26/11/2026): página "Como funciona", escala e corte junto ao número, etiquetas de filtro, paginação, impressão, link ao Diário.
     require_once $alvo . '/app/Empresas.php'; require_once $alvo . '/app/Views/painel/_pecas.php';
@@ -398,7 +483,7 @@ try {
         preg_match_all('~<article class="painel numero.*?</article>~s', $g['corpo'], $cards) === 3
         && count(array_filter($cards[0], static fn ($h) => preg_match('~<b>\d+,\d%</b>.*avaliad.*\([\d.]+\)~s', $h) === 1)) === 3
         && str_contains($g['corpo'], 'listadas (com ao menos um fator)'));
-    $checa('pn_corte: o corte de cada nível vem de Empresas::nivelRisco', pn_corte('alto') === 'a partir de 50' && pn_corte('medio') === 'de 25 a 49' && pn_corte('baixo') === 'abaixo de 25'
+    $checa('pn_corte: o corte de cada nível vem de Empresas::nivelRisco', pn_corte('alto') === 'a partir de 50, com dois tipos de sinal ou violação objetiva' && pn_corte('medio') === 'de 25 a 49' && pn_corte('baixo') === 'abaixo de 25'
         && Empresas::nivelRisco(50) === 'alto' && Empresas::nivelRisco(49) === 'medio' && Empresas::nivelRisco(25) === 'medio' && Empresas::nivelRisco(24) === 'baixo');
     $checa('listas: rótulo da busca certo (empresas: nome ou CNPJ; contratos: inclui nº, processo e objeto)', str_contains($le['corpo'], '>Empresa, CNPJ ou número do processo citado na denúncia</label>')
         && !str_contains($le['corpo'], 'número ou objeto') && str_contains($lc['corpo'], '>Empresa, CNPJ, nº do contrato, processo ou objeto</label>'));
@@ -418,7 +503,7 @@ try {
         && str_contains($pg, 'type="number" name="pagina" min="1" max="9"') && str_contains($pg, '<input type="hidden" name="nivel" value="alto">') && str_contains($pg, '<input type="hidden" name="q" value="ab">')
         && substr_count($pg, 'type="hidden"') === 2 && pn_paginacao('/painel/empresas', $f1, 1, 1) === '' && !str_contains(pn_paginacao('/painel/empresas', $f1, 1, 9), '>Primeira<'));
     $checa('contrato: "N de 100 pontos" com o nível e o corte, botão data-imprimir oculto, data do cálculo só na impressão', preg_match('~<strong>\d+ de 100 pontos</strong> <span class="nivel nivel--(alto|medio|baixo)">~', $ct['corpo']) === 1
-        && preg_match('~\((a partir de 50|de 25 a 49|abaixo de 25)\)~', $ct['corpo']) === 1 && str_contains($ct['corpo'], '<button type="button" class="botao" data-imprimir hidden>Imprimir esta ficha</button>')
+        && preg_match('~\((a partir de 50, com dois tipos de sinal ou violação objetiva|pontuação na faixa alta, sem dois tipos de sinal|de 25 a 49|abaixo de 25)\)~u', $ct['corpo']) === 1 && str_contains($ct['corpo'], '<button type="button" class="botao" data-imprimir hidden>Imprimir esta ficha</button>')
         && str_contains($ct['corpo'], 'class="so-impressao') && str_contains($ct['corpo'], 'Pontuação calculada em'));
     $checa('contrato: cada linha do histórico liga à publicação em /ato/ (Diário)', preg_match_all('~<li>[^<]+ <a class="apoio" href="/ato/[^"]+">Abrir a publicação no Diário</a></li>~', $ct['corpo']) >= 1);
     $mp = $req('/painel/mapa', null, $cookie);
@@ -453,7 +538,7 @@ try {
     $pdo->exec("DELETE FROM siga_contrato WHERE codigo IN (98011, 98012)");
     $checa('inexigibilidade: ficha do painel mostra o título com a contagem, as unidades e o texto da CGE; ficha pública não',
         str_contains($inxEmp, 'Contratada por inexigibilidade em 2 unidades') && str_contains($inxEmp, 'UNID X') && str_contains($inxEmp, 'Decreto 50.254') && !str_contains($inxPub, 'por inexigibilidade em'));
-    $checa('empresa: "N de 100 pontos" com o corte do nível, botão data-imprimir oculto e, se a empresa tem contrato, "Publicação no Diário" ligada a /ato/', preg_match('~<strong>\d+ de 100 pontos</strong> <span class="nivel nivel--(alto|medio|baixo)">.*?\((a partir de 50|de 25 a 49|abaixo de 25)\)~s', $emp['corpo']) === 1
+    $checa('empresa: "N de 100 pontos" com o corte do nível, botão data-imprimir oculto e, se a empresa tem contrato, "Publicação no Diário" ligada a /ato/', preg_match('~<strong>\d+ de 100 pontos</strong> <span class="nivel nivel--(alto|medio|baixo)">.*?\((a partir de 50|de 25 a 49|abaixo de 25|pontuação na faixa alta, sem dois tipos de sinal)\)~s', $emp['corpo']) === 1
         && (str_contains($emp['corpo'], '<button type="button" class="botao" data-imprimir hidden>Imprimir esta ficha</button>') || str_contains($emp['corpo'], '?completa=1">Imprimir esta ficha</a>'))   // I5: o botão vira link quando alguma lista recolhe
         && (!str_contains($emp['corpo'], 'Contrato nº') && !preg_match('~<strong>Contrato ~', $emp['corpo']) || preg_match('~href="/ato/[^"]+">Publicação no Diário</a>~', $emp['corpo']) === 1));
     $checa('cartão: mostra a sócia e o CPF mascarado (dado privado), os fatores, as sanções e o link da ficha pública', $emp['status'] === 200 && str_contains($emp['corpo'], 'FULANA DE TAL')
@@ -516,6 +601,19 @@ try {
     $checa('grafo sem doações: estável (md5 com a marcação do arrasto; o desenho em si é provado acima), com [] e com indícios sem "grafo" — entrada fixa, com [] e com indícios sem "grafo"', $semDoacao === '1e6a435c17fde2d8a5da42a7fe61adb6'
         && md5(pn_grafo_empresa(...$grFx(), ...['gm', []])) === $semDoacao && md5(pn_grafo_empresa(...$grFx(), ...['gm', [['codigo' => 'B', 'ano' => 2022, 'texto' => 'x']]])) === $semDoacao
         && !str_contains(pn_grafo_legenda(), 'candidato') && str_contains(pn_grafo_legenda(true), 'candidato com doação em indício'));
+    // F1 e F2 (08/12/2026), depois do md5 do grafo: riscosContratosEmCache preenche os nomes de órgão em memória e mudaria o rótulo no desenho.: "As três perguntas" nas duas fichas; contrato só com valor (peso 0) fora da fila, mas com ficha que abre e mostra o valor.
+    foreach (['Interno', 'Acervo', 'Contratacoes', 'Prazos', 'PncpPublicacao'] as $classe) { require_once $alvo . '/app/' . $classe . '.php'; }
+    $ctxCt = array_values(array_filter(Empresas::riscosContratosEmCache()['contexto'] ?? [], static fn ($c) => $c['numero'] === 'CTX1/2026'))[0] ?? null;
+    $pgCtx = $ctxCt ? $req('/painel/contrato?chave=' . rawurlencode((string) $ctxCt['chave']), null, $cookie) : ['status' => 0, 'corpo' => ''];
+    $pgEmp = $req('/painel/empresa/29962016', null, $cookie);
+    $pgEmpCtx = $req('/painel/empresa/72999001', null, $cookie);
+    $htmls[] = $pgCtx['corpo']; $htmls[] = $pgEmpCtx['corpo'];
+    $checa('três perguntas: a ficha da empresa e a do contrato listam A, B e C com "sem sinal nesta pergunta" quando falta sinal',
+        $pgEmp['status'] === 200 && str_contains($pgEmp['corpo'], 'As três perguntas') && str_contains($pgEmp['corpo'], 'A. Deveria ter sido licitado?') && str_contains($pgEmp['corpo'], 'C. Esta empresa ficou com fatia grande ou crescente da unidade?') && str_contains($pgEmp['corpo'], 'Preço:') && str_contains($pgEmp['corpo'], 'o score não compara preço') && !str_contains($pgEmp['corpo'], 'Está caro')
+        && str_contains($ct['corpo'], 'As três perguntas') && str_contains($ct['corpo'], 'B. Quem está por trás?') && str_contains($ct['corpo'], 'sem sinal nesta pergunta'));
+    $checa('contrato só com valor: fora da fila, a ficha abre (200), mostra o valor do SIGA, o rótulo de contexto e 0 pontos; a empresa só com valor também abre',
+        $ctxCt !== null && $pgCtx['status'] === 200 && str_contains($pgCtx['corpo'], 'R$ 5.000.000,00') && str_contains($pgCtx['corpo'], 'contexto, não soma pontos') && str_contains($pgCtx['corpo'], '0 de 100 pontos')
+        && !str_contains($pgCtx['corpo'], 'A pontuação está na faixa alta, mas') && $pgEmpCtx['status'] === 200 && str_contains($pgEmpCtx['corpo'], '5.000.000'));
     $grInd = [
         ['codigo' => 'A', 'ano' => 2022, 'texto' => 'a', 'grafo' => $grD('CANDIDATO FICTICIO UM', 'deputado estadual', 2022, ['SOCIA UM DE TESTE', 'SOCIO FORA DO DESENHO'], true, 7000.0, ['secti', 'orgao-que-nao-existe'], ['Secretaria de Ciência e Tecnologia'])],
         ['codigo' => 'B', 'ano' => 2022, 'texto' => 'b', 'grafo' => $grD('Candidato Ficticio Um', 'deputado estadual', 2022, ['SOCIA UM DE TESTE', 'SOCIO DOIS DE TESTE'], false, 5555.0)],
@@ -663,7 +761,7 @@ try {
         && str_contains($g['corpo'], 'class="lista lista--blocos achados"') && str_contains($g['corpo'], 'href="/painel/mapa"'));
     $checa('visão geral: 3 cartões grandes (alto, médio, contratos) e a linha secundária com 3 números', substr_count($g['corpo'], 'numero--grande') === 3 && str_contains($g['corpo'], 'numero--alto')
         && str_contains($g['corpo'], 'numero--medio') && str_contains($g['corpo'], 'numero--contrato') && substr_count($g['corpo'], '<ul class="numeros-sec"') === 1
-        && preg_match('~<ul class="numeros-sec".*?</ul>~s', $g['corpo'], $sec) === 1 && substr_count($sec[0], '<li>') === 3 && str_contains($sec[0], 'falsos positivos registrados'));
+        && preg_match('~<ul class="numeros-sec".*?</ul>~s', $g['corpo'], $sec) === 1 && substr_count($sec[0], '<li>') === 3 && str_contains($sec[0], 'marcações de falso positivo em vigor (contagem, não taxa de erro)'));
     $checa('visão geral: duas colunas (principal e lateral); filas com no máximo 10, posição, etiquetas (até 3 e "+N") e sem parágrafo de fatores',
         str_contains($g['corpo'], 'corpo__principal') && str_contains($g['corpo'], 'corpo__lateral') && str_contains($g['corpo'], 'fila--resumo') && str_contains($g['corpo'], 'class="fila__pos"')
         && str_contains($g['corpo'], 'class="chips"') && substr_count($g['corpo'], 'fila__item') <= 20 && !str_contains($g['corpo'], 'As 20 de maior') && str_contains($g['corpo'], 'As 10 de maior'));
@@ -1143,6 +1241,10 @@ try {
         && str_contains($rRes['corpo'], 'data-imprimir hidden>Imprimir</button>') && str_contains($rRes['corpo'], 'href="/painel/empresa/11222333?orgao=DETRAN">Voltar à ficha completa</a>'));
     $checa('I6: o resumo não tem inline (style, onclick, script sem src) e o copiar.js trata data-copiar-de',
         preg_match('/\sstyle\s*=|\sonclick\s*=|<script(?![^>]*\ssrc=)/i', $rRes['corpo']) === 0 && str_contains((string) file_get_contents($raiz . '/public/assets/js/copiar.js'), 'data-copiar-de'));
+    $checa('RF-NAR-4: o resumo da empresa traz "Por que esta empresa está na fila" com os fatores e as três perguntas, a nota de preço, sem "— a —" e sem nome de sócio no HTML nem no texto copiável',
+        str_contains($rResPf['corpo'], 'Por que esta empresa está na fila') && str_contains($rResPf['corpo'], 'As três perguntas') && str_contains($area($rResPf['corpo']), 'Por que esta empresa está na fila (')
+        && str_contains($area($rResPf['corpo']), 'As três perguntas:') && str_contains($area($rResPf['corpo']), '- Preço: Há preço comparável para o mesmo item?') && !str_contains($rResPf['corpo'], '— a —') && !str_contains($area($rResPf['corpo']), '— a —')
+        && !str_contains($rRes['corpo'], '— a —') && !str_contains($area($rRes['corpo']), '— a —') && !str_contains($area($rResPf['corpo']), 'FULANA') && !str_contains($rResPf['corpo'], 'FULANA'));
     $rSemSessao = $req('/painel/empresa/11222333?resumo=1');
     $checa('I6: o resumo também exige a sessão do painel', $rSemSessao['status'] === 403 && !str_contains($rSemSessao['corpo'], 'Consultado por'));
 
@@ -1181,7 +1283,9 @@ try {
     $req('/painel/empresa/29962016', null, $cookie); $req('/painel/empresa/29962016', null, $cookie);
     $caminhos = $pdo->query("SELECT caminho FROM painel_acesso_log WHERE acesso_id = $id")->fetchAll(PDO::FETCH_COLUMN);
     $todoLog = json_encode($pdo->query('SELECT * FROM painel_acesso_log')->fetchAll(PDO::FETCH_ASSOC));
-    $checa('log: registra as páginas vistas, no máximo 1 por minuto por caminho, sem o token e sem a busca', count($caminhos) === count(array_unique($caminhos)) && in_array('/painel', $caminhos, true)
+    // A regra é a do PainelAcesso::registrar: a mesma página não é gravada duas vezes em menos de 1 minuto. Comparar com a rodada inteira falhava quando o teste passava de 1 minuto.
+    $repetidoEmUmMinuto = (int)$pdo->query("SELECT COUNT(*) FROM painel_acesso_log a JOIN painel_acesso_log b ON b.acesso_id = a.acesso_id AND b.caminho = a.caminho AND b.id > a.id AND b.quando < a.quando + INTERVAL 1 MINUTE WHERE a.acesso_id = $id")->fetchColumn();
+    $checa('log: registra as páginas vistas, no máximo 1 por minuto por caminho, sem o token e sem a busca', $repetidoEmUmMinuto === 0 && in_array('/painel', $caminhos, true)
         && in_array('/painel/empresa/29962016', $caminhos, true) && in_array('/painel/entrar', $caminhos, true) && !str_contains($todoLog, $token) && !str_contains($todoLog, 'q=alfa') && !str_contains($todoLog, 'omega') && !str_contains($todoLog, 'zzzz'));
     $checa('log: IP truncado e primeiro e último acesso marcados', $pdo->query("SELECT COUNT(*) FROM painel_acesso_log WHERE ip = '127.0.0.0'")->fetchColumn() > 0
         && $pdo->query("SELECT primeiro_acesso IS NOT NULL AND ultimo_acesso >= primeiro_acesso FROM painel_acesso WHERE id = $id")->fetchColumn() == 1);
@@ -1289,11 +1393,11 @@ try {
         && strpos($r0['corpo'], 'id="entrar"') < strpos($r0['corpo'], 'class="cena"') && strpos($r0['corpo'], 'class="cena"') < strpos($r0['corpo'], 'id="como-funciona"'));
     // Seção das fontes: HTML real (sem JS), 7 siglas na ordem, entre o hero e "Como funciona"; palco flutuante em fontes.js (próprio, sem style inline).
     $fj = $req('/assets/js/fontes.js', null, '', $lupa);
-    $checa('lupalegal.rio: seção "As fontes que o painel cruza": section com aria-labelledby, h2, 7 siglas na ordem em ul.fontes, ícones aria-hidden sem link, entre o hero e Como funciona, e fontes.js 200',
+    $checa('lupalegal.rio: seção "As fontes que o painel cruza": section com aria-labelledby, h2, 8 siglas na ordem em ul.fontes, ícones aria-hidden sem link, entre o hero e Como funciona, e fontes.js 200',
         preg_match('~<section id="fontes" class="fontes-secao" aria-labelledby="titulo-fontes">~', $r0['corpo']) === 1 && str_contains($r0['corpo'], '<h2 id="titulo-fontes">As fontes que o painel cruza</h2>')
-        && str_contains($r0['corpo'], 'Sete bases públicas, cruzadas todos os dias úteis.') && substr_count($r0['corpo'], '<li class="fonte">') === 7
-        && preg_match('~<ul class="fontes">(?:(?!</ul>).)*>IOERJ<(?:(?!</ul>).)*>SIGA<(?:(?!</ul>).)*>CGU<(?:(?!</ul>).)*>PNCP<(?:(?!</ul>).)*>RFB<(?:(?!</ul>).)*>TSE<(?:(?!</ul>).)*>SEI<(?:(?!</ul>).)*</ul>~s', $r0['corpo']) === 1
-        && substr_count($r0['corpo'], 'class="fonte-ico"') === 7 && substr_count($r0['corpo'], 'aria-hidden="true" focusable="false"><path') >= 7
+        && str_contains($r0['corpo'], 'Oito bases públicas, cruzadas no mesmo painel.') && substr_count($r0['corpo'], '<li class="fonte">') === 8
+        && preg_match('~<ul class="fontes">(?:(?!</ul>).)*>IOERJ<(?:(?!</ul>).)*>SIGA<(?:(?!</ul>).)*>CGU<(?:(?!</ul>).)*>PNCP<(?:(?!</ul>).)*>RFB<(?:(?!</ul>).)*>TSE<(?:(?!</ul>).)*>BPS<(?:(?!</ul>).)*>IBGE<(?:(?!</ul>).)*</ul>~s', $r0['corpo']) === 1
+        && substr_count($r0['corpo'], 'class="fonte-ico"') === 8 && substr_count($r0['corpo'], 'aria-hidden="true" focusable="false"><path') >= 8
         && preg_match('~<ul class="fontes">(?:(?!</ul>).)*(href=|onclick)~s', $r0['corpo']) === 0
         && strpos($r0['corpo'], 'class="cena"') < strpos($r0['corpo'], 'id="fontes"') && strpos($r0['corpo'], 'id="fontes"') < strpos($r0['corpo'], 'id="como-funciona"')
         && preg_match('~<script src="/assets/js/fontes\.js[^"]*" defer></script>~', $r0['corpo']) === 1
@@ -1328,6 +1432,73 @@ try {
     $gravaCfg([]);
     $checa('painel_url vazio: a ficha pública continua relativa', str_contains($req('/painel/empresa/29962016000167', null, $pL['cookie'], $lupa)['corpo'], 'href="/empresas/29962016000167"'));
     $checa('painel_url vazio: nada muda (sem 301; /painel/entrar/abc dá 403 em qualquer host)', $req('/painel/entrar/abc?x=1', null, '', ['Host' => 'doerj.rio'])['status'] === 403 && $req('/painel/entrar/abc')['status'] === 403);
+
+    // Sócio em comum com empresa sancionada (11/12/2026): contexto da ficha do painel, sem pontos e fora de qualquer página pública. Dados sintéticos,
+    // raízes 771000xx; A é a ALFA (29962016), que tem ficha pública. Pares: ANA (foto em A e em B1), BRUNO (evento em A; saída registrada em B2).
+    // Não ligam: homônima com outro CPF, pessoa sem CPF, B de administração pública (natureza 1015) e B sem sanção.
+    $limpaSs = static function () use ($pdo, $limparCache): void {
+        $pdo->exec("DELETE FROM empresa_socio WHERE raiz LIKE '771000%' OR (raiz = '29962016' AND nome LIKE '%SINTETIC%')");
+        $pdo->exec("DELETE FROM empresa_evento WHERE raiz LIKE '771000%' OR (raiz = '29962016' AND pessoa LIKE '%SINTETIC%')");
+        $pdo->exec("DELETE FROM empresa_receita WHERE raiz LIKE '771000%'");
+        $pdo->exec("DELETE FROM siga_sancao WHERE cnpj LIKE '771000%' OR (cnpj LIKE '29962016%' AND orgao = 'TESTE-SS')");
+        $limparCache();
+    };
+    $limpaSs();
+    $paginaAntes = $req('/painel/empresa/29962016000167', null, $cookie);
+    $so = $pdo->prepare('INSERT INTO empresa_socio (raiz, nome, nome_normalizado, cpf_mascarado, qualificacao, entrada, edicao) VALUES (?,?,?,?,?,?,?)');
+    foreach ([['29962016', 'ANA SINTETICA TESTE', '***111111**', 'Sócio-Administrador', '2019-03-01'], ['29962016', 'CARLA SEM CPF SINTETICA', null, 'Sócio', '2019-03-01'],
+        ['29962016', 'DORA HOMONIMA SINTETICA', '***444444**', 'Sócio', '2019-03-01'],
+        ['77100001', 'ANA SINTETICA TESTE', '***111111**', 'Sócio', '2015-08-01'], ['77100001', 'CARLA SEM CPF SINTETICA', null, 'Sócio', '2015-08-01'],
+        ['77100001', 'DORA HOMONIMA SINTETICA', '***999999**', 'Sócio', '2015-08-01'],
+        ['77100002', 'ANA SINTETICA TESTE', '***111111**', 'Sócio', '2015-08-01'], ['77100003', 'ANA SINTETICA TESTE', '***111111**', 'Sócio', '2015-08-01']] as [$r, $n, $c, $q, $en]) {
+        $so->execute([$r, $n, Empresas::nomePessoa($n), $c, $q, $en, '2026-10']);
+    }
+    $pdo->exec("INSERT INTO empresa_evento (raiz, tipo, data, data_min, edicao, pessoa, cpf_mascarado, qualificacao) VALUES "
+        . "('29962016','socio_entrada','2020-02-01',NULL,'2026-10','BRUNO SINTETICO TESTE','***333333**','Administrador'),"
+        . "('77100004','socio_entrada','2018-05-01',NULL,'2026-10','BRUNO SINTETICO TESTE','***333333**','Sócio'),"
+        . "('77100004','socio_saida','2021-01-10','2020-12-01','2026-10','BRUNO SINTETICO TESTE','***333333**','Sócio')");
+    $pdo->exec("INSERT INTO empresa_receita (raiz, razao_social, natureza, situacao, abertura, edicao) VALUES ('77100002','BETA SINTETICA LTDA','2062','Ativa','2010-01-01','2026-10'),"
+        . "('77100003','MUNICIPIO SINTETICO','1015','Ativa','2000-01-01','2026-10'),('77100004','GAMA SINTETICA LTDA','2062','Ativa','2010-01-01','2026-10')");
+    $pdo->exec("INSERT INTO siga_sancao (cnpj,fornecedor,enquadramento,processo,efetivacao,inicio,fim,motivo,orgao,status) VALUES "
+        . "('77100002000100','BETA SINTETICA LTDA','Lei 8.666/93, art. 87, Inc. III. (Suspensão)','SEI-1/2/2020','2020-05-10','2020-05-10','2022-05-09','Teste','TESTE-SS','Decorrido'),"
+        . "('77100002000100','BETA SINTETICA LTDA','Lei 8.666/93, art. 87, Inc. II. (Multa)','SEI-9/9/2018','2018-04-01','2018-04-01',NULL,'Teste','TESTE-SS','Decorrido'),"
+        . "('77100003000100','MUNICIPIO SINTETICO','Lei 8.666/93, art. 87, Inc. III. (Suspensão)','SEI-5/5/2020','2020-05-10','2020-05-10',NULL,'Teste','TESTE-SS','Decorrido'),"
+        . "('77100004000100','GAMA SINTETICA LTDA','Lei 8.666/93, art. 87, Inc. II. (Multa)','SEI-7/7/2021','2021-06-01','2021-06-01',NULL,'Teste','TESTE-SS','Decorrido'),"
+        . "('29962016000167','ALFA','Lei 8.666/93, art. 87, Inc. I. (Advertência)','SEI/1-2-2020','2020-09-01','2020-09-01',NULL,'Teste','TESTE-SS','Decorrido')");
+    $limparCache();
+    $t0 = microtime(true);
+    $pares = Empresas::sociosEmSancionadas('29962016');
+    $ms = (microtime(true) - $t0) * 1000;
+    echo sprintf("tempo de sociosEmSancionadas na prova: %.1f ms\n", $ms);
+    $chaves = array_map(static fn ($p) => $p['b_raiz'] . ':' . $p['pessoa'], $pares);
+    $checa('socios em sancionadas: só ANA em B1 (suspensão de 2020) e BRUNO em B2 (multa de 2021, por evento); homônima, sem CPF, ente público e sem sanção ficam fora; mais grave primeiro',
+        $chaves === ['77100002:ANA SINTETICA TESTE', '77100004:BRUNO SINTETICO TESTE'] && $pares[0]['b_nome'] === 'BETA SINTETICA LTDA' && count($pares[0]['outras']) === 1
+        && $pares[0]['mesmo_processo'] !== null && $pares[1]['mesmo_processo'] === null && $pares[0]['foto_a'] && $pares[0]['foto_b'] && !$pares[1]['foto_a'] && !$pares[1]['foto_b']
+        && $pares[1]['saidas_b'] === [['data' => '2021-01-10', 'data_min' => '2020-12-01']] && $pares[0]['entrada_b'] === '2015-08-01' && $pares[1]['entrada_a'] === '2020-02-01');
+    $fSs = $req('/painel/empresa/29962016000167', null, $cookie);
+    $rSs = $req('/painel/empresa/29962016000167?resumo=1', null, $cookie);
+    $pubSs = $req('/empresas/29962016000167');
+    array_push($htmls, $fSs['corpo'], $rSs['corpo']);
+    $secSs = preg_match('#<h2 id="c-socsan".*?</section>#s', $fSs['corpo'], $mSs) ? $mSs[0] : '';
+    $checa('ficha do painel com sessão: seção "Sócio em comum com empresa sancionada (2)", aviso da Lei 14.133, links das B, frases e rodapé, sem Warning/Notice',
+        $fSs['status'] === 200 && str_contains($secSs, 'Sócio em comum com empresa sancionada <span class="apoio">(2)</span>') && str_contains($secSs, 'Sócio em comum não prova irregularidade')
+        && str_contains($secSs, 'href="/painel/empresa/77100002"') && str_contains($secSs, 'href="/painel/empresa/77100004"')
+        && str_contains($secSs, 'ANA SINTETICA TESTE é sócio-administrador desta empresa desde 01/03/2019 e consta como sócio da BETA SINTETICA LTDA desde 01/08/2015.')
+        && str_contains($secSs, 'Consta na BETA SINTETICA LTDA desde antes da sanção e continua no quadro.') && str_contains($secSs, 'tem o mesmo processo (SEI/1-2-2020)')
+        && str_contains($secSs, 'Saiu da GAMA SINTETICA LTDA até 10/01/2021, antes da sanção.') && str_contains($secSs, 'Fora do score.')
+        && !preg_match('/sucessora|herdou|punida/i', $secSs) && substr_count($secSs, 'burlar') === 1
+        && !str_contains($fSs['corpo'], 'Warning') && !str_contains($fSs['corpo'], 'Notice'));
+    $checa('ficha do painel: o bloco fica depois de "Vínculos com outras contratadas" e antes de "Sanções"; sem sessão dá 403 e não vaza',
+        strpos($fSs['corpo'], 'id="c-vin"') < strpos($fSs['corpo'], 'id="c-socsan"') && strpos($fSs['corpo'], 'id="c-socsan"') < strpos($fSs['corpo'], 'id="c-san"')
+        && $req('/painel/empresa/29962016000167')['status'] === 403 && !str_contains($req('/painel/empresa/29962016000167')['corpo'], 'BETA SINTETICA'));
+    $checa('resumo de triagem (?resumo=1) e página pública da empresa não trazem o bloco nem a pessoa; a ficha sem pares também não',
+        $rSs['status'] === 200 && !str_contains($rSs['corpo'], 'socsan') && !str_contains($rSs['corpo'], 'Sócio em comum') && !str_contains($rSs['corpo'], 'ANA SINTETICA')
+        && $pubSs['status'] === 200 && !str_contains($pubSs['corpo'], 'Sócio em comum') && !str_contains($pubSs['corpo'], 'ANA SINTETICA') && !str_contains($pubSs['corpo'], 'BETA SINTETICA')
+        && $paginaAntes['status'] === 200 && !str_contains($paginaAntes['corpo'], 'c-socsan'));
+    $cab = static fn (string $h): string => preg_match('#<p class="ficha-cnpj">.*?</p>#s', $h, $m) ? $m[0] : '';
+    $checa('o bloco não dá pontos: o cabeçalho da ficha (CNPJ e pontuação) é o mesmo com e sem pares', $cab($paginaAntes['corpo']) !== '' && $cab($paginaAntes['corpo']) === $cab($fSs['corpo']));
+    $limpaSs();
+    $checa('depois de limpar os dados sintéticos a ficha volta a não ter o bloco', !str_contains($req('/painel/empresa/29962016000167', null, $cookie)['corpo'], 'c-socsan'));
 
     // A lista e a lista de acessos no serviço.
     $lista = array_column(PainelAcesso::lista(), 'situacao', 'nome');

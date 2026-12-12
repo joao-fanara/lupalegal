@@ -70,7 +70,7 @@ regra da ficha da empresa. Contrato assinado <strong>antes</strong> da punição
         <td>
 <?php if ($s): ?>
           <?= e($s['categoria'] ?: 'Sanção') ?> · <?= e($s['cadastro']) ?><br>
-          <small><?= e($s['orgao']) ?> · <?= e($dataBr($s['inicio'])) ?> a <?= e($dataBr($s['fim'])) ?></small>
+          <small><?= e($s['orgao']) ?> · <?= e(pn_intervalo_sancao($s['inicio'], $s['fim'])) ?></small>
 <?php if (count($ss) > 1): ?><br><small>e mais <?= count($ss) - 1 ?> <?= count($ss) > 2 ? 'sanções vigentes' : 'sanção vigente' ?> (ver a ficha)</small><?php endif; ?>
 <?php endif; ?>
         </td>

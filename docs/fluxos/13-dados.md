@@ -12,7 +12,7 @@ flowchart TD
     Q -- sim --> EX["doerj_extrair.py: texto em matérias<br/>doerj_temas.py: classificação"]
     EX --> BK["Backup compactado do banco [DAD-02]"]
     BK --> CA["doerj_carregar.py: carga das matérias<br/>doerj_titulares.py: titulares das pastas"]
-    CA --> SEQ["Em ordem [DAD-03]:<br/>1. relações<br/>2. prazos<br/>3. contratações (empresa e CNPJ dos extratos)<br/>4. SIGA (contratos e sanções do Estado)<br/>5. confirmação de CNPJ<br/>6. CGU (CEIS e CNEP)<br/>7. PNCP compras (prazo de propostas)<br/>8. PNCP contratos (prazo de publicação)<br/>9. acordos<br/>10. entidade do cargo"]
+    CA --> SEQ["Em ordem [DAD-03]:<br/>1. relações<br/>2. prazos<br/>3. contratações (empresa e CNPJ dos extratos)<br/>4. SIGA (contratos e sanções do Estado)<br/>5. confirmação de CNPJ<br/>6. CGU (CEIS e CNEP) e responsabilização de empresas (Diário)<br/>7. PNCP compras (prazo de propostas)<br/>8. PNCP contratos (prazo de publicação)<br/>9. acordos<br/>10. entidade do cargo"]
     SEQ --> OUT["Créditos suplementares e pessoal<br/>(fora do escopo do painel; pessoal alimenta o fator servidor)"]
     OUT --> AQ["aquecer_interno.php: recálculo dos caches [DAD-04]"]
     AQ --> CNT["Contagens finais"]

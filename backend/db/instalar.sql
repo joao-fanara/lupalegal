@@ -1664,7 +1664,7 @@ CREATE TABLE IF NOT EXISTS tcerj_consulta (
   raiz CHAR(8) NOT NULL PRIMARY KEY COMMENT 'raiz do CNPJ (8 dígitos) consultada',
   consultado_em DATETIME NOT NULL,
   total INT UNSIGNED NOT NULL COMMENT 'resultados (processos) achados pela busca (quantidadeTotal), antes do filtro por categoria e por CNPJ no trecho',
-  status VARCHAR(10) NOT NULL COMMENT 'ok ou erro; erro mantém os votos da consulta anterior'
+  status VARCHAR(10) NOT NULL COMMENT 'ok, parcial ou erro; erro e parcial mantêm os votos da consulta anterior (parcial só acrescenta)'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS tcerj_voto (
@@ -1683,7 +1683,7 @@ CREATE TABLE IF NOT EXISTS tcerj_voto (
   colegiado VARCHAR(10) DEFAULT NULL COMMENT 'entre a data e "Relator" na sessão, ex.: O-PLEN, O-PLENV, M-MONO',
   guid CHAR(36) NOT NULL COMMENT 'identificador do documento (PDF)',
   categoria VARCHAR(20) DEFAULT NULL COMMENT 'VOTO ou ACÓRDÃO',
-  medida VARCHAR(12) NOT NULL COMMENT 'pagamento, debito, multa, autora ou mencao: classificação automática',
+  medida VARCHAR(12) NOT NULL COMMENT 'pagamento, debito, citacao, multa, autora ou mencao: classificação automática',
   trecho VARCHAR(700) NOT NULL COMMENT 'janela de texto em volta do CNPJ, com CPF mascarado',
   UNIQUE KEY ux_tcerj_voto (raiz, guid),
   KEY ix_tcerj_voto_raiz (raiz)
@@ -1708,6 +1708,114 @@ ALTER TABLE tcerj_voto
 -- Retroativo: as consultas ok existentes viram "última válida" e a contagem de documentos é a atual. documentos_antes fica NULL (não se sabe).
 UPDATE tcerj_consulta SET ultima_ok_em = consultado_em WHERE status = 'ok';
 UPDATE tcerj_consulta c SET c.documentos = (SELECT COUNT(*) FROM tcerj_voto v WHERE v.raiz = c.raiz) WHERE c.status = 'ok';
+
+
+-- ========================================================================
+-- 057-pncp-natureza-itens.sql
+-- ========================================================================
+-- Natureza dos itens de cada compra do PNCP (M = só material, S = só serviço, MS = mista), do campo materialOuServico de
+-- /api/pncp/v1/orgaos/{cnpj}/compras/{ano}/{seq}/itens (tools/doerj_pncp.py, coletar_itens). Só as compras de 8 ou 9 dias úteis de prazo
+-- são consultadas: são as únicas em que a resposta muda o fator prazo_curto (serviço comum exige 10, Lei 14.133, art. 55, II, a).
+-- NULL em natureza_itens: ainda não coletada (o fator continua com o mínimo de 8). Desenho: docs/indicios/prazo-curto-servicos.md.
+ALTER TABLE pncp_compra
+  ADD COLUMN natureza_itens VARCHAR(2) NULL COMMENT 'M, S ou MS (materialOuServico dos itens); NULL = não coletada',
+  ADD COLUMN natureza_coletada DATETIME NULL COMMENT 'quando a natureza foi coletada';
+
+
+-- ========================================================================
+-- 058-siga-licitacao-participante.sql
+-- ========================================================================
+-- Licitações e participantes do SIGA (EDITAIS_E_LICITACOES.zip: LICITACOES.CSV, 34 mil linhas, e PARTICIPANTES.CSV, 521 MB, 902 mil
+-- linhas; latin-1, ';', atualizado todo dia, sem login). Carga: tools/doerj_siga_licitacoes.py, a cada 6 dias, por tabela de espera
+-- (_novo) e troca atômica. Base das tipologias T12 (proposta única), T13 (licitantes ligados) e T17 (rodízio): docs/indicios/frentes-2026-12-08.md.
+-- Sem nome de fornecedor nem descrição de item: o nome vem da Receita e de siga_contrato. Participante sem CNPJ de 14 dígitos válido
+-- (pessoa física ou vazio) fica de fora.
+CREATE TABLE IF NOT EXISTS siga_licitacao (
+  id INT UNSIGNED NOT NULL PRIMARY KEY COMMENT 'ID Licitação do SIGA (ID_LIC nos participantes)',
+  numero VARCHAR(30) DEFAULT NULL COMMENT 'ex.: PE 046/11',
+  unidade VARCHAR(120) DEFAULT NULL,
+  objeto VARCHAR(300) DEFAULT NULL,
+  modalidade VARCHAR(80) DEFAULT NULL,
+  criterio VARCHAR(60) DEFAULT NULL COMMENT 'Critério de Julgamento',
+  srp CHAR(1) DEFAULT NULL COMMENT 'S ou N (registro de preços)',
+  publicacao DATETIME DEFAULT NULL,
+  limite_proposta DATETIME DEFAULT NULL,
+  abertura DATETIME DEFAULT NULL COMMENT 'abertura da sessão',
+  homologacao DATETIME DEFAULT NULL,
+  status VARCHAR(40) DEFAULT NULL,
+  valor_homologado DECIMAL(18,2) DEFAULT NULL,
+  valor_estimado DECIMAL(18,2) DEFAULT NULL,
+  processos VARCHAR(300) DEFAULT NULL COMMENT 'como o SIGA escreve (vários separados por #); a lista inteira está em siga_licitacao_processo',
+  regime VARCHAR(30) DEFAULT NULL,
+  KEY ix_siga_lic_publicacao (publicacao),
+  KEY ix_siga_lic_modalidade (modalidade),
+  KEY ix_siga_lic_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Um processo por linha (o campo Processos tem vários separados por '#'). processo_digitos: só os dígitos, até 40, como siga_contrato.
+CREATE TABLE IF NOT EXISTS siga_licitacao_processo (
+  id_licitacao INT UNSIGNED NOT NULL,
+  processo_digitos VARCHAR(40) NOT NULL,
+  PRIMARY KEY (processo_digitos, id_licitacao),
+  KEY ix_siga_lic_proc_lic (id_licitacao)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Um participante por item e CNPJ. Duplicata da chave: vencedor é o OR dos vencedores e fica o menor valor ofertado.
+CREATE TABLE IF NOT EXISTS siga_participante (
+  id_licitacao INT UNSIGNED NOT NULL,
+  id_item INT UNSIGNED NOT NULL,
+  raiz CHAR(8) NOT NULL,
+  cnpj CHAR(14) NOT NULL,
+  vencedor TINYINT(1) NOT NULL DEFAULT 0,
+  valor_unit DECIMAL(18,4) DEFAULT NULL COMMENT 'VALOR_UNIT_OFERTADO',
+  taxa DECIMAL(9,4) DEFAULT NULL COMMENT 'TAXA_OFERTADA',
+  mpe CHAR(1) DEFAULT NULL COMMENT 'S ou N',
+  PRIMARY KEY (id_licitacao, id_item, cnpj),
+  KEY ix_siga_part_raiz (raiz),
+  KEY ix_siga_part_item (id_licitacao, id_item)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- ========================================================================
+-- 059-preco-medicamento.sql
+-- ========================================================================
+-- Preço de medicamento (comprimido e cápsula) comparado com duas referências, como CONTEXTO nas fichas do contrato e da empresa.
+-- FORA DO SCORE: nenhum peso, fator ou cache de score lê esta tabela. Medição que motivou: docs/fluxos/18-medicoes.md,
+-- "Piloto de preço: medicamento contra o Banco de Preços em Saúde". Coletor: tools/doerj_preco_medicamento.py (troca atômica por
+-- preco_medicamento_novo; sem nenhuma base do BPS a tabela não é trocada).
+--
+-- Fontes: itens de medicamento do SIGA (ITENS_CONTRATOS.CSV, subelemento 33903007, de dentro do CONTRATOS.zip) e as bases anuais
+-- compiladas do Banco de Preços em Saúde (Ministério da Saúde; compras públicas registradas por estados e municípios).
+-- Regra: forma exatamente COMPRIMIDO ou CAPSULA (sem qualificador); casamento por princípio ativo normalizado (sem acento, sem sal/base,
+-- palavras em qualquer ordem), dose (G vira MG) e forma, no mesmo ano. Referência nacional: mediana do BPS com 5 ou mais compras
+-- (menos que isso, só bps_n é guardado). Referência do Estado: o menor preço unitário das OUTRAS contratações do SIGA com a mesma
+-- chave e ano. A linha só existe se bps_n >= 5 ou estado_n >= 1. O SIGA não informa a marca: genérico e marca, importação por falta do
+-- produto e compra pequena explicam parte das diferenças.
+CREATE TABLE IF NOT EXISTS preco_medicamento (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  contratacao VARCHAR(20) NOT NULL COMMENT 'casa com siga_contrato.contratacao',
+  codigo_siga INT UNSIGNED DEFAULT NULL COMMENT 'siga_contrato.codigo (Código do Contrato do CONTRATOS.CSV)',
+  raiz CHAR(8) DEFAULT NULL COMMENT '8 primeiros dígitos do CNPJ do fornecedor; só se o documento tem 14 dígitos',
+  unidade VARCHAR(120) NOT NULL DEFAULT '' COMMENT 'órgão comprador (coluna Unidade)',
+  ano SMALLINT UNSIGNED NOT NULL COMMENT 'ano da Data Contratação',
+  id_item INT UNSIGNED NOT NULL,
+  medicamento VARCHAR(200) NOT NULL COMMENT 'legível: princípio ativo como no SIGA, dose e forma',
+  chave VARCHAR(200) NOT NULL COMMENT 'chave normalizada de casamento: nome | dose | forma',
+  qtde DECIMAL(18,4) DEFAULT NULL,
+  vl_unit DECIMAL(18,6) NOT NULL,
+  bps_n INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'compras do BPS na chave e no ano (sem repetidas)',
+  bps_mediana DECIMAL(18,6) DEFAULT NULL COMMENT 'só com bps_n >= 5',
+  bps_p25 DECIMAL(18,6) DEFAULT NULL,
+  bps_p75 DECIMAL(18,6) DEFAULT NULL,
+  estado_n INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'outras contratações do SIGA na chave e no ano',
+  estado_min DECIMAL(18,6) DEFAULT NULL COMMENT 'menor vl_unit > 0 entre elas',
+  estado_min_unidade VARCHAR(120) DEFAULT NULL,
+  estado_min_contratacao VARCHAR(20) DEFAULT NULL,
+  carregado_em DATETIME NOT NULL,
+  KEY ix_preco_med_codigo (codigo_siga),
+  KEY ix_preco_med_raiz (raiz),
+  KEY ix_preco_med_contratacao (contratacao)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 SET FOREIGN_KEY_CHECKS = 1;

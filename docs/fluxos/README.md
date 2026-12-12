@@ -2,7 +2,7 @@
 
 Tradução da lógica do painel em fluxogramas, para que pessoas e outros sistemas possam auditar **como o painel decide**: quem entra, que regra marca cada fator, quanto ele pesa e o que tira um caso da fila.
 
-Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`EMP-23`, `CON-15`...) que aponta o arquivo, a função, o trecho literal e a linha no [catálogo `regras.json`](regras.json) (218 regras).
+Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`EMP-23`, `CON-15`...) que aponta o arquivo, a função, o trecho literal e a linha no [catálogo `regras.json`](regras.json) (237 regras).
 
 ## Mapa dos documentos
 
@@ -10,8 +10,8 @@ Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`
 |---|---|---|---|
 | [01-acesso](01-acesso.md) | Link pessoal, sessão, POST permitido, rotas | todas | ACE-01..17 |
 | [02-score-empresa](02-score-empresa.md) | Universo, exclusões, grupos, pontos e níveis | `/painel`, `/painel/empresas`, `/painel/como-funciona` | EMP-01..03, EMP-29..37 |
-| [03-fatores-empresa](03-fatores-empresa.md) | Os 21 fatores por empresa, um a um | `/painel/empresa/...` | EMP-04..28 |
-| [04-score-contrato](04-score-contrato.md) | Montagem do contrato e os 14 fatores por contrato | `/painel/contratos`, `/painel/contrato` | CON-01..26 |
+| [03-fatores-empresa](03-fatores-empresa.md) | Os 25 fatores por empresa, um a um | `/painel/empresa/...` | EMP-04..28, EMP-42..44 |
+| [04-score-contrato](04-score-contrato.md) | Montagem do contrato e os 19 fatores por contrato | `/painel/contratos`, `/painel/contrato` | CON-01..26 |
 | [05-revisao](05-revisao.md) | Dúvida, parecer de IA, falso positivo, pacote para IA, exibição do fator | `/painel/consulta-ia` e marcações | REV-01..11 |
 | [06-orgaos](06-orgaos.md) | Exposição das pastas, eixos e percentis | `/painel/orgaos`, `/painel/orgao/...` | ORG-01..05 |
 | [07-prazos](07-prazos.md) | Vencimentos, inconsistências de vigência, ordem da tabela | `/painel/prazos` | PRZ-01..14 |
@@ -24,7 +24,8 @@ Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`
 | [14-ficha-empresa](14-ficha-empresa.md) | O que a ficha calcula além do score: triagem, órgão citado, linha do tempo, coincidências, doações TSE, capacidade, grafo | `/painel/empresa/...` | FIC-01..26 |
 | [15-busca](15-busca.md) | Busca por nome, CNPJ e processo, acervo fora da fila, sanções fora do acervo, sugestões | `/painel/empresas`, `/painel/busca` | BUS-01..11 |
 | [16-pastas](16-pastas.md) | Como grafias do Diário viram um órgão, pasta reconhecida, períodos | `/painel/orgaos`, filtros | PAS-01..09 |
-| [17-coletores](17-coletores.md) | Regras dos coletores em Python: que CNPJ cada empresa recebe, vínculos, vigência, conferência das fontes, TSE, pessoal | — (alimenta todas) | COL-01..32 |
+| [17-coletores](17-coletores.md) | Regras dos coletores em Python: que CNPJ cada empresa recebe, vínculos, vigência, conferência das fontes, TSE, pessoal | — (alimenta todas) | COL-01..38 |
+| [18-medicoes](18-medicoes.md) | Por que cada regra entrou, mudou ou ficou fora: medições com gráficos, data, fonte e como refazer; diário de versões e retratos do score | — | LAN-01..04 |
 
 Rotas cobertas (uma por linha da tabela de [01-acesso](01-acesso.md#14-rotas)): `/painel`, `/painel/empresas`, `/painel/empresa/`, `/painel/contratos`, `/painel/contrato`, `/painel/orgaos`, `/painel/orgao/`, `/painel/prazos`, `/painel/sancionados`, `/painel/pncp`, `/painel/fluxos`, `/painel/tomada-de-contas`, `/painel/mapa`, `/painel/consulta-ia`, `/painel/como-funciona`, `/painel/manual`, `/painel/auditoria`, `/painel/auditoria/`, `/painel/tema`, `/painel/busca`.
 
@@ -34,7 +35,7 @@ Rotas cobertas (uma por linha da tabela de [01-acesso](01-acesso.md#14-rotas)): 
 
 Cada caixa cita no máximo três trechos de código, sempre uma definição (função, constante, tabela) ou um trecho com início e fim, escolhidos em [`archify/ancoras.json`](archify/ancoras.json). As linhas não são escritas à mão: `python tools/archify_painel.py` calcula-as do código, exige que o código citado seja igual ao do commit fixado nos links, gera as duas páginas em pt-BR com o archify na versão fixada no script (3.3.5, de github.com/tt-a1i/archify) e grava [`archify/autenticacao.json`](archify/autenticacao.json) com gerador, versão, commit, data e SHA-256 de cada arquivo. A geração é determinística: refazer no mesmo commit dá o mesmo SHA-256. `python tools/archify_painel.py --verificar` (e `tests/test_archify.py`) confere tudo sem Node. Os textos da interface vêm de [`archify/pt-BR.json`](archify/pt-BR.json), feito a partir de `examples/locales/pt.json` do archify (Apache-2.0) e completado neste projeto.
 
-As páginas são material de triagem, não prova: os cartões repetem as ressalvas (pesos escolhidos pelo projeto, valor alto sem ponderar materialidade, PDF do Diário sem valor legal, limite da pseudonimização do pacote para IA). A ficha de quem responde pela peça, e do que ainda não existe, está em [`autenticacao.json`](autenticacao.json) e na tela Auditoria, em "Autenticação da peça".
+As páginas são material de triagem, não prova: os cartões repetem as ressalvas (pesos escolhidos pelo projeto, valor contratado só como contexto, sem pontos; nível alto só com dois tipos de sinal, PDF do Diário sem valor legal, limite da pseudonimização do pacote para IA). A ficha de quem responde pela peça, e do que ainda não existe, está em [`autenticacao.json`](autenticacao.json) e na tela Auditoria, em "Autenticação da peça".
 
 ## No painel
 

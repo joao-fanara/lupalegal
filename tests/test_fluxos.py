@@ -60,7 +60,7 @@ class FluxosDoPainel(unittest.TestCase):
 
     def test_pesos_nos_diagramas_batem_com_o_codigo(self):
         todos = {**pesos("PESOS_CONTRATO"), **pesos("PESOS")}
-        conflito_contrato = {"valor_alto", "valor_medio"}   # mesmo nome nos dois scores, mesmo peso hoje
+        conflito_contrato = {"valor_alto", "valor_medio", "dispensa_em_serie"}   # mesmo nome nos dois scores; valor: mesmo peso; dispensa_em_serie: 20 na empresa e 25 no contrato (08/12/2026), as tabelas conferem cada um
         for nome, texto in docs().items():
             for fator, peso in re.findall(r"\b([a-z][a-z0-9_]+) \+(\d+)\b", texto):
                 if fator in todos and fator not in conflito_contrato:
