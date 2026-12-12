@@ -115,6 +115,10 @@ class TcerjTest(TestCase):
                       'CNPJ nº. 30.284.142/0001-99, o montante de 51.325,92 UFIR-RJ; b) Sr. Beltrano')
         self.assertEqual(t.classificar(solidarios, '04.216.957/0001-20'), 'debito')
         self.assertEqual(t.classificar('o montante de 10 UFIR; b) com a empresa X, CNPJ 04.216.957/0001-20; c) outro'), 'mencao')
+        # recorte real (12/12/2026, nomes trocados): o "solidariamente" ficou fora do recorte, mas a citação vem logo depois
+        citados = ('com o Sr. Fulano, CPF nº. ***314397**, Assessor-Chefe; com o INSTITUTO X, CNPJ nº. 04.216.957/0001-20; e com a empresa Y, '
+                   'CNPJ nº. 30.284.142/0001-99, o montante de 51.325,92 UFIR-RJ; A citação determinada no item III da referida decisão foi materializada')
+        self.assertEqual(t.classificar(citados, '04.216.957/0001-20'), 'citacao')
 
     def test_autora_so_vale_antes_do_cnpj(self):
         # "formulada por" depois do CNPJ não torna a empresa autora; e longe demais (mais de 120 caracteres) também não.

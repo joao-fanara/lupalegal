@@ -141,9 +141,12 @@ def classificar(trecho_: str, cnpj: str | None = None) -> str:
     fim = FIM_DO_ITEM.search(item)
     item = sem_acento(item[:fim.start()] if fim else item)   # devedores solidários: '...com a EMPRESA, CNPJ X; e com a Y, CNPJ Z, o montante de ...'
     # ponytail: 'o montante' só conta com termo de débito no trecho inteiro (em lista de devedores o termo vem antes do primeiro CNPJ); heurística.
-    if DEBITO.search(t) or RESPONSAVEL.search(antes) or (re.search(r'\bo montante\b', item) and SOLIDARIO.search(sem_acento(trecho_))):
+    montante = re.search(r'\bo montante\b', item)
+    if DEBITO.search(t) or RESPONSAVEL.search(antes) or (montante and SOLIDARIO.search(sem_acento(trecho_))):
         return 'debito'
-    if CITACAO.search(t):
+    # lista de devedores citados ('com a EMPRESA, CNPJ X, o montante de ...; A citação determinada no item III ...'): apuração, não imputação.
+    # Medido em 12/12/2026: 3 votos reais da raiz 10489688 caíam em 'mencao' sem esta regra.
+    if CITACAO.search(t) or (montante and CITACAO.search(sem_acento(trecho_))):
         return 'citacao'
     if re.search(r'\bmultas?\b', t):
         return 'multa'
