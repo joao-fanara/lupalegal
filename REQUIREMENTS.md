@@ -122,7 +122,12 @@ participou de sessões depois de ser condenado e antes de ser afastado de novo (
 | A remuneração continua; cabe recurso da condenação | **Só imprensa** |
 
 A ata não diz qual decisão judicial, de que tribunal nem com que número. A versão da imprensa combina com as datas das atas,
-mas continua sem fonte primária.
+mas continua sem fonte primária. A busca de jurisprudência do STJ (SCON) recusa consulta automática (403); a decisão tem de ser
+procurada à mão. Na Pesquisa Textual do TCE-RJ não há ofício nem ato sobre o afastamento.
+
+**Presença depois da condenação, em documentos do TCE-RJ:** quórum de 17/11/2025 (ata 42); sessões de 04/02/2026 (o próprio dia
+da condenação) e de 11/03/2026; quórum de 25/05/2026; sessão de 01/07/2026; quórum de 12/08/2026. É uma amostra da busca, não a
+lista completa.
 
 **Consequência para a lente:** sem decisão judicial que nomeie empresas e contratos, as alternativas A e C continuam sem base. O que
 existe de verificável é a moldura (período 1999–2016, percentuais sobre contratos estaduais), que serve à alternativa D e ao aviso
