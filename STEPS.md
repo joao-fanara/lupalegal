@@ -5,6 +5,10 @@ privado de origem, que guarda também a operação do servidor. Daqui em diante,
 cada mudança que vale para o projeto é registrada aqui, com a data e o que mudou
 de verdade (não o que se pretendia fazer).
 
+## Experiência de fiscalização — 12/12/2026
+
+**Documentação concluída.** [Inspeção de 13 telas e recomendações](docs/ux-discovery/2026-12-12-painel-narrativa-investigativa.md) · [PDF](docs/ux-discovery/2026-12-12-painel-narrativa-investigativa.pdf). **Piloto pendente de validação**, com prioridade P0 sugerida dentro do estudo. Comparar ficha de contrato e resumo no caso de possível sobreposição entre assinatura e impedimento. A sequência das fases do TCE-RJ permanece inalterada.
+
 ## Próximas fases — TCE-RJ (plano de 12/12/2026, a partir do parecer externo)
 
 Requisitos RF-TCE-P0 a RF-TCE-11 em [REQUIREMENTS.md](REQUIREMENTS.md); decisões AD-TCE-2 a AD-TCE-6 em [ARCHITECTURE.md](ARCHITECTURE.md). **Nada deste plano entra no score**, em nenhuma fase.

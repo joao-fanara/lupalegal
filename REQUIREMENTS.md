@@ -2,6 +2,10 @@
 
 O menu compartilhado apresenta **Fluxos** no grupo **Cruzamentos**, com o mesmo destino no desktop e no celular.
 
+## Experiência de fiscalização — 12/12/2026
+
+**Proposta pendente de validação.** Testar se o servidor consegue identificar, na ficha e no resumo, o fato datado, a fonte, uma explicação alternativa e a próxima diligência. O [estudo de UX](docs/ux-discovery/2026-12-12-painel-narrativa-investigativa.md) descreve os critérios propostos.
+
 ## Lente do controle externo (TCE-RJ como objeto de análise) — proposta em 11/12/2026
 
 Status: **pendente, bloqueado por decisão do usuário e por verificação de fontes**. Prioridade a definir. Nenhum código até a

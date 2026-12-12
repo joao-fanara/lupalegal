@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Experiência de fiscalização — 12/12/2026
+
+**Diagnóstico de apresentação.** A ficha apresenta fatores e fontes. No resumo de empresa observado, a contagem não preservou o motivo específico da investigação. O [piloto proposto](docs/ux-discovery/2026-12-12-painel-narrativa-investigativa.md) organiza as evidências existentes por pergunta, sem mudança aprovada de regras, score ou persistência.
+
 ## Narrativa dos gráficos (storytelling) — 10/12/2026
 
 **Decisão.** Nenhuma biblioteca de gráficos em JavaScript entra como dependência de runtime. Os gráficos continuam SVG gerado no servidor (regra de acessibilidade: a página lê inteira sem JS e sem CSS) e a narrativa vem de CSS puro, só como melhoria progressiva: o conteúdo existe por padrão e a animação só liga onde o navegador a suporta e o usuário não pediu menos movimento.

@@ -1,5 +1,9 @@
 # docs/ — material de apoio
 
+## Experiência de fiscalização — 12/12/2026
+
+[Avaliação da experiência de fiscalização](ux-discovery/2026-12-12-painel-narrativa-investigativa.md) · [Relatório em PDF](ux-discovery/2026-12-12-painel-narrativa-investigativa.pdf). Inspeção de 13 telas, percursos por perfil e roteiro de validação.
+
 Duas tabelas de titulares moram aqui, e **a diferença entre elas é o ponto**.
 
 | Arquivo | O que é | Confiança |
