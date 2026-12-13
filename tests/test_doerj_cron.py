@@ -136,6 +136,7 @@ class PipelineTest(TestCase):
                 "doerj_confirmar_cnpj.py",
                 "doerj_cgu.py",
                 "doerj_tcerj.py",
+                "doerj_tcerj_dispositivo.py",
                 "doerj_pncp.py",
                 "doerj_pncp_contratos.py",
                 "doerj_acordos.py",
@@ -168,6 +169,9 @@ class PipelineTest(TestCase):
         self.assertEqual(comandos["doerj_cgu.py"], ["--carregar", "--trabalho", str(contexto.trabalho / "cgu")])
         # TCE-RJ: lote de 600 raízes e no máximo 25 minutos por rodada, para caber no tempo do cron.
         self.assertEqual(comandos["doerj_tcerj.py"], ["--carregar", "--lote", "600", "--minutos", "25"])
+        # Leitura do dispositivo: teto de 50 chamadas ao modelo por execução; chave em arquivo fora do git, na pasta de trabalho.
+        self.assertEqual(comandos["doerj_tcerj_dispositivo.py"], ["--ler", "--lote", "80", "--max-chamadas", "50", "--minutos", "20",
+                                                                  "--chave-arquivo", str(contexto.trabalho / "anthropic.env")])
         self.assertEqual(comandos["doerj_pncp.py"], ["--carregar"])
         self.assertEqual(comandos["doerj_pncp_contratos.py"], ["--carregar"])
         # A confirmação de CNPJ grava (--aplicar) e vem logo depois do SIGA, que ela consulta.
