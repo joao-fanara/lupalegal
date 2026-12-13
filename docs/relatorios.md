@@ -1,6 +1,6 @@
 # Relatório executivo do painel (PPTX)
 
-**Status:** implementado localmente em 13/12/2026; piloto gerado com a base de prova, não com produção.
+**Status:** publicado no repositório público em 13/12/2026; piloto gerado com a base de prova, não com produção.
 
 O painel é a fonte da verdade e continua sendo a tela de trabalho. Este relatório é um **anexo derivado**: pega só os agregados do cache do score e os transforma em um deck de 7 slides com planilha de fontes, no formato do projeto [hire-your-mck](https://github.com/brianlee0113/hire-your-mck) (MIT). Serve para levar o recorte a quem não vai abrir o painel — reunião de equipe, prestação de contas, discussão de prioridade —, não para substituir a ficha, o SEI ou a análise dos autos.
 

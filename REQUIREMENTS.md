@@ -17,7 +17,7 @@ Critério de aceitação geral: `Empresas::PESOS`, `PESOS_CONTRATO`, `Empresas::
 
 | Id | Prio | Requisito | Aceite | Status |
 |---|---|---|---|---|
-| RF-REL-1 | P2 | `tools/deck_triagem.py` lê só agregados do cache do score e grava um spec 0.1, um PPTX de 7 slides e uma planilha de fontes por slide, com o renderizador externo fixado em 1.4.0. | `--autoteste` e `tests/test_deck_triagem.py` verdes; `uvx hire-your-mck check` sem falhas nem avisos no piloto; nenhum nome, CNPJ, CPF ou detalhe de fator no PPTX e no XLSX. | implementado localmente em 13/12/2026 |
+| RF-REL-1 | P2 | `tools/deck_triagem.py` lê só agregados do cache do score e grava um spec 0.1, um PPTX de 7 slides e uma planilha de fontes por slide, com o renderizador externo fixado em 1.4.0. | `--autoteste` e `tests/test_deck_triagem.py` verdes; `uvx hire-your-mck check` sem falhas nem avisos no piloto; nenhum nome, CNPJ, CPF ou detalhe de fator no PPTX e no XLSX. | publicado no repositório público em 13/12/2026 |
 
 Critério de aceitação geral: o anexo usa só agregados e pseudônimos; o `check` do formato passa; o PPTX e o XLSX não contêm dado pessoal nem razão social; a saída fica em `relatorios/`, fora do git; o painel, o score e a ficha pública não mudam.
 

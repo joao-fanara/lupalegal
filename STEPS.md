@@ -12,13 +12,13 @@ A frase `sem sinal nesta pergunta` saiu da ficha da empresa, da ficha do contrat
 
 ## Relatório executivo (piloto) — 13/12/2026
 
-**Implementado localmente, não publicado.** `tools/deck_triagem.py` lê só os agregados do cache do score (`Empresas::riscosEmCache()`) e monta um spec 0.1 do [hire-your-mck](https://github.com/brianlee0113/hire-your-mck) (MIT): um deck de 7 slides com gráficos nativos e uma planilha de fontes, uma aba por slide. O texto é em português; o formato exige `meta.language: en-US`. Nome, CNPJ, raiz, detalhe de fator, sócios e CPF não entram: os casos viram "Empresa A", "Empresa B", e uma checagem recusa CNPJ de 14 dígitos e CPF mascarado antes de gravar. A saída fica em `relatorios/`, fora do git.
+**Publicado no repositório público em 13/12/2026** (commit `184ae16`, CI `49064899706` verde). `tools/deck_triagem.py` lê só os agregados do cache do score (`Empresas::riscosEmCache()`) e monta um spec 0.1 do [hire-your-mck](https://github.com/brianlee0113/hire-your-mck) (MIT): um deck de 7 slides com gráficos nativos e uma planilha de fontes, uma aba por slide. O texto é em português; o formato exige `meta.language: en-US`. Nome, CNPJ, raiz, detalhe de fator, sócios e CPF não entram: os casos viram "Empresa A", "Empresa B", e uma checagem recusa CNPJ de 14 dígitos e CPF mascarado antes de gravar. A saída fica em `relatorios/`, fora do git.
 
 **Provas.** `python tools/deck_triagem.py --autoteste` ok; `python -m unittest tests.test_deck_triagem` 7 testes ok; `uvx hire-your-mck check` no piloto com 0 falhas e 0 avisos; piloto de 28 empresas da **base de prova** (não produção) com 1 no nível alto, 5 no médio e 22 no baixo, 6 fatores e 5 casos, em 7 slides e 6 abas; os 7 slides foram renderizados e lidos, sem nome, CNPJ ou CPF no PPTX e no XLSX. A suíte completa passou com 572 testes (3 ignorados).
 
 **Limites.** O anexo é derivado e não é tempo real; não mede quantos casos têm processo no SEI; não conclui nada sobre empresa; e o renderizador não entra no CI (sem `uvx`, só o spec é gravado). A base do piloto é a de prova, não a de produção.
 
-**Próximo passo.** Rodar contra o cache de produção, revisar com a equipe e decidir se o formato continua. Se não acrescentar ao painel e ao manual, é descartado sem tocar no site.
+**Próximo passo.** Rodar contra o cache de produção, revisar com a equipe e decidir se o formato continua. Se não acrescentar ao painel e ao manual, é descartado sem tocar no site. O site em si não muda: o anexo é offline e a saída fica em `relatorios/`.
 
 ## Porte do portal, segunda parte: atraso zerado — 12/12/2026
 
