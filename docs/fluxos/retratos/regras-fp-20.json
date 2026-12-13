@@ -1,0 +1,298 @@
+{
+    "versao": "regras-fp-20",
+    "gerado_em": "2026-12-09T02:06:25-03:00",
+    "empresas": {
+        "total": 2767,
+        "niveis": {
+            "alto": 27,
+            "medio": 415,
+            "baixo": 2325
+        },
+        "pontos": {
+            "mediana": 12,
+            "p90": 30,
+            "max": 78
+        },
+        "fatores": {
+            "capital_irrisorio": {
+                "casos": 102,
+                "alto": 2,
+                "medio": 17,
+                "baixo": 83
+            },
+            "cnpj_divergente": {
+                "casos": 67,
+                "alto": 3,
+                "medio": 20,
+                "baixo": 44
+            },
+            "concentracao": {
+                "casos": 136,
+                "alto": 6,
+                "medio": 28,
+                "baixo": 102
+            },
+            "concorrente_ligado_contato": {
+                "casos": 61,
+                "alto": 4,
+                "medio": 20,
+                "baixo": 37
+            },
+            "concorrente_ligado_dono": {
+                "casos": 83,
+                "alto": 10,
+                "medio": 73,
+                "baixo": 0
+            },
+            "condenada_lei_12846": {
+                "casos": 38,
+                "alto": 1,
+                "medio": 37,
+                "baixo": 0
+            },
+            "contato_mesmo_orgao": {
+                "casos": 574,
+                "alto": 6,
+                "medio": 77,
+                "baixo": 491
+            },
+            "dispensa_em_serie": {
+                "casos": 115,
+                "alto": 14,
+                "medio": 40,
+                "baixo": 61
+            },
+            "escalada": {
+                "casos": 112,
+                "alto": 2,
+                "medio": 30,
+                "baixo": 80
+            },
+            "ex_servidor": {
+                "casos": 15,
+                "alto": 2,
+                "medio": 4,
+                "baixo": 9
+            },
+            "fracionamento": {
+                "casos": 104,
+                "alto": 5,
+                "medio": 36,
+                "baixo": 63
+            },
+            "heterogeneo": {
+                "casos": 62,
+                "alto": 2,
+                "medio": 33,
+                "baixo": 27
+            },
+            "recem_aberta": {
+                "casos": 560,
+                "alto": 2,
+                "medio": 50,
+                "baixo": 508
+            },
+            "sancao_anterior": {
+                "casos": 556,
+                "alto": 3,
+                "medio": 86,
+                "baixo": 467
+            },
+            "sancao_outro_ente": {
+                "casos": 323,
+                "alto": 4,
+                "medio": 45,
+                "baixo": 274
+            },
+            "sancao_vigente": {
+                "casos": 96,
+                "alto": 9,
+                "medio": 87,
+                "baixo": 0
+            },
+            "servidor": {
+                "casos": 14,
+                "alto": 0,
+                "medio": 4,
+                "baixo": 10
+            },
+            "servidor_mesmo": {
+                "casos": 3,
+                "alto": 0,
+                "medio": 3,
+                "baixo": 0
+            },
+            "situacao": {
+                "casos": 129,
+                "alto": 3,
+                "medio": 22,
+                "baixo": 104
+            },
+            "socio_mesmo_orgao": {
+                "casos": 336,
+                "alto": 12,
+                "medio": 110,
+                "baixo": 214
+            },
+            "socio_sancionado": {
+                "casos": 7,
+                "alto": 2,
+                "medio": 2,
+                "baixo": 3
+            },
+            "sucede_sancionada": {
+                "casos": 22,
+                "alto": 4,
+                "medio": 18,
+                "baixo": 0
+            },
+            "sucessao": {
+                "casos": 97,
+                "alto": 2,
+                "medio": 20,
+                "baixo": 75
+            },
+            "valor_alto": {
+                "casos": 700,
+                "alto": 18,
+                "medio": 175,
+                "baixo": 507
+            },
+            "valor_medio": {
+                "casos": 625,
+                "alto": 4,
+                "medio": 106,
+                "baixo": 515
+            }
+        }
+    },
+    "contratos": {
+        "total": 11106,
+        "niveis": {
+            "alto": 253,
+            "medio": 668,
+            "baixo": 10185
+        },
+        "pontos": {
+            "mediana": 8,
+            "p90": 23,
+            "max": 65
+        },
+        "fatores": {
+            "aditivo_apos_fim": {
+                "casos": 733,
+                "alto": 1,
+                "medio": 70,
+                "baixo": 662
+            },
+            "concorrente_ligado_contato": {
+                "casos": 8,
+                "alto": 0,
+                "medio": 0,
+                "baixo": 8
+            },
+            "concorrente_ligado_dono": {
+                "casos": 59,
+                "alto": 0,
+                "medio": 59,
+                "baixo": 0
+            },
+            "contratacao_direta": {
+                "casos": 6714,
+                "alto": 16,
+                "medio": 20,
+                "baixo": 6678
+            },
+            "dispensa_em_serie": {
+                "casos": 530,
+                "alto": 0,
+                "medio": 530,
+                "baixo": 0
+            },
+            "emergencial": {
+                "casos": 219,
+                "alto": 1,
+                "medio": 0,
+                "baixo": 218
+            },
+            "emergencial_irregular": {
+                "casos": 16,
+                "alto": 0,
+                "medio": 16,
+                "baixo": 0
+            },
+            "empresa_alto": {
+                "casos": 174,
+                "alto": 31,
+                "medio": 36,
+                "baixo": 107
+            },
+            "empresa_medio": {
+                "casos": 2026,
+                "alto": 127,
+                "medio": 368,
+                "baixo": 1531
+            },
+            "muitos_aditivos": {
+                "casos": 398,
+                "alto": 0,
+                "medio": 52,
+                "baixo": 346
+            },
+            "pago_acima": {
+                "casos": 384,
+                "alto": 0,
+                "medio": 4,
+                "baixo": 380
+            },
+            "prazo_curto": {
+                "casos": 156,
+                "alto": 1,
+                "medio": 1,
+                "baixo": 154
+            },
+            "proposta_unica": {
+                "casos": 2039,
+                "alto": 11,
+                "medio": 9,
+                "baixo": 2019
+            },
+            "prorrogacoes_curtas": {
+                "casos": 19,
+                "alto": 0,
+                "medio": 2,
+                "baixo": 17
+            },
+            "rescindido": {
+                "casos": 296,
+                "alto": 1,
+                "medio": 1,
+                "baixo": 294
+            },
+            "sancionada_na_assinatura": {
+                "casos": 253,
+                "alto": 253,
+                "medio": 0,
+                "baixo": 0
+            },
+            "valor_alto": {
+                "casos": 487,
+                "alto": 2,
+                "medio": 36,
+                "baixo": 449
+            },
+            "valor_medio": {
+                "casos": 2013,
+                "alto": 15,
+                "medio": 210,
+                "baixo": 1788
+            },
+            "vigencia_longa": {
+                "casos": 206,
+                "alto": 0,
+                "medio": 46,
+                "baixo": 160
+            }
+        }
+    }
+}

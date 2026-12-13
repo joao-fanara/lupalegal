@@ -1,0 +1,91 @@
+{
+  "gerado_em": "2026-12-11T13:51:51-03:00",
+  "desenho": "docs/fluxos/18-medicoes.md (Divisão das vitórias com pares de força parecida, desenho registrado em 11/12/2026)",
+  "permutacoes": 2000,
+  "semente": "mt_srand(20261211 + 600 + índice do teste), uma vez por teste; ordem: primaria, reparticao",
+  "contagens": {
+    "licitacoes_metade2": 12587,
+    "empresas_com_forca_medida": 2124,
+    "pares_repetidos": 702,
+    "pares_placebo": 27684,
+    "pares_repetidos_com_forca": 622,
+    "pares_placebo_com_forca": 21505,
+    "placebo_cortado_por_memoria": false,
+    "obs_primaria_repetidos": 435,
+    "obs_primaria_placebo": 2025,
+    "obs_reparticao_repetidos": 6843,
+    "obs_reparticao_placebo": 54230
+  },
+  "testes": {
+    "primaria": {
+      "n_pares_repetidos": 219,
+      "n_pares_placebo": 1572,
+      "n_obs_repetidos": 435,
+      "n_obs_placebo": 2025,
+      "prop_bruta_repetidos": 0.7149,
+      "prop_bruta_placebo": 0.5274,
+      "estratos_usados": 41,
+      "dif": 0.0424,
+      "p": 0.0695,
+      "detectavel": 0.0818
+    },
+    "reparticao": {
+      "n_pares_repetidos": 515,
+      "n_pares_placebo": 13911,
+      "n_obs_repetidos": 6843,
+      "n_obs_placebo": 54230,
+      "prop_bruta_repetidos": 0.0636,
+      "prop_bruta_placebo": 0.0283,
+      "estratos_usados": 36,
+      "dif": 0.0183,
+      "p": 0.0005,
+      "detectavel": 0.0127
+    }
+  },
+  "checagem_da_forca_por_faixa_da_razao": {
+    "razao<0,25": {
+      "placebo": {
+        "n_obs": 409,
+        "prop_equilibrio": 0.2616
+      },
+      "repetidos": {
+        "n_obs": 17,
+        "prop_equilibrio": 0.3529
+      }
+    },
+    "razao 0,25-0,5": {
+      "placebo": {
+        "n_obs": 612,
+        "prop_equilibrio": 0.4837
+      },
+      "repetidos": {
+        "n_obs": 123,
+        "prop_equilibrio": 0.5772
+      }
+    },
+    "razao 0,5-0,8": {
+      "placebo": {
+        "n_obs": 633,
+        "prop_equilibrio": 0.6367
+      },
+      "repetidos": {
+        "n_obs": 174,
+        "prop_equilibrio": 0.7356
+      }
+    },
+    "razao>=0,8": {
+      "placebo": {
+        "n_obs": 371,
+        "prop_equilibrio": 0.7062
+      },
+      "repetidos": {
+        "n_obs": 121,
+        "prop_equilibrio": 0.876
+      }
+    }
+  },
+  "regra_de_decisao": {
+    "leitura": "explicado_pela_forca",
+    "detectavel_da_primaria": 0.0818
+  }
+}

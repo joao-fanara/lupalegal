@@ -1,0 +1,1628 @@
+{
+  "estrito": false,
+  "semente": 20240101,
+  "reamostragens": 1000,
+  "treino": [
+    "2022-01-01",
+    "2023-01-01"
+  ],
+  "teste": "2024-01-01",
+  "n": {
+    "2022-01-01": 3565,
+    "2023-01-01": 3870,
+    "2024-01-01": 4425
+  },
+  "familia_sancao": [
+    "sancao_vigente",
+    "sancao_anterior",
+    "sancao_outro_ente",
+    "condenada_lei_12846",
+    "socio_sancionado",
+    "sucede_sancionada"
+  ],
+  "lambdas_testados": [
+    0.01,
+    0.1,
+    1.0,
+    10.0
+  ],
+  "rotulos": {
+    "R5": {
+      "2022-01-01": 29,
+      "2023-01-01": 37,
+      "2024-01-01": 36
+    },
+    "R1": {
+      "2022-01-01": 46,
+      "2023-01-01": 47,
+      "2024-01-01": 64
+    }
+  },
+  "fatores_fora": {
+    "R5": [
+      {
+        "fator": "capital_irrisorio",
+        "positivos_com_fator": 3
+      },
+      {
+        "fator": "concentracao",
+        "positivos_com_fator": 1
+      },
+      {
+        "fator": "concorrente_ligado_contato",
+        "positivos_com_fator": 3
+      },
+      {
+        "fator": "concorrente_ligado_dono",
+        "positivos_com_fator": 3
+      },
+      {
+        "fator": "condenada_lei_12846",
+        "positivos_com_fator": 1
+      },
+      {
+        "fator": "dispensa_em_serie",
+        "positivos_com_fator": 3
+      },
+      {
+        "fator": "escalada",
+        "positivos_com_fator": 4
+      },
+      {
+        "fator": "ex_servidor",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "fracionamento",
+        "positivos_com_fator": 2
+      },
+      {
+        "fator": "heterogeneo",
+        "positivos_com_fator": 3
+      },
+      {
+        "fator": "recem_aberta",
+        "positivos_com_fator": 1
+      },
+      {
+        "fator": "sancao_outro_ente",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "sancao_vigente",
+        "positivos_com_fator": 2
+      },
+      {
+        "fator": "servidor",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "servidor_mesmo",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "situacao",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "socio_sancionado",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "sucede_sancionada",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "sucessao",
+        "positivos_com_fator": 0
+      }
+    ],
+    "R1": [
+      {
+        "fator": "capital_irrisorio",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "concentracao",
+        "positivos_com_fator": 3
+      },
+      {
+        "fator": "concorrente_ligado_dono",
+        "positivos_com_fator": 3
+      },
+      {
+        "fator": "condenada_lei_12846",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "dispensa_em_serie",
+        "positivos_com_fator": 3
+      },
+      {
+        "fator": "ex_servidor",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "fracionamento",
+        "positivos_com_fator": 2
+      },
+      {
+        "fator": "sancao_outro_ente",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "sancao_vigente",
+        "positivos_com_fator": 2
+      },
+      {
+        "fator": "servidor",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "servidor_mesmo",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "situacao",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "socio_sancionado",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "sucede_sancionada",
+        "positivos_com_fator": 0
+      },
+      {
+        "fator": "sucessao",
+        "positivos_com_fator": 0
+      }
+    ]
+  },
+  "lambda": {
+    "R5": {
+      "A": {
+        "escolhido": 0.01,
+        "auc_validacao_2023": {
+          "0.01": 0.785,
+          "0.1": 0.7849,
+          "1.0": 0.7848,
+          "10.0": 0.7825
+        }
+      },
+      "B": {
+        "escolhido": 10.0,
+        "auc_validacao_2023": {
+          "0.01": 0.7827,
+          "0.1": 0.7828,
+          "1.0": 0.7829,
+          "10.0": 0.7831
+        }
+      },
+      "C": {
+        "escolhido": 10.0,
+        "auc_validacao_2023": {
+          "0.01": 0.7823,
+          "0.1": 0.7823,
+          "1.0": 0.7824,
+          "10.0": 0.7832
+        }
+      }
+    },
+    "R1": {
+      "A": {
+        "escolhido": 10.0,
+        "auc_validacao_2023": {
+          "0.01": 0.745,
+          "0.1": 0.7452,
+          "1.0": 0.7454,
+          "10.0": 0.7476
+        }
+      },
+      "B": {
+        "escolhido": 10.0,
+        "auc_validacao_2023": {
+          "0.01": 0.754,
+          "0.1": 0.7541,
+          "1.0": 0.7546,
+          "10.0": 0.7558
+        }
+      },
+      "C": {
+        "escolhido": 10.0,
+        "auc_validacao_2023": {
+          "0.01": 0.7578,
+          "0.1": 0.7579,
+          "1.0": 0.7582,
+          "10.0": 0.7596
+        }
+      }
+    }
+  },
+  "resultados": {
+    "R5": {
+      "A": {
+        "auc": 0.7307,
+        "auc_ic95_bootstrap": [
+          0.631,
+          0.8137
+        ],
+        "auc_dentro_das_faixas": {
+          "faixas": {
+            "1": {
+              "n": 1573,
+              "positivos": 6,
+              "pares": 9402,
+              "auc": 0.5864
+            },
+            "2-3": {
+              "n": 1045,
+              "positivos": 5,
+              "pares": 5200,
+              "auc": 0.6629
+            },
+            "4-9": {
+              "n": 897,
+              "positivos": 6,
+              "pares": 5346,
+              "auc": 0.6487
+            },
+            "10-29": {
+              "n": 563,
+              "positivos": 10,
+              "pares": 5530,
+              "auc": 0.6363
+            },
+            "30+": {
+              "n": 347,
+              "positivos": 9,
+              "pares": 3042,
+              "auc": 0.6062
+            }
+          },
+          "media_ponderada": 0.6238
+        },
+        "topo": {
+          "25": {
+            "k": 25,
+            "acertos": 1.0,
+            "precisao": 0.04,
+            "ic95": [
+              0.0071,
+              0.1954
+            ]
+          },
+          "50": {
+            "k": 50,
+            "acertos": 3.0,
+            "precisao": 0.06,
+            "ic95": [
+              0.0206,
+              0.1622
+            ]
+          },
+          "100": {
+            "k": 100,
+            "acertos": 3.0,
+            "precisao": 0.03,
+            "ic95": [
+              0.0103,
+              0.0845
+            ]
+          },
+          "200": {
+            "k": 200,
+            "acertos": 5.0,
+            "precisao": 0.025,
+            "ic95": [
+              0.0107,
+              0.0572
+            ]
+          }
+        }
+      },
+      "B": {
+        "auc": 0.7311,
+        "auc_ic95_bootstrap": [
+          0.6314,
+          0.8136
+        ],
+        "auc_dentro_das_faixas": {
+          "faixas": {
+            "1": {
+              "n": 1573,
+              "positivos": 6,
+              "pares": 9402,
+              "auc": 0.6036
+            },
+            "2-3": {
+              "n": 1045,
+              "positivos": 5,
+              "pares": 5200,
+              "auc": 0.5942
+            },
+            "4-9": {
+              "n": 897,
+              "positivos": 6,
+              "pares": 5346,
+              "auc": 0.6783
+            },
+            "10-29": {
+              "n": 563,
+              "positivos": 10,
+              "pares": 5530,
+              "auc": 0.6638
+            },
+            "30+": {
+              "n": 347,
+              "positivos": 9,
+              "pares": 3042,
+              "auc": 0.6016
+            }
+          },
+          "media_ponderada": 0.6274
+        },
+        "topo": {
+          "25": {
+            "k": 25,
+            "acertos": 1.0,
+            "precisao": 0.04,
+            "ic95": [
+              0.0071,
+              0.1954
+            ]
+          },
+          "50": {
+            "k": 50,
+            "acertos": 2.0,
+            "precisao": 0.04,
+            "ic95": [
+              0.011,
+              0.1346
+            ]
+          },
+          "100": {
+            "k": 100,
+            "acertos": 4.0,
+            "precisao": 0.04,
+            "ic95": [
+              0.0157,
+              0.0984
+            ]
+          },
+          "200": {
+            "k": 200,
+            "acertos": 8.0,
+            "precisao": 0.04,
+            "ic95": [
+              0.0204,
+              0.0769
+            ]
+          }
+        }
+      },
+      "C": {
+        "auc": 0.7593,
+        "auc_ic95_bootstrap": [
+          0.6663,
+          0.8355
+        ],
+        "auc_dentro_das_faixas": {
+          "faixas": {
+            "1": {
+              "n": 1573,
+              "positivos": 6,
+              "pares": 9402,
+              "auc": 0.6996
+            },
+            "2-3": {
+              "n": 1045,
+              "positivos": 5,
+              "pares": 5200,
+              "auc": 0.6337
+            },
+            "4-9": {
+              "n": 897,
+              "positivos": 6,
+              "pares": 5346,
+              "auc": 0.7783
+            },
+            "10-29": {
+              "n": 563,
+              "positivos": 10,
+              "pares": 5530,
+              "auc": 0.6776
+            },
+            "30+": {
+              "n": 347,
+              "positivos": 9,
+              "pares": 3042,
+              "auc": 0.6377
+            }
+          },
+          "media_ponderada": 0.6915
+        },
+        "topo": {
+          "25": {
+            "k": 25,
+            "acertos": 1.0,
+            "precisao": 0.04,
+            "ic95": [
+              0.0071,
+              0.1954
+            ]
+          },
+          "50": {
+            "k": 50,
+            "acertos": 3.0,
+            "precisao": 0.06,
+            "ic95": [
+              0.0206,
+              0.1622
+            ]
+          },
+          "100": {
+            "k": 100,
+            "acertos": 5.0,
+            "precisao": 0.05,
+            "ic95": [
+              0.0215,
+              0.1118
+            ]
+          },
+          "200": {
+            "k": 200,
+            "acertos": 7.0,
+            "precisao": 0.035,
+            "ic95": [
+              0.0171,
+              0.0705
+            ]
+          }
+        }
+      },
+      "fila_com_sancao": {
+        "auc": 0.7082,
+        "auc_ic95_bootstrap": [
+          0.6068,
+          0.7974
+        ],
+        "auc_dentro_das_faixas": {
+          "faixas": {
+            "1": {
+              "n": 1573,
+              "positivos": 6,
+              "pares": 9402,
+              "auc": 0.677
+            },
+            "2-3": {
+              "n": 1045,
+              "positivos": 5,
+              "pares": 5200,
+              "auc": 0.5362
+            },
+            "4-9": {
+              "n": 897,
+              "positivos": 6,
+              "pares": 5346,
+              "auc": 0.7518
+            },
+            "10-29": {
+              "n": 563,
+              "positivos": 10,
+              "pares": 5530,
+              "auc": 0.6263
+            },
+            "30+": {
+              "n": 347,
+              "positivos": 9,
+              "pares": 3042,
+              "auc": 0.6647
+            }
+          },
+          "media_ponderada": 0.6542
+        },
+        "topo": {
+          "25": {
+            "k": 25,
+            "acertos": 3.0,
+            "precisao": 0.12,
+            "ic95": [
+              0.0417,
+              0.2996
+            ]
+          },
+          "50": {
+            "k": 50,
+            "acertos": 3.9048,
+            "precisao": 0.0781,
+            "ic95": [
+              0.0305,
+              0.1859
+            ]
+          },
+          "100": {
+            "k": 100,
+            "acertos": 5.5652,
+            "precisao": 0.0557,
+            "ic95": [
+              0.025,
+              0.1191
+            ]
+          },
+          "200": {
+            "k": 200,
+            "acertos": 8.625,
+            "precisao": 0.0431,
+            "ic95": [
+              0.0225,
+              0.0809
+            ]
+          }
+        }
+      },
+      "fila_sem_sancao": {
+        "auc": 0.5958,
+        "auc_ic95_bootstrap": [
+          0.5039,
+          0.6838
+        ],
+        "auc_dentro_das_faixas": {
+          "faixas": {
+            "1": {
+              "n": 1573,
+              "positivos": 6,
+              "pares": 9402,
+              "auc": 0.4317
+            },
+            "2-3": {
+              "n": 1045,
+              "positivos": 5,
+              "pares": 5200,
+              "auc": 0.5308
+            },
+            "4-9": {
+              "n": 897,
+              "positivos": 6,
+              "pares": 5346,
+              "auc": 0.5739
+            },
+            "10-29": {
+              "n": 563,
+              "positivos": 10,
+              "pares": 5530,
+              "auc": 0.5221
+            },
+            "30+": {
+              "n": 347,
+              "positivos": 9,
+              "pares": 3042,
+              "auc": 0.6348
+            }
+          },
+          "media_ponderada": 0.5156
+        },
+        "topo": {
+          "25": {
+            "k": 25,
+            "acertos": 2.0,
+            "precisao": 0.08,
+            "ic95": [
+              0.0222,
+              0.2497
+            ]
+          },
+          "50": {
+            "k": 50,
+            "acertos": 2.0,
+            "precisao": 0.04,
+            "ic95": [
+              0.011,
+              0.1346
+            ]
+          },
+          "100": {
+            "k": 100,
+            "acertos": 3.2917,
+            "precisao": 0.0329,
+            "ic95": [
+              0.0118,
+              0.0886
+            ]
+          },
+          "200": {
+            "k": 200,
+            "acertos": 4.5238,
+            "precisao": 0.0226,
+            "ic95": [
+              0.0093,
+              0.0539
+            ]
+          }
+        }
+      },
+      "n_contratos": {
+        "auc": 0.6848,
+        "auc_ic95_bootstrap": [
+          0.5859,
+          0.7739
+        ],
+        "auc_dentro_das_faixas": {
+          "faixas": {
+            "1": {
+              "n": 1573,
+              "positivos": 6,
+              "pares": 9402,
+              "auc": 0.5
+            },
+            "2-3": {
+              "n": 1045,
+              "positivos": 5,
+              "pares": 5200,
+              "auc": 0.4202
+            },
+            "4-9": {
+              "n": 897,
+              "positivos": 6,
+              "pares": 5346,
+              "auc": 0.3039
+            },
+            "10-29": {
+              "n": 563,
+              "positivos": 10,
+              "pares": 5530,
+              "auc": 0.5594
+            },
+            "30+": {
+              "n": 347,
+              "positivos": 9,
+              "pares": 3042,
+              "auc": 0.5501
+            }
+          },
+          "media_ponderada": 0.4656
+        },
+        "topo": {
+          "25": {
+            "k": 25,
+            "acertos": 2.0,
+            "precisao": 0.08,
+            "ic95": [
+              0.0222,
+              0.2497
+            ]
+          },
+          "50": {
+            "k": 50,
+            "acertos": 2.0,
+            "precisao": 0.04,
+            "ic95": [
+              0.011,
+              0.1346
+            ]
+          },
+          "100": {
+            "k": 100,
+            "acertos": 2.0,
+            "precisao": 0.02,
+            "ic95": [
+              0.0055,
+              0.07
+            ]
+          },
+          "200": {
+            "k": 200,
+            "acertos": 6.0,
+            "precisao": 0.03,
+            "ic95": [
+              0.0138,
+              0.0639
+            ]
+          }
+        }
+      },
+      "diferencas_auc": {
+        "B-A": {
+          "diferenca": 0.0005,
+          "ic95_bootstrap_pareado": [
+            -0.0214,
+            0.0174
+          ]
+        },
+        "C-A": {
+          "diferenca": 0.0287,
+          "ic95_bootstrap_pareado": [
+            0.0047,
+            0.0553
+          ]
+        },
+        "C-B": {
+          "diferenca": 0.0282,
+          "ic95_bootstrap_pareado": [
+            0.0076,
+            0.0533
+          ]
+        },
+        "B-fila_sem_sancao": {
+          "diferenca": 0.1353,
+          "ic95_bootstrap_pareado": [
+            0.0359,
+            0.2282
+          ]
+        },
+        "C-fila_com_sancao": {
+          "diferenca": 0.0511,
+          "ic95_bootstrap_pareado": [
+            -0.0487,
+            0.1464
+          ]
+        },
+        "B-n_contratos": {
+          "diferenca": 0.0464,
+          "ic95_bootstrap_pareado": [
+            -0.007,
+            0.0944
+          ]
+        }
+      },
+      "diferencas_auc_dentro_das_faixas": {
+        "B-A": 0.0036,
+        "C-A": 0.0677,
+        "C-B": 0.0641,
+        "B-fila_sem_sancao": 0.1118,
+        "C-fila_com_sancao": 0.0373,
+        "B-n_contratos": 0.1618
+      },
+      "taxa_base": 0.0081
+    },
+    "R1": {
+      "A": {
+        "auc": 0.7287,
+        "auc_ic95_bootstrap": [
+          0.6675,
+          0.7889
+        ],
+        "auc_dentro_das_faixas": {
+          "faixas": {
+            "1": {
+              "n": 1573,
+              "positivos": 7,
+              "pares": 10962,
+              "auc": 0.6261
+            },
+            "2-3": {
+              "n": 1045,
+              "positivos": 11,
+              "pares": 11374,
+              "auc": 0.6212
+            },
+            "4-9": {
+              "n": 897,
+              "positivos": 9,
+              "pares": 7992,
+              "auc": 0.5435
+            },
+            "10-29": {
+              "n": 563,
+              "positivos": 16,
+              "pares": 8752,
+              "auc": 0.4416
+            },
+            "30+": {
+              "n": 347,
+              "positivos": 21,
+              "pares": 6846,
+              "auc": 0.4927
+            }
+          },
+          "media_ponderada": 0.5555
+        },
+        "topo": {
+          "25": {
+            "k": 25,
+            "acertos": 1.0,
+            "precisao": 0.04,
+            "ic95": [
+              0.0071,
+              0.1954
+            ]
+          },
+          "50": {
+            "k": 50,
+            "acertos": 2.0,
+            "precisao": 0.04,
+            "ic95": [
+              0.011,
+              0.1346
+            ]
+          },
+          "100": {
+            "k": 100,
+            "acertos": 3.0,
+            "precisao": 0.03,
+            "ic95": [
+              0.0103,
+              0.0845
+            ]
+          },
+          "200": {
+            "k": 200,
+            "acertos": 10.0,
+            "precisao": 0.05,
+            "ic95": [
+              0.0274,
+              0.0896
+            ]
+          }
+        }
+      },
+      "B": {
+        "auc": 0.7363,
+        "auc_ic95_bootstrap": [
+          0.6714,
+          0.7973
+        ],
+        "auc_dentro_das_faixas": {
+          "faixas": {
+            "1": {
+              "n": 1573,
+              "positivos": 7,
+              "pares": 10962,
+              "auc": 0.5999
+            },
+            "2-3": {
+              "n": 1045,
+              "positivos": 11,
+              "pares": 11374,
+              "auc": 0.6271
+            },
+            "4-9": {
+              "n": 897,
+              "positivos": 9,
+              "pares": 7992,
+              "auc": 0.5661
+            },
+            "10-29": {
+              "n": 563,
+              "positivos": 16,
+              "pares": 8752,
+              "auc": 0.5064
+            },
+            "30+": {
+              "n": 347,
+              "positivos": 21,
+              "pares": 6846,
+              "auc": 0.6357
+            }
+          },
+          "media_ponderada": 0.5883
+        },
+        "topo": {
+          "25": {
+            "k": 25,
+            "acertos": 3.0,
+            "precisao": 0.12,
+            "ic95": [
+              0.0417,
+              0.2996
+            ]
+          },
+          "50": {
+            "k": 50,
+            "acertos": 4.0,
+            "precisao": 0.08,
+            "ic95": [
+              0.0315,
+              0.1884
+            ]
+          },
+          "100": {
+            "k": 100,
+            "acertos": 8.0,
+            "precisao": 0.08,
+            "ic95": [
+              0.0411,
+              0.15
+            ]
+          },
+          "200": {
+            "k": 200,
+            "acertos": 14.0,
+            "precisao": 0.07,
+            "ic95": [
+              0.0422,
+              0.1141
+            ]
+          }
+        }
+      },
+      "C": {
+        "auc": 0.7638,
+        "auc_ic95_bootstrap": [
+          0.7039,
+          0.8184
+        ],
+        "auc_dentro_das_faixas": {
+          "faixas": {
+            "1": {
+              "n": 1573,
+              "positivos": 7,
+              "pares": 10962,
+              "auc": 0.7117
+            },
+            "2-3": {
+              "n": 1045,
+              "positivos": 11,
+              "pares": 11374,
+              "auc": 0.669
+            },
+            "4-9": {
+              "n": 897,
+              "positivos": 9,
+              "pares": 7992,
+              "auc": 0.6857
+            },
+            "10-29": {
+              "n": 563,
+              "positivos": 16,
+              "pares": 8752,
+              "auc": 0.5416
+            },
+            "30+": {
+              "n": 347,
+              "positivos": 21,
+              "pares": 6846,
+              "auc": 0.6439
+            }
+          },
+          "media_ponderada": 0.6541
+        },
+        "topo": {
+          "25": {
+            "k": 25,
+            "acertos": 4.0,
+            "precisao": 0.16,
+            "ic95": [
+              0.064,
+              0.3465
+            ]
+          },
+          "50": {
+            "k": 50,
+            "acertos": 4.0,
+            "precisao": 0.08,
+            "ic95": [
+              0.0315,
+              0.1884
+            ]
+          },
+          "100": {
+            "k": 100,
+            "acertos": 8.0,
+            "precisao": 0.08,
+            "ic95": [
+              0.0411,
+              0.15
+            ]
+          },
+          "200": {
+            "k": 200,
+            "acertos": 16.0,
+            "precisao": 0.08,
+            "ic95": [
+              0.0498,
+              0.126
+            ]
+          }
+        }
+      },
+      "fila_com_sancao": {
+        "auc": 0.6496,
+        "auc_ic95_bootstrap": [
+          0.5875,
+          0.7137
+        ],
+        "auc_dentro_das_faixas": {
+          "faixas": {
+            "1": {
+              "n": 1573,
+              "positivos": 7,
+              "pares": 10962,
+              "auc": 0.56
+            },
+            "2-3": {
+              "n": 1045,
+              "positivos": 11,
+              "pares": 11374,
+              "auc": 0.5713
+            },
+            "4-9": {
+              "n": 897,
+              "positivos": 9,
+              "pares": 7992,
+              "auc": 0.69
+            },
+            "10-29": {
+              "n": 563,
+              "positivos": 16,
+              "pares": 8752,
+              "auc": 0.5118
+            },
+            "30+": {
+              "n": 347,
+              "positivos": 21,
+              "pares": 6846,
+              "auc": 0.5451
+            }
+          },
+          "media_ponderada": 0.574
+        },
+        "topo": {
+          "25": {
+            "k": 25,
+            "acertos": 2.0,
+            "precisao": 0.08,
+            "ic95": [
+              0.0222,
+              0.2497
+            ]
+          },
+          "50": {
+            "k": 50,
+            "acertos": 2.0,
+            "precisao": 0.04,
+            "ic95": [
+              0.011,
+              0.1346
+            ]
+          },
+          "100": {
+            "k": 100,
+            "acertos": 4.5652,
+            "precisao": 0.0457,
+            "ic95": [
+              0.0189,
+              0.106
+            ]
+          },
+          "200": {
+            "k": 200,
+            "acertos": 5.625,
+            "precisao": 0.0281,
+            "ic95": [
+              0.0126,
+              0.0614
+            ]
+          }
+        }
+      },
+      "fila_sem_sancao": {
+        "auc": 0.5664,
+        "auc_ic95_bootstrap": [
+          0.5042,
+          0.6281
+        ],
+        "auc_dentro_das_faixas": {
+          "faixas": {
+            "1": {
+              "n": 1573,
+              "positivos": 7,
+              "pares": 10962,
+              "auc": 0.4317
+            },
+            "2-3": {
+              "n": 1045,
+              "positivos": 11,
+              "pares": 11374,
+              "auc": 0.4779
+            },
+            "4-9": {
+              "n": 897,
+              "positivos": 9,
+              "pares": 7992,
+              "auc": 0.4958
+            },
+            "10-29": {
+              "n": 563,
+              "positivos": 16,
+              "pares": 8752,
+              "auc": 0.4563
+            },
+            "30+": {
+              "n": 347,
+              "positivos": 21,
+              "pares": 6846,
+              "auc": 0.5358
+            }
+          },
+          "media_ponderada": 0.4745
+        },
+        "topo": {
+          "25": {
+            "k": 25,
+            "acertos": 2.0,
+            "precisao": 0.08,
+            "ic95": [
+              0.0222,
+              0.2497
+            ]
+          },
+          "50": {
+            "k": 50,
+            "acertos": 2.0,
+            "precisao": 0.04,
+            "ic95": [
+              0.011,
+              0.1346
+            ]
+          },
+          "100": {
+            "k": 100,
+            "acertos": 3.0,
+            "precisao": 0.03,
+            "ic95": [
+              0.0103,
+              0.0845
+            ]
+          },
+          "200": {
+            "k": 200,
+            "acertos": 5.5714,
+            "precisao": 0.0279,
+            "ic95": [
+              0.0125,
+              0.061
+            ]
+          }
+        }
+      },
+      "n_contratos": {
+        "auc": 0.7358,
+        "auc_ic95_bootstrap": [
+          0.6664,
+          0.7976
+        ],
+        "auc_dentro_das_faixas": {
+          "faixas": {
+            "1": {
+              "n": 1573,
+              "positivos": 7,
+              "pares": 10962,
+              "auc": 0.5
+            },
+            "2-3": {
+              "n": 1045,
+              "positivos": 11,
+              "pares": 11374,
+              "auc": 0.5943
+            },
+            "4-9": {
+              "n": 897,
+              "positivos": 9,
+              "pares": 7992,
+              "auc": 0.4836
+            },
+            "10-29": {
+              "n": 563,
+              "positivos": 16,
+              "pares": 8752,
+              "auc": 0.4946
+            },
+            "30+": {
+              "n": 347,
+              "positivos": 21,
+              "pares": 6846,
+              "auc": 0.5501
+            }
+          },
+          "media_ponderada": 0.5269
+        },
+        "topo": {
+          "25": {
+            "k": 25,
+            "acertos": 2.0,
+            "precisao": 0.08,
+            "ic95": [
+              0.0222,
+              0.2497
+            ]
+          },
+          "50": {
+            "k": 50,
+            "acertos": 2.0,
+            "precisao": 0.04,
+            "ic95": [
+              0.011,
+              0.1346
+            ]
+          },
+          "100": {
+            "k": 100,
+            "acertos": 7.0,
+            "precisao": 0.07,
+            "ic95": [
+              0.0343,
+              0.1375
+            ]
+          },
+          "200": {
+            "k": 200,
+            "acertos": 13.0,
+            "precisao": 0.065,
+            "ic95": [
+              0.0384,
+              0.108
+            ]
+          }
+        }
+      },
+      "diferencas_auc": {
+        "B-A": {
+          "diferenca": 0.0076,
+          "ic95_bootstrap_pareado": [
+            -0.0081,
+            0.0242
+          ]
+        },
+        "C-A": {
+          "diferenca": 0.0351,
+          "ic95_bootstrap_pareado": [
+            0.0088,
+            0.0668
+          ]
+        },
+        "C-B": {
+          "diferenca": 0.0276,
+          "ic95_bootstrap_pareado": [
+            0.0089,
+            0.0517
+          ]
+        },
+        "B-fila_sem_sancao": {
+          "diferenca": 0.1699,
+          "ic95_bootstrap_pareado": [
+            0.1036,
+            0.2341
+          ]
+        },
+        "C-fila_com_sancao": {
+          "diferenca": 0.1142,
+          "ic95_bootstrap_pareado": [
+            0.049,
+            0.1799
+          ]
+        },
+        "B-n_contratos": {
+          "diferenca": 0.0004,
+          "ic95_bootstrap_pareado": [
+            -0.0392,
+            0.0368
+          ]
+        }
+      },
+      "diferencas_auc_dentro_das_faixas": {
+        "B-A": 0.0328,
+        "C-A": 0.0986,
+        "C-B": 0.0658,
+        "B-fila_sem_sancao": 0.1138,
+        "C-fila_com_sancao": 0.0801,
+        "B-n_contratos": 0.0613
+      },
+      "taxa_base": 0.0145
+    }
+  },
+  "coeficientes": {
+    "R5": {
+      "B": {
+        "referencia": "cnpj_divergente",
+        "pontos_da_referencia": 30.0,
+        "intercepto": -8.7443,
+        "variaveis": [
+          {
+            "variavel": "log1p_contratos",
+            "coef": 0.482,
+            "razao_chances": 1.6193,
+            "coef_padronizado": 0.5205,
+            "pontos_propostos": null
+          },
+          {
+            "variavel": "log1p_valor",
+            "coef": 0.2071,
+            "razao_chances": 1.23,
+            "coef_padronizado": 0.6138,
+            "pontos_propostos": null
+          },
+          {
+            "variavel": "cnpj_divergente",
+            "coef": 1.275,
+            "razao_chances": 3.5787,
+            "coef_padronizado": 0.0885,
+            "pontos_propostos": 30.0
+          },
+          {
+            "variavel": "contato_mesmo_orgao",
+            "coef": -0.8708,
+            "razao_chances": 0.4186,
+            "coef_padronizado": -0.2354,
+            "pontos_propostos": -20.4891
+          },
+          {
+            "variavel": "socio_mesmo_orgao",
+            "coef": 0.6084,
+            "razao_chances": 1.8374,
+            "coef_padronizado": 0.1225,
+            "pontos_propostos": 14.3142
+          },
+          {
+            "variavel": "valor_alto",
+            "coef": 0.092,
+            "razao_chances": 1.0964,
+            "coef_padronizado": 0.0247,
+            "pontos_propostos": 2.1644
+          },
+          {
+            "variavel": "valor_medio",
+            "coef": 0.3724,
+            "razao_chances": 1.4512,
+            "coef_padronizado": 0.0942,
+            "pontos_propostos": 8.7622
+          }
+        ],
+        "sem_variacao": []
+      },
+      "C": {
+        "referencia": "cnpj_divergente",
+        "pontos_da_referencia": 30.0,
+        "intercepto": -8.7482,
+        "variaveis": [
+          {
+            "variavel": "log1p_contratos",
+            "coef": 0.4734,
+            "razao_chances": 1.6055,
+            "coef_padronizado": 0.5112,
+            "pontos_propostos": null
+          },
+          {
+            "variavel": "log1p_valor",
+            "coef": 0.2075,
+            "razao_chances": 1.2306,
+            "coef_padronizado": 0.6151,
+            "pontos_propostos": null
+          },
+          {
+            "variavel": "cnpj_divergente",
+            "coef": 1.243,
+            "razao_chances": 3.466,
+            "coef_padronizado": 0.0863,
+            "pontos_propostos": 30.0
+          },
+          {
+            "variavel": "contato_mesmo_orgao",
+            "coef": -0.8346,
+            "razao_chances": 0.434,
+            "coef_padronizado": -0.2256,
+            "pontos_propostos": -20.1444
+          },
+          {
+            "variavel": "sancao_anterior",
+            "coef": 0.5683,
+            "razao_chances": 1.7653,
+            "coef_padronizado": 0.1184,
+            "pontos_propostos": 13.7164
+          },
+          {
+            "variavel": "socio_mesmo_orgao",
+            "coef": 0.6522,
+            "razao_chances": 1.9197,
+            "coef_padronizado": 0.1314,
+            "pontos_propostos": 15.7399
+          },
+          {
+            "variavel": "valor_alto",
+            "coef": -0.1074,
+            "razao_chances": 0.8981,
+            "coef_padronizado": -0.0288,
+            "pontos_propostos": -2.5926
+          },
+          {
+            "variavel": "valor_medio",
+            "coef": 0.2276,
+            "razao_chances": 1.2556,
+            "coef_padronizado": 0.0576,
+            "pontos_propostos": 5.4934
+          }
+        ],
+        "sem_variacao": []
+      }
+    },
+    "R1": {
+      "B": {
+        "referencia": "concorrente_ligado_contato",
+        "pontos_da_referencia": 30.0,
+        "intercepto": -7.9839,
+        "variaveis": [
+          {
+            "variavel": "log1p_contratos",
+            "coef": 0.4078,
+            "razao_chances": 1.5035,
+            "coef_padronizado": 0.4403,
+            "pontos_propostos": null
+          },
+          {
+            "variavel": "log1p_valor",
+            "coef": 0.196,
+            "razao_chances": 1.2166,
+            "coef_padronizado": 0.5811,
+            "pontos_propostos": null
+          },
+          {
+            "variavel": "cnpj_divergente",
+            "coef": 1.2039,
+            "razao_chances": 3.3332,
+            "coef_padronizado": 0.0836,
+            "pontos_propostos": 17.2574
+          },
+          {
+            "variavel": "concorrente_ligado_contato",
+            "coef": 2.0929,
+            "razao_chances": 8.1084,
+            "coef_padronizado": 0.1888,
+            "pontos_propostos": 30.0
+          },
+          {
+            "variavel": "contato_mesmo_orgao",
+            "coef": -1.153,
+            "razao_chances": 0.3157,
+            "coef_padronizado": -0.3117,
+            "pontos_propostos": -16.5278
+          },
+          {
+            "variavel": "escalada",
+            "coef": 0.6024,
+            "razao_chances": 1.8266,
+            "coef_padronizado": 0.0691,
+            "pontos_propostos": 8.6355
+          },
+          {
+            "variavel": "heterogeneo",
+            "coef": 0.1738,
+            "razao_chances": 1.1898,
+            "coef_padronizado": 0.0168,
+            "pontos_propostos": 2.4907
+          },
+          {
+            "variavel": "recem_aberta",
+            "coef": 0.7059,
+            "razao_chances": 2.0257,
+            "coef_padronizado": 0.1328,
+            "pontos_propostos": 10.1186
+          },
+          {
+            "variavel": "socio_mesmo_orgao",
+            "coef": 0.3803,
+            "razao_chances": 1.4627,
+            "coef_padronizado": 0.0766,
+            "pontos_propostos": 5.451
+          },
+          {
+            "variavel": "valor_alto",
+            "coef": -0.1563,
+            "razao_chances": 0.8553,
+            "coef_padronizado": -0.0419,
+            "pontos_propostos": -2.2404
+          },
+          {
+            "variavel": "valor_medio",
+            "coef": -0.1994,
+            "razao_chances": 0.8193,
+            "coef_padronizado": -0.0504,
+            "pontos_propostos": -2.8575
+          }
+        ],
+        "sem_variacao": []
+      },
+      "C": {
+        "referencia": "concorrente_ligado_contato",
+        "pontos_da_referencia": 30.0,
+        "intercepto": -8.0002,
+        "variaveis": [
+          {
+            "variavel": "log1p_contratos",
+            "coef": 0.3929,
+            "razao_chances": 1.4813,
+            "coef_padronizado": 0.4243,
+            "pontos_propostos": null
+          },
+          {
+            "variavel": "log1p_valor",
+            "coef": 0.198,
+            "razao_chances": 1.2189,
+            "coef_padronizado": 0.5869,
+            "pontos_propostos": null
+          },
+          {
+            "variavel": "cnpj_divergente",
+            "coef": 1.1907,
+            "razao_chances": 3.2892,
+            "coef_padronizado": 0.0826,
+            "pontos_propostos": 17.6247
+          },
+          {
+            "variavel": "concorrente_ligado_contato",
+            "coef": 2.0267,
+            "razao_chances": 7.5889,
+            "coef_padronizado": 0.1828,
+            "pontos_propostos": 30.0
+          },
+          {
+            "variavel": "contato_mesmo_orgao",
+            "coef": -1.1662,
+            "razao_chances": 0.3116,
+            "coef_padronizado": -0.3152,
+            "pontos_propostos": -17.2625
+          },
+          {
+            "variavel": "escalada",
+            "coef": 0.8206,
+            "razao_chances": 2.2719,
+            "coef_padronizado": 0.0941,
+            "pontos_propostos": 12.1475
+          },
+          {
+            "variavel": "heterogeneo",
+            "coef": 0.1129,
+            "razao_chances": 1.1195,
+            "coef_padronizado": 0.0109,
+            "pontos_propostos": 1.6712
+          },
+          {
+            "variavel": "recem_aberta",
+            "coef": 0.7356,
+            "razao_chances": 2.0867,
+            "coef_padronizado": 0.1383,
+            "pontos_propostos": 10.8882
+          },
+          {
+            "variavel": "sancao_anterior",
+            "coef": 0.7468,
+            "razao_chances": 2.1102,
+            "coef_padronizado": 0.1556,
+            "pontos_propostos": 11.0545
+          },
+          {
+            "variavel": "socio_mesmo_orgao",
+            "coef": 0.4506,
+            "razao_chances": 1.5693,
+            "coef_padronizado": 0.0908,
+            "pontos_propostos": 6.6703
+          },
+          {
+            "variavel": "valor_alto",
+            "coef": -0.4552,
+            "razao_chances": 0.6343,
+            "coef_padronizado": -0.1221,
+            "pontos_propostos": -6.7383
+          },
+          {
+            "variavel": "valor_medio",
+            "coef": -0.3852,
+            "razao_chances": 0.6803,
+            "coef_padronizado": -0.0975,
+            "pontos_propostos": -5.7022
+          }
+        ],
+        "sem_variacao": []
+      }
+    }
+  },
+  "avisos": [
+    "Os pontos propostos são proposta para o usuário decidir; este modelo mede, não entra na fila.",
+    "Poucos positivos por corte (dezenas): os intervalos são largos e a diferença entre modelos só vale se o IC não cruzar zero.",
+    "Rótulos medem punição, não fraude, e são piso. R5 junta sanção com motivo de fraude, responsabilização do Diário e CEIS/CNEP (a fonte d perde as vencidas).",
+    "O modo completo traz a foto atual da Receita (vazamento possível); --estrito usa só fatores cortáveis pela data.",
+    "Modelo B tira a família de sanção (sancao_vigente, sancao_anterior, sancao_outro_ente, condenada_lei_12846, socio_sancionado, sucede_sancionada); modelo C a mantém, e os fatores de histórico são em parte circulares com o rótulo.",
+    "Fatores com menos de 5 positivos-com-fator no treino ficam fora; lambda escolhido treinando em 2022 e avaliando a AUC em 2023.",
+    "Fila de referência: pontos do modo completo da matriz."
+  ]
+}

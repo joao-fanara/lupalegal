@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.27**, de 12/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.39**, de 12/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -1128,7 +1128,7 @@ Os dois são texto separado por ponto e vírgula, sem login, atualizados diariam
 - **O que entra.** Só comprimido e cápsula sem qualificador (orodispersível, revestido e de liberação prolongada ficam de fora), porque aí a unidade é inequívoca. O casamento é por princípio ativo (em qualquer ordem: "cloridrato de fluoxetina" = "fluoxetina cloridrato"), dose e forma, no mesmo ano. Linhas repetidas do BPS contam uma vez.
 - **As duas referências.** A **mediana nacional** do ano, só com 5 ou mais compras no BPS (com o 1º e o 3º quartis), e o **menor preço pago por outra contratação do Estado** no mesmo ano, com o órgão.
 - **Onde aparece.** Na ficha do contrato, todos os itens de medicamento casados daquele contrato. Na ficha da empresa, só as compras que ficaram 1,5 vez ou mais acima de uma das referências, as 20 de maior excesso estimado, com o resumo de quantas foram comparadas.
-- **Medição (medido em produção em 10/12/2026; o documento de medições não faz parte deste repositório).** Em 2019–2024, 2.416 compras casadas, R$ 20,7 milhões; ao preço mediano do BPS custariam R$ 19,1 milhões, e o Estado pagou 8,5% acima. 189 compras a 2 vezes a mediana ou mais, R$ 665 mil de excesso estimado. Só com 2022–2024 (09/12/2026) eram 1.517 compras e 12,7% acima. O caso mais forte compara com o próprio Estado: a Secretaria de Saúde comprou espironolactona e pregabalina a menos da metade do que outro órgão pagou no mesmo ano.
+- **Medição (10/12/2026, documento 18).** Em 2019–2024, 2.416 compras casadas, R$ 20,7 milhões; ao preço mediano do BPS custariam R$ 19,1 milhões, e o Estado pagou 8,5% acima. 189 compras a 2 vezes a mediana ou mais, R$ 665 mil de excesso estimado. Só com 2022–2024 (09/12/2026) eram 1.517 compras e 12,7% acima. O caso mais forte compara com o próprio Estado: a Secretaria de Saúde comprou espironolactona e pregabalina a menos da metade do que outro órgão pagou no mesmo ano.
 - **Limites.** O SIGA não informa a marca, e o BPS mistura genérico e marca; importação por falta do produto e compra pequena custam mais com razão legítima; o BPS só tem o que estados e municípios registraram; o ano é o da contratação, não o da entrega. Por isso é contexto e **fica fora do score**.
 
 ## 10. Fonte: PNCP

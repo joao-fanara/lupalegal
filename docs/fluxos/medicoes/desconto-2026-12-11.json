@@ -1,0 +1,96 @@
+{
+  "gerado_em": "2026-12-11T09:00:35-03:00",
+  "desenho": "docs/fluxos/18-medicoes.md (Desfecho contínuo: o par repetido paga menos desconto?, desenho registrado em 11/12/2026)",
+  "permutacoes": 2000,
+  "semente": "mt_srand(20261211 + 300 + índice do teste), uma vez por teste; ordem: primaria, F1, F2, S1, S2, E2",
+  "contagens": {
+    "licitacoes_universo": 19262,
+    "metade1": 9639,
+    "metade2": 9623,
+    "metade2_srp_N": 6498,
+    "metade2_srp_S": 3125,
+    "expostas_E1_metade2_srp_N": 187,
+    "expostas_E1_metade2_srp_S": 230,
+    "expostas_F1_metade2_srp_N": 3780,
+    "expostas_E2_srp_N": 2031,
+    "pares_repetidos": 702,
+    "pares_placebo": 27684,
+    "placebo_cortado_por_memoria": false,
+    "modalidades_casadas_em_S2": {
+      "Pregão Eletrônico - Lei 8.666": 5664,
+      "Pregão Eletrônico - 13.303/2016": 25
+    }
+  },
+  "testes": {
+    "primaria": {
+      "n_expostas": 181,
+      "n_controles": 2739,
+      "estratos_usados": 88,
+      "dif": -0.0326,
+      "p": 0.916,
+      "detectavel": 0.0696,
+      "mediana_r_expostas": 0.733,
+      "mediana_r_controles": 0.7913,
+      "dif_r_ponderada": -0.0197
+    },
+    "F1": {
+      "n_expostas": 3177,
+      "n_controles": 2713,
+      "estratos_usados": 135,
+      "dif": 0.0077,
+      "p": 0.3173,
+      "detectavel": 0.0427,
+      "mediana_r_expostas": 0.7616,
+      "mediana_r_controles": 0.9239,
+      "dif_r_ponderada": 0.0168
+    },
+    "F2": {
+      "n_expostas": 218,
+      "n_controles": 1342,
+      "estratos_usados": 102,
+      "dif": 0.0076,
+      "p": 0.3833,
+      "detectavel": 0.0709,
+      "mediana_r_expostas": 0.7377,
+      "mediana_r_controles": 0.8223,
+      "dif_r_ponderada": 0.0154
+    },
+    "S1": {
+      "n_expostas": 181,
+      "n_controles": 2672,
+      "estratos_usados": 88,
+      "dif": -0.0273,
+      "p": 0.8741,
+      "detectavel": 0.0663,
+      "mediana_r_expostas": 0.733,
+      "mediana_r_controles": 0.7832,
+      "dif_r_ponderada": -0.0176
+    },
+    "S2": {
+      "n_expostas": 174,
+      "n_controles": 2650,
+      "estratos_usados": 82,
+      "dif": -0.0324,
+      "p": 0.915,
+      "detectavel": 0.0691,
+      "mediana_r_expostas": 0.7323,
+      "mediana_r_controles": 0.7888,
+      "dif_r_ponderada": -0.019
+    },
+    "E2": {
+      "n_expostas": 2000,
+      "n_controles": 10853,
+      "estratos_usados": 193,
+      "dif": -0.0466,
+      "p": 1,
+      "detectavel": 0.0236,
+      "mediana_r_expostas": 0.719,
+      "mediana_r_controles": 0.8301,
+      "dif_r_ponderada": -0.0275
+    }
+  },
+  "regra_de_decisao": {
+    "leitura": "sem_efeito_detectavel",
+    "detectavel_da_primaria": 0.0696
+  }
+}

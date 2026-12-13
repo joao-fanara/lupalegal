@@ -36,6 +36,9 @@ flowchart TD
     P2 -- sim --> OCF
     P2 -- não --> P3{"3ª passada [COL-16]: uma raiz aparece no SIGA em 3+<br/>processos do nome, em mais da metade, sozinha no topo?"}
     P3 -- sim --> OCF
+    OCF --> AB{"4ª passada (por último, depois do SIGA) [COL-33]: a 1ª publicação do nome<br/>é anterior à abertura da raiz ligada na Receita?"}
+    AB -- sim --> DESF["O CNPJ do vínculo sai ('manual' nunca é tocado)"]
+    AB -- "não, mesmo dia ou sem abertura" --> FICA["O vínculo fica"]
 ```
 
 ## 17.2 Vínculos entre contratadas (Receita, computador do mantenedor)
@@ -83,6 +86,12 @@ flowchart TD
         s1 -. falha .-> s3["Mantém os dados anteriores"]
         s0["Download do SIGA falhou"] --> s4["Mantém os dados anteriores e ainda assim<br/>reconfere o CNPJ do texto com os titulares guardados [COL-31]"]
     end
+    subgraph LAN["SIGA, propostas e lances (cron diário, 600 licitações)"]
+        l1["Só licitação eletrônica sem coleta, com 'falha' ou coletada<br/>antes da homologação; mais recentes primeiro"] --> l2["Página de detalhe (sem CAPTCHA), 3 s entre páginas;<br/>só vale com 30 KB e os marcadores do layout [COL-34]"]
+        l2 -- "sem propostas" --> l3["'sem_dados' (dispensa, formato antigo)"]
+        l2 -- "página inválida (200 com erro)" --> l4["'falha': tenta de novo; não apaga o já coletado [COL-35]"]
+        l2 -- "5 erros seguidos" --> l5["Para a rodada; as não tentadas não são marcadas [COL-35]"]
+    end
     subgraph CGU["CGU (cron)"]
         g1["Só zip com cabeçalho e mínimo de linhas;<br/>CPF vira a máscara da Receita [COL-19]"]
     end
@@ -101,6 +110,27 @@ flowchart TD
         q2["CPF e identidade mascarados antes de gravar [COL-30]"]
     end
 ```
+
+**Lances do SIGA** (`tools/doerj_siga_lances.py`, migração 061, decisão do usuário de 09/12/2026). Fonte: a página de detalhe de cada licitação (`EditaisLicitacoes/detalhar.action`), sem login e sem CAPTCHA; o download dos anexos pede reCAPTCHA e não é usado. Não existe arquivo em massa. Guarda empresa, valor e ordem de cada proposta e lance por lote (`siga_lance`) e o controle por licitação (`siga_lance_coleta`); nome de pregoeiro e da equipe de apoio não é lido. A raiz do CNPJ só entra quando o nome normalizado é igual ao de um participante da mesma licitação (o banco guarda só o CNPJ do participante, então a razão da Receita e o nome dos contratos fazem o papel do nome; o zip do SIGA, que tem o nome, é usado na carga local). Frequência: 600 licitações por dia no cron (cerca de 30 min de relógio, parse de milissegundos, bem abaixo dos 120 s de CPU). Carga inicial das 32.603 eletrônicas (cerca de 27 h a 3 s por página) na máquina local, em partes e com retomada: `python tools/doerj_siga_lances.py --saida lances.jsonl --zip EDITAIS_E_LICITACOES.zip`; no servidor, `python tools/doerj_siga_lances.py --carregar-jsonl lances.jsonl`. O fator de score a partir dos lances ainda não existe (decisão pendente, ver [18-medicoes](18-medicoes.md)).
+
+**Preço de medicamento** (`tools/doerj_preco_medicamento.py`, migração 059, pedido do usuário de 09/12/2026). Contexto das fichas do contrato e da empresa, **fora do score**. Fontes: `ITENS_CONTRATOS.CSV` e `CONTRATOS.CSV` de dentro do `CONTRATOS.zip` do SIGA (subelemento 33903007) e as bases anuais compiladas do Banco de Preços em Saúde (xlsx do gov.br; só biblioteca padrão, o servidor não tem openpyxl). Regra, a do piloto de [18-medicoes](18-medicoes.md): forma exatamente COMPRIMIDO ou CAPSULA; chave = princípio ativo normalizado (sem acento, parênteses, sal, base e preposições, palavras ordenadas) + dose (G vira MG; a vírgula decimal da dose é lida inteira) + forma, no mesmo ano (BPS: ano da compra; SIGA: ano da Data Contratação); no BPS só vale descrição que case inteira com `<nome>, DOSAGEM|CONCENTRACAO: <n> <MG|G|MCG|UI>` e a compra repetida (mesma instituição, preço, quantidade e data) conta uma vez. Referência nacional: mediana com 5 ou mais compras. Referência do Estado: menor preço > 0 das OUTRAS contratações do SIGA na mesma chave e ano. Fica a linha com `bps_n >= 5` ou ao menos uma outra contratação do Estado. **200 não é sucesso:** o zip do SIGA e cada xlsx são conferidos (assinatura, cabeçalho, mínimo de linhas); base do BPS que falha vai para o aviso e a carga segue com as outras, mas sem nenhuma base, ou com o SIGA inválido, a tabela não é trocada (troca atômica por `preco_medicamento_novo`). As bases de 2019, 2020 e 2021 têm outro cabeçalho e hoje caem no aviso; só 2022 e 2023–2024 entram. `--medir` repete o cálculo sem banco e imprime os agregados. Ainda não está no cron.
+
+**Responsabilização de empresas, para o rótulo de fraude R5** (`tools/doerj_responsabilizacao.py`, migração 062, decisão do usuário de 09/12/2026; fontes em [fontes-rotulo-fraude](../indicios/fontes-rotulo-fraude.md)). Uma carga no cron, depois da CGU: os atos do Diário (todos os dias). Não entra no score: alimenta só o teste retroativo (`tools/teste_retroativo.php`, rótulo R5). O CGU-PJ (`CGUPJ.csv`) foi descartado em 09/12/2026: a coluna `Entidade` é o órgão público que conduz o processo, não a empresa investigada, e o arquivo não identifica a empresa (a carga casou 927 linhas com 12 raízes, todas de órgãos); a migração 063 apagou essas linhas.
+
+```mermaid
+flowchart TD
+    DI["Atos do Diário com<br/>'processo administrativo de responsabilização'"] --> CN{"CNPJ de dígitos válidos no texto? [COL-37]"}
+    CN -- sim --> RD["Uma linha por CNPJ; fase por palavras;<br/>data = publicação do ato"]
+    CN -- não --> SD["Não grava raiz (contado e informado)"]
+    RD --> R5["Teste retroativo, rótulo R5: evento na janela (T, T+24m]"]
+    SS["Sanção estadual (SIGA): só o MOTIVO conta, não o enquadramento"] --> R5
+    SF["Sanção federal (CEIS e CNEP): só o dispositivo legal de fraude [COL-39]"] --> R5
+    R5 --> EX{"Motivo 'Falha ou fraude na execução do contrato'<br/>ou processo arquivado/absolvido? [COL-38]"}
+    EX -- sim --> FR["Fora do R5 (o motivo misto conta só no R5b)"]
+    EX -- não --> DENT["Positivo do R5"]
+```
+
+Só empresa: nome de pessoa física nunca é gravado (do Diário só vai o nome com forma de razão social, ao lado do CNPJ).
 
 ## 17.5 Pontos para o auditor
 

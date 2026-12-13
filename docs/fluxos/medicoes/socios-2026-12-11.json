@@ -1,0 +1,1653 @@
+{
+    "gerado_em": "2026-12-11T01:27:09-03:00",
+    "desenho": "docs/fluxos/18-medicoes.md (Sócios de empresa punida)",
+    "janela_meses": 24,
+    "cortes": [
+        {
+            "corte": "2022-01-01",
+            "universo_total": 3565,
+            "com_fator": {
+                "socio_punida": 45,
+                "socio_punida_grave": 7,
+                "socio_punida_admin": 34,
+                "sucessora_socio": 6
+            },
+            "positivos": {
+                "R1": 46,
+                "R2": 119,
+                "R5": 29
+            },
+            "estratificado": {
+                "socios": {
+                    "R1": {
+                        "socio_punida": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 4,
+                                    "sem_pos": 5,
+                                    "sem_n": 1221
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 4,
+                                    "sem_pos": 8,
+                                    "sem_n": 805
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 14,
+                                    "sem_pos": 3,
+                                    "sem_n": 756
+                                },
+                                "10-29": {
+                                    "com_pos": 1,
+                                    "com_n": 12,
+                                    "sem_pos": 13,
+                                    "sem_n": 466
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 11,
+                                    "sem_pos": 16,
+                                    "sem_n": 272
+                                }
+                            },
+                            "mh": {
+                                "rr": 0.92079999999999995186072965225321240723133087158203125,
+                                "ic95": [
+                                    0.1308999999999999885869073068533907644450664520263671875,
+                                    6.477000000000000312638803734444081783294677734375
+                                ]
+                            }
+                        },
+                        "socio_punida_admin": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 5,
+                                    "sem_n": 1222
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 8,
+                                    "sem_n": 806
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 12,
+                                    "sem_pos": 3,
+                                    "sem_n": 758
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 7,
+                                    "sem_pos": 14,
+                                    "sem_n": 471
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 9,
+                                    "sem_pos": 16,
+                                    "sem_n": 274
+                                }
+                            },
+                            "mh": {
+                                "rr": null,
+                                "ic95": [
+                                    null,
+                                    null
+                                ]
+                            }
+                        },
+                        "socio_punida_grave": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 5,
+                                    "sem_n": 1225
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 1,
+                                    "sem_pos": 8,
+                                    "sem_n": 808
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 3,
+                                    "sem_n": 767
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 1,
+                                    "sem_pos": 14,
+                                    "sem_n": 477
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 16,
+                                    "sem_n": 281
+                                }
+                            },
+                            "mh": {
+                                "rr": null,
+                                "ic95": [
+                                    null,
+                                    null
+                                ]
+                            }
+                        },
+                        "sucessora_socio": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 1,
+                                    "sem_pos": 5,
+                                    "sem_n": 1224
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 8,
+                                    "sem_n": 807
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 3,
+                                    "sem_n": 767
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 14,
+                                    "sem_n": 478
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 16,
+                                    "sem_n": 283
+                                }
+                            },
+                            "mh": {
+                                "rr": null,
+                                "ic95": [
+                                    null,
+                                    null
+                                ]
+                            }
+                        }
+                    },
+                    "R2": {
+                        "socio_punida": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 4,
+                                    "sem_pos": 13,
+                                    "sem_n": 1221
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 4,
+                                    "sem_pos": 23,
+                                    "sem_n": 805
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 14,
+                                    "sem_pos": 18,
+                                    "sem_n": 756
+                                },
+                                "10-29": {
+                                    "com_pos": 2,
+                                    "com_n": 12,
+                                    "sem_pos": 27,
+                                    "sem_n": 466
+                                },
+                                "30+": {
+                                    "com_pos": 3,
+                                    "com_n": 11,
+                                    "sem_pos": 33,
+                                    "sem_n": 272
+                                }
+                            },
+                            "mh": {
+                                "rr": 1.9776000000000000245137243837234564125537872314453125,
+                                "ic95": [
+                                    0.87080000000000001847411112976260483264923095703125,
+                                    4.49120000000000008100187187665142118930816650390625
+                                ]
+                            }
+                        },
+                        "socio_punida_admin": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 13,
+                                    "sem_n": 1222
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 23,
+                                    "sem_n": 806
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 12,
+                                    "sem_pos": 18,
+                                    "sem_n": 758
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 7,
+                                    "sem_pos": 29,
+                                    "sem_n": 471
+                                },
+                                "30+": {
+                                    "com_pos": 2,
+                                    "com_n": 9,
+                                    "sem_pos": 34,
+                                    "sem_n": 274
+                                }
+                            },
+                            "mh": {
+                                "rr": 1.0172000000000001040945107888546772301197052001953125,
+                                "ic95": [
+                                    0.270899999999999974154007986726355738937854766845703125,
+                                    3.8193999999999999062083588796667754650115966796875
+                                ]
+                            }
+                        },
+                        "socio_punida_grave": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 13,
+                                    "sem_n": 1225
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 1,
+                                    "sem_pos": 23,
+                                    "sem_n": 808
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 18,
+                                    "sem_n": 767
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 1,
+                                    "sem_pos": 29,
+                                    "sem_n": 477
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 36,
+                                    "sem_n": 281
+                                }
+                            },
+                            "mh": {
+                                "rr": null,
+                                "ic95": [
+                                    null,
+                                    null
+                                ]
+                            }
+                        },
+                        "sucessora_socio": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 1,
+                                    "sem_pos": 13,
+                                    "sem_n": 1224
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 23,
+                                    "sem_n": 807
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 18,
+                                    "sem_n": 767
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 29,
+                                    "sem_n": 478
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 36,
+                                    "sem_n": 283
+                                }
+                            },
+                            "mh": {
+                                "rr": null,
+                                "ic95": [
+                                    null,
+                                    null
+                                ]
+                            }
+                        }
+                    },
+                    "R5": {
+                        "socio_punida": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 4,
+                                    "sem_pos": 3,
+                                    "sem_n": 1221
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 4,
+                                    "sem_pos": 3,
+                                    "sem_n": 805
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 14,
+                                    "sem_pos": 3,
+                                    "sem_n": 756
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 12,
+                                    "sem_pos": 7,
+                                    "sem_n": 466
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 11,
+                                    "sem_pos": 13,
+                                    "sem_n": 272
+                                }
+                            },
+                            "mh": {
+                                "rr": null,
+                                "ic95": [
+                                    null,
+                                    null
+                                ]
+                            }
+                        },
+                        "socio_punida_admin": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 3,
+                                    "sem_n": 1222
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 3,
+                                    "sem_n": 806
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 12,
+                                    "sem_pos": 3,
+                                    "sem_n": 758
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 7,
+                                    "sem_pos": 7,
+                                    "sem_n": 471
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 9,
+                                    "sem_pos": 13,
+                                    "sem_n": 274
+                                }
+                            },
+                            "mh": {
+                                "rr": null,
+                                "ic95": [
+                                    null,
+                                    null
+                                ]
+                            }
+                        },
+                        "socio_punida_grave": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 3,
+                                    "sem_n": 1225
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 1,
+                                    "sem_pos": 3,
+                                    "sem_n": 808
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 3,
+                                    "sem_n": 767
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 1,
+                                    "sem_pos": 7,
+                                    "sem_n": 477
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 13,
+                                    "sem_n": 281
+                                }
+                            },
+                            "mh": {
+                                "rr": null,
+                                "ic95": [
+                                    null,
+                                    null
+                                ]
+                            }
+                        },
+                        "sucessora_socio": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 1,
+                                    "sem_pos": 3,
+                                    "sem_n": 1224
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 3,
+                                    "sem_n": 807
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 3,
+                                    "sem_n": 767
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 7,
+                                    "sem_n": 478
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 13,
+                                    "sem_n": 283
+                                }
+                            },
+                            "mh": {
+                                "rr": null,
+                                "ic95": [
+                                    null,
+                                    null
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "corte": "2023-01-01",
+            "universo_total": 3870,
+            "com_fator": {
+                "socio_punida": 53,
+                "socio_punida_grave": 12,
+                "socio_punida_admin": 40,
+                "sucessora_socio": 7
+            },
+            "positivos": {
+                "R1": 47,
+                "R2": 116,
+                "R5": 37
+            },
+            "estratificado": {
+                "socios": {
+                    "R1": {
+                        "socio_punida": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 7,
+                                    "sem_pos": 8,
+                                    "sem_n": 1372
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 6,
+                                    "sem_pos": 5,
+                                    "sem_n": 865
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 10,
+                                    "sem_pos": 5,
+                                    "sem_n": 804
+                                },
+                                "10-29": {
+                                    "com_pos": 1,
+                                    "com_n": 13,
+                                    "sem_pos": 10,
+                                    "sem_n": 471
+                                },
+                                "30+": {
+                                    "com_pos": 1,
+                                    "com_n": 17,
+                                    "sem_pos": 17,
+                                    "sem_n": 305
+                                }
+                            },
+                            "mh": {
+                                "rr": 1.474299999999999943867123874952085316181182861328125,
+                                "ic95": [
+                                    0.368900000000000005684341886080801486968994140625,
+                                    5.8909000000000002472688720445148646831512451171875
+                                ]
+                            }
+                        },
+                        "socio_punida_admin": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 6,
+                                    "sem_pos": 8,
+                                    "sem_n": 1373
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 4,
+                                    "sem_pos": 5,
+                                    "sem_n": 867
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 7,
+                                    "sem_pos": 5,
+                                    "sem_n": 807
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 9,
+                                    "sem_pos": 11,
+                                    "sem_n": 475
+                                },
+                                "30+": {
+                                    "com_pos": 1,
+                                    "com_n": 14,
+                                    "sem_pos": 17,
+                                    "sem_n": 308
+                                }
+                            },
+                            "mh": {
+                                "rr": 0.91579999999999994741983755375258624553680419921875,
+                                "ic95": [
+                                    0.1292999999999999982680520815847557969391345977783203125,
+                                    6.48660000000000014352963262354023754596710205078125
+                                ]
+                            }
+                        },
+                        "socio_punida_grave": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 8,
+                                    "sem_n": 1376
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 5,
+                                    "sem_n": 869
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 5,
+                                    "sem_n": 814
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 11,
+                                    "sem_n": 482
+                                },
+                                "30+": {
+                                    "com_pos": 1,
+                                    "com_n": 5,
+                                    "sem_pos": 17,
+                                    "sem_n": 317
+                                }
+                            },
+                            "mh": {
+                                "rr": 2.909899999999999931077354631270281970500946044921875,
+                                "ic95": [
+                                    0.457899999999999973709918776876293122768402099609375,
+                                    18.4909999999999996589394868351519107818603515625
+                                ]
+                            }
+                        },
+                        "sucessora_socio": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 8,
+                                    "sem_n": 1377
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 5,
+                                    "sem_n": 869
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 5,
+                                    "sem_n": 811
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 11,
+                                    "sem_n": 484
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 18,
+                                    "sem_n": 322
+                                }
+                            },
+                            "mh": {
+                                "rr": null,
+                                "ic95": [
+                                    null,
+                                    null
+                                ]
+                            }
+                        }
+                    },
+                    "R2": {
+                        "socio_punida": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 1,
+                                    "com_n": 7,
+                                    "sem_pos": 14,
+                                    "sem_n": 1372
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 6,
+                                    "sem_pos": 10,
+                                    "sem_n": 865
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 10,
+                                    "sem_pos": 26,
+                                    "sem_n": 804
+                                },
+                                "10-29": {
+                                    "com_pos": 1,
+                                    "com_n": 13,
+                                    "sem_pos": 27,
+                                    "sem_n": 471
+                                },
+                                "30+": {
+                                    "com_pos": 4,
+                                    "com_n": 17,
+                                    "sem_pos": 33,
+                                    "sem_n": 305
+                                }
+                            },
+                            "mh": {
+                                "rr": 1.967000000000000081712414612411521375179290771484375,
+                                "ic95": [
+                                    0.9153999999999999914734871708787977695465087890625,
+                                    4.2263999999999999346300683100707828998565673828125
+                                ]
+                            }
+                        },
+                        "socio_punida_admin": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 1,
+                                    "com_n": 6,
+                                    "sem_pos": 14,
+                                    "sem_n": 1373
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 4,
+                                    "sem_pos": 10,
+                                    "sem_n": 867
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 7,
+                                    "sem_pos": 26,
+                                    "sem_n": 807
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 9,
+                                    "sem_pos": 28,
+                                    "sem_n": 475
+                                },
+                                "30+": {
+                                    "com_pos": 3,
+                                    "com_n": 14,
+                                    "sem_pos": 34,
+                                    "sem_n": 308
+                                }
+                            },
+                            "mh": {
+                                "rr": 1.6593999999999999861444166526780463755130767822265625,
+                                "ic95": [
+                                    0.65049999999999996713739847109536640346050262451171875,
+                                    4.23280000000000011795009413617663085460662841796875
+                                ]
+                            }
+                        },
+                        "socio_punida_grave": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 1,
+                                    "com_n": 3,
+                                    "sem_pos": 14,
+                                    "sem_n": 1376
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 10,
+                                    "sem_n": 869
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 26,
+                                    "sem_n": 814
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 28,
+                                    "sem_n": 482
+                                },
+                                "30+": {
+                                    "com_pos": 1,
+                                    "com_n": 5,
+                                    "sem_pos": 36,
+                                    "sem_n": 317
+                                }
+                            },
+                            "mh": {
+                                "rr": 2.722500000000000142108547152020037174224853515625,
+                                "ic95": [
+                                    0.7579000000000000181188397618825547397136688232421875,
+                                    9.779199999999999448618837050162255764007568359375
+                                ]
+                            }
+                        },
+                        "sucessora_socio": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 15,
+                                    "sem_n": 1377
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 10,
+                                    "sem_n": 869
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 26,
+                                    "sem_n": 811
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 28,
+                                    "sem_n": 484
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 37,
+                                    "sem_n": 322
+                                }
+                            },
+                            "mh": {
+                                "rr": null,
+                                "ic95": [
+                                    null,
+                                    null
+                                ]
+                            }
+                        }
+                    },
+                    "R5": {
+                        "socio_punida": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 7,
+                                    "sem_pos": 6,
+                                    "sem_n": 1372
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 6,
+                                    "sem_pos": 4,
+                                    "sem_n": 865
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 10,
+                                    "sem_pos": 6,
+                                    "sem_n": 804
+                                },
+                                "10-29": {
+                                    "com_pos": 1,
+                                    "com_n": 13,
+                                    "sem_pos": 4,
+                                    "sem_n": 471
+                                },
+                                "30+": {
+                                    "com_pos": 1,
+                                    "com_n": 17,
+                                    "sem_pos": 15,
+                                    "sem_n": 305
+                                }
+                            },
+                            "mh": {
+                                "rr": 1.8625000000000000444089209850062616169452667236328125,
+                                "ic95": [
+                                    0.46050000000000002042810365310288034379482269287109375,
+                                    7.5327999999999999403144101961515843868255615234375
+                                ]
+                            }
+                        },
+                        "socio_punida_admin": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 6,
+                                    "sem_pos": 6,
+                                    "sem_n": 1373
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 4,
+                                    "sem_pos": 4,
+                                    "sem_n": 867
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 7,
+                                    "sem_pos": 6,
+                                    "sem_n": 807
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 9,
+                                    "sem_pos": 5,
+                                    "sem_n": 475
+                                },
+                                "30+": {
+                                    "com_pos": 1,
+                                    "com_n": 14,
+                                    "sem_pos": 15,
+                                    "sem_n": 308
+                                }
+                            },
+                            "mh": {
+                                "rr": 1.1370999999999999996447286321199499070644378662109375,
+                                "ic95": [
+                                    0.1600000000000000033306690738754696212708950042724609375,
+                                    8.080799999999999982946974341757595539093017578125
+                                ]
+                            }
+                        },
+                        "socio_punida_grave": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 6,
+                                    "sem_n": 1376
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 4,
+                                    "sem_n": 869
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 6,
+                                    "sem_n": 814
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 5,
+                                    "sem_n": 482
+                                },
+                                "30+": {
+                                    "com_pos": 1,
+                                    "com_n": 5,
+                                    "sem_pos": 15,
+                                    "sem_n": 317
+                                }
+                            },
+                            "mh": {
+                                "rr": 3.5693000000000001392663762089796364307403564453125,
+                                "ic95": [
+                                    0.56369999999999997886135361113701947033405303955078125,
+                                    22.600899999999999323563315556384623050689697265625
+                                ]
+                            }
+                        },
+                        "sucessora_socio": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 6,
+                                    "sem_n": 1377
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 4,
+                                    "sem_n": 869
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 6,
+                                    "sem_n": 811
+                                },
+                                "10-29": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 5,
+                                    "sem_n": 484
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 16,
+                                    "sem_n": 322
+                                }
+                            },
+                            "mh": {
+                                "rr": null,
+                                "ic95": [
+                                    null,
+                                    null
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "corte": "2024-01-01",
+            "universo_total": 4425,
+            "com_fator": {
+                "socio_punida": 70,
+                "socio_punida_grave": 22,
+                "socio_punida_admin": 60,
+                "sucessora_socio": 9
+            },
+            "positivos": {
+                "R1": 64,
+                "R2": 142,
+                "R5": 36
+            },
+            "estratificado": {
+                "socios": {
+                    "R1": {
+                        "socio_punida": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 18,
+                                    "sem_pos": 7,
+                                    "sem_n": 1555
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 6,
+                                    "sem_pos": 11,
+                                    "sem_n": 1039
+                                },
+                                "4-9": {
+                                    "com_pos": 1,
+                                    "com_n": 11,
+                                    "sem_pos": 8,
+                                    "sem_n": 886
+                                },
+                                "10-29": {
+                                    "com_pos": 1,
+                                    "com_n": 18,
+                                    "sem_pos": 15,
+                                    "sem_n": 545
+                                },
+                                "30+": {
+                                    "com_pos": 2,
+                                    "com_n": 17,
+                                    "sem_pos": 19,
+                                    "sem_n": 330
+                                }
+                            },
+                            "mh": {
+                                "rr": 2.335500000000000131450406115618534386157989501953125,
+                                "ic95": [
+                                    0.88019999999999998241406728993752039968967437744140625,
+                                    6.19709999999999983089082888909615576267242431640625
+                                ]
+                            }
+                        },
+                        "socio_punida_admin": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 16,
+                                    "sem_pos": 7,
+                                    "sem_n": 1557
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 4,
+                                    "sem_pos": 11,
+                                    "sem_n": 1041
+                                },
+                                "4-9": {
+                                    "com_pos": 1,
+                                    "com_n": 9,
+                                    "sem_pos": 8,
+                                    "sem_n": 888
+                                },
+                                "10-29": {
+                                    "com_pos": 1,
+                                    "com_n": 17,
+                                    "sem_pos": 15,
+                                    "sem_n": 546
+                                },
+                                "30+": {
+                                    "com_pos": 2,
+                                    "com_n": 14,
+                                    "sem_pos": 19,
+                                    "sem_n": 333
+                                }
+                            },
+                            "mh": {
+                                "rr": 2.74509999999999987352339303470216691493988037109375,
+                                "ic95": [
+                                    1.0422000000000000152766688188421539962291717529296875,
+                                    7.23059999999999991615595718030817806720733642578125
+                                ]
+                            }
+                        },
+                        "socio_punida_grave": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 8,
+                                    "sem_pos": 7,
+                                    "sem_n": 1565
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 11,
+                                    "sem_n": 1043
+                                },
+                                "4-9": {
+                                    "com_pos": 1,
+                                    "com_n": 1,
+                                    "sem_pos": 8,
+                                    "sem_n": 896
+                                },
+                                "10-29": {
+                                    "com_pos": 1,
+                                    "com_n": 5,
+                                    "sem_pos": 15,
+                                    "sem_n": 558
+                                },
+                                "30+": {
+                                    "com_pos": 2,
+                                    "com_n": 6,
+                                    "sem_pos": 19,
+                                    "sem_n": 341
+                                }
+                            },
+                            "mh": {
+                                "rr": 7.50100000000000033395508580724708735942840576171875,
+                                "ic95": [
+                                    3.115899999999999891997504164464771747589111328125,
+                                    18.057700000000000528643795405514538288116455078125
+                                ]
+                            }
+                        },
+                        "sucessora_socio": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 7,
+                                    "sem_n": 1570
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 1,
+                                    "sem_pos": 11,
+                                    "sem_n": 1044
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 9,
+                                    "sem_n": 894
+                                },
+                                "10-29": {
+                                    "com_pos": 1,
+                                    "com_n": 2,
+                                    "sem_pos": 15,
+                                    "sem_n": 561
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 21,
+                                    "sem_n": 347
+                                }
+                            },
+                            "mh": {
+                                "rr": 9.2897999999999996134647517465054988861083984375,
+                                "ic95": [
+                                    1.6372999999999999776179038235568441450595855712890625,
+                                    52.70830000000000126192389870993793010711669921875
+                                ]
+                            }
+                        }
+                    },
+                    "R2": {
+                        "socio_punida": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 2,
+                                    "com_n": 18,
+                                    "sem_pos": 14,
+                                    "sem_n": 1555
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 6,
+                                    "sem_pos": 17,
+                                    "sem_n": 1039
+                                },
+                                "4-9": {
+                                    "com_pos": 2,
+                                    "com_n": 11,
+                                    "sem_pos": 27,
+                                    "sem_n": 886
+                                },
+                                "10-29": {
+                                    "com_pos": 3,
+                                    "com_n": 18,
+                                    "sem_pos": 38,
+                                    "sem_n": 545
+                                },
+                                "30+": {
+                                    "com_pos": 5,
+                                    "com_n": 17,
+                                    "sem_pos": 34,
+                                    "sem_n": 330
+                                }
+                            },
+                            "mh": {
+                                "rr": 3.3467999999999999971578290569595992565155029296875,
+                                "ic95": [
+                                    1.970099999999999962341235004714690148830413818359375,
+                                    5.6853999999999995651478457148186862468719482421875
+                                ]
+                            }
+                        },
+                        "socio_punida_admin": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 2,
+                                    "com_n": 16,
+                                    "sem_pos": 14,
+                                    "sem_n": 1557
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 4,
+                                    "sem_pos": 17,
+                                    "sem_n": 1041
+                                },
+                                "4-9": {
+                                    "com_pos": 2,
+                                    "com_n": 9,
+                                    "sem_pos": 27,
+                                    "sem_n": 888
+                                },
+                                "10-29": {
+                                    "com_pos": 3,
+                                    "com_n": 17,
+                                    "sem_pos": 38,
+                                    "sem_n": 546
+                                },
+                                "30+": {
+                                    "com_pos": 4,
+                                    "com_n": 14,
+                                    "sem_pos": 35,
+                                    "sem_n": 333
+                                }
+                            },
+                            "mh": {
+                                "rr": 3.52470000000000016626700016786344349384307861328125,
+                                "ic95": [
+                                    2.0381000000000000227373675443232059478759765625,
+                                    6.09550000000000036237679523765109479427337646484375
+                                ]
+                            }
+                        },
+                        "socio_punida_grave": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 1,
+                                    "com_n": 8,
+                                    "sem_pos": 15,
+                                    "sem_n": 1565
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 17,
+                                    "sem_n": 1043
+                                },
+                                "4-9": {
+                                    "com_pos": 1,
+                                    "com_n": 1,
+                                    "sem_pos": 28,
+                                    "sem_n": 896
+                                },
+                                "10-29": {
+                                    "com_pos": 2,
+                                    "com_n": 5,
+                                    "sem_pos": 39,
+                                    "sem_n": 558
+                                },
+                                "30+": {
+                                    "com_pos": 2,
+                                    "com_n": 6,
+                                    "sem_pos": 37,
+                                    "sem_n": 341
+                                }
+                            },
+                            "mh": {
+                                "rr": 5.275800000000000267164068645797669887542724609375,
+                                "ic95": [
+                                    2.705600000000000004973799150320701301097869873046875,
+                                    10.2875999999999994116706147906370460987091064453125
+                                ]
+                            }
+                        },
+                        "sucessora_socio": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 16,
+                                    "sem_n": 1570
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 1,
+                                    "sem_pos": 17,
+                                    "sem_n": 1044
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 29,
+                                    "sem_n": 894
+                                },
+                                "10-29": {
+                                    "com_pos": 2,
+                                    "com_n": 2,
+                                    "sem_pos": 39,
+                                    "sem_n": 561
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 39,
+                                    "sem_n": 347
+                                }
+                            },
+                            "mh": {
+                                "rr": 7.05909999999999993036681189551018178462982177734375,
+                                "ic95": [
+                                    2.566199999999999814548345966613851487636566162109375,
+                                    19.4181999999999987949195201508700847625732421875
+                                ]
+                            }
+                        }
+                    },
+                    "R5": {
+                        "socio_punida": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 18,
+                                    "sem_pos": 6,
+                                    "sem_n": 1555
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 6,
+                                    "sem_pos": 5,
+                                    "sem_n": 1039
+                                },
+                                "4-9": {
+                                    "com_pos": 1,
+                                    "com_n": 11,
+                                    "sem_pos": 5,
+                                    "sem_n": 886
+                                },
+                                "10-29": {
+                                    "com_pos": 3,
+                                    "com_n": 18,
+                                    "sem_pos": 7,
+                                    "sem_n": 545
+                                },
+                                "30+": {
+                                    "com_pos": 1,
+                                    "com_n": 17,
+                                    "sem_pos": 8,
+                                    "sem_n": 330
+                                }
+                            },
+                            "mh": {
+                                "rr": 6.25349999999999983657517077517695724964141845703125,
+                                "ic95": [
+                                    2.48430000000000017479351299698464572429656982421875,
+                                    15.7416000000000000369482222595252096652984619140625
+                                ]
+                            }
+                        },
+                        "socio_punida_admin": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 16,
+                                    "sem_pos": 6,
+                                    "sem_n": 1557
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 4,
+                                    "sem_pos": 5,
+                                    "sem_n": 1041
+                                },
+                                "4-9": {
+                                    "com_pos": 1,
+                                    "com_n": 9,
+                                    "sem_pos": 5,
+                                    "sem_n": 888
+                                },
+                                "10-29": {
+                                    "com_pos": 3,
+                                    "com_n": 17,
+                                    "sem_pos": 7,
+                                    "sem_n": 546
+                                },
+                                "30+": {
+                                    "com_pos": 1,
+                                    "com_n": 14,
+                                    "sem_pos": 8,
+                                    "sem_n": 333
+                                }
+                            },
+                            "mh": {
+                                "rr": 7.312599999999999766941982670687139034271240234375,
+                                "ic95": [
+                                    2.908399999999999874233935770462267100811004638671875,
+                                    18.38609999999999899955582804977893829345703125
+                                ]
+                            }
+                        },
+                        "socio_punida_grave": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 8,
+                                    "sem_pos": 6,
+                                    "sem_n": 1565
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 2,
+                                    "sem_pos": 5,
+                                    "sem_n": 1043
+                                },
+                                "4-9": {
+                                    "com_pos": 0,
+                                    "com_n": 1,
+                                    "sem_pos": 6,
+                                    "sem_n": 896
+                                },
+                                "10-29": {
+                                    "com_pos": 2,
+                                    "com_n": 5,
+                                    "sem_pos": 8,
+                                    "sem_n": 558
+                                },
+                                "30+": {
+                                    "com_pos": 1,
+                                    "com_n": 6,
+                                    "sem_pos": 8,
+                                    "sem_n": 341
+                                }
+                            },
+                            "mh": {
+                                "rr": 11.5751000000000008327560863108374178409576416015625,
+                                "ic95": [
+                                    3.880999999999999783284465593169443309307098388671875,
+                                    34.52210000000000178488335222937166690826416015625
+                                ]
+                            }
+                        },
+                        "sucessora_socio": {
+                            "faixas": {
+                                "1": {
+                                    "com_pos": 0,
+                                    "com_n": 3,
+                                    "sem_pos": 6,
+                                    "sem_n": 1570
+                                },
+                                "2-3": {
+                                    "com_pos": 0,
+                                    "com_n": 1,
+                                    "sem_pos": 5,
+                                    "sem_n": 1044
+                                },
+                                "4-9": {
+                                    "com_pos": 1,
+                                    "com_n": 3,
+                                    "sem_pos": 5,
+                                    "sem_n": 894
+                                },
+                                "10-29": {
+                                    "com_pos": 1,
+                                    "com_n": 2,
+                                    "sem_pos": 9,
+                                    "sem_n": 561
+                                },
+                                "30+": {
+                                    "com_pos": 0,
+                                    "com_n": 0,
+                                    "sem_pos": 9,
+                                    "sem_n": 347
+                                }
+                            },
+                            "mh": {
+                                "rr": 30.70009999999999905639924691058695316314697265625,
+                                "ic95": [
+                                    9.0739999999999998436805981327779591083526611328125,
+                                    103.867400000000003501554601825773715972900390625
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "estratificado_somado": {
+        "socios": {
+            "R1": {
+                "socio_punida": {
+                    "rr": 1.6828000000000000735411731511703692376613616943359375,
+                    "ic95": [
+                        0.80379999999999995896615700985421426594257354736328125,
+                        3.523000000000000131450406115618534386157989501953125
+                    ]
+                },
+                "socio_punida_admin": {
+                    "rr": 1.4833000000000000628830321147688664495944976806640625,
+                    "ic95": [
+                        0.62039999999999995150545828437316231429576873779296875,
+                        3.54619999999999979678477757261134684085845947265625
+                    ]
+                },
+                "socio_punida_grave": {
+                    "rr": 4.7980000000000000426325641456060111522674560546875,
+                    "ic95": [
+                        2.12460000000000004405364961712621152400970458984375,
+                        10.835300000000000153477230924181640148162841796875
+                    ]
+                },
+                "sucessora_socio": {
+                    "rr": 5.40599999999999969446662362315692007541656494140625,
+                    "ic95": [
+                        0.86439999999999994617638776617241092026233673095703125,
+                        33.81099999999999994315658113919198513031005859375
+                    ]
+                }
+            },
+            "R2": {
+                "socio_punida": {
+                    "rr": 2.5114000000000000767386154620908200740814208984375,
+                    "ic95": [
+                        1.7085999999999998966160319469054229557514190673828125,
+                        3.6913999999999997925215211580507457256317138671875
+                    ]
+                },
+                "socio_punida_admin": {
+                    "rr": 2.2705999999999999516830939683131873607635498046875,
+                    "ic95": [
+                        1.4504999999999999005240169935859739780426025390625,
+                        3.554399999999999781863380121649242937564849853515625
+                    ]
+                },
+                "socio_punida_grave": {
+                    "rr": 3.493799999999999794653149365331046283245086669921875,
+                    "ic95": [
+                        1.8781000000000001026734253173344768583774566650390625,
+                        6.49960000000000004405364961712621152400970458984375
+                    ]
+                },
+                "sucessora_socio": {
+                    "rr": 3.555800000000000071764816311770118772983551025390625,
+                    "ic95": [
+                        1.0580000000000000515143483426072634756565093994140625,
+                        11.950900000000000744648787076584994792938232421875
+                    ]
+                }
+            },
+            "R5": {
+                "socio_punida": {
+                    "rr": 2.63600000000000012079226507921703159809112548828125,
+                    "ic95": [
+                        1.2392000000000000792255150372511707246303558349609375,
+                        5.6073000000000003950617610826157033443450927734375
+                    ]
+                },
+                "socio_punida_admin": {
+                    "rr": 2.786799999999999943867123874952085316181182861328125,
+                    "ic95": [
+                        1.2365999999999999214850276985089294612407684326171875,
+                        6.28019999999999978257392285740934312343597412109375
+                    ]
+                },
+                "socio_punida_grave": {
+                    "rr": 6.04000000000000003552713678800500929355621337890625,
+                    "ic95": [
+                        2.351900000000000101607611213694326579570770263671875,
+                        15.5115999999999996106225808034650981426239013671875
+                    ]
+                },
+                "sucessora_socio": {
+                    "rr": 15.75880000000000080717654782347381114959716796875,
+                    "ic95": [
+                        4.28179999999999960635932438890449702739715576171875,
+                        57.99900000000000233058017329312860965728759765625
+                    ]
+                }
+            }
+        }
+    },
+    "aviso": "estratificado_somado: a mesma empresa pode estar em mais de um corte, então o intervalo somado é otimista (estreito demais)."
+}

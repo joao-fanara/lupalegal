@@ -1,0 +1,85 @@
+{
+  "gerado_em": "2026-12-11T12:58:55-03:00",
+  "desenho": "docs/fluxos/18-medicoes.md (Desfecho contínuo: o par repetido concentra vitórias por órgão?, desenho registrado em 11/12/2026)",
+  "permutacoes": 2000,
+  "semente": "mt_srand(20261211 + 400 + índice do teste), uma vez por teste; ordem: primaria, F1, F2, S1, S2, S3",
+  "contagens": {
+    "licitacoes_participante_metade1": 12672,
+    "licitacoes_participante_metade2": 12587,
+    "empresas_no_universo": 1372,
+    "expostas_E1": 370,
+    "expostas_F1": 641,
+    "expostas_S1_limiar3": 249,
+    "empresas_S3_5mais_vitorias": 789,
+    "pares_repetidos": 702,
+    "pares_repetidos_limiar3": 353,
+    "pares_placebo": 27684,
+    "placebo_cortado_por_memoria": false
+  },
+  "testes": {
+    "primaria": {
+      "n_expostas": 369,
+      "n_controles": 1002,
+      "estratos_usados": 15,
+      "dif": -0.0453,
+      "p": 0.966,
+      "detectavel": 0.0692,
+      "mediana_expostas": 0.0453,
+      "mediana_controles": 0.1141
+    },
+    "F1": {
+      "n_expostas": 641,
+      "n_controles": 730,
+      "estratos_usados": 15,
+      "dif": 0.0318,
+      "p": 0.0325,
+      "detectavel": 0.0468,
+      "mediana_expostas": 0.1215,
+      "mediana_controles": 0.0756
+    },
+    "F2": {
+      "n_expostas": 369,
+      "n_controles": 1002,
+      "estratos_usados": 15,
+      "dif": 0.0523,
+      "p": 0.0205,
+      "detectavel": 0.0712,
+      "mediana_expostas": 0.2634,
+      "mediana_controles": 0.2369
+    },
+    "S1": {
+      "n_expostas": 249,
+      "n_controles": 1122,
+      "estratos_usados": 15,
+      "dif": -0.0433,
+      "p": 0.951,
+      "detectavel": 0.0737,
+      "mediana_expostas": 0.0343,
+      "mediana_controles": 0.1111
+    },
+    "S2": {
+      "n_expostas": 369,
+      "n_controles": 1002,
+      "estratos_usados": 15,
+      "dif": 0.0263,
+      "p": 0.1444,
+      "detectavel": 0.0698,
+      "mediana_expostas": 0.4474,
+      "mediana_controles": 0.4545
+    },
+    "S3": {
+      "n_expostas": 302,
+      "n_controles": 486,
+      "estratos_usados": 11,
+      "dif": -0.067,
+      "p": 0.9905,
+      "detectavel": 0.0837,
+      "mediana_expostas": 0.0342,
+      "mediana_controles": 0.0801
+    }
+  },
+  "regra_de_decisao": {
+    "leitura": "sem_efeito_detectavel",
+    "detectavel_da_primaria": 0.0692
+  }
+}

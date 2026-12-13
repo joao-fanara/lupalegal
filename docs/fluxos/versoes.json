@@ -1,0 +1,511 @@
+{
+ "descricao": "Diário das versões da lógica do score (marcador regras-fp-N em Empresas::versaoRiscos). Cada mudança de regra ou peso que muda o resultado sem mudar os dados ganha uma versão nova e uma entrada aqui; tests/test_versoes_logica.py falha se o marcador do código não tiver entrada. origem: falso_positivo (FP N em docs/falsos-positivos.md), lacuna (A N na mesma página), decisao_usuario, calibragem. commit null: ainda não commitado, ou commit do repositório de origem, cujo histórico não faz parte deste repositório (porte de 12/12/2026). retrato: docs/fluxos/retratos/<versao>.json, contagem agregada do score depois da publicação (null quando não foi gravado na época). pesos: os pesos em vigor a partir da versão (empresa e contrato); o teste exige que os da última versão sejam iguais aos do código, então mudar um peso sem nova entrada no diário quebra o CI. Para criar ou atualizar a entrada: python tools/versoes_logica.py \"o que mudou\".",
+ "versoes": [
+  {
+   "versao": "regras-fp-2",
+   "data": "2026-11-26",
+   "commit": null,
+   "origem": [
+    "lacuna"
+   ],
+   "referencias": [
+    "A2",
+    "A3",
+    "A6"
+   ],
+   "fatores": [
+    "fracionamento",
+    "prazo_curto",
+    "aditivo_apos_fim"
+   ],
+   "mudanca": "Fracionamento de obras, aditivo sem número e casamento do prazo curto com a compra do PNCP também por objeto ou valor.",
+   "medicao": null,
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-3",
+   "data": "2026-11-26",
+   "commit": null,
+   "origem": [
+    "calibragem",
+    "decisao_usuario"
+   ],
+   "referencias": [
+    "docs/indicios/README.md, calibragens 1 a 5"
+   ],
+   "fatores": [
+    "situacao",
+    "vigencia_longa",
+    "emergencial_irregular",
+    "heterogeneo",
+    "socio_sancionado"
+   ],
+   "mudanca": "Situação com data de referência, vigência por regime, emergencial irregular, heterogêneo com mínimo de 20, sócio sancionado só administrador.",
+   "medicao": null,
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-4",
+   "data": "2026-11-26",
+   "commit": null,
+   "origem": [
+    "falso_positivo"
+   ],
+   "referencias": [
+    "ADI 6890"
+   ],
+   "fatores": [
+    "emergencial_irregular"
+   ],
+   "mudanca": "Emergencial recontratado só pelo mesmo objeto e com prazo total acima do legal.",
+   "medicao": null,
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-5",
+   "data": "2026-11-26",
+   "commit": null,
+   "origem": [
+    "falso_positivo"
+   ],
+   "referencias": [],
+   "fatores": [
+    "emergencial_irregular"
+   ],
+   "mudanca": "Elos do encadeamento a 90 dias ou mais um do outro; ente público fora.",
+   "medicao": null,
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-6",
+   "data": "2026-11-26",
+   "commit": null,
+   "origem": [
+    "lacuna"
+   ],
+   "referencias": [
+    "A8"
+   ],
+   "fatores": [],
+   "mudanca": "A fila inclui as contratadas do SIGA sem contrato lido no Diário (origem siga). Pesos e fatores não mudam; muda o universo.",
+   "medicao": "11.305 das 14.625 raízes do SIGA não eram avaliadas, 162 delas sancionadas.",
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-7",
+   "data": "2026-11-26",
+   "commit": null,
+   "origem": [
+    "falso_positivo"
+   ],
+   "referencias": [
+    "FP 18"
+   ],
+   "fatores": [
+    "recem_aberta"
+   ],
+   "mudanca": "Recém-aberta só com abertura antes do primeiro ato.",
+   "medicao": null,
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-8",
+   "data": "2026-11-26",
+   "commit": null,
+   "origem": [
+    "decisao_usuario"
+   ],
+   "referencias": [
+    "FP 19"
+   ],
+   "fatores": [
+    "condenada_lei_12846"
+   ],
+   "mudanca": "Fator novo: registro no CNEP (Lei 12.846), 25 pontos, no grupo das sanções.",
+   "medicao": "38 empresas; as 11 multadas pela CGE-RJ na fila passaram de baixo para médio ou alto.",
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-9",
+   "data": "2026-12-08",
+   "commit": null,
+   "origem": [
+    "falso_positivo",
+    "decisao_usuario"
+   ],
+   "referencias": [
+    "FP 25",
+    "decisão 5"
+   ],
+   "fatores": [
+    "fracionamento",
+    "valor_alto",
+    "valor_medio"
+   ],
+   "mudanca": "Fracionamento por ramo, igualdade no teto e raízes ligadas por dono; valor fora da soma; nível alto exige convergência de duas perguntas ou violação objetiva.",
+   "medicao": null,
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-10",
+   "data": "2026-12-08",
+   "commit": null,
+   "origem": [
+    "decisao_usuario"
+   ],
+   "referencias": [
+    "FP 26",
+    "decisões 8 e 9"
+   ],
+   "fatores": [
+    "sucessao",
+    "ex_servidor",
+    "cnpj_divergente",
+    "rescindido",
+    "empresa_alto",
+    "empresa_medio"
+   ],
+   "mudanca": "Viram contexto, peso 0.",
+   "medicao": null,
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-11",
+   "data": "2026-12-08",
+   "commit": null,
+   "origem": [
+    "decisao_usuario"
+   ],
+   "referencias": [
+    "FP 27"
+   ],
+   "fatores": [
+    "sancionada_na_assinatura"
+   ],
+   "mudanca": "Peso 50: violação objetiva basta sozinha para o nível alto.",
+   "medicao": "Depois de regras-fp-10, contratos em nível alto caíram de 36 para 0.",
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-12",
+   "data": "2026-12-08",
+   "commit": null,
+   "origem": [
+    "decisao_usuario"
+   ],
+   "referencias": [
+    "FP 28",
+    "docs/indicios/f5-retroativo.md"
+   ],
+   "fatores": [
+    "dispensa_em_serie"
+   ],
+   "mudanca": "Fator novo dispensa_em_serie (empresa 20, contrato 25); 13.979 como contratação direta; contrato só do SIGA na fila de contratos.",
+   "medicao": "O SIGA marca só 322 contratos como emergenciais; a recontratação semestral aparece como Dispensa - Especial.",
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-13",
+   "data": "2026-12-08",
+   "commit": null,
+   "origem": [
+    "falso_positivo"
+   ],
+   "referencias": [
+    "FP 29"
+   ],
+   "fatores": [
+    "dispensa_em_serie",
+    "emergencial_irregular"
+   ],
+   "mudanca": "Frases-padrão do SIGA não casam como mesmo objeto.",
+   "medicao": "Dispensa em série 117 → 115 empresas, 539 → 530 contratos.",
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-14",
+   "data": "2026-12-08",
+   "commit": null,
+   "origem": [
+    "falso_positivo"
+   ],
+   "referencias": [
+    "FP 30"
+   ],
+   "fatores": [
+    "sancao_vigente"
+   ],
+   "mudanca": "O detalhe mostra a sanção que impede há mais tempo e conta as demais. Pontos e nível não mudam.",
+   "medicao": null,
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-15",
+   "data": "2026-12-08",
+   "commit": null,
+   "origem": [
+    "decisao_usuario"
+   ],
+   "referencias": [],
+   "fatores": [
+    "prorrogacoes_curtas"
+   ],
+   "mudanca": "Fator novo prorrogacoes_curtas (contrato 10).",
+   "medicao": null,
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-16",
+   "data": "2026-12-08",
+   "commit": null,
+   "origem": [
+    "falso_positivo"
+   ],
+   "referencias": [
+    "FP 31"
+   ],
+   "fatores": [
+    "sancionada_na_assinatura"
+   ],
+   "mudanca": "Termo de rescisão sozinho não é assinatura.",
+   "medicao": null,
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-17",
+   "data": "2026-12-08",
+   "commit": null,
+   "origem": [
+    "falso_positivo"
+   ],
+   "referencias": [
+    "FP 32",
+    "docs/indicios/aditivos-pelo-contrato-citado.md"
+   ],
+   "fatores": [
+    "aditivo_apos_fim"
+   ],
+   "mudanca": "Aditivos sem número juntados pelo contrato citado; aditivo após o fim só compara com o anterior que tem fim lido.",
+   "medicao": null,
+   "retrato": null
+  },
+  {
+   "versao": "regras-fp-18",
+   "data": "2026-12-08",
+   "commit": null,
+   "origem": [
+    "lacuna"
+   ],
+   "referencias": [
+    "A7",
+    "docs/indicios/prazo-curto-servicos.md"
+   ],
+   "fatores": [
+    "prazo_curto"
+   ],
+   "mudanca": "Pregão só de serviço (itens do PNCP) usa mínimo de 10 dias úteis.",
+   "medicao": "118 contratos com prazo_curto depois da publicação.",
+   "retrato": "regras-fp-18"
+  },
+  {
+   "versao": "regras-fp-19",
+   "data": "2026-12-08",
+   "commit": null,
+   "origem": [
+    "decisao_usuario"
+   ],
+   "referencias": [
+    "docs/indicios/frentes-2026-12-08.md",
+    "docs/fluxos/18-medicoes.md"
+   ],
+   "fatores": [
+    "capital_irrisorio"
+   ],
+   "mudanca": "Fator novo capital_irrisorio (empresa 10): capital abaixo de 1% do maior contrato de R$ 1 milhão ou mais, só sociedade empresária.",
+   "medicao": "102 sociedades empresárias abaixo de 1% (docs/fluxos/medicoes/capital.json). Na publicação: 102 empresas marcadas, fila de 2.668 para 2.738, alto 17 → 18, médio 352 → 363.",
+   "retrato": "regras-fp-19",
+   "pesos": {
+    "empresa": {
+     "sancao_vigente": 30,
+     "condenada_lei_12846": 25,
+     "sancao_outro_ente": 15,
+     "sancao_anterior": 10,
+     "socio_sancionado": 20,
+     "sucede_sancionada": 30,
+     "sucessao": 0,
+     "servidor_mesmo": 25,
+     "servidor": 12,
+     "ex_servidor": 0,
+     "socio_mesmo_orgao": 15,
+     "contato_mesmo_orgao": 8,
+     "recem_aberta": 12,
+     "capital_irrisorio": 10,
+     "situacao": 15,
+     "cnpj_divergente": 0,
+     "valor_alto": 0,
+     "valor_medio": 0,
+     "fracionamento": 20,
+     "concentracao": 10,
+     "escalada": 10,
+     "heterogeneo": 8,
+     "dispensa_em_serie": 20
+    },
+    "contrato": {
+     "sancionada_na_assinatura": 50,
+     "empresa_alto": 0,
+     "empresa_medio": 0,
+     "emergencial_irregular": 25,
+     "emergencial": 15,
+     "contratacao_direta": 8,
+     "aditivo_apos_fim": 15,
+     "pago_acima": 15,
+     "vigencia_longa": 8,
+     "muitos_aditivos": 8,
+     "prorrogacoes_curtas": 10,
+     "rescindido": 0,
+     "valor_alto": 0,
+     "valor_medio": 0,
+     "prazo_curto": 15,
+     "dispensa_em_serie": 25
+    }
+   }
+  },
+  {
+   "versao": "regras-fp-20",
+   "data": "2026-12-09",
+   "commit": null,
+   "origem": [
+    "decisao_usuario"
+   ],
+   "referencias": [
+    "docs/indicios/frentes-2026-12-08.md",
+    "docs/fluxos/18-medicoes.md"
+   ],
+   "fatores": [
+    "concorrente_ligado_contato",
+    "concorrente_ligado_dono",
+    "proposta_unica"
+   ],
+   "mudanca": "Fatores concorrente_ligado_dono (25), concorrente_ligado_contato (contexto) e proposta_unica (5), dos participantes do SIGA",
+   "medicao": "Na publicação (09/12/2026): concorrente_ligado_dono em 83 empresas e 59 contratos; concorrente_ligado_contato (contexto) em 61 empresas e 8 contratos; proposta_unica em 2.039 contratos. Empresas alto 18 → 27, médio 363 → 415; contratos médio 603 → 668, fila de contratos 9.127 → 11.106 (a maior parte entra em baixo só com proposta_unica). Recálculo: 24 s de relógio, 6,9 s de CPU, pico de 219 MB.",
+   "retrato": "regras-fp-20",
+   "pesos": {
+    "empresa": {
+     "sancao_vigente": 30,
+     "condenada_lei_12846": 25,
+     "sancao_outro_ente": 15,
+     "sancao_anterior": 10,
+     "socio_sancionado": 20,
+     "sucede_sancionada": 30,
+     "sucessao": 0,
+     "servidor_mesmo": 25,
+     "servidor": 12,
+     "ex_servidor": 0,
+     "socio_mesmo_orgao": 15,
+     "contato_mesmo_orgao": 8,
+     "recem_aberta": 12,
+     "capital_irrisorio": 10,
+     "concorrente_ligado_dono": 25,
+     "concorrente_ligado_contato": 0,
+     "situacao": 15,
+     "cnpj_divergente": 0,
+     "valor_alto": 0,
+     "valor_medio": 0,
+     "fracionamento": 20,
+     "concentracao": 10,
+     "escalada": 10,
+     "heterogeneo": 8,
+     "dispensa_em_serie": 20
+    },
+    "contrato": {
+     "sancionada_na_assinatura": 50,
+     "empresa_alto": 0,
+     "empresa_medio": 0,
+     "emergencial_irregular": 25,
+     "emergencial": 15,
+     "contratacao_direta": 8,
+     "aditivo_apos_fim": 15,
+     "pago_acima": 15,
+     "vigencia_longa": 8,
+     "muitos_aditivos": 8,
+     "prorrogacoes_curtas": 10,
+     "rescindido": 0,
+     "valor_alto": 0,
+     "valor_medio": 0,
+     "prazo_curto": 15,
+     "dispensa_em_serie": 25,
+     "concorrente_ligado_dono": 25,
+     "concorrente_ligado_contato": 0,
+     "proposta_unica": 5
+    }
+   }
+  },
+  {
+   "versao": "regras-fp-21",
+   "data": "2026-12-09",
+   "commit": null,
+   "origem": [
+    "decisao_usuario"
+   ],
+   "referencias": [
+    "docs/fluxos/18-medicoes.md"
+   ],
+   "fatores": [
+    "concorrente_ligado_contato"
+   ],
+   "mudanca": "concorrente_ligado_contato passa a 10, sem S.A., estatais, sócio não dono nem capital de R$ 100 milhões ou mais, no grupo de contato_mesmo_orgao",
+   "medicao": "Conferência de 44 pares (documento 18): 25 sinal forte, 10 estruturais, 9 incertos. Publicado em 09/12/2026: empresas alto 27→28, médio 415→419 (universo cresceu de 2.767 para 2.793 no mesmo dia); contratos médio 668→674, e 88 contratos que só tinham o fator entraram na lista em nível baixo. concorrente_ligado_contato: 67 empresas e 94 contratos; contato_mesmo_orgao deixa de contar em 31 empresas (mesmo vínculo, grupo).",
+   "retrato": "regras-fp-21",
+   "pesos": {
+    "empresa": {
+     "sancao_vigente": 30,
+     "condenada_lei_12846": 25,
+     "sancao_outro_ente": 15,
+     "sancao_anterior": 10,
+     "socio_sancionado": 20,
+     "sucede_sancionada": 30,
+     "sucessao": 0,
+     "servidor_mesmo": 25,
+     "servidor": 12,
+     "ex_servidor": 0,
+     "socio_mesmo_orgao": 15,
+     "contato_mesmo_orgao": 8,
+     "recem_aberta": 12,
+     "capital_irrisorio": 10,
+     "concorrente_ligado_dono": 25,
+     "concorrente_ligado_contato": 10,
+     "situacao": 15,
+     "cnpj_divergente": 0,
+     "valor_alto": 0,
+     "valor_medio": 0,
+     "fracionamento": 20,
+     "concentracao": 10,
+     "escalada": 10,
+     "heterogeneo": 8,
+     "dispensa_em_serie": 20
+    },
+    "contrato": {
+     "sancionada_na_assinatura": 50,
+     "empresa_alto": 0,
+     "empresa_medio": 0,
+     "emergencial_irregular": 25,
+     "emergencial": 15,
+     "contratacao_direta": 8,
+     "aditivo_apos_fim": 15,
+     "pago_acima": 15,
+     "vigencia_longa": 8,
+     "muitos_aditivos": 8,
+     "prorrogacoes_curtas": 10,
+     "rescindido": 0,
+     "valor_alto": 0,
+     "valor_medio": 0,
+     "prazo_curto": 15,
+     "dispensa_em_serie": 25,
+     "concorrente_ligado_dono": 25,
+     "concorrente_ligado_contato": 10,
+     "proposta_unica": 5
+    }
+   }
+  }
+ ]
+}

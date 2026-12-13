@@ -1,0 +1,20 @@
+{
+ "medicao": "desconto",
+ "data": "2026-12-08",
+ "fonte": "pncp_compra",
+ "resultado": {
+  "compras": 6301,
+  "com_estimado_e_homologado": 4780,
+  "faixas": {
+   "acima": 97,
+   "zero": 294,
+   "0-1%": 257,
+   "1-5%": 328,
+   "5-25%": 1409,
+   "25-50%": 1557,
+   "50-75%": 670,
+   "75%+": 168
+  },
+  "zero_em_registro_de_precos": 152
+ }
+}

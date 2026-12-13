@@ -1,0 +1,103 @@
+{
+  "gerado_em": "2026-12-11T13:12:09-03:00",
+  "desenho": "docs/fluxos/18-medicoes.md (Rodízio dentro do órgão: o par repetido se reveza nas vitórias?, desenho registrado em 11/12/2026)",
+  "permutacoes": 2000,
+  "semente": "mt_srand(20261211 + 500 + índice do teste), uma vez por teste; ordem: primaria, F1, equilibrio, reparticao, cobertura",
+  "contagens": {
+    "licitacoes_metade2": 12587,
+    "pares_repetidos": 702,
+    "pares_placebo": 27684,
+    "placebo_cortado_por_memoria": false,
+    "pares_repetidos_com_licitacao_junta_metade2": 586,
+    "pares_placebo_com_licitacao_junta_metade2": 20001,
+    "sequencias_validas_repetidos": 257,
+    "sequencias_validas_placebo": 652,
+    "pares_comuns_amostrados": 4274,
+    "pares_comuns_cheio_por_memoria": false
+  },
+  "testes": {
+    "primaria": {
+      "n_pares_repetidos": 144,
+      "n_pares_placebo": 537,
+      "n_obs_repetidos": 257,
+      "n_obs_placebo": 652,
+      "media_repetidos": -0.1243,
+      "media_placebo": -0.0771,
+      "dif": -0.0472,
+      "p": 0.7001,
+      "detectavel": 0.255
+    },
+    "F1": {
+      "n_pares_repetidos": 144,
+      "n_pares_placebo": 537,
+      "n_obs_repetidos": 257,
+      "n_obs_placebo": 652,
+      "media_repetidos": -0.0792,
+      "media_placebo": 0.0555,
+      "dif": -0.1347,
+      "p": 0.954,
+      "detectavel": 0.2222
+    },
+    "equilibrio": {
+      "n_pares_repetidos": 220,
+      "n_pares_placebo": 1600,
+      "n_obs_repetidos": 436,
+      "n_obs_placebo": 2053,
+      "media_repetidos": 0.7133,
+      "media_placebo": 0.5285,
+      "dif": 0.1848,
+      "p": 0.0005,
+      "detectavel": 0.0952
+    },
+    "reparticao": {
+      "n_pares_repetidos": 529,
+      "n_pares_placebo": 15156,
+      "n_obs_repetidos": 6866,
+      "n_obs_placebo": 55934,
+      "media_repetidos": 0.0635,
+      "media_placebo": 0.0287,
+      "dif": 0.0336,
+      "p": 0.0005,
+      "detectavel": 0.0159
+    },
+    "cobertura": {
+      "n_pares_repetidos": 576,
+      "n_pares_placebo": 19710,
+      "n_obs_repetidos": 46190,
+      "n_obs_placebo": 471810,
+      "media_repetidos": 0.2649,
+      "media_placebo": 0.2255,
+      "dif": -0.0048,
+      "p": 0.5362,
+      "detectavel": 0.0767
+    }
+  },
+  "F2_descritivo": {
+    "amostra": "1 em 50 (crc32 da chave do par), teto 1500000 pares",
+    "n_pares": "<5",
+    "n_sequencias": "<5",
+    "media_z": 0.1396
+  },
+  "histograma_z": {
+    "repetidos": {
+      "<=-2": 8,
+      "-2..-1": 73,
+      "-1..0": 49,
+      "0..1": 97,
+      "1..2": 28,
+      ">2": "<5"
+    },
+    "placebo": {
+      "<=-2": 18,
+      "-2..-1": 204,
+      "-1..0": 95,
+      "0..1": 281,
+      "1..2": 52,
+      ">2": "<5"
+    }
+  },
+  "regra_de_decisao": {
+    "leitura": "sem_efeito_detectavel",
+    "detectavel_da_primaria": 0.255
+  }
+}

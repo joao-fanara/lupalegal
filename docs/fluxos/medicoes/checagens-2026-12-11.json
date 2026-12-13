@@ -1,0 +1,113 @@
+{
+ "gerado_em": "2026-12-11",
+ "desenho": "docs/fluxos/18-medicoes.md (Checagens baratas do parecer externo)",
+ "aviso": "Só agregados. lag_processo_sancao: ano do número do processo até o ano de COALESCE(efetivacao, inicio).",
+ "lag_processo_sancao": {
+  "sancoes_2012_2026": 2463,
+  "sem_ano_no_processo": 48,
+  "formatos_mais_comuns": {
+   "SEI-99": 1472,
+   "E-99/9": 781,
+   "999999": 125,
+   "E99/99": 29,
+   "e-99/9": 13,
+   "AUTOSN": 6,
+   "999.99": 3,
+   "sei-99": 3
+  },
+  "todas": {
+   "n": 2415,
+   "p25": 0,
+   "mediana": 1,
+   "p75": 1,
+   "p90": 2,
+   "ate_2_anos": 0.918,
+   "hist_anos": {
+    "0": 841,
+    "1": 1032,
+    "2": 343,
+    "3": 61,
+    "4": 53,
+    "5": 22,
+    "6+": 63
+   }
+  },
+  "grave": {
+   "n": 582,
+   "p25": 1,
+   "mediana": 1,
+   "p75": 2,
+   "p90": 5,
+   "ate_2_anos": 0.818,
+   "hist_anos": {
+    "0": 96,
+    "1": 272,
+    "2": 108,
+    "3": 26,
+    "4": 18,
+    "5": 12,
+    "6+": 50
+   }
+  },
+  "fraude_motivo": {
+   "n": 183,
+   "p25": 1,
+   "mediana": 2,
+   "p75": 5,
+   "p90": 12,
+   "ate_2_anos": 0.683,
+   "hist_anos": {
+    "0": 11,
+    "1": 77,
+    "2": 37,
+    "3": 7,
+    "4": 2,
+    "5": 4,
+    "6+": 45
+   }
+  }
+ },
+ "propostas": {
+  "linhas": 375145,
+  "sem_raiz": 43624,
+  "raizes_distintas": 10538,
+  "lotes": 77346,
+  "lotes_3_ou_mais": 49292,
+  "pares_lote_3_ou_mais": 1506566,
+  "participantes_por_lote": {
+   "1": 15035,
+   "10-19": 7655,
+   "2": 13019,
+   "20+": 1227,
+   "3": 10798,
+   "4": 8725,
+   "5": 6759,
+   "6": 4930,
+   "7": 3847,
+   "8": 3006,
+   "9": 2345
+  },
+  "lotes_com_empresa_repetida": 327,
+  "lotes_3_ou_mais_com_repetida": 248,
+  "copias_por_caso": {
+   "2": 1252,
+   "3": 271
+  },
+  "repetidas_valores_diferentes": 31,
+  "repetidas_mesmo_valor": 1492,
+  "raizes_que_repetem": 320,
+  "parte_das_10_que_mais_repetem": 0.294,
+  "lotes3_igual_isolada_com_repetida": 34,
+  "lotes3_igual_isolada_sem_repetida": 7872,
+  "lotes3_repetidora_eh_do_par_igual": 15
+ },
+ "lances_linhas": 2479907,
+ "desclassificados_amostra": {
+  "paginas": 40,
+  "sorteio": "ORDER BY RAND(20261211) entre siga_lance_coleta ok",
+  "propostas": 608,
+  "desclassificadas": 4,
+  "lotes_3_ou_mais": 78,
+  "lotes_3_que_caem_abaixo_de_3_sem_desclassificadas": 0
+ }
+}

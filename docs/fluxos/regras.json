@@ -1482,7 +1482,7 @@
   "ancora": "executar([\"php\", ferramentas / \"aquecer_interno.php\"]",
   "regra": "Por último, com a edição nova carregada.",
   "efeito": "",
-  "linha": 523
+  "linha": 531
  },
  {
   "id": "FIC-01",
@@ -2238,10 +2238,10 @@
   "titulo": "CNPJ pelo SIGA",
   "arquivo": "tools/doerj_siga.py",
   "simbolo": "casar",
-  "ancora": "if nn not in achados and len(por_nome.get(nn, ())) == 1:",
+  "ancora": "if len(por_nome.get(nn, ())) == 1:",
   "regra": "Nome sem CNPJ: 1º o processo do Diário tem no SIGA um só fornecedor de nome parecido; 2º nome igual a fornecedor do SIGA com um só CNPJ. Dois CNPJs: fica de fora.",
   "efeito": "Origem 'siga': vence 'razao' e 'aproximada', perde para 'manual'.",
-  "linha": 165
+  "linha": 186
  },
  {
   "id": "COL-11",
@@ -2252,7 +2252,7 @@
   "ancora": "return len(ca) >= 6 and len(cb) >= 6 and SequenceMatcher(None, ca, cb).ratio() >= 0.85",
   "regra": "Metade das palavras distintivas em comum e marca (1ª palavra não genérica) 80% parecida; ou palavras coladas 85% parecidas.",
   "efeito": "",
-  "linha": 101
+  "linha": 109
  },
  {
   "id": "COL-12",
@@ -2263,7 +2263,7 @@
   "ancora": "if ts and not any(nome_confere(nome, t) for t in ts):",
   "regra": "O nome publicado não confere com nenhum titular conhecido do CNPJ (razão na Receita ou fornecedor no SIGA). Sem titular conhecido, o CNPJ fica.",
   "efeito": "Sai de cnpj e vai para cnpj_divergente; base do fator cnpj_divergente [EMP-20].",
-  "linha": 260
+  "linha": 282
  },
  {
   "id": "COL-13",
@@ -2274,7 +2274,7 @@
   "ancora": "if comuns(a, b) / min(len(a), len(b)) >= 0.5:",
   "regra": "Metade das palavras não genéricas em comum (abreviação conta); ou iniciais iguais à sigla; ou mesmo fornecedor; ou mesma marca na frente.",
   "efeito": "",
-  "linha": 231
+  "linha": 253
  },
  {
   "id": "COL-14",
@@ -2285,7 +2285,7 @@
   "ancora": "proc = next((p for d, p in sorted(processos.get(nn, {}).items()) if raiz in siga.get(d, ())), None)",
   "regra": "Aproximado vira 'confirmada' (conta como 'razao') se um processo do nome tem no SIGA fornecedor da mesma raiz, ou se a matéria traz CNPJ da mesma raiz.",
   "efeito": "Sem prova, continua aproximado e fora do score.",
-  "linha": 44
+  "linha": 52
  },
  {
   "id": "COL-15",
@@ -2296,7 +2296,7 @@
   "ancora": "if len({r[0][:8] for r in com}) > 1:",
   "regra": "Nome sem CNPJ em umas publicações e com CNPJ escrito em outras: se todas as escritas têm a mesma raiz, vale o CNPJ mais frequente. Raízes diferentes: nada.",
   "efeito": "Origem 'confirmada'; nunca sobrescreve 'manual' nem 'siga'.",
-  "linha": 104
+  "linha": 112
  },
  {
   "id": "COL-16",
@@ -2307,7 +2307,18 @@
   "ancora": "if topo < 3 or topo * 2 <= m:",
   "regra": "A raiz mais frequente nos processos do nome aparece em 3 ou mais, em mais da metade deles, e sozinha no topo.",
   "efeito": "Origem 'confirmada'.",
-  "linha": 160
+  "linha": 168
+ },
+ {
+  "id": "COL-33",
+  "area": "coletores",
+  "titulo": "Empresa aberta depois da publicação",
+  "arquivo": "tools/doerj_confirmar_cnpj.py",
+  "simbolo": "anteriores_a_abertura",
+  "ancora": "if pub and ab and str(pub) < str(ab):",
+  "regra": "Se a 1ª publicação do nome no Diário (só instrumentos; licitação não conta) é anterior à abertura da raiz ligada (Receita), o vínculo por nome é de outra entidade que herdou o nome: o CNPJ sai. Mesmo dia, sem abertura ou nome de consórcio: fica.",
+  "efeito": "cnpj = NULL em empresa_cnpj_razao, com o critério; 'manual' nunca é tocado.",
+  "linha": 225
  },
  {
   "id": "COL-17",
@@ -2318,7 +2329,7 @@
   "ancora": "raise ValueError(f'{interno}: só {len(linhas)} linhas (mínimo {minimo}); arquivo incompleto?')",
   "regra": "Tem de ser zip, com as colunas esperadas e o mínimo de linhas (50.000 contratos; 500 sanções).",
   "efeito": "Senão, mantém os dados anteriores e o cron segue.",
-  "linha": 117
+  "linha": 125
  },
  {
   "id": "COL-18",
@@ -2329,7 +2340,7 @@
   "ancora": "if len(cnpj) != 14 or not cnpj_valido(cnpj) or not cod:",
   "regra": "Contrato com CNPJ de 14 dígitos válido e código.",
   "efeito": "Fornecedor pessoa física (CPF) não entra.",
-  "linha": 126
+  "linha": 134
  },
  {
   "id": "COL-19",
@@ -2472,7 +2483,7 @@
   "ancora": "return reconferir_sem_siga()",
   "regra": "Se o download do SIGA falha, os dados anteriores ficam e a conferência do CNPJ escrito no Diário (COL-12) roda com os titulares já guardados (Receita e SIGA).",
   "efeito": "O número de outro titular regravado pela carga do dia volta para cnpj_divergente mesmo sem SIGA novo.",
-  "linha": 353
+  "linha": 375
  },
  {
   "id": "COL-32",
@@ -2483,7 +2494,29 @@
   "ancora": "velhos = obsoletos(sem, ligados)",
   "regra": "Nome do Diário que segue sem CNPJ e não tem vencedor único no SIGA desta rodada (COL-10) perde o vínculo de origem 'siga' gravado antes; 'manual' nunca é tocado.",
   "efeito": "Vínculo automático antigo não sobrevive quando o SIGA novo deixa o nome ambíguo.",
-  "linha": 304
+  "linha": 326
+ },
+ {
+  "id": "COL-34",
+  "area": "coletores",
+  "titulo": "Página de lances do SIGA só vale se for a página de detalhe",
+  "arquivo": "tools/doerj_siga_lances.py",
+  "simbolo": "parsear",
+  "ancora": "if len(texto) < MINIMO_BYTES or 'Identificador:' not in cs or 'Status:' not in cs:",
+  "regra": "A resposta do SIGA (200 inclusive) só é lida como licitação se tem 30 KB ou mais e os marcadores 'Identificador:' e 'Status:' do layout de detalhe; senão é PaginaInvalida. Valor só vale no formato exato R$ 1.234,56.",
+  "efeito": "Página de erro ou vazia vira 'falha' em siga_lance_coleta e é tentada de novo na rodada seguinte; nenhum lance é gravado a partir dela. Licitação válida sem propostas (dispensa, formato antigo) é 'sem_dados', não erro.",
+  "linha": 79
+ },
+ {
+  "id": "COL-35",
+  "area": "coletores",
+  "titulo": "Falha nova não apaga lances já coletados",
+  "arquivo": "tools/doerj_siga_lances.py",
+  "simbolo": "gravar_falha",
+  "ancora": "INSERT IGNORE INTO siga_lance_coleta",
+  "regra": "A marca 'falha' só entra se a licitação nunca foi coletada (INSERT IGNORE). Erro de rede não marca nada, e 5 erros seguidos (rede ou página inválida) param a rodada sem marcar as não tentadas.",
+  "efeito": "Os lances de uma coleta anterior continuam no banco enquanto o SIGA falha; a licitação volta à fila quando a coleta é anterior à homologação.",
+  "linha": 171
  },
  {
   "id": "ACE-17",
@@ -2605,5 +2638,82 @@
   "regra": "Lista os itens de comprimido e cápsula do contrato do SIGA com a mediana nacional do BPS no ano (só com 5 ou mais compras) e o menor preço de outra contratação do Estado no ano.",
   "efeito": "Contexto fora do score: nada entra na pontuação.",
   "linha": 22
+ },
+ {
+  "id": "COL-37",
+  "area": "coletores",
+  "titulo": "Responsabilização no Diário: só com CNPJ de dígitos válidos",
+  "arquivo": "tools/doerj_responsabilizacao.py",
+  "simbolo": "linhas_doerj",
+  "ancora": "c['sem_cnpj'] += 1",
+  "regra": "Cada ato com 'processo administrativo de responsabilização' rende uma linha por CNPJ de dígitos verificadores válidos achado no texto. Ato sem CNPJ não grava raiz; só vai o nome com forma de empresa, nunca nome de pessoa.",
+  "efeito": "Ato sem CNPJ é contado e informado, não vira evento de fraude. A fase 'arquivamento' (arquivamento, absolvição) é gravada com a fase.",
+  "linha": 79
+ },
+ {
+  "id": "COL-38",
+  "area": "coletores",
+  "titulo": "R5: \"Falha ou fraude na execução do contrato\" fora do rótulo de fraude",
+  "arquivo": "tools/teste_retroativo.php",
+  "simbolo": "rt_eventos_r5",
+  "ancora": "if (trim(Empresas::semAcento((string)$s['motivo'])) === RT_MOTIVO_MISTO)",
+  "regra": "Sanção do SIGA com esse motivo (110 registros, mistura inexecução e fraude) não conta no R5; conta só no R5b, para comparação. As demais sanções entram se o MOTIVO bate com a regex de fraude; o enquadramento não conta (é o tipo da pena, \"inidoneidade\", e trazia casos de inexecução).",
+  "efeito": "O R5 mede fraude e não inexecução. Processo do Diário arquivado ou absolvido também fica de fora.",
+  "linha": 261
+ },
+ {
+  "id": "COL-39",
+  "area": "coletores",
+  "titulo": "R5, fonte d: só o dispositivo legal de fraude (CEIS e CNEP)",
+  "arquivo": "tools/teste_retroativo.php",
+  "simbolo": "rt_fraude_dispositivo",
+  "ancora": "return preg_match(RT_DISPOSITIVO_FRAUDE,",
+  "regra": "A sanção federal entra no R5 só se o início da fundamentação (sem acento, minúscula) é Lei 12.846 (qualquer artigo), Lei 8.429, Lei 14.133 art. 155 VIII a XII ou Lei 8.666 art. 88 II e III. A categoria não é olhada.",
+  "efeito": "Lei 10.520 art. 7º e Lei 8.666 art. 87 (inexecução, que só citam \"fraudar\") e Lei 14.133 art. 155, III ficam fora, mesmo com a categoria \"declaração de inidoneidade\".",
+  "linha": 247
+ },
+ {
+  "area": "lances",
+  "arquivo": "tools/teste_retroativo.php",
+  "simbolo": "rt_iguais_lote",
+  "linha": 423,
+  "id": "LAN-01",
+  "titulo": "O lote só conta com 3 ou mais participantes",
+  "ancora": "if (count($por) < 3) { return []; }",
+  "regra": "Cada lote de cada licitação é uma disputa; só entram lotes com 3 ou mais fornecedores distintos pelo nome da página. Contam também o participante sem empresa casada (raiz nula) e o desclassificado (o coletor guarda a proposta sem a marca; 0,7% das propostas numa amostra de 40 páginas).",
+  "efeito": "Lote com 1 ou 2 participantes nunca tem proposta igual e isolada."
+ },
+ {
+  "area": "lances",
+  "arquivo": "tools/teste_retroativo.php",
+  "simbolo": "rt_iguais_lote",
+  "linha": 421,
+  "id": "LAN-02",
+  "titulo": "Empresa com mais de uma proposta no lote: vale a menor",
+  "ancora": "if (!isset($por[$l['fornecedor']]) || $c < $por[$l['fornecedor']][1]) { $por[$l['fornecedor']] = [$l['raiz'], $c]; }",
+  "regra": "Se o mesmo nome aparece mais de uma vez nas propostas do lote, fica a menor proposta. Medido em 11/12/2026: 327 de 77.346 lotes têm nome repetido, e em 1.492 dos 1.523 casos o valor é o mesmo (repetição da página); valores diferentes são 31 casos.",
+  "efeito": "A repetição não cria par consigo mesma nem muda o número de participantes."
+ },
+ {
+  "area": "lances",
+  "arquivo": "tools/teste_retroativo.php",
+  "simbolo": "rt_iguais_lote",
+  "linha": 428,
+  "id": "LAN-03",
+  "titulo": "Exatamente duas empresas no mesmo valor",
+  "ancora": "if ($v <= 0 || count($raizes) !== 2 || $raizes[0] === null || $raizes[1] === null || $raizes[0] === $raizes[1]) { continue; }",
+  "regra": "O valor (em centavos inteiros, maior que zero) é de exatamente dois participantes, ambos com raiz casada e raízes diferentes (filiais da mesma empresa não contam). Três ou mais no mesmo valor não formam par (preço de tabela).",
+  "efeito": "O sinal é marcado nas duas raízes."
+ },
+ {
+  "area": "lances",
+  "arquivo": "tools/teste_retroativo.php",
+  "simbolo": "rt_iguais_lote",
+  "linha": 430,
+  "id": "LAN-04",
+  "titulo": "Isolada: todos os outros a mais de 2%",
+  "ancora": "if ($w !== $v && abs($w - $v) * 50 <= $v) { $isolada = false; break; }",
+  "regra": "Todos os outros participantes do lote estão a mais de 2% do valor empatado (exatos 2% ainda não isolam).",
+  "efeito": "Empate cercado de propostas próximas (alimentos, preço de referência) não conta."
  }
 ]

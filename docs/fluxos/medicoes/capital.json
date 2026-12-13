@@ -1,0 +1,15 @@
+{
+ "medicao": "capital",
+ "data": "2026-12-08",
+ "fonte": "empresa_receita e siga_contrato válido",
+ "resultado": {
+  "universo": 11009,
+  "capital_zero_ou_nulo": 350,
+  "maior_contrato_1mi_ou_mais": 2174,
+  "abaixo_de": {
+   "0,1%": 18,
+   "1,0%": 102,
+   "10,0%": 520
+  }
+ }
+}

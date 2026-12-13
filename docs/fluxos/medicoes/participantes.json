@@ -1,0 +1,48 @@
+{
+ "medicao": "participantes",
+ "data": "2026-12-09",
+ "fonte": "SIGA, EDITAIS_E_LICITACOES.zip",
+ "resultado": {
+  "licitacoes": 34296,
+  "propostas": 902123,
+  "propostas_sem_cnpj": 110384,
+  "itens": 154612,
+  "um_so_participante_pct": {
+   "pregao": {
+    "2010": 14.4,
+    "2011": 12.5,
+    "2012": 13.9,
+    "2013": 15.4,
+    "2014": 11.6,
+    "2015": 10.1,
+    "2016": 25.7,
+    "2017": 22.9,
+    "2018": 18.5,
+    "2019": 18.4,
+    "2020": 18.3,
+    "2021": 22.1,
+    "2022": 23.6,
+    "2023": 12.7,
+    "2024": 13.5,
+    "2025": 15.4,
+    "2026": 13.4
+   },
+   "dispensa": {
+    "2024": 29.5,
+    "2025": 27.6,
+    "2026": 19.4
+   }
+  },
+  "concorrentes_ligados": {
+   "licitacoes": 1053,
+   "uma_ligada_venceu": 364,
+   "itens_por_tipo": {
+    "telefone": 5916,
+    "endereco": 1977,
+    "socio": 1724,
+    "email": 449,
+    "sociedade": 33
+   }
+  }
+ }
+}
