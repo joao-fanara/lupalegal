@@ -16,7 +16,7 @@
 
 **Publicado em produção em 13/12/2026, por envio seletivo.** O grafo da ficha ganhou **Baixar JSON** e **GraphML** ao lado de "Ampliar o grafo". `app/GrafoExport.php` monta `nos` e `arestas` a partir das mesmas listas da ficha e leva as listas completas, sem o corte visual de 6/8/4; o JSON é `lupalegal.grafo/1` e o GraphML abre em Gephi, Cytoscape e yEd. A rota exige a sessão do painel e não inclui CPF nem CPF mascarado; o nome do sócio vai porque é o elo da relação. O desenho não mudou.
 
-**Provas.** `provar_painel_http.php` 281 ok (3 novos: JSON, GraphML e 403 sem sessão); no fixture, JSON com 9 nós e 7 arestas e GraphML com `<node>`/`<edge>`, sem `***`; na produção, ficha/JSON/GraphML 200 com **21 nós e 20 arestas**, sem CPF, e os dois links no HTML; manual 1.42 e auditoria regenerados; suíte completa com 576 testes (3 ignorados). O envio foi seletivo — só `GrafoExport.php` e `empresa.php` — porque a branch de deploy continua divergente (incidente abaixo).
+**Provas.** `provar_painel_http.php` 281 ok (3 novos: JSON, GraphML e 403 sem sessão); no fixture, JSON com 9 nós e 7 arestas e GraphML com `<node>`/`<edge>`, sem `***`; na produção, ficha/JSON/GraphML 200 com **21 nós e 20 arestas**, sem CPF, e os dois links no HTML; manual 1.42 e auditoria regenerados; suíte completa com 576 testes (3 ignorados). O envio inicial foi seletivo; depois, a branch reconciliada passou a ser a fonte e o grafo entrou no `Publicar` `49138514211`.
 
 ## Incidente de deploy e recuperação — 13/12/2026
 
@@ -24,7 +24,7 @@ O primeiro deploy da ficha saiu da branch `feat/radar-pls-cti`, que estava **atr
 
 **Recuperação.** Restaurei `app/` e `public/` do backup `20261213-0131` (o estado anterior ao primeiro deploy), devolvi a leitura/travessia de `public/` (`chmod 755` e `o+rX`) e reapliquei a ficha com merge sobre esse backup, preservando as funções novas de fila e o CSS novo. Enviei **só** `empresa.php`, `_pecas.php` e `painel.css`, não a árvore inteira. Verificado: home e `doerj.rio` 200, Fluxos 200 com `form class="filtros filtros--fluxos"` e sem o formulário antigo, ficha 200 com as sete etapas e o box novo, `lupa.css` igual ao backup, link temporário revogado.
 
-**Pendente.** Nenhuma branch do repositório privado bate com os hashes do código que estava em produção antes do deploy; `feat/radar-pls-cti` não é a fonte. **Não rodar `Publicar` dessa branch** até reconstruir a branch a partir do backup do servidor. O manual e a auditoria em produção continuam na versão do backup (descrevem a ficha antiga), e a reconciliação precisa incluí-los.
+**Resolvido em 13/12/2026.** A produção foi reconciliada na branch privada `feat/producao-reconciliada-20261213`: ela recebeu a árvore real do servidor (incluindo Radar/TCE), os testes/docs e a auditoria regenerada. `Publicar` `49138514211` implantou a árvore; `49141653770` trouxe TCE (rota/cobertura/migrações) e `49142181528` normalizou `app/public` em 750/640 com ACL. Conferido: home, Fluxos, ficha, grafo, cartões e TCE 200, sem transbordo; TCE 403 sem sessão. A cópia pública `origin/main` segue como espelho; o deploy é pelo repositório privado, sempre a partir da branch reconciliada, nunca da `feat/radar-pls-cti` antiga.
 
 ## Ficha de empresa com storytelling — 13/12/2026
 
