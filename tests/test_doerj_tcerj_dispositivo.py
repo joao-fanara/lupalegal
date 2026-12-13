@@ -237,3 +237,26 @@ class DispositivoTest(TestCase):
                     self.assertEqual(d.baixar_pdf(1, 2, 2024, GUID) is not None, ok, (corpo[:8], status))
             with patch('urllib.request.urlopen', side_effect=OSError('rede')):
                 self.assertIsNone(d.baixar_pdf(1, 2, 2024, GUID))
+
+
+class ChaveArquivo(TestCase):
+    def test_le_chave_do_arquivo_sem_cr_e_nao_sobrescreve(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            arq = os.path.join(tmp, 'anthropic.env')
+            with open(arq, 'w', encoding='utf-8', newline='') as f:
+                f.write('export ANTHROPIC_API_KEY=chave-de-teste\r\n')
+            with patch.dict(os.environ, {}, clear=True):
+                d.carregar_chave(arq)
+                self.assertEqual(os.environ['ANTHROPIC_API_KEY'], 'chave-de-teste')
+            with patch.dict(os.environ, {'ANTHROPIC_API_KEY': 'ja-tinha'}, clear=True):
+                d.carregar_chave(arq)
+                self.assertEqual(os.environ['ANTHROPIC_API_KEY'], 'ja-tinha')
+            with patch.dict(os.environ, {}, clear=True):
+                d.carregar_chave(os.path.join(tmp, 'nao-existe'))
+                self.assertNotIn('ANTHROPIC_API_KEY', os.environ)
+
+    def test_falha_do_banco_nao_derruba_o_cron(self):
+        with patch.dict(os.environ, {'ANTHROPIC_API_KEY': 'x'}), patch.object(d, 'ligar', side_effect=RuntimeError('banco fora')), \
+                patch('sys.argv', ['x', '--ler']):
+            self.assertEqual(d.main(), 0)

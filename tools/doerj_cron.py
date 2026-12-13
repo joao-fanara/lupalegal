@@ -484,6 +484,9 @@ def rodar_pipeline(
         # TCE-RJ: votos que citam o CNPJ das contratadas (contexto da ficha, fora do score), um pedido por raiz, em lotes.
         # Site de fora: se falhar, ficam os anteriores; varredura inicial de ~14,7 mil raízes leva ~25 dias a 600/dia.
         ("doerj_tcerj.py", ["--carregar", "--lote", "600", "--minutos", "25"]),
+        # TCE-RJ: leitura do dispositivo pelo Claude Opus 5.5 (RF-TCE-13, fora do score), no máximo 50 chamadas por execução (~US$ 1,10).
+        # Chave em <trabalho>/anthropic.env, fora do git; sem ela o passo avisa e segue.
+        ("doerj_tcerj_dispositivo.py", ["--ler", "--lote", "80", "--max-chamadas", "50", "--minutos", "20", "--chave-arquivo", contexto.trabalho / "anthropic.env"]),
         # PNCP: compras do Estado dos 2 ultimos meses (prazo de propostas, R003). Mesma regra: se falhar, ficam as anteriores.
         ("doerj_pncp.py", ["--carregar"]),
         # PNCP, contratos: publicacao fora do prazo do art. 94 (indicador do orgao, fora do score). Os 2 ultimos meses por data de publicacao.

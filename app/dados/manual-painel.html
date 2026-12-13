@@ -1,6 +1,6 @@
 <!-- Arquivo GERADO por tools/manual_painel.py a partir de docs/manual-painel.md. Não edite à mão: altere o markdown e rode python tools/manual_painel.py. -->
 <nav class="manual__sumario" aria-label="Sumário do manual"><h2 class="manual__sumario-titulo">Sumário</h2><ul><li><a href="#parte-i-fundamentos">Parte I. Fundamentos</a><ul><li><a href="#1-como-ler-este-manual">1. Como ler este manual</a></li><li><a href="#2-o-painel">2. O painel</a></li><li><a href="#3-a-administracao-publica-em-oito-termos">3. A administração pública em oito termos</a></li><li><a href="#4-empresas-e-pessoas">4. Empresas e pessoas</a></li><li><a href="#5-sancoes">5. Sanções</a></li></ul></li><li><a href="#parte-ii-fontes-de-dados">Parte II. Fontes de dados</a><ul><li><a href="#6-como-os-dados-chegam-ao-painel">6. Como os dados chegam ao painel</a></li><li><a href="#7-fonte-diario-oficial-doerj">7. Fonte: Diário Oficial (DOERJ)</a></li><li><a href="#8-fonte-receita-federal-base-aberta-do-cnpj">8. Fonte: Receita Federal (base aberta do CNPJ)</a></li><li><a href="#9-fonte-siga-portal-de-compras-do-estado">9. Fonte: SIGA (Portal de Compras do Estado)</a></li><li><a href="#10-fonte-pncp">10. Fonte: PNCP</a></li><li><a href="#11-fonte-cgu-ceis-e-cnep">11. Fonte: CGU (CEIS e CNEP)</a></li><li><a href="#12-fonte-tse-prestacao-de-contas-eleitorais">12. Fonte: TSE (prestação de contas eleitorais)</a></li></ul></li><li><a href="#parte-iii-o-score">Parte III. O score</a><ul><li><a href="#13-como-o-score-funciona">13. Como o score funciona</a></li><li><a href="#14-fatores-do-score-por-empresa">14. Fatores do score por empresa</a></li><li><a href="#15-fatores-do-score-por-contrato">15. Fatores do score por contrato</a></li><li><a href="#16-falsos-positivos-protecoes-e-o-banco-de-indicios">16. Falsos positivos, proteções e o banco de indícios</a></li></ul></li><li><a href="#parte-iv-analises-fora-do-score">Parte IV. Análises fora do score</a><ul><li><a href="#17-linha-do-tempo-societaria-e-coincidencias-de-datas">17. Linha do tempo societária e coincidências de datas</a></li><li><a href="#18-vinculos-entre-empresas-e-o-grafo-de-relacoes">18. Vínculos entre empresas e o grafo de relações</a></li><li><a href="#19-doacoes-eleitorais">19. Doações eleitorais</a></li><li><a href="#20-indicadores-de-orgao">20. Indicadores de órgão</a></li></ul></li><li><a href="#parte-v-dados-pessoais-e-limites">Parte V. Dados pessoais e limites</a><ul><li><a href="#21-dado-pessoal-o-que-e-publico-o-que-e-restrito-e-por-que">21. Dado pessoal: o que é público, o que é restrito e por quê</a></li><li><a href="#22-limites-do-painel-e-o-que-ele-nao-faz">22. Limites do painel e o que ele não faz</a></li></ul></li><li><a href="#parte-vi-consulta-ao-acervo">Parte VI. Consulta ao acervo</a><ul><li><a href="#23-tomada-de-contas-no-diario">23. Tomada de contas no Diário</a></li><li><a href="#24-fornecedores-sancionados">24. Fornecedores sancionados</a></li><li><a href="#25-prazos-criticos">25. Prazos críticos</a></li><li><a href="#26-fluxos-de-contratacao">26. Fluxos de contratação</a></li><li><a href="#27-auditoria-das-regras">27. Auditoria das regras</a></li></ul></li><li><a href="#apendices">Apêndices</a><ul><li><a href="#apendice-a-tabela-resumo-dos-pesos">Apêndice A. Tabela-resumo dos pesos</a></li><li><a href="#apendice-b-referencias-legais-e-tecnicas">Apêndice B. Referências legais e técnicas</a></li><li><a href="#apendice-c-glossario">Apêndice C. Glossário</a></li><li><a href="#apendice-d-indice-remissivo">Apêndice D. Índice remissivo</a></li></ul></li></ul></nav>
-<p><strong>Versão 1.39</strong>, de 12/12/2026 · Responsável: João Marcel Fanara Corrêa</p>
+<p><strong>Versão 1.40</strong>, de 12/12/2026 · Responsável: João Marcel Fanara Corrêa</p>
 <h2 id="apresentacao">Apresentação</h2>
 <h3 id="em-palavras-simples-o-que-e-este-painel">Em palavras simples: o que é este painel</h3>
 <p>Imagine a triagem de um pronto-socorro. Chegam muitas pessoas ao mesmo tempo, e ninguém consegue atender todas de uma vez. Então alguém olha rápido para cada caso e define <strong>quem deve ser visto primeiro</strong>. A triagem não faz o diagnóstico: ela só organiza a fila. O LupaLegal.rio faz isso com as empresas e os contratos do Estado do Rio de Janeiro. A pergunta que ele ajuda a responder é: <strong>por onde começar a conferir os contratos do Estado?</strong></p>
@@ -266,6 +266,11 @@
 </tr>
 </tbody>
 </table></div>
+<h4 id="por-onde-comecar-12122026">Por onde começar (12/12/2026)</h4>
+<p>Imagine que chegou uma denúncia sobre a fictícia Oficina da Serra. Escolha <strong>Recebi uma denúncia</strong> e procure o nome, o CNPJ ou o processo. Se só tiver o número do contrato ou uma palavra do objeto, siga o link para a fila de contratos. Ali aparecem apenas contratos com indícios. Uma busca vazia nessa fila não descarta a existência do contrato.</p>
+<p>Se estiver montando uma amostra, escolha <strong>Selecionar contratos para auditoria</strong>. Para comparar pastas, use <strong>Acompanhar um órgão</strong>. Abaixo dessas três tarefas há quatro perguntas sobre sanções, fornecedores, prazos e sócios. Cada uma abre a lista ou a análise correspondente. Ter sócio em comum, por exemplo, não diz se as empresas disputaram o mesmo item. Confira as atas.</p>
+<p>Na fila de empresas ou contratos, escolha os filtros, abra o nome de um resultado e confira a fonte. Use a seta no alto da ficha para retomar a mesma página com os filtros aplicados. O contorno destaca o item se ele ainda estiver naquela página. A fila pode mudar quando as fontes são atualizadas.</p>
+<p><strong>Como ler os dois mapas (12/12/2026).</strong> Antes de entrar, clique no mapa para abrir um exemplo fictício que compara a sede e o local da obra. Dentro do painel, o mapa destaca em uma única cor os municípios com sedes localizadas de empresas de nível alto ou médio da camada Sedes. A cor indica presença, sem comparar risco. Selecione um município no mapa ou pelo nome e use <strong>Ver empresas</strong>. O número ao lado do nome conta empresas desse recorte. A falta de destaque não significa ausência de fornecedores.</p>
 <h4 id="onde-cada-coisa-esta-no-painel">Onde cada coisa está no painel</h4>
 <ol>
 <li><strong>Triagem.</strong> <strong>Visão geral</strong>, <strong>Empresas</strong> e <strong>Contratos</strong>. É por aqui que se começa.</li>
@@ -304,17 +309,17 @@
 <tr>
 <td>Visão geral</td>
 <td><code>/painel/</code></td>
-<td>Apresenta busca, acesso ao mapa, datas das fontes e três cartões com contagem, proporção e base. Abre com a busca por empresa, CNPJ ou número de processo. Mostra quantas empresas e contratos têm indício, quais são os primeiros da fila e quais fatores aparecem mais</td>
+<td>Oferece três tarefas e quatro perguntas para investigar. Apresenta busca, mapa de sedes por município, datas das fontes e três cartões com contagem, proporção e base. Abre com a busca por empresa, CNPJ ou número de processo. Mostra quantas empresas e contratos têm indício, quais são os primeiros da fila e quais fatores aparecem mais</td>
 </tr>
 <tr>
 <td>Empresas</td>
 <td><code>/painel/empresas</code></td>
-<td>Quais empresas têm mais indícios (score por empresa, Capítulo 14). Abre com a mesma busca da Visão geral (empresa, CNPJ ou número do processo) e, abaixo, "Filtrar a fila de risco" (nível, órgão e fator), recolhido e aberto só quando um desses filtros está ativo</td>
+<td>Fila com retorno ao item pela ficha. Quais empresas têm mais indícios (score por empresa, Capítulo 14). Abre com a mesma busca da Visão geral (empresa, CNPJ ou número do processo) e, abaixo, "Filtrar a fila de risco" (nível, órgão e fator), recolhido e aberto só quando um desses filtros está ativo</td>
 </tr>
 <tr>
 <td>Contratos</td>
 <td><code>/painel/contratos</code></td>
-<td>Quais contratos têm mais indícios (score por contrato, Capítulo 15)</td>
+<td>Fila com retorno ao item pela ficha. Quais contratos têm mais indícios (score por contrato, Capítulo 15)</td>
 </tr>
 <tr>
 <td>Prazos críticos</td>
@@ -349,7 +354,7 @@
 <tr>
 <td>Mapa</td>
 <td><code>/painel/mapa</code></td>
-<td>Onde ficam as sedes das empresas com indício, por município</td>
+<td>Onde ficam as sedes das empresas com indício, por município. A Visão geral permite abrir a lista municipal diretamente</td>
 </tr>
 <tr>
 <td>Fornecedores sancionados</td>
@@ -396,7 +401,7 @@
 <p><strong>Menu.</strong> As telas se agrupam em quatro blocos, na ordem da triagem: <strong>Triagem</strong> (Visão geral, Empresas, Contratos), <strong>Cruzamentos</strong> (Fluxos, Sanções, Prazos críticos, Tomada de contas, PNCP), <strong>Recortes</strong> (Órgãos, Mapa) e <strong>Ajuda</strong> (Como funciona, Manual, Auditoria). Em telas estreitas, o menu vira um botão "Menu" com os mesmos grupos; o grupo não muda a pergunta de cada tela.</p>
 <p>O manual vive no repositório (<code>docs/manual-painel.md</code>) e a tela "Manual" o mostra. Um teste automático falha quando o painel ganha uma tela ou um fator que o manual não cita, e as regras do projeto mandam atualizá-lo junto com qualquer mudança no painel.</p>
 <p>A página "Como funciona" lê os pesos e os cortes direto de <code>Empresas::PESOS</code>, <code>PESOS_CONTRATO</code> e <code>Empresas::nivelRisco</code>. Se o código mudar, a tela muda junto, e não há duas versões da regra.</p>
-<p><strong>Identidade e leitura (03/12/2026).</strong> O cabeçalho apresenta a marca do painel, com camadas que representam o cruzamento de fontes, e ícones acompanhados dos nomes das telas. Os temas claro e escuro têm cores próprias para fundos, textos e controles. A Visão geral reúne busca e acesso ao mapa, com uma ilustração territorial sem indicadores. Os três cartões mostram contagem, proporção e base avaliada. A faixa de fontes informa as datas disponíveis e a data do cálculo. As filas mantêm dez itens e os fatores apresentam contagens em uma linha.</p>
+<p><strong>Identidade e leitura (03/12/2026).</strong> O cabeçalho apresenta a marca do painel, com camadas que representam o cruzamento de fontes, e ícones acompanhados dos nomes das telas. Os temas claro e escuro têm cores próprias para fundos, textos e controles. A Visão geral reúne busca e mapa de sedes. Os três cartões mostram contagem, proporção e base avaliada. A faixa de fontes informa as datas disponíveis e a data do cálculo. As filas mantêm dez itens e os fatores apresentam contagens em uma linha.</p>
 <p><strong>Fluxos de contratação.</strong> Abra <strong>Cruzamentos → Fluxos</strong>. O capítulo 26 explica os filtros, os cálculos e a conferência dos instrumentos.</p>
 <p><strong>Auditoria das regras.</strong> Abra <strong>Ajuda → Auditoria</strong>. O capítulo 27 explica os fluxogramas, o catálogo e a cobertura.</p>
 <h3 id="22-quem-ve-o-que">2.2 Quem vê o quê</h3>
@@ -4340,6 +4345,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <p><strong>Como as citações se mantêm certas.</strong> Cada caixa dos diagramas interativos cita uma função, constante ou tabela, ou um trecho com começo e fim, escolhidos em <code>docs/fluxos/archify/ancoras.json</code>. O programa <code>tools/archify_painel.py</code> calcula as linhas a partir do código e só gera as páginas se o código citado for igual ao do commit fixado nos links. O teste <code>tests/test_archify.py</code> refaz a conta a cada mudança e falha se uma citação, um número de fatores ou um SHA-256 deixar de bater.</p>
 <h1 id="apendices">Apêndices</h1>
 <h2 id="apendice-a-tabela-resumo-dos-pesos">Apêndice A. Tabela-resumo dos pesos</h2>
+<p>Os três caminhos por tarefa e as quatro perguntas da Visão geral (12/12/2026) usam as telas e os filtros existentes. Os dois mapas de abertura também não pontuam. Nenhum peso ou nível muda.</p>
 <p>A exploração de fluxos, incluída em 03/12/2026, tem peso zero no score.</p>
 <p>Conferida contra <code>Empresas::PESOS</code>, <code>PESOS_CONTRATO</code>, <code>fatoresQueContam</code>, <code>GRUPOS_CONTRATO</code> e <code>nivelRisco</code> em 27/11/2026. Todos os pesos e cortes são escolha do projeto. Evidência e validação vêm da tipologia do catálogo (Capítulo 1).</p>
 <p><strong>Cortes:</strong> faixa alta ≥ 50; média ≥ 25; baixa &lt; 25. O nível alto exige ainda convergência (fatores de 2 das 3 perguntas) ou violação objetiva (<code>sancao_vigente</code> na empresa; <code>sancionada_na_assinatura</code> e <code>emergencial_irregular</code> no contrato); sem isso, a faixa alta fica em médio. <code>valor_alto</code> e <code>valor_medio</code> pesam 0 (contexto). Soma limitada a 100. Em cada grupo, só o fator mais grave conta.</p>
@@ -5089,6 +5095,11 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Atalho por tarefa</td>
+<td>Link que leva à busca, à fila de contratos ou à comparação de órgãos conforme o que se deseja conferir</td>
+<td>2</td>
+</tr>
 <tr>
 <td>Aditivo</td>
 <td>Documento que altera um contrato assinado (prazo, quantidade, condições)</td>

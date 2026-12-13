@@ -306,15 +306,33 @@ if (!function_exists('pn_nivel')) {
         return $h . '</span>';
     }
 
+    function pn_item_fila(string $chave): string
+    {
+        return 'item-' . substr(hash('sha256', $chave), 0, 16);
+    }
+
+    /** Nunca aceita uma URL de retorno. A própria lista revalida os valores dos filtros. */
+    function pn_volta_fila(string $base, string $chave): string
+    {
+        $fila = $_GET['fila'] ?? null;
+        if (!is_array($fila)) { return $base; }
+        $f = [];
+        foreach (['nivel', 'orgao', 'fator', 'q'] as $campo) {
+            if (is_string($fila[$campo] ?? null)) { $f[$campo] = mb_substr($fila[$campo], 0, 120); }
+        }
+        $pagina = is_string($fila['pagina'] ?? null) ? max(1, (int) $fila['pagina']) : 1;
+        return pn_url_lista($base, $f, [], $pagina) . '#' . pn_item_fila($chave);
+    }
+
     /** $resumo: linha compacta da visão geral (posição, apoio curto, etiquetas); sem ele, a linha da lista completa. */
-    function pn_fila_empresas(array $itens, int $primeiro = 1, bool $resumo = false): string
+    function pn_fila_empresas(array $itens, int $primeiro = 1, bool $resumo = false, array $fila = []): string
     {
         $h = '<ol class="fila' . ($resumo ? ' fila--resumo' : '') . '" start="' . $primeiro . '">';
         foreach ($itens as $i => $e) {
             $siglas = e(implode(', ', array_map([Empresas::class, 'sigla'], array_slice($e['orgaos'], 0, 4))))
                 . (($e['origem'] ?? 'diario') === 'siga' ? ($e['orgaos'] ? '' : e(implode('; ', $e['unidades_siga'] ?? []))) . ' <span class="selo">só no SIGA</span>' : '');
-            $h .= '<li class="fila__item">' . ($resumo ? '<span class="fila__pos">' . ($primeiro + $i) . '</span>' : '')
-                . '<div class="fila__corpo"><a class="fila__nome" href="/painel/empresa/' . e((string) $e['raiz']) . '">' . e((string) $e['nome']) . '</a>'
+            $h .= '<li class="fila__item"' . ($fila ? ' id="' . pn_item_fila((string) $e['raiz']) . '"' : '') . '>' . ($resumo ? '<span class="fila__pos">' . ($primeiro + $i) . '</span>' : '')
+                . '<div class="fila__corpo"><a class="fila__nome" href="/painel/empresa/' . e((string) $e['raiz']) . ($fila ? '?' . e(http_build_query(['fila' => $fila])) : '') . '">' . e((string) $e['nome']) . '</a>'
                 . '<span class="apoio">' . e(Empresas::cnpjFormatado((string) $e['cnpj'])) . ' · ' . $siglas . '</span>'
                 . ($resumo ? pn_chips($e, Empresas::PESOS) : '<span class="apoio">' . e(pn_nomes_fatores($e, Empresas::PESOS) ?: 'Nenhum fator ativo') . '</span>') . '</div>'
                 . '<div class="fila__nota">' . pn_nota((int) $e['pontos']) . ' ' . pn_nivel((string) $e['nivel']) . '</div></li>';
@@ -322,12 +340,12 @@ if (!function_exists('pn_nivel')) {
         return $h . '</ol>';
     }
 
-    function pn_fila_contratos(array $itens, int $primeiro = 1, bool $resumo = false): string
+    function pn_fila_contratos(array $itens, int $primeiro = 1, bool $resumo = false, array $fila = []): string
     {
         $h = '<ol class="fila' . ($resumo ? ' fila--resumo' : '') . '" start="' . $primeiro . '">';
         foreach ($itens as $i => $c) {
-            $h .= '<li class="fila__item">' . ($resumo ? '<span class="fila__pos">' . ($primeiro + $i) . '</span>' : '')
-                . '<div class="fila__corpo"><a class="fila__nome" href="/painel/contrato?' . e(http_build_query(['chave' => $c['chave']])) . '">'
+            $h .= '<li class="fila__item"' . ($fila ? ' id="' . pn_item_fila((string) $c['chave']) . '"' : '') . '>' . ($resumo ? '<span class="fila__pos">' . ($primeiro + $i) . '</span>' : '')
+                . '<div class="fila__corpo"><a class="fila__nome" href="/painel/contrato?' . e(http_build_query(['chave' => $c['chave'], 'fila' => $fila])) . '">'
                 . e(ucfirst((string) $c['tipo']) . ' ' . $c['numero']) . ' · ' . e((string) $c['empresa']) . '</a>'
                 . '<span class="apoio">' . e((string) $c['orgao_nome']) . (($c['origem'] ?? 'diario') === 'siga' ? ' <span class="selo">só no SIGA</span>' : '') . ' · ' . e(mb_strimwidth((string) $c['objeto'], 0, $resumo ? 90 : 110, '…')) . '</span>'
                 . ($resumo ? pn_chips($c, Empresas::PESOS_CONTRATO) : '<span class="apoio">' . e(pn_nomes_fatores($c, Empresas::PESOS_CONTRATO) ?: 'Nenhum fator ativo') . '</span>') . '</div>'

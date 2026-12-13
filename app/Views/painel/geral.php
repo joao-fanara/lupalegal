@@ -1,6 +1,6 @@
 <?php
 /**
- * Visão geral do painel por link: o que olhar primeiro, as duas filas (10 primeiros), os fatores mais frequentes e o resumo do mapa (o mapa em si fica na aba Mapa).
+ * Visão geral do painel por link: o que olhar primeiro, as duas filas (10 primeiros), os fatores mais frequentes e o mapa de sedes com acesso por município.
  * @var array $acesso
  * @var string $csrf
  */
@@ -39,21 +39,42 @@ $secundarios = [
 <?= pn_aviso_do_get() ?>
 <section class="abertura" aria-labelledby="g-titulo">
   <div class="abertura__busca">
-    <p class="secao-rotulo">Triagem</p>
-    <h1 id="g-titulo">Visão geral</h1>
-    <p class="abertura__descricao">Consulte empresas e contratos do Estado e identifique quais indícios verificar primeiro. <a href="/painel/como-funciona">Como funciona</a></p>
+    <p class="secao-rotulo">Visão geral</p>
+    <h1 id="g-titulo">O que você precisa verificar hoje?</h1>
+    <nav class="tarefas" aria-label="Comece pela sua tarefa">
+      <a href="#g-termo">Recebi uma denúncia</a>
+      <a href="/painel/contratos">Selecionar contratos para auditoria</a>
+      <a href="/painel/orgaos">Acompanhar um órgão</a>
+    </nav>
     <form class="filtros" action="/painel/busca" method="get">
       <label class="oculto-visualmente" for="g-termo">Empresa, CNPJ ou número do processo citado na denúncia</label>
       <span class="busca-entrada" data-icone="busca"><input type="search" name="termo" id="g-termo" maxlength="120" placeholder="Empresa, CNPJ ou processo" aria-describedby="g-termo-apoio"></span>
       <button type="submit" class="botao">Buscar</button>
     </form>
-    <p class="apoio" id="g-termo-apoio">A busca inclui todo o acervo, inclusive empresas fora da fila. Pontuação não é acusação.</p>
+    <p class="apoio" id="g-termo-apoio">Consulte todo o acervo, inclusive empresas fora da fila. Para buscar por número de contrato ou objeto, <a href="/painel/contratos#f-q">use a fila de contratos</a>.</p>
   </div>
-  <a class="atlas" href="<?= e(pn_mapa_url('sedes')) ?>">
-    <span class="atlas__nome">Estado do Rio de Janeiro</span>
-    <span class="atlas__malha" aria-hidden="true"></span>
-    <span class="atlas__link">Explorar mapa <span aria-hidden="true">↗</span></span>
-  </a>
+  <section class="atlas" aria-labelledby="g-sedes">
+    <h2 id="g-sedes">Onde ficam as sedes?</h2>
+    <p class="apoio">Municípios destacados têm empresas de nível alto ou médio. A sede pode diferir do local de execução.</p>
+    <?= pn_mapa_svg($mapa, 'sedes-rj', true) ?>
+<?php if ($mapa['pontos']): ?>
+    <form class="escolha-sede" action="/painel/mapa#municipio" method="get">
+      <input type="hidden" name="camada" value="sedes">
+      <label class="oculto-visualmente" for="g-municipio">Município da sede</label>
+      <select id="g-municipio" name="municipio" required>
+        <option value="">Escolha um município</option>
+<?php $locais = $mapa['pontos']; usort($locais, static fn ($a, $b) => pn_limpo($a['nome']) <=> pn_limpo($b['nome'])); ?>
+<?php foreach ($locais as $local): ?>
+        <option value="<?= (int) $local['ibge'] ?>"><?= e($local['nome']) ?> (<?= (int) $local['n'] ?>)</option>
+<?php endforeach; ?>
+      </select>
+      <button class="botao" type="submit">Ver empresas</button>
+    </form>
+<?php else: ?>
+    <p class="apoio">Nenhuma sede localizada neste recorte.</p>
+<?php endif; ?>
+    <a href="<?= e(pn_mapa_url('sedes')) ?>">Explorar mapa completo</a>
+  </section>
   <div class="fontes-resumo">
     <span class="com-icone" data-icone="fontes">Fontes</span>
     <span>Receita <b><?= e((string) ($emp['fontes']['Receita'] ?? '—')) ?></b></span>
@@ -62,6 +83,24 @@ $secundarios = [
     <span class="fontes-resumo__calculo com-icone" data-icone="relogio">Calculado em <?= data_br($emp['calculado']) ?></span>
   </div>
 </section>
+<section class="roteiro" aria-labelledby="g-perguntas">
+  <div class="bloco-titulo">
+    <h2 id="g-perguntas">Perguntas para investigar</h2>
+    <a href="/painel/como-funciona">Como funciona a triagem</a>
+  </div>
+  <ul>
+    <li><a href="/painel/contratos?fator=sancionada_na_assinatura">A sanção valia na data do contrato?</a>
+      <span>Confira a data usada e se a restrição alcançava o órgão.</span></li>
+    <li><a href="/painel/fluxos">Quem ganhou espaço na unidade?</a>
+      <span>Compare a participação dos fornecedores entre períodos.</span></li>
+    <li><a href="/painel/prazos?continuado=1">Quais serviços continuados exigem atenção?</a>
+      <span>Confira o vencimento e procure aditivos antes de concluir que haverá interrupção.</span></li>
+    <li><a href="/painel/empresas?fator=socio_mesmo_orgao">Quais contratadas do mesmo órgão têm sócio em comum?</a>
+      <span>Veja os vínculos e confira nas atas se houve disputa pelo mesmo item.</span></li>
+  </ul>
+</section>
+<h2 class="subtitulo">Panorama da triagem</h2>
+<p class="apoio">A pontuação ajuda a escolher o que conferir primeiro. Pontuação não é acusação.</p>
 <section class="numeros" aria-label="Números do painel">
 <?php foreach ($destaques as [$n, $total, $rotulo, $base, $nv]): ?>
   <article class="painel numero numero--grande numero--<?= e($nv) ?>">
@@ -76,7 +115,6 @@ $secundarios = [
   <li><strong><?= $fmt($n) ?></strong> <span><?= e($rotulo) ?></span></li>
 <?php endforeach; ?>
 </ul>
-<p><a class="botao" href="/painel/fluxos">Explorar fluxos de contratação</a></p>
 <div class="corpo">
   <div class="corpo__principal">
     <section class="painel" aria-labelledby="g-emp"><div class="bloco-titulo">

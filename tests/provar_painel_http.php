@@ -148,6 +148,25 @@ try {
         $gBusca['status'] === 200 && preg_match('~<form class="filtros" action="/painel/busca" method="get">~', $gBusca['corpo']) === 1
         && str_contains($gBusca['corpo'], 'Empresa, CNPJ ou número do processo citado na denúncia')
         && str_contains($gBusca['corpo'], 'name="termo"') && str_contains($gBusca['corpo'], 'aria-describedby="g-termo-apoio"') && str_contains($gBusca['corpo'], 'id="g-termo-apoio"'));
+    $checa('mapa da abertura: atalhos municipais e alternativa por nome',
+        str_contains($gBusca['corpo'], 'id="sedes-rj-t"') && str_contains($gBusca['corpo'], 'name="municipio"')
+        && preg_match('~href="/painel/mapa\?camada=sedes&amp;municipio=([0-9]+)#municipio"~', $gBusca['corpo'], $munInicio)
+        && str_contains($gBusca['corpo'], '<option value="' . $munInicio[1] . '">'));
+    $checa('entrada por tarefa e quatro perguntas antes dos indicadores',
+        str_contains($gBusca['corpo'], 'O que você precisa verificar hoje?')
+        && str_contains($gBusca['corpo'], 'href="#g-termo">Recebi uma denúncia</a>')
+        && str_contains($gBusca['corpo'], 'href="/painel/orgaos"')
+        && str_contains($gBusca['corpo'], 'href="/painel/contratos?fator=sancionada_na_assinatura"')
+        && str_contains($gBusca['corpo'], 'href="/painel/prazos?continuado=1"')
+        && str_contains($gBusca['corpo'], 'href="/painel/fluxos"')
+        && str_contains($gBusca['corpo'], 'href="/painel/empresas?fator=socio_mesmo_orgao"')
+        && strpos($gBusca['corpo'], 'Perguntas para investigar') < strpos($gBusca['corpo'], 'Números do painel'));
+    foreach (['empresas?q=ALFA', 'contratos?fator=sancionada_na_assinatura'] as $recorte) {
+        $lista = $req('/painel/' . $recorte, null, $cookie)['corpo'];
+        preg_match('~id="(item-[a-f0-9]+)"[^>]*>.*?class="fila__nome" href="([^"]+)"~s', $lista, $alvoFila);
+        $fichaFila = $alvoFila ? $req(html_entity_decode($alvoFila[2]), null, $cookie)['corpo'] : '';
+        $checa('retorno ao item e filtro de ' . $recorte, $alvoFila && str_contains($fichaFila, 'href="/painel/' . $recorte . '#' . $alvoFila[1] . '"'));
+    }
     $destinosBusca = [
         '12.345.678/0001-90'     => '/painel/empresas?q=12.345.678%2F0001-90',
         '12345678'               => '/painel/empresas?q=12345678',
@@ -757,7 +776,7 @@ try {
     $checa('mapa longe: tem linhas entre municípios e a ressalva de que é contexto', str_contains($lg['corpo'], '<line class="liga') && str_contains($lg['corpo'], 'não entra no score'));
     $inv = $req('/painel/mapa?camada=xx&municipio=999', null, $cookie);
     $checa('mapa: camada e município inválidos caem na camada padrão, sem município escolhido', $inv['status'] === 200 && str_contains($inv['corpo'], 'Onde ficam as sedes') && !str_contains($inv['corpo'], 'mun--sel'));
-    $checa('visão geral: o mapa não se repete (sem svg), traz os achados em texto, o link "Abrir o mapa", e o menu tem Mapa', !str_contains(strstr($g['corpo'], '<main') ?: $g['corpo'], '<svg') && str_contains($g['corpo'], 'Abrir o mapa')
+    $checa('visão geral: um mapa compacto de sedes na abertura, traz os achados em texto, o link "Abrir o mapa", e o menu tem Mapa', substr_count($g['corpo'], '<svg class="mapa-svg"') === 1 && str_contains($g['corpo'], 'aria-labelledby="sedes-rj-t sedes-rj-d"') && str_contains($g['corpo'], 'Abrir o mapa')
         && str_contains($g['corpo'], 'class="lista lista--blocos achados"') && str_contains($g['corpo'], 'href="/painel/mapa"'));
     $checa('visão geral: 3 cartões grandes (alto, médio, contratos) e a linha secundária com 3 números', substr_count($g['corpo'], 'numero--grande') === 3 && str_contains($g['corpo'], 'numero--alto')
         && str_contains($g['corpo'], 'numero--medio') && str_contains($g['corpo'], 'numero--contrato') && substr_count($g['corpo'], '<ul class="numeros-sec"') === 1
@@ -1385,6 +1404,9 @@ try {
         && preg_match('~<div class="cofre" aria-hidden="true"><div class="cofre-cena">(?:<i class="cofre-[a-z]+(?: [a-z0-9]+)?"></i>)+</div></div>~', $r0['corpo']) === 1);
     // Cena 3D do hero: decorativa (aria-hidden), com fallback estático e script do próprio site (CSP), sem style inline.
     $cj = $req('/assets/js/cena-rj.js', null, '', $lupa);
+    $checa('mapa público: exemplo independente do acervo sem links municipais restritos',
+        str_contains($r0['corpo'], 'Exemplo fictício') && str_contains($r0['corpo'], 'Onde o serviço foi prestado?')
+        && !str_contains($r0['corpo'], 'class="mun-link"'));
     $checa('lupalegal.rio: cena do hero: figure aria-hidden com fallback malha-rj.svg (alt vazio), cena-rj.js referenciado e servido, sem style inline nem biblioteca externa',
         preg_match('~<figure class="cena" aria-hidden="true">\s*<img class="cena-fallback" src="/assets/painel/malha-rj\.svg[^"]*" alt="" width="510" height="317">~', $r0['corpo']) === 1
         && preg_match('~<script src="/assets/js/cena-rj\.js[^"]*" defer></script>~', $r0['corpo']) === 1 && !preg_match('~\sstyle\s*=~i', $r0['corpo']) && !preg_match('~(?:src|href)="https?://~', $r0['corpo'])

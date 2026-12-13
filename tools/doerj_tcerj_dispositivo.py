@@ -278,6 +278,18 @@ def processar(conexao, cliente, pares: list[tuple], max_chamadas: int, limite_s:
     return res
 
 
+def carregar_chave(caminho: str) -> None:
+    """Põe ANTHROPIC_API_KEY no ambiente a partir de um arquivo fora do git ('export ANTHROPIC_API_KEY=...'), para o cron.
+    Tira aspas e o \\r de arquivo gravado no Windows. Nunca imprime a chave."""
+    if os.environ.get('ANTHROPIC_API_KEY') or not os.path.isfile(caminho):
+        return
+    for linha in open(caminho, encoding='utf-8'):
+        m = re.match(r'\s*(?:export\s+)?ANTHROPIC_API_KEY=(.*)', linha)
+        if m and m.group(1).strip().strip('\'"'):
+            os.environ['ANTHROPIC_API_KEY'] = m.group(1).strip().strip('\'"')
+            return
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--ler', action='store_true')
@@ -286,18 +298,24 @@ def main() -> int:
     p.add_argument('--max-chamadas', type=int, default=100)
     p.add_argument('--guid', nargs='*', help='lê só estes documentos')
     p.add_argument('--simular', action='store_true', help='não chama o modelo nem grava; imprime guid, estado, posição e tamanho do dispositivo')
+    p.add_argument('--chave-arquivo', help='arquivo fora do git com "export ANTHROPIC_API_KEY=..." (usado pelo cron)')
     a = p.parse_args()
     if not a.ler:
         sys.exit(__doc__)
+    if a.chave_arquivo:
+        carregar_chave(a.chave_arquivo)
     if not a.simular and not os.environ.get('ANTHROPIC_API_KEY'):
         print('TCE-RJ leitura: ANTHROPIC_API_KEY ausente, nada a fazer.', file=sys.stderr)
         return 0
-    c = ligar()
     try:
-        cliente = None if a.simular else anthropic.Anthropic()
-        print(processar(c, cliente, fila(c, a.lote, a.guid), a.max_chamadas, a.minutos * 60, a.simular))
-    finally:
-        c.close()
+        c = ligar()
+        try:
+            cliente = None if a.simular else anthropic.Anthropic()
+            print(processar(c, cliente, fila(c, a.lote, a.guid), a.max_chamadas, a.minutos * 60, a.simular))
+        finally:
+            c.close()
+    except Exception as e:   # como o coletor de busca: falha aqui não derruba as etapas seguintes do cron. Só o tipo: a causa pode trazer cabeçalho com a chave.
+        print(f'TCE-RJ leitura: interrompida, {type(e).__name__}.', file=sys.stderr)
     return 0
 
 

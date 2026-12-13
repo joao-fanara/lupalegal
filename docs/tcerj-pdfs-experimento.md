@@ -156,6 +156,21 @@ A última linha é o teto pessimista: mistura o limite alto da proporção com a
 
 **Limite da medida:** 100 raízes não pegam a cauda. Poucas empresas grandes podem ter dezenas de documentos cada, e nenhuma caiu na amostra. A conta da cauda sai de graça com o próprio cron: a consulta conta os documentos antes de qualquer leitura por modelo. Basta olhar `SUM(documentos)` em `tcerj_consulta` quando a varredura terminar, antes de liberar a leitura em massa.
 
+## Primeira execução em produção (12/12/2026)
+
+Teto de 30 chamadas, com a fila começando pelos documentos em que o recorte indica medida. Resultado: 30 leituras ok, nenhuma recusa ou erro. Custo de US$ 0,67, ou US$ 0,022 por leitura (108,6 mil tokens de entrada e 11,7 mil de saída).
+
+| Recorte | Leituras | Com medida no dispositivo |
+|---|---|---|
+| pagamento | 11 | 8 (os outros 3 não têm medida neste ato) |
+| débito | 4 | 4 (débito proposto, em 3 com citação) |
+| autora | 3 | 0 (papel autora em todos) |
+| menção | 12 | 6 (pagamento, débito ou citação) |
+
+Dos 32 documentos baixados, 30 tiveram o dispositivo localizado, 1 não veio como PDF válido e 1 não tem âncora. As leituras ainda não foram conferidas por pessoa: são o primeiro lote da validação contínua (RF-TCE-9).
+
+Na configuração da chave, uma quebra de linha do Windows (`\r`) entrou no arquivo do servidor. O SDK rejeitou o cabeçalho, e a mensagem de erro, impressa sem filtro durante o diagnóstico, exibiu a chave. A chave deve ser trocada. O programa imprime só o tipo e a mensagem da exceção, sem a causa, mas o cuidado vale para qualquer depuração futura.
+
 ## O que não foi feito
 
 - Conferência humana dos 20. A validação contínua (RF-TCE-9) começa por estes documentos: 15 sorteados e 15 difíceis, segundo leitor independente.

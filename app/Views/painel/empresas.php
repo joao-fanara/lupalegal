@@ -40,6 +40,11 @@ $vazio = $busca === '' ? 'Nenhuma empresa com estes filtros.'
 ?>
 <h1 class="titulo">Empresas<?= $processo === '' ? ' <span class="apoio">(' . count($itens) . ')</span>' : ' por processo' ?></h1>
 <section class="painel" aria-label="Buscar empresa">
+  <?php if ($processo === '' && $f['fator'] === 'socio_mesmo_orgao'): ?>
+    <p class="prosa">Quais contratadas do mesmo órgão têm sócio em comum? Confira na ficha quando o vínculo existiu e consulte as atas para saber se disputaram o mesmo item.</p>
+  <?php elseif ($processo === ''): ?>
+    <p class="apoio">O total da fila conta empresas com indícios. A busca também consulta o acervo fora da fila. Abra a ficha para conferir os motivos e as fontes.</p>
+  <?php endif; ?>
   <?= pn_form_busca('e-termo', $processo !== '' ? $processo : $f['q']) ?>
   <details class="filtro-fila"<?= $f['nivel'] !== '' || $f['orgao'] !== '' || $f['fator'] !== '' ? ' open' : '' ?>>
     <summary>Filtrar a fila de risco</summary>
@@ -51,7 +56,7 @@ $vazio = $busca === '' ? 'Nenhuma empresa com estes filtros.'
 <section class="painel" aria-label="Resultado do processo"><?= pn_resultado_processo(Empresas::porProcesso($processo), array_column($d['itens'], null, 'raiz')) ?></section>
 <?php else: ?>
 <section class="painel" aria-label="Fila de empresas">
-<?= count($itens) ? pn_fila_empresas(array_slice($itens, ($pagina - 1) * PN_POR_PAGINA, PN_POR_PAGINA), ($pagina - 1) * PN_POR_PAGINA + 1)
+<?= count($itens) ? pn_fila_empresas(array_slice($itens, ($pagina - 1) * PN_POR_PAGINA, PN_POR_PAGINA), ($pagina - 1) * PN_POR_PAGINA + 1, false, ['pagina' => $pagina] + array_filter($f, static fn ($valor) => $valor !== ''))
     : '<p>' . e($vazio) . '</p>' . pn_lista_sugestoes($sugestoes) ?>
 <?= pn_paginacao('/painel/empresas', $f, $pagina, $paginas) ?>
 </section>

@@ -50,6 +50,20 @@ $checa('pn_intervalo_sancao: de X a Y; a partir de X, sem data final; até Y; da
     [pn_intervalo_sancao('2025-10-03', '2025-11-21'), pn_intervalo_sancao('2025-10-03', null), pn_intervalo_sancao(null, '2025-11-21'), pn_intervalo_sancao(null, null)]
     === ['de 03/10/2025 a 21/11/2025', 'a partir de 03/10/2025, sem data final', 'até 21/11/2025', 'datas não informadas na fonte']);
 
+// A rota é fixa, mesmo que a URL recebida inclua outros campos.
+$_GET['fila'] = ['pagina' => '3', 'orgao' => 'pasta', 'nivel' => 'medio', 'q' => 'A & B', 'url' => '//fora', 'fator' => ['x']];
+$checa('retorno preserva página e recorte, ignora arrays e destinos externos',
+    pn_volta_fila('/painel/contratos', 'abc') === '/painel/contratos?nivel=medio&orgao=pasta&q=A+%26+B&pagina=3#' . pn_item_fila('abc'));
+$_GET['fila'] = '//fora';
+$checa('sem contexto de lista a ficha volta à fila padrão', pn_volta_fila('/painel/empresas', 'abc') === '/painel/empresas');
+unset($_GET['fila']);
+
+require dirname(__DIR__) . '/app/Mapa.php';
+require dirname(__DIR__) . '/app/Views/painel/_mapa.php';
+$vazio = pn_mapa_svg(['meta' => Mapa::CAMADAS['sedes'], 'pontos' => [], 'linhas' => []], 'sedes-rj', true);
+$checa('sem sedes o mapa compacto mantém o contorno e não inventa destinos',
+    str_contains($vazio, '<path class="mun"') && !str_contains($vazio, 'mun-link'));
+
 // O score não mudou: o peso do fator continua o decidido em regras-fp-11.
 $checa('peso de sancionada_na_assinatura intacto (50)', Empresas::REVISAO_FATORES['contrato']['sancionada_na_assinatura'][0] === 50);
 exit($falhas ? 1 : 0);

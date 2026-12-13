@@ -9,7 +9,7 @@
   "repository": {
    "url": "https://github.com/joao-fanara/lupalegal.git",
    "provider": "github",
-   "revision": "d7e601abd6b9c7369eaa742bcb61d51f0acc6de4"
+   "revision": "d1bbb5356f1b11f88cfb7ea1f61865b517bc73dc"
   }
  },
  "layout": {
@@ -77,7 +77,7 @@
     {
      "path": "tools/doerj_download.py",
      "line": 215,
-     "end_line": 285,
+     "end_line": 282,
      "label": "baixar"
     },
     {
@@ -106,8 +106,8 @@
    "sources": [
     {
      "path": "tools/doerj_siga.py",
-     "line": 309,
-     "end_line": 339,
+     "line": 287,
+     "end_line": 317,
      "label": "ligar_cnpj"
     },
     {
@@ -118,8 +118,8 @@
     },
     {
      "path": "tools/doerj_pncp.py",
-     "line": 114,
-     "end_line": 127,
+     "line": 113,
+     "end_line": 126,
      "label": "registro"
     }
    ],
@@ -142,8 +142,8 @@
     },
     {
      "path": "tools/doerj_vinculos.py",
-     "line": 33,
-     "end_line": 66,
+     "line": 29,
+     "end_line": 62,
      "label": "aplicar"
     },
     {
@@ -200,7 +200,7 @@
     {
      "path": "tools/doerj_cron.py",
      "line": 388,
-     "end_line": 539,
+     "end_line": 534,
      "label": "rodar_pipeline"
     }
    ],

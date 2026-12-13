@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.39**, de 12/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.40**, de 12/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -206,6 +206,16 @@ O mesmo dado sobre uma empresa aparece em três lugares, com profundidades difer
 | SEI | Sistema Eletrônico de Informações, onde ficam os processos do Estado |
 | Triagem | O primeiro olhar que decide o que conferir antes |
 
+#### Por onde começar (12/12/2026)
+
+Imagine que chegou uma denúncia sobre a fictícia Oficina da Serra. Escolha **Recebi uma denúncia** e procure o nome, o CNPJ ou o processo. Se só tiver o número do contrato ou uma palavra do objeto, siga o link para a fila de contratos. Ali aparecem apenas contratos com indícios. Uma busca vazia nessa fila não descarta a existência do contrato.
+
+Se estiver montando uma amostra, escolha **Selecionar contratos para auditoria**. Para comparar pastas, use **Acompanhar um órgão**. Abaixo dessas três tarefas há quatro perguntas sobre sanções, fornecedores, prazos e sócios. Cada uma abre a lista ou a análise correspondente. Ter sócio em comum, por exemplo, não diz se as empresas disputaram o mesmo item. Confira as atas.
+
+Na fila de empresas ou contratos, escolha os filtros, abra o nome de um resultado e confira a fonte. Use a seta no alto da ficha para retomar a mesma página com os filtros aplicados. O contorno destaca o item se ele ainda estiver naquela página. A fila pode mudar quando as fontes são atualizadas.
+
+**Como ler os dois mapas (12/12/2026).** Antes de entrar, clique no mapa para abrir um exemplo fictício que compara a sede e o local da obra. Dentro do painel, o mapa destaca em uma única cor os municípios com sedes localizadas de empresas de nível alto ou médio da camada Sedes. A cor indica presença, sem comparar risco. Selecione um município no mapa ou pelo nome e use **Ver empresas**. O número ao lado do nome conta empresas desse recorte. A falta de destaque não significa ausência de fornecedores.
+
 #### Onde cada coisa está no painel
 
 1. **Triagem.** **Visão geral**, **Empresas** e **Contratos**. É por aqui que se começa.
@@ -245,16 +255,16 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 
 | Tela | Endereço | Pergunta que responde |
 | --- | --- | --- |
-| Visão geral | `/painel/` | Apresenta busca, acesso ao mapa, datas das fontes e três cartões com contagem, proporção e base. Abre com a busca por empresa, CNPJ ou número de processo. Mostra quantas empresas e contratos têm indício, quais são os primeiros da fila e quais fatores aparecem mais |
-| Empresas | `/painel/empresas` | Quais empresas têm mais indícios (score por empresa, Capítulo 14). Abre com a mesma busca da Visão geral (empresa, CNPJ ou número do processo) e, abaixo, "Filtrar a fila de risco" (nível, órgão e fator), recolhido e aberto só quando um desses filtros está ativo |
-| Contratos | `/painel/contratos` | Quais contratos têm mais indícios (score por contrato, Capítulo 15) |
+| Visão geral | `/painel/` | Oferece três tarefas e quatro perguntas para investigar. Apresenta busca, mapa de sedes por município, datas das fontes e três cartões com contagem, proporção e base. Abre com a busca por empresa, CNPJ ou número de processo. Mostra quantas empresas e contratos têm indício, quais são os primeiros da fila e quais fatores aparecem mais |
+| Empresas | `/painel/empresas` | Fila com retorno ao item pela ficha. Quais empresas têm mais indícios (score por empresa, Capítulo 14). Abre com a mesma busca da Visão geral (empresa, CNPJ ou número do processo) e, abaixo, "Filtrar a fila de risco" (nível, órgão e fator), recolhido e aberto só quando um desses filtros está ativo |
+| Contratos | `/painel/contratos` | Fila com retorno ao item pela ficha. Quais contratos têm mais indícios (score por contrato, Capítulo 15) |
 | Prazos críticos | `/painel/prazos` | O que vence, o que venceu, o que não tem vigência lida e o que está inconsistente na origem, em todas as pastas do Estado ou em uma pasta escolhida (Capítulo 25) |
 | Ficha da empresa | `/painel/empresa/{CNPJ ou raiz}` | Por que esta empresa está na fila. Abre com o bloco "Para a triagem" (situação na Receita, sanções, órgãos contratantes com número de contratos, valor no SIGA, quantidade de fatores e de vínculos, e o que a ficha não mostra), só com fatos e fonte, sem pontos nem cor de nível; depois vêm fatores, sócios, vínculos, sanções, contratos, linha do tempo, grafo e doações. `?orgao=SIGLA` (clicando na sigla do bloco) põe primeiro, com o selo "órgão citado", os contratos daquele órgão no Diário e no SIGA, sem tirar nenhum da lista; `?resumo=1` mostra o resumo de triagem de uma página (quem consultou, as bases e suas datas, o bloco, as sanções e os contratos do órgão citado ou os 10 mais recentes), sem sócios, CPF, nomes de pessoas físicas, grafo, linha do tempo nem doações, com o botão "Copiar resumo" (texto puro para o ofício ou a planilha) e a impressão em uma página. Contratos do Diário, do SIGA e a linha do tempo mostram os 10 primeiros (ou todos os do órgão citado, se forem mais) e recolhem o resto em "Ver os outros N"; a busca da página (Ctrl+F) acha o que está recolhido. "Imprimir esta ficha" leva à versão `?completa=1`, sem nada recolhido |
 | Ficha do contrato | `/painel/contrato` | Por que este contrato está na fila: fatores, histórico de aditivos, processo no SEI, publicação no PNCP |
 | Órgãos | `/painel/orgaos` e `/painel/orgao/{pasta}` | Quanto cada pasta está exposta a fornecedores com indício (Capítulo 20) |
 | PNCP | `/painel/pncp` | Se o órgão publicou o contrato no prazo legal (Capítulo 20) |
 | Fluxos de contratação | `/painel/fluxos` | Quais fornecedores ganharam participação na unidade, qual o valor registrado e quais instrumentos explicam a variação? Ver capítulo 26. |
-| Mapa | `/painel/mapa` | Onde ficam as sedes das empresas com indício, por município |
+| Mapa | `/painel/mapa` | Onde ficam as sedes das empresas com indício, por município. A Visão geral permite abrir a lista municipal diretamente |
 | Fornecedores sancionados | `/painel/sancionados` | Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado depois da sanção (Capítulo 24) |
 | Tomada de contas | `/painel/tomada-de-contas` | O que o Diário publicou sobre tomadas de contas (instauração, especial, comissão, revogação, avisos), com classificação automática, trecho da menção e link para a publicação |
 | Consulta à IA | `/painel/consulta-ia` | O pacote de evidência pseudonimizado para pedir apoio a uma ferramenta de IA (Capítulo 16) |
@@ -270,7 +280,7 @@ O manual vive no repositório (`docs/manual-painel.md`) e a tela "Manual" o most
 
 A página "Como funciona" lê os pesos e os cortes direto de `Empresas::PESOS`, `PESOS_CONTRATO` e `Empresas::nivelRisco`. Se o código mudar, a tela muda junto, e não há duas versões da regra.
 
-**Identidade e leitura (03/12/2026).** O cabeçalho apresenta a marca do painel, com camadas que representam o cruzamento de fontes, e ícones acompanhados dos nomes das telas. Os temas claro e escuro têm cores próprias para fundos, textos e controles. A Visão geral reúne busca e acesso ao mapa, com uma ilustração territorial sem indicadores. Os três cartões mostram contagem, proporção e base avaliada. A faixa de fontes informa as datas disponíveis e a data do cálculo. As filas mantêm dez itens e os fatores apresentam contagens em uma linha.
+**Identidade e leitura (03/12/2026).** O cabeçalho apresenta a marca do painel, com camadas que representam o cruzamento de fontes, e ícones acompanhados dos nomes das telas. Os temas claro e escuro têm cores próprias para fundos, textos e controles. A Visão geral reúne busca e mapa de sedes. Os três cartões mostram contagem, proporção e base avaliada. A faixa de fontes informa as datas disponíveis e a data do cálculo. As filas mantêm dez itens e os fatores apresentam contagens em uma linha.
 
 **Fluxos de contratação.** Abra **Cruzamentos → Fluxos**. O capítulo 26 explica os filtros, os cálculos e a conferência dos instrumentos.
 
@@ -3263,6 +3273,8 @@ Os diagramas interativos repetem as ressalvas que valem para todo o painel: os p
 
 ## Apêndice A. Tabela-resumo dos pesos
 
+Os três caminhos por tarefa e as quatro perguntas da Visão geral (12/12/2026) usam as telas e os filtros existentes. Os dois mapas de abertura também não pontuam. Nenhum peso ou nível muda.
+
 A exploração de fluxos, incluída em 03/12/2026, tem peso zero no score.
 
 Conferida contra `Empresas::PESOS`, `PESOS_CONTRATO`, `fatoresQueContam`, `GRUPOS_CONTRATO` e `nivelRisco` em 27/11/2026. Todos os pesos e cortes são escolha do projeto. Evidência e validação vêm da tipologia do catálogo (Capítulo 1).
@@ -3436,6 +3448,7 @@ Nenhum código de terceiros foi copiado sem licença compatível (`AGENTS.md`). 
 
 | Termo | Definição | Capítulo |
 | --- | --- | --- |
+| Atalho por tarefa | Link que leva à busca, à fila de contratos ou à comparação de órgãos conforme o que se deseja conferir | 2 |
 | Aditivo | Documento que altera um contrato assinado (prazo, quantidade, condições) | 3 |
 | Apostila | Anotação de mudança que não altera o contrato em si, como o reajuste previsto | 3 |
 | Área interna | Parte restrita do site, protegida pela senha do servidor, onde se declara falso positivo | 2 |

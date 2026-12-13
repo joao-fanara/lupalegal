@@ -1,5 +1,12 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Navegação investigativa — 12/12/2026
+
+AD-NAR-6. Preservar a cena pública sem dados e associar um details nativo. Na sessão, reutilizar Mapa::visao e pn_mapa_svg em modo compacto com uma única cor, sem escala de risco. O formulário GET leva à camada sedes e à âncora municipio.
+
+AD-NAR-5 (implementada). HTML no servidor. Atalhos para filtros existentes, sem novo cálculo. A ficha recompõe a rota fixa da fila com parâmetros permitidos e âncora estável do item. Sem URL livre, cookie ou persistência da consulta.
+
+
 ## Narrativa investigativa no painel — 12/12/2026
 
 Decisões do piloto do [estudo de UX de 12/12/2026](docs/ux-discovery/2026-12-12-painel-narrativa-investigativa.md) (RF-NAR-1 a 7; a pergunta C do RF-NAR-8 só muda texto, sem decisão de arquitetura). Está no ar no lupalegal.rio desde 12/12/2026; este repositório é a cópia pública do piloto, portada do repositório de origem em 12/12/2026.
