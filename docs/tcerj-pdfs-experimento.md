@@ -131,12 +131,33 @@ No resultado, Haiku e Sonnet chamam de "aplicação" o voto do relator, que é p
 
 - O prompt v2 foi ajustado nos mesmos 20 documentos em que foi medido. Vale como calibração, não como taxa de acerto. A taxa sai do primeiro lote da validação contínua (RF-TCE-9), com documentos que não estão nesta amostra.
 - O gabarito de resultado segue a regra "voto de relator = proposta; decisão monocrática = aplicação ou manutenção". Eu o escrevi depois de ver as respostas da primeira rodada.
-- Custo total: o volume de documentos fora da bateria ainda não foi medido, e é ele que decide. A API de lotes (Batches) cobra metade, o que serve para uma coleta que não precisa de resposta imediata.
+- Custo total: depende do volume de documentos fora da bateria, medido na seção seguinte. A API de lotes (Batches) cobra metade, o que serve para uma coleta que não precisa de resposta imediata.
 - Gasto real deste experimento: cerca de US$ 1,70 em oito execuções, acima da estimativa de menos de US$ 1. A estimativa previa uma rodada por modelo, e as rodadas extras foram a correção do gabarito, a gravação da saída e a comparação com o Sonnet.
+
+## Volume fora da bateria (tarefa 1b, 12/12/2026)
+
+Amostra de 100 raízes de CNPJ nunca consultadas, sorteadas com semente fixa (`RAND(20261212)`) do mesmo universo que o coletor usa (`contratacao_empresa` ∪ `siga_contrato`). O coletor de produção rodou nelas sem baixar PDF, das 22:32 às 22:36 de 12/12/2026. A lista ficou em `~/doerj-var/amostra-volume.txt` no servidor.
+
+- 100 consultas com status `ok`, nenhuma parcial nem com erro.
+- **97 raízes sem documento; 3 com 1 documento cada** (1 `autora`, 2 `mencao`).
+- Universo: 14.740 raízes, das quais 114 já foram consultadas; restam 14.626.
+- Proporção de raízes com documento: 3%, intervalo de 95% (Wilson) de 1,0% a 8,5%.
+- Tempo: 100 raízes em cerca de 4 minutos. As 14.626 restantes levam cerca de 10 horas de consulta, ou uns 24 dias na janela de 25 minutos do cron.
+
+**Estimativa de documentos e custo com o Opus (US$ 0,021 por documento, preço sem a API de lotes):**
+
+| Documentos por raiz com documento | Raízes com documento | Documentos | Custo |
+|---|---|---|---|
+| 1 (o que a amostra viu) | 3% (1,0% a 8,5%) | cerca de 440 (150 a 1.240) | cerca de US$ 9 (3 a 26) |
+| 3 | 3% | cerca de 1.300 (450 a 3.700) | cerca de US$ 28 (9 a 78) |
+| 10,7 (média da bateria, que é enviesada para casos grandes) | 8,5%, o limite alto | cerca de 13.200 | cerca de US$ 280 |
+
+A última linha é o teto pessimista: mistura o limite alto da proporção com a média de uma bateria escolhida por ter casos. **O cenário provável fica na casa das dezenas de dólares; o teto, em poucas centenas.** A API de lotes corta tudo pela metade. Documento repetido entre raízes é lido uma vez só (na base atual, 164 vínculos para 147 documentos distintos), então o custo real fica abaixo destes números.
+
+**Limite da medida:** 100 raízes não pegam a cauda. Poucas empresas grandes podem ter dezenas de documentos cada, e nenhuma caiu na amostra. A conta da cauda sai de graça com o próprio cron: a consulta conta os documentos antes de qualquer leitura por modelo. Basta olhar `SUM(documentos)` em `tcerj_consulta` quando a varredura terminar, antes de liberar a leitura em massa.
 
 ## O que não foi feito
 
 - Conferência humana dos 20. A validação contínua (RF-TCE-9) começa por estes documentos: 15 sorteados e 15 difíceis, segundo leitor independente.
-- A medição de quantos documentos cada raiz tem fora da bateria.
 
 Os PDFs, os textos e as respostas dos leitores ficaram numa pasta temporária fora do repositório. Nada disso entra no git.
