@@ -1,5 +1,16 @@
 # REQUIREMENTS.md — Portal de Normas DOERJ
 
+## Ficha de empresa com storytelling — 13/12/2026
+
+Reorganização editorial da ficha restrita em `/painel/empresa/...`, a partir do [wireframe de 13/12/2026](docs/ux-discovery/2026-12-13-wireframe-ficha-empresa-painel.md). **Nada aqui muda score, peso, fator, limiar, fonte, regra de casamento, permissão ou a ficha pública `/empresas/...`.**
+
+| Id | Prio | Requisito | Aceite | Status |
+|---|---|---|---|---|
+| RF-NAR-12 | P1 | A ficha restrita da empresa segue sete etapas na ordem do HTML: identidade, motivo da triagem, fontes, relações, composição societária, contratações e o que conferir. | Teste HTTP encontra `ficha-etapa-01` a `07` nessa ordem, os títulos das sete etapas e `c-gra` antes de `c-soc` antes de `c-con`; a página lê inteira sem JavaScript e a impressão mantém a sequência. | implementado localmente em 13/12/2026 |
+| RF-NAR-13 | P1 | A frase ambígua "sem sinal nesta pergunta" deixa de aparecer na ficha e no resumo copiável; em seu lugar, a ficha explica que nenhum fator do grupo apareceu nas bases consultadas e que a ausência não encerra a verificação. | Teste HTTP não encontra a frase antiga e encontra o texto novo na ficha da empresa e na do contrato; o resumo copiável usa a mesma formulação. | implementado localmente em 13/12/2026 |
+
+Critério de aceitação geral: `Empresas::PESOS`, `PESOS_CONTRATO`, `Empresas::perguntasDe`, limiares, fontes e regras de casamento ficam iguais; a ficha pública `/empresas/...` não é alterada; o manual do painel, os fluxogramas e a cobertura das telas acompanham a tela no mesmo commit.
+
 ## Navegação investigativa — 12/12/2026
 
 RF-NAR-11. O mapa da entrada abre um exemplo fictício sem consulta ao banco. Na Visão geral, o município dá acesso às empresas da camada Sedes, também por seleção textual e sem JavaScript.

@@ -1,5 +1,11 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Ficha de empresa com storytelling — 13/12/2026
+
+**AD-NAR-7. A narrativa é marcação e CSS; o HTML manda na ordem.** A ficha restrita continua renderizada no servidor por `app/Views/painel/empresa.php`, em sete `<section class="ficha-etapa">` com cabeçalho numerado e `aria-labelledby` apontando para o título de cada etapa. O conteúdo sai das mesmas peças de antes (`pn_bloco_triagem`, `pn_fatores`, `pn_tres_perguntas`, `pn_tcerj_secao`, `_grafo.php`, `pn_minutas`), sem cálculo novo, sem chamada nova a `Empresas::*`, sem JavaScript novo e sem mudança nos dados exibidos. A ordem é a do HTML; `painel.css` só espaça, desenha a coluna narrativa e mantém a mesma sequência no celular e na impressão.
+
+**Consequências.** A grade de três colunas sai da abertura: as peças internas continuam `.painel`, agora empilhadas dentro de cada etapa. `pn_minutas` deixa a abertura e fecha a etapa 07. As sanções sobem para a etapa das fontes (03) e o bloco de sócio em comum com empresa sancionada fica na etapa das relações (04), como no wireframe. A ausência de fator virou uma explicação única, `pn_sem_sinal()` em `_pecas.php`, usada na ficha da empresa, na ficha do contrato e no resumo copiável. A ficha pública `/empresas/...` não participa. Trava: `tests/provar_painel_http.php` (ordem, copy e links) e `tests/test_narrativa_css.py` (seletores, impressão e ausência de reordenação por breakpoint).
+
 ## Navegação investigativa — 12/12/2026
 
 AD-NAR-6. Preservar a cena pública sem dados e associar um details nativo. Na sessão, reutilizar Mapa::visao e pn_mapa_svg em modo compacto com uma única cor, sem escala de risco. O formulário GET leva à camada sedes e à âncora municipio.

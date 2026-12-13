@@ -1,5 +1,15 @@
 # Registro de mudanças
 
+## Ficha de empresa com storytelling — 13/12/2026
+
+**Implementado localmente, não publicado.** A ficha restrita de `/painel/empresa/...` passou a ser uma coluna narrativa em sete etapas, na ordem do HTML: identidade, motivo da triagem, fontes, relações, composição societária, contratações e o que conferir. A grade de três colunas saiu da abertura; cada etapa tem marcador numerado, título com `aria-labelledby` e o mesmo `painel` interno de antes, agora empilhado. As minutas saíram da abertura e fecham a etapa 07; as sanções subiram para a etapa das fontes (03); o sócio em comum com empresa sancionada ficou na etapa das relações (04), depois dos vínculos.
+
+A frase `sem sinal nesta pergunta` saiu da ficha da empresa, da ficha do contrato e do resumo copiável. No lugar, `pn_sem_sinal()` explica que nenhum fator do grupo apareceu nas bases consultadas e que a ausência não encerra a verificação. Nada mudou em score, pesos, fatores, limiares, fontes, regras de casamento ou permissões; a ficha pública `/empresas/...` não foi tocada.
+
+**Provas locais.** `php tests/provar_painel_http.php` 278 ok e 0 falhas; `python -m unittest discover -s tests` 565 testes, OK (3 ignorados); `php tests/provar_prazos.php` tudo OK; os autotestes de download, extração, temas, carga, relações e prazos OK; `tools/lgpd.py`, `tools/vocabulario.py`, `tools/contraste.py` e `php app/provar_texto.php` OK. Manual 1.41 regenerado; `docs/fluxos` com 247 regras conferidas e `app/dados/auditoria` regenerado. Conferência visual no Chromium com a ficha de teste: 1440 px no tema escuro, claro e impressão, e 390 px no celular, sem rolagem horizontal; as sete etapas aparecem na ordem em todos.
+
+**Publicação.** Bloqueada até a revisão do diff e a confirmação final do usuário. Nada foi enviado ao remoto.
+
 ## Porte do portal, segunda parte: atraso zerado — 12/12/2026
 
 O que o primeiro porte (fd0d94c) deixou de fora veio pelo mesmo método: junção de três vias por arquivo, com base no portal 3e9d5da e ponta no portal 8c00804. Entraram os coletores (natureza dos itens no PNCP, capa na extração, terceira e quarta passadas da confirmação de CNPJ, SIGA, lances, responsabilização de PJ), o teste retroativo, o módulo **Leis da ALERJ** (`/leis`, com `public/dados/leis.jsonl.gz` e o manifesto), os documentos de indícios, fluxos, medições (só agregados) e consultoria, e os gerados regenerados. O TCE-RJ e as adaptações da cópia pública ficaram com a versão deste repositório.

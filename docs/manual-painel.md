@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.40**, de 12/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.41**, de 13/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -225,7 +225,7 @@ Na fila de empresas ou contratos, escolha os filtros, abra o nome de um resultad
 
 ![O menu do painel se divide em quatro blocos: Triagem, Cruzamentos, Recortes e Ajuda](/assets/manual/cap02-menu.svg)
 
-Na **Visão geral** há uma busca por empresa, CNPJ ou número do processo. Ao abrir uma empresa, a **Ficha da empresa** começa com o bloco **Para a triagem**. A ficha tem também uma versão de resumo de uma página, com o botão **Copiar resumo**, e uma versão impressa.
+Na **Visão geral** há uma busca por empresa, CNPJ ou número do processo. Ao abrir uma empresa, a **Ficha da empresa** abre pela identidade (nome, CNPJ e situação) e, em seguida, pelo bloco **Para a triagem**, que mostra os sinais que puseram a empresa na fila. A ficha tem também uma versão de resumo de uma página, com o botão **Copiar resumo**, e uma versão impressa.
 
 #### Exemplo 1: uma denúncia com número de processo
 
@@ -243,7 +243,7 @@ Na **Visão geral** há uma busca por empresa, CNPJ ou número do processo. Ao a
 
 1. Abra o link que você recebeu e confira, no topo, seu nome e a validade.
 2. Na **Visão geral**, busque a empresa, o CNPJ ou o número do processo.
-3. Abra a **Ficha da empresa** e leia primeiro o bloco **Para a triagem**.
+3. Abra a **Ficha da empresa** e leia a identidade e, logo depois, o bloco **Para a triagem**.
 4. Siga para os fatores, os contratos e as sanções, lendo a fonte e a data de cada um.
 5. Abra o processo no SEI ou a publicação no Diário e confira lá.
 
@@ -259,7 +259,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Empresas | `/painel/empresas` | Fila com retorno ao item pela ficha. Quais empresas têm mais indícios (score por empresa, Capítulo 14). Abre com a mesma busca da Visão geral (empresa, CNPJ ou número do processo) e, abaixo, "Filtrar a fila de risco" (nível, órgão e fator), recolhido e aberto só quando um desses filtros está ativo |
 | Contratos | `/painel/contratos` | Fila com retorno ao item pela ficha. Quais contratos têm mais indícios (score por contrato, Capítulo 15) |
 | Prazos críticos | `/painel/prazos` | O que vence, o que venceu, o que não tem vigência lida e o que está inconsistente na origem, em todas as pastas do Estado ou em uma pasta escolhida (Capítulo 25) |
-| Ficha da empresa | `/painel/empresa/{CNPJ ou raiz}` | Por que esta empresa está na fila. Abre com o bloco "Para a triagem" (situação na Receita, sanções, órgãos contratantes com número de contratos, valor no SIGA, quantidade de fatores e de vínculos, e o que a ficha não mostra), só com fatos e fonte, sem pontos nem cor de nível; depois vêm fatores, sócios, vínculos, sanções, contratos, linha do tempo, grafo e doações. `?orgao=SIGLA` (clicando na sigla do bloco) põe primeiro, com o selo "órgão citado", os contratos daquele órgão no Diário e no SIGA, sem tirar nenhum da lista; `?resumo=1` mostra o resumo de triagem de uma página (quem consultou, as bases e suas datas, o bloco, as sanções e os contratos do órgão citado ou os 10 mais recentes), sem sócios, CPF, nomes de pessoas físicas, grafo, linha do tempo nem doações, com o botão "Copiar resumo" (texto puro para o ofício ou a planilha) e a impressão em uma página. Contratos do Diário, do SIGA e a linha do tempo mostram os 10 primeiros (ou todos os do órgão citado, se forem mais) e recolhem o resto em "Ver os outros N"; a busca da página (Ctrl+F) acha o que está recolhido. "Imprimir esta ficha" leva à versão `?completa=1`, sem nada recolhido |
+| Ficha da empresa | `/painel/empresa/{CNPJ ou raiz}` | Por que esta empresa está na fila. Abre pela identidade e segue sete etapas na ordem do HTML: (1) identidade; (2) por que a empresa está na fila, com o bloco "Para a triagem" (situação na Receita, sanções, órgãos contratantes com número de contratos, valor no SIGA, quantidade de fatores e de vínculos), fatores ativos, as três perguntas e as ações de resumo e impressão; (3) o que já foi encontrado nas fontes (Receita, sanções, TCE-RJ, capacidade econômica e preço de medicamento); (4) relações (grafo, vínculos, servidores com nome igual e sócio em comum com empresa sancionada); (5) composição societária (sócios, linha do tempo e doações); (6) contratações (Diário, SIGA e inexigibilidades); (7) o que conferir (minutas, o que a ficha não mostra e o aviso final). Só fatos com fonte, sem pontos nem cor de nível. `?orgao=SIGLA` (clicando na sigla do bloco) põe primeiro, com o selo "órgão citado", os contratos daquele órgão no Diário e no SIGA, sem tirar nenhum da lista; `?resumo=1` mostra o resumo de triagem de uma página (quem consultou, as bases e suas datas, o bloco, as sanções e os contratos do órgão citado ou os 10 mais recentes), sem sócios, CPF, nomes de pessoas físicas, grafo, linha do tempo nem doações, com o botão "Copiar resumo" (texto puro para o ofício ou a planilha) e a impressão em uma página. Contratos do Diário, do SIGA e a linha do tempo mostram os 10 primeiros (ou todos os do órgão citado, se forem mais) e recolhem o resto em "Ver os outros N"; a busca da página (Ctrl+F) acha o que está recolhido. "Imprimir esta ficha" leva à versão `?completa=1`, sem nada recolhido |
 | Ficha do contrato | `/painel/contrato` | Por que este contrato está na fila: fatores, histórico de aditivos, processo no SEI, publicação no PNCP |
 | Órgãos | `/painel/orgaos` e `/painel/orgao/{pasta}` | Quanto cada pasta está exposta a fornecedores com indício (Capítulo 20) |
 | PNCP | `/painel/pncp` | Se o órgão publicou o contrato no prazo legal (Capítulo 20) |
@@ -1457,7 +1457,7 @@ Os dados vêm de várias fontes: Diário Oficial, SIGA (compras do Estado), PNCP
 
 1. **Fila de empresas.** Lista as empresas em ordem de score por empresa. O nível aparece com forma e rótulo, além da cor, para quem não distingue cores.
 2. **Fila de contratos.** Lista os contratos em ordem de score por contrato.
-3. **Fichas.** Na ficha de uma empresa ou de um contrato, cada fator encontrado aparece com seus pontos e o motivo. Logo abaixo, o bloco **As três perguntas** mostra, para cada pergunta, os fatores que a respondem ou a frase "sem sinal nesta pergunta".
+3. **Fichas.** Na ficha de uma empresa ou de um contrato, cada fator encontrado aparece com seus pontos e o motivo. Logo abaixo, o bloco **As três perguntas** mostra, para cada pergunta, os fatores que a respondem ou a explicação "Nenhum fator encontrado nesta pergunta. O painel não encontrou, nas bases consultadas, um sinal pertencente a este grupo. Essa ausência não encerra a verificação."
 4. **Área interna do analista.** Só ali se marca falso positivo ou dúvida.
 
 ![A régua do score vai de 0 a 100 e tem três faixas; a conta de uma empresa soma pontos de fatores, e o total de 57 cai em risco alto, com sinais de três perguntas](/assets/manual/cap13-regua-score.svg)
