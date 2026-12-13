@@ -1,6 +1,6 @@
 <!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
 <p>Tradução da lógica do painel em fluxogramas, para que pessoas e outros sistemas possam auditar <strong>como o painel decide</strong>: quem entra, que regra marca cada fator, quanto ele pesa e o que tira um caso da fila.</p>
-<p>Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (<code>EMP-23</code>, <code>CON-15</code>...) que aponta o arquivo, a função, o trecho literal e a linha no <a href="/painel/auditoria/regras.json">catálogo <code>regras.json</code></a> (237 regras).</p>
+<p>Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (<code>EMP-23</code>, <code>CON-15</code>...) que aponta o arquivo, a função, o trecho literal e a linha no <a href="/painel/auditoria/regras.json">catálogo <code>regras.json</code></a> (247 regras).</p>
 <h2 id="mapa-dos-documentos">Mapa dos documentos</h2>
 <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
 <thead>
@@ -112,7 +112,13 @@
 <td><a href="/painel/auditoria?doc=17-coletores">17-coletores</a></td>
 <td>Regras dos coletores em Python: que CNPJ cada empresa recebe, vínculos, vigência, conferência das fontes, TSE, pessoal</td>
 <td>— (alimenta todas)</td>
-<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#COL-01">COL-01</a>..32</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#COL-01">COL-01</a>..38</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=18-medicoes">18-medicoes</a></td>
+<td>Por que cada regra entrou, mudou ou ficou fora: medições com gráficos, data, fonte e como refazer; diário de versões e retratos do score</td>
+<td>—</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-01">LAN-01</a>..04</td>
 </tr>
 </tbody>
 </table></div>

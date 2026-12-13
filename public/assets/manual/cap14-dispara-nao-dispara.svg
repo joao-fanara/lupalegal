@@ -36,5 +36,5 @@
   <rect x="280" y="584" width="450" height="130" rx="8" fill="#f4f8f7" stroke="#d3dfde"/>
   <g font-size="20" fill="#17323a"><text x="300" y="618">3 dispensas, mesma unidade e ano,</text><text x="300" y="648">cada uma abaixo do limite, mas</text><text x="300" y="678" font-weight="700">somadas passam dele. Peso 20.</text></g>
   <rect x="740" y="584" width="420" height="130" rx="8" fill="#ffffff" stroke="#d3dfde"/>
-  <g font-size="20" fill="#17323a"><text x="760" y="618">Só 2 dispensas no ano, ou 1 obra</text><text x="760" y="648">e 2 compras (tipos diferentes).</text><text x="760" y="678" font-weight="700">Não pontua.</text></g>
+  <g font-size="20" fill="#17323a"><text x="760" y="618">Só 2 dispensas no ano, ou de ramos</text><text x="760" y="648">diferentes (limpeza e alimentação).</text><text x="760" y="678" font-weight="700">Não pontua.</text></g>
 </svg>

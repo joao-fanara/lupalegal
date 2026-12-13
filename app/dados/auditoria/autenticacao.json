@@ -14,25 +14,25 @@
   "origem": "https://github.com/tt-a1i/archify",
   "comando": "python tools/archify_painel.py"
  },
- "revisao_do_codigo": "8ebef3b98ac25e4c2f9627bffa87d4bdf2607f17",
- "gerado_em": "2026-12-12T22:39:38-03:00",
+ "revisao_do_codigo": "d7e601abd6b9c7369eaa742bcb61d51f0acc6de4",
+ "gerado_em": "2026-12-12T23:20:21-03:00",
  "arquivos": {
-  "painel-visao-geral.html": "6e647857599558bf975b32e1b9415334f7eb9928bf3bdfcbd0e5eed9883e4aac",
-  "painel-funcoes.html": "2896d7d69532607af58e8c76a647d6d3f1f8a78ebd0464a88b4bcce7a8b9caaf",
-  "painel-visao-geral.archify.json": "f346105cee23da705755a3d7be030f30be1653ae1d98231d2d955312eed15e15",
-  "painel-funcoes.archify.json": "a5985f7d4af7712d82a05db93cfa57d244c0b4fed8ede63a3379eaf7e74ccde5",
+  "painel-visao-geral.html": "23774cf1321f3a7f8b9565b9e0fa99d445b5018488970e61c2fe91c7de98b462",
+  "painel-funcoes.html": "8a2a78c2c101971bebca0bc43902ef4538f31cb3380e4b062c4ab0dbbd09123c",
+  "painel-visao-geral.archify.json": "1363da6f86a80b996a2895cbf7feb6d146d196cc2029582b8d37a7ceaae873cf",
+  "painel-funcoes.archify.json": "ae2c6bf7d7527c7a5f1e6010b634025316971520d459eef5ffc3b47633a055fd",
   "ancoras.json": "d8448143a552bab679dcd7b0bd22303ec1af53d8b7ceb6940075bc15fab049b1",
   "pt-BR.json": "ae2713a9fad39df4e78929e2f5e95868d65d2523647cdb8952ec4f2bdedc530d"
  },
  "publicados": {
-  "archify/painel-funcoes.html": "2896d7d69532607af58e8c76a647d6d3f1f8a78ebd0464a88b4bcce7a8b9caaf",
-  "archify/painel-visao-geral.html": "6e647857599558bf975b32e1b9415334f7eb9928bf3bdfcbd0e5eed9883e4aac",
-  "cobertura.json": "a195cf351e1a0e2c563a7757850a3a9a6acebb4b74534cb140010512ddfa74b7",
-  "desenhos.json": "bdba6f97ca90e2e08831a38eb3d5daf3fe308d8e4700639e361cae745a56309b",
+  "archify/painel-funcoes.html": "8a2a78c2c101971bebca0bc43902ef4538f31cb3380e4b062c4ab0dbbd09123c",
+  "archify/painel-visao-geral.html": "23774cf1321f3a7f8b9565b9e0fa99d445b5018488970e61c2fe91c7de98b462",
+  "cobertura.json": "81eab64e547bc127398a9f363342262d5c5ea0d981bcb9bd6a25dbe73d13406d",
+  "desenhos.json": "618be2746cccbbb1cd66de7a0210518880b7a91fcbbe4f36359bc9a96134fcdd",
   "docs/01-acesso.html": "f1fa1558f212f54d3b16366421c0409cd9a9e21822ff6cc9acb86c498a6fc889",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
   "docs/03-fatores-empresa.html": "26dd53ee62d45184234c20fffcae40458733b28544351eb9024ad63794ccc8c3",
-  "docs/04-score-contrato.html": "730bfe6d15e41f6a303f24d9eba483f602a5d415ee2e0466305bcd756d8f939e",
+  "docs/04-score-contrato.html": "dbb7c86dfa097742ee3363006dd48bb5cd101b47033f400f0952096bf62c7916",
   "docs/05-revisao.html": "d8a404ffe03e9afebf8f9e7d9ad2bfb03b2151bc3347641be5368b151659c021",
   "docs/06-orgaos.html": "1da5833938fa509e9645bfaa0ea42c06f8441578680dd15400640fa51c43ca4a",
   "docs/07-prazos.html": "53eb2537dfacbf185dc59f39b737af508b0f9bb8192ee23f720eb789830fe476",
@@ -45,9 +45,10 @@
   "docs/14-ficha-empresa.html": "527b2c81718b007213d5eeb563ba466431cd6cf9802d9bd928a299870ecb4ee6",
   "docs/15-busca.html": "12affdd08edcfe4469402811bb09aa1587d170b95a8a409984f558e13cf24ee9",
   "docs/16-pastas.html": "adcc572f7097c5d07c38d701293e7206030a649a18eef98fa9f575241cd2603b",
-  "docs/17-coletores.html": "2fc99e84094a01a5561518e11fac578fd0d9ed1a9e75f48e6f2144456c13d305",
-  "docs/leia-me.html": "5af543804c93346c034d18c38cae9e986b1413bd5605d27dfcf5799910d15d44",
-  "indice.json": "5cffbc3746c830474187af56594b4fa71ff451d9acda1e2319c914fda7172a71",
-  "regras.json": "04e9eb1c50e0d0810466222da49ddb1717e0cf75849c18744e816a32b91fdd51"
+  "docs/17-coletores.html": "2042068cdcce8d490d193e1d22fa3ded63e6125504908e15ee632f4e4f06f64f",
+  "docs/18-medicoes.html": "b26647e1fe197c3f75e8fa499209299dfe13c05fc8f8121c3837ff2847d67896",
+  "docs/leia-me.html": "d7f0e649ae4bac0f4f0e001cb240e9878bd33357aa7fe30699d7d247827933cf",
+  "indice.json": "3fe8bba8c29e3d9ed0cb7412f7d5418807df16d54b5996e67784db20dafe0754",
+  "regras.json": "00bb68f92ea4af51d65e6cb06ddd92119a6447d88d5b6339d7641cde57245ea9"
  }
 }

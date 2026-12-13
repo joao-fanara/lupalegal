@@ -1,0 +1,2024 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Os documentos 01 a 17 mostram <strong>como</strong> o painel decide. Este mostra <strong>por quê</strong>: o número medido no banco real ou na fonte pública que levou cada regra a entrar, a mudar ou a ficar de fora. Quem audita pode refazer cada medição pela fonte e pela data indicadas e conferir se a decisão continua de pé.</p>
+<p>Leitura dos gráficos: são retratos da data indicada, não números ao vivo. Pesos e regras que mudam o score são decisão do usuário, registrada em <code>docs/indicios/</code> (o arquivo de cada medição está na coluna "Registro"). O nível alto exige dois tipos de sinal: nenhum fator novo sobe um caso sozinho.</p>
+<h2 id="181-resumo-das-decisoes">18.1 Resumo das decisões</h2>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Sinal medido</th>
+<th>Data</th>
+<th>Resultado da medição</th>
+<th>Decisão</th>
+<th>Registro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prazo de propostas por tipo de objeto (A7)</td>
+<td>08/12/2026</td>
+<td>Serviço comum tem mínimo de 10 dias úteis, não 8; o tipo vem dos itens do PNCP</td>
+<td>Regra corrigida (<code>regras-fp-18</code>)</td>
+<td><code>docs/indicios/prazo-curto-servicos.md</code></td>
+</tr>
+<tr>
+<td>Peso do prazo curto</td>
+<td>08/12/2026</td>
+<td>118 contratos marcados; o fator mede prazo <strong>abaixo da lei</strong>, não prazo curto comparado ao usual</td>
+<td>Peso mantido</td>
+<td><code>docs/indicios/frentes-2026-12-08.md</code></td>
+</tr>
+<tr>
+<td>Capital social contra o maior contrato</td>
+<td>08/12/2026</td>
+<td>102 sociedades empresárias abaixo de 1% (seção 18.2)</td>
+<td>Fator novo <code>capital_irrisorio</code>, peso 10</td>
+<td>idem</td>
+</tr>
+<tr>
+<td>Porte (ME, EPP) contra o valor</td>
+<td>08/12/2026</td>
+<td>449 acima de 2 vezes o teto, mas o porte é o de hoje</td>
+<td>Fora do score</td>
+<td>idem</td>
+</tr>
+<tr>
+<td>Atividade (CNAE) contra o objeto</td>
+<td>08/12/2026</td>
+<td>1.020 contratos raros, quase todos erro de classificação ou atividade legítima</td>
+<td>Fora do score</td>
+<td>idem</td>
+</tr>
+<tr>
+<td>Desconto da compra no PNCP</td>
+<td>08/12/2026</td>
+<td>Valor homologado da compra soma resultados repetidos (seção 18.3)</td>
+<td>Fora do score</td>
+<td>idem</td>
+</tr>
+<tr>
+<td>Participantes dos pregões (SIGA)</td>
+<td>08/12/2026</td>
+<td>Fonte aberta com todos os licitantes; 1.053 licitações com concorrentes ligados (seção 18.4)</td>
+<td>Fatores <code>concorrente_ligado_dono</code> (25), <code>concorrente_ligado_contato</code> (contexto) e <code>proposta_unica</code> (5), em <code>regras-fp-20</code></td>
+<td>idem</td>
+</tr>
+<tr>
+<td>Empresa aberta depois da publicação (FP 33)</td>
+<td>08/12/2026</td>
+<td>CNPJ errado ligado ao contrato</td>
+<td>Vínculo desfeito na coleta</td>
+<td><code>docs/falsos-positivos.md</code></td>
+</tr>
+<tr>
+<td>Nome com sigla (caso Iebas)</td>
+<td>08/12/2026</td>
+<td>Duas grafias da mesma empresa não casavam no SIGA</td>
+<td>Regra das iniciais</td>
+<td><code>docs/falsos-positivos.md</code></td>
+</tr>
+<tr>
+<td>Proposta igual e isolada contra sanção (lances do SIGA)</td>
+<td>10/12 e 11/12/2026</td>
+<td>Todos os anos: RR R1 2,4 → 1,30 (0,78–2,18) descontados os lotes disputados. O teste só detectaria RR de cerca de 2,1 ou mais: evidência insuficiente, não prova de ausência</td>
+<td>Fora do score (decisão do usuário, 10/12/2026)</td>
+<td>seção 18.4</td>
+</tr>
+<tr>
+<td>Proposta igual e isolada <strong>por par</strong> (lances do SIGA)</td>
+<td>11/12/2026</td>
+<td>Desenho fixado antes de rodar. A empresa empata 1,42 vez mais (1,33–1,53; permutação p 0,0005) quando o parceiro está no lote; o placebo dá 1,03; 724 pares com 3+ empates contra 486 a 524 ao acaso; robusto em 20 de 20 especificações. Supressão de lance: nada</td>
+<td>O par é a unidade certa; nada entra no score (segundo estágio, par contra punição, pendente do usuário)</td>
+<td>seção 18.4</td>
+</tr>
+<tr>
+<td>Par em excesso contra punição (segundo estágio)</td>
+<td>11/12/2026</td>
+<td>Desenho fixado antes. R1 1,23 (0,76–1,99), p 0,16; detectável só 2,0 ou mais. O par placebo (disputa junto, nunca empata) dá 1,47; entre quem empata, concentrar num parceiro dá 0,54</td>
+<td>Evidência insuficiente; fora do score</td>
+<td>seção 18.4</td>
+</tr>
+<tr>
+<td>Par repetido contra o desconto da licitação (desfecho contínuo)</td>
+<td>11/12/2026</td>
+<td>Desenho fixado antes. Diferença de percentil −3,3 (mais desconto, não menos), p 0,92; detectável 7 pontos. Qualquer empate isolado: −4,7. Placebo e registro de preços em zero</td>
+<td>Sem efeito detectável; fora do score. Rótulo de cartel aberto com CNPJ: só a lista de inidôneos do TCU</td>
+<td>seção 18.4</td>
+</tr>
+<tr>
+<td>Par repetido contra a concentração de vitórias por órgão</td>
+<td>11/12/2026</td>
+<td>Desenho fixado antes. D (HHI das vitórias − HHI das participações) −4,5 pontos de percentil, p 0,97; detectável 7. Par placebo +3,2</td>
+<td>Sem efeito detectável; fora do score</td>
+<td>seção 18.4</td>
+</tr>
+<tr>
+<td>Rodízio do par repetido dentro do órgão</td>
+<td>11/12/2026</td>
+<td>Desenho fixado antes. Alternância: diferença de z −0,05, p 0,70, detectável 0,26. Exploratório: os dois vencem no órgão em 71% contra 53% do placebo e repartem itens 6,3% contra 2,9% (p 0,0005), talvez só força parecida</td>
+<td>Sem rodízio; fora do score</td>
+<td>seção 18.4</td>
+</tr>
+<tr>
+<td>Divisão das vitórias, com pares de força parecida</td>
+<td>11/12/2026</td>
+<td>Desenho fixado antes. Equilíbrio: 18 pontos brutos caem para +4,2 (p 0,07, detectável 8). Repartição de itens: resíduo de +1,8 ponto (p 0,0005)</td>
+<td>Explicado pela força; fora do score</td>
+<td>seção 18.4</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="182-capital-social-contra-o-maior-contrato">18.2 Capital social contra o maior contrato</h2>
+<p>Fonte: Receita Federal (capital social de hoje) e o maior contrato válido de cada empresa no SIGA, contando só contratos de R$ 1 milhão ou mais. Universo: 11.009 empresas com natureza de sociedade empresária, 2.174 delas com contrato de R$ 1 milhão ou mais. Ficam de fora cooperativas, consórcios, empresas públicas e de economia mista, e sociedades de profissionais (naturezas 2232, 2240 e 2321), que operam com capital simbólico.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-1.svg" alt="Fluxograma 1 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/18-medicoes-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Empresas com capital abaixo de uma fração do maior contrato&quot;
+    x-axis [&quot;abaixo de 0,1%&quot;, &quot;abaixo de 1%&quot;, &quot;abaixo de 10%&quot;]
+    y-axis &quot;empresas&quot; 0 --&gt; 600
+    bar [18, 102, 520]</code></pre></details></figure>
+<p>Corte escolhido: <strong>1%</strong>. Abaixo de 10% são 520 empresas, muitas para um sinal de capacidade econômica; o edital pode exigir capital de até 10% (Lei 14.133, art. 69, § 4º), mas não é obrigado a exigir. Abaixo de 0,1% sobram 18 e perdem-se casos claros. Exemplo que motivou o fator: capital de R$ 20 mil e um contrato de R$ 59,4 milhões em abril de 2020.</p>
+<p>Limites conhecidos: o capital é o de hoje, não o da data da proposta, e o valor do SIGA pode ser o estimado de uma ata ou de um contrato de vários anos. Por isso o fator responde à pergunta B (quem é a empresa) e pede conferência do balanço exigido no edital.</p>
+<h2 id="183-desconto-da-compra-no-pncp-por-que-ficou-de-fora">18.3 Desconto da compra no PNCP: por que ficou de fora</h2>
+<p>Fonte: compras do Estado no PNCP com valor estimado e valor homologado maiores que zero (4.780 de 6.301).</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-2.svg" alt="Fluxograma 2 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/18-medicoes-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Desconto do homologado sobre o estimado (compras)&quot;
+    x-axis [&quot;acima&quot;, &quot;zero&quot;, &quot;0-1%&quot;, &quot;1-5%&quot;, &quot;5-25%&quot;, &quot;25-50%&quot;, &quot;50-75%&quot;, &quot;75%+&quot;]
+    y-axis &quot;compras&quot; 0 --&gt; 1700
+    bar [97, 294, 257, 328, 1409, 1557, 670, 168]</code></pre></details></figure>
+<p>"Acima" é o homologado maior que o estimado; "zero" é o homologado igual ao estimado. As duas pontas pareciam sinais (preço acima do estimado; nenhum desconto). A conferência item a item derrubou as duas:</p>
+<ul>
+<li><strong>Acima do estimado:</strong> numa compra de exames de laboratório o homologado aparecia 54% acima do estimado. O item único tinha <strong>dois resultados</strong>: o vencedor e, meses depois, o segundo colocado convocado pelo mesmo preço (art. 90, § 2º). O PNCP somou os dois. O preço real ficou 23% <strong>abaixo</strong> do estimado.</li>
+<li><strong>Desconto zero:</strong> 152 das 294 são registro de preços, e medicamento tem preço tabelado. Desconto zero tem explicação legítima frequente.</li>
+</ul>
+<p>Conclusão: o valor homologado da compra inteira não é preço. Um sinal de preço só é possível item a item, e o SIGA (seção 18.4) já traz o preço ofertado por cada licitante.</p>
+<h2 id="184-participantes-dos-pregoes-do-siga">18.4 Participantes dos pregões do SIGA</h2>
+<p>Fonte: <code>EDITAIS_E_LICITACOES.zip</code> do Portal de Compras do RJ (aberto, atualizado todo dia), arquivo <code>PARTICIPANTES.CSV</code>: 902.123 propostas de 2009 a 2026, com CNPJ, preço ofertado e vencedor de cada item. Medido em 08/12/2026.</p>
+<h3 id="itens-com-um-so-participante">Itens com um só participante</h3>
+<p>Contados os itens de pregão homologados, por ano de publicação.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-3.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-3.svg" alt="Fluxograma 3 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 3. <a href="/painel/auditoria/desenho/18-medicoes-3.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Itens de pregão com um só participante (%)&quot;
+    x-axis [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    y-axis &quot;% dos itens homologados&quot; 0 --&gt; 30
+    line [14.4, 12.5, 13.9, 15.4, 11.6, 10.1, 25.7, 22.9, 18.5, 18.4, 18.3, 22.1, 23.6, 12.7, 13.5, 15.4, 13.4]</code></pre></details></figure>
+<p>Entre 10% e 26% conforme o ano; nas dispensas eletrônicas, de 19% a 30%. Por ser comum, a proposta única entra com peso baixo (5) e serve sobretudo para somar com outros sinais.</p>
+<h3 id="concorrentes-ligados-no-mesmo-item">Concorrentes ligados no mesmo item</h3>
+<p>Pares de empresas com vínculo (sócio, sociedade, endereço, telefone ou e-mail; ver o documento 17) que disputaram o mesmo item. Desde 09/12/2026 os vínculos cobrem também quem só participou de licitação (21.987 CNPJs, 5.964 vínculos); antes, só as contratadas (844 licitações).</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-4.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-4.svg" alt="Fluxograma 4 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 4. <a href="/painel/auditoria/desenho/18-medicoes-4.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Itens disputados por empresas ligadas, por tipo de vínculo&quot;
+    x-axis [&quot;telefone&quot;, &quot;endereço&quot;, &quot;sócio&quot;, &quot;e-mail&quot;, &quot;sociedade&quot;]
+    y-axis &quot;itens&quot; 0 --&gt; 6500
+    bar [5916, 1977, 1724, 449, 33]</code></pre></details></figure>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-5.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-5.svg" alt="Fluxograma 5 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 5. <a href="/painel/auditoria/desenho/18-medicoes-5.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;pie1&quot;: &quot;#b3261e&quot;, &quot;pie2&quot;: &quot;#9aa5b1&quot;, &quot;pieOpacity&quot;: &quot;1&quot;}}}%%
+pie showData
+    title 1.053 licitações com concorrentes ligados
+    &quot;uma das ligadas venceu&quot; : 364
+    &quot;nenhuma das ligadas venceu&quot; : 689</code></pre></details></figure>
+<p>Telefone e endereço dominam, e são os vínculos mais fracos: escritório de contabilidade e telefone de contador geram coincidência. Por isso o peso é <strong>25 para sócio ou sociedade em comum</strong> e <strong>10 para contato</strong>, e o contato só pontua depois da conferência de uma amostra.</p>
+<h3 id="efeito-na-publicacao-09122026-regras-fp-20">Efeito na publicação (09/12/2026, <code>regras-fp-20</code>)</h3>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Fator</th>
+<th>Empresas</th>
+<th>Contratos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>concorrente_ligado_dono</code> (25)</td>
+<td>83</td>
+<td>59</td>
+</tr>
+<tr>
+<td><code>concorrente_ligado_contato</code> (contexto, peso 0)</td>
+<td>61</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>proposta_unica</code> (5)</td>
+<td>—</td>
+<td>2.039</td>
+</tr>
+</tbody>
+</table></div>
+<p>Empresas em nível alto passaram de 18 para 27 e em médio de 363 para 415. Retratos antes e depois em <code>docs/fluxos/retratos/regras-fp-19.json</code> e <code>regras-fp-20.json</code>. No topo do contato aparecem operadoras de telefonia com endereço em comum: é o motivo de o contato seguir com peso 0 até a conferência de amostra.</p>
+<h3 id="conferencia-do-vinculo-por-contato-09122026">Conferência do vínculo por contato (09/12/2026)</h3>
+<p>Os 61 casos de <code>concorrente_ligado_contato</code> (44 pares distintos) foram conferidos com o detalhe do vínculo (endereço, telefone ou e-mail) e o nome das duas empresas.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-6.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-6.svg" alt="Fluxograma 6 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 6. <a href="/painel/auditoria/desenho/18-medicoes-6.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;pie1&quot;: &quot;#b3261e&quot;, &quot;pie2&quot;: &quot;#9aa5b1&quot;, &quot;pie3&quot;: &quot;#e8c547&quot;, &quot;pieOpacity&quot;: &quot;1&quot;}}}%%
+pie showData
+    title 44 pares ligados só por contato
+    &quot;sinal forte (mesma sala, e-mail do mesmo domínio, nomes parecidos)&quot; : 25
+    &quot;estrutural (grandes S.A., estatal, montadoras no mesmo porto)&quot; : 10
+    &quot;incerto&quot; : 9</code></pre></details></figure>
+<p>O ruído se concentra em sociedades anônimas e entes estatais (operadoras de telefonia, bancos, seguradoras, locadoras de veículos que se fundiram). Excluindo pares em que uma das duas é S.A. (naturezas 2046 e 2054), empresa pública, economia mista ou ente público, ficam 45 das 61 empresas. Com peso 10, cerca de 10 mudariam de nível (9 de baixo para médio). Continua de fora um caso estrutural de duas montadoras no mesmo endereço portuário. Decisão do usuário (09/12/2026): peso 10, em <code>regras-fp-21</code>, com quatro travas: sem S.A. e estatais, sem capital de R$ 100 milhões ou mais, sem sócio que não é dono nas duas, e no mesmo grupo de <code>contato_mesmo_orgao</code> (o mesmo vínculo conta uma vez só).</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Na publicação de regras-fp-21</th>
+<th>regras-fp-20</th>
+<th>regras-fp-21</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Empresas em nível alto / médio</td>
+<td>27 / 415</td>
+<td>28 / 419</td>
+</tr>
+<tr>
+<td>Contratos em nível alto / médio</td>
+<td>253 / 668</td>
+<td>253 / 674</td>
+</tr>
+<tr>
+<td>Empresas / contratos com <code>concorrente_ligado_contato</code></td>
+<td>61 / 8</td>
+<td>67 / 94</td>
+</tr>
+<tr>
+<td>Empresas em que <code>contato_mesmo_orgao</code> conta</td>
+<td>574</td>
+<td>543</td>
+</tr>
+</tbody>
+</table></div>
+<p>O universo cresceu no mesmo dia (2.767 → 2.793 empresas), então parte da diferença é dado novo. Os 88 contratos a mais na lista são os que só tinham este fator: com peso 0 ficavam fora, agora entram em nível baixo. Precisão estimada pela amostra: perto de 70%; a seção seguinte mede se os lances do SIGA separam o vínculo real do coincidente.</p>
+<h3 id="piloto-dos-lances-do-siga-09122026">Piloto dos lances do SIGA (09/12/2026)</h3>
+<p>A página de detalhe de cada licitação no Portal de Compras (<code>/EditaisLicitacoes/detalhar.action?idLic=N</code>) traz, sem CAPTCHA, as propostas de preço, a etapa de lances e a classificação final. Só o download dos anexos em lote pede CAPTCHA. Não há arquivo em massa com os lances.</p>
+<p>O piloto baixou as 415 licitações em que os pares da conferência acima disputaram juntos (37 MB, pausa de 3 s entre páginas). Para cada lote com 3 ou mais participantes, mediu o comportamento do par e o de todos os outros pares de concorrentes no mesmo lote, que servem de controle (168.643 combinações de par e lote, 20.898 pares).</p>
+<p>O que separa vínculo real de coincidência é a <strong>proposta igual e isolada</strong>: as duas oferecem o mesmo valor, nenhum outro participante oferece esse valor, e o concorrente mais próximo está a mais de 2% dele. A versão sem a distância de 2% engana: em lotes de alimentos, todos ofertam a centavos do preço de referência, e o empate é quase acaso.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-7.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-7.svg" alt="Fluxograma 7 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 7. <a href="/painel/auditoria/desenho/18-medicoes-7.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Pares com ao menos um lote de proposta igual e isolada (%)&quot;
+    x-axis [&quot;Controle (não ligados)&quot;, &quot;Ligados: forte&quot;, &quot;Ligados: incerto&quot;, &quot;Ligados: estrutural&quot;]
+    y-axis &quot;% dos pares&quot; 0 --&gt; 35
+    bar [0.4, 30, 0, 14]</code></pre></details></figure>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Grupo</th>
+<th>Pares</th>
+<th>Com proposta igual e isolada</th>
+<th>Por combinação de par e lote</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Controle (concorrentes não ligados nos mesmos lotes)</td>
+<td>20.898</td>
+<td>76 (0,4%)</td>
+<td>0,073%</td>
+</tr>
+<tr>
+<td>Ligados por contato, sinal forte</td>
+<td>20</td>
+<td>6 (30%)</td>
+<td>1% a 100%</td>
+</tr>
+<tr>
+<td>Ligados por contato, incertos</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Ligados por contato, estruturais</td>
+<td>7</td>
+<td>1 (par só de sócio, já fora em <code>regras-fp-21</code>)</td>
+<td>25%</td>
+</tr>
+</tbody>
+</table></div>
+<p>As regras, com o identificador do catálogo e um teste de mesmo identificador em <code>tests/provar_contratacoes.php</code> (o <code>tests/test_fluxos.py</code> falha se uma regra LAN ficar sem teste):</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Regra</th>
+<th>O que diz</th>
+<th>Por quê</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-01">LAN-01</a></td>
+<td>Só lotes com 3 ou mais fornecedores distintos. Contam o participante sem empresa casada e o desclassificado</td>
+<td>Com 2 não há terceiro para dizer se o empate é isolado. Perde conluio em mercado concentrado; não inventa</td>
+</tr>
+<tr>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-02">LAN-02</a></td>
+<td>A mesma empresa com mais de uma proposta no lote: vale a menor</td>
+<td>Era regra só do código até 11/12/2026. Quase não ocorre com valores diferentes (seção "Checagens baratas do parecer")</td>
+</tr>
+<tr>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-03">LAN-03</a></td>
+<td>Exatamente duas empresas no valor, com raízes diferentes e casadas; valor maior que zero</td>
+<td>Três ou mais no mesmo valor costuma ser preço de tabela. Também era regra só do código. Pode perder cartel de três (k = 3 entra na grade da medição por par)</td>
+</tr>
+<tr>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-04">LAN-04</a></td>
+<td>Todos os outros a mais de 2% do valor</td>
+<td>Em lote de alimentos todos ofertam a centavos da referência</td>
+</tr>
+</tbody>
+</table></div>
+<p>Medidas que <strong>não</strong> separam: "só uma das duas deu lance" (controle 47%, ligados 31% a 40%), "nenhuma deu lance" (controle 19%) e "uma parada enquanto a outra vence" (controle 3%, ligados fortes 0% na mediana).</p>
+<p>Leitura:</p>
+<ul>
+<li>Como trava do fator de contato, a proposta igual e isolada aumentaria muito a precisão, mas cobre só 6 dos 20 pares fortes. Serve melhor como reforço.</li>
+<li>No controle, 15 pares <strong>sem vínculo na Receita</strong> repetem proposta igual e isolada em 2 ou mais lotes (um deles em 8 de 9 lotes). Ou seja, os lances acham grupos que a Receita não liga.</li>
+<li>Limite: o piloto cobre só lotes em que pares da amostra disputaram, então não é amostra do universo. A coleta completa são 32.603 licitações eletrônicas (cerca de 27 horas a 3 s por página, em partes).</li>
+</ul>
+<p>Decisão sobre coleta e fator: pendente do usuário.</p>
+<h3 id="teste-retroativo-da-fila-09122026-regras-fp-21">Teste retroativo da fila (09/12/2026, <code>regras-fp-21</code>)</h3>
+<p>Desenho: <code>docs/indicios/teste-retroativo.md</code>. Resultado completo: <code>docs/fluxos/medicoes/retroativo-2026-12-09.json</code> (só agregados). A fila foi recalculada como era em 01/01/2022, 2023 e 2024, e conferida contra sanções estaduais graves do SIGA (R1: suspensão, impedimento, inidoneidade) nos 24 meses seguintes. Taxa de base: 1,2% a 1,5% das empresas.</p>
+<p><strong>Resumo: a fila ordena melhor que o acaso, mas não melhor que ordenar pelo número de contratos.</strong> Sem os fatores de sanção (reincidência), fica perto do acaso.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-8.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-8.svg" alt="Fluxograma 8 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 8. <a href="/painel/auditoria/desenho/18-medicoes-8.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Área sob a curva ROC (0,5 = acaso), rótulo R1&quot;
+    x-axis [&quot;Fila estrita&quot;, &quot;Fila estrita sem sanção&quot;, &quot;Fila completa&quot;, &quot;Valor contratado&quot;, &quot;Número de contratos&quot;]
+    y-axis &quot;AUC (média dos 3 cortes)&quot; 0.5 --&gt; 0.8
+    bar [0.640, 0.574, 0.633, 0.727, 0.732]</code></pre></details></figure>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Corte</th>
+<th>Empresas</th>
+<th>Sancionadas depois</th>
+<th>Fila estrita: acertos nos 25 / 200 primeiros</th>
+<th>Número de contratos: 25 / 200</th>
+<th>AUC fila estrita / sem sanção / nº de contratos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01/01/2022</td>
+<td>3.565</td>
+<td>46</td>
+<td>3,8 / 8,8</td>
+<td>4 / 12</td>
+<td>0,645 / 0,592 / 0,737</td>
+</tr>
+<tr>
+<td>01/01/2023</td>
+<td>3.870</td>
+<td>47</td>
+<td>0,6 / 4,6</td>
+<td>4 / 13</td>
+<td>0,602 / 0,556 / 0,723</td>
+</tr>
+<tr>
+<td>01/01/2024</td>
+<td>4.425</td>
+<td>64</td>
+<td>0,3 / 9,2</td>
+<td>2 / 13</td>
+<td>0,672 / 0,575 / 0,736</td>
+</tr>
+</tbody>
+</table></div>
+<p>Por fator (modo estrito, três cortes somados; a mesma empresa pode aparecer em mais de um corte, então os intervalos são otimistas):</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Fator</th>
+<th>Com o fator: sancionadas</th>
+<th>Sem o fator</th>
+<th>Ganho</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sancao_vigente</code></td>
+<td>3 de 14 (21%)</td>
+<td>1,3%</td>
+<td>16,5</td>
+</tr>
+<tr>
+<td><code>cnpj_divergente</code></td>
+<td>9 de 57 (16%)</td>
+<td>1,3%</td>
+<td>12,6</td>
+</tr>
+<tr>
+<td><code>heterogeneo</code></td>
+<td>14 de 113 (12%)</td>
+<td>1,2%</td>
+<td>10,2</td>
+</tr>
+<tr>
+<td><code>sancao_anterior</code></td>
+<td>39 de 546 (7%)</td>
+<td>1,0%</td>
+<td>6,8</td>
+</tr>
+<tr>
+<td><code>valor_alto</code></td>
+<td>39 de 578 (7%)</td>
+<td>1,0%</td>
+<td>6,5</td>
+</tr>
+<tr>
+<td><code>escalada</code></td>
+<td>10 de 158 (6%)</td>
+<td>1,3%</td>
+<td>5,0</td>
+</tr>
+<tr>
+<td><code>concentracao</code>, <code>dispensa_em_serie</code>, <code>recem_aberta</code>, <code>fracionamento</code></td>
+<td>2% a 3%</td>
+<td>1,3%</td>
+<td>1,4 a 2,1</td>
+</tr>
+<tr>
+<td><code>situacao</code>, <code>sancao_outro_ente</code>, <code>condenada_lei_12846</code></td>
+<td>0</td>
+<td>1,3%</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>No modo completo (foto atual da Receita, sujeito a vazamento): <code>concorrente_ligado_contato</code> 14 de 94 (15%, ganho 12); <code>concorrente_ligado_dono</code> 5 de 103 (ganho 3,8); <code>capital_irrisorio</code> 0 de 98; <code>contato_mesmo_orgao</code> e <code>socio_mesmo_orgao</code> ganho 1,3 a 1,6.</p>
+<p>Leitura e limites:</p>
+<ul>
+<li><strong>Exposição confunde tudo</strong>: quem tem mais contratos tem mais chance de ser multado ou suspenso por inexecução. Vários fatores com ganho alto (<code>valor_alto</code>, <code>heterogeneo</code>, <code>escalada</code>) andam junto com volume. O próximo passo é medir cada fator <strong>dentro de faixas de número de contratos</strong>, para ver o que sobra além do volume.</li>
+<li>O rótulo R1 é, na maior parte, punição por inexecução, não por fraude ou conluio. Fatores de conluio (vínculos, fracionamento) podem estar certos e mesmo assim não aparecer aqui.</li>
+<li>Em datas passadas a fila era muito menor (em 2023, 2 empresas em nível alto e 42 em médio), porque parte das fontes (participantes, vínculos) só existe hoje.</li>
+<li>Nenhum peso foi mudado por este resultado. Mudança de peso é decisão do usuário, e o corte de 2024 fica reservado para conferir qualquer recalibração.</li>
+</ul>
+<h3 id="teste-retroativo-descontado-o-volume-09122026">Teste retroativo descontado o volume (09/12/2026)</h3>
+<p>Mesmo teste, agora comparando empresas de <strong>volume parecido</strong>: faixas de número de contratos até a data de corte (1, 2–3, 4–9, 10–29, 30+), com razão de risco de Mantel-Haenszel por fator e área sob a curva dentro das faixas. Resultado no mesmo arquivo <code>docs/fluxos/medicoes/retroativo-2026-12-09.json</code> (chaves <code>faixas_volume</code>, <code>estratificado</code>, <code>auc_dentro_das_faixas</code>, <code>combinado</code>, <code>estratificado_somado</code>).</p>
+<p><strong>Resumo: descontado o volume, a fila quase não ordena as sanções estaduais futuras.</strong> Entre empresas de volume parecido, a fila sem os fatores de sanção tem AUC entre 0,50 e 0,54, o mesmo que o acaso. Somar a fila ao número de contratos melhora o acerto em no máximo 0,02.</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Corte</th>
+<th>AUC dentro das faixas: fila estrita / sem sanção</th>
+<th>Número de contratos sozinho</th>
+<th>Número de contratos + fila</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01/01/2022</td>
+<td>0,574 / 0,542</td>
+<td>0,737</td>
+<td>0,750</td>
+</tr>
+<tr>
+<td>01/01/2023</td>
+<td>0,526 / 0,503</td>
+<td>0,723</td>
+<td>0,725</td>
+</tr>
+<tr>
+<td>01/01/2024</td>
+<td>0,605 / 0,498</td>
+<td>0,736</td>
+<td>0,754</td>
+</tr>
+</tbody>
+</table></div>
+<p>Razão de risco por fator, descontado o volume (R1, três cortes somados, intervalo otimista porque a mesma empresa aparece em mais de um corte):</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-9.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-9.svg" alt="Fluxograma 9 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 9. <a href="/painel/auditoria/desenho/18-medicoes-9.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Razão de risco descontado o volume (1 = sem efeito), rótulo R1&quot;
+    x-axis [&quot;sanção vigente&quot;, &quot;ligado por contato*&quot;, &quot;CNPJ divergente&quot;, &quot;sanção anterior&quot;, &quot;heterogêneo&quot;, &quot;valor alto&quot;, &quot;escalada&quot;, &quot;recém-aberta&quot;, &quot;concentração&quot;, &quot;dispensa em série&quot;, &quot;fracionamento&quot;]
+    y-axis &quot;razão de risco&quot; 0 --&gt; 10
+    bar [9.49, 5.64, 3.80, 3.02, 2.64, 2.25, 1.66, 1.66, 1.03, 0.52, 0.37]</code></pre></details></figure>
+<p>* modo completo, com a foto atual da Receita.</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Grupo</th>
+<th>Fatores</th>
+<th>Razão de risco (IC 95%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Separam, descontado o volume</td>
+<td><code>sancao_vigente</code>, <code>concorrente_ligado_contato</code>, <code>cnpj_divergente</code>, <code>sancao_anterior</code>, <code>heterogeneo</code>, <code>valor_alto</code></td>
+<td>9,5 (3,6–25); 5,6 (3,4–9,3); 3,8 (2,0–7,2); 3,0 (2,1–4,3); 2,6 (1,5–4,7); 2,3 (1,6–3,3)</td>
+</tr>
+<tr>
+<td>Sem efeito claro (intervalo inclui 1)</td>
+<td><code>escalada</code>, <code>recem_aberta</code>, <code>concentracao</code>, <code>concorrente_ligado_dono</code>, <code>socio_mesmo_orgao</code>, <code>contato_mesmo_orgao</code>, <code>valor_medio</code></td>
+<td>0,7 a 1,7</td>
+</tr>
+<tr>
+<td><strong>Efeito invertido</strong></td>
+<td><code>fracionamento</code></td>
+<td>0,37 (0,12–1,16) em R1; 0,35 (0,16–0,78) em R2</td>
+</tr>
+<tr>
+<td>Poucos casos para medir</td>
+<td><code>servidor*</code>, <code>situacao</code>, <code>condenada_lei_12846</code>, <code>capital_irrisorio</code>, <code>sucessao</code> (R1)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Leitura:</p>
+<ul>
+<li>O rótulo é sanção estadual, quase sempre por <strong>inexecução</strong>. Os fatores que acertam são os de histórico (sanção anterior ou vigente) e os de cadastro confuso (CNPJ divergente, objeto heterogêneo), além do vínculo por contato com concorrente.</li>
+<li><code>fracionamento</code> aponta para empresas <strong>menos</strong> punidas depois: fornecedoras de dispensas pequenas raramente passam por processo de sanção. Isso não prova que o fator esteja errado como sinal de fraude; mostra que este rótulo não mede fraude em compra direta.</li>
+<li>Para medir os fatores de conluio e direcionamento é preciso um rótulo de <strong>fraude</strong>, não de inexecução: decisões de tribunal de contas, ações de improbidade, acordos de leniência, operações policiais. Nenhum deles está hoje na base.</li>
+<li>Nenhum peso foi mudado.</li>
+</ul>
+<h3 id="teste-retroativo-com-rotulo-de-fraude-r5-09122026">Teste retroativo com rótulo de fraude, R5 (09/12/2026)</h3>
+<p>O rótulo R5 marca a empresa que, nos 24 meses depois do corte, recebeu: (a) sanção do SIGA cujo <strong>motivo</strong> é fraude, conluio, frustração da licitação, comportamento inidôneo, documento falso ou improbidade (fica fora "Falha ou fraude na execução do contrato", que mistura inexecução); (b) processo de responsabilização da Lei 12.846 publicado no Diário, com CNPJ no texto e sem arquivamento; (d) CEIS/CNEP pelos dispositivos de fraude (Lei 12.846, Lei 8.429, Lei 14.133 art. 155, VIII a XII, Lei 8.666 art. 88, II e III). Fontes e o que ficou de fora em <code>docs/indicios/fontes-rotulo-fraude.md</code>. Resultado em <code>docs/fluxos/medicoes/retroativo-r5-2026-12-09.json</code>.</p>
+<p>Duas versões do rótulo foram descartadas antes desta: o CGU-PJ não identifica a empresa (a coluna <code>Entidade</code> é o órgão), e a primeira regra lia o tipo da pena e o texto da lei, o que trazia inexecução para dentro do rótulo (cerca de 3 mil sanções federais).</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Corte</th>
+<th>Empresas</th>
+<th>Positivos R5 (a / b / d)</th>
+<th>AUC dentro das faixas: valor contratado</th>
+<th>Fila completa / sem sanção</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01/01/2022</td>
+<td>3.565</td>
+<td>29 (21 / 5 / 6)</td>
+<td>0,731</td>
+<td>0,551 / 0,530</td>
+</tr>
+<tr>
+<td>01/01/2023</td>
+<td>3.870</td>
+<td>37 (23 / 6 / 10)</td>
+<td>0,687</td>
+<td>0,553 / 0,526</td>
+</tr>
+<tr>
+<td>01/01/2024</td>
+<td>4.425</td>
+<td>36 (20 / 8 / 10)</td>
+<td>0,632</td>
+<td>0,654 / 0,516</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A fila, como soma de pontos, continua sem ordenar a fraude futura entre empresas de volume parecido</strong> (0,52 a 0,53 sem os fatores de sanção). Mas, fator a fator, o retrato muda em relação ao rótulo de inexecução:</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-10.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-10.svg" alt="Fluxograma 10 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 10. <a href="/painel/auditoria/desenho/18-medicoes-10.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Razão de risco descontado o volume (1 = sem efeito), rótulo R5 de fraude&quot;
+    x-axis [&quot;sanção vigente&quot;, &quot;condenada 12.846&quot;, &quot;sucede sancionada&quot;, &quot;CNPJ divergente&quot;, &quot;ligado por contato*&quot;, &quot;capital irrisório*&quot;, &quot;sanção anterior&quot;, &quot;ligado pelo dono*&quot;, &quot;valor alto&quot;, &quot;escalada&quot;, &quot;heterogêneo&quot;, &quot;fracionamento&quot;]
+    y-axis &quot;razão de risco&quot; 0 --&gt; 14
+    bar [13.80, 10.97, 8.66, 4.41, 4.17, 3.80, 3.57, 3.31, 1.98, 1.81, 1.22, 0.54]</code></pre></details></figure>
+<p>* modo completo, com a foto atual da Receita (pode vazar informação posterior ao corte).</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Grupo</th>
+<th>Fatores</th>
+<th>Razão de risco R5 (IC 95%)</th>
+<th>Em R1 (inexecução)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Histórico de punição</td>
+<td><code>sancao_vigente</code>, <code>condenada_lei_12846</code>, <code>sucede_sancionada</code>, <code>sancao_anterior</code></td>
+<td>13,8 (5,1–37); 11,0 (2,8–43); 8,7 (2,2–34); 3,6 (2,3–5,6)</td>
+<td>9,5; poucos casos; poucos casos; 3,0</td>
+</tr>
+<tr>
+<td>Conluio e fachada</td>
+<td><code>concorrente_ligado_contato</code>, <code>concorrente_ligado_dono</code>, <code>capital_irrisorio</code>, <code>cnpj_divergente</code></td>
+<td>4,2 (2,0–8,7); <strong>3,3 (1,5–7,4)</strong>; <strong>3,8 (1,2–11,8)</strong>; 4,4 (2,1–9,2)</td>
+<td>5,6; 1,7 (sem efeito); poucos casos; 3,6</td>
+</tr>
+<tr>
+<td>Perdem força</td>
+<td><code>heterogeneo</code>, <code>recem_aberta</code></td>
+<td>1,2 (0,5–3,0); 0,5 (0,1–2,2)</td>
+<td>2,6; 1,7</td>
+</tr>
+<tr>
+<td>Continua invertido</td>
+<td><code>fracionamento</code></td>
+<td>0,54 (0,18–1,7)</td>
+<td>0,37</td>
+</tr>
+</tbody>
+</table></div>
+<p>Leitura:</p>
+<ul>
+<li>Com rótulo de fraude, os fatores de <strong>conluio e fachada</strong> aparecem: <code>concorrente_ligado_dono</code> e <code>capital_irrisorio</code> não separavam a inexecução e separam a fraude. <code>heterogeneo</code> faz o caminho contrário: era sinal de inexecução, não de fraude.</li>
+<li>Os fatores de histórico são em parte circulares: a mesma empresa costuma ter mais de uma punição, e <code>condenada_lei_12846</code> vem da mesma fonte que a parte (b) do rótulo, em datas anteriores ao corte.</li>
+<li>São 29 a 37 positivos por corte. Os intervalos são largos, e a soma dos três cortes conta a mesma empresa mais de uma vez. O resultado diz que há sinal nesses fatores, não quanto exatamente.</li>
+<li>A soma de pontos da fila não acompanha os fatores bons porque os fatores sem efeito (ou invertidos) pesam tanto quanto eles. É o argumento para o próximo passo do roteiro: um modelo ajustado nos cortes de 2022 e 2023 e conferido no de 2024.</li>
+<li>Nenhum peso foi mudado.</li>
+</ul>
+<h3 id="proposta-igual-e-isolada-contra-sancao-controlada-pelos-lotes-disputados-10122026">Proposta igual e isolada contra sanção, controlada pelos lotes disputados (10/12/2026)</h3>
+<p>Pergunta: a empresa que teve <strong>proposta igual e isolada</strong> (seção "Piloto dos lances do SIGA") antes do corte é mais sancionada nos 24 meses seguintes? Dados: propostas de todas as 9.220 licitações eletrônicas de 2019–2023 (coleta completa, sem falha), mais as de outros anos já coletadas; 7.899 licitações com propostas. Universo: as empresas do teste retroativo que fizeram ao menos uma proposta antes do corte (1.427, 1.723 e 2.049 nos cortes de 2022, 2023 e 2024). Ferramenta: <code>php tools/teste_retroativo.php --lances</code> (commit <code>cc60268</code>). Resultado em <code>docs/fluxos/medicoes/lances-2026-12-10.json</code>, só agregados.</p>
+<p>O confundidor: quem disputa mais lotes tem mais chance de cair num empate isolado só por exposição, e também mais chance de ser punido. Entre as empresas com 100 ou mais lotes disputados, 96% a 99% têm o sinal; entre as de 1 ou 2 lotes, 3% a 5%. Por isso a razão de risco foi medida de dois jeitos, ambos por Mantel-Haenszel: só dentro das faixas de número de contratos (como na rodada parcial) e dentro das faixas de contratos cruzadas com faixas de lotes disputados (1–2, 3–9, 10–29, 30–99, 100+).</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-11.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-11.svg" alt="Fluxograma 11 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 11. <a href="/painel/auditoria/desenho/18-medicoes-11.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Razão de risco da proposta igual e isolada, 3 cortes somados (1 = sem efeito)&quot;
+    x-axis [&quot;R1 sem lotes&quot;, &quot;R1 com lotes&quot;, &quot;R2 sem lotes&quot;, &quot;R2 com lotes&quot;, &quot;R5 sem lotes&quot;, &quot;R5 com lotes&quot;]
+    y-axis &quot;razão de risco&quot; 0 --&gt; 3.5
+    bar [2.94, 1.45, 1.36, 0.80, 1.54, 0.64]</code></pre></details></figure>
+<p>Fator <code>igual_isolada</code> (ao menos um lote). Razão de risco (IC 95%):</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Corte</th>
+<th>Rótulo</th>
+<th>Só faixas de contratos</th>
+<th>Contratos × lotes disputados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01/01/2022</td>
+<td>R1 (37 positivos)</td>
+<td>1,65 (0,83–3,32)</td>
+<td>0,76 (0,37–1,56)</td>
+</tr>
+<tr>
+<td></td>
+<td>R2 (101)</td>
+<td>1,05 (0,70–1,59)</td>
+<td>0,60 (0,37–0,98)</td>
+</tr>
+<tr>
+<td></td>
+<td>R5 (19)</td>
+<td>1,84 (0,75–4,50)</td>
+<td>0,60 (0,20–1,79)</td>
+</tr>
+<tr>
+<td>01/01/2023</td>
+<td>R1 (41)</td>
+<td>4,17 (1,86–9,32)</td>
+<td>2,54 (0,90–7,21)</td>
+</tr>
+<tr>
+<td></td>
+<td>R2 (100)</td>
+<td>1,53 (1,01–2,30)</td>
+<td>1,07 (0,61–1,89)</td>
+</tr>
+<tr>
+<td></td>
+<td>R5 (29)</td>
+<td>2,14 (0,95–4,81)</td>
+<td>0,84 (0,29–2,45)</td>
+</tr>
+<tr>
+<td>01/01/2024</td>
+<td>R1 (60)</td>
+<td>3,53 (1,91–6,56)</td>
+<td>1,79 (0,80–4,01)</td>
+</tr>
+<tr>
+<td></td>
+<td>R2 (130)</td>
+<td>1,50 (1,07–2,11)</td>
+<td>0,84 (0,52–1,37)</td>
+</tr>
+<tr>
+<td></td>
+<td>R5 (30)</td>
+<td>1,00 (0,47–2,14)</td>
+<td>0,55 (0,20–1,48)</td>
+</tr>
+<tr>
+<td><strong>Somados</strong></td>
+<td>R1</td>
+<td><strong>2,94 (1,98–4,37)</strong></td>
+<td><strong>1,45 (0,90–2,32)</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>R2</td>
+<td>1,36 (1,09–1,69)</td>
+<td>0,80 (0,60–1,07)</td>
+</tr>
+<tr>
+<td></td>
+<td>R5</td>
+<td>1,54 (0,97–2,45)</td>
+<td>0,64 (0,35–1,18)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Com o fator em 2 ou mais lotes (<code>igual_isolada_2</code>), somados: R1 3,03 (2,05–4,47) → 1,38 (0,83–2,30); R2 1,48 (1,17–1,86) → 0,78 (0,55–1,11); R5 1,82 (1,12–2,94) → 0,75 (0,34–1,66). Só pelas faixas de lotes, sem as de contratos: R1 1,52 (0,96–2,42), R2 0,83, R5 0,79.</p>
+<p>Leitura:</p>
+<ul>
+<li><strong>A maior parte do efeito era exposição.</strong> Descontado o número de lotes disputados, R2 e R5 ficam em 1 ou abaixo, e R1 cai de 2,9 para 1,45, com intervalo que passa por 1. A rodada parcial (8.191 licitações, RR 3,1 para R1 e 1,6 para R5) não tinha esse controle.</li>
+<li>O que sobra em R1 vem dos cortes de 2023 e 2024 (2,5 e 1,8), nenhum com intervalo acima de 1. Não basta para fator de pontuação.</li>
+<li>Limite do controle: na faixa de 100+ lotes quase todas as empresas têm o sinal, então essa faixa quase não tem com quem comparar. O controle é exigente, e um sinal fraco pode ter sido apagado junto com a exposição.</li>
+<li>A soma dos três cortes conta a mesma empresa mais de uma vez: o intervalo somado é otimista.</li>
+<li>O piloto (pares ligados por contato) continua valendo: lá a proposta igual e isolada separa vínculo real de coincidência. O que esta medição diz é que ela, sozinha e por empresa, não antecipa sanção.</li>
+<li>Nenhum peso foi mudado.</li>
+</ul>
+<p>Decisão do usuário (10/12/2026): a proposta igual e isolada fica fora do score.</p>
+<h4 id="com-a-coleta-de-todos-os-anos-11122026">Com a coleta de todos os anos (11/12/2026)</h4>
+<p>A coleta foi refeita para todas as 32.603 licitações eletrônicas do arquivo do SIGA (2009–2026). Em 19.604 delas há propostas; em 12.999 a página veio sem propostas. Nenhuma licitação ficou sem coletar. Agora entram também as propostas de 2011 a 2018 feitas antes de cada corte, e o universo coberto passa de 1.427, 1.723 e 2.049 empresas para <strong>1.728, 1.885 e 2.180</strong>. Mesma ferramenta, mesmos rótulos. O resultado está em <code>docs/fluxos/medicoes/lances-2026-12-11.json</code>.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-12.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-12.svg" alt="Fluxograma 12 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 12. <a href="/painel/auditoria/desenho/18-medicoes-12.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Proposta igual e isolada, contratos × lotes: 10/12 (só 2019–2023) e 11/12 (todos os anos)&quot;
+    x-axis [&quot;R1 10/12&quot;, &quot;R1 11/12&quot;, &quot;R2 10/12&quot;, &quot;R2 11/12&quot;, &quot;R5 10/12&quot;, &quot;R5 11/12&quot;]
+    y-axis &quot;razão de risco&quot; 0 --&gt; 2
+    bar [1.45, 1.30, 0.80, 0.72, 0.64, 0.83]</code></pre></details></figure>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Somados, <code>igual_isolada</code></th>
+<th>Só faixas de contratos</th>
+<th>Contratos × lotes disputados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>2,39 (1,59–3,59)</td>
+<td><strong>1,30 (0,78–2,18)</strong></td>
+</tr>
+<tr>
+<td>R2</td>
+<td>1,15 (0,92–1,44)</td>
+<td>0,72 (0,54–0,98)</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>1,46 (0,91–2,33)</td>
+<td>0,83 (0,43–1,58)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Leitura (reescrita em 11/12/2026, depois do parecer externo; a primeira versão dizia que o efeito "some", e isso era forte demais):</p>
+<ul>
+<li>Com mais dados, o resultado de 10/12 se repete: descontada a exposição, R1 fica em 1,30, com intervalo de 0,78 a 2,18.</li>
+<li><strong>Esse intervalo não descarta um efeito real de 1,4 a 1,6.</strong> O que a medição descarta é um efeito grande.</li>
+<li><strong>Efeito mínimo detectável.</strong> Com o erro padrão que o próprio intervalo implica, o teste só teria 80% de chance de acusar, a 5%, uma razão de risco de <strong>2,1 ou mais em R1</strong>, 1,5 ou mais em R2 e 2,5 ou mais em R5. (Conta: erro padrão de ln RR = largura do intervalo em log ÷ 3,92; detectável = exp(2,8 × erro padrão).) Como a soma dos cortes conta a mesma empresa mais de uma vez, o erro real é maior, e esses mínimos são otimistas.</li>
+<li>Em R2 a razão fica abaixo de 1 (0,72; 0,54–0,98). Não há mecanismo plausível para o sinal proteger de sanção; a leitura mais provável é o controle degenerado no topo (96% a 99% com o sinal na faixa de 100+ lotes) somado ao acaso de muitas comparações.</li>
+<li><strong>Por que o sinal continua fora do score:</strong> não porque se provou que ele não antecipa punição, mas porque <strong>a evidência é insuficiente para pontuar</strong>. Um fator de pontuação precisa de efeito demonstrado, e este teste, por empresa e com este rótulo, não tem potência para demonstrar um efeito moderado.</li>
+<li>A crítica de fundo é que o sinal é <strong>de par</strong> (piloto: 30% nos pares ligados contra 0,4% no controle), e a medida por empresa o dilui. A medição por par está na seção "Proposta igual e isolada por par".</li>
+</ul>
+<p>A decisão de 10/12 continua de pé, com este motivo. Nenhum peso foi mudado.</p>
+<h4 id="checagens-baratas-do-parecer-externo-11122026">Checagens baratas do parecer externo (11/12/2026)</h4>
+<p>O consultor externo (resposta e triagem em <code>docs/consultoria/2026-12-11-disputa-de-precos-*.md</code>) levantou pontos que se resolvem com uma consulta. Feitas no banco de produção, só agregados; o resultado está em <code>docs/fluxos/medicoes/checagens-2026-12-11.json</code>.</p>
+<ul>
+<li><strong>Desclassificados entram na contagem do lote (ponto 9).</strong> O coletor lê a proposta e pula o aviso "Desclassificado..." que fica entre o nome e o valor, sem guardar a marca. Numa amostra de 40 páginas do SIGA (sorteio fixo), 4 de 608 propostas (0,7%) eram de desclassificados, e nenhum dos 78 lotes de 3 ou mais cairia para menos de 3 sem eles. O efeito na regra <a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-01">LAN-01</a> é desprezível.</li>
+<li><strong>Universo do teste retroativo (ponto 14).</strong> Sai do universo só a empresa com sanção estadual <strong>vigente</strong> na data do corte. Quem já foi punido e cumpriu a pena continua. O dossiê não deixava isso claro; foi corrigido.</li>
+<li><strong>Intervalo entre o processo e a punição (ponto 16).</strong> O número do processo da sanção estadual traz o ano de abertura (98% das 2.463 sanções de 2012 a 2026). Da abertura à efetivação, em anos:</li>
+</ul>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-13.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-13.svg" alt="Fluxograma 13 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 13. <a href="/painel/auditoria/desenho/18-medicoes-13.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Sanções estaduais com efetivação em até 2 anos após a abertura do processo (%)&quot;
+    x-axis [&quot;todas (2.415)&quot;, &quot;graves (582)&quot;, &quot;motivo de fraude (183)&quot;]
+    y-axis &quot;%&quot; 0 --&gt; 100
+    bar [92, 82, 68]</code></pre></details></figure>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Sanções</th>
+<th>Mediana</th>
+<th>3 em cada 4 até</th>
+<th>9 em cada 10 até</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Todas</td>
+<td>1 ano</td>
+<td>1 ano</td>
+<td>2 anos</td>
+</tr>
+<tr>
+<td>Graves (R1)</td>
+<td>1 ano</td>
+<td>2 anos</td>
+<td>5 anos</td>
+</tr>
+<tr>
+<td>Motivo de fraude (R5)</td>
+<td>2 anos</td>
+<td>5 anos</td>
+<td>12 anos</td>
+</tr>
+</tbody>
+</table></div>
+<p>Leitura: para sanção comum e grave, a janela de 24 meses alcança a maior parte das punições. Para fraude, <strong>um terço</strong> sai mais de 2 anos depois da abertura do processo, e o fato é anterior à abertura. O rótulo R5 com janela de 24 meses perde parte dos casos; uma janela de 36 meses entra como variante quando o teste retroativo for refeito (ponto 16 da triagem).
+- <strong>Várias propostas da mesma empresa no lote (ponto 18).</strong> Dos 77.346 lotes com propostas, 327 têm o mesmo nome mais de uma vez. Em 1.492 dos 1.523 casos o valor repetido é igual: a página lista a proposta de novo. Propostas <strong>diferentes</strong> da mesma empresa no mesmo lote são <strong>31 casos</strong>. Não há volume para virar sinal próprio, e a regra <a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-02">LAN-02</a> quase nunca decide nada.
+- <strong>Regras do código fora do documento (ponto 31).</strong> "Vale a menor proposta" e "exatamente duas" agora são <a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-02">LAN-02</a> e <a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-03">LAN-03</a>, no catálogo e com teste.</p>
+<h3 id="proposta-igual-e-isolada-por-par-desenho-registrado-em-11122026-antes-de-rodar">Proposta igual e isolada por par (desenho registrado em 11/12/2026, antes de rodar)</h3>
+<p>Por que: a crítica central do parecer externo (pontos 3, 7, 11, 12, 22 e 24 da triagem) é que o sinal é <strong>de par</strong> e foi medido <strong>por empresa</strong>, com um controle de exposição que fica degenerado no topo. A pergunta aqui não é "antecipa punição?", e sim uma anterior: <strong>os empates isolados se concentram em pares específicos, além do que explicam o lote e o tamanho de cada empresa?</strong> Se não se concentram, o par não é a unidade certa, e a recoleta com horários (passo 4 da triagem) não se justifica.</p>
+<p>Este desenho foi gravado e enviado ao repositório <strong>antes</strong> de qualquer execução. A especificação primária e a regra de decisão não mudam depois de ver o resultado; o que não está aqui é exploratório e sai rotulado assim.</p>
+<p><strong>Dados.</strong> Todas as propostas em <code>siga_lance</code> (fase <code>proposta</code>), de todos os anos, sem corte de data: esta medição descreve a disputa e não usa sanção, então não há vazamento a evitar. Lotes com 3 ou mais participantes (<a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-01">LAN-01</a>). Empresa = raiz do CNPJ; participante sem raiz conta no lote, mas não forma par.</p>
+<p><strong>Metades.</strong> Cada licitação cai numa de duas metades pelo resto de <code>crc32(id_lic)</code> por 2. O parceiro é escolhido na metade 1 e o efeito é medido só na metade 2, para a escolha não contaminar a medida. Variante secundária, no tempo: escolha antes de 2019 (pela abertura, ou a publicação se não houver abertura) e medida de 2019 em diante.</p>
+<p><strong>Grade de especificações (20).</strong> Um empate isolado em um lote, para cada combinação de:</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Dimensão</th>
+<th>Valores</th>
+<th>Ponto da triagem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distância mínima dos outros</td>
+<td>0,5%, 1%, <strong>2%</strong>, 5%, ou relativa: o valor mais próximo está mais longe que a mediana dos intervalos entre valores distintos consecutivos do lote</td>
+<td>12, 28</td>
+</tr>
+<tr>
+<td>Quantas empresas no valor</td>
+<td><strong>exatamente 2</strong>, ou 2 ou 3 (com 3, cada um dos 3 pares conta)</td>
+<td>28</td>
+</tr>
+<tr>
+<td>Posição</td>
+<td><strong>qualquer</strong>, ou topo: o valor é o 1º ou o 2º menor valor distinto do lote</td>
+<td>11</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Especificação primária:</strong> 2%, exatamente 2, qualquer posição. É a regra em vigor (<a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-01">LAN-01</a> a <a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-04">LAN-04</a>), para que a medição por par teste o mesmo sinal da medição por empresa.</p>
+<p><strong>Teste primário (P1): a taxa de empate da empresa sobe quando o parceiro está no lote?</strong> (pontos 3b e 24)
+- Para cada empresa A, o parceiro B é a empresa com quem A teve mais lotes de empate isolado <strong>na metade 1</strong>, desde que sejam ao menos 2 (desempate: menor <code>crc32</code> da raiz).
+- Na metade 2, para cada lote de A: exposição = B está no lote; desfecho = A está em algum empate isolado no lote, com qualquer empresa.
+- Estratos: A × faixa de tamanho do lote (3, 4–5, 6–9, 10+). Cada empresa é comparada só com ela mesma, em lotes de tamanho parecido; isso dispensa o controle por faixas de volume e o de setor da empresa.
+- Medida: razão de risco de Mantel-Haenszel. Inferência por permutação: dentro de cada estrato, sorteia-se de novo em quais lotes B "estava", mantendo o número; 2.000 sorteios; p unilateral = (1 + sorteios com razão ≥ a observada) ÷ 2.001. O intervalo de Greenland-Robins sai junto, só como descrição.</p>
+<p><strong>Testes de falsificação</strong> (pontos 8 e 28):
+- <strong>F1, desfecho de controle:</strong> mesmo desenho, desfecho = A empata com <strong>outra</strong> empresa que não B. Se B só marca "lote de preço de tabela", este desfecho também sobe; se o mecanismo é o par, não sobe.
+- <strong>F2, parceiro placebo:</strong> B' = a empresa que mais disputou lotes com A na metade 1 sem nenhum empate com A (pelo menos 5 lotes juntos). Desfecho e estratos de P1.
+- <strong>F3, concentração contra o acaso</strong> (pontos 3a e 24): número de pares com 2 ou mais lotes de empate, e com 3 ou mais, e a parte dos lotes de empate que cai nesses pares, contra dois modelos nulos com 200 simulações cada. Nulo U: em cada lote com empate, o par empatado é sorteado entre os pares de participantes com raiz. Nulo P: o sorteio pesa cada par pelo produto da taxa de empate das duas empresas ((empates + 0,5) ÷ (lotes + 1)), o que preserva a propensão de cada empresa (empresa grande que empata com todo mundo). Excesso do par = observado menos o esperado pelo nulo U, somado nos lotes que o par disputou junto.</p>
+<p><strong>Regra de decisão (fixada antes):</strong> o sinal é <strong>de par</strong> se as três condições valem na especificação primária:
+1. P1 com razão de risco acima de 1 e p de permutação abaixo de 0,05;
+2. F1 com razão de risco menor que a metade da de P1;
+3. F2 com p de permutação de 0,05 ou mais, ou razão de risco menor que a metade da de P1.</p>
+<p>É <strong>robusto</strong> se a condição 1 vale em pelo menos 15 das 20 especificações. A curva das 20 especificações sai inteira, inclusive as que contrariam.</p>
+<p><strong>Medidas secundárias (exploratórias):</strong>
+- <strong>S1, impressão digital de centavos</strong> (ponto 7): duas empresas no mesmo lote, com valores <strong>diferentes</strong> e a mesma terminação de centavos fora de ,00 e ,50. Mesmo desenho de P1 (parceiro de centavos escolhido na metade 1, com ao menos 2 lotes), F1 e F3. Mais a sobreposição: dos pares com 2 ou mais lotes de mesma terminação, quantos também têm empate isolado.
+- <strong>S2, empate no topo contra empate no meio</strong> (ponto 11): além da grade, a parte dos lotes de empate em que o valor empatado é o 1º ou o 2º menor.
+- <strong>S3, supressão de lance como taxa</strong> (ponto 22): nos lotes com etapa de lances ativa (alguém deu lance), A "suprime" quando aparece uma vez ou nenhuma na fase de lances (a primeira entrada repete a proposta). Desenho de P1, com o mesmo parceiro de empate: A suprime mais quando B está no lote? Com o placebo F2 ao lado.
+- <strong>S4, variante no tempo</strong> de P1 (metades antes e depois de 2019).</p>
+<p><strong>O que fica fora desta rodada:</strong> ligar o par à punição (segundo estágio do ponto 24, só se o par passar aqui); categoria do item (o SIGA não a traz nesta tabela); horários dos lances (passo 4).</p>
+<p><strong>Publicação.</strong> Só agregados, em <code>docs/fluxos/medicoes/pares-2026-12-11.json</code>: nenhuma raiz, CNPJ ou nome. Contagem de empresas ou de pares abaixo de 5 sai como "&lt;5" (ponto 19). Nenhum peso muda por causa deste resultado sem decisão do usuário.</p>
+<h4 id="resultado-11122026">Resultado (11/12/2026)</h4>
+<p>Rodado no servidor com <code>php tools/lances_pares.php</code> (commit <code>1228021</code>, depois do desenho em <code>e522b9d</code>), em 33 s. Resultado em <code>docs/fluxos/medicoes/pares-2026-12-11.json</code>, só agregados. Base: 375.145 propostas, 49.292 lotes de 3 ou mais, 10.538 empresas; 7.906 lotes com empate isolado na especificação primária.</p>
+<p><strong>Teste primário e falsificação (especificação primária, 604 empresas focais, 21.146 lotes da metade 2):</strong></p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-14.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-14.svg" alt="Fluxograma 14 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 14. <a href="/painel/auditoria/desenho/18-medicoes-14.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Empate da empresa quando o parceiro está no lote (razão de risco; 1 = sem efeito)&quot;
+    x-axis [&quot;P1: empate com qualquer um&quot;, &quot;F1: empate com outro&quot;, &quot;F2: parceiro placebo&quot;, &quot;S4: metades no tempo&quot;, &quot;S1: centavos&quot;, &quot;S3: supressão de lance&quot;]
+    y-axis &quot;razão de risco&quot; 0 --&gt; 1.6
+    bar [1.42, 0.67, 1.03, 1.15, 1.31, 0.97]</code></pre></details></figure>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Teste</th>
+<th>Razão de risco (IC 95%)</th>
+<th>p de permutação</th>
+<th>Leitura</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1: A empata com alguém quando B está no lote</td>
+<td><strong>1,42 (1,33–1,53)</strong></td>
+<td>0,0005 (o menor possível com 2.000 sorteios)</td>
+<td>A taxa de empate da empresa sobe 42% quando o parceiro da outra metade está no lote</td>
+</tr>
+<tr>
+<td>F1: A empata com <strong>outra</strong> empresa</td>
+<td>0,67 (0,61–0,74)</td>
+<td>1</td>
+<td>Não sobe; cai (ver ressalva 1)</td>
+</tr>
+<tr>
+<td>F2: parceiro placebo (disputa muito com A, nunca empatou)</td>
+<td>1,03 (0,96–1,10)</td>
+<td>0,20</td>
+<td>Sem efeito</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Regra de decisão:</strong> as três condições valem (P1 acima de 1 com p &lt; 0,05; F1 0,67, menor que a metade de 1,42; F2 com p 0,20). <strong>Pela regra fixada antes, o sinal é de par.</strong> É <strong>robusto</strong>: a condição 1 vale nas <strong>20 de 20</strong> especificações, com razão de 1,33 a 1,78:</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-15.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-15.svg" alt="Fluxograma 15 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 15. <a href="/painel/auditoria/desenho/18-medicoes-15.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;P1 nas 20 especificações (razão de risco; todas com p &lt; 0,05)&quot;
+    x-axis [&quot;0,5% 2&quot;, &quot;0,5% 2 t&quot;, &quot;0,5% 3&quot;, &quot;0,5% 3 t&quot;, &quot;1% 2&quot;, &quot;1% 2 t&quot;, &quot;1% 3&quot;, &quot;1% 3 t&quot;, &quot;2% 2*&quot;, &quot;2% 2 t&quot;, &quot;2% 3&quot;, &quot;2% 3 t&quot;, &quot;5% 2&quot;, &quot;5% 2 t&quot;, &quot;5% 3&quot;, &quot;5% 3 t&quot;, &quot;rel 2&quot;, &quot;rel 2 t&quot;, &quot;rel 3&quot;, &quot;rel 3 t&quot;]
+    y-axis &quot;razão de risco&quot; 0 --&gt; 2
+    bar [1.33, 1.47, 1.37, 1.52, 1.43, 1.55, 1.43, 1.49, 1.42, 1.59, 1.49, 1.51, 1.49, 1.66, 1.45, 1.53, 1.46, 1.60, 1.78, 1.76]</code></pre></details></figure>
+<p>(distância mínima, quantas empresas no valor, "t" = só no topo; * = primária. A curva inteira, com F1 e F2 de cada uma, está no JSON.)</p>
+<p><strong>F3, concentração contra o acaso:</strong></p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Estatística</th>
+<th>Observado</th>
+<th>Nulo U, média (95%)</th>
+<th>Nulo P, média (95%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pares com 2 ou mais lotes de empate</td>
+<td>1.407</td>
+<td>1.255 (1.212–1.294)</td>
+<td>1.275 (1.241–1.315)</td>
+</tr>
+<tr>
+<td>Pares com 3 ou mais</td>
+<td><strong>724</strong></td>
+<td>486 (463–516)</td>
+<td>524 (499–551)</td>
+</tr>
+<tr>
+<td>Lotes de empate dentro desses pares</td>
+<td><strong>66%</strong></td>
+<td>45% (44–46%)</td>
+<td>48% (48–49%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nenhuma das 200 simulações de cada nulo chegou ao observado (p = 0,005, o menor possível). Mesmo com o peso pela propensão de cada empresa a empatar (nulo P), sobram cerca de 200 pares a mais com 3 ou mais empates. Sob o nulo U, 129 pares têm excesso de 5 ou mais lotes.</p>
+<p><strong>Secundárias (exploratórias):</strong>
+- <strong>S1, centavos:</strong> a mesma terminação incomum também se concentra em pares (603 pares com 3 ou mais lotes, contra 425 no nulo U; P1 1,31, de 1,20 a 1,42). Mas o F1 fica em 1,08 (0,98–1,17): a presença do parceiro também aumenta a coincidência com outras empresas. <strong>Não passa na condição 2</strong>; parte da coincidência de centavos é do tipo de lote, não do par. Dos 1.565 pares com 2 ou mais lotes de mesma terminação, 296 (19%) também têm empate isolado.
+- <strong>S2, topo:</strong> 51% dos lotes de empate (4.012 de 7.906) têm o valor empatado como 1º ou 2º menor. Na grade, só no topo, P1 é um pouco mais forte (1,47 a 1,66 contra 1,33 a 1,49).
+- <strong>S3, supressão de lance:</strong> <strong>sem sinal.</strong> A não deixa de dar lance mais vezes quando o parceiro está no lote (0,97; 0,94–1,00); com o placebo, 0,92.
+- <strong>S4, metades no tempo:</strong> com o parceiro escolhido antes de 2019 e o efeito medido de 2019 em diante, P1 = 1,15 (1,01–1,32), p 0,014; F1 0,57; F2 0,94. <strong>O par persiste no tempo</strong>, mais fraco.</p>
+<p><strong>Ressalvas:</strong>
+1. <strong>Parte do F1 abaixo de 1 é mecânica.</strong> Quando A empata com B, aquele valor já tem duas empresas, e A não pode estar em outro empate isolado no mesmo valor. A condição 2 passa (0,67 contra o limite de 0,71), mas por pouco, e com essa ajuda. O F2 (placebo em 1,03) é a falsificação mais limpa.
+2. O F2 dá entre 1,03 e 1,41 nas outras especificações, com p &lt; 0,05 em 14 delas: disputar junto com frequência traz um efeito pequeno de "mesmo tipo de lote", bem menor que o do parceiro de empate.
+3. A razão de 1,4 por lote é moderada. O que separa é a <strong>concentração</strong>: cerca de 200 a 240 pares repetem o empate muito acima do acaso. Isso diz que o par é a unidade certa; <strong>não diz que esses pares são cartel</strong>, nem que antecipam punição. Preço de tabela de um fornecedor comum, distribuidor e representante da mesma marca produzem o mesmo padrão.
+4. Item sem categoria: não dá para separar "mesmo produto de marca única" de "planilha comum".</p>
+<p><strong>O que isto decide:</strong> a pergunta do passo 2 era se o par é a unidade certa. É. O próximo passo natural, que fica para decisão do usuário, é o segundo estágio: os pares em excesso antes do corte antecipam punição das empresas? (teste retroativo por par, com o mesmo cuidado de desenho fixado antes). A recoleta com horários (passo 4) passa a ter justificativa, mas não é urgente: a supressão de lance não mostrou nada. <strong>Nenhum peso foi mudado; o sinal continua fora do score.</strong></p>
+<h3 id="segundo-estagio-o-par-em-excesso-antecipa-punicao-desenho-registrado-em-11122026-antes-de-rodar">Segundo estágio: o par em excesso antecipa punição? (desenho registrado em 11/12/2026, antes de rodar)</h3>
+<p>Por que: a medição anterior mostrou que o empate isolado se concentra em pares (o par é a unidade certa). Falta a pergunta que importa para o painel: <strong>a empresa que, antes do corte, repete empate isolado com o mesmo parceiro é mais punida depois?</strong> É o segundo estágio do ponto 24 do parecer, pedido pelo usuário em 11/12/2026. Desenho gravado e enviado ao repositório antes de qualquer execução; o que não está aqui sai rotulado como exploratório.</p>
+<p><strong>Mesma moldura do teste retroativo dos lances</strong> (seção "Proposta igual e isolada contra sanção..."): cortes em 01/01/2022, 2023 e 2024; universo = o de <code>rt_base</code> (contrato nos 3 anos antes do corte, sem ente público, sem sanção estadual <strong>vigente</strong> no corte) restrito às empresas com proposta em licitação aberta antes do corte; rótulos R1 (principal), R2 e R5 na janela de 24 meses; só propostas de licitações abertas antes do corte (sem vazamento). Empate isolado pela especificação primária (<a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-01">LAN-01</a> a <a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-04">LAN-04</a>), contado <strong>por par</strong> de raízes.</p>
+<p><strong>Sinal primário — <code>par_repetido</code>:</strong> a empresa tem, antes do corte, ao menos um parceiro com quem empatou em <strong>3 ou mais lotes</strong> distintos. O limiar 3 vem da medição anterior (é onde a concentração mais se afastou do acaso: 724 pares contra 486 a 524) e fica fixo.</p>
+<p><strong>Contraste primário:</strong> razão de risco de Mantel-Haenszel de <code>par_repetido</code> contra o resto do universo coberto, nas faixas cruzadas de número de contratos × lotes disputados (as mesmas 25 do teste anterior), nos três cortes somados (estratos = corte × faixa), rótulo R1. Inferência: intervalo de Greenland-Robins e p de permutação unilateral, sorteando de novo o sinal entre as empresas de cada estrato (corte × faixa), com o mesmo número de sinalizadas; 2.000 sorteios; semente fixa.</p>
+<p><strong>Regra de decisão (fixada antes):</strong> o par em excesso antecipa punição se (1) a RR primária passa de 1 com p de permutação abaixo de 0,05, e (2) o placebo F2 abaixo tem p de 0,05 ou mais, ou RR menor que a metade da primária. Se (1) falhar, a leitura escrita será "evidência insuficiente", com o efeito mínimo detectável calculado do próprio intervalo, nunca "não antecipa".</p>
+<p><strong>Falsificação:</strong>
+- <strong>F1, separar par de volume de empate:</strong> entre as empresas com ao menos um lote de empate isolado antes do corte, <code>par_repetido</code> contra quem tem empates espalhados, estratificando também pelo número de lotes de empate (1, 2–4, 5–14, 15+). Se o efeito for só volume de empate, some aqui.
+- <strong>F2, par placebo:</strong> a empresa tem um parceiro com quem disputou ao menos tantos lotes quanto o par mediano de <code>par_repetido</code> (número medido e impresso pela ferramenta), sem nenhum empate isolado com ele antes do corte. Mede "disputar muito com a mesma empresa", sem o empate.
+- <strong>F3, placebo de corte:</strong> o mesmo sinal calculado só com propostas <strong>posteriores</strong> ao corte (dentro da janela). Se ele "prevê" tão bem quanto o anterior, o que se mede é um traço estável da empresa, não um comportamento datado. Exploratório.</p>
+<p><strong>Exploratórias:</strong> limiar de 2 lotes (<code>par_repetido_2</code>); R2 e R5; cada corte separado; e "parceiro punido": empresa cujo parceiro de <code>par_repetido</code> já tinha sanção estadual ou federal antes do corte (contágio por associação, como nos sócios).</p>
+<p><strong>Potência, dita antes:</strong> com cerca de 140 positivos de R1 nos três cortes, o teste só deve detectar razão de risco de 2 ou mais. A ferramenta imprime o efeito mínimo detectável de cada contraste.</p>
+<p><strong>Publicação:</strong> só agregados, em <code>docs/fluxos/medicoes/pares-punicao-2026-12-11.json</code>; contagem de empresas de 1 a 4 sai como "&lt;5". Nenhum peso muda por este resultado sem decisão do usuário.</p>
+<h4 id="resultado-do-segundo-estagio-11122026">Resultado do segundo estágio (11/12/2026)</h4>
+<p>Rodado no servidor com <code>php tools/lances_pares.php --punicao</code> (commit <code>5f1e40a</code>, depois do desenho em <code>a2fa520</code>), em 41 s. Resultado em <code>docs/fluxos/medicoes/pares-punicao-2026-12-11.json</code>, só agregados.</p>
+<p>Empresas cobertas: 1.728, 1.885 e 2.180 nos três cortes. Com <code>par_repetido</code> (algum parceiro com 3 ou mais lotes de empate antes do corte): 203, 227 e 270. Mediana de lotes disputados juntos nesses pares (L*, que define o placebo): 40, 40 e 41.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-16.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-16.svg" alt="Fluxograma 16 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 16. <a href="/painel/auditoria/desenho/18-medicoes-16.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Sanção grave (R1) nos 24 meses seguintes, 3 cortes somados (razão de risco; 1 = sem efeito)&quot;
+    x-axis [&quot;par repetido (primária)&quot;, &quot;F1: só quem empata&quot;, &quot;F2: par placebo&quot;, &quot;F3: sinal depois do corte&quot;, &quot;parceiro punido&quot;]
+    y-axis &quot;razão de risco&quot; 0 --&gt; 2
+    bar [1.23, 0.54, 1.47, 1.22, 1.01]</code></pre></details></figure>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>R1, três cortes somados</th>
+<th>Empresas com o sinal (positivas)</th>
+<th>Razão de risco (IC 95%)</th>
+<th>p de permutação</th>
+<th>Detectável</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Primária: <code>par_repetido</code></strong></td>
+<td>700 (46)</td>
+<td><strong>1,23 (0,76–1,99)</strong></td>
+<td><strong>0,16</strong></td>
+<td>2,0</td>
+</tr>
+<tr>
+<td>F1: só entre quem tem empate, com faixa de volume de empate</td>
+<td>700 (46)</td>
+<td>0,54 (0,28–1,05)</td>
+<td>0,95</td>
+<td>2,6</td>
+</tr>
+<tr>
+<td>F2: par placebo (disputa ≥ L* lotes junto, nunca empatou)</td>
+<td>842 (60)</td>
+<td>1,47 (0,85–2,52)</td>
+<td>0,10</td>
+<td>2,2</td>
+</tr>
+<tr>
+<td>F3: o mesmo sinal, só com propostas depois do corte</td>
+<td>277 (19)</td>
+<td>1,22 (0,74–2,00)</td>
+<td>0,23</td>
+<td>2,0</td>
+</tr>
+<tr>
+<td><code>par_repetido_2</code> (2 ou mais lotes, exploratório)</td>
+<td>1.068 (63)</td>
+<td>1,30 (0,78–2,17)</td>
+<td>—</td>
+<td>2,1</td>
+</tr>
+<tr>
+<td><code>parceiro_punido</code> (exploratório)</td>
+<td>264 (20)</td>
+<td>1,01 (0,59–1,75)</td>
+<td>—</td>
+<td>2,2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Outros rótulos (exploratórios): R5, fraude, <code>par_repetido</code> 1,61 (0,85–3,02), com 30 positivas; R2 1,01 (0,72–1,41). O par placebo dá 1,70 (1,16–2,49) em R2.</p>
+<p><strong>Regra de decisão:</strong> a condição 1 falha (p 0,16). <strong>Leitura: evidência insuficiente.</strong> O teste só detectaria, com 80% de poder, uma razão de risco de 2,0 ou mais. Não se mostrou que o par em excesso não antecipa punição; mostrou-se que, se antecipa, o efeito é menor que o dobro.</p>
+<p>O que os controles dizem, além do nulo:
+- <strong>F1 contraria o sinal.</strong> Entre empresas com o mesmo volume de empates, concentrar os empates num parceiro não aumenta a punição (0,54). O pouco que a primária mostra é volume de empate, não o par.
+- <strong>F2 dá mais que a primária.</strong> Disputar muitos lotes com a mesma empresa, sem nunca empatar, se associa tanto ou mais à punição (1,47 em R1 e 1,70 em R2, este com intervalo acima de 1). É exposição: quem está sempre nos mesmos pregões é quem tem muitos contratos, e o controle por faixas não absorve isso inteiro.
+- <strong>F3 empata com a primária</strong> (1,22 contra 1,23). Se houvesse sinal, ele seria de traço estável da empresa, não de comportamento datado.
+- R5 (fraude) aponta para cima (1,61), mas com 30 casos e intervalo de 0,85 a 3,02. Direção a acompanhar, não resultado.</p>
+<p><strong>Conclusão dos dois estágios:</strong> o empate isolado é um fenômeno de par (estágio 1: concentração muito acima do acaso), mas o par em excesso <strong>não mostrou</strong> antecipar punição estadual com a potência que temos (estágio 2). Continua fora do score. O uso que sobra é o do piloto e do parecer (ponto 29): contexto na ficha do lote ou do processo, nunca na da empresa, se o usuário decidir mostrar. Para testar com mais potência, o caminho é o desfecho contínuo e os rótulos de cartel (passo 5 da triagem), não mais cortes deste mesmo rótulo. <strong>Nenhum peso foi mudado.</strong></p>
+<h3 id="desfecho-continuo-o-par-repetido-paga-menos-desconto-desenho-registrado-em-11122026-antes-de-rodar">Desfecho contínuo: o par repetido paga menos desconto? (desenho registrado em 11/12/2026, antes de rodar)</h3>
+<p>Por que: os dois estágios acima mostraram que o empate isolado é fenômeno de par, mas a punição estadual é um gabarito raro demais para testar se ele antecipa dano (o teste só veria efeito de 2 vezes ou mais). O parecer externo (ponto 20 da triagem) sugere trocar a punição por um <strong>desfecho contínuo</strong>, que existe em toda licitação. Este é o primeiro: <strong>quanto o Estado pagou em relação ao estimado.</strong> Se o par repetido combina preço, a licitação em que ele aparece deveria fechar mais perto do estimado.</p>
+<p>Este desenho foi gravado no repositório <strong>antes</strong> de qualquer execução. O que não está aqui é exploratório e sai rotulado assim.</p>
+<p><strong>Inventário dos dados (sondado em 11/12/2026, no banco de produção):</strong>
+- Licitações com propostas em <code>siga_lance</code>: 20.783, todas com registro em <code>siga_licitacao</code>; 20.445 com estimado e homologado maiores que zero. 98% são pregão eletrônico de menor preço; 6.597 são registro de preços.
+- Razão homologado ÷ estimado nessas 20.445: 212 abaixo de 0,2; 2.228 de 0,2 a 0,5; 7.000 de 0,5 a 0,8; 5.359 de 0,8 a 0,95; 3.532 de 0,95 a 0,999; 1.824 iguais a 1; 244 de 1 a 1,5; 46 acima de 1,5.
+- Itens de contrato com quantidade e preço aditivados: o arquivo do SIGA (346 mil linhas, baixado em 28/11/2026) existe, mas a tabela <code>siga_item</code> está <strong>vazia</strong> em produção. Aditivo como desfecho exige carregar os itens e ligar contrato a licitação: fica para depois.
+- Vencedor por item (<code>siga_participante</code>): 20.530 das licitações com lances. É a base da concentração de vitórias por órgão, o segundo desfecho, ainda não desenhado.</p>
+<p><strong>Cuidado já conhecido (seção 18.3):</strong> no PNCP, o homologado da compra inteira não era preço (segundo colocado somado, estimado de ata como teto). Por isso a primária fica <strong>fora do registro de preços</strong> e o resultado se lê como desconto da licitação, não como preço de item.</p>
+<p><strong>Unidade e universo.</strong> Licitação com propostas em <code>siga_lance</code>, status Homologado, critério Menor Preço, estimado e homologado maiores que zero, razão r = homologado ÷ estimado entre 0 (exclusive) e 1,5. Primária: fora do registro de preços (<code>srp</code> = N). r maior = menos desconto.</p>
+<p><strong>Metades.</strong> As mesmas do estágio 1: resto de <code>crc32(id_lic)</code> por 2. O par é escolhido na metade 1; o desfecho é medido só nas licitações da metade 2.</p>
+<p><strong>Exposição primária (E1):</strong> a licitação (metade 2) tem algum lote com empate isolado (especificação primária: <a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-01">LAN-01</a> a <a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-04">LAN-04</a>) de um <strong>par repetido</strong>, isto é, um par com 2 ou mais lotes de empate isolado na metade 1.
+<strong>Exposição secundária (E2, exploratória):</strong> a licitação tem algum lote com empate isolado, de qualquer par (todas as licitações, sem metades).</p>
+<p><strong>Estratos:</strong> ano (abertura, ou publicação se não houver) × faixa de número de lotes com proposta (1; 2 a 5; 6 a 20; 21 ou mais) × faixa da mediana de participantes por lote (até 3; 4 a 5; 6 a 9; 10 ou mais). Mais lotes e mais participantes dão mais chance de empate e mudam o desconto; o estrato absorve isso.</p>
+<p><strong>Medida.</strong> Dentro de cada estrato, r vira percentil (posto médio ÷ N, com empates no posto médio). Estatística: diferença média de percentil entre expostas e não expostas, ponderada pelo número de expostas do estrato (estratos sem exposta ou sem controle saem). Inferência por permutação: dentro de cada estrato, sorteia-se de novo quais licitações são expostas, mantendo o número; 2.000 sorteios; p unilateral = (1 + sorteios com diferença ≥ a observada) ÷ 2.001. Também se publicam, como descrição, a mediana de r das expostas e das não expostas e a diferença ponderada de r bruto. Efeito detectável = 2,8 × desvio-padrão da diferença nos sorteios.</p>
+<p><strong>Testes de falsificação:</strong>
+- <strong>F1, par placebo:</strong> exposição = a licitação (metade 2) tem algum lote em que aparecem as duas empresas de um par que disputou 5 ou mais lotes junto na metade 1 sem nenhum empate. Mesmo desfecho e estratos. É o controle de exposição do segundo estágio: quem disputa sempre junto, sem combinar valor.
+- <strong>F2, registro de preços:</strong> a primária repetida só com <code>srp</code> = S. O estimado de ata é teto, então o efeito deveria ser menor ou nenhum. Se for igual ou maior, o que se mede é o tipo de compra, não o par.</p>
+<p><strong>Sensibilidade (exploratória):</strong> S1 sem as licitações com r exatamente 1 (pode ser estimado copiado do homologado); S2 só pregão da Lei 8.666.</p>
+<p><strong>Regra de decisão, fixada antes de rodar:</strong>
+- <strong>Sinal de preço:</strong> primária com diferença ≥ 0,05 (5 pontos de percentil) e p &lt; 0,05, <strong>e</strong> F1 com p ≥ 0,05 ou diferença menor que a metade da primária.
+- <strong>Exposição, não par:</strong> primária com p &lt; 0,05 e F1 com diferença igual ou maior que a da primária e p &lt; 0,05.
+- <strong>Sem efeito detectável:</strong> primária com p ≥ 0,05. O texto diz o efeito detectável.
+- <strong>Inconclusivo:</strong> qualquer outra combinação.</p>
+<p>Nenhum peso muda por este teste. Rótulos de cartel (CADE, TCE-RJ, MP-RJ; ponto 21) são levantados à parte, antes de qualquer medição.</p>
+<h4 id="resultado-do-desfecho-continuo-11122026">Resultado do desfecho contínuo (11/12/2026)</h4>
+<p>Rodado no servidor com <code>php tools/lances_pares.php --desconto</code> (commit <code>c75cc56</code>, depois do desenho em <code>8ce1b96</code>), em 1,7 s de CPU e 142 MB. Resultado em <code>docs/fluxos/medicoes/desconto-2026-12-11.json</code>, só agregados.</p>
+<p>Universo: 19.262 licitações (9.639 na metade 1, 9.623 na metade 2; 6.498 da metade 2 fora do registro de preços). Pares repetidos escolhidos na metade 1: 702. Pares placebo: 27.684.</p>
+<p>Diferença de percentil de r dentro do estrato (positivo = <strong>menos</strong> desconto entre as expostas; 0 = nenhuma diferença):</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-17.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-17.svg" alt="Fluxograma 17 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 17. <a href="/painel/auditoria/desenho/18-medicoes-17.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Desconto: diferença de percentil (expostas - controles; positivo = menos desconto)&quot;
+    x-axis [&quot;primária: par repetido&quot;, &quot;F1: par placebo&quot;, &quot;F2: registro de preços&quot;, &quot;S1: sem r = 1&quot;, &quot;S2: pregão 8.666&quot;, &quot;E2: qualquer empate&quot;]
+    y-axis &quot;pontos de percentil&quot; -6 --&gt; 6
+    bar [-3.3, 0.8, 0.8, -2.7, -3.2, -4.7]</code></pre></details></figure>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Teste</th>
+<th>Expostas</th>
+<th>Controles</th>
+<th>Diferença de percentil</th>
+<th>p (unilateral, menos desconto)</th>
+<th>Detectável</th>
+<th>Mediana de r, expostas × controles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Primária: par repetido, fora do registro de preços</strong></td>
+<td>181</td>
+<td>2.739</td>
+<td><strong>−3,3</strong></td>
+<td><strong>0,92</strong></td>
+<td>7,0</td>
+<td>0,733 × 0,791</td>
+</tr>
+<tr>
+<td>F1: par placebo</td>
+<td>3.177</td>
+<td>2.713</td>
+<td>+0,8</td>
+<td>0,32</td>
+<td>4,3</td>
+<td>0,762 × 0,924</td>
+</tr>
+<tr>
+<td>F2: par repetido no registro de preços</td>
+<td>218</td>
+<td>1.342</td>
+<td>+0,8</td>
+<td>0,38</td>
+<td>7,1</td>
+<td>0,738 × 0,822</td>
+</tr>
+<tr>
+<td>S1: sem as de r igual a 1</td>
+<td>181</td>
+<td>2.672</td>
+<td>−2,7</td>
+<td>0,87</td>
+<td>6,6</td>
+<td>0,733 × 0,783</td>
+</tr>
+<tr>
+<td>S2: só pregão da Lei 8.666</td>
+<td>174</td>
+<td>2.650</td>
+<td>−3,2</td>
+<td>0,92</td>
+<td>6,9</td>
+<td>0,732 × 0,789</td>
+</tr>
+<tr>
+<td>E2: qualquer empate isolado (exploratório)</td>
+<td>2.000</td>
+<td>10.853</td>
+<td>−4,7</td>
+<td>1,00</td>
+<td>2,4</td>
+<td>0,719 × 0,830</td>
+</tr>
+</tbody>
+</table></div>
+<p>As medianas brutas comparam grupos de estratos diferentes e só descrevem; a comparação justa é a diferença de percentil dentro do estrato.</p>
+<p><strong>Regra de decisão:</strong> a primária tem p 0,92. <strong>Leitura: sem efeito detectável.</strong> O teste veria, com 80% de poder, uma diferença de 7 pontos de percentil para o lado de menos desconto, e não viu nada nessa direção.</p>
+<p>O que se lê além da regra:
+- <strong>A direção é a contrária.</strong> As licitações com o par repetido fecham com um pouco <strong>mais</strong> desconto (−3,3 pontos), e isso se repete em S1 e S2. Com qualquer empate isolado (E2, 2.000 licitações), o desconto maior é nítido: −4,7 pontos, com efeito detectável de 2,4, ou seja, fora do que o acaso explicaria (o p unilateral de 1,00 só diz que não há nada no lado testado).
+- Uma leitura possível, não testada: o empate isolado aparece onde muitos fornecedores cotam o mesmo preço de tabela ou de catálogo, em itens disputados, e é ali que o desconto sobre o estimado é maior. É o oposto do retrato de cartel (preço combinado, desconto baixo).
+- F1 e F2 ficam em zero, como deveriam.</p>
+<p><strong>Conclusão:</strong> pelo desconto da licitação, o par repetido não paga mais caro. Somado aos dois estágios anteriores, o empate isolado é fenômeno de par, mas não se mostrou ligado nem a punição nem a preço pior para o Estado. Continua fora do score, e a coleta de horários dos lances (passo 4 da triagem) perde a justificativa principal. O desconto da licitação inteira é medida grossa (seção 18.3): um teste mais fino exigiria preço por item, que o SIGA traz só para o vencedor e o ofertado de cada participante (<code>siga_participante</code>). <strong>Nenhum peso foi mudado.</strong></p>
+<h3 id="desfecho-continuo-o-par-repetido-concentra-vitorias-por-orgao-desenho-registrado-em-11122026-antes-de-rodar">Desfecho contínuo: o par repetido concentra vitórias por órgão? (desenho registrado em 11/12/2026, antes de rodar)</h3>
+<p>Por que: um cartel de licitação costuma <strong>dividir o mercado</strong>. Cada membro fica com alguns órgãos e, nos outros, entra só para cobrir (proposta para perder). O sinal é a empresa que disputa em muitos órgãos e vence em poucos. É o segundo desfecho contínuo do ponto 20 da triagem; o primeiro (desconto) não mostrou efeito.</p>
+<p>Este desenho foi gravado no repositório <strong>antes</strong> de qualquer execução. O que não está aqui é exploratório e sai rotulado assim.</p>
+<p><strong>Inventário (sondado em 11/12/2026):</strong> <code>siga_participante</code> cobre 25.259 licitações com vencedor marcado por item; <code>siga_licitacao</code> tem 118 unidades (órgãos), com as 5 maiores somando 17 mil licitações. Entre 2023 e 2024, 437 empresas venceram 3 ou mais licitações, em 3,3 órgãos em média. Poucas para cortes no tempo: por isso o desenho usa as metades, como o desconto.</p>
+<p><strong>Metades.</strong> As do estágio 1: resto de <code>crc32(id da licitação)</code> por 2. O par é escolhido na metade 1 (propostas de <code>siga_lance</code>); o desfecho é medido só com as licitações da metade 2 (participantes de <code>siga_participante</code>, com ou sem lances coletados).</p>
+<p><strong>Unidade e universo.</strong> Empresa (raiz do CNPJ) que, na metade 2, participou de licitações em 2 ou mais órgãos e venceu 3 ou mais licitações. Participar = ter alguma linha em <code>siga_participante</code> na licitação; vencer = ser vencedora de algum item dela. Órgão = <code>unidade</code> da licitação. Cada licitação conta uma vez, qualquer que seja o número de itens.</p>
+<p><strong>Desfecho primário — concentração das vitórias além da participação:</strong> D = HHI das vitórias por órgão − HHI das participações por órgão. HHI = soma dos quadrados das partes de cada órgão (de 1/n a 1). D &gt; 0 quer dizer que a empresa vence em menos órgãos do que aqueles em que disputa. Subtrair a participação tira a especialização legítima (fornecedor de hospital disputa só em saúde).</p>
+<p><strong>Exposição primária (E1):</strong> a empresa tem, na metade 1, um <strong>par repetido</strong>: um parceiro com quem teve 2 ou mais lotes de empate isolado (especificação primária, <a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-01">LAN-01</a> a <a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-04">LAN-04</a>). É o mesmo par do desconto.</p>
+<p><strong>Estratos:</strong> faixa de vitórias na metade 2 (3–4; 5–9; 10–29; 30+) × faixa de órgãos em que participou na metade 2 (2; 3–4; 5–9; 10+). Com poucas vitórias, o HHI das vitórias sobe sozinho; o estrato absorve isso.</p>
+<p><strong>Medida e inferência:</strong> as mesmas do desconto. Percentil de D dentro do estrato (posto médio), diferença média ponderada pelo número de expostas, 2.000 permutações dentro do estrato, p unilateral (expostas com D maior), efeito detectável = 2,8 × desvio-padrão dos sorteios. Também se publicam a mediana de D das expostas e das controles.</p>
+<p><strong>Testes de falsificação:</strong>
+- <strong>F1, par placebo:</strong> exposição = a empresa tem, na metade 1, um parceiro com quem disputou 5 ou mais lotes sem nenhum empate isolado, e não tem par repetido. Mede "disputar sempre com a mesma empresa", sem o empate.
+- <strong>F2, desfecho de controle:</strong> o mesmo teste primário com o HHI só das participações. Se as expostas já disputam em menos órgãos, a diferença em D pode vir daí; o texto diz o tamanho.</p>
+<p><strong>Exploratórias:</strong> S1 com limiar de par de 3 lotes; S2 com outro desfecho, a parte das vitórias da empresa no seu órgão principal; S3 só empresas com 5 ou mais vitórias.</p>
+<p><strong>Regra de decisão, fixada antes de rodar:</strong>
+- <strong>Sinal de divisão de mercado:</strong> primária com diferença ≥ 0,05 (5 pontos de percentil) e p &lt; 0,05, <strong>e</strong> F1 com p ≥ 0,05 ou diferença menor que a metade da primária.
+- <strong>Exposição, não par:</strong> primária com p &lt; 0,05 e F1 com diferença igual ou maior e p &lt; 0,05.
+- <strong>Sem efeito detectável:</strong> primária com p ≥ 0,05. O texto diz o efeito detectável.
+- <strong>Inconclusivo:</strong> qualquer outra combinação.</p>
+<p><strong>Limite conhecido:</strong> a divisão de mercado dentro de um mesmo órgão (rodízio entre itens ou entre licitações do órgão) não aparece neste desfecho; é outra medição, por par e por órgão. Nenhum peso muda por este teste.</p>
+<h4 id="resultado-da-concentracao-de-vitorias-por-orgao-11122026">Resultado da concentração de vitórias por órgão (11/12/2026)</h4>
+<p>Rodado no servidor com <code>php tools/lances_pares.php --orgaos</code> (commit <code>5d16a83</code>, depois do desenho em <code>8121fae</code>), em 1,4 s de CPU e 126 MB. Resultado em <code>docs/fluxos/medicoes/orgaos-2026-12-11.json</code>, só agregados.</p>
+<p>Universo: 1.372 empresas que, na metade 2 (12.587 licitações com participantes), disputaram em 2 ou mais órgãos e venceram 3 ou mais licitações. Com par repetido na metade 1: 370. Com par placebo, sem par repetido: 641.</p>
+<p>Diferença de percentil dentro do estrato (positivo = expostas com o desfecho maior):</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-18.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-18.svg" alt="Fluxograma 18 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 18. <a href="/painel/auditoria/desenho/18-medicoes-18.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Vitórias por órgão: diferença de percentil (expostas - controles)&quot;
+    x-axis [&quot;primária: D, par repetido&quot;, &quot;F1: D, par placebo&quot;, &quot;F2: HHI das participações&quot;, &quot;S1: par de 3 lotes&quot;, &quot;S2: parte no órgão principal&quot;, &quot;S3: 5+ vitórias&quot;]
+    y-axis &quot;pontos de percentil&quot; -8 --&gt; 8
+    bar [-4.5, 3.2, 5.2, -4.3, 2.6, -6.7]</code></pre></details></figure>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Teste</th>
+<th>Expostas</th>
+<th>Controles</th>
+<th>Diferença de percentil</th>
+<th>p (unilateral)</th>
+<th>Detectável</th>
+<th>Mediana, expostas × controles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Primária: D, par repetido</strong></td>
+<td>369</td>
+<td>1.002</td>
+<td><strong>−4,5</strong></td>
+<td><strong>0,97</strong></td>
+<td>6,9</td>
+<td>0,045 × 0,114</td>
+</tr>
+<tr>
+<td>F1: D, par placebo</td>
+<td>641</td>
+<td>730</td>
+<td>+3,2</td>
+<td>0,03</td>
+<td>4,7</td>
+<td>0,122 × 0,076</td>
+</tr>
+<tr>
+<td>F2: HHI das participações, par repetido</td>
+<td>369</td>
+<td>1.002</td>
+<td>+5,2</td>
+<td>0,02</td>
+<td>7,1</td>
+<td>0,263 × 0,237</td>
+</tr>
+<tr>
+<td>S1: par de 3 lotes ou mais</td>
+<td>249</td>
+<td>1.122</td>
+<td>−4,3</td>
+<td>0,95</td>
+<td>7,4</td>
+<td>0,034 × 0,111</td>
+</tr>
+<tr>
+<td>S2: parte das vitórias no órgão principal</td>
+<td>369</td>
+<td>1.002</td>
+<td>+2,6</td>
+<td>0,14</td>
+<td>7,0</td>
+<td>0,447 × 0,455</td>
+</tr>
+<tr>
+<td>S3: só 5 ou mais vitórias</td>
+<td>302</td>
+<td>486</td>
+<td>−6,7</td>
+<td>0,99</td>
+<td>8,4</td>
+<td>0,034 × 0,080</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Regra de decisão:</strong> a primária tem p 0,97. <strong>Leitura: sem efeito detectável.</strong> O teste veria, com 80% de poder, 7 pontos de percentil para o lado da divisão de mercado.</p>
+<p>O que se lê além da regra:
+- <strong>De novo, a direção é a contrária.</strong> As empresas com par repetido vencem <strong>mais espalhado</strong> do que disputam (D menor), e isso se repete com o par de 3 lotes e entre as que mais vencem.
+- <strong>F2 explica parte disso.</strong> As empresas com par repetido já disputam em menos órgãos (HHI das participações 5 pontos maior, p 0,02). Como D subtrai a participação, quem disputa concentrado tende a ter D menor. O desfecho não está livre desse efeito, mas ele não cria divisão de mercado onde não há: S2, que olha só as vitórias, também fica perto de zero.
+- <strong>F1, o par placebo, dá um pouco de D positivo</strong> (3,2 pontos, p 0,03). Disputar sempre com a mesma empresa, sem empatar, se associa a vencer um pouco mais concentrado. É a mesma exposição que apareceu no segundo estágio, e não é o empate.</p>
+<p><strong>Conclusão:</strong> o par repetido não mostra divisão de mercado entre órgãos. Somado ao desconto, os dois desfechos contínuos dizem o mesmo: o empate isolado é fenômeno de par, sem sinal de dano para o Estado. Fica fora do score. Falta, se o usuário quiser, o rodízio <strong>dentro</strong> do órgão (por par e por órgão), que este desenho não vê. <strong>Nenhum peso foi mudado.</strong></p>
+<h3 id="rodizio-dentro-do-orgao-o-par-repetido-se-reveza-nas-vitorias-desenho-registrado-em-11122026-antes-de-rodar">Rodízio dentro do órgão: o par repetido se reveza nas vitórias? (desenho registrado em 11/12/2026, antes de rodar)</h3>
+<p>Por que: a medição anterior olhou a divisão de mercado <strong>entre</strong> órgãos e não viu nada. Um cartel também pode dividir <strong>dentro</strong> do mesmo órgão: as duas empresas disputam juntas e se revezam (uma licitação para cada), ou repartem os itens de uma mesma licitação. Pedido do usuário em 11/12/2026. A unidade agora é o <strong>par num órgão</strong>.</p>
+<p>Este desenho foi gravado no repositório <strong>antes</strong> de qualquer execução. O que não está aqui é exploratório e sai rotulado assim.</p>
+<p><strong>Pares e metades.</strong> As metades do estágio 1 (resto de <code>crc32(id da licitação)</code> por 2). Na metade 1, com as propostas de <code>siga_lance</code>:
+- <strong>par repetido:</strong> 2 ou mais lotes de empate isolado entre as duas empresas (especificação primária, <a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-01">LAN-01</a> a <a class="regra-id" href="/painel/auditoria?doc=catalogo#LAN-04">LAN-04</a>);
+- <strong>par placebo:</strong> 5 ou mais lotes disputados juntos, sem nenhum empate isolado entre elas.</p>
+<p>O grupo de comparação é o par placebo, e não um par qualquer: as duas empresas também disputam sempre juntas, só que sem empatar. Assim a comparação isola o empate, não a convivência.</p>
+<p><strong>Dados do desfecho.</strong> Só licitações da metade 2, de <code>siga_participante</code> (quem disputou cada item e quem venceu) junto de <code>siga_licitacao</code> (órgão e data de abertura). Uma licitação é <strong>disputada pelo par</strong> quando A e B aparecem nela, em algum item.</p>
+<p><strong>Sequência do par no órgão.</strong> As licitações disputadas pelo par no órgão, em ordem de abertura (desempate pelo id), em que A ou B venceu algum item <strong>disputado pelos dois</strong>. Cada uma é marcada A, se A venceu mais desses itens que B; B, no caso contrário; empate de itens sai da sequência.</p>
+<p><strong>Desfecho primário: alternância.</strong> Para cada sequência com pelo menos 4 licitações e com A e B vencendo ao menos uma vez cada, conta-se o número de trocas de vencedor (corridas, teste de Wald-Wolfowitz) e calcula-se z = (corridas − esperado) ÷ desvio, sob ordem ao acaso dado o número de vitórias de A e de B. z &gt; 0 = mais revezamento que o acaso.</p>
+<p><strong>Estatística e inferência.</strong> A média de z dos pares repetidos menos a média de z dos pares placebo, por sequência (par × órgão). Permutação: sorteia-se de novo qual par é repetido e qual é placebo, <strong>no nível do par</strong> (todas as sequências de um par mudam juntas), mantendo o número de pares; 2.000 sorteios; p unilateral (repetido com mais alternância); semente fixa. Efeito detectável = 2,8 × desvio-padrão da diferença nos sorteios.</p>
+<p><strong>Desfechos secundários (exploratórios):</strong>
+- <strong>Equilíbrio:</strong> entre as sequências do par no órgão com 3 ou mais licitações, a parte em que A e B venceram ao menos uma vez cada.
+- <strong>Repartição de itens:</strong> entre as licitações disputadas pelo par com 2 ou mais itens disputados pelos dois, a parte em que A e B venceram ao menos um item cada. Comparação por faixa de itens disputados pelos dois (2; 3–5; 6+).
+- <strong>Cobertura:</strong> entre os itens disputados pelos dois, a parte vencida por A ou por B, por faixa de participantes do item (2; 3; 4–5; 6–9; 10+). Com proposta de cobertura, a do par sobe.</p>
+<p>Os secundários usam a mesma permutação no nível do par, sobre a diferença de proporções (ponderada pelas faixas onde houver).</p>
+<p><strong>Testes de falsificação:</strong>
+- <strong>F1, ordem embaralhada:</strong> o desfecho primário com a sequência ordenada por <code>crc32(id)</code> em vez da data. A alternância sob ordem ao acaso tem esperança zero; se a diferença continuar, o que se mede não é revezamento no tempo, e sim outra propriedade da sequência.
+- <strong>F2, pares comuns do órgão:</strong> o mesmo z para pares que disputaram juntos 4 ou mais licitações do órgão na metade 2 sem serem repetidos nem placebo. Mostra o nível de base; não entra na regra.</p>
+<p><strong>Potência:</strong> é provável que poucas sequências passem do mínimo de 4. A ferramenta imprime quantas há em cada grupo. Se houver menos de 30 sequências de pares repetidos, o resultado sai <strong>só como descrição</strong>, sem leitura pela regra.</p>
+<p><strong>Regra de decisão, fixada antes de rodar:</strong>
+- <strong>Sinal de rodízio:</strong> diferença de z ≥ 0,3 e p &lt; 0,05, <strong>e</strong> F1 com diferença menor que a metade da primária.
+- <strong>Sem efeito detectável:</strong> p ≥ 0,05. O texto diz o efeito detectável.
+- <strong>Inconclusivo:</strong> qualquer outra combinação.</p>
+<p>Só agregados, em <code>docs/fluxos/medicoes/rodizio-2026-12-11.json</code>; pares e empresas de 1 a 4 saem como "&lt;5", sem raiz nem nome de órgão. Nenhum peso muda por este teste.</p>
+<h4 id="resultado-do-rodizio-dentro-do-orgao-11122026">Resultado do rodízio dentro do órgão (11/12/2026)</h4>
+<p>Rodado no servidor com <code>php tools/lances_pares.php --rodizio</code> (commit <code>a56337b</code>, depois do desenho em <code>ac413d7</code>), em 2,2 s de CPU e 126 MB. Resultado em <code>docs/fluxos/medicoes/rodizio-2026-12-11.json</code>, só agregados.</p>
+<p>Na metade 2 (12.587 licitações), 586 dos 702 pares repetidos e 20.001 dos 27.684 pares placebo disputaram juntos alguma licitação. Sequências válidas, com 4 ou mais licitações no mesmo órgão e vitória dos dois lados: 257 de 144 pares repetidos e 652 de 537 pares placebo. Passa do mínimo de 30, e a regra vale.</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Teste</th>
+<th>Pares repetidos (obs.)</th>
+<th>Pares placebo (obs.)</th>
+<th>Repetidos</th>
+<th>Placebo</th>
+<th>Diferença</th>
+<th>p</th>
+<th>Detectável</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Primária: alternância (z de corridas)</strong></td>
+<td>144 (257)</td>
+<td>537 (652)</td>
+<td>−0,12</td>
+<td>−0,08</td>
+<td><strong>−0,05</strong></td>
+<td><strong>0,70</strong></td>
+<td>0,26</td>
+</tr>
+<tr>
+<td>F1: alternância com a ordem sorteada</td>
+<td>144 (257)</td>
+<td>537 (652)</td>
+<td>−0,08</td>
+<td>+0,06</td>
+<td>−0,13</td>
+<td>0,95</td>
+<td>0,22</td>
+</tr>
+<tr>
+<td>Equilíbrio: os dois vencem no órgão (exploratório)</td>
+<td>220 (436)</td>
+<td>1.600 (2.053)</td>
+<td>71%</td>
+<td>53%</td>
+<td>+18 pontos</td>
+<td>0,0005</td>
+<td>10 pontos</td>
+</tr>
+<tr>
+<td>Repartição de itens na mesma licitação (exploratório)</td>
+<td>529 (6.866)</td>
+<td>15.156 (55.934)</td>
+<td>6,3%</td>
+<td>2,9%</td>
+<td>+3,4 pontos</td>
+<td>0,0005</td>
+<td>1,6 ponto</td>
+</tr>
+<tr>
+<td>Cobertura: um dos dois vence o item (exploratório)</td>
+<td>576 (46.190)</td>
+<td>19.710 (471.810)</td>
+<td>26,5%</td>
+<td>22,6%</td>
+<td>−0,5 ponto (por faixa)</td>
+<td>0,54</td>
+<td>7,7 pontos</td>
+</tr>
+</tbody>
+</table></div>
+<p>Na cobertura, as porcentagens são brutas; a diferença compara itens com o mesmo número de participantes, e aí some.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-19.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-19.svg" alt="Fluxograma 19 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 19. <a href="/painel/auditoria/desenho/18-medicoes-19.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Alternância das vitórias no órgão (z de corridas; 0 = acaso; positivo = revezamento)&quot;
+    x-axis [&quot;&lt;= -2&quot;, &quot;-2 a -1&quot;, &quot;-1 a 0&quot;, &quot;0 a 1&quot;, &quot;1 a 2&quot;, &quot;&gt; 2&quot;]
+    y-axis &quot;% das sequências&quot; 0 --&gt; 45
+    bar [3, 28, 19, 38, 11, 1]
+    line [3, 31, 15, 43, 8, 1]</code></pre></details></figure>
+<p>Barras: pares repetidos; linha: pares placebo. A faixa "&gt; 2" tem menos de 5 sequências em cada grupo e foi desenhada como 1%. O z de sequências curtas só toma poucos valores, por isso as faixas ficam desiguais.</p>
+<p><strong>Regra de decisão:</strong> a primária tem p 0,70. <strong>Leitura: sem efeito detectável.</strong> O teste veria uma diferença de z de 0,26, e não há revezamento nenhum: as duas curvas se sobrepõem, centradas um pouco abaixo de zero.</p>
+<p>O que se lê além da regra:
+- <strong>Os pares repetidos dividem mais as vitórias, mas sem se revezar.</strong> No órgão em que se encontram, os dois vencem alguma vez em 71% dos casos, contra 53% do par placebo, e repartem os itens de uma mesma licitação duas vezes mais (6,3% contra 2,9%). As duas diferenças passam longe do acaso. São desfechos <strong>exploratórios</strong>, fora da regra.
+- <strong>A leitura mais simples não é cartel.</strong> Empatar com frequência quer dizer cotar o mesmo preço, ou seja, duas empresas de <strong>força parecida</strong> no mesmo produto. É natural que cada uma vença às vezes. O par placebo inclui pares desiguais (a grande que sempre vence a pequena), e isso puxa o equilíbrio dele para baixo. Para separar divisão combinada de força parecida, seria preciso comparar com pares placebo de taxa de vitória parecida, o que este desenho não fez.
+- <strong>A cobertura não difere</strong> quando se comparam itens do mesmo tamanho: o par repetido não vence o item mais do que o placebo.
+- F2 (pares comuns do órgão) ficou com menos de 5 pares na amostra de 1 em 50 e não diz nada.</p>
+<p><strong>Conclusão:</strong> não há rodízio no tempo. Fica um achado exploratório de <strong>divisão equilibrada</strong> das vitórias e dos itens, que pode ser só semelhança de força. Ele não entra no score. Se o usuário quiser ir adiante, o próximo teste, registrado antes, compararia com pares placebo de taxa de vitória parecida. <strong>Nenhum peso foi mudado.</strong></p>
+<h3 id="divisao-das-vitorias-com-pares-de-forca-parecida-desenho-registrado-em-11122026-antes-de-rodar">Divisão das vitórias com pares de força parecida (desenho registrado em 11/12/2026, antes de rodar)</h3>
+<p>Por que: no rodízio (seção anterior), os pares repetidos dividiram mais as vitórias que o par placebo: os dois vencem no órgão em 71% contra 53%, e repartem os itens da mesma licitação em 6,3% contra 2,9%. A leitura mais simples é <strong>força parecida</strong>: quem empata cota o mesmo preço, e duas empresas de força parecida naturalmente vencem uma vez cada. Este teste compara só pares de força parecida. Pedido do usuário em 11/12/2026.</p>
+<p>Este desenho foi gravado no repositório <strong>antes</strong> de qualquer execução.</p>
+<p><strong>Força da empresa:</strong> a taxa de vitória na <strong>metade 1</strong>, isto é, as licitações vencidas ÷ as licitações disputadas em <code>siga_participante</code> (cada licitação conta uma vez), com mínimo de 5 disputadas. A força vem da metade 1 e o desfecho da metade 2: uma não contamina a outra. Empresa sem o mínimo sai do teste.</p>
+<p><strong>Semelhança do par:</strong> razão de força = menor taxa ÷ maior taxa (de 0 a 1). Faixas: menos de 0,25; 0,25 a 0,5; 0,5 a 0,8; 0,8 ou mais. Também a força média do par: menos de 0,2; 0,2 a 0,4; 0,4 ou mais.</p>
+<p><strong>Pares, metades, órgão e sequência:</strong> como no rodízio. São os mesmos pares repetidos e placebo, escolhidos na metade 1, e a mesma sequência do par no órgão na metade 2.</p>
+<p><strong>Desfecho primário: equilíbrio.</strong> Para cada par × órgão com 3 ou mais licitações na sequência: 1 se A e B venceram ao menos uma vez cada, 0 se não.</p>
+<p><strong>Estratos:</strong> faixa da razão de força × faixa da força média × faixa do tamanho da sequência (3; 4–5; 6–9; 10+). Sequência mais longa dá mais chance de os dois vencerem; o estrato absorve isso.</p>
+<p><strong>Estatística e inferência:</strong> diferença de proporção (repetido − placebo) dentro do estrato, ponderada pelo número de observações de pares repetidos no estrato, só nos estratos com os dois grupos. Permutação dos rótulos no nível do par, como no rodízio: 2.000 sorteios, p unilateral (repetido com mais equilíbrio), semente fixa. Efeito detectável = 2,8 × desvio-padrão dos sorteios.</p>
+<p><strong>Secundário: repartição de itens.</strong> O desfecho de repartição do rodízio, com estratos = faixa da razão de força × faixa da força média × faixa de itens disputados pelos dois (2; 3–5; 6+). Mesma estatística.</p>
+<p><strong>Checagem da medida de força (descritiva):</strong> a proporção de equilíbrio dos pares placebo em cada faixa da razão de força. Se a força explica o equilíbrio, essa proporção sobe com a semelhança. Se não subir, a medida de força é fraca, e o teste perde o valor de controle; o texto diz isso.</p>
+<p><strong>Regra de decisão, fixada antes de rodar (primária):</strong>
+- <strong>Divisão além da força:</strong> diferença ≥ 0,10 (10 pontos) e p &lt; 0,05.
+- <strong>Explicado pela força:</strong> p ≥ 0,05, ou diferença &lt; 0,05. O texto diz o efeito detectável.
+- <strong>Inconclusivo:</strong> qualquer outra combinação (por exemplo, p &lt; 0,05 com diferença entre 0,05 e 0,10).</p>
+<p>Só agregados, em <code>docs/fluxos/medicoes/rodizio-forca-2026-12-11.json</code>. Nenhum peso muda por este teste.</p>
+<h4 id="resultado-com-pares-de-forca-parecida-11122026">Resultado com pares de força parecida (11/12/2026)</h4>
+<p>Rodado no servidor com <code>php tools/lances_pares.php --rodizio-forca</code> (commit <code>24518dd</code>, depois do desenho em <code>b47fab5</code>), em 4,0 s de CPU e 126 MB. Resultado em <code>docs/fluxos/medicoes/rodizio-forca-2026-12-11.json</code>, só agregados.</p>
+<p>A força foi medida para 2.124 empresas. Ficaram com força medida dos dois lados 622 dos 702 pares repetidos e 21.505 dos 27.684 placebo.</p>
+<p><strong>A medida de força funciona.</strong> No par placebo, a chance de os dois vencerem no órgão sobe com a semelhança de força: 26% quando a mais fraca tem menos de um quarto da taxa da mais forte, 48%, 64% e 71% quando as duas são quase iguais.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-20.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-20.svg" alt="Fluxograma 20 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 20. <a href="/painel/auditoria/desenho/18-medicoes-20.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8, #c0392b&quot;}}}}%%
+xychart-beta
+    title &quot;Os dois vencem no órgão (%), por semelhança de força do par&quot;
+    x-axis [&quot;razão &lt; 0,25&quot;, &quot;0,25 a 0,5&quot;, &quot;0,5 a 0,8&quot;, &quot;&gt;= 0,8&quot;]
+    y-axis &quot;% das sequências&quot; 0 --&gt; 100
+    bar [35, 58, 74, 88]
+    line [26, 48, 64, 71]</code></pre></details></figure>
+<p>Barras: pares repetidos (17, 123, 174 e 121 sequências); linha: pares placebo (409, 612, 633 e 371).</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Teste</th>
+<th>Pares repetidos (obs.)</th>
+<th>Pares placebo (obs.)</th>
+<th>Bruto: repetidos × placebo</th>
+<th>Diferença no mesmo estrato</th>
+<th>p</th>
+<th>Detectável</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Primária: equilíbrio</strong></td>
+<td>219 (435)</td>
+<td>1.572 (2.025)</td>
+<td>71% × 53%</td>
+<td><strong>+4,2 pontos</strong></td>
+<td><strong>0,07</strong></td>
+<td>8,2 pontos</td>
+</tr>
+<tr>
+<td>Repartição de itens (secundário)</td>
+<td>515 (6.843)</td>
+<td>13.911 (54.230)</td>
+<td>6,4% × 2,8%</td>
+<td>+1,8 ponto</td>
+<td>0,0005</td>
+<td>1,3 ponto</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Regra de decisão:</strong> p 0,07 e diferença de 4,2 pontos, abaixo de 5. <strong>Leitura: explicado pela força.</strong> A diferença bruta de 18 pontos cai para 4 quando se comparam pares de força, força média e sequência parecidas. O que sobra não passa do acaso e está abaixo do que o teste conseguiria ver (8 pontos).</p>
+<p>O que se lê além da regra:
+- <strong>A maior parte da divisão equilibrada é força parecida.</strong> Os pares repetidos se concentram nas faixas de força mais próxima (295 das 435 sequências têm razão de 0,5 ou mais), e é ali que qualquer par divide mais.
+- <strong>Sobra um resíduo pequeno na repartição de itens.</strong> Dentro do mesmo estrato, os pares repetidos ainda repartem os itens de uma mesma licitação 1,8 ponto mais que o placebo, longe do acaso. É secundário, e o tamanho é pequeno: cerca de 2 licitações a mais em cada 100 disputadas juntas. Duas empresas que cotam o mesmo preço, de força igual, também empatam item a item por razões legítimas. Não é sinal de cartel sozinho.</p>
+<p><strong>Conclusão do rodízio:</strong> não há revezamento no tempo, e a divisão das vitórias se explica, quase toda, pela força parecida das duas empresas. Fica fora do score. <strong>Nenhum peso foi mudado.</strong></p>
+<h3 id="rotulos-de-cartel-o-que-existe-em-fonte-aberta-levantado-em-11122026">Rótulos de cartel: o que existe em fonte aberta (levantado em 11/12/2026)</h3>
+<p>Ponto 21 da triagem: antes de prometer um rótulo de cartel, saber o que existe. Levantamento feito na web em 11/12/2026, sem baixar arquivos e sem login. "Abri" quer dizer que a página foi aberta; o resto é busca ou inferência e está marcado assim.</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Fonte</th>
+<th>Rótulo aberto com CNPJ?</th>
+<th>O que se viu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TCU, licitantes inidôneos (Lei 8.443, art. 46)</td>
+<td><strong>Sim</strong> (abri o dicionário de dados)</td>
+<td>Lista em <code>sites.tcu.gov.br/dados-abertos/inidoneos-irregulares</code>, com nome, CPF/CNPJ, UF, processo, acórdão, data e fim da sanção. Só decisões transitadas e <strong>vigentes</strong>: o histórico some, como no CEIS. Federal e pequena. Formato do arquivo e licença não conferidos.</td>
+</tr>
+<tr>
+<td>CADE (cartel, TCC, leniência)</td>
+<td><strong>Não encontrado</strong></td>
+<td>O portal de dados abertos traz só o plano de dados; "Cade em Números" é um painel sem download; a lista de leniências julgadas dá contagem por ano (2007 a 2024), sem CNPJ. Os nomes estão nos votos em PDF. Licença declarada CC BY-ND 3.0 (sem derivações), o que limita o reuso.</td>
+</tr>
+<tr>
+<td>TCE-RJ</td>
+<td><strong>Não</strong> (abri o portal)</td>
+<td><code>dados.tcerj.tc.br</code> tem API com licitações, contratos e compras diretas dos <strong>municípios</strong> (SIGFIS), mas nenhum conjunto de sanções ou de responsáveis.</td>
+</tr>
+<tr>
+<td>MP-RJ</td>
+<td><strong>Não encontrado</strong></td>
+<td>O portal de transparência traz só as sanções que o próprio MP aplicou a seus contratados. Nenhuma base de ações ou denúncias com CNPJ apareceu.</td>
+</tr>
+<tr>
+<td>CGU, acordos de leniência</td>
+<td>Em parte</td>
+<td>Três CSVs de <strong>monitoramento</strong> (compromissos, relatórios, pagamentos). Não é lista de cartel; coluna de CNPJ não conferida.</td>
+</tr>
+<tr>
+<td>CNJ, condenações por improbidade (CNIA)</td>
+<td>Não confirmado</td>
+<td>As páginas deram 403. Pelo que se leu em busca, o acesso em massa depende de convênio.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Leitura:</strong> não existe, em fonte aberta, um rótulo "cartel em licitação" pronto e com CNPJ. O único acréscimo barato é a lista do TCU, que é de inidoneidade (fraude, não só cartel) e só traz o que está vigente. Um rótulo de cartel de verdade exigiria extrair os representados dos votos do CADE em PDF ou pedir a lista por acesso à informação. Por isso o caminho de mais potência continua sendo o desfecho contínuo (seção anterior), não um rótulo novo. Nada foi baixado nem medido.</p>
+<h3 id="socios-de-empresa-punida-11122026">Sócios de empresa punida (11/12/2026)</h3>
+<p>Ideia do usuário: quem decide são os sócios. Trocar o nome não muda o CNPJ, mas abrir outra empresa muda, e o que liga a empresa nova à antiga são as pessoas. Pergunta: <strong>a empresa cujo sócio já foi sócio de OUTRA empresa punida é mais punida nos 24 meses seguintes?</strong></p>
+<p>Como se mediu (<code>php tools/teste_retroativo.php --socios</code>, commit <code>d12a995</code>; resultado em <code>docs/fluxos/medicoes/socios-2026-12-11.json</code>, só agregados):</p>
+<ul>
+<li><strong>A pessoa é o par nome + CPF mascarado.</strong> O nome sozinho não liga duas empresas, porque homônimo é comum. Com o CPF mascarado junto, o falso positivo é praticamente nulo.</li>
+<li><strong>Sem vazamento.</strong> Só conta quem já era sócio na data do corte. Usa a data de entrada da foto atual da Receita, mais as entradas das 16 edições guardadas (2023-05 a 2026-11), que trazem também quem já saiu. O que se perde são sócios que saíram antes de 2023-05. Essa perda só pode esconder efeito, nunca criá-lo.</li>
+<li>A empresa punida (B) tem sanção estadual ou federal (CEIS/CNEP) com data até o corte. A empresa medida (A) é outra, está no universo do teste retroativo e não tem sanção vigente no corte.</li>
+<li>Quatro fatores: <code>socio_punida</code> (alguma B); <code>socio_punida_grave</code> (B com suspensão, impedimento, inidoneidade ou sanção federal); <code>socio_punida_admin</code> (a pessoa administra A); <code>sucessora_socio</code> (A foi aberta depois da primeira sanção de B).</li>
+<li>Razão de risco de Mantel-Haenszel nas faixas de número de contratos, como nas outras medições.</li>
+</ul>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-21.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-21.svg" alt="Fluxograma 21 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 21. <a href="/painel/auditoria/desenho/18-medicoes-21.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Sócio de empresa punida: razão de risco, 3 cortes somados (1 = sem efeito)&quot;
+    x-axis [&quot;sócio R1&quot;, &quot;sócio R2&quot;, &quot;sócio R5&quot;, &quot;grave R1&quot;, &quot;grave R2&quot;, &quot;grave R5&quot;]
+    y-axis &quot;razão de risco&quot; 0 --&gt; 7
+    bar [1.68, 2.51, 2.64, 4.80, 3.49, 6.04]</code></pre></details></figure>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Fator, somados</th>
+<th>Empresas com o fator (cortes 2022 / 2023 / 2024)</th>
+<th>R1 sanção grave</th>
+<th>R2 qualquer sanção</th>
+<th>R5 fraude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>socio_punida</code></td>
+<td>45 / 53 / 70</td>
+<td>1,68 (0,80–3,52); 7 positivas</td>
+<td><strong>2,51 (1,71–3,69); 23 positivas</strong></td>
+<td><strong>2,64 (1,24–5,61)</strong>; 7 positivas</td>
+</tr>
+<tr>
+<td><code>socio_punida_grave</code></td>
+<td>7 / 12 / 22</td>
+<td><strong>4,80 (2,12–10,8)</strong>; 5</td>
+<td><strong>3,49 (1,88–6,50)</strong>; 8</td>
+<td><strong>6,04 (2,35–15,5)</strong>; 4</td>
+</tr>
+<tr>
+<td><code>socio_punida_admin</code></td>
+<td>34 / 40 / 60</td>
+<td>1,48 (0,62–3,55); 5</td>
+<td><strong>2,27 (1,45–3,55)</strong>; 17</td>
+<td><strong>2,79 (1,24–6,28)</strong>; 6</td>
+</tr>
+<tr>
+<td><code>sucessora_socio</code></td>
+<td>6 / 7 / 9</td>
+<td>5,41 (0,86–33,8); 1</td>
+<td>3,56 (1,06–12,0); 2</td>
+<td>15,8 (4,3–58,0); <strong>2</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>("positivas" = empresas com o fator punidas na janela, somadas nos três cortes; a mesma empresa pode contar em mais de um corte.)</p>
+<p>Leitura:</p>
+<ul>
+<li><strong>É o primeiro fator de vínculo que separa a punição futura de modo consistente.</strong> <code>socio_punida</code> contra qualquer sanção (R2) dá 2,0, 2,0 e 3,3 nos três cortes, com 23 casos. Os fatores de conluio medidos até aqui não chegaram a isso.</li>
+<li><strong>Quanto mais grave a punição da outra empresa, mais forte o sinal.</strong> Com B suspensa, impedida ou inidônea, a razão vai para 3,5 a 6 nos três rótulos, e todos os intervalos ficam acima de 1. Mas são só 4 a 8 casos.</li>
+<li><strong>A sucessora clássica (empresa aberta depois da punição da outra) é rara.</strong> São 6 a 9 empresas por corte e 1 ou 2 punidas. O 15,8 em fraude vem de 2 empresas: indica direção, não tamanho. Ele é coerente com o <code>sucede_sancionada</code> da seção R5 (8,7; 2,2–34), que usa outro desenho (publicações no Diário e foto atual).</li>
+<li><strong>O sinal cresce do corte de 2022 para o de 2024.</strong> Uma explicação possível: as edições guardadas da Receita começam em 2023-05, e para o corte de 2024 elas captam sócios que saíram depois. Com dado mais completo, o sinal aparece mais. Se for isso, o efeito real nos cortes antigos está subestimado. <strong>[não verificado]</strong></li>
+<li>Limite: são poucos casos de fraude, e a soma dos cortes conta a mesma empresa mais de uma vez (intervalo otimista). Parte das punições pode ser a mesma decisão alcançando as duas empresas do mesmo dono (art. 160 da Lei 14.133). Isso não invalida o fator, porque é exatamente o que ele quer antecipar, mas pode inflar o número.</li>
+<li>Nenhum peso foi mudado. O score já tem <code>socio_sancionado</code> (20, sócio pessoa física no CEIS/CNEP) e <code>sucede_sancionada</code> (30). A pergunta para o usuário é se <code>socio_punida_grave</code> deve entrar como fator, ou somar ao <code>sucede_sancionada</code>.</li>
+</ul>
+<h3 id="placebo-de-grupo-dos-socios-desenho-registrado-antes-de-rodar-11122026">Placebo de grupo dos sócios: desenho registrado antes de rodar (11/12/2026)</h3>
+<p>Pergunta, levantada no dossiê para consultor (<code>docs/consultoria/2026-12-11-socios-de-empresa-punida.md</code>, seção 7): <strong>o sinal de "sócio de empresa punida" mede herança de comportamento, ou só que a pessoa tem várias empresas?</strong> Quem tem um grupo de empresas tem mais chance de ter uma punida, e o grupo grande contrata mais. Se for só isso, "sócio de outra empresa <strong>não</strong> punida" também deveria dar razão acima de 1.</p>
+<p>Regras de pessoa, data e universo iguais às da seção anterior (nome + CPF mascarado; entrada até T; universo de <code>rt_base</code>). "Outra empresa" é qualquer outra raiz da base de sócios (14.261 raízes em 11/12/2026, não só as do universo).</p>
+<ul>
+<li><strong>Grupo de A:</strong> número de outras raízes que partilham com A alguma pessoa em T. Faixas: 0, 1, 2 a 4, 5 ou mais.</li>
+<li><strong>Teste P (placebo):</strong> entre as empresas <strong>sem</strong> sócio de punida, ter grupo (1 ou mais outras raízes, todas não punidas até T) contra não ter grupo. Faixas de número de contratos, como sempre.</li>
+<li><strong>Teste G (principal, escolhido agora):</strong> só entre as empresas <strong>com</strong> grupo, <code>socio_punida</code> contra o resto, em faixas de número de contratos × faixa do grupo (1; 2 a 4; 5 ou mais). Compara empresas de grupo de tamanho parecido, umas com uma punida no grupo, outras sem.</li>
+<li>Rótulos R1, R2 e R5, janela de 24 meses, três cortes. <strong>Primária: teste G contra R2, três cortes somados</strong> (é o rótulo com mais casos). O resto é secundário.</li>
+<li>Também registrar: o menor efeito detectável de G e P em R2 (Poisson, como no dossiê), e quantas empresas têm grupo por corte.</li>
+</ul>
+<p><strong>Regra de decisão, fixada antes de rodar:</strong>
+- <strong>Herança:</strong> G em R2 com razão ≥ 1,5 e limite inferior do intervalo acima de 1, <strong>e</strong> P em R2 com razão abaixo de 1,5.
+- <strong>Exposição de grupo:</strong> P em R2 com razão ≥ 1,5 e limite inferior acima de 1, <strong>e</strong> o intervalo de G incluindo 1.
+- <strong>Inconclusivo:</strong> qualquer outra combinação. O texto diz qual efeito o teste conseguiria ver.</p>
+<p>Nenhum peso muda por este teste.</p>
+<h3 id="placebo-de-grupo-dos-socios-resultado-11122026">Placebo de grupo dos sócios: resultado (11/12/2026)</h3>
+<p>Rodado no servidor com o desenho acima (commit <code>534d8cb</code>, <code>php tools/teste_retroativo.php --socios</code>; resultado em <code>docs/fluxos/medicoes/socios-placebo-2026-12-11.json</code>, só agregados). Empresas do universo com grupo (alguma outra raiz partilhando pessoa em T): 562, 686 e 860 nos três cortes.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-22.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-22.svg" alt="Fluxograma 22 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 22. <a href="/painel/auditoria/desenho/18-medicoes-22.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Sócios: o efeito vem da punida, não do grupo (R2, 3 cortes somados; 1 = sem efeito)&quot;
+    x-axis [&quot;P: grupo sem punida&quot;, &quot;G: punida no grupo, mesmo tamanho de grupo&quot;, &quot;original: sócio de punida&quot;]
+    y-axis &quot;razão de risco&quot; 0 --&gt; 4
+    bar [1.05, 2.52, 2.51]</code></pre></details></figure>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Três cortes somados</th>
+<th>R1 sanção grave</th>
+<th><strong>R2 qualquer sanção (primária)</strong></th>
+<th>R5 fraude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P, placebo: ter grupo, nenhuma punida (1.940 empresas somadas)</td>
+<td>0,95 (0,64–1,41)</td>
+<td><strong>1,05 (0,82–1,34)</strong>; menor efeito detectável 1,4</td>
+<td>0,70 (0,41–1,22)</td>
+</tr>
+<tr>
+<td>G, principal: punida no grupo, entre empresas de grupo e volume parecidos (168)</td>
+<td>2,42 (1,04–5,61); 7 casos</td>
+<td><strong>2,52 (1,62–3,93); 23 casos</strong>; detectável 2,1</td>
+<td>4,42 (1,73–11,3); 7 casos</td>
+</tr>
+<tr>
+<td>Medição original, sem controle de grupo (seção anterior)</td>
+<td>1,68 (0,80–3,52)</td>
+<td>2,51 (1,71–3,69)</td>
+<td>2,64 (1,24–5,61)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Corte a corte, R2: G 2,21 (0,87–5,61), 2,10 (0,92–4,83), 2,99 (1,57–5,68); P 0,69, 1,01 e 1,39 (0,97–2,01).</p>
+<p><strong>Taxas brutas de R2</strong> (mesmo JSON, sem estratificar; acrescentadas em 11/12/2026 pelo ponto 4 da triagem do segundo parecer):</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Corte</th>
+<th class="alinha-right">Sócio de punida</th>
+<th class="alinha-right">Grupo sem punida</th>
+<th class="alinha-right">Sem grupo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2022</td>
+<td class="alinha-right">5 de 45 (11,1%)</td>
+<td class="alinha-right">16 de 517 (3,1%)</td>
+<td class="alinha-right">98 de 3.003 (3,3%)</td>
+</tr>
+<tr>
+<td>2023</td>
+<td class="alinha-right">6 de 53 (11,3%)</td>
+<td class="alinha-right">24 de 633 (3,8%)</td>
+<td class="alinha-right">86 de 3.184 (2,7%)</td>
+</tr>
+<tr>
+<td>2024</td>
+<td class="alinha-right">12 de 70 (17,1%)</td>
+<td class="alinha-right">39 de 790 (4,9%)</td>
+<td class="alinha-right">91 de 3.565 (2,6%)</td>
+</tr>
+<tr>
+<td>Somados</td>
+<td class="alinha-right">23 de 168 (13,7%)</td>
+<td class="alinha-right">79 de 1.940 (4,1%)</td>
+<td class="alinha-right">275 de 9.752 (2,8%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Na escala absoluta: mais de 4 em cada 5 empresas sinalizadas passam a janela sem nenhum registro de sanção (58 de 70 em 2024). R2 mede <strong>registro de sanção estadual</strong>, incluídas advertência e multa, e não conduta grave; a auditoria das 23 ocorrências mostrou que 10 das 15 empresas só têm advertência ou multa (<code>docs/consultoria/2026-12-11-socios-de-empresa-punida-triagem-codex.md</code>). E as 23 ocorrências são 15 empresas em 13 grupos independentes.</p>
+<p><strong>Multiplicidade:</strong> a medição original fez 12 comparações por corte (4 fatores × R1, R2 e R5), 36 nos três cortes e mais 12 somadas; o placebo, 6 nos cortes somados; as variantes, 15. Em cada etapa, só a primária fixada antes de rodar decide.</p>
+<p><strong>Pela regra fixada antes de rodar, o resultado é "herança":</strong> G em R2 ≥ 1,5 com limite inferior acima de 1, e P em R2 abaixo de 1,5.</p>
+<p>Leitura:
+- <strong>Ter várias empresas não aumenta a punição.</strong> O placebo fica em 1 e teria visto um efeito de 1,4. A crítica "é só tamanho de grupo" (dossiê, seção 7; parecer, ponto 3) não se sustenta.
+- <strong>Controlar pelo tamanho do grupo não reduz o efeito</strong> (2,51 para 2,52 em R2). Em R1 e R5 o efeito até sobe, porque a comparação agora é entre empresas que também têm grupo.
+- <strong>Continua concentrado em 2024.</strong> G em R2 vai acima de 1 nos três cortes, mas só o de 2024 exclui 1; R5 em 2024 (13,8) vem de 5 empresas. O placebo de 2024 (1,39) fica no limite: um pouco de exposição de grupo nesse corte não está descartado.
+- <strong>Limites que continuam:</strong> a regra de vínculo ainda é a ampla (não exige que a pessoa estivesse na punida quando ela foi punida), os casos de extensão pelo mesmo processo não foram tirados, e a soma dos cortes conta a mesma empresa mais de uma vez. São os passos 2 da triagem do parecer (<code>docs/consultoria/2026-12-11-socios-de-empresa-punida-triagem.md</code>).
+- Nenhum peso mudou.</p>
+<h3 id="socios-de-empresa-punida-variantes-restritas-desenho-registrado-antes-de-rodar-11122026">Sócios de empresa punida, variantes restritas: desenho registrado antes de rodar (11/12/2026)</h3>
+<p>Passo 2 da triagem do parecer (<code>docs/consultoria/2026-12-11-socios-de-empresa-punida-triagem.md</code>, pontos 1, 2, 5, 6 e 9). Tudo o mais igual à medição original e ao placebo (pessoa, datas, universo, rótulos, janela, três cortes). Dados conferidos antes: saídas de sócio registradas a partir de 09/2023 (11.439 eventos); todas as sanções estaduais (2.512) e as federais trazem número de processo.</p>
+<p>Variantes do vínculo A–B:
+- <strong>V1, sobreposição:</strong> a pessoa estava em B na data de alguma sanção de B até T: entrada em B até essa data, e nenhuma saída registrada de B antes dela (saída desconhecida antes de 09/2023 conta como presente). Também se conta à parte quem <strong>entrou em B depois</strong> da primeira sanção (o "adquirente de punida"), sem testar.
+- <strong>V2, sem extensão:</strong> sai da análise a empresa A que, na janela, recebe sanção estadual com o mesmo número de processo (só dígitos) de uma sanção de alguma B ligada a ela. Registrar quantas saem.
+- <strong>V3, dono nas duas:</strong> a qualificação da pessoa é de dono em A e em B (sócio, sócio-administrador, titular, empresário; não administrador sem participação, diretor, presidente, conselheiro), como no fator "dono em comum".
+- <strong>V4, só sanção estadual:</strong> B punida só por sanção do SIGA (tira a assimetria da CGU, que apaga as vencidas).
+- <strong>V5, restrita:</strong> V1 e V2 e V3 juntas.
+- <strong>Cobertura:</strong> por corte, quantas ligações A–B existem, e quantas dependem de pessoa com saída de B já registrada até T.</p>
+<p>Comparação: a do teste G (só empresas com grupo, faixas de contratos × tamanho do grupo), e também a original (só faixas de contratos), para cada variante, em R1, R2 e R5.</p>
+<p><strong>Primária, escolhida agora: V5 no teste G, contra R2, três cortes somados.</strong></p>
+<p><strong>Regra de decisão, fixada antes de rodar:</strong>
+- <strong>Sobrevive à restrição:</strong> V5 em R2 com razão ≥ 1,5 e limite inferior acima de 1.
+- <strong>Era da regra ampla:</strong> V5 em R2 com razão abaixo de 1,5, e menor efeito detectável de 2,0 ou menos (o teste tinha força para ver).
+- <strong>Inconclusivo:</strong> o resto, com o menor efeito detectável dito no texto.</p>
+<p><strong>Adendos, registrados antes de rodar</strong> (triagem do segundo parecer, <code>docs/consultoria/2026-12-11-socios-de-empresa-punida-triagem-codex.md</code>, aprovados pelo usuário na sessão "Dossiê de sucessão empresarial e sanções"):
+1. <strong>V1:</strong> saída registrada da pessoa <strong>de A</strong> até T também desfaz a ligação (além da saída de B antes da sanção).
+2. <strong>Sanção federal grave:</strong> só quando a categoria é impedimento, proibição, inidoneidade ou suspensão (o mesmo critério da ficha). Até aqui toda sanção federal contava como grave. Vale para todas as variantes e para a variante "grave" da medição original, que será reportada de novo com o critério corrigido, ao lado da antiga.
+3. <strong>Universo:</strong> contar, por corte, quantas empresas saem do universo por sanção estadual <strong>sem data de fim</strong> (vigência decidida pelo status de hoje, porque não há outra data).</p>
+<p>A regra proposta pelo consultor para dar <strong>peso</strong> (R2 ≥ 2,5, limite inferior &gt; 1,5, placebo ≤ 1,2, controle de grupo que não corte o efeito à metade) será reportada ao lado, só como informação para a decisão do usuário. Nenhum peso muda por este teste.</p>
+<h3 id="socios-de-empresa-punida-variantes-restritas-resultado-11122026">Sócios de empresa punida, variantes restritas: resultado (11/12/2026)</h3>
+<p>Rodado no servidor com o desenho e os adendos acima (commits <code>aaf91f6</code> e <code>2057837</code>; o segundo faz a V5 exigir V1 e V3 <strong>na mesma pessoa e na mesma punida</strong>, e não em pessoas diferentes da mesma empresa; corrigido antes de rodar). Resultado em <code>docs/fluxos/medicoes/socios-variantes-2026-12-11.json</code>, só agregados. Rodou em 6 s.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-23.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-23.svg" alt="Fluxograma 23 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 23. <a href="/painel/auditoria/desenho/18-medicoes-23.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Sócios, teste G contra R2 (3 cortes somados; 1 = sem efeito)&quot;
+    x-axis [&quot;original&quot;, &quot;V1 sobreposição&quot;, &quot;V3 dono nas duas&quot;, &quot;V5 restrita (primária)&quot;, &quot;placebo&quot;]
+    y-axis &quot;razão de risco&quot; 0 --&gt; 4
+    bar [2.52, 2.31, 3.28, 2.23, 1.05]</code></pre></details></figure>
+<p>Teste G (só empresas com grupo, faixas de contratos × tamanho do grupo), três cortes somados:</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Variante (empresas somadas)</th>
+<th>R1 sanção grave</th>
+<th><strong>R2 qualquer sanção</strong></th>
+<th>R5 fraude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original (168)</td>
+<td>2,42 (1,04–5,61); 7</td>
+<td>2,52 (1,62–3,93); 23; detectável 2,1</td>
+<td>4,42 (1,73–11,3); 7</td>
+</tr>
+<tr>
+<td>V1, a pessoa estava na punida na punição (111)</td>
+<td>1,56 (0,49–4,99); 3</td>
+<td>2,31 (1,31–4,07); 14; detectável 2,5</td>
+<td>4,56 (1,76–11,8); 5</td>
+</tr>
+<tr>
+<td>V3, dono nas duas (107)</td>
+<td><strong>2,71 (1,12–6,59); 6</strong></td>
+<td><strong>3,28 (2,03–5,29); 17</strong>; detectável 2,7</td>
+<td>4,17 (1,55–11,2); 5</td>
+</tr>
+<tr>
+<td><strong>V5, restrita: V1 e V3 na mesma pessoa e punida, sem extensão (73)</strong></td>
+<td>1,26 (0,32–4,98); 2</td>
+<td><strong>2,23 (1,14–4,35); 8</strong>; detectável 3,2</td>
+<td>5,01 (1,76–14,2); 4</td>
+</tr>
+<tr>
+<td>Placebo (1.940)</td>
+<td>0,95</td>
+<td>1,05 (0,82–1,34)</td>
+<td>0,70</td>
+</tr>
+</tbody>
+</table></div>
+<p>Na comparação só por faixas de contratos os números são parecidos (V5 em R2: 2,28; 1,19–4,36).</p>
+<p><strong>Pela regra fixada antes de rodar, o sinal sobrevive à restrição:</strong> V5 em R2 com razão ≥ 1,5 e limite inferior acima de 1.</p>
+<p>O que mais saiu:
+- <strong>V2 não tirou nenhuma empresa:</strong> nenhuma sanção de A na janela tem o mesmo processo de uma sanção de B. Confere com a auditoria manual das 23 ocorrências de R2 feita na sessão "Dossiê de sucessão empresarial e sanções" (0 extensões por processo; 10 de 15 empresas só com advertência ou multa). A dupla contagem por extensão, que o parecer pôs como P0, não existe nestes dados.
+- <strong>V4 é igual à original:</strong> toda B ligada já tinha sanção estadual. A assimetria da CGU não pesa aqui.
+- <strong>Adendo 2 (federal grave por categoria) não mudou nada:</strong> "sócio de punida grave" deu os mesmos números (R2 3,49; 1,88–6,50).
+- <strong>Adendo 3:</strong> 0, 1 e 0 empresas saíram do universo por sanção sem data de fim. Desprezível.
+- <strong>Cobertura:</strong> 50, 64 e 82 ligações A–B por corte; só 8, todas no corte de 2024, dependem de pessoa com saída de B registrada. As saídas antes de 09/2023 continuam invisíveis.
+- <strong>"Adquirente" é comum:</strong> 24, 30 e 36 empresas por corte têm uma pessoa que entrou na punida <strong>depois</strong> da punição. Não foi testado (desenho), mas é quase metade das ligações e merece medição própria.
+- <strong>Continua concentrado em 2024:</strong> V5 em R2 por corte dá 1,06 (1 caso), 1,83 (2) e 3,19 (5; 1,40–7,30).
+- <strong>A V3 (dono nas duas) é a mais forte</strong>, inclusive em R1. Não era a primária, e há 15 comparações nesta tabela; fica como candidata a confirmar, não como resultado.</p>
+<p>Regra do consultor para <strong>peso</strong> (só informação): a V5 não passa (2,23 &lt; 2,5; limite inferior 1,14 &lt; 1,5). A V3 passaria (3,28; 2,03; placebo 1,05; o controle de grupo não reduziu o efeito), mas não era a primária. <strong>Nenhum peso mudou.</strong></p>
+<h3 id="adquirentes-de-empresa-punida-desenho-registrado-antes-de-rodar-11122026">Adquirentes de empresa punida: desenho registrado antes de rodar (11/12/2026)</h3>
+<p>Pergunta: <strong>a empresa cujo sócio entrou numa empresa já punida, depois da punição, é mais punida?</strong> Na rodada das variantes, 24, 30 e 36 empresas por corte tinham esse caso, quase metade das ligações. É outro mecanismo: não é o dono da punida que leva o comportamento adiante, é alguém que assume uma empresa com passivo (comprador, laranja que entra para "limpar", ou sócio novo que não teve nada com a punição).</p>
+<p>Regras de pessoa, data, universo, rótulos e janela iguais às das variantes. <strong>Adquirente:</strong> a pessoa entrou em B (menor entrada) depois da primeira sanção de B, e as duas entradas, em A e em B, são até T.</p>
+<ul>
+<li><strong>Adquirente:</strong> A tem pelo menos uma ligação de adquirente.</li>
+<li><strong>Só adquirente:</strong> A tem ligação de adquirente e <strong>nenhuma</strong> ligação V1 (ninguém que estava na punida na punição). Separa os dois mecanismos.</li>
+<li>Comparação do teste G (só empresas com grupo, faixas de contratos × tamanho do grupo) e a por faixas de contratos, em R1, R2 e R5.</li>
+</ul>
+<p><strong>Primária, escolhida agora: "só adquirente" no teste G contra R2, três cortes somados.</strong></p>
+<p><strong>Regra de decisão, fixada antes de rodar:</strong>
+- <strong>Também é sinal:</strong> razão ≥ 1,5 e limite inferior acima de 1.
+- <strong>O sinal é de quem estava na punida:</strong> razão abaixo de 1,5 e menor efeito detectável de 2,0 ou menos.
+- <strong>Inconclusivo:</strong> o resto, com o menor efeito detectável dito no texto.</p>
+<p>Nenhum peso muda por este teste.</p>
+<h3 id="adquirentes-de-empresa-punida-resultado-11122026">Adquirentes de empresa punida: resultado (11/12/2026)</h3>
+<p>Rodado no servidor (commit <code>0e14068</code>; <code>docs/fluxos/medicoes/socios-adquirente-2026-12-11.json</code>, só agregados). Empresas com adquirente: 24, 30 e 36 por corte; só adquirente (sem nenhuma V1): 17, 19 e 19.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-24.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-24.svg" alt="Fluxograma 24 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 24. <a href="/painel/auditoria/desenho/18-medicoes-24.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Teste G contra R2, por corte: quem assumiu a punida e quem estava nela&quot;
+    x-axis [&quot;2022&quot;, &quot;2023&quot;, &quot;2024&quot;]
+    y-axis &quot;razão de risco&quot; 0 --&gt; 4
+    bar [2.94, 2.38, 1.79]
+    line [1.06, 1.83, 3.19]</code></pre></details></figure>
+<p>(Barras: só adquirente. Linha: V5 restrita, da seção anterior.)</p>
+<p>Teste G, três cortes somados:</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Variante (empresas somadas)</th>
+<th>R1 sanção grave</th>
+<th><strong>R2 qualquer sanção</strong></th>
+<th>R5 fraude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adquirente (90)</td>
+<td><strong>3,09 (1,13–8,42)</strong>; 5</td>
+<td><strong>2,44 (1,44–4,13)</strong>; 15</td>
+<td>4,93 (1,62–15,0); 5</td>
+</tr>
+<tr>
+<td><strong>Só adquirente, sem V1 (55): primária</strong></td>
+<td><strong>3,24 (1,13–9,31)</strong>; 4</td>
+<td><strong>2,27 (1,24–4,16); 9</strong>; detectável 2,8</td>
+<td>2,25 (0,49–10,4); 2</td>
+</tr>
+<tr>
+<td>V1, estava na punida (111), para comparar</td>
+<td>1,56 (0,49–4,99); 3</td>
+<td>2,31 (1,31–4,07); 14</td>
+<td>4,56 (1,76–11,8); 5</td>
+</tr>
+</tbody>
+</table></div>
+<p>Por faixas de contratos só, "só adquirente" em R2 dá 2,41 (1,34–4,35).</p>
+<p><strong>Pela regra fixada antes de rodar, também é sinal:</strong> "só adquirente" em R2 com razão ≥ 1,5 e limite inferior acima de 1.</p>
+<p>Leitura:
+- <strong>Entrar numa empresa já punida também antecipa punição</strong>, com força parecida à de quem estava nela (2,27 contra 2,31 em R2), e mais em sanção grave (3,24 contra 1,56), com poucos casos.
+- <strong>O desenho no tempo é o oposto do da V1.</strong> "Só adquirente" é mais forte nos cortes antigos (2,94; 2,38; 1,79, com 3 casos em cada), enquanto a V5 cresce para 2024. O adquirente não depende das saídas registradas a partir de 2023 (a entrada sempre tem data), então não sofre do problema de cobertura. Isso reforça que a concentração da V1 em 2024 vem, ao menos em parte, da cobertura.
+- <strong>Fraude (R5) não acompanha:</strong> só 2 casos. O sinal do adquirente aparece em sanção, não em fraude.
+- O que o adquirente é, caso a caso, não sabemos: comprador da empresa, sócio que entra para continuar a operação com outro dono no papel, ou alguém sem relação com a punição. A ficha precisa mostrar a data da entrada diante da data da sanção, como a frase de tempo já em preparação no painel faz.
+- Somando os cortes, a mesma empresa conta mais de uma vez; a tabela desta seção tem 9 comparações, e a primária era uma só.
+- <strong>Nenhum peso mudou.</strong></p>
+<h3 id="v3-dono-nas-duas-como-principal-num-corte-novo-desenho-registrado-antes-de-rodar-11122026">V3 (dono nas duas) como principal, num corte novo: desenho registrado antes de rodar (11/12/2026)</h3>
+<p>A V3 foi a variante mais forte na rodada das variantes (3,28; 2,03–5,29 em R2), mas não era a principal. Escolhê-la agora e medir de novo nos mesmos cortes repetiria o número. <strong>A confirmação usa um corte que nenhum teste usou: 1º/1/2025, com janela de 23 meses</strong> (até 1º/12/2026; a última sanção estadual na base é de 02/12/2026). Mesmo código das variantes (commit <code>0e14068</code>, <code>--socios --corte 2025-01-01 --janela 23</code>), sem mudança nenhuma.</p>
+<ul>
+<li><strong>Principal:</strong> V3 no teste G (só empresas com grupo; faixas de contratos × tamanho do grupo) contra R2.</li>
+<li>Secundárias: V3 em R1 e R5; V5, V1 e só adquirente no mesmo corte, para ver se o padrão se repete.</li>
+</ul>
+<p><strong>Força do teste, estimada antes:</strong> com o corte de 2024 como referência (41 empresas com V3, cerca de 2,4 punidas esperadas sem efeito), um corte só detecta, com 80% de probabilidade, uma razão de cerca de <strong>3,8</strong> em R2. O efeito somado da V3 (3,28) está abaixo disso: <strong>o mais provável é um resultado inconclusivo</strong>, mesmo que o efeito seja real. A janela de 23 meses, um mês menor, reduz um pouco mais os casos.</p>
+<p><strong>Regra de decisão, fixada antes de rodar:</strong>
+- <strong>Confirma:</strong> V3 em R2 com razão ≥ 1,5 e limite inferior acima de 1.
+- <strong>Não reproduz:</strong> razão abaixo de 1. O teste não tem força para descartar efeitos de até 3,8, então "não reproduz" não quer dizer "não existe".
+- <strong>Inconclusivo:</strong> o resto.</p>
+<p>Nenhum peso muda por este teste.</p>
+<h3 id="v3-dono-nas-duas-num-corte-novo-resultado-11122026">V3 (dono nas duas) num corte novo: resultado (11/12/2026)</h3>
+<p>Rodado no servidor com o desenho acima (<code>docs/fluxos/medicoes/socios-v3-2025-2026-12-11.json</code>, só agregados). Corte de 1º/1/2025: universo de 4.804 empresas, 959 com grupo; 163 punidas em R2 na janela. Empresas com V3: 58.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-25.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-25.svg" alt="Fluxograma 25 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 25. <a href="/painel/auditoria/desenho/18-medicoes-25.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Corte de 2025, teste G contra R2 (1 = sem efeito)&quot;
+    x-axis [&quot;V3 dono nas duas (principal)&quot;, &quot;V5 restrita&quot;, &quot;V1 sobreposição&quot;, &quot;só adquirente&quot;, &quot;placebo&quot;]
+    y-axis &quot;razão de risco&quot; 0 --&gt; 4.5
+    bar [3.06, 3.61, 4.11, 0.93, 0.96]</code></pre></details></figure>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Corte de 2025, teste G</th>
+<th>R1 sanção grave</th>
+<th><strong>R2 qualquer sanção</strong></th>
+<th>R5 fraude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>V3, dono nas duas (58): principal</strong></td>
+<td>3,52 (1,28–9,67); 5</td>
+<td><strong>3,06 (1,55–6,05); 9</strong></td>
+<td>13,9 (4,2–46,2); 6</td>
+</tr>
+<tr>
+<td>V5, restrita (42)</td>
+<td>2,61 (0,82–8,37); 3</td>
+<td>3,61 (1,81–7,21); 7</td>
+<td>9,84 (3,30–29,4); 4</td>
+</tr>
+<tr>
+<td>V1, sobreposição (63)</td>
+<td>3,91 (1,47–10,4); 5</td>
+<td>4,11 (2,22–7,61); 11</td>
+<td>9,91 (3,49–28,2); 6</td>
+</tr>
+<tr>
+<td>Só adquirente (24)</td>
+<td>1,25 (0,16–9,62); 1</td>
+<td>0,93 (0,22–4,01); 2</td>
+<td>2,78 (0,57–13,6); 2</td>
+</tr>
+<tr>
+<td>Placebo de grupo</td>
+<td>—</td>
+<td>0,96 (0,67–1,39)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Pela regra fixada antes de rodar, a V3 se confirma:</strong> 3,06 em R2, com limite inferior acima de 1. Mesmo com força estimada abaixo do efeito, o resultado passou.</p>
+<p>Leitura:
+- <strong>O padrão de quem estava na punida se repete e fica mais forte</strong> no corte de 2025: V1 4,11 e V5 3,61 em R2, e fraude (R5) com razões de 10 a 14, apoiadas em 4 a 6 casos. Neste corte as saídas de sócio já são conhecidas desde 09/2023, mais de um ano antes, o que é coerente com a explicação de cobertura para a concentração em 2024.
+- <strong>O placebo continua em 1</strong> (0,96). Ter várias empresas, sem punida no grupo, não muda nada.
+- <strong>"Só adquirente" não se repete:</strong> 0,93, com 2 casos. Nos cortes anteriores ele vinha caindo (2,94; 2,38; 1,79). O sinal do adquirente fica mais fraco e não pode ser tratado como estabelecido.
+- <strong>Limite que não estava no desenho:</strong> a janela deste corte (2025 e 2026) cobre 12 meses que também estavam na janela do corte de 2024. Parte das punições contadas aqui já tinha entrado nas medições anteriores, e as empresas se repetem entre os cortes. O corte é novo, mas <strong>a independência é parcial</strong>: a confirmação vale menos do que valeria com dados inteiramente novos. Isso deveria ter sido escrito no desenho e não foi.
+- Casos poucos: 9 na principal, de 3 a 11 nas outras.
+- <strong>Nenhum peso mudou.</strong></p>
+<h3 id="modelo-ajustado-nos-dados-conferido-em-2024-09122026">Modelo ajustado nos dados, conferido em 2024 (09/12/2026)</h3>
+<p>Regressão logística com penalidade L2, ajustada nas empresas dos cortes de 2022 e 2023 e avaliada só depois no corte de 2024, que não entrou em nenhuma escolha. Três modelos: <strong>A</strong> só volume (número de contratos e valor), <strong>B</strong> volume e fatores sem o histórico de punição, <strong>C</strong> volume e todos os fatores. Comparados com a fila atual e com o número de contratos sozinho. Fatores com menos de 5 empresas positivas no treino ficam fora: não há como estimá-los. Resultado em <code>docs/fluxos/medicoes/modelo-2026-12-09.json</code> e <code>modelo-estrito-2026-12-09.json</code>.</p>
+<p>AUC no corte de 2024 (1 = ordena perfeitamente, 0,5 = acaso), rótulo de fraude R5, modo completo:</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-26.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-26.svg" alt="Fluxograma 26 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 26. <a href="/painel/auditoria/desenho/18-medicoes-26.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Fraude em 2024: AUC dentro das faixas de volume (0,5 = acaso)&quot;
+    x-axis [&quot;fila sem sanção&quot;, &quot;nº de contratos&quot;, &quot;A: volume&quot;, &quot;B: volume + fatores&quot;, &quot;fila com sanção&quot;, &quot;C: tudo&quot;]
+    y-axis &quot;AUC&quot; 0.4 --&gt; 0.75
+    bar [0.516, 0.466, 0.624, 0.627, 0.654, 0.692]</code></pre></details></figure>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Comparação (2024)</th>
+<th>R5 fraude: diferença de AUC (IC 95%)</th>
+<th>R1 sanção: diferença de AUC (IC 95%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B (fatores sem histórico) − A (só volume)</td>
+<td>+0,001 (−0,021 a +0,017)</td>
+<td>+0,008 (−0,008 a +0,024)</td>
+</tr>
+<tr>
+<td>C (com histórico) − A</td>
+<td><strong>+0,029 (+0,005 a +0,055)</strong></td>
+<td><strong>+0,035 (+0,009 a +0,067)</strong></td>
+</tr>
+<tr>
+<td>B − fila atual sem sanção</td>
+<td><strong>+0,135 (+0,036 a +0,228)</strong></td>
+<td><strong>+0,170 (+0,104 a +0,234)</strong></td>
+</tr>
+<tr>
+<td>C − fila atual com sanção</td>
+<td>+0,051 (−0,049 a +0,146)</td>
+<td><strong>+0,114 (+0,049 a +0,180)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Leitura:</p>
+<ul>
+<li><strong>Os fatores de cadastro, conluio e compra, juntos, não acrescentam nada ao volume</strong> (B − A perto de zero, nos dois rótulos e nos dois modos). O ganho do modelo C vem todo do histórico de punição.</li>
+<li>Os fatores de conluio que apareceram na seção anterior (<code>concorrente_ligado_dono</code>, <code>concorrente_ligado_contato</code>, <code>capital_irrisorio</code>) <strong>ficaram fora do modelo de fraude</strong>: só 3 empresas positivas com cada um no treino. A razão de risco alta da seção anterior vem de poucos casos e não pôde ser confirmada fora da amostra. Não é prova de que não funcionam; é falta de casos.</li>
+<li>A fila atual perde para um modelo que só olha volume. O motivo é estrutural: a fila não considera o tamanho da empresa, e empresas grandes são mais punidas porque contratam mais. Isso não torna a fila inútil para triagem (ela aponta o porquê de cada empresa), mas mostra que, como ordenação, o volume precisa entrar de alguma forma.</li>
+<li>No topo, os números são pequenos: entre as 50 primeiras do modelo C em 2024, 3 tiveram fraude (6%, contra 0,8% de base). O ganho é real, mas não autoriza tratar o topo como irregular.</li>
+<li>No modo estrito (sem a foto atual da Receita) o resultado é o mesmo: C − A = +0,038 (+0,013 a +0,068) em R5.</li>
+<li><strong>Conclusão: com os rótulos públicos de hoje, o limite não é cálculo, é número de casos confirmados.</strong> Cerca de 30 fraudes punidas por ano entre 4 mil fornecedores não bastam para estimar fatores raros. Nenhum peso foi mudado.</li>
+</ul>
+<h3 id="desconto-quase-nulo-sobre-o-estimado-no-teste-retroativo-09122026">Desconto quase nulo sobre o estimado, no teste retroativo (09/12/2026)</h3>
+<p>Candidato da revisão de 09/12 em <code>docs/preco-por-item.md</code>: empresa que venceu licitação com homologado ≥ 98% do estimado, com 2 ou mais participantes. Licitações elegíveis: homologadas nos 3 anos antes do corte, fora de registro de preço (o estimado de ata é teto), valor estimado e homologado preenchidos, um só vencedor (1.357, 1.582 e 1.907 nos cortes de 2022, 2023 e 2024; 16% com desconto abaixo de 2%). Razão de risco de Mantel-Haenszel nas faixas de volume, três cortes somados; a comparação justa é <strong>entre as empresas que venceram licitação elegível</strong>, porque vencer já é sinal de volume.</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Fator, entre vencedores</th>
+<th>Empresas (somadas nos cortes)</th>
+<th>R5 fraude: RR (IC 95%)</th>
+<th>R1 sanção: RR (IC 95%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ao menos uma vitória com desconto &lt; 2%</td>
+<td>589</td>
+<td>0,85 (0,41–1,77)</td>
+<td>0,85 (0,52–1,40)</td>
+</tr>
+<tr>
+<td>Metade ou mais das vitórias com desconto &lt; 2% (mín. 2)</td>
+<td>170</td>
+<td>1,15 (0,40–3,32)</td>
+<td>1,21 (0,60–2,46)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>O candidato não separa nem fraude nem sanção.</strong> Não vira fator. O desconto baixo acompanha a falta de concorrência (tabela da revisão de 09/12), mas a falta de concorrência medida assim não antecipa punição. Medição avulsa no servidor, só agregados; o script não ficou no repositório porque o resultado é negativo.</p>
+<h3 id="piloto-de-preco-combustivel-e-papel-a4-contra-referencia-09122026">Piloto de preço: combustível e papel A4 contra referência (09/12/2026)</h3>
+<p>Pergunta: dá para dizer ao cidadão se o Estado paga o preço de mercado em itens de unidade inequívoca? Fonte: itens dos contratos do SIGA (<code>CONTRATOS.zip</code>, 346.521 linhas de item, arquivo de 09/12/2026), com quantidade e preço unitário. Referência externa do combustível: preço médio de revenda da ANP no Estado do Rio, por mês (<code>mensal-estados-desde-jan2013.xlsx</code>). Preço do contrato dividido pela média da ANP no mês da contratação.</p>
+<p><strong>Combustível (gasolina comum, diesel S10 e etanol, posto externo, IDs de catálogo 121406, 121408 e 121407): 339 linhas.</strong> Oito têm o total do contrato no campo do preço unitário (razão de 100 a 44 mil) e saem. Das 331 restantes, <strong>328 são de empresas de gestão de abastecimento por cartão</strong> (Trivale 266, Prime 59, Vibra 3) e só 3 são compra direta, todas a 0,97–0,98 da média.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-27.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-27.svg" alt="Fluxograma 27 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 27. <a href="/painel/auditoria/desenho/18-medicoes-27.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Combustível no SIGA: preço do contrato / média ANP-RJ do mês (linhas)&quot;
+    x-axis [&quot;&lt; 0,80&quot;, &quot;0,80-0,95&quot;, &quot;0,95-1,05&quot;, &quot;1,05-1,15&quot;, &quot;1,15-1,30&quot;, &quot;&gt;= 1,30&quot;]
+    y-axis &quot;Linhas de item&quot; 0 --&gt; 110
+    bar [67, 91, 104, 13, 52, 4]</code></pre></details></figure>
+<p>O pico entre 1,15 e 1,30 não é sobrepreço. Nos contratos por cartão, o preço do SIGA é o <strong>estimado da ata de registro de preços</strong>, copiado igual em cada adesão: R$ 6,113 em todas as adesões à ata da Trivale de 2022, que é a média da ANP de julho de 2022 (R$ 6,12), antes da queda do ICMS; R$ 6,96 em todas as adesões à ata da Prime de 2023. O órgão paga o preço da bomba em cada abastecimento, e esse preço <strong>não está no SIGA</strong>. Das 69 linhas acima de 1,05, todas são de cartão.</p>
+<p><strong>Papel A4 (resma de 500 folhas, IDs 141369 e 53109): 801 compras, nos anos com 5 ou mais.</strong> Na maioria dos anos, o 10º e o 90º percentil ficam a cerca de 20% da mediana (em 2019: mediana R$ 15,30, p10 R$ 14,25, p90 R$ 18,43). Outras 26 compras, de 5 a 17 vezes a mediana (até R$ 255), são, pelo valor, <strong>caixa com 5 ou 10 resmas</strong>, quase todas em pequenas compras. Sobram 8 compras a 1,5–1,7 vezes a mediana do ano, em quantidades de 20 a 700 resmas: o excesso somado fica em poucos milhares de reais.</p>
+<p>Leitura:</p>
+<ul>
+<li><strong>Combustível pelo SIGA não mede preço pago.</strong> O dado que mede está nos relatórios de transação das empresas de cartão (posto, data, litros e preço de cada abastecimento), que o Estado recebe e não publica. É pedido de acesso à informação, não coleta.</li>
+<li><strong>Papel A4 funciona tecnicamente</strong> (catálogo limpo, dispersão baixa, a caixa de 10 se reconhece pela razão), mas o dinheiro em jogo é pequeno.</li>
+<li>Nada vira fator nem vai para o site. Medicamento (com o Banco de Preços em Saúde como referência) é o próximo item do piloto, ainda não medido. Medição avulsa, sem script no repositório.</li>
+</ul>
+<h3 id="piloto-de-preco-medicamento-contra-o-banco-de-precos-em-saude-09122026">Piloto de preço: medicamento contra o Banco de Preços em Saúde (09/12/2026)</h3>
+<p>Continuação do piloto anterior. Fonte: itens de medicamento do SIGA (subelemento 33903007, 33.757 linhas), só <strong>comprimido e cápsula</strong> sem qualificador (não orodispersível, revestido ou de liberação prolongada), em que o preço é por unidade inequívoca. Referência: Banco de Preços em Saúde do Ministério da Saúde, bases anuais compiladas de 2022 e de 2023–2024 (compras públicas de todo o país, com preço unitário), só descrições do tipo "princípio ativo, dosagem" sem outro atributo, com as linhas repetidas removidas (a mesma compra aparece até 14 vezes). Casamento por princípio ativo (palavras em qualquer ordem: "cloridrato de fluoxetina" = "fluoxetina cloridrato"), dose e forma, no mesmo ano; referência = mediana nacional, com 5 ou mais compras.</p>
+<p><strong>1.424 de 2.451 compras de 2022 a 2024 casam</strong> (58%). Elas somam R$ 15,1 milhões; ao preço mediano do BPS, custariam R$ 13,3 milhões: <strong>o Estado pagou 12,8% acima da mediana nacional</strong>.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/18-medicoes-28.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/18-medicoes-28.svg" alt="Fluxograma 28 de 18 · Medições que decidiram as regras" loading="lazy"></a><figcaption>Fluxograma 28. <a href="/painel/auditoria/desenho/18-medicoes-28.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>%%{init: {&quot;themeVariables&quot;: {&quot;xyChart&quot;: {&quot;plotColorPalette&quot;: &quot;#1f5fa8&quot;}}}}%%
+xychart-beta
+    title &quot;Medicamento (comprimido e cápsula), 2022-2024: preço do SIGA / mediana do BPS&quot;
+    x-axis [&quot;&lt; 0,8&quot;, &quot;0,8-1,25&quot;, &quot;1,25-2&quot;, &quot;2-5&quot;, &quot;&gt;= 5&quot;]
+    y-axis &quot;Compras&quot; 0 --&gt; 900
+    bar [101, 816, 397, 101, 9]</code></pre></details></figure>
+<p><strong>110 compras a 2 vezes a mediana ou mais</strong>, com excesso somado de R$ 525 mil (preço menos mediana, vezes a quantidade). 106 delas ficam também acima do 3º quartil do BPS. O excesso é concentrado: orlistate 120 mg, Fundação Saúde, 2022, R$ 3,64 a cápsula contra mediana de R$ 1,60 e máximo nacional de R$ 3,00, soma R$ 330 mil. Mediana da razão por órgão: Fundação Saúde 1,04; Fundo Estadual de Saúde 1,09; Hospital Universitário da UERJ 1,19; FIA 1,70 (compras pequenas).</p>
+<p>Conferência à mão dos maiores, contra as linhas do próprio BPS:</p>
+<ul>
+<li><strong>Espironolactona 25 mg (2023)</strong> e <strong>pregabalina 75 mg (2023)</strong>: a Secretaria de Estado de Saúde comprou a R$ 0,23 e R$ 0,38 no mesmo ano; a Fundação Saúde pagou R$ 0,60 (dispensa especial) e R$ 0,95. É o caso mais forte, porque a referência é o próprio Estado.</li>
+<li><strong>Mercaptopurina 50 mg (2022)</strong>: um só fabricante no BPS (R$ 3,78 a R$ 4,80); a Fundação Saúde pagou R$ 14,75 a uma importadora, em dispensa especial. Provável importação por falta do produto: explicação legítima a conferir no processo.</li>
+<li><strong>Ondansetrona 8 mg</strong> e <strong>temozolomida</strong>: o BPS mistura genérico e marca (ondansetrona de R$ 0,20 a R$ 8,83); sem a marca no SIGA, a razão não decide.</li>
+</ul>
+<p>Leitura:</p>
+<ul>
+<li><strong>Medicamento funciona</strong>, ao contrário do combustível: unidade inequívoca, referência pública e anual, e casamento automático de metade das compras de comprimido e cápsula.</li>
+<li>Serve como <strong>contexto na ficha da compra</strong> ("a mediana nacional no ano foi X; o Estado pagou Y em outra compra"), não como fator: genérico contra marca, importação por desabastecimento e compra pequena explicam parte dos desvios, e o SIGA não traz a marca.</li>
+<li>Comparar <strong>com o próprio Estado</strong> (a SES comprou mais barato no mesmo ano) é mais forte que comparar com a mediana nacional, e não depende do BPS.</li>
+<li>Não vai para o site nem para o score sem decisão do usuário. Medição avulsa, sem script no repositório.</li>
+</ul>
+<p><strong>Revisão na implementação (09/12/2026).</strong> O coletor <code>tools/doerj_preco_medicamento.py --medir</code> reproduz exatamente os números acima com a regra do piloto, e mostrou um erro nela: a dose do SIGA com vírgula decimal ("0,5 MG", "2,5 MG") era cortada na vírgula, e "2,5 mg" casava com "2 mg". Corrigida a leitura da dose: <strong>1.517 compras casadas, R$ 15,4 milhões, 12,7% acima da mediana; 112 a 2 vezes ou mais, R$ 533 mil de excesso</strong>. A conclusão não muda. Por decisão do usuário (09/12/2026), a comparação virou contexto na ficha do contrato e na da empresa, fora do score.</p>
+<p><strong>Bases de 2019 a 2021 (10/12/2026).</strong> As bases do BPS de 2019, 2020 e 2021 usam outros nomes de coluna ("Descrição", "Unitário", "Nome da Instituição", "Data Compra"); o coletor passou a traduzi-los. Compras de comprimido e cápsula lidas por base: 2019, 42.587; 2020, 23.402; 2021, 13.662; 2022, 21.945; 2023–2024, 20.886. Com as cinco: <strong>2.416 compras do Estado casadas em 2019–2024, R$ 20,7 milhões pagos contra R$ 19,1 milhões à mediana, 8,5% acima; faixas 223 / 1.294 / 710 / 171 / 18; 189 a 2 vezes ou mais, R$ 665 mil de excesso</strong>. Os anos antigos puxam a média para baixo, mas a conclusão é a mesma: o preço típico fica perto da mediana, e o que destoa são poucas compras.</p>
+<h2 id="185-como-refazer-as-medicoes">18.5 Como refazer as medições</h2>
+<p>Cada número acima sai de <code>python tools/medicoes.py &lt;medição&gt;</code>, e o resultado gravado na data está em <code>docs/fluxos/medicoes/</code> (<code>capital.json</code>, <code>desconto.json</code>, <code>participantes.json</code>). Os testes da ferramenta estão em <code>tests/test_medicoes.py</code>. Refazer é rodar o mesmo comando e comparar os dois JSON.</p>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Medição</th>
+<th>Fonte</th>
+<th>Recorte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Capital</td>
+<td>tabela <code>empresa_receita</code> (capital_social, natureza) e <code>siga_contrato</code> válido</td>
+<td>maior contrato de R$ 1 milhão ou mais; naturezas listadas em 18.2</td>
+</tr>
+<tr>
+<td>Desconto</td>
+<td>tabela <code>pncp_compra</code> (valor estimado e homologado)</td>
+<td>os dois maiores que zero; item a item pela API <code>/itens/{n}/resultados</code></td>
+</tr>
+<tr>
+<td>Participantes</td>
+<td><code>PARTICIPANTES.CSV</code> e <code>LICITACOES.CSV</code> do SIGA</td>
+<td>CNPJ de 14 dígitos válido; raiz de 8 dígitos por item</td>
+</tr>
+<tr>
+<td>Concorrentes ligados</td>
+<td><code>PARTICIPANTES.CSV</code> cruzado com a tabela <code>empresa_vinculo</code></td>
+<td>pares de raízes diferentes no mesmo item</td>
+</tr>
+</tbody>
+</table></div>
+<p>Os números mudam a cada coleta. Uma diferença grande ao refazer a medição é motivo para rever a regra, não para ajustar o número aqui.</p>
+<h2 id="186-teste-retroativo-da-fila-como-refazer">18.6 Teste retroativo da fila: como refazer</h2>
+<p>Desenho, rótulos e regras contra autoengano: <a href="../indicios/teste-retroativo.md"><code>docs/indicios/teste-retroativo.md</code></a>. Os números ainda não foram medidos; esta seção só diz como refazer, e o resultado entra aqui, com gráficos, depois da primeira execução no servidor.</p>
+<ul>
+<li><strong>Comando</strong> (no servidor, um processo por corte, cada um dentro dos 120 s de CPU): <code>php &lt;raiz&gt;/tools/teste_retroativo.php &gt; retroativo.json</code>. Um corte só: <code>php &lt;raiz&gt;/tools/teste_retroativo.php --corte 2023-01-01 --janela 24</code>. <code>python tools/medicoes.py retroativo</code> imprime este lembrete.</li>
+<li><strong>O que roda</strong>: <code>Empresas::comCorte(T, estrito, ...)</code> refaz o score com cada fonte cortada pela própria data (contratos e licitações do SIGA, Diário, sanções, abertura da empresa, situação cadastral) e a vigência calculada em T. O modo <strong>estrito</strong> desliga os fatores que dependem da foto de hoje da Receita (capital, sócios, vínculos entre empresas, servidores); o <strong>completo</strong> os mantém e é otimista. Revisão humana (<code>risco_revisao</code>) é ignorada e o cache do score não é lido nem gravado.</li>
+<li><strong>Rótulos</strong>: R1 sanção estadual grave (suspensão, impedimento, inidoneidade) efetivada na janela depois de T; R2 qualquer sanção estadual; R3 sanção federal (viciado para cortes antigos: a CGU tira as vencidas). R4 (tomada de contas no Diário) fica de fora: <code>TomadasContas::daEmpresa</code> casa por texto, sem filtro de data.</li>
+<li><strong>Saída</strong>: JSON só de agregados (nenhum nome nem CNPJ): por corte, a taxa de base, quatro scores (estrito e completo, com e sem a família de sanção), as comparações (materialidade, número de contratos), precisão no topo (25, 50, 100 e 200, com Wilson 95% e lift), AUC, taxa por nível e taxa por fator com e sem. Empate na fronteira do topo entra pela parte esperada, sem desempate por valor.</li>
+<li><strong>Onde guardar</strong>: <code>docs/fluxos/medicoes/retroativo-AAAA.json</code> (AAAA = ano da execução), gravado por quem publica. Os pesos testados são os da versão que consta no JSON; nada se ajusta olhando este resultado.</li>
+<li><strong>Modelo ajustado em 2022 e 2023 e conferido em 2024</strong>: <code>php tools/teste_retroativo.php --matriz</code> (JSONL por empresa, sem identificador, não sai do servidor) e <code>python3 tools/modelo_retroativo.py matriz.jsonl [--estrito]</code> (saída agregada). Desenho e comandos em <code>docs/indicios/teste-retroativo.md</code>, seção 9; resultado na seção "Modelo ajustado nos dados, conferido em 2024". No servidor, rodar um corte por vez com <code>--corte</code> e <code>&gt;&gt;</code> até a correção do modo sem <code>--corte</code>.</li>
+<li><strong>Provas</strong>: o bloco <code>retroativo</code> de <code>tests/provar_contratacoes.php</code> (nada de depois de T entra; o estrito desliga a foto atual; corte nulo é igual ao score de hoje) e <code>tests/test_medicoes.py</code>.</li>
+</ul>
