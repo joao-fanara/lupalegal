@@ -14,7 +14,7 @@ O painel é a fonte da verdade e continua sendo a tela de trabalho. Este relató
 | Data do cálculo, edição da Receita, data do SIGA e do Diário | Tela, link de acesso ou qualquer credencial |
 | Aviso de indício para verificação, não prova | Conclusão sobre culpa ou irregularidade |
 
-O exportador **nunca lê a ficha** de uma empresa: lê `Empresas::riscosEmCache()` (o mesmo objeto do score) e descarta as chaves `nome`, `cnpj`, `raiz`, `orgaos`, `unidades_siga`, `primeira`, `fatores` (detalhe), `descartados`, `em_duvida` e `perguntas`. Antes de gravar, recusa CNPJ de 14 dígitos, CPF mascarado e nomes de empresa que tenham vazado. Os testes usam uma fixture com dados sentinela para provar o descarte.
+O exportador **nunca lê a ficha** de uma empresa: lê `Empresas::riscosEmCache()` (o mesmo objeto do score) e descarta as chaves `nome`, `cnpj`, `raiz`, `orgaos`, `unidades_siga`, `primeira`, `fatores` (detalhe), `descartados`, `em_duvida` e `perguntas`. Antes de gravar, recusa CNPJ de 14 dígitos, CPF mascarado e nomes de empresa que tenham vazado. A checagem também compara o spec com os nomes, CNPJs e raízes do próprio cache — mantidos só em memória, nunca no agregado — e para se qualquer um aparecer. Os testes usam uma fixture com dados sentinela para provar o descarte.
 
 ## Como rodar
 

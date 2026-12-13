@@ -54,7 +54,10 @@ class Exportador(unittest.TestCase):
         self.assertTrue(all("SENTINELA" not in json.dumps(r, ensure_ascii=False) for r in linhas))
 
     def test_spec_passa_nas_checagens_proprias(self):
-        self.assertEqual(deck.validar(self.spec, self.ag), [])
+        dados = deck.carregar_json(FIXTURE)
+        self.assertEqual(deck.validar(self.spec, self.ag, deck._proibidos(dados)), [])
+        self.assertIn("EMPRESA SENTINELA ALFA LTDA", deck._proibidos(dados))
+        self.assertIn("11111111000111", deck._proibidos(dados))
         self.assertEqual(self.spec["spec_version"], "0.1")
         self.assertEqual(self.spec["meta"]["language"], "en-US")
         self.assertIn("não prova de irregularidade", self.spec["meta"]["confidentiality"])
@@ -66,13 +69,17 @@ class Exportador(unittest.TestCase):
             self.assertEqual(p["source_id"], "s1")
             self.assertTrue(p["excerpt"])
 
-    def test_validar_recusa_vazamento_de_cnpj_ou_sentinela(self):
+    def test_validar_recusa_vazamento_de_cnpj_raiz_ou_sentinela(self):
+        proibidos = deck._proibidos(deck.carregar_json(FIXTURE))
         sujo = json.loads(json.dumps(self.spec))
         sujo["meta"]["subtitle"] = "CNPJ 11111111000111"
-        self.assertTrue(any("CNPJ" in e or "CPF" in e for e in deck.validar(sujo, self.ag)))
+        self.assertTrue(any("CNPJ" in e or "CPF" in e for e in deck.validar(sujo, self.ag, proibidos)))
         sujo2 = json.loads(json.dumps(self.spec))
-        sujo2["meta"]["subtitle"] = "EMPRESA SENTINELA"
-        self.assertTrue(any("sentinela" in e for e in deck.validar(sujo2, self.ag)))
+        sujo2["meta"]["subtitle"] = "raiz 11111111"
+        self.assertTrue(any("vazou" in e for e in deck.validar(sujo2, self.ag, proibidos)))
+        sujo3 = json.loads(json.dumps(self.spec))
+        sujo3["meta"]["subtitle"] = "EMPRESA SENTINELA"
+        self.assertTrue(any("sentinela" in e for e in deck.validar(sujo3, self.ag, proibidos)))
 
     def test_autoteste_da_linha_de_comando(self):
         self.assertEqual(deck.main(["--autoteste"]), 0)

@@ -470,7 +470,18 @@ def montar_spec(ag: dict, data: str | None = None, arquivo_cache: str = "") -> d
     return spec
 
 
-def validar(spec: dict, ag: dict) -> list[str]:
+def _proibidos(dados: dict) -> list[str]:
+    """Nomes, CNPJs e raízes do cache, só em memória: servem para provar que nada vazou para o spec."""
+    saida = []
+    for item in dados.get("itens", []):
+        for chave in ("nome", "cnpj", "raiz"):
+            valor = item.get(chave)
+            if isinstance(valor, str) and len(valor.strip()) >= 8:
+                saida.append(valor.strip())
+    return saida
+
+
+def validar(spec: dict, ag: dict, proibidos=()) -> list[str]:
     """Checagens que não dependem do renderizador: estrutura, contas e privacidade."""
     erros = []
     content = [s for s in spec["slides"] if s["role"] == "content"]
@@ -542,6 +553,10 @@ def validar(spec: dict, ag: dict) -> list[str]:
     texto = json.dumps(spec, ensure_ascii=False)
     if PESSOAL.search(texto):
         erros.append("o spec tem CNPJ de 14 dígitos ou CPF mascarado")
+    for valor in proibidos:
+        if valor in texto:
+            erros.append("o spec vazou nome, CNPJ ou raiz do cache")
+            break
     for sentinela in ("EMPRESA SENTINELA", "PESSOA SENTINELA"):
         if sentinela in texto:
             erros.append(f"o spec vazou o dado sentinela {sentinela}")
@@ -585,9 +600,10 @@ def main(argv=None) -> int:
         if not FIXTURE.is_file():
             print(f"fixture ausente: {FIXTURE}", file=sys.stderr)
             return 1
-        ag = agregar(carregar_json(FIXTURE), pesos)
+        dados = carregar_json(FIXTURE)
+        ag = agregar(dados, pesos)
         spec = montar_spec(ag, a.data, FIXTURE.name)
-        erros = validar(spec, ag)
+        erros = validar(spec, ag, _proibidos(dados))
         if erros:
             print("FALHA: " + "; ".join(erros), file=sys.stderr)
             return 1
@@ -595,9 +611,10 @@ def main(argv=None) -> int:
         return 0
 
     cache = Path(a.cache) if a.cache else localizar_cache()
-    ag = agregar(carregar_json(cache), pesos)
+    dados = carregar_json(cache)
+    ag = agregar(dados, pesos)
     spec = montar_spec(ag, a.data, cache.name)
-    erros = validar(spec, ag)
+    erros = validar(spec, ag, _proibidos(dados))
     if erros:
         print("FALHA: " + "; ".join(erros), file=sys.stderr)
         return 1
