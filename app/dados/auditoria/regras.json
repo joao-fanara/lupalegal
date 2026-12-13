@@ -1449,7 +1449,7 @@
   "ancora": "ferramentas / \"doerj_download.py\",",
   "regra": "Baixa as edições da janela; sem PDF na janela, encerra sem carregar.",
   "efeito": "",
-  "linha": 400
+  "linha": 403
  },
  {
   "id": "DAD-02",
@@ -1460,7 +1460,7 @@
   "ancora": "backup(contexto)",
   "regra": "Depois de extrair e classificar, antes de carregar.",
   "efeito": "",
-  "linha": 438
+  "linha": 441
  },
  {
   "id": "DAD-03",
@@ -1471,7 +1471,7 @@
   "ancora": "(\"doerj_relacoes.py\", [\"--desde\", contexto.inicio.isoformat()]),",
   "regra": "relações → prazos → contratações → SIGA → confirmação de CNPJ → CGU → PNCP compras → PNCP contratos → acordos → entidade do cargo.",
   "efeito": "Cada fonte externa que falha mantém os dados anteriores.",
-  "linha": 461
+  "linha": 464
  },
  {
   "id": "DAD-04",
@@ -1482,7 +1482,7 @@
   "ancora": "executar([\"php\", ferramentas / \"aquecer_interno.php\"]",
   "regra": "Por último, com a edição nova carregada.",
   "efeito": "",
-  "linha": 520
+  "linha": 523
  },
  {
   "id": "FIC-01",
