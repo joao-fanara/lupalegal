@@ -7,4 +7,5 @@
 pymupdf>=1.24    # leitura do PDF, na extração
 markdown==3.9   # Python-Markdown (BSD). Só gera o HTML do manual do painel (tools/manual_painel.py); a coleta não usa
 pymysql>=1.1     # carga e relações. Consulta parametrizada, não SQL montado à mão
+anthropic>=0.115 # leitura do dispositivo do TCE-RJ (tools/doerj_tcerj_dispositivo.py); traz o httpx. O servidor tem 0.115.1
 tzdata>=2025.2; sys_platform == "win32"  # ZoneInfo no desenvolvimento Windows
