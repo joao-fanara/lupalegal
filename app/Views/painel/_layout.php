@@ -28,6 +28,7 @@ $validade = !empty($acesso['expira']) ? date('d/m/Y H:i', (int) strtotime((strin
 <link rel="icon" href="<?= e(ativo('/assets/painel/lupa.svg')) ?>" type="image/svg+xml">
 <link rel="stylesheet" href="<?= e(ativo('/assets/css/astryx-base.css')) ?>">
 <link rel="stylesheet" href="<?= e(ativo('/assets/css/painel.css')) ?>">
+<link rel="stylesheet" href="<?= e(ativo('/assets/css/tabela-cartoes.css')) ?>">
 </head>
 <body>
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
@@ -107,6 +108,7 @@ $validade = !empty($acesso['expira']) ? date('d/m/Y H:i', (int) strtotime((strin
 <?= $conteudo ?>
 </main>
 <script src="<?= e(ativo('/assets/js/copiar.js')) ?>" defer></script>
+<script src="<?= e(ativo('/assets/js/tabela-cartoes.js')) ?>" defer></script>
 <?php foreach ($scripts ?? [] as $js): ?>
 <script src="<?= e(ativo($js)) ?>" defer></script>
 <?php endforeach; ?>

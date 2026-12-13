@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.42**, de 13/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.43**, de 13/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -77,6 +77,7 @@ Não é um manual de operação. Ensina os conceitos, as fontes de dados e as re
 - **Quadro de exemplo.** Aparece recuado, com a palavra *Exemplo*. Pessoas, empresas e números dos exemplos são fictícios, salvo quando o texto diz que o caso é real e documentado no projeto.
 - **Norma ou escolha.** Cada regra é marcada como *norma* (lei, decreto ou jurisprudência), *referência técnica* (guia de auditoria, estudo ou projeto aberto) ou *escolha do projeto* (decisão tomada aqui, sem norma que a imponha).
 - **Nome de campo entre crases**, como `sancao_vigente`, é o nome usado no código. Ajuda o perito a conferir o manual contra o programa.
+- **Tabela no celular.** Em tela estreita, cada linha de uma tabela com cabeçalho vira um cartão, com o nome da coluna acima do valor. A tabela original continua no HTML; sem JavaScript, ela continua legível como tabela. Tabelas de chave/valor e as de Créditos, que já têm cartão próprio, não mudam.
 
 > **Exemplo — como ler uma marcação.** "Peso 30 (*escolha do projeto*); fundamento: Lei 14.133, art. 156 (*norma*)." Quer dizer: a lei diz até onde vale a sanção que impede a empresa de contratar; o número 30 foi o projeto que escolheu, para dar prioridade a esse caso na fila de verificação.
 

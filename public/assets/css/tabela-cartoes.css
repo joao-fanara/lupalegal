@@ -1,0 +1,107 @@
+/*
+ * Tabela em cartões no celular (melhoria progressiva).
+ *
+ * O HTML continua uma tabela de verdade; o script tabela-cartoes.js copia o
+ * texto de cada <th> para data-label nas células. Sem JavaScript, a tabela
+ * permanece como está e continua legível (com rolagem, quando houver).
+ * A regra vale para qualquer tabela com <thead>; as tabelas de chave/valor,
+ * que já são curtas, e as de Créditos, que têm cartão próprio, ficam de fora.
+ */
+@media (max-width: 760px) {
+  .tabela-cartoes {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  /* O manual e o catálogo de regras dão min-width à tabela no desktop; no
+     cartão ela precisa caber na tela, inclusive dentro de .manual. */
+  .manual .tabela-cartoes,
+  .tabela-cartoes.tabela--regras {
+    min-width: 0;
+  }
+  .tabela-cartoes thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .tabela-cartoes tbody,
+  .tabela-cartoes tfoot {
+    display: block;
+  }
+  .tabela-cartoes tr {
+    display: block;
+    margin: 0 0 .8rem;
+    padding: .7rem .85rem;
+    border: 1px solid var(--borda, var(--vidro-borda, currentColor));
+    border-radius: .75rem;
+    background: var(--superficie, var(--vidro-base, transparent));
+  }
+  .tabela-cartoes td,
+  .tabela-cartoes tbody th {
+    display: block;
+    padding: .45rem 0;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .tabela-cartoes td:last-child,
+  .tabela-cartoes tbody th:last-child {
+    border-bottom: 0;
+  }
+  .tabela-cartoes td::before,
+  .tabela-cartoes tbody th::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: .15rem;
+    color: var(--tinta-suave, var(--apoio, currentColor));
+    font-size: .8125rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: left;
+  }
+  .tabela-cartoes td:not([data-label])::before,
+  .tabela-cartoes td[data-label=""]::before,
+  .tabela-cartoes tbody th:not([data-label])::before {
+    content: none;
+    display: none;
+  }
+  .tabela-cartoes td:not([data-label]),
+  .tabela-cartoes tbody th:not([data-label]) {
+    display: block;
+  }
+  .tabela-cartoes .tabela-cartoes__titulo {
+    display: block;
+    padding-top: .1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    border-bottom: 0;
+  }
+  .tabela-cartoes .tabela-cartoes__titulo::before {
+    display: none;
+  }
+  .tabela-cartoes td[colspan],
+  .tabela-cartoes th[colspan] {
+    display: block;
+  }
+  .tabela-cartoes td[colspan]::before,
+  .tabela-cartoes th[colspan]::before {
+    display: none;
+  }
+  .tabela-cartoes tfoot tr {
+    background: color-mix(in srgb, currentColor 4%, transparent);
+  }
+  /* A tabela deixa de rolar na horizontal quando virou cartão. */
+  .tabela-rolante--cartoes,
+  .tabela-rolagem--cartoes {
+    overflow: visible;
+  }
+}

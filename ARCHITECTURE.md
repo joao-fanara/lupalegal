@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Tabela em cartões no celular — 13/12/2026
+
+**AD-UI-4. Melhoria progressiva, sem trocar a tabela.** `public/assets/css/tabela-cartoes.css` traz a regra de cartão dentro de `@media (max-width: 760px)`; `public/assets/js/tabela-cartoes.js` lê o `<thead>` e copia o texto de cada coluna para `data-label` nas células, adiciona a classe `tabela-cartoes` e libera a rolagem do contêiner. O HTML continua uma tabela de verdade: o `<thead>` é recortado, não removido, e os `role` explícitos preservam a semântica quando o `display` muda. Sem JS, nada acontece e a tabela continua legível. O JS pula tabelas sem `<thead>`, as de Créditos (`.tabela-creditos-card`/`.tabela-credito-zoom`, que têm cartão próprio) e as com `rowspan`/`colspan` no corpo, para não deslocar rótulo. Os dois layouts (`app/Views/layout.php` e `app/Views/painel/_layout.php`) carregam os dois arquivos. Trava: `tests/test_tabela_cartoes.py` e verificação em navegador no celular e no desktop.
+
 ## Grafo exportável em texto — 13/12/2026
 
 **AD-NAR-8. Exportação a partir do modelo, não do SVG.** `app/GrafoExport.php` recebe as mesmas listas que a ficha já carrega (sócios, vínculos, sanções, órgãos, indícios de doação e tomadas) e devolve `nos` e `arestas`; `empresa.php?grafo=json|graphml` serializa o modelo. O desenho continua em `_grafo.php`; a exportação leva as **listas completas**, sem o corte visual de 6/8/4 nós, e não tem coordenadas. Só a sessão do painel acessa; não há CPF nem CPF mascarado, e o nome do sócio vai porque é o elo da relação. JSON no formato `lupalegal.grafo/1`; GraphML padrão para Gephi/Cytoscape/yEd. Trava: `tests/provar_painel_http.php` (JSON/GraphML, contagens, aviso, ausência de CPF e 403 sem sessão).

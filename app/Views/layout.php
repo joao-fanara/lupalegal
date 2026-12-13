@@ -75,6 +75,7 @@ $atual = static fn (string $r): string => $r === $itemAtual ? ' aria-current="pa
 <link rel="preload" href="/assets/fontes/nunito-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= e(ativo('/assets/css/astryx-base.css')) ?>">
 <link rel="stylesheet" href="<?= e(ativo('/assets/css/base.css')) ?>">
+<link rel="stylesheet" href="<?= e(ativo('/assets/css/tabela-cartoes.css')) ?>">
 <?php if (!empty($css_extra)): ?>
 <link rel="stylesheet" href="<?= e(ativo($css_extra)) ?>">
 <?php endif; ?>
@@ -197,5 +198,6 @@ $atual = static fn (string $r): string => $r === $itemAtual ? ' aria-current="pa
 
 <script src="<?= e(ativo('/assets/js/menu.js')) ?>" defer></script>
 <script src="<?= e(ativo('/assets/js/copiar.js')) ?>" defer></script>
+<script src="<?= e(ativo('/assets/js/tabela-cartoes.js')) ?>" defer></script>
 </body>
 </html>
