@@ -10,6 +10,8 @@ A frase `sem sinal nesta pergunta` saiu da ficha da empresa, da ficha do contrat
 
 **Publicação.** Código público em `origin/main` (`925516a` de infraestrutura já pendente, `be2e61e` e `e6384c9`). A produção em lupalegal.rio é operada pelo repositório privado e pelo servidor (registro de 12/12/2026); este checkout não tem workflow nem credencial de deploy, então a publicação feita aqui é a do código público, não a do site. O manual 1.41 e a auditoria regenerada seguem no mesmo envio.
 
+**Ajuste visual (13/12/2026).** O box "Score e fatores" foi aliviado: nome, peso e fonte numa faixa, detalhe com medida de leitura e ações numa linha; as três perguntas viraram blocos com a resposta abaixo. Commit `8c17ea9`; sem esconder evidência e sem mudar score, fatores ou textos jurídicos.
+
 ## Relatório executivo (piloto) — 13/12/2026
 
 **Publicado no repositório público em 13/12/2026** (commit `184ae16`, CI `49064899706` verde). `tools/deck_triagem.py` lê só os agregados do cache do score (`Empresas::riscosEmCache()`) e monta um spec 0.1 do [hire-your-mck](https://github.com/brianlee0113/hire-your-mck) (MIT): um deck de 7 slides com gráficos nativos e uma planilha de fontes, uma aba por slide. O texto é em português; o formato exige `meta.language: en-US`. Nome, CNPJ, raiz, detalhe de fator, sócios e CPF não entram: os casos viram "Empresa A", "Empresa B", e uma checagem recusa CNPJ de 14 dígitos e CPF mascarado antes de gravar. A saída fica em `relatorios/`, fora do git.
