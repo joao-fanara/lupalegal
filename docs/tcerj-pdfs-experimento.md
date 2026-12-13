@@ -99,6 +99,41 @@ Ficaram de fora o resultado (proposta, aplicação, manutenção…) e o papel. 
 
 O gabarito também não é conferência humana: é a leitura automática, conferida por mim em quatro pontos.
 
+## Modelo de linguagem no dispositivo (AD-TCE-8, 12/12/2026)
+
+O modelo recebe só o dispositivo (localizado pela regra acima), o trecho em que a empresa aparece e a natureza do processo, e devolve JSON num esquema fechado: papel, medidas (medida, resultado, a quem se dirige, trecho) e confiança. O texto já vai com CPF mascarado.
+
+**Primeira rodada (prompt v1): Haiku 5.5 acertou 12 de 20 na medida, Opus 5.5 acertou 14.** As discordâncias eram quase todas do gabarito ou da definição, e não de leitura:
+
+- O dispositivo do 11 só manda fazer diligência.
+- O 12 só pede planilhas de pagamentos.
+- "COMUNICAÇÃO" e "dar ciência, querendo" (art. 15, I) não são citação. Citação é CITAÇÃO ou NOTIFICAÇÃO para defesa ou recolhimento.
+- A citação "para defender-se ou recolher" o débito vale também como débito.
+- O desconto de valor pago a mais é débito, não pagamento.
+
+O gabarito foi corrigido a partir do texto do dispositivo, e as definições entraram no prompt (v2).
+
+**Segunda rodada (prompt v2), mesmos 20 documentos:**
+
+| Modelo | Medida | Resultado | Papel | Custo nos 20 | Por documento |
+|---|---|---|---|---|---|
+| Haiku 5.5 | 18–19/20 (variou entre execuções) | 8/14 | 19/20 | US$ 0,02 | US$ 0,001 |
+| Sonnet 5.5 | 19/20 | 9/14 | 20/20 | US$ 0,20 | US$ 0,010 |
+| **Opus 5.5** | **19/20** | **14/14** | **20/20** | US$ 0,42 | **US$ 0,021** |
+
+O único erro de medida, o mesmo nos três modelos, é o documento 18. O dispositivo diz só "confirmação da tutela provisória", e a retenção está na decisão anterior.
+
+No resultado, Haiku e Sonnet chamam de "aplicação" o voto do relator, que é proposta ao colegiado. Na tela, essa é a diferença entre "o Tribunal determinou" e "o relator propôs".
+
+**Escolha: Claude Opus 5.5.** O resultado é o que a leitura integral acrescenta, e só o Opus o acertou. A diferença de custo (cerca de US$ 0,02 por documento) é pequena diante do erro de anunciar como determinação o que é proposta.
+
+**Ressalvas:**
+
+- O prompt v2 foi ajustado nos mesmos 20 documentos em que foi medido. Vale como calibração, não como taxa de acerto. A taxa sai do primeiro lote da validação contínua (RF-TCE-9), com documentos que não estão nesta amostra.
+- O gabarito de resultado segue a regra "voto de relator = proposta; decisão monocrática = aplicação ou manutenção". Eu o escrevi depois de ver as respostas da primeira rodada.
+- Custo total: o volume de documentos fora da bateria ainda não foi medido, e é ele que decide. A API de lotes (Batches) cobra metade, o que serve para uma coleta que não precisa de resposta imediata.
+- Gasto real deste experimento: cerca de US$ 1,70 em oito execuções, acima da estimativa de menos de US$ 1. A estimativa previa uma rodada por modelo, e as rodadas extras foram a correção do gabarito, a gravação da saída e a comparação com o Sonnet.
+
 ## O que não foi feito
 
 - Conferência humana dos 20. A validação contínua (RF-TCE-9) começa por estes documentos: 15 sorteados e 15 difíceis, segundo leitor independente.
