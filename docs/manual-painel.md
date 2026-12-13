@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.43**, de 13/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.44**, de 13/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -282,6 +282,8 @@ O manual vive no repositório (`docs/manual-painel.md`) e a tela "Manual" o most
 A página "Como funciona" lê os pesos e os cortes direto de `Empresas::PESOS`, `PESOS_CONTRATO` e `Empresas::nivelRisco`. Se o código mudar, a tela muda junto, e não há duas versões da regra.
 
 **Identidade e leitura (03/12/2026).** O cabeçalho apresenta a marca do painel, com camadas que representam o cruzamento de fontes, e ícones acompanhados dos nomes das telas. Os temas claro e escuro têm cores próprias para fundos, textos e controles. A Visão geral reúne busca e mapa de sedes. Os três cartões mostram contagem, proporção e base avaliada. A faixa de fontes informa as datas disponíveis e a data do cálculo. As filas mantêm dez itens e os fatores apresentam contagens em uma linha.
+
+**Fatores mais frequentes (13/12/2026).** Na coluna da direita da Visão geral, cada fator é uma linha. A barra compara aquele fator com o mais frequente do mesmo recorte: a barra cheia é o primeiro da lista, e as demais são proporcionais a ele. O número escrito ao lado é a contagem de empresas (em "Nas empresas") ou de contratos (em "Nos contratos"). As duas listas têm escalas próprias, então uma barra de uma não se compara com uma barra da outra. Clique em qualquer ponto da linha para abrir a fila já filtrada por aquele fator; a barra não mede gravidade, só frequência. O texto e o número ficam na cor da leitura; a barra é a única peça colorida, para não confundir o rótulo com a medida.
 
 **Fluxos de contratação.** Abra **Cruzamentos → Fluxos**. O capítulo 26 explica os filtros, os cálculos e a conferência dos instrumentos.
 

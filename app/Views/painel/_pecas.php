@@ -368,16 +368,18 @@ if (!function_exists('pn_nivel')) {
         return $h . '</ol>';
     }
 
-    /** Barras dos fatores mais frequentes (top 8): rótulo (link que filtra) | trilho com a barra | número. $contagem: fator => n. */
+    /** Barras dos fatores mais frequentes (top 8): cada linha é o link que filtra, com o rótulo, a contagem e o trilho. $contagem: fator => n. */
     function pn_barras(array $contagem, array $pesos, string $base, array $extra = []): string
     {
         arsort($contagem);
         $max = max([1, ...array_values($contagem)]);
         $h = '<ol class="barras">';
         foreach (array_slice($contagem, 0, 8, true) as $k => $n) {
-            $h .= '<li><a href="' . e($base . '?' . http_build_query($extra + ['fator' => $k])) . '">' . e($pesos[$k][1]) . '</a>'
+            $h .= '<li><a href="' . e($base . '?' . http_build_query($extra + ['fator' => $k])) . '">'
+                . '<span class="barras__rotulo">' . e($pesos[$k][1]) . '</span>'
+                . '<span class="barras__n">' . number_format((int) $n, 0, ',', '.') . '<span class="oculto-visualmente"> ocorrências</span></span>'
                 . '<span class="trilho" aria-hidden="true"><span class="barra ' . classe_passo('fatia-', 100 * $n / $max) . '"></span></span>'
-                . '<span class="barras__n">' . (int) $n . '<span class="oculto-visualmente"> ocorrências</span></span></li>';
+                . '</a></li>';
         }
         return $h . '</ol>';
     }

@@ -34,6 +34,7 @@
   --veu-hover: rgb(255 255 255 / .08);
   --veu-trilho: rgb(255 255 255 / .09);
   --veu-forte: rgb(255 255 255 / .15);
+  --sombra-trilho: inset 0 1px 2px rgb(0 0 0 / .3);
   --filete: #344953;
   --trilho-nav: rgb(6 12 24 / .45);
   --sombra-cab: 0 1px 9px rgb(1 11 19 / .16);
@@ -284,11 +285,24 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 .chip { display: inline-block; padding: 0 .5rem; border: 1px solid var(--vidro-borda); border-radius: 9999px; background: var(--veu-chip); color: var(--tinta); font-size: .9375rem; line-height: 1.5; }
 .chip--mais { color: var(--apoio); font-weight: 700; }
 
-/* Barras dos fatores: rótulo | trilho visível com a barra | número. O comprimento carrega o dado; o número vem escrito. */
-.barras { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .5rem; }
-.barras li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(3rem, 25%) max-content; gap: .75rem; align-items: center; overflow-wrap: anywhere; font-size: .9375rem; }
-.barras__n { white-space: nowrap; min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
-.trilho { display: block; height: 10px; background: var(--veu-trilho); border: 1px solid var(--vidro-borda); border-radius: 9999px; overflow: hidden; }
+/* Barras dos fatores: cada linha inteira é o link (rótulo | contagem, com o trilho embaixo). O texto fica na tinta e a
+   cor fica só no dado, para o rótulo não competir com a barra. O comprimento carrega o dado; o número vem escrito. */
+.barras { list-style: none; margin: .4rem 0 0; padding: 0; }
+.barras li { border-top: 1px solid var(--filete); }
+.barras li:first-child { border-top: 0; }
+.barras a {
+  display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center;
+  column-gap: .9rem; row-gap: .42rem; padding: .62rem .4rem .58rem; border-radius: .45rem;
+  color: var(--tinta); font-weight: 600; font-size: .9375rem; line-height: 1.45; letter-spacing: -.006em;
+  text-decoration: none; transition: background var(--movimento);
+}
+.barras a:hover { background: var(--veu-hover); }
+.barras a:focus-visible { border-radius: .45rem; }
+.barras__rotulo { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--tinta) 30%, transparent); text-decoration-thickness: 1px; text-underline-offset: .2em; overflow-wrap: anywhere; }
+.barras a:hover .barras__rotulo { text-decoration-color: var(--link); }
+.barras__n { grid-area: 1 / 2; white-space: nowrap; min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.0625rem; letter-spacing: -.02em; }
+.barras .trilho { display: block; grid-column: 1 / -1; grid-row: 2; height: .5rem; background: var(--veu-trilho); border-radius: 9999px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--veu-forte), var(--sombra-trilho); }
+.barras .barra { background: linear-gradient(90deg, color-mix(in srgb, var(--ciano) 70%, var(--tinta-forte)) 0%, var(--ciano) 32%, var(--barra-fim) 100%); }
 .barra, .tabela__barra { display: block; height: 100%; width: var(--fatia); background: linear-gradient(90deg, var(--ciano), var(--barra-fim)); border-radius: 9999px; }
 .fatia-0 { --fatia: 0%; } .fatia-1 { --fatia: 5%; } .fatia-2 { --fatia: 10%; } .fatia-3 { --fatia: 15%; } .fatia-4 { --fatia: 20%; } .fatia-5 { --fatia: 25%; } .fatia-6 { --fatia: 30%; } .fatia-7 { --fatia: 35%; } .fatia-8 { --fatia: 40%; } .fatia-9 { --fatia: 45%; } .fatia-10 { --fatia: 50%; } .fatia-11 { --fatia: 55%; } .fatia-12 { --fatia: 60%; } .fatia-13 { --fatia: 65%; } .fatia-14 { --fatia: 70%; } .fatia-15 { --fatia: 75%; } .fatia-16 { --fatia: 80%; } .fatia-17 { --fatia: 85%; } .fatia-18 { --fatia: 90%; } .fatia-19 { --fatia: 95%; } .fatia-20 { --fatia: 100%; }
 
@@ -633,6 +647,7 @@ html[data-tema="claro"] {
   --veu-hover: rgb(15 40 80 / .07);
   --veu-trilho: rgb(15 40 80 / .12);
   --veu-forte: rgb(15 40 80 / .12);
+  --sombra-trilho: inset 0 1px 2px rgb(15 40 80 / .12);
   --filete: #d3dfde;
   --trilho-nav: rgb(255 255 255 / .6);
   --sombra-cab: 0 1px 7px rgb(32 64 66 / .065);
@@ -743,12 +758,6 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 .ver-fila { font-weight: 700; font-size: .9375rem; text-decoration: none; }
 .ver-fila:hover { text-decoration: underline; }
 .fila--resumo .fila__pos { display: grid; place-items: center; border: 1px solid var(--vidro-borda); border-radius: .45rem; padding: .1rem; font-weight: 700; }
-.corpo__lateral .barras { gap: .85rem; }
-.corpo__lateral .barras li { grid-template-columns: minmax(0, 1fr) max-content; gap: .25rem .8rem; }
-.corpo__lateral .barras a { text-decoration-color: transparent; }
-.corpo__lateral .barras a:hover { text-decoration-color: currentColor; }
-.corpo__lateral .barras .trilho { grid-column: 1 / -1; grid-row: 2; height: .35rem; border: 0; }
-.corpo__lateral .barras__n { grid-area: 1 / 2; }
 @media (max-width: 759px) {
   .abertura { grid-template-columns: minmax(0, 1fr); }
   .atlas { padding: 1rem 1.15rem; }
@@ -793,6 +802,11 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
   .miolo a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; word-break: break-all; }
   .grade, .corpo { display: block; }
   .grade > .painel, .corpo .painel { margin: 0 0 .75rem; }
+  .barras li { border-color: #bbb; }
+  .barras a { color: #000; }
+  .barras__rotulo { text-decoration: none; }
+  .barras .trilho { background: #e6e6e6; box-shadow: none; }
+  .barras .barra { background: #000; box-shadow: none; }
 }
 
 /* Empresas com a busca primeiro (filtros da fila recolhidos) e bloco "Para a triagem" da ficha, com o órgão citado. */
