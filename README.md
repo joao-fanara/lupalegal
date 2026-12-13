@@ -216,6 +216,18 @@ filtro. Campo não lido é vazio, nunca zero; texto não vira fórmula.
 
 ---
 
+## Relatório executivo (opcional)
+
+O painel também gera um anexo executivo em PowerPoint e planilha de fontes, a partir dos agregados do score, para quem não vai abrir a tela. Ele **não usa nome, CNPJ, CPF nem detalhe de fator**: os casos aparecem como "Empresa A", "Empresa B". O anexo é derivado do painel e não substitui a ficha, o SEI nem a análise dos autos.
+
+```bash
+python tools/deck_triagem.py --render --data 2026-12-13
+```
+
+A primeira execução pede `uvx` e baixa o renderizador [hire-your-mck](https://github.com/brianlee0113/hire-your-mck) 1.4.0 (MIT). Saídas em `relatorios/`, fora do git. Uso, limites e conferência: [docs/relatorios.md](docs/relatorios.md).
+
+---
+
 ## Como está organizado
 
 ```
@@ -239,6 +251,7 @@ dia, e repositório não é lugar para isso.
 | [REQUIREMENTS.md](REQUIREMENTS.md) | o que o produto faz, para quem, sob quais regras |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | como está construído hoje, e só depois o pretendido |
 | [STEPS.md](STEPS.md) | em que ponto estamos e o que vem a seguir |
+| [docs/relatorios.md](docs/relatorios.md) | o anexo executivo em PPTX: o que entra, o que não entra e como conferir |
 
 ---
 

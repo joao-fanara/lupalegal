@@ -6,6 +6,14 @@
 
 **Consequências.** A grade de três colunas sai da abertura: as peças internas continuam `.painel`, agora empilhadas dentro de cada etapa. `pn_minutas` deixa a abertura e fecha a etapa 07. As sanções sobem para a etapa das fontes (03) e o bloco de sócio em comum com empresa sancionada fica na etapa das relações (04), como no wireframe. A ausência de fator virou uma explicação única, `pn_sem_sinal()` em `_pecas.php`, usada na ficha da empresa, na ficha do contrato e no resumo copiável. A ficha pública `/empresas/...` não participa. Trava: `tests/provar_painel_http.php` (ordem, copy e links) e `tests/test_narrativa_css.py` (seletores, impressão e ausência de reordenação por breakpoint).
 
+## Relatório executivo do painel — 13/12/2026
+
+**AD-REL-1. Exportador offline, sem dependência de runtime.** `tools/deck_triagem.py` lê o cache do score (`Empresas::riscosEmCache()`) e monta um spec 0.1 do [hire-your-mck](https://github.com/brianlee0113/hire-your-mck); o PPTX e o XLSX saem do `uvx hire-your-mck==1.4.0` (MIT), fora do servidor e fora do CI. Nenhuma classe, rota ou tela do painel muda, e o site não passa a depender de Python ou de PowerPoint.
+
+**Privacidade por construção.** O agregado descarta `nome`, `cnpj`, `raiz`, `orgaos`, `unidades_siga`, `primeira`, o detalhe de `fatores`, `descartados`, `em_duvida` e `perguntas`; os casos viram letras. Antes de gravar, o exportador recusa CNPJ de 14 dígitos, CPF mascarado e nomes de empresa que tenham vazado, e o teste usa dados sentinela para provar o descarte. A saída fica em `relatorios/`, ignorada pelo git.
+
+**Travas.** O `check` do formato (0 falhas, 0 avisos no piloto) e `tests/test_deck_triagem.py` + `--autoteste` (contas, pesos lidos do PHP, pseudônimos e privacidade). O renderizador não entra no CI: sem `uvx`, o spec continua sendo gravado e o comando explica o que falta.
+
 ## Navegação investigativa — 12/12/2026
 
 AD-NAR-6. Preservar a cena pública sem dados e associar um details nativo. Na sessão, reutilizar Mapa::visao e pn_mapa_svg em modo compacto com uma única cor, sem escala de risco. O formulário GET leva à camada sedes e à âncora municipio.

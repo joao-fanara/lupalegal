@@ -51,3 +51,6 @@ id_ed25519*
 
 # A reextracao das leis, como o extraido, se refaz dos PDFs: fica fora do git
 /extraido-leis/
+
+# Relatorios executivos gerados (PPTX + planilha de fontes): derivados do painel, com data.
+/relatorios/

@@ -1,0 +1,80 @@
+{
+  "v": {
+    "itens": [
+      {
+        "raiz": "11111111",
+        "cnpj": "11111111000111",
+        "nome": "EMPRESA SENTINELA ALFA LTDA",
+        "pontos": 55,
+        "nivel": "alto",
+        "valor": 5000000.0,
+        "contratos_siga": 2,
+        "fatores": {
+          "fracionamento": "PESSOA SENTINELA assinou 3 dispensas",
+          "sancao_vigente": "Impedimento em 01/05/2025 (SES)",
+          "valor_alto": "R$ 5.000.000,00 em 2 contratos"
+        }
+      },
+      {
+        "raiz": "22222222",
+        "cnpj": "22222222000122",
+        "nome": "EMPRESA SENTINELA BETA LTDA",
+        "pontos": 33,
+        "nivel": "medio",
+        "valor": 3000000.0,
+        "contratos_siga": 1,
+        "fatores": {
+          "fracionamento": "três dispensas na mesma unidade",
+          "situacao": "situação baixada desde 01/02/2026"
+        }
+      },
+      {
+        "raiz": "33333333",
+        "cnpj": "33333333000133",
+        "nome": "EMPRESA SENTINELA GAMA LTDA",
+        "pontos": 28,
+        "nivel": "medio",
+        "valor": 2000000.0,
+        "contratos_siga": 1,
+        "fatores": {
+          "sancao_vigente": "Suspensão em 10/03/2025 (Prefeitura)",
+          "heterogeneo": "objetos muito diferentes"
+        }
+      },
+      {
+        "raiz": "44444444",
+        "cnpj": "44444444000144",
+        "nome": "EMPRESA SENTINELA DELTA LTDA",
+        "pontos": 22,
+        "nivel": "baixo",
+        "valor": 1000000.0,
+        "contratos_siga": 1,
+        "fatores": {
+          "fracionamento": "duas dispensas no mesmo ano",
+          "situacao": "situação inapta",
+          "contato_mesmo_orgao": "mesmo endereço de outra contratada"
+        }
+      },
+      {
+        "raiz": "55555555",
+        "cnpj": "55555555000155",
+        "nome": "EMPRESA SENTINELA EPSILON LTDA",
+        "pontos": 15,
+        "nivel": "baixo",
+        "valor": 500000.0,
+        "contratos_siga": 1,
+        "fatores": {
+          "heterogeneo": "objetos muito diferentes; CPF ***123456** no detalhe"
+        }
+      }
+    ],
+    "total": 40,
+    "excluidas_publicas": 2,
+    "calculado": "2026-12-13",
+    "fontes": {
+      "Receita": "2026-10",
+      "SIGA": "2026-11-30",
+      "Diário": "2026-12-12"
+    }
+  }
+}
