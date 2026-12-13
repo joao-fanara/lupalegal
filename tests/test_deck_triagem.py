@@ -17,6 +17,15 @@ _spec.loader.exec_module(deck)
 FIXTURE = RAIZ / "tests" / "fixtures" / "riscos_deck.json"
 
 
+def _dados(itens):
+    return {"itens": itens, "total": len(itens), "calculado": "2026-12-13", "fontes": {}}
+
+
+def _item(nivel, pontos, fatores):
+    return {"raiz": "99999999", "cnpj": "99999999000199", "nome": "EMPRESA TESTE",
+            "nivel": nivel, "pontos": pontos, "valor": 1.0, "fatores": fatores}
+
+
 class Exportador(unittest.TestCase):
     def setUp(self):
         self.pesos = deck.ler_pesos()
@@ -83,6 +92,41 @@ class Exportador(unittest.TestCase):
 
     def test_autoteste_da_linha_de_comando(self):
         self.assertEqual(deck.main(["--autoteste"]), 0)
+
+    def test_fila_de_uma_empresa_nao_quebra_gramatica(self):
+        ag = deck.agregar(_dados([_item("alto", 30, {"fracionamento": "x"})]), self.pesos)
+        spec = deck.montar_spec(ag, "2026-12-13")
+        titulo = spec["slides"][2]["lead_message"]["text"]
+        self.assertNotIn("1 empresas", titulo)
+        self.assertNotIn("0 delas", titulo)
+        captions = [i["caption"] for i in spec["slides"][2]["body"]["items"]]
+        self.assertIn("empresa na fila", captions)
+        self.assertIn("empresa no nível alto", captions)
+        self.assertEqual(deck.validar(spec, ag), [])
+
+    def test_fila_sem_nivel_alto_ajusta_titulo_e_destaques(self):
+        itens = [
+            _item("medio", 30, {"fracionamento": "x"}),
+            _item("baixo", 10, {"situacao": "y"}),
+        ]
+        ag = deck.agregar(_dados(itens), self.pesos)
+        spec = deck.montar_spec(ag, "2026-12-13")
+        self.assertIn("nenhuma está no nível alto", spec["slides"][2]["lead_message"]["text"])
+        levels = spec["slides"][3]
+        self.assertEqual(levels["body"]["highlight"], levels["lead_message"]["highlights"])
+        self.assertEqual(deck.validar(spec, ag), [])
+
+    def test_todos_no_mesmo_nivel_nao_inventa_divisao(self):
+        ag = deck.agregar(_dados([_item("baixo", 10, {"situacao": "y"}) for _ in range(3)]), self.pesos)
+        spec = deck.montar_spec(ag, "2026-12-13")
+        titulo = spec["slides"][3]["lead_message"]["text"]
+        self.assertIn("Todas as 3 empresas", titulo)
+        self.assertEqual(spec["slides"][3]["body"]["highlight"], ["Baixo"])
+        self.assertEqual(deck.validar(spec, ag), [])
+
+    def test_fila_sem_fator_positivo_falha_com_mensagem(self):
+        with self.assertRaises(SystemExit):
+            deck.agregar(_dados([_item("baixo", 0, {"valor_alto": "contexto"})]), self.pesos)
 
 
 if __name__ == "__main__":

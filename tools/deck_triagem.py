@@ -177,6 +177,8 @@ def agregar(dados: dict, pesos: dict[str, dict], max_fatores: int = 6, max_casos
             + ", ".join(sorted(desconhecidos)),
             file=sys.stderr,
         )
+    if not fatores:
+        raise SystemExit("a fila não tem nenhum fator com peso maior que zero; nada a relatar")
 
     top = sorted(
         fatores.items(),
@@ -203,6 +205,10 @@ def agregar(dados: dict, pesos: dict[str, dict], max_fatores: int = 6, max_casos
         "contexto": sum(contexto.values()),
         "casos": casos,
     }
+
+
+def _pl(n: int, um: str, varios: str) -> str:
+    return f"{n} {um if n == 1 else varios}"
 
 
 def _ponto(ref: str) -> dict:
@@ -251,6 +257,64 @@ def montar_spec(ag: dict, data: str | None = None, arquivo_cache: str = "") -> d
         f"{destaques[0]} e {destaques[1].lower()} concentram os fatores da fila"
         if len(destaques) == 2 else "Poucos fatores concentram a fila"
     )
+
+    # Títulos gramaticais também para fila de uma empresa, ou sem um dos níveis.
+    n, alto, medio, baixo = ag["n_empresas"], ag["n_alto"], ag["n_medio"], ag["n_baixo"]
+    if n == 1:
+        nivel_unico = "alto" if alto else ("medio" if medio else "baixo")
+        titulo_fila = f"A única empresa na fila está no nível {NIVEIS[nivel_unico].lower()}"
+        nums_fila = []
+        titulo_niveis = titulo_fila
+        nums_niveis = []
+        destaques_niveis = [NIVEIS[nivel_unico]]
+    else:
+        if alto == 0:
+            titulo_fila = f"A fila reúne {n} empresas e nenhuma está no nível alto"
+            nums_fila = [{"text": str(n), "data_ref": "n_empresas"}]
+        elif alto == 1:
+            titulo_fila = f"A fila reúne {n} empresas, e 1 delas exige prioridade máxima"
+            nums_fila = [{"text": str(n), "data_ref": "n_empresas"}, {"text": "1", "data_ref": "n_alto"}]
+        else:
+            titulo_fila = f"A fila reúne {n} empresas, e {alto} delas exigem prioridade máxima"
+            nums_fila = [{"text": str(n), "data_ref": "n_empresas"}, {"text": str(alto), "data_ref": "n_alto"}]
+
+        if alto == 0 and medio == 0:
+            titulo_niveis = f"Todas as {n} empresas da fila estão no nível baixo"
+            nums_niveis = [{"text": str(n), "data_ref": "n_empresas"}]
+            destaques_niveis = ["Baixo"]
+        elif alto == 0 and baixo == 0:
+            titulo_niveis = f"Todas as {n} empresas da fila estão no nível médio"
+            nums_niveis = [{"text": str(n), "data_ref": "n_empresas"}]
+            destaques_niveis = ["Médio"]
+        elif medio == 0 and baixo == 0:
+            titulo_niveis = f"Todas as {n} empresas da fila estão no nível alto"
+            nums_niveis = [{"text": str(n), "data_ref": "n_empresas"}]
+            destaques_niveis = ["Alto"]
+        elif baixo == 0:
+            titulo_niveis = f"A fila se divide entre {alto} no nível alto e {medio} no médio"
+            nums_niveis = [{"text": str(alto), "data_ref": "n_alto"}, {"text": str(medio), "data_ref": "n_medio"}]
+            destaques_niveis = ["Alto", "Médio"]
+        elif alto == 0:
+            titulo_niveis = f"A fila se divide entre {medio} no nível médio e {baixo} no baixo"
+            nums_niveis = [{"text": str(medio), "data_ref": "n_medio"}, {"text": str(baixo), "data_ref": "n_baixo"}]
+            destaques_niveis = ["Médio", "Baixo"]
+        elif medio == 0:
+            titulo_niveis = f"A fila se divide entre {alto} no nível alto e {baixo} no baixo"
+            nums_niveis = [{"text": str(alto), "data_ref": "n_alto"}, {"text": str(baixo), "data_ref": "n_baixo"}]
+            destaques_niveis = ["Alto", "Baixo"]
+        else:
+            titulo_niveis = f"O nível baixo domina a fila, com {baixo} das {n} empresas"
+            nums_niveis = [{"text": str(baixo), "data_ref": "n_baixo"}, {"text": str(n), "data_ref": "n_empresas"}]
+            destaques_niveis = ["Baixo"]
+
+    if n == 1:
+        texto1 = "A fila tem uma única empresa com indício"
+    elif alto == 0:
+        texto1 = f"A fila reúne {n} empresas com indício, sem nenhuma no nível alto"
+    else:
+        texto1 = f"A fila reúne {n} empresas com indício, e só uma pequena parte está no nível alto"
+    sub1 = f"{_pl(alto, 'empresa', 'empresas')} no nível alto e {medio} no médio"
+    sub2 = "O nível baixo é a maior parte da fila" if baixo else "Nenhuma empresa está no nível baixo"
     linhas = []
     for caso in ag["casos"]:
         linhas.append({
@@ -289,11 +353,11 @@ def montar_spec(ag: dict, data: str | None = None, arquivo_cache: str = "") -> d
             "exec_summary": [
                 {
                     "id": "1",
-                    "text": f"A fila reúne {ag['n_empresas']} empresas com indício, e só uma pequena parte está no nível alto",
+                    "text": texto1,
                     "supports": ["fila", "niveis"],
                     "sub_points": [
-                        {"text": f"{ag['n_alto']} empresa{'s' if ag['n_alto'] != 1 else ''} no nível alto e {ag['n_medio']} no médio", "slide_id": "fila"},
-                        {"text": "O nível baixo é a maior parte da fila", "slide_id": "niveis"},
+                        {"text": sub1, "slide_id": "fila"},
+                        {"text": sub2, "slide_id": "niveis"},
                     ],
                 },
                 {
@@ -327,25 +391,22 @@ def montar_spec(ag: dict, data: str | None = None, arquivo_cache: str = "") -> d
                 "id": "fila", "role": "content", "section_id": "fila", "status": "filled",
                 "message_type": "item", "archetype": "kpi-big-numbers", "layout": {"variant": "full"},
                 "lead_message": {
-                    "text": f"A fila reúne {ag['n_empresas']} empresas, e {ag['n_alto']} delas exige prioridade máxima",
-                    "numbers": [
-                        {"text": str(ag["n_empresas"]), "data_ref": "n_empresas"},
-                        {"text": str(ag["n_alto"]), "data_ref": "n_alto"},
-                    ],
+                    "text": titulo_fila,
+                    "numbers": nums_fila,
                     "clauses": 1,
                 },
                 "body": {"kind": "kpi", "items": [
-                    {"point": _ponto("n_empresas"), "caption": "empresas na fila", "drivers": [
+                    {"point": _ponto("n_empresas"), "caption": f"{'empresa' if n == 1 else 'empresas'} na fila", "drivers": [
                         "Só entram empresas com pelo menos um fator ativo",
                         "A base reúne contratos do Diário e do Portal de Compras",
                         "O anexo não traz nome, CNPJ nem razão social",
                     ]},
-                    {"point": _ponto("n_alto"), "caption": f"empresa{'s' if ag['n_alto'] != 1 else ''} no nível alto", "drivers": [
+                    {"point": _ponto("n_alto"), "caption": f"{'empresa' if alto == 1 else 'empresas'} no nível alto", "drivers": [
                         "Prioridade máxima de conferência",
                         "Dois ou mais tipos de sinal ou violação objetiva",
                         "O nível organiza a fila; não é conclusão",
                     ]},
-                    {"point": _ponto("n_medio"), "caption": "empresas no nível médio", "drivers": [
+                    {"point": _ponto("n_medio"), "caption": f"{'empresa' if medio == 1 else 'empresas'} no nível médio", "drivers": [
                         "Entram depois das empresas de nível alto",
                         "Um tipo de sinal, sem violação objetiva",
                         "A maior parte da fila que pede atenção",
@@ -366,17 +427,14 @@ def montar_spec(ag: dict, data: str | None = None, arquivo_cache: str = "") -> d
                     ],
                 }},
                 "lead_message": {
-                    "text": f"O nível baixo domina a fila, com {ag['n_baixo']} das {ag['n_empresas']} empresas",
-                    "numbers": [
-                        {"text": str(ag["n_baixo"]), "data_ref": "n_baixo"},
-                        {"text": str(ag["n_empresas"]), "data_ref": "n_empresas"},
-                    ],
-                    "highlights": ["Baixo"], "clauses": 1,
+                    "text": titulo_niveis,
+                    "numbers": nums_niveis,
+                    "highlights": destaques_niveis, "clauses": 1,
                 },
                 "unit_line": "**Empresas na fila por nível de risco**, número de empresas",
                 "body": {"kind": "chart", "chart_type": "bar", "categories": ["Alto", "Médio", "Baixo"],
                          "series": [{"name": "Empresas na fila", "points": [_ponto("n_alto"), _ponto("n_medio"), _ponto("n_baixo")]}],
-                         "sort": "none", "highlight": ["Baixo"], "value_format": "0",
+                         "sort": "none", "highlight": destaques_niveis, "value_format": "0",
                          "total": {"label": "Empresas na fila", "point": _ponto("n_empresas")}},
                 "rationale": "Nível é categoria ordenada; a barra mantém a leitura de cima para baixo.",
                 "footnotes": ["Nível combina pontuação e tipos de sinal; é prioridade de conferência, não conclusão.", fonte_rodape],
