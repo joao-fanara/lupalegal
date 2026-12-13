@@ -14,19 +14,19 @@
   "origem": "https://github.com/tt-a1i/archify",
   "comando": "python tools/archify_painel.py"
  },
- "revisao_do_codigo": "8ebef3b98ac25e4c2f9627bffa87d4bdf2607f17",
- "gerado_em": "2026-12-12T22:39:38-03:00",
+ "revisao_do_codigo": "d1bbb5356f1b11f88cfb7ea1f61865b517bc73dc",
+ "gerado_em": "2026-12-12T22:58:12-03:00",
  "arquivos": {
-  "painel-visao-geral.html": "6e647857599558bf975b32e1b9415334f7eb9928bf3bdfcbd0e5eed9883e4aac",
-  "painel-funcoes.html": "2896d7d69532607af58e8c76a647d6d3f1f8a78ebd0464a88b4bcce7a8b9caaf",
-  "painel-visao-geral.archify.json": "f346105cee23da705755a3d7be030f30be1653ae1d98231d2d955312eed15e15",
-  "painel-funcoes.archify.json": "a5985f7d4af7712d82a05db93cfa57d244c0b4fed8ede63a3379eaf7e74ccde5",
+  "painel-visao-geral.html": "77a56095c42a1b5204df21e4b77c762763028767e08cdfcf35c9f38ef270acbb",
+  "painel-funcoes.html": "d79c9fee392125c7791f70f56663434dc7fbc4cdde3ebb02aac31e39a1c88787",
+  "painel-visao-geral.archify.json": "7535eef3b7f9a903654b6603ef6961e8d2ccb67c9b3dabaa270e48e57540013c",
+  "painel-funcoes.archify.json": "454e47e61a2d2b193ed169bb03b3fda0275f2e0be5c71e56895c3fce69cf2da5",
   "ancoras.json": "d8448143a552bab679dcd7b0bd22303ec1af53d8b7ceb6940075bc15fab049b1",
   "pt-BR.json": "ae2713a9fad39df4e78929e2f5e95868d65d2523647cdb8952ec4f2bdedc530d"
  },
  "publicados": {
-  "archify/painel-funcoes.html": "2896d7d69532607af58e8c76a647d6d3f1f8a78ebd0464a88b4bcce7a8b9caaf",
-  "archify/painel-visao-geral.html": "6e647857599558bf975b32e1b9415334f7eb9928bf3bdfcbd0e5eed9883e4aac",
+  "archify/painel-funcoes.html": "d79c9fee392125c7791f70f56663434dc7fbc4cdde3ebb02aac31e39a1c88787",
+  "archify/painel-visao-geral.html": "77a56095c42a1b5204df21e4b77c762763028767e08cdfcf35c9f38ef270acbb",
   "cobertura.json": "a195cf351e1a0e2c563a7757850a3a9a6acebb4b74534cb140010512ddfa74b7",
   "desenhos.json": "bdba6f97ca90e2e08831a38eb3d5daf3fe308d8e4700639e361cae745a56309b",
   "docs/01-acesso.html": "f1fa1558f212f54d3b16366421c0409cd9a9e21822ff6cc9acb86c498a6fc889",
@@ -48,6 +48,6 @@
   "docs/17-coletores.html": "2fc99e84094a01a5561518e11fac578fd0d9ed1a9e75f48e6f2144456c13d305",
   "docs/leia-me.html": "5af543804c93346c034d18c38cae9e986b1413bd5605d27dfcf5799910d15d44",
   "indice.json": "5cffbc3746c830474187af56594b4fa71ff451d9acda1e2319c914fda7172a71",
-  "regras.json": "04e9eb1c50e0d0810466222da49ddb1717e0cf75849c18744e816a32b91fdd51"
+  "regras.json": "9fb0d9b814f89b6336137e981e0dac3bd899e52c7c74040f531c6794636cf2f4"
  }
 }
