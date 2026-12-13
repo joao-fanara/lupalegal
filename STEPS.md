@@ -1,5 +1,22 @@
 # Registro de mudanças
 
+## Porte do portal, segunda parte: atraso zerado — 12/12/2026
+
+O que o primeiro porte (fd0d94c) deixou de fora veio pelo mesmo método: junção de três vias por arquivo, com base no portal 3e9d5da e ponta no portal 8c00804. Entraram os coletores (natureza dos itens no PNCP, capa na extração, terceira e quarta passadas da confirmação de CNPJ, SIGA, lances, responsabilização de PJ), o teste retroativo, o módulo **Leis da ALERJ** (`/leis`, com `public/dados/leis.jsonl.gz` e o manifesto), os documentos de indícios, fluxos, medições (só agregados) e consultoria, e os gerados regenerados. O TCE-RJ e as adaptações da cópia pública ficaram com a versão deste repositório.
+
+- **Migrações novas:** 061-siga-lances (portal 057), 062-responsabilizacao-pj (portal 058), 063-responsabilizacao-sem-cgupj (portal 059). As 061 e 062 do portal são do TCE-RJ e não entram, porque aqui são as 055 e 056. `instalar.sql` regenerado.
+- **Ficaram de fora:** README, AGENTS, CLAUDE, `config.exemplo.php` e o workflow de publicação, que só tem deploy. Os hashes de commit do histórico privado em `docs/fluxos/versoes.json` viraram `null`.
+- **Privacidade:** foram tirados um link com nome de autor e as menções a hospedagem e a SSH que vinham nos arquivos novos. As fixtures de lances trazem o pregoeiro omitido.
+- **Provas:** a mesma rodada de provas, com DOERJ_PORT=3307.
+  - Verdes: `pytest`, com 580 passando e 1 falha só no Windows, por CRLF em `test_doerj_leis_relacoes`. Também verdes `provar_painel_http`, `provar_leis` (38), `provar_narrativa`, `provar_contratacoes`, `provar_lances_pares`, `provar_esquema` e os `--verificar` de fluxos, auditoria, manual e archify.
+  - Não verdes: `provar_interno_http` (CRLF do Windows), `provar_processo` e `provar_fomento` (as classes não existem em nenhum dos dois repositórios) e `provar_observatorio_http` (a rota não existe).
+- **Acessibilidade de `/leis`:** a lista, a busca e a ficha da lei foram conferidas pelo HTML cru (um `h1`, `nav`/`main`/`footer`, texto integral da lei) e no navegador com CSS e JS ligados e desligados.
+- **Pendente:**
+  - Nada rodou em Linux nem no Actions.
+  - Os casos `docs/indicios/casos/ideas-fes.md` e `f5-retroativo.md` nomeiam empresas com alegações de imprensa e precisam da revisão do usuário antes de ficarem públicos.
+  - Sem CSS, os ícones SVG do layout (`svg.icone`, sem `width`/`height`) aparecem enormes em todo o site público. Isso já acontecia antes deste porte.
+  - Arquivos já públicos antes deste porte citam o alias SSH e as pastas do servidor (`tools/doerj_ambiente.py`, `doerj_socios.py`, `linha_tempo_mensal.sh` e outros).
+
 ## Navegação investigativa — 12/12/2026
 
 NAR-3, complemento cartográfico. A cena pública abre um exemplo fictício de sede e execução. A Visão geral usa a malha de municípios da camada Sedes com links e seleção por nome. O destaque indica presença. Sem sedes localizadas, o mapa mantém o contorno sem links. Conferidos o clique no exemplo e a largura da página no Chromium em 320, 390 e 1366 px. A seleção por nome e o link SVG geraram o mesmo destino municipal no teste em 390 px.
