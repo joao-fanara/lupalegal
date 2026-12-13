@@ -34,6 +34,8 @@ def test_ficha_tem_etapas_narrativas_com_layout_linear_e_impressao():
 def test_fatores_tem_medida_de_leitura_e_acoes_em_linha():
     """O box Score e fatores não vira uma parede de texto: detalhe com medida e ações na mesma faixa."""
     assert ".fator__topo" in CSS
+    assert re.search(r"\.fator__nome\s*\{\s*color:\s*var\(--marca-lima\)", CSS)
+    assert 'html[data-tema="claro"] .fator__nome' in CSS
     assert re.search(r"\.fator__detalhe\s*\{[^}]*max-width:\s*78ch", CSS, re.S)
     assert re.search(r"\.fator__acoes\s*\{[^}]*display:\s*flex", CSS, re.S)
     assert re.search(r"\.fator__acoes > details\[open\]\s*\{[^}]*flex-basis:\s*100%", CSS, re.S)

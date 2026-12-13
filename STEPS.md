@@ -10,7 +10,7 @@ A frase `sem sinal nesta pergunta` saiu da ficha da empresa, da ficha do contrat
 
 **Publicação.** Código público em `origin/main` (`925516a` de infraestrutura já pendente, `be2e61e` e `e6384c9`). A produção em lupalegal.rio é operada pelo repositório privado e pelo servidor (registro de 12/12/2026); este checkout não tem workflow nem credencial de deploy, então a publicação feita aqui é a do código público, não a do site. O manual 1.41 e a auditoria regenerada seguem no mesmo envio.
 
-**Ajuste visual (13/12/2026).** O box "Score e fatores" foi aliviado: nome, peso e fonte numa faixa, detalhe com medida de leitura e ações numa linha; as três perguntas viraram blocos com a resposta abaixo. Commit `8c17ea9`; sem esconder evidência e sem mudar score, fatores ou textos jurídicos.
+**Ajuste visual (13/12/2026).** O box "Score e fatores" foi aliviado: nome, peso e fonte numa faixa, detalhe com medida de leitura e ações numa linha; as três perguntas viraram blocos com a resposta abaixo. Commit `8c17ea9`; sem esconder evidência e sem mudar score, fatores ou textos jurídicos. Em 13/12/2026 o nome do fator passou ao verde-limão do tema escuro e ao verde escuro do tema claro (contraste 4,55:1), a pedido do usuário.
 
 ## Relatório executivo (piloto) — 13/12/2026
 
