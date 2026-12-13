@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.41**, de 13/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.42**, de 13/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -259,7 +259,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Empresas | `/painel/empresas` | Fila com retorno ao item pela ficha. Quais empresas têm mais indícios (score por empresa, Capítulo 14). Abre com a mesma busca da Visão geral (empresa, CNPJ ou número do processo) e, abaixo, "Filtrar a fila de risco" (nível, órgão e fator), recolhido e aberto só quando um desses filtros está ativo |
 | Contratos | `/painel/contratos` | Fila com retorno ao item pela ficha. Quais contratos têm mais indícios (score por contrato, Capítulo 15) |
 | Prazos críticos | `/painel/prazos` | O que vence, o que venceu, o que não tem vigência lida e o que está inconsistente na origem, em todas as pastas do Estado ou em uma pasta escolhida (Capítulo 25) |
-| Ficha da empresa | `/painel/empresa/{CNPJ ou raiz}` | Por que esta empresa está na fila. Abre pela identidade e segue sete etapas na ordem do HTML: (1) identidade; (2) por que a empresa está na fila, com o bloco "Para a triagem" (situação na Receita, sanções, órgãos contratantes com número de contratos, valor no SIGA, quantidade de fatores e de vínculos), fatores ativos, as três perguntas e as ações de resumo e impressão; (3) o que já foi encontrado nas fontes (Receita, sanções, TCE-RJ, capacidade econômica e preço de medicamento); (4) relações (grafo, vínculos, servidores com nome igual e sócio em comum com empresa sancionada); (5) composição societária (sócios, linha do tempo e doações); (6) contratações (Diário, SIGA e inexigibilidades); (7) o que conferir (minutas, o que a ficha não mostra e o aviso final). Só fatos com fonte, sem pontos nem cor de nível. `?orgao=SIGLA` (clicando na sigla do bloco) põe primeiro, com o selo "órgão citado", os contratos daquele órgão no Diário e no SIGA, sem tirar nenhum da lista; `?resumo=1` mostra o resumo de triagem de uma página (quem consultou, as bases e suas datas, o bloco, as sanções e os contratos do órgão citado ou os 10 mais recentes), sem sócios, CPF, nomes de pessoas físicas, grafo, linha do tempo nem doações, com o botão "Copiar resumo" (texto puro para o ofício ou a planilha) e a impressão em uma página. Contratos do Diário, do SIGA e a linha do tempo mostram os 10 primeiros (ou todos os do órgão citado, se forem mais) e recolhem o resto em "Ver os outros N"; a busca da página (Ctrl+F) acha o que está recolhido. "Imprimir esta ficha" leva à versão `?completa=1`, sem nada recolhido |
+| Ficha da empresa | `/painel/empresa/{CNPJ ou raiz}` | Por que esta empresa está na fila. Abre pela identidade e segue sete etapas na ordem do HTML: (1) identidade; (2) por que a empresa está na fila, com o bloco "Para a triagem" (situação na Receita, sanções, órgãos contratantes com número de contratos, valor no SIGA, quantidade de fatores e de vínculos), fatores ativos, as três perguntas e as ações de resumo e impressão; (3) o que já foi encontrado nas fontes (Receita, sanções, TCE-RJ, capacidade econômica e preço de medicamento); (4) relações (grafo, vínculos, servidores com nome igual e sócio em comum com empresa sancionada); (5) composição societária (sócios, linha do tempo e doações); (6) contratações (Diário, SIGA e inexigibilidades); (7) o que conferir (minutas, o que a ficha não mostra e o aviso final). Só fatos com fonte, sem pontos nem cor de nível. `?orgao=SIGLA` (clicando na sigla do bloco) põe primeiro, com o selo "órgão citado", os contratos daquele órgão no Diário e no SIGA, sem tirar nenhum da lista; `?resumo=1` mostra o resumo de triagem de uma página (quem consultou, as bases e suas datas, o bloco, as sanções e os contratos do órgão citado ou os 10 mais recentes), sem sócios, CPF, nomes de pessoas físicas, grafo, linha do tempo nem doações, com o botão "Copiar resumo" (texto puro para o ofício ou a planilha) e a impressão em uma página. Contratos do Diário, do SIGA e a linha do tempo mostram os 10 primeiros (ou todos os do órgão citado, se forem mais) e recolhem o resto em "Ver os outros N"; a busca da página (Ctrl+F) acha o que está recolhido. "Imprimir esta ficha" leva à versão `?completa=1`, sem nada recolhido. O grafo oferece JSON e GraphML para outros programas (18.5) |
 | Ficha do contrato | `/painel/contrato` | Por que este contrato está na fila: fatores, histórico de aditivos, processo no SEI, publicação no PNCP |
 | Órgãos | `/painel/orgaos` e `/painel/orgao/{pasta}` | Quanto cada pasta está exposta a fornecedores com indício (Capítulo 20) |
 | PNCP | `/painel/pncp` | Se o órgão publicou o contrato no prazo legal (Capítulo 20) |
@@ -2285,6 +2285,17 @@ O que passa do limite vira um nó "+N". Uma empresa vinculada é um link para a 
 - **Sem concorrentes.** O vínculo que mais importa juridicamente, entre concorrentes do mesmo certame, não pode ser visto: o Diário, o SIGA e o PNCP só publicam a vencedora.
 - **Uma edição.** Os vínculos vêm da edição completa da Receita usada (2026-10); um sócio em comum que já saiu de uma das empresas aparece na linha do tempo, não como vínculo atual.
 - **Casos densos.** Com 6 sócios e 8 vinculadas, rótulos de linhas ainda se encostam na figura ampliada.
+
+### 18.5 Exportar o grafo em texto
+
+Ao lado de **Ampliar o grafo**, a ficha oferece **Baixar JSON** e **GraphML**. São duas formas de levar as mesmas relações para outro programa, sem copiar o desenho à mão.
+
+- **O que vai.** Todos os nós e arestas que o painel conhece para aquela empresa: a empresa, os sócios, as vinculadas, os órgãos contratantes, as sanções, os candidatos com doação em indício e as tomadas de contas. A exportação **não** usa o corte de 6 sócios, 8 vinculadas, 8 órgãos, 6 sanções e 4 candidatos do desenho: leva as listas completas. O nó "+N" não aparece.
+- **O que não vai.** CPF, CPF mascarado e coordenadas do desenho. O nome do sócio vai porque é o elo da relação; o resto é o que a ficha já mostra.
+- **Quem abre.** O JSON (`lupalegal.grafo/1`) serve a scripts, planilhas e qualquer programa que leia JSON. O GraphML abre em Gephi, Cytoscape, yEd e ferramentas equivalentes; para Graphviz, converta antes. Cada nó tem `id`, `tipo` e `rotulo`; cada aresta tem `de`, `para`, `tipo` e `rotulo`.
+- **Sessão e LGPD.** O download exige a mesma sessão do painel. O nome de sócio e de candidato é dado pessoal: uso restrito à fiscalização (LGPD), como no resto da ficha. O arquivo traz o aviso de que relação é indício para verificação, não prova de irregularidade.
+
+> **Exemplo.** A ficha da fictícia Omicron Serviços exporta um JSON com o nó `empresa-...`, o nó da sócia "Pessoa A" e a aresta "sócio em comum" até a Pi Logística. No GraphML, o mesmo trio abre no Gephi com os rótulos e os tipos; o desenho pode ser reorganizado lá sem perder a relação.
 
 ## 19. Doações eleitorais
 

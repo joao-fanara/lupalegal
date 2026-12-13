@@ -1,5 +1,19 @@
 # Registro de mudanças
 
+## Grafo exportável em texto — 13/12/2026
+
+**Publicado em produção em 13/12/2026, por envio seletivo.** O grafo da ficha ganhou **Baixar JSON** e **GraphML** ao lado de "Ampliar o grafo". `app/GrafoExport.php` monta `nos` e `arestas` a partir das mesmas listas da ficha e leva as listas completas, sem o corte visual de 6/8/4; o JSON é `lupalegal.grafo/1` e o GraphML abre em Gephi, Cytoscape e yEd. A rota exige a sessão do painel e não inclui CPF nem CPF mascarado; o nome do sócio vai porque é o elo da relação. O desenho não mudou.
+
+**Provas.** `provar_painel_http.php` 281 ok (3 novos: JSON, GraphML e 403 sem sessão); no fixture, JSON com 9 nós e 7 arestas e GraphML com `<node>`/`<edge>`, sem `***`; na produção, ficha/JSON/GraphML 200 com **21 nós e 20 arestas**, sem CPF, e os dois links no HTML; manual 1.42 e auditoria regenerados; suíte completa com 576 testes (3 ignorados). O envio foi seletivo — só `GrafoExport.php` e `empresa.php` — porque a branch de deploy continua divergente (incidente abaixo).
+
+## Incidente de deploy e recuperação — 13/12/2026
+
+O primeiro deploy da ficha saiu da branch `feat/radar-pls-cti`, que estava **atrás** do código em produção, e o `rsync` enviou `app/` e `public/` inteiros. Isso sobrescreveu a home (`lupa.css`), a página de Fluxos (que já tinha o formulário em linha) e outras views do painel. A restauração manual também trocou o grupo de `public/` para `fanara87`; o Apache roda como `nobody` e passou a devolver 403 em `doerj.rio` e `lupalegal.rio`.
+
+**Recuperação.** Restaurei `app/` e `public/` do backup `20261213-0131` (o estado anterior ao primeiro deploy), devolvi a leitura/travessia de `public/` (`chmod 755` e `o+rX`) e reapliquei a ficha com merge sobre esse backup, preservando as funções novas de fila e o CSS novo. Enviei **só** `empresa.php`, `_pecas.php` e `painel.css`, não a árvore inteira. Verificado: home e `doerj.rio` 200, Fluxos 200 com `form class="filtros filtros--fluxos"` e sem o formulário antigo, ficha 200 com as sete etapas e o box novo, `lupa.css` igual ao backup, link temporário revogado.
+
+**Pendente.** Nenhuma branch do repositório privado bate com os hashes do código que estava em produção antes do deploy; `feat/radar-pls-cti` não é a fonte. **Não rodar `Publicar` dessa branch** até reconstruir a branch a partir do backup do servidor. O manual e a auditoria em produção continuam na versão do backup (descrevem a ficha antiga), e a reconciliação precisa incluí-los.
+
 ## Ficha de empresa com storytelling — 13/12/2026
 
 **Publicado no repositório público em 13/12/2026.** Commits `be2e61e` (código e testes) e `e6384c9` (manual e documentos); CI "Qualidade" `49064068077` verde. A ficha restrita de `/painel/empresa/...` passou a ser uma coluna narrativa em sete etapas, na ordem do HTML: identidade, motivo da triagem, fontes, relações, composição societária, contratações e o que conferir. A grade de três colunas saiu da abertura; cada etapa tem marcador numerado, título com `aria-labelledby` e o mesmo `painel` interno de antes, agora empilhado. As minutas saíram da abertura e fecham a etapa 07; as sanções subiram para a etapa das fontes (03); o sócio em comum com empresa sancionada ficou na etapa das relações (04), depois dos vínculos.

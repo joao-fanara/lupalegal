@@ -11,6 +11,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/_pecas.php';
 require_once __DIR__ . '/_grafo.php';
 require_once __DIR__ . '/_preco_medicamento.php';
+require_once dirname(__DIR__, 2) . '/GrafoExport.php';
 $raiz = substr($chave, 0, 8);
 $risco = null;
 $calculado = Empresas::riscosEmCache()['calculado'] ?? null;
@@ -57,6 +58,33 @@ foreach (['servidor_mesmo', 'servidor', 'ex_servidor'] as $k) {
 $sancoes = $ficha['sancoes'] ?? Empresas::sancoesDe($raiz);
 $tcerj = $ficha['tcerj'] ?? Empresas::votosTcerj($raiz);   // votos do TCE-RJ que citam o CNPJ: contexto, fora do score
 $orgao = pn_orgao_citado();   // ?orgao=SIGLA: o órgão da denúncia; vem primeiro nos contratos e marca a sigla no bloco da triagem
+$orgaosGrafo = array_count_values(array_column($ficha['contratos'] ?? [], 'entidade'));
+$dc = Empresas::doacoes($raiz, true, $cad['natureza'] ?? null, $ficha['contratos'] ?? [], $nome);
+$indDoacao = $dc['indicios'] ?? [];
+$tomadas = TomadasContas::daEmpresa($raiz);
+
+// Grafo em texto para outros programas: JSON ou GraphML. Exige a mesma sessão da ficha; não inclui CPF.
+$grafoTipo = strtolower((string) ($_GET['grafo'] ?? ''));
+if (in_array($grafoTipo, ['json', 'graphml'], true)) {
+    $modelo = GrafoExport::modelo(
+        ['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? null, 'cnpj' => $cnpj],
+        $socios, $vinculos, $sancoes, $orgaosGrafo, $indDoacao, $tomadas
+    );
+    ob_end_clean();
+    header('Cache-Control: no-store');
+    $arquivo = 'grafo-' . preg_replace('/\D/', '', $raiz);
+    if ($grafoTipo === 'json') {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $arquivo . '.json"');
+        echo GrafoExport::json($modelo);
+    } else {
+        header('Content-Type: application/graphml+xml; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $arquivo . '.graphml"');
+        echo GrafoExport::graphml($modelo);
+    }
+    return;
+}
+
 $modoResumo = ($_GET['resumo'] ?? '') === '1';
 $completa = ($_GET['completa'] ?? '') === '1';   // ficha sem recolher nada: é a versão que se imprime
 $orgaosResumo = pn_orgaos_resumo($ficha, $raiz);
@@ -312,11 +340,8 @@ $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $c
   <section class="painel painel--grafo" aria-labelledby="c-gra"><h2 id="c-gra">Grafo de relações</h2>
   <p class="apoio">O grafo organiza relações encontradas nas bases. Ele ajuda a escolher o que comparar, mas não prova controle comum, combinação ou fraude.</p>
 <?php
-$dc = Empresas::doacoes($raiz, true, $cad['natureza'] ?? null, $ficha['contratos'] ?? [], $nome);
-$indDoacao = $dc['indicios'] ?? [];
 $temCand = pn_grafo_candidatos($indDoacao) !== [];
-$tomadas = TomadasContas::daEmpresa($raiz);
-$grafoDados = [['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? null], $socios, $vinculos, $sancoes, array_count_values(array_column($ficha['contratos'] ?? [], 'entidade'))];
+$grafoDados = [['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? null], $socios, $vinculos, $sancoes, $orgaosGrafo];
 ?>
     <div class="grafo--mini"><?= pn_grafo_empresa(...$grafoDados, ...['gm', $indDoacao, false, $tomadas]) ?></div>
     <?= pn_grafo_legenda($temCand, $tomadas !== []) ?>
@@ -329,7 +354,8 @@ $grafoDados = [['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? 
 <?php endforeach; ?>
     </ul>
 <?php endif; ?>
-    <p class="grafo-acoes"><button type="button" class="botao" data-abre="grafo-grande" hidden>Ampliar o grafo</button></p>
+    <p class="grafo-acoes"><button type="button" class="botao" data-abre="grafo-grande" hidden>Ampliar o grafo</button> <a class="apoio" href="?grafo=json" download>Baixar JSON</a> <a class="apoio" href="?grafo=graphml" download>GraphML</a></p>
+    <p class="apoio">JSON e GraphML para outros programas: nós e arestas completos, sem CPF; requer sessão; uso restrito à fiscalização (LGPD).</p>
     <dialog class="grafo-dialogo" id="grafo-grande" aria-label="Grafo de relações ampliado">
       <div class="grafo-dialogo__topo"><h2>Grafo de relações de <?= e($nome) ?></h2><span class="grafo-dialogo__botoes"><button type="button" class="botao" data-reorganiza hidden>Reorganizar</button> <button type="button" class="botao" data-fecha>Fechar</button></span></div>
       <div class="grafo--grande"><?= pn_grafo_empresa(...$grafoDados, ...['gg', $indDoacao, true, $tomadas]) ?></div>

@@ -1493,7 +1493,7 @@
   "ancora": "if (!$ficha && !$risco && empty($siga['nome'])) {",
   "regra": "Chave de 8 ou 14 dígitos; a empresa precisa estar no Diário (ficha), na fila do score ou no SIGA com CNPJ de 14 dígitos.",
   "efeito": "Senão, 404 explicando a cobertura (Diário desde 2019, SIGA desde 2011).",
-  "linha": 24
+  "linha": 25
  },
  {
   "id": "FIC-02",
@@ -1504,7 +1504,7 @@
   "ancora": "$soSiga = ($risco['origem'] ?? '') === 'siga' || !$ficha;",
   "regra": "Origem 'siga' na fila, ou sem contrato lido no Diário.",
   "efeito": "A ficha avisa e mostra os contratos do SIGA.",
-  "linha": 31
+  "linha": 32
  },
  {
   "id": "FIC-03",
@@ -1526,7 +1526,7 @@
   "ancora": "if (!$risco || $valorSiga === null) {",
   "regra": "Valor e contagem vêm da fila; fora da fila, soma de todos os contratos do SIGA da raiz com CNPJ de 14 dígitos.",
   "efeito": "",
-  "linha": 66
+  "linha": 94
  },
  {
   "id": "FIC-05",
@@ -1592,7 +1592,7 @@
   "ancora": "$mostrados = array_slice($escolhidos, 0, 10);",
   "regra": "?resumo=1: até 10 contratos (só os do órgão citado, ou os mais recentes; Diário e SIGA juntos) e todas as sanções.",
   "efeito": "O texto copiável leva só a instituição de quem consultou, nunca o nome da pessoa.",
-  "linha": 97
+  "linha": 125
  },
  {
   "id": "FIC-11",
@@ -1603,7 +1603,7 @@
   "ancora": "(em recuperacao judicial|em liquidacao(?: extrajudicial)?|massa falida|falida)",
   "regra": "A razão social na Receita contém recuperação judicial, liquidação ou falência.",
   "efeito": "Aviso no topo; não é fator.",
-  "linha": 213
+  "linha": 241
  },
  {
   "id": "FIC-12",
@@ -1614,7 +1614,7 @@
   "ancora": "usort($vinculos, static fn ($x, $y) => [$y['dono'], count($y['comuns'])] <=> [$x['dono'], count($x['comuns'])]);",
   "regra": "Todos os pares da raiz no cálculo do governo inteiro (EMP-14..17).",
   "efeito": "Dono em comum primeiro, depois mais órgãos em comum.",
-  "linha": 52
+  "linha": 53
  },
  {
   "id": "FIC-13",
@@ -1625,7 +1625,7 @@
   "ancora": "foreach (['servidor_mesmo', 'servidor', 'ex_servidor'] as $k) {",
   "regra": "A seção só aparece quando o fator de servidor existe no score da empresa.",
   "efeito": "",
-  "linha": 54
+  "linha": 55
  },
  {
   "id": "FIC-14",

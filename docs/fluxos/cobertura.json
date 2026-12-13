@@ -308,6 +308,15 @@
     "FLX-01"
    ]
   },
+  "GrafoExport::graphml": {
+   "apresentacao": "serializa o grafo em GraphML para download; não decide o que entra"
+  },
+  "GrafoExport::json": {
+   "apresentacao": "serializa o grafo em JSON para download; não decide o que entra"
+  },
+  "GrafoExport::modelo": {
+   "apresentacao": "monta nós e arestas das listas já carregadas; não decide score, filtro ou casamento"
+  },
   "Interno::emCache": {
    "regras": [
     "EMP-37"

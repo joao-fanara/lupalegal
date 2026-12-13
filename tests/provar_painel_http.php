@@ -563,6 +563,17 @@ try {
     $checa('cartão: mostra a sócia e o CPF mascarado (dado privado), os fatores, as sanções e o link da ficha pública', $emp['status'] === 200 && str_contains($emp['corpo'], 'FULANA DE TAL')
         && str_contains($emp['corpo'], '***123456**') && str_contains($emp['corpo'], 'Score e fatores') && str_contains($emp['corpo'], 'Vínculos com outras contratadas') && str_contains($emp['corpo'], 'Sanções')
         && str_contains($emp['corpo'], '/empresas/29962016000167') && str_contains($emp['corpo'], 'GAMA'));
+    $gj = $req('/painel/empresa/29962016000167?grafo=json', null, $cookie);
+    $jd = json_decode($gj['corpo'], true);
+    $checa('grafo: exporta JSON com o mesmo modelo (nós, arestas, aviso; sem CPF) e exige sessão', $gj['status'] === 200
+        && is_array($jd) && ($jd['formato'] ?? '') === 'lupalegal.grafo/1' && count($jd['nos'] ?? []) >= 2 && count($jd['arestas'] ?? []) >= 1
+        && str_contains((string) ($jd['aviso'] ?? ''), 'não prova de irregularidade')
+        && !str_contains($gj['corpo'], '***') && !str_contains($gj['corpo'], 'style='));
+    $gg = $req('/painel/empresa/29962016000167?grafo=graphml', null, $cookie);
+    $checa('grafo: exporta GraphML com nós e arestas, sem CPF', $gg['status'] === 200
+        && str_contains($gg['corpo'], '<graphml') && str_contains($gg['corpo'], '<node') && str_contains($gg['corpo'], '<edge')
+        && !str_contains($gg['corpo'], '***'));
+    $checa('grafo: exportação sem sessão também é 403', $req('/painel/empresa/29962016000167?grafo=json')['status'] === 403);
     $checa('cartão: linha do tempo societária com nome e CPF mascarado, aviso de coincidência e contagem de edições', str_contains($emp['corpo'], 'Linha do tempo societária')
         && str_contains($emp['corpo'], 'Entrada de sócio: BELTRANO EVENTO DE TESTE (Sócio-Administrador)') && str_contains($emp['corpo'], 'Saída de sócio: CICLANA EVENTO DE TESTE (visto pela última vez na edição 2026-07)')
         && str_contains($emp['corpo'], 'Com uma edição só, saídas de sócios ainda não aparecem.') && !str_contains($emp['corpo'], 'style="'));

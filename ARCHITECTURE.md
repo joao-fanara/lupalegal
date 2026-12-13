@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Grafo exportável em texto — 13/12/2026
+
+**AD-NAR-8. Exportação a partir do modelo, não do SVG.** `app/GrafoExport.php` recebe as mesmas listas que a ficha já carrega (sócios, vínculos, sanções, órgãos, indícios de doação e tomadas) e devolve `nos` e `arestas`; `empresa.php?grafo=json|graphml` serializa o modelo. O desenho continua em `_grafo.php`; a exportação leva as **listas completas**, sem o corte visual de 6/8/4 nós, e não tem coordenadas. Só a sessão do painel acessa; não há CPF nem CPF mascarado, e o nome do sócio vai porque é o elo da relação. JSON no formato `lupalegal.grafo/1`; GraphML padrão para Gephi/Cytoscape/yEd. Trava: `tests/provar_painel_http.php` (JSON/GraphML, contagens, aviso, ausência de CPF e 403 sem sessão).
+
 ## Ficha de empresa com storytelling — 13/12/2026
 
 **AD-NAR-7. A narrativa é marcação e CSS; o HTML manda na ordem.** A ficha restrita continua renderizada no servidor por `app/Views/painel/empresa.php`, em sete `<section class="ficha-etapa">` com cabeçalho numerado e `aria-labelledby` apontando para o título de cada etapa. O conteúdo sai das mesmas peças de antes (`pn_bloco_triagem`, `pn_fatores`, `pn_tres_perguntas`, `pn_tcerj_secao`, `_grafo.php`, `pn_minutas`), sem cálculo novo, sem chamada nova a `Empresas::*`, sem JavaScript novo e sem mudança nos dados exibidos. A ordem é a do HTML; `painel.css` só espaça, desenha a coluna narrativa e mantém a mesma sequência no celular e na impressão.

@@ -1,5 +1,15 @@
 # REQUIREMENTS.md — Portal de Normas DOERJ
 
+## Grafo exportável em texto — 13/12/2026
+
+O grafo da ficha da empresa passa a ter uma versão de texto para outros programas, sem duplicar a regra do desenho e sem incluir CPF.
+
+| Id | Prio | Requisito | Aceite | Status |
+|---|---|---|---|---|
+| RF-NAR-14 | P1 | A ficha da empresa oferece `?grafo=json` e `?grafo=graphml`, com todos os nós e arestas que o painel conhece (sócios, vinculadas, órgãos, sanções, candidatos e tomadas), não só o recorte visual. | Teste HTTP com sessão encontra o formato `lupalegal.grafo/1`, nós e arestas, o aviso de indício e nenhum CPF; GraphML tem `<node>` e `<edge>`; sem sessão, 403. | publicado em produção em 13/12/2026 |
+
+Critério de aceitação geral: o desenho do grafo continua o mesmo; a exportação não altera score, pesos, fatores, filtros ou casamento; a rota exige sessão do painel; o JSON/GraphML não leva CPF nem CPF mascarado; as listas completas vão além do corte de 6/8/4 do desenho.
+
 ## Ficha de empresa com storytelling — 13/12/2026
 
 Reorganização editorial da ficha restrita em `/painel/empresa/...`, a partir do [wireframe de 13/12/2026](docs/ux-discovery/2026-12-13-wireframe-ficha-empresa-painel.md). **Nada aqui muda score, peso, fator, limiar, fonte, regra de casamento, permissão ou a ficha pública `/empresas/...`.**
