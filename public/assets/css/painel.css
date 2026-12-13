@@ -786,6 +786,7 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 .tabela--regras td, .tabela--regras th { vertical-align: top; }
 .tabela--regras tr:target { background: var(--veu-hover); }
 @media (min-width: 760px) { .filtros--auditoria { grid-template-columns: 1fr 2fr auto; } }
+@media (min-width: 760px) { .filtros--fluxos { grid-template-columns: minmax(0, .7fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; } }
 .auditoria__hash { font-size: .8em; overflow-wrap: anywhere; word-break: break-all; }
 /* Narrativa investigativa (RF-NAR-1 a 3): a pergunta que abre a ficha do contrato e o resumo. Nada some sem CSS: tudo é HTML comum. */
 .pergunta-triagem { border-left: var(--spacing-1, .25rem) solid var(--link); }

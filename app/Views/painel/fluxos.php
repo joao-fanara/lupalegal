@@ -28,10 +28,15 @@ ob_start();
 <h1>Fluxos de contratação</h1>
 <p>Quais fornecedores ganharam espaço no valor contratado por uma unidade? Compare a participação no valor registrado pelo SIGA e abra os instrumentos para conferir o objeto e o processo.</p>
 <p class="apoio"><?= e(data_br($periodos[0]).' a '.data_br($periodos[1]).' e '.data_br($periodos[2]).' a '.data_br($periodos[3])) ?>. Instrumentos ativos ou encerrados na carga disponível, com valor positivo e unidade informada. Os valores são contratuais.</p>
-<form class="painel" method="get"><label>Ano <select name="ano"><?php for ($a=(int)$hoje->format('Y'); $a>=2023; $a--): ?><option <?= $a===$ano?'selected':'' ?>><?= $a ?></option><?php endfor ?></select></label>
-<label>Unidade <select name="unidade"><option value="">Todas</option><?php foreach ($unidades as $u): ?><option <?= $u===$unidade?'selected':'' ?>><?= e($u) ?></option><?php endforeach ?></select></label>
-<label>Mínimo de instrumentos por par <select name="minimo"><?php foreach ([1,2,5] as $n): ?><option <?= $minimo===$n?'selected':'' ?>><?= $n ?></option><?php endforeach ?></select></label>
-<label>Ordenar por <select name="ordem"><?php foreach ($ordens as $k=>$v): ?><option value="<?= e($k) ?>" <?= $ordem===$k?'selected':'' ?>><?= e($v) ?></option><?php endforeach ?></select></label> <button class="botao">Aplicar</button></form>
+<section class="painel" aria-label="Filtrar fluxos">
+  <form class="filtros filtros--fluxos" action="/painel/fluxos" method="get">
+    <p class="campo"><label for="fx-ano">Ano</label><select id="fx-ano" name="ano"><?php for ($a=(int)$hoje->format('Y'); $a>=2023; $a--): ?><option <?= $a===$ano?'selected':'' ?>><?= $a ?></option><?php endfor ?></select></p>
+    <p class="campo"><label for="fx-unidade">Unidade</label><select id="fx-unidade" name="unidade"><option value="">Todas</option><?php foreach ($unidades as $u): ?><option <?= $u===$unidade?'selected':'' ?>><?= e($u) ?></option><?php endforeach ?></select></p>
+    <p class="campo"><label for="fx-minimo">Mínimo de instrumentos por par</label><select id="fx-minimo" name="minimo"><?php foreach ([1,2,5] as $n): ?><option <?= $minimo===$n?'selected':'' ?>><?= $n ?></option><?php endforeach ?></select></p>
+    <p class="campo"><label for="fx-ordem">Ordenar por</label><select id="fx-ordem" name="ordem"><?php foreach ($ordens as $k=>$v): ?><option value="<?= e($k) ?>" <?= $ordem===$k?'selected':'' ?>><?= e($v) ?></option><?php endforeach ?></select></p>
+    <p class="campo campo--acoes"><button type="submit" class="botao">Aplicar</button> <a href="/painel/fluxos">Limpar</a></p>
+  </form>
+</section>
 <?php if ($lista):
 $origem = $unidade ?: $lista[0]['unidade'];
 $fluxos = array_slice(array_values(array_filter($lista,static fn($r)=>$r['unidade']===$origem)),0,6);

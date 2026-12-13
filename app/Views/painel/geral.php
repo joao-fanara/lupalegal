@@ -55,7 +55,7 @@ $secundarios = [
   </div>
   <section class="atlas" aria-labelledby="g-sedes">
     <h2 id="g-sedes">Onde ficam as sedes?</h2>
-    <p class="apoio">Municípios destacados têm empresas de nível alto ou médio. A sede pode diferir do local de execução.</p>
+    <p class="apoio">Em destaque, os municípios onde fica a sede de ao menos uma empresa com risco alto ou médio. Esse risco é uma pontuação do painel que soma indícios achados em fontes públicas, como sanções e contratos sem licitação. Ela indica o que conferir primeiro e não prova irregularidade (<a href="/painel/como-funciona#cf-glos">como a pontuação é calculada</a>). A empresa pode ter sede em um município e prestar o serviço em outro.</p>
     <?= pn_mapa_svg($mapa, 'sedes-rj', true) ?>
 <?php if ($mapa['pontos']): ?>
     <form class="escolha-sede" action="/painel/mapa#municipio" method="get">
