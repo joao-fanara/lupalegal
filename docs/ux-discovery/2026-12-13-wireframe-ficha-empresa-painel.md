@@ -2,7 +2,7 @@
 
 **Data:** 13/12/2026  
 **Escopo:** somente a ficha restrita em `/painel/empresa/...`  
-**Status:** implementado localmente em 13/12/2026; publicação pendente de confirmação  
+**Status:** publicado no repositório público em 13/12/2026; produção pelo caminho privado do servidor  
 **Responsável:** Manus AI
 
 ## Decisão recomendada
@@ -372,3 +372,4 @@ Aprovado pelo usuário em 13/12/2026 junto do plano de implementação. A implem
 - [`docs/manual-painel.md`](../manual-painel.md) — conceitos, telas, fatores e vocabulário oficial do painel.
 - [`docs/falsos-positivos.md`](../falsos-positivos.md) — regra de que sinais apontam indícios para verificação, nunca culpa.
 - [`AGENTS.md`](../../AGENTS.md) — escopo de atualização do manual e exigências de documentação e qualidade.
+
