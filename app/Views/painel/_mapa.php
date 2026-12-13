@@ -40,7 +40,7 @@ if (!function_exists('pn_mapa_url')) {
     }
 
     /** O mapa do RJ: contorno fino de todos os municípios, apagados os sem dado; os com dado são links com círculo (ou ponta de linha). */
-    function pn_mapa_svg(array $v, string $id = 'mapa'): string
+    function pn_mapa_svg(array $v, string $id = 'mapa', bool $compacto = false): string
     {
         $malha = Mapa::malha();
         $unidade = $v['meta']['unidade'];
@@ -49,7 +49,7 @@ if (!function_exists('pn_mapa_url')) {
         $f = static fn (float $n): string => (string) round($n, 1);
         $h = '<svg class="mapa-svg" viewBox="0 0 ' . $f($malha['largura']) . ' ' . $f($malha['altura']) . '" role="group" aria-labelledby="' . $id . '-t ' . $id . '-d" focusable="false">'
             . '<title id="' . $id . '-t">' . e($v['meta']['pergunta']) . '</title>'
-            . '<desc id="' . $id . '-d">Mapa do Estado do Rio de Janeiro por município. Cada município com dado é um link para a lista dele; a tabela abaixo traz os mesmos números em texto.</desc>';
+            . '<desc id="' . $id . '-d">Mapa do Estado do Rio de Janeiro por município. Cada município com dado é um link para a lista dele. ' . ($compacto ? 'Também é possível escolher pelo nome.' : 'A tabela abaixo traz os mesmos números em texto.') . '</desc>';
         foreach ($malha['municipios'] as $ibge => $m) {
             if (!isset($comDado[$ibge])) { $h .= '<path class="mun" d="' . e($m['d']) . '"/>'; }
         }
@@ -66,6 +66,11 @@ if (!function_exists('pn_mapa_url')) {
             $m = $malha['municipios'][$p['ibge']];
             $r = $v['camada'] === 'longe' ? 7 : $p['r'];
             $texto = $p['nome'] . ': ' . pn_mapa_contagem($p, $unidade, $v['niveis']);
+            if ($compacto) {
+                $h .= '<a class="mun-link" tabindex="-1" href="' . e(pn_mapa_url($v['camada'], $p['ibge'])) . '#municipio" aria-label="' . e($texto) . '"><title>' . e($texto) . '</title>'
+                    . '<path class="mun mun--dado" d="' . e($m['d']) . '"/></a>';
+                continue;
+            }
             $h .= '<a class="mun-link" href="' . e(pn_mapa_url($v['camada'], $p['ibge'])) . '#municipio" aria-label="' . e($texto) . '"><title>' . e($texto) . '</title>'
                 . '<path class="mun mun--dado' . ($selecionado === $p['ibge'] ? ' mun--sel' : '') . '" d="' . e($m['d']) . '"/>'
                 . '<circle class="ponto ponto--' . e($p['nivel']) . '" cx="' . $f($p['x']) . '" cy="' . $f($p['y']) . '" r="' . $r . '"/>'

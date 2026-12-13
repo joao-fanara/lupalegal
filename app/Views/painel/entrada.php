@@ -75,9 +75,16 @@ $fontes = [
           <p class="miudo">O link é pessoal, tem validade e pode ser revogado a qualquer momento.</p>
         </form>
       </div>
+      <div class="mapa-exemplo">
       <figure class="cena" aria-hidden="true">
         <img class="cena-fallback" src="<?= e(ativo('/assets/painel/malha-rj.svg')) ?>" alt="" width="510" height="317">
       </figure>
+      <details>
+        <summary>Onde o serviço foi prestado?</summary>
+        <p><strong>Exemplo fictício.</strong> Uma empresa de Niterói foi contratada para reformar uma escola em Petrópolis. Em qual cidade procurar o contrato?</p>
+        <p>Na camada <strong>Sedes</strong>, procure a empresa em Niterói. Na camada <strong>Execução</strong>, procure a obra em Petrópolis. Confira o endereço no contrato antes de planejar a visita.</p>
+      </details>
+      </div>
     </div>
   </section>
 

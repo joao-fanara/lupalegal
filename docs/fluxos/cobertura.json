@@ -792,6 +792,12 @@
   "pn_url_ficha": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
   },
+  "pn_item_fila": {
+   "apresentacao": "identifica o item na página para a âncora de retorno"
+  },
+  "pn_volta_fila": {
+   "apresentacao": "recompõe o link de retorno com filtros, página e âncora sem alterar a seleção"
+  },
   "pn_url_lista": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
   },

@@ -34,7 +34,7 @@ $pncp = array_values(array_filter(PncpPublicacao::doProcesso(preg_replace('/\D/'
 // Prefere o termo inicial; o processo pode ter tambem empenhos e termos de adesao.
 $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpPublicacao::TIPO))[0] ?? $pncp[0] ?? null;
 ?>
-<nav class="trilha" aria-label="Voltar"><a href="/painel/contratos">← Contratos</a></nav>
+<nav class="trilha" aria-label="Voltar"><a href="<?= e(pn_volta_fila('/painel/contratos', (string) $chave)) ?>">← Contratos</a></nav>
 <h1 class="titulo"><?= e(ucfirst((string) $c['tipo']) . ' ' . $c['numero']) ?></h1>
 <?= pn_aviso_do_get() ?>
 <?php if (!empty($c['sancao_assinatura'])): ?>

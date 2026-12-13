@@ -67,10 +67,18 @@ h3 { font-size: 1.25rem; line-height: 1.25; }
   .hero .miolo { grid-template-columns: 0.8fr 1.2fr; grid-template-rows: auto 1fr; align-items: start; gap: var(--spacing-5) var(--spacing-8); }
   .hero .miolo > .hero-texto { grid-column: 1; grid-row: 1; align-self: start; padding-top: var(--spacing-3); }
   .hero .miolo > .entra:nth-child(2) { grid-column: 1; grid-row: 2; align-self: start; }
-  .cena { grid-column: 2; grid-row: 1 / span 2; height: auto; aspect-ratio: 1.35;
+  .mapa-exemplo { grid-column: 2; grid-row: 1 / span 2; }
+  .cena { height: auto; aspect-ratio: 1.35;
     margin: 0 calc(-1 * max(var(--spacing-5), (100vw - 72rem) / 2)) 0 calc(-1 * var(--spacing-8));
     width: calc(100% + var(--spacing-8) + max(var(--spacing-5), (100vw - 72rem) / 2)); }
 }
+
+.mapa-exemplo { position: relative; min-width: 0; }
+.mapa-exemplo summary { color: var(--acento); cursor: pointer; font-weight: 700; padding: .7rem; text-align: center; }
+.mapa-exemplo summary::before { content: ""; position: absolute; inset: 0; }
+.mapa-exemplo summary:hover { text-decoration: underline; }
+.mapa-exemplo details p { position: relative; color: var(--apoio); margin: .75rem auto; max-width: 52ch; }
+.mapa-exemplo details strong { color: var(--tinta); }
 
 /* Como funciona: sem JS (ou sem movimento) é título, folha e lista, tudo visível */
 .palco { border-top: 1px solid var(--linha); padding-block: clamp(3rem, 8vw, 6rem); }

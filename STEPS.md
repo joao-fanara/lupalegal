@@ -1,5 +1,14 @@
 # Registro de mudanças
 
+## Navegação investigativa — 12/12/2026
+
+NAR-3, complemento cartográfico. A cena pública abre um exemplo fictício de sede e execução. A Visão geral usa a malha de municípios da camada Sedes com links e seleção por nome. O destaque indica presença. Sem sedes localizadas, o mapa mantém o contorno sem links. Conferidos o clique no exemplo e a largura da página no Chromium em 320, 390 e 1366 px. A seleção por nome e o link SVG geraram o mesmo destino municipal no teste em 390 px.
+
+NAR-3 e NAR-4 (P0, publicadas em produção em 12/12/2026: 14 arquivos de interface, manual e auditoria conferidos por SHA-256 no servidor, Visão geral renderizada lá; cópia anterior guardada no servidor). Entrada por tarefa, perguntas de investigação e retorno às filas. As etiquetas de filtros e a quantidade já existiam. A ficha volta à página filtrada e destaca o item pela chave se ele ainda estiver nela. O retorno vale para as filas principais, sem alterar os resultados adicionais por processo ou fora da fila. Manual 1.28. A entrada continua com noindex e nofollow por ser de acesso restrito. Fora desta etapa ficam busca unificada por objeto, histórico e mudanças de cálculo.
+
+Provas locais em 12/12/2026. Com DOERJ_PORT=3307, `php tests/provar_contratacoes.php` (415) e `php tests/provar_painel_http.php` (278). Também passaram `php tests/provar_narrativa.php` (14), menu, fluxos, auditoria, contraste e sintaxe PHP. Em `python -m pytest -q`, 446 passaram e 3 foram ignorados. Duas verificações de estabilidade do SVG do grafo falharam em uma execução simultânea à prévia e passaram na repetição isolada, sem mudança no grafo nem nas asserções respectivas. Pendente o ensaio com seis pessoas.
+
+
 O registro detalhado do desenvolvimento até 07/12/2026 ficou no repositório
 privado de origem, que guarda também a operação do servidor. Daqui em diante,
 cada mudança que vale para o projeto é registrada aqui, com a data e o que mudou
@@ -15,7 +24,7 @@ de verdade (não o que se pretendia fazer).
 
 **Fase NAR-1 (P0):** RF-NAR-1 a 4. **Fase NAR-2 (P1 parcial):** RF-NAR-5 a 7. Critério de conclusão: testes PHP e HTTP verdes, manual do painel atualizado e regenerado, página lida com JS e CSS desligados.
 
-**Pendente:** ensaio com seis pessoas (dois perfis por papel), entrada por tarefa, vínculos ligados ao item, histórico de decisões, reconciliação dos universos de sanções. A redação da pergunta C (RF-NAR-8, decisão do usuário de 12/12/2026) entrou junto.
+**Pendente:** ensaio com seis pessoas (dois perfis por papel), vínculos ligados ao item, histórico de decisões, reconciliação dos universos de sanções. A redação da pergunta C (RF-NAR-8, decisão do usuário de 12/12/2026) entrou junto.
 
 **Recomendações do estudo de UX ainda sem item no plano RF-NAR (comparação de 12/12/2026, só leitura; nem implementadas nem marcadas fora do piloto):**
 
@@ -25,7 +34,6 @@ de verdade (não o que se pretendia fazer).
 | 04, resumo da empresa | Legenda dos totais de volume, que contam universos diferentes (ex.: 43 contratos no SIGA × "10 de 92" no resumo); fonte e período quando dois órgãos têm siglas parecidas. | P1 | pendente |
 | 07, órgãos e radar | Trocar a leitura por percentil por "maior proporção entre as N pastas comparadas" e abrir os instrumentos que explicam o número. | P2 | pendente |
 | 08, PNCP e Tomada de contas | Abrir pela pergunta ("Quais instrumentos exigem conferir a publicação?") e pela fase observada. | P2 | pendente |
-| 03, listas de empresas e contratos | Mostrar o filtro ativo e a quantidade resultante, e voltar à mesma posição ao retornar da ficha. Decidir se entra em "entrada por tarefa" ou como item próprio. | P2 | pendente |
 | Apêndice, painel de qualidade | Além do rótulo (RF-NAR-7): total revisado, confirmados, descartados, inconclusivos e período. | P1 | pendente |
 
 **O que o porte trouxe junto, porque as fichas passaram a exigir.** "As três perguntas", o roteiro "Como verificar", as minutas, a regra de nível e o contrato só no SIGA; o preço de medicamento (`PrecoMedicamento`), os fatores de concorrentes ligados, capital irrisório, dispensa em série e prorrogações curtas, e o bloco de sócio em comum com empresa sancionada, com `app/indicios.json`. Migrações novas deste repositório, numeradas depois da 056: `057-pncp-natureza-itens` (portal 055), `058-siga-licitacao-participante` (portal 056) e `059-preco-medicamento` (portal 060); `instalar.sql` regenerado. Não vieram os coletores que preenchem essas tabelas (SIGA licitações, preço de medicamento, natureza dos itens do PNCP), nem a Lei da ALERJ, os lances, o teste retroativo e as análises de sócios: sem eles as tabelas ficam vazias e os fatores correspondentes não disparam até haver carga.

@@ -193,7 +193,7 @@ if ($modoResumo) {
     return;
 }
 ?>
-<nav class="trilha" aria-label="Voltar"><a href="/painel/empresas">← Empresas</a></nav>
+<nav class="trilha" aria-label="Voltar"><a href="<?= e(pn_volta_fila('/painel/empresas', (string) $raiz)) ?>">← Empresas</a></nav>
 <h1 class="titulo"><?= e($nome) ?></h1>
 <?= pn_aviso_do_get() ?>
 <p class="ficha-cnpj"><strong>CNPJ <?= $cnpj ? e(Empresas::cnpjFormatado((string) $cnpj)) : 'raiz ' . e($raiz) ?></strong>

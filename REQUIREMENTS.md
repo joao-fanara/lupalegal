@@ -1,5 +1,12 @@
 # REQUIREMENTS.md — Portal de Normas DOERJ
 
+## Navegação investigativa — 12/12/2026
+
+RF-NAR-11. O mapa da entrada abre um exemplo fictício sem consulta ao banco. Na Visão geral, o município dá acesso às empresas da camada Sedes, também por seleção textual e sem JavaScript.
+
+RF-NAR-9 e RF-NAR-10 (P0, implementados localmente). A Visão geral oferece três tarefas, incluindo “Recebi uma denúncia”, e quatro perguntas com destinos existentes. As filas de empresas e contratos explicam o recorte e permitem voltar da ficha ao item com filtros e página, inclusive sem JavaScript.
+
+
 O menu compartilhado apresenta **Fluxos** no grupo **Cruzamentos**, com o mesmo destino no desktop e no celular.
 
 ## Narrativa investigativa no painel (piloto) — 12/12/2026
@@ -19,7 +26,7 @@ Origem: [estudo de UX de 12/12/2026](docs/ux-discovery/2026-12-12-painel-narrati
 | RF-NAR-7 | P1 | Visão geral: "Contratos com indício" vira "Contratos com risco alto ou médio"; "falsos positivos registrados (ativos)" diz que é contagem de marcações em vigor, não taxa de erro. | Teste HTTP nos rótulos. | implementado e publicado em 12/12/2026 |
 | RF-NAR-8 | P0 | Pergunta C separada de preço: texto por escopo (empresa: fatia grande ou crescente da unidade; contrato: cresceu além do previsto), pergunta de preço como nota à parte, sem letra e fora da contagem, com resposta fixa "em aberto"; chaves A/B/C, mapas por fator e regra de nível intactos. Decisão do usuário de 12/12/2026 (revê a decisão 5 de 08/12/2026). | Teste: nenhum "Está caro" no painel; `perguntasDe` e níveis iguais; nota de preço na ficha e no resumo. | implementado e publicado em 12/12/2026 |
 
-**Fora deste piloto (P1 a P3 do estudo), por decisão a tomar ou dado a conferir:** entrada por tarefa (três caminhos ou seis missões; exige o ensaio com usuários), vínculo ligado ao item disputado (P2), histórico de decisões por equipe (P3; exige decidir minimização, retenção e permissões), reconciliação dos universos de sanções (384, 82, 15 e 96 na sessão do estudo; exige conferir na base de produção) e o ensaio de usabilidade com seis pessoas.
+**Fora deste piloto (P1 a P3 do estudo), por decisão a tomar ou dado a conferir:** comparar a entrada de três tarefas já implementada com a alternativa de seis missões, vínculo ligado ao item disputado (P2), histórico de decisões por equipe (P3; exige decidir minimização, retenção e permissões), reconciliação dos universos de sanções (384, 82, 15 e 96 na sessão do estudo; exige conferir na base de produção) e o ensaio de usabilidade com seis pessoas.
 
 ## Lente do controle externo (TCE-RJ como objeto de análise) — proposta em 11/12/2026
 
