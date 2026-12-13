@@ -224,7 +224,7 @@ O painel também gera um anexo executivo em PowerPoint e planilha de fontes, a p
 python tools/deck_triagem.py --render --data 2026-12-13
 ```
 
-A primeira execução pede `uvx` e baixa o renderizador [hire-your-mck](https://github.com/brianlee0113/hire-your-mck) 1.4.0 (MIT). Saídas em `relatorios/`, fora do git. Uso, limites e conferência: [docs/relatorios.md](docs/relatorios.md).
+A primeira execução pede `uvx` e baixa o renderizador [hire-your-mck](https://github.com/brianlee0113/hire-your-mck) 1.4.0 (MIT). Saídas em `relatorios/`, fora do git. Para não tirar o cache do servidor (ele tem detalhe de fator), gere o spec lá e renderize na estação com `--spec`. Uso, limites e conferência: [docs/relatorios.md](docs/relatorios.md).
 
 ---
 

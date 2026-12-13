@@ -27,9 +27,14 @@ python tools/deck_triagem.py --data 2026-12-13
 # spec + PPTX + planilha de fontes (primeira execução baixa o hire-your-mck 1.4.0)
 python tools/deck_triagem.py --data 2026-12-13 --render
 
+# renderizar um spec já gerado, sem ler o cache (útil na estação)
+python tools/deck_triagem.py --spec relatorios/deck-triagem-2026-12-13.json
+
 # conferir o exportador sem banco e sem renderizador
 python tools/deck_triagem.py --autoteste
 ```
+
+**Servidor e estação.** O cache tem detalhe de fator e não deve sair do servidor. O caminho recomendado é gerar o **spec** onde está o cache (`--data`), copiar só o JSON (agregado, sem nome, CNPJ, CPF ou detalhe) para a estação e renderizar lá com `--spec`. Assim o PowerPoint é montado longe do banco, e o dado pessoal não sai do servidor.
 
 `--cache` aponta um arquivo específico; sem ele, o mais recente de `doerj-var/cache` ou de `%TEMP%/doerj-cache`. `--saida` muda a pasta (padrão `relatorios/`, ignorada pelo git).
 

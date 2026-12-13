@@ -18,7 +18,7 @@ A frase `sem sinal nesta pergunta` saiu da ficha da empresa, da ficha do contrat
 
 **Limites.** O anexo é derivado e não é tempo real; não mede quantos casos têm processo no SEI; não conclui nada sobre empresa; e o renderizador não entra no CI (sem `uvx`, só o spec é gravado). A base do piloto é a de prova, não a de produção.
 
-**Próximo passo.** Rodar contra o cache de produção, revisar com a equipe e decidir se o formato continua. Se não acrescentar ao painel e ao manual, é descartado sem tocar no site. O site em si não muda: o anexo é offline e a saída fica em `relatorios/`.
+**Próximo passo.** Rodar contra o cache de produção, revisar com a equipe e decidir se o formato continua. Se não acrescentar ao painel e ao manual, é descartado sem tocar no site. O site em si não muda: o anexo é offline e a saída fica em `relatorios/`. Para produção, gere o **spec** no servidor (`--data`) e renderize na estação com `--spec`; o cache, que tem detalhe de fator, não sai do servidor.
 
 ## Porte do portal, segunda parte: atraso zerado — 12/12/2026
 

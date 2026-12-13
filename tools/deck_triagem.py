@@ -8,6 +8,7 @@ detalhe de fator nem qualquer texto que possa identificar pessoa ou empresa. Os 
 Uso:
     python tools/deck_triagem.py --cache <cache.json> --saida relatorios --data 2026-12-13
     python tools/deck_triagem.py --cache <cache.json> --render
+    python tools/deck_triagem.py --spec relatorios/deck-triagem-2026-12-13.json
     python tools/deck_triagem.py --autoteste
 
 O `--render` chama o renderizador externo (MIT) por `uvx hire-your-mck`; sem ele, só o `spec.json`
@@ -592,8 +593,20 @@ def main(argv=None) -> int:
     p.add_argument("--saida", default="relatorios", help="pasta de saída (padrão: relatorios/)")
     p.add_argument("--data", default=dt.date.today().isoformat(), help="data do anexo (AAAA-MM-DD)")
     p.add_argument("--render", action="store_true", help="roda check e render do hire-your-mck")
+    p.add_argument("--spec", help="renderiza um spec já gerado, sem ler o cache (para a estação, longe do banco)")
     p.add_argument("--autoteste", action="store_true", help="valida com a fixture, sem banco e sem renderizador")
     a = p.parse_args(argv)
+    if a.spec and (a.autoteste or a.cache):
+        print("--spec não combina com --autoteste nem com --cache", file=sys.stderr)
+        return 2
+    if a.spec:
+        spec_path = Path(a.spec)
+        if not spec_path.is_file():
+            print(f"spec não encontrado: {spec_path}", file=sys.stderr)
+            return 1
+        saida = Path(a.saida)
+        saida.mkdir(parents=True, exist_ok=True)
+        return renderizar(spec_path, saida)
 
     pesos = ler_pesos()
     if a.autoteste:
