@@ -320,6 +320,18 @@ try {
     $htmls[] = $ct['corpo'];
     $checa('contrato: abre com fatores, histórico, processo e link para a empresa', $urlContrato !== '' && $ct['status'] === 200 && str_contains($ct['corpo'], 'Histórico de publicações')
         && str_contains($ct['corpo'], 'Fatores') && str_contains($ct['corpo'], '/painel/empresa/') && str_contains($ct['corpo'], 'Pesquisar no SEI'));
+    $checa('contrato: seis etapas narrativas na ordem do HTML, sem a grade de três colunas',
+        str_contains($ct['corpo'], 'ficha-narrativa') && str_contains($ct['corpo'], 'Etapa 01 · Identidade do contrato')
+        && strpos($ct['corpo'], 'id="ficha-etapa-01"') < strpos($ct['corpo'], 'id="ficha-etapa-02"')
+        && strpos($ct['corpo'], 'id="ficha-etapa-02"') < strpos($ct['corpo'], 'id="ficha-etapa-03"')
+        && strpos($ct['corpo'], 'id="ficha-etapa-03"') < strpos($ct['corpo'], 'id="ficha-etapa-04"')
+        && strpos($ct['corpo'], 'id="ficha-etapa-04"') < strpos($ct['corpo'], 'id="ficha-etapa-05"')
+        && strpos($ct['corpo'], 'id="ficha-etapa-05"') < strpos($ct['corpo'], 'id="ficha-etapa-06"')
+        && strpos($ct['corpo'], 'id="k-fat"') < strpos($ct['corpo'], 'id="k-dados"')
+        && strpos($ct['corpo'], 'id="k-dados"') < strpos($ct['corpo'], 'id="k-his"')
+        && strpos($ct['corpo'], 'id="k-his"') < strpos($ct['corpo'], 'id="minutas-t"')
+        && str_contains($ct['corpo'], 'id="k-nao"') && str_contains($ct['corpo'], 'O que esta ficha não mostra')
+        && !str_contains($ct['corpo'], '<div class="grade">'));
     $checa('F3: ficha do contrato traz "Como verificar" em cada fator e as três minutas em textarea somente leitura, sem CPF',
         str_contains($ct['corpo'], '<details class="roteiro"><summary>Como verificar</summary>') && str_contains($ct['corpo'], 'Minutas para revisão') && substr_count($ct['corpo'], '<textarea') >= 3
         && substr_count($ct['corpo'], 'readonly>Minuta para revisão humana.') === 3 && !preg_match('/\*{3}\d{6}\*{2}/', $ct['corpo']));
@@ -439,7 +451,8 @@ try {
         $pmC['status'] === 200 && str_contains($pmC['corpo'], '<h2 id="k-preco-med">Preço de medicamento</h2>') && str_contains($pmC['corpo'], '<caption>') && str_contains($pmC['corpo'], '<th scope="col">Medicamento</th>')
         && substr_count($pmC['corpo'], '<th scope="row">FLUOXETINA 20 MG, comprimido</th>') === 3 && str_contains($pmC['corpo'], '3,00 vezes') && str_contains($pmC['corpo'], 'sem 5 compras no BPS')
         && str_contains($pmC['corpo'], 'R$ 3,00') && str_contains($pmC['corpo'], 'Contexto, fora do score') && str_contains($pmC['corpo'], 'UNID &lt;SO SIGA&gt;') && !str_contains($pmC['corpo'], 'UNID <SO SIGA>')
-        && strpos($pmC['corpo'], 'id="k-dados"') < strpos($pmC['corpo'], 'id="k-preco-med"') && strpos($pmC['corpo'], 'id="k-preco-med"') < strpos($pmC['corpo'], 'id="k-fat"')
+        && strpos($pmC['corpo'], 'id="k-fat"') < strpos($pmC['corpo'], 'id="k-dados"') && strpos($pmC['corpo'], 'id="k-dados"') < strpos($pmC['corpo'], 'id="k-preco-med"')
+        && strpos($pmC['corpo'], 'id="k-preco-med"') < strpos($pmC['corpo'], 'id="k-his"')
         && !preg_match('/Warning|Notice|Deprecated|Fatal error/', $pmC['corpo']));
     $checa('preço de medicamento (empresa): resumo "2 de 3 compras ... 1,5 vez ou mais", só as que destoam, coluna Contratação SIGA e a de razão 1 fora',
         $pmE['status'] === 200 && str_contains($pmE['corpo'], '<h2 id="k-preco-med">Preço de medicamento') && str_contains($pmE['corpo'], '2 de 3 compras de medicamento com comparação ficaram 1,5 vez ou mais acima da referência')

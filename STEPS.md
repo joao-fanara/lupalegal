@@ -1,5 +1,15 @@
 # Registro de mudanças
 
+## Ficha de contrato com storytelling — 13/12/2026
+
+**Publicado em produção em 13/12/2026.** A ficha restrita de `/painel/contrato?chave=...` deixou a grade de três colunas e passou a uma coluna narrativa em seis etapas, na ordem do HTML: (1) identidade do contrato; (2) por que está na fila, com pergunta e datas antes da pontuação, fatores e as três perguntas; (3) o que já foi encontrado nas fontes, com publicação/vigência e PNCP; (4) quanto custou e como se compara, com valor do SIGA e preço de medicamento; (5) o que mudou ao longo do tempo, com o histórico de publicações; (6) o que conferir agora, com minutas, limites e aviso final.
+
+A pergunta e as datas continuam antes de "de 100 pontos"; os fatores vêm antes da ficha técnica e do custo; as minutas saem do meio da página e fecham a ficha. "O que esta ficha não mostra" passa a aparecer na ficha completa, com o mesmo texto do resumo. Nada muda em score, pesos, fatores, limiares, fontes, regras de casamento, permissões ou no resumo de uma página.
+
+**Provas.** `php tests/provar_painel_http.php` 282 ok e 0 falhas, incluindo "contrato: seis etapas narrativas na ordem do HTML, sem a grade de três colunas". Conferência visual no Chromium com o fixture local: 1440 px no tema escuro e no claro, 390 px no celular e impressão, sem rolagem horizontal; as seis etapas aparecem na mesma ordem em todos. Manual 1.45 regenerado. `python -m unittest discover -s tests` 580 testes, OK (3 ignorados); `tests/test_narrativa_css.py`, `tests/test_manual_painel.py` e `tests/test_fluxos.py` 20 ok; `tools/conferir_fluxos.py` 247 regras conferidas, `tools/auditoria_painel.py --verificar` em dia e `tools/archify_painel.py --verificar` em dia.
+
+**Publicação.** Branch privada `feat/ficha-contrato-storytelling-20261213`, commit `1149eee`, a partir da branch de produção reconciliada. O `Publicar` `49157326841` rodou verde em 50 s, com backup do código anterior no servidor. Os hashes de `contrato.php` e `app/dados/manual-painel.html` batem com o servidor; o `painel.css` no servidor é o blob do commit (LF). Na ficha real de produção, as seis etapas aparecem na ordem, a pergunta vem antes da pontuação, não há grade e não há aviso de PHP; link temporário revogado. Manual de produção 1.49.
+
 ## Acabamento das barras de fatores — 13/12/2026
 
 **Publicado em produção em 13/12/2026, por envio seletivo.** As barras de "Fatores mais frequentes" (`/painel/`, `/painel/orgao/{pasta}`) deixaram de ser um bloco teal: o rótulo e o número passaram para a cor de leitura (`--tinta`), com sublinhado discreto no rótulo; a barra ficou com a cor do dado (`--ciano` a `--barra-fim`), sobre um trilho afundado. Cada fator virou uma faixa com divisória, e a linha inteira — não só o texto — é o link que filtra a fila. O número usa o separador de milhar. Nada muda em score, pesos, fatores, limiares, fontes, regras de casamento ou rotas; o gráfico só passou a separar visualmente rótulo, contagem e medida.

@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.44**, de 13/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.45**, de 13/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -261,7 +261,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Contratos | `/painel/contratos` | Fila com retorno ao item pela ficha. Quais contratos têm mais indícios (score por contrato, Capítulo 15) |
 | Prazos críticos | `/painel/prazos` | O que vence, o que venceu, o que não tem vigência lida e o que está inconsistente na origem, em todas as pastas do Estado ou em uma pasta escolhida (Capítulo 25) |
 | Ficha da empresa | `/painel/empresa/{CNPJ ou raiz}` | Por que esta empresa está na fila. Abre pela identidade e segue sete etapas na ordem do HTML: (1) identidade; (2) por que a empresa está na fila, com o bloco "Para a triagem" (situação na Receita, sanções, órgãos contratantes com número de contratos, valor no SIGA, quantidade de fatores e de vínculos), fatores ativos, as três perguntas e as ações de resumo e impressão; (3) o que já foi encontrado nas fontes (Receita, sanções, TCE-RJ, capacidade econômica e preço de medicamento); (4) relações (grafo, vínculos, servidores com nome igual e sócio em comum com empresa sancionada); (5) composição societária (sócios, linha do tempo e doações); (6) contratações (Diário, SIGA e inexigibilidades); (7) o que conferir (minutas, o que a ficha não mostra e o aviso final). Só fatos com fonte, sem pontos nem cor de nível. `?orgao=SIGLA` (clicando na sigla do bloco) põe primeiro, com o selo "órgão citado", os contratos daquele órgão no Diário e no SIGA, sem tirar nenhum da lista; `?resumo=1` mostra o resumo de triagem de uma página (quem consultou, as bases e suas datas, o bloco, as sanções e os contratos do órgão citado ou os 10 mais recentes), sem sócios, CPF, nomes de pessoas físicas, grafo, linha do tempo nem doações, com o botão "Copiar resumo" (texto puro para o ofício ou a planilha) e a impressão em uma página. Contratos do Diário, do SIGA e a linha do tempo mostram os 10 primeiros (ou todos os do órgão citado, se forem mais) e recolhem o resto em "Ver os outros N"; a busca da página (Ctrl+F) acha o que está recolhido. "Imprimir esta ficha" leva à versão `?completa=1`, sem nada recolhido. O grafo oferece JSON e GraphML para outros programas (18.5) |
-| Ficha do contrato | `/painel/contrato` | Por que este contrato está na fila: fatores, histórico de aditivos, processo no SEI, publicação no PNCP |
+| Ficha do contrato | `/painel/contrato` | Por que este contrato está na fila. Abre pela identidade e segue seis etapas na ordem do HTML: (1) identidade (empresa, órgão, objeto e processo); (2) por que está na fila, com a pergunta e as datas antes da pontuação quando há sanção na assinatura, os fatores e as três perguntas; (3) o que já foi encontrado nas fontes (publicação, instrumentos, vigência e PNCP); (4) quanto custou e como se compara (valor do SIGA e, quando houver, preço de medicamento); (5) o que mudou ao longo do tempo (histórico de publicações); (6) o que conferir agora (minutas, o que a ficha não mostra e o aviso final). Os IDs `k-fat`, `k-dados`, `k-preco-med` e `k-his` continuam nas âncoras |
 | Órgãos | `/painel/orgaos` e `/painel/orgao/{pasta}` | Quanto cada pasta está exposta a fornecedores com indício (Capítulo 20) |
 | PNCP | `/painel/pncp` | Se o órgão publicou o contrato no prazo legal (Capítulo 20) |
 | Fluxos de contratação | `/painel/fluxos` | Quais fornecedores ganharam participação na unidade, qual o valor registrado e quais instrumentos explicam a variação? Ver capítulo 26. |
@@ -1880,16 +1880,19 @@ Os fatores abaixo só olham a licitação **ligada ao contrato**: o processo do 
 - *Em palavras simples:* é como um leilão em que só uma pessoa aparece e leva o prêmio sem concorrência. Muitas vezes é porque ninguém mais vende aquilo; às vezes é porque o aviso do leilão foi pouco divulgado. O painel só diz "veio sozinho"; quem confere é o edital.
 - No contrato só do SIGA (Capítulo 15.6), os três são calculados, mas **não fazem o contrato entrar na fila**: ele continua entrando só pelos três fatores do 15.6.
 
-### 15.8 A pergunta, as datas e o resumo na ficha do contrato (12/12/2026)
+### 15.8 A pergunta, as datas e a ficha em seis etapas (12/12/2026, ampliada em 13/12/2026)
 
 #### Em palavras simples
 
 Quando um contrato tem o sinal "sancionada na assinatura", a ficha deixa de começar pela nota e começa por uma pergunta: **a restrição alcançava a empresa no dia da assinatura?** Logo abaixo vêm as datas em ordem (início da sanção, assinatura, fim da sanção, publicação), com a marca da data que o painel usou e a leitura pela outra data. É como um bilhete de quem fez a triagem: "olhe estas datas, falta ver o ato que definiu os efeitos". Nada disso muda a pontuação: é só a forma de contar a mesma história.
 
+A ficha inteira passou a seguir o mesmo roteiro, em seis passos. Pense num dossiê de obra: primeiro a capa diz qual obra é; depois o engenheiro explica por que aquela obra entrou na lista de vistoria; em seguida vêm as plantas e as medições; depois o custo; depois o diário de ocorrências, com os aditivos; e só no fim o ofício que pede os documentos. A ficha do contrato faz assim: identidade, motivo, fontes, custo, histórico e o que conferir. A vantagem é que o leitor não precisa adivinhar a ordem: cada etapa responde a uma pergunta e a seguinte só faz sentido depois da anterior.
+
 **Roteiro de uso.** (1) Leia a pergunta e as datas. (2) Veja "O que pode mudar a leitura" e "O que pedir primeiro". (3) Use **Conferir documentos** ou **Registrar por que o sinal pode não se aplicar** (o registro de dúvida existente, que não tira o fator da pontuação). (4) Abra o **Resumo para outra pessoa (1 página)** para imprimir ou copiar.
 
 #### Parte técnica
 
+- **Ordem.** A ficha usa `<section class="ficha-etapa">` de 01 a 06, com título ligado por `aria-labelledby`. A ordem é a do HTML; `painel.css` só espaça e mantém a sequência no desktop, no celular e na impressão. A pergunta e as datas continuam antes de "de 100 pontos"; os fatores vêm antes da ficha técnica e do custo; as minutas vêm depois do histórico. A grade de três colunas saiu da ficha. "O que esta ficha não mostra" entrou na ficha completa, com o mesmo texto de limites do resumo.
 - **Dado.** O item do contrato passa a levar `sancao_assinatura` (início, fim, assinatura, publicação, data-base, tipo, fonte, órgão e origem), só nos contratos com o fator. Cache antigo sem o campo: a ficha abre como antes. A versão do cálculo ganhou o tag `narrativa-1`, sem mudar pontos nem níveis.
 - **Resumo (`?resumo=1`).** Página de uma página com o texto gerado pelo painel (sem nome de pessoa física) e o texto copiável. O analista pode incluir uma **decisão** (pendente de documento, sinal afastado com justificativa, aprofundar análise) com observação de até 1000 caracteres: ela volta na própria página, rotulada como observação humana, e **nada é gravado** (sem banco, sem sessão, sem registro do conteúdo).
 - **Resumo da empresa.** Passa a dizer **por que a empresa está na fila** (cada fator, com o detalhe sem nomes de pessoas), as três perguntas e a nota de preço. Sanção sem datas diz "datas não informadas na fonte", nunca "— a —".

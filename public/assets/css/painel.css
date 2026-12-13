@@ -222,6 +222,8 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 .ficha-etapa__rotulo { margin: 0 0 .2rem; color: var(--ciano); font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .ficha-etapa__cabeca h1, .ficha-etapa__cabeca h2 { margin-bottom: .25rem; }
 .ficha-etapa__cabeca .apoio { margin: 0; max-width: 72ch; }
+.ficha-contrato__objeto { max-width: 78ch; margin: .35rem 0 .5rem; line-height: 1.55; }
+.ficha-contrato__pontos { margin: .25rem 0 .5rem; }
 
 .grade { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .grade > .painel { margin: 0; }
@@ -240,6 +242,7 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
   .ficha-etapa__numero { border-color: #555; color: #111; }
   .ficha-etapa__rotulo { color: #333; }
   .ficha-etapa > .painel { margin: 0 0 .6rem; }
+  .ficha-contrato__objeto { max-width: none; }
 }
 
 /* Indicadores da Visão geral. A legenda acompanha o valor em qualquer tema. */

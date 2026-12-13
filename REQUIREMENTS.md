@@ -1,5 +1,16 @@
 # REQUIREMENTS.md — Portal de Normas DOERJ
 
+## Ficha de contrato com storytelling — 13/12/2026
+
+Reorganização editorial da ficha restrita em `/painel/contrato?chave=...`, a partir do [wireframe de 13/12/2026](docs/ux-discovery/2026-12-13-wireframe-ficha-contrato-painel.md). **Nada aqui muda score, peso, fator, limiar, fonte, regra de casamento, permissão, o resumo de uma página ou a página pública de contratos.**
+
+| Id | Prio | Requisito | Aceite | Status |
+|---|---|---|---|---|
+| RF-NAR-15 | P1 | A ficha do contrato segue seis etapas na ordem do HTML: identidade, motivo da triagem, fontes, custo, histórico e o que conferir. A pergunta e as datas continuam acima da pontuação; os fatores vêm antes da ficha técnica e do custo; as minutas fecham a página depois do histórico. | Teste HTTP encontra `ficha-etapa-01` a `06` nessa ordem, `k-fat` antes de `k-dados` antes de `k-his`, as minutas depois do histórico e nenhuma grade de três colunas; a página lê inteira sem JavaScript e a impressão mantém a sequência. | publicado em produção em 13/12/2026 |
+| RF-NAR-16 | P1 | A ficha completa passa a mostrar "O que esta ficha não mostra" e a orientação de triagem, com o mesmo texto de limites usado no resumo; a etapa de custo diz que, sem comparação de preço, a pergunta segue em aberto. | Teste HTTP encontra `k-nao`, o texto de limites e o aviso final; a ficha não afirma regularidade pela ausência de preço. | publicado em produção em 13/12/2026 |
+
+Critério de aceitação geral: `Empresas::PESOS_CONTRATO`, `Empresas::perguntasDe`, limiares, fontes e regras de casamento ficam iguais; `_contrato_resumo.php` e a página pública de contratos não são alterados; o manual do painel acompanha a tela no mesmo commit.
+
 ## Tabela em cartões no celular — 13/12/2026
 
 As tabelas do portal, da área interna e do painel passam a virar cartões em tela estreita, sem perder o conteúdo nem a leitura sem JavaScript.
