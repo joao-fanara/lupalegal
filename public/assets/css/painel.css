@@ -296,6 +296,38 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 .fatores, .lista { margin: .5rem 0 0; padding: 0; list-style: none; display: grid; gap: .8rem; }
 .lista--fina { margin-top: .25rem; gap: .2rem; padding-left: 1rem; }
 .fatores li, .lista li { overflow-wrap: anywhere; }
+
+/* Fatores: nome, peso e fonte numa faixa; o texto numa medida de leitura; as ações numa linha. */
+.fatores { gap: 0; }
+.fatores .fator { padding: .8rem 0; border-top: 1px solid var(--filete); }
+.fatores .fator:first-child { padding-top: .1rem; border-top: 0; }
+.fator__topo { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .55rem; }
+.fator__nome { color: var(--tinta); }
+.fator__peso { padding: 0 .45rem; border: 1px solid var(--vidro-borda); border-radius: 9999px; color: var(--apoio); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.fator__fonte { color: var(--apoio); font-size: .8125rem; }
+.fator__detalhe { max-width: 78ch; margin: .3rem 0 .35rem; line-height: 1.55; }
+.fator__duvida { max-width: 78ch; margin: .25rem 0 .35rem; }
+.fator__acoes { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1rem; }
+.fator__acoes > details { margin: 0; }
+.fator__acoes > details[open] { flex-basis: 100%; }
+.fator__acoes .fundamento, .fator__acoes .roteiro, .fator__acoes .fp { margin-top: 0; }
+.fator--descartado { padding: .6rem 0; border-top: 1px solid var(--filete); }
+
+/* As três perguntas: a pergunta num bloco, a resposta abaixo e numa medida de leitura. */
+.perguntas { margin: .5rem 0 0; padding: 0; list-style: none; }
+.perguntas li { max-width: 80ch; padding: .55rem 0; border-top: 1px solid var(--filete); }
+.perguntas li:first-child { padding-top: .1rem; border-top: 0; }
+.pergunta__titulo { display: block; }
+.pergunta__resposta { display: block; margin-top: .15rem; color: var(--apoio); font-size: .9375rem; line-height: 1.5; }
+.pergunta__preco { max-width: 80ch; margin-top: .6rem; }
+@media (max-width: 759px) {
+  .fator__fonte { flex-basis: 100%; }
+  .fator__detalhe, .fator__duvida { max-width: none; }
+  .fator__acoes { gap: .15rem .75rem; }
+}
+@media print {
+  .fator__detalhe, .fator__duvida { max-width: none; }
+}
 del { color: var(--apoio); }
 .ficha-cnpj { margin: 0 0 1rem; }
 .dados { display: grid; grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr); gap: .35rem 1rem; margin: .5rem 0 0; }

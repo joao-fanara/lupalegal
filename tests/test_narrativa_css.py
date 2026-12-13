@@ -31,6 +31,16 @@ def test_ficha_tem_etapas_narrativas_com_layout_linear_e_impressao():
     assert not re.search(r"\.ficha-etapa[^{]*\{[^}]*\border:\s*-?\d", CSS, re.S)
 
 
+def test_fatores_tem_medida_de_leitura_e_acoes_em_linha():
+    """O box Score e fatores não vira uma parede de texto: detalhe com medida e ações na mesma faixa."""
+    assert ".fator__topo" in CSS
+    assert re.search(r"\.fator__detalhe\s*\{[^}]*max-width:\s*78ch", CSS, re.S)
+    assert re.search(r"\.fator__acoes\s*\{[^}]*display:\s*flex", CSS, re.S)
+    assert re.search(r"\.fator__acoes > details\[open\]\s*\{[^}]*flex-basis:\s*100%", CSS, re.S)
+    assert ".pergunta__resposta" in CSS
+    assert re.search(r"\.perguntas li\s*\{[^}]*max-width:\s*80ch", CSS, re.S)
+
+
 def test_ficha_nao_reordena_etapas_no_celular():
     """Breakpoints só ajustam espaçamento; não podem trocar a sequência investigativa."""
     blocos = re.findall(r"@media \(max-width: 759px\)\s*\{(.*?)\n\}", CSS, re.S)

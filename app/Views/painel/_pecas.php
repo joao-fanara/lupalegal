@@ -60,13 +60,14 @@ if (!function_exists('pn_nivel')) {
     {
         $pesos = Empresas::REVISAO_FATORES[$alvo];
         $resp = Empresas::perguntasDe($item['fatores'], $alvo);
-        $h = '<h3 class="subtitulo">As três perguntas</h3><ul class="lista lista--fina perguntas">';
+        $h = '<h3 class="subtitulo">As três perguntas</h3><ul class="perguntas">';
         foreach (Empresas::PERGUNTAS_TEXTO[$alvo] as $letra => $pergunta) {
-            $h .= '<li><strong>' . $letra . '. ' . e($pergunta) . '</strong> ' . ($resp[$letra]
-                ? e(implode('; ', array_map(static fn ($k) => $pesos[$k][1], $resp[$letra])))
-                : '<span class="apoio">' . e(pn_sem_sinal()) . '</span>') . '</li>';
+            $resposta = $resp[$letra]
+                ? '<span class="pergunta__resposta">' . e(implode('; ', array_map(static fn ($k) => $pesos[$k][1], $resp[$letra]))) . '</span>'
+                : '<span class="pergunta__resposta pergunta__vazio">' . e(pn_sem_sinal()) . '</span>';
+            $h .= '<li><strong class="pergunta__titulo">' . $letra . '. ' . e($pergunta) . '</strong>' . $resposta . '</li>';
         }
-        $h .= '</ul><p class="apoio"><strong>Preço:</strong> ' . e(Empresas::PERGUNTA_PRECO) . ' ' . e(Empresas::RESPOSTA_PRECO)
+        $h .= '</ul><p class="apoio pergunta__preco"><strong>Preço:</strong> ' . e(Empresas::PERGUNTA_PRECO) . ' ' . e(Empresas::RESPOSTA_PRECO)
             . ($medicamento ? ' Para medicamentos, veja a seção Preço de medicamento (contexto, fora do score).' : '') . '</p>';
         if (Empresas::nivelRisco((int) $item['pontos']) === 'alto' && $item['nivel'] === 'medio') {
             $h .= '<p class="apoio">A pontuação está na faixa alta, mas os sinais respondem a uma pergunta só: o nível fica médio até aparecer um segundo tipo de sinal.</p>';
@@ -202,18 +203,25 @@ if (!function_exists('pn_nivel')) {
         $pesos = Empresas::REVISAO_FATORES[$alvo];
         $h = '<ul class="fatores">';
         foreach ($item['fatores'] as $k => $detalhe) {
-            $h .= '<li><strong>' . e($pesos[$k][1]) . '</strong> <span class="apoio">(' . ($pesos[$k][0] > 0 ? '+' . $pesos[$k][0] : 'contexto, não soma pontos') . ')</span>: ' . e((string) $detalhe)
-                . ' <span class="apoio">[' . e($pesos[$k][2]) . ']</span>' . fundamento_html($alvo, $k) . pn_roteiro($alvo, $k, $abrir === $k);
+            $peso = $pesos[$k][0] > 0
+                ? '+' . $pesos[$k][0]
+                : (str_starts_with($pesos[$k][1], 'Contexto') ? '' : 'contexto, não soma pontos');
+            $h .= '<li class="fator"><div class="fator__topo"><strong class="fator__nome">' . e($pesos[$k][1]) . '</strong>'
+                . ($peso !== '' ? '<span class="fator__peso">' . e($peso) . '</span>' : '')
+                . '<span class="fator__fonte">' . e($pesos[$k][2]) . '</span></div>'
+                . '<p class="fator__detalhe">' . e((string) $detalhe) . '</p>';
             if (isset($item['em_duvida'][$k])) {
                 $d = $item['em_duvida'][$k];
-                $h .= ' <span class="selo">em dúvida</span> <span class="apoio">' . e((string) $d['motivo']) . ' — ' . e((string) $d['autor']) . ', ' . data_br($d['criado']) . '</span>';
-            } else {
+                $h .= '<p class="fator__duvida"><span class="selo">em dúvida</span> <span class="apoio">' . e((string) $d['motivo']) . ' — ' . e((string) $d['autor']) . ', ' . data_br($d['criado']) . '</span></p>';
+            }
+            $h .= '<div class="fator__acoes">' . fundamento_html($alvo, $k) . pn_roteiro($alvo, $k, $abrir === $k);
+            if (!isset($item['em_duvida'][$k])) {
                 $h .= pn_form_duvida($alvo, $chave, $k, $csrf);
             }
-            $h .= pn_link_ia($alvo, $chave, $k) . '</li>';
+            $h .= pn_link_ia($alvo, $chave, $k) . '</div></li>';
         }
         foreach ($item['descartados'] ?? [] as $k => $d) {
-            $h .= '<li><del><strong>' . e($pesos[$k][1]) . '</strong>: ' . e((string) $d['detalhe']) . '</del> <span class="apoio">falso positivo: '
+            $h .= '<li class="fator fator--descartado"><del><strong>' . e($pesos[$k][1]) . '</strong>: ' . e((string) $d['detalhe']) . '</del> <span class="apoio">falso positivo: '
                 . e((string) $d['motivo']) . ' — ' . e((string) $d['autor']) . ', ' . data_br($d['criado']) . '</span>' . pn_link_ia($alvo, $chave, $k) . '</li>';
         }
         return $h . '</ul>';
