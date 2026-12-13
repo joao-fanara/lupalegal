@@ -39,7 +39,7 @@ class Lite:
     def __init__(self):
         self.c = sqlite3.connect(':memory:')
         self.c.execute('CREATE TABLE pncp_compra (numero_controle TEXT PRIMARY KEY, ano, sequencial, modalidade, modalidade_nome, processo, '
-                       'processo_digitos, objeto, unidade, publicacao, abertura, encerramento, valor_estimado, valor_homologado, situacao, srp, coletado)')
+                       'processo_digitos, objeto, unidade, publicacao, abertura, encerramento, valor_estimado, valor_homologado, situacao, srp, coletado, natureza_itens, natureza_coletada)')
         self.c.execute('CREATE TABLE siga_extracao (arquivo TEXT PRIMARY KEY, data_extracao, linhas, carregado_em)')
 
     def cursor(self):
@@ -60,6 +60,9 @@ class Lite:
 
     def fetchone(self):
         return self.cur.fetchone()
+
+    def fetchall(self):
+        return self.cur.fetchall()
 
     def commit(self):
         self.c.commit()
@@ -145,6 +148,7 @@ class ReconexaoTest(TestCase):
             def executemany(self, *a): pass
             def execute(self, *a): pass
             def fetchone(self): return (0,)
+            def fetchall(self): return []
 
         class Con:
             pingou = False
@@ -155,3 +159,107 @@ class ReconexaoTest(TestCase):
 
         m.gravar(Con(), [])
         self.assertTrue(Con.pingou)
+
+
+def linha_compra(n, pub, enc, situacao='Divulgada no PNCP', abertura=None, natureza=None):
+    return (f'42498600000171-1-{n:06d}/2026', pub, abertura, enc, situacao, natureza)
+
+
+def itens(*letras):
+    return 200, json.dumps([{'materialOuServico': x} for x in letras]).encode()
+
+
+class ItensTest(TestCase):
+    def prepara(self, compras):
+        con = Lite()
+        con.c.executemany("INSERT INTO pncp_compra (numero_controle, publicacao, abertura, encerramento, situacao, natureza_itens, natureza_coletada) "
+                          "VALUES (?,?,?,?,?,?,CASE WHEN ? IS NULL THEN NULL ELSE '2026-12-01 00:00:00' END)",
+                          [(c[0], c[1], c[2], c[3], c[4], c[5], c[5]) for c in compras])
+        self.pedidos, self.dorme = [], []
+        return con
+
+    def get_de(self, respostas):
+        def get(url):
+            self.pedidos.append(url)
+            r = respostas.get(url.split('/compras/')[1].split('/')[1], itens('M'))
+            return r() if callable(r) else r
+        return get
+
+    def natureza(self, con):
+        return dict(con.c.execute('SELECT numero_controle, natureza_itens FROM pncp_compra').fetchall())
+
+    def test_dias_uteis_e_feriados_como_no_php(self):
+        d = date
+        self.assertEqual(pncp.dias_uteis(d(2026, 3, 6), d(2026, 3, 9)), 1)          # sexta a segunda
+        self.assertEqual(pncp.dias_uteis(d(2026, 3, 6), d(2026, 3, 14)), 5)
+        self.assertEqual(pncp.dias_uteis(d(2026, 3, 6), d(2026, 3, 6)), 0)
+        self.assertEqual(pncp.dias_uteis(d(2026, 4, 20), d(2026, 4, 22)), 1)        # Tiradentes
+        self.assertEqual(pncp.dias_uteis(d(2026, 4, 2), d(2026, 4, 6)), 1)          # Sexta-feira Santa 03/04
+        self.assertEqual(pncp.dias_uteis(d(2026, 6, 3), d(2026, 6, 5)), 1)          # Corpus Christi 04/06
+        self.assertEqual(pncp.dias_uteis(d(2023, 11, 17), d(2023, 11, 20)), 1)      # 20/11 só desde 2024
+        self.assertEqual(pncp.dias_uteis(d(2024, 11, 18), d(2024, 11, 22)), 3)
+        self.assertEqual(pncp.dias_uteis(d(2025, 4, 17), d(2025, 4, 21)), 0)        # Páscoa 2025: 18/04 e 21/04
+
+    def test_dias_da_compra_divulgacao_e_situacao(self):
+        f = pncp.dias_uteis_da_compra
+        self.assertEqual(f('2026-05-04 10:00:00', '2026-05-05 09:00:00', '2026-05-14 09:00:00', 'Divulgada no PNCP'), 8)   # divulgação = publicação
+        self.assertEqual(f('2026-05-06 10:00:00', '2026-05-04 09:00:00', '2026-05-14 09:00:00', 'x'), 8)                   # a mais antiga: abertura
+        self.assertIsNone(f('2026-05-04 10:00:00', None, '2026-05-14 09:00:00', 'Cancelada'))
+        self.assertIsNone(f('2026-05-04 10:00:00', None, '2026-05-14 09:00:00', 'Anulada'))
+        self.assertIsNone(f('2026-05-11 10:00:00', None, '2026-05-06 09:00:00', 'x'))
+        self.assertIsNone(f('2026-05-04 10:00:00', None, None, 'x'))
+
+    def test_selecao_8_e_9_dias_uteis_so(self):
+        con = self.prepara([linha_compra(7, '2026-05-04 10:00:00', '2026-05-13 09:00:00'),      # 7: fora
+                            linha_compra(8, '2026-05-04 10:00:00', '2026-05-14 09:00:00'),      # 8
+                            linha_compra(9, '2026-05-04 10:00:00', '2026-05-15 09:00:00'),      # 9
+                            linha_compra(10, '2026-05-04 10:00:00', '2026-05-18 09:00:00'),     # 10: fora
+                            linha_compra(11, '2026-05-04 10:00:00', '2026-05-14 09:00:00', 'Cancelada'),
+                            linha_compra(12, '2026-05-04 10:00:00', '2026-05-14 09:00:00', natureza='M'),   # já coletada
+                            linha_compra(13, '2026-05-29 10:00:00', '2026-06-11 09:00:00'),     # 29/05 a 11/06 com Corpus Christi (04/06): 8
+                            linha_compra(14, '2026-05-01 10:00:00', '2026-05-13 09:00:00')])    # 01/05 é feriado e sexta: 4 a 13/05 = 8
+        r = pncp.coletar_itens(con, self.get_de({}), self.dorme.append)
+        self.assertEqual(sorted(u.split('/compras/2026/')[1].split('/')[0] for u in self.pedidos), ['13', '14', '8', '9'])
+        self.assertEqual((r['candidatas'], r['gravadas'], r['faltam']), (4, 4, 0))
+
+    def test_m_s_ms_e_pausa_de_4_segundos(self):
+        con = self.prepara([linha_compra(8, '2026-05-04 10:00:00', '2026-05-14 09:00:00'), linha_compra(9, '2026-05-04 10:00:00', '2026-05-15 09:00:00'),
+                            linha_compra(13, '2026-05-29 10:00:00', '2026-06-11 09:00:00')])
+        pncp.coletar_itens(con, self.get_de({'8': itens('S', 'S'), '9': itens('M', 'S', 'M'), '13': itens('M')}), self.dorme.append)
+        nat = self.natureza(con)
+        self.assertEqual([nat['42498600000171-1-0000%02d/2026' % n] for n in (8, 9, 13)], ['S', 'MS', 'M'])
+        self.assertEqual(self.dorme, [4, 4])
+        self.assertTrue(all('/compras/2026/' in u and u.endswith('/itens?pagina=1&tamanhoPagina=500') and '/orgaos/42498600000171/' in u for u in self.pedidos))
+        self.assertIn('/compras/2026/8/itens', self.pedidos[0] + self.pedidos[1] + self.pedidos[2])     # sequencial sem zeros
+
+    def test_resposta_estranha_nao_grava_e_fica_para_depois(self):
+        con = self.prepara([linha_compra(n, '2026-05-04 10:00:00', '2026-05-14 09:00:00') for n in (8, 9, 10, 11, 12)])
+        ruins = {'8': (200, b'{"data": []}'), '9': (200, b'[]'), '10': (200, b'nao e json'), '11': (500, b''), '12': (200, b'[{"materialOuServico": "X"}]')}
+        r = pncp.coletar_itens(con, self.get_de(ruins), self.dorme.append)
+        self.assertEqual((r['gravadas'], r['puladas'], r['faltam']), (0, 5, 0))
+        self.assertEqual(set(self.natureza(con).values()), {None})
+        self.assertEqual(con.c.execute('SELECT COUNT(*) FROM pncp_compra WHERE natureza_coletada IS NOT NULL').fetchone()[0], 0)
+
+    def test_429_para_a_execucao(self):
+        con = self.prepara([linha_compra(n, '2026-05-04 10:00:00', '2026-05-14 09:00:00') for n in (8, 9, 10, 11)])
+        r = pncp.coletar_itens(con, self.get_de({'10': (429, b'')}), self.dorme.append)
+        self.assertEqual(len(self.pedidos), 2)          # fila do mesmo encerramento: 11, 10, 9, 8; o 429 vem no segundo pedido e nada mais é pedido
+        self.assertEqual((r['parou'], r['gravadas'], r['faltam']), ('HTTP 429', 1, 3))
+
+    def test_falha_de_rede_nao_derruba(self):
+        con = self.prepara([linha_compra(8, '2026-05-04 10:00:00', '2026-05-14 09:00:00')])
+
+        def get(url):
+            raise pncp.Falha('rede: fora do ar')
+        r = pncp.coletar_itens(con, get, self.dorme.append)
+        self.assertEqual((r['parou'], r['gravadas']), ('rede: fora do ar', 0))
+
+    def test_limite_de_pedidos(self):
+        con = self.prepara([linha_compra(n, '2026-05-04 10:00:00', '2026-05-14 09:00:00') for n in range(100, 110)])
+        r = pncp.coletar_itens(con, self.get_de({}), self.dorme.append, limite=3)
+        self.assertEqual((len(self.pedidos), r['gravadas'], r['faltam']), (3, 3, 7))
+
+    def test_recarga_do_mes_preserva_a_natureza(self):
+        con = self.prepara([linha_compra(8, '2026-03-02 10:00:00', '2026-03-10 09:00:00', natureza='S')])
+        pncp.gravar(con, [compra(8, dataPublicacaoPncp='2026-03-02T10:00:00', dataEncerramentoProposta='2026-03-10T09:00:00')])
+        self.assertEqual(self.natureza(con)['42498600000171-1-000008/2026'], 'S')

@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from tools.doerj_confirmar_cnpj import confirmar, maioria_siga, mesmo_nome
+from tools.doerj_confirmar_cnpj import anteriores_a_abertura, confirmar, maioria_siga, mesmo_nome
 
 # 11.444.777/0001-61 e 29.962.016/0001-67 são CNPJs válidos (mesma raiz = 8 primeiros dígitos).
 APROX = {'alfa comercio': '11444777000161', 'beta servicos': '29962016000167', 'gama': '39726824000189'}
@@ -80,3 +80,28 @@ class MaioriaSigaTest(TestCase):
         self.assertEqual(r['x'][0], self.A)   # 2 a 2: o menor
         r, _ = self.roda('1234', {'1': [self.A2], '2': [self.A2], '3': [self.A2], '4': [self.A]})
         self.assertEqual(r['x'][0], self.A2)
+
+
+class AnterioresAAberturaTest(TestCase):
+    LIG = {'iebas': '90000004000100'}
+
+    def test_publicado_antes_da_abertura_desfaz_com_criterio(self):
+        r = anteriores_a_abertura({'iebas': '2019-09-09'}, {'90000004': '2021-06-21'}, self.LIG)
+        self.assertEqual(r, {'iebas': 'aberta em 21/06/2021, depois da 1ª publicação do nome em 09/09/2019'})
+
+    def test_publicado_depois_da_abertura_fica(self):
+        self.assertEqual(anteriores_a_abertura({'iebas': '2022-01-01'}, {'90000004': '2021-06-21'}, self.LIG), {})
+
+    def test_sem_abertura_conhecida_fica(self):
+        self.assertEqual(anteriores_a_abertura({'iebas': '2019-09-09'}, {}, self.LIG), {})
+
+    def test_consorcio_fica_mesmo_publicado_antes_da_abertura(self):
+        r = anteriores_a_abertura({'consorcio muv': '2019-09-09'}, {'90000004': '2021-06-21'}, {'consorcio muv': '90000004000100'})
+        self.assertEqual(r, {})
+
+    def test_sem_instrumento_anterior_fica(self):
+        # só a licitação é anterior à abertura: a consulta não traz o nome em `primeiras`
+        self.assertEqual(anteriores_a_abertura({}, {'90000004': '2021-06-21'}, self.LIG), {})
+
+    def test_mesmo_dia_da_abertura_fica(self):
+        self.assertEqual(anteriores_a_abertura({'iebas': '2021-06-21'}, {'90000004': '2021-06-21'}, self.LIG), {})

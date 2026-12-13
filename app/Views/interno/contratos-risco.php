@@ -62,7 +62,7 @@ $maxFator = max([1, ...array_values($porFator)]);
 </form>
 <div class="numeros-prazo contratacoes-numeros">
 <?php foreach ($rotulo as $k => $n): ?>
-  <a class="numero-prazo" href="<?= e($link(['nivel' => $f['nivel'] === $k ? '' : $k])) ?>"<?= $f['nivel'] === $k ? ' aria-current="true"' : '' ?>><strong><?= (int)($porNivel[$k] ?? 0) ?></strong><span>risco <?= mb_strtolower($n) ?> (<?= $k === 'alto' ? '50 pontos ou mais' : ($k === 'medio' ? '25 a 49' : 'até 24') ?>)</span></a>
+  <a class="numero-prazo" href="<?= e($link(['nivel' => $f['nivel'] === $k ? '' : $k])) ?>"<?= $f['nivel'] === $k ? ' aria-current="true"' : '' ?>><strong><?= (int)($porNivel[$k] ?? 0) ?></strong><span>risco <?= mb_strtolower($n) ?> (<?= $k === 'alto' ? '50 pontos ou mais e dois tipos de sinal' : ($k === 'medio' ? '25 a 49' : 'até 24') ?>)</span></a>
 <?php endforeach; ?>
   <div class="numero-prazo"><strong><?= count($itens) ?></strong><span>contratos com algum fator, de <?= (int)$d['total'] ?> avaliados</span></div>
 </div>
@@ -82,7 +82,7 @@ $maxFator = max([1, ...array_values($porFator)]);
     <tbody>
 <?php foreach (array_slice($itens, ($pagina - 1) * 50, 50) as $i => $c): ?>
       <tr><td><?= ($pagina - 1) * 50 + $i + 1 ?></td>
-        <td><strong><?= e(ucfirst((string)$c['tipo'])) ?> <?= e((string)$c['numero']) ?></strong><br><span class="apoio"><?= e($c['orgao_nome']) ?></span>
+        <td><strong><?= e(ucfirst((string)$c['tipo'])) ?> <?= e((string)$c['numero']) ?></strong><br><span class="apoio"><?= e($c['orgao_nome']) ?></span><?= ($c['origem'] ?? 'diario') === 'siga' ? ' <span class="selo">só no SIGA</span>' : '' ?>
           <br><?= Contratacoes::processoHtml($c['processo']) ?>
           <br><span class="apoio"><?= e(mb_strimwidth((string)$c['objeto'], 0, 200, '…')) ?></span>
           <br><span class="apoio">Publicado de <?= data_br($c['primeira']) ?> a <?= data_br($c['ultima']) ?>; fim da vigência <?= data_br($c['fim']) ?>; <?= e(Contratacoes::SITUACOES[$c['situacao']] ?? $c['situacao']) ?></span></td>

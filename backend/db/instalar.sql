@@ -1867,4 +1867,76 @@ CREATE TABLE IF NOT EXISTS tcerj_evento (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
+-- ========================================================================
+-- 061-siga-lances.sql
+-- ========================================================================
+-- Propostas e lances das licitações eletrônicas do SIGA, lidos da página de detalhe de cada licitação
+-- (https://www.compras.rj.gov.br/EditaisLicitacoes/detalhar.action?idLic=N, sem login e sem CAPTCHA; o download dos anexos pede
+-- reCAPTCHA e não é usado). Não há arquivo em massa. Coletor: tools/doerj_siga_lances.py. Medição que motivou a coleta:
+-- docs/fluxos/18-medicoes.md, "Piloto dos lances do SIGA". Guarda só empresa e valor; nome de pregoeiro e de equipe de apoio da ata ficam fora.
+
+-- Controle: uma linha por licitação já tentada. 'sem_dados' = página válida sem propostas (dispensa, formato antigo); 'falha' = página
+-- inválida (200 com erro ou vazia), tentada de novo na próxima rodada. Falha nova não apaga o que já foi coletado.
+CREATE TABLE IF NOT EXISTS siga_lance_coleta (
+  id_lic INT UNSIGNED NOT NULL PRIMARY KEY COMMENT 'siga_licitacao.id',
+  coletado_em DATETIME NOT NULL,
+  situacao ENUM('ok','sem_dados','falha') NOT NULL,
+  n_propostas INT UNSIGNED NOT NULL DEFAULT 0,
+  n_lances INT UNSIGNED NOT NULL DEFAULT 0,
+  status_licitacao VARCHAR(40) DEFAULT NULL COMMENT 'Status da licitação na página, no momento da coleta',
+  KEY ix_siga_lance_coleta_situacao (situacao, coletado_em)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Uma linha por proposta ou lance. ordem = posição na página (a ordem dos lances é a cronológica). As primeiras entradas da fase
+-- 'lance' repetem a proposta de cada participante: "deu lance" = aparecer mais de uma vez na fase 'lance' do lote.
+-- raiz: casamento exato do nome (normalizado) com os participantes da MESMA licitação; sem casamento (ou nome ambíguo) = NULL.
+CREATE TABLE IF NOT EXISTS siga_lance (
+  id_lic INT UNSIGNED NOT NULL,
+  lote VARCHAR(20) NOT NULL COMMENT 'número do lote ou do item, como a página escreve',
+  fase ENUM('proposta','lance') NOT NULL,
+  ordem INT UNSIGNED NOT NULL,
+  fornecedor VARCHAR(300) NOT NULL COMMENT 'nome como está na página',
+  raiz CHAR(8) DEFAULT NULL,
+  valor DECIMAL(18,2) NOT NULL,
+  PRIMARY KEY (id_lic, lote, fase, ordem),
+  KEY ix_siga_lance_raiz (raiz)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- ========================================================================
+-- 062-responsabilizacao-pj.sql
+-- ========================================================================
+-- Processos de responsabilização de pessoa jurídica (Lei 12.846), para o rótulo de fraude (R5) do teste retroativo:
+-- docs/indicios/fontes-rotulo-fraude.md. Duas fontes: o CGU-PJ (CGUPJ.csv, só nome da empresa, sem CNPJ) e os atos do Diário
+-- (CNPJ no texto). Só empresa: nome de pessoa física nunca entra. Carga: tools/doerj_responsabilizacao.py.
+-- casamento: 'cnpj' = CNPJ no texto do ato; 'nome_unico' = o nome da fonte bate com UMA raiz da Receita; 'sem' = sem raiz.
+CREATE TABLE IF NOT EXISTS responsabilizacao_pj (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  fonte ENUM('cgu_pj','doerj') NOT NULL,
+  processo VARCHAR(60) NOT NULL COMMENT 'cgu_pj: Numero Processo; doerj: id do ato',
+  raiz CHAR(8) DEFAULT NULL,
+  nome_empresa VARCHAR(300) NOT NULL COMMENT 'razão social como na fonte; só empresa',
+  assunto VARCHAR(300) NOT NULL DEFAULT '',
+  uf CHAR(2) DEFAULT NULL,
+  data_instauracao DATE DEFAULT NULL,
+  fase VARCHAR(80) DEFAULT NULL,
+  data_fase DATE DEFAULT NULL,
+  ato_id VARCHAR(191) DEFAULT NULL COMMENT 'doerj: atos.id',
+  casamento ENUM('cnpj','nome_unico','sem') NOT NULL,
+  KEY ix_resp_pj_raiz (raiz),
+  KEY ix_resp_pj_fonte (fonte, processo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- ========================================================================
+-- 063-responsabilizacao-sem-cgupj.sql
+-- ========================================================================
+-- 063: tira da responsabilizacao_pj as linhas do CGU-PJ (fonte 'cgu_pj'), gravadas pela carga da 062.
+-- Motivo (conferido em producao em 09/12/2026): no CGUPJ.csv a coluna Entidade e o ORGAO PUBLICO que conduz o processo
+-- (Ministerio da Fazenda, Correios, Banco do Brasil, universidades), nao a empresa investigada; o arquivo nao identifica a empresa.
+-- A carga casou 927 linhas com 12 raizes, todas de orgaos publicos: a fonte nao serve como rotulo de fraude.
+-- O valor 'cgu_pj' do ENUM da 062 fica sem uso (nao se altera o ENUM de uma migracao ja aplicada).
+DELETE FROM responsabilizacao_pj WHERE fonte = 'cgu_pj';
+
+
 SET FOREIGN_KEY_CHECKS = 1;

@@ -213,7 +213,8 @@ def ja_baixado(caminho: Path) -> bool:
 
 
 def baixar(
-    inicio: date, fim: date, raiz: Path, todos: bool, intervalo: float
+    inicio: date, fim: date, raiz: Path, todos: bool, intervalo: float,
+    caderno: str | None = None,
 ) -> tuple[int, int, int]:
     io = Ioerj(intervalo=intervalo)
     gravados = pulados = falhas = 0
@@ -237,6 +238,8 @@ def baixar(
             # filtro, e --todos e o padrão gravam a Parte I com o mesmo nome.
             caminho = destino_de(raiz, quando, nome, ja_vistos)
             if not todos and not apelido(nome).startswith(PADRAO):
+                continue
+            if caderno and not (apelido(nome) == caderno or apelido(nome).startswith(caderno + '-')):
                 continue
 
             if ja_baixado(caminho):
@@ -336,6 +339,10 @@ def main() -> int:
         help="baixa todos os cadernos, e não só a Parte I e a Parte IB (Tribunal de Contas)",
     )
     p.add_argument(
+        "--caderno", default=None,
+        help="baixa só o caderno cujo apelido contém este texto (ex.: parte-ii)",
+    )
+    p.add_argument(
         "--intervalo",
         type=float,
         default=2.0,
@@ -359,7 +366,7 @@ def main() -> int:
         p.error("a data final é anterior à inicial")
 
     gravados, pulados, falhas = baixar(
-        inicio, fim, Path(o.destino), o.todos, o.intervalo
+        inicio, fim, Path(o.destino), o.todos, o.intervalo, o.caderno
     )
 
     print()

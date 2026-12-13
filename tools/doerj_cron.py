@@ -467,12 +467,20 @@ def rodar_pipeline(
         # Portal de Compras do Estado (SIGA): contratos e sanções de hoje, e o CNPJ das empresas novas pelo mesmo
         # processo. Site de fora: se falhar, a ferramenta mantém os dados anteriores e não derruba o cron.
         ("doerj_siga.py", ["--carregar", "--trabalho", contexto.trabalho / "siga"]),
+        # Licitações e participantes do SIGA (08/12/2026): carga pesada, em fatias; só roda se a última tem 6 dias ou mais.
+        ("doerj_siga_licitacoes.py", ["--carregar", "--trabalho", contexto.trabalho / "siga-licitacoes"]),
+        # Propostas e lances das licitações eletrônicas (09/12/2026): a página de detalhe de cada uma, 600 por dia, 3 s entre páginas,
+        # sem CAPTCHA. Depende da lista de licitações acima. Se o SIGA falhar, ficam os dados anteriores e o cron segue.
+        ("doerj_siga_lances.py", ["--coletar", "--limite", "600"]),
         # Confirmação de CNPJ (26/11/2026), depois do SIGA, que ela consulta: promove o aproximado confirmado pelo SIGA ou pelo
         # texto e dá ao nome sem CNPJ o CNPJ escrito no Diário em outra publicação do mesmo nome (raiz única). Sem isto, as
         # publicações novas voltavam a separar a mesma empresa em duas fichas, como os Correios.
         ("doerj_confirmar_cnpj.py", ["--aplicar"]),
         # CGU: sanções federais (CEIS e CNEP) da lista mais recente. Mesma regra: se falhar, ficam as anteriores.
         ("doerj_cgu.py", ["--carregar", "--trabalho", contexto.trabalho / "cgu"]),
+        # Responsabilização de empresas (Lei 12.846), rótulo de fraude do teste retroativo (09/12/2026): atos do Diário todo dia.
+        # Mantém os dados anteriores se falhar e não derruba o cron.
+        ("doerj_responsabilizacao.py", ["--doerj"]),
         # TCE-RJ: votos que citam o CNPJ das contratadas (contexto da ficha, fora do score), um pedido por raiz, em lotes.
         # Site de fora: se falhar, ficam os anteriores; varredura inicial de ~14,7 mil raízes leva ~25 dias a 600/dia.
         ("doerj_tcerj.py", ["--carregar", "--lote", "600", "--minutos", "25"]),

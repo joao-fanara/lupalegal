@@ -8,7 +8,7 @@ Fonte (verificada em 25/11/2026, sem login):
 https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=AAAAMMDD&dataFinal=AAAAMMDD&codigoModalidadeContratacao=N
 &cnpj=42498600000171&pagina=P&tamanhoPagina=50 ; CNPJ 42498600000171 = "ESTADO DO RIO DE JANEIRO" (administração direta e fundos).
 Limite de consultas: HTTP 429 depois de ~10 pedidos seguidos; 4 s entre pedidos e, num 429, 60 s e nova tentativa (até 3).
-Aplicar antes a migração 048.
+Aplicar antes as migrações 048 e 057 (natureza dos itens: `coletar_itens`, 200 pedidos por execução, só compras de 8 ou 9 dias úteis).
 
 200 NÃO É SUCESSO: só vale JSON com `data` (lista) e `totalPaginas`, e com todos os registros que `totalRegistros` promete.
 Mês que falha não grava nada e não apaga nada (a carga é UPSERT por numero_controle, uma transação por mês); o cron segue.
@@ -22,7 +22,8 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+import unicodedata
 from typing import Callable
 
 try:
@@ -140,8 +141,14 @@ def gravar(conexao, compras: list[dict], hoje: date | None = None) -> int:
         conexao.ping(reconnect=True)
     try:
         with conexao.cursor() as cur:
+            # REPLACE apaga e recria a linha: guarda a natureza dos itens (migração 057) e devolve depois, para não pedir tudo de novo todo dia.
+            cur.execute('SELECT numero_controle, natureza_itens, natureza_coletada FROM pncp_compra WHERE natureza_coletada IS NOT NULL')
+            natureza = {r[0]: (r[1], r[2]) for r in cur.fetchall()}
             for i in range(0, len(regs), 500):
                 cur.executemany(SQL, regs[i:i + 500])
+            volta = [(natureza[r[0]][0], natureza[r[0]][1], r[0]) for r in regs if r[0] in natureza]
+            if volta:
+                cur.executemany('UPDATE pncp_compra SET natureza_itens=%s, natureza_coletada=%s WHERE numero_controle=%s', volta)
             cur.execute('SELECT COUNT(*) FROM pncp_compra')
             total = cur.fetchone()[0]
             cur.execute('REPLACE INTO siga_extracao VALUES (%s,%s,%s,%s)', ('PNCP', (hoje or date.today()).isoformat(), total, agora))
@@ -183,6 +190,106 @@ def carregar(conexao, periodos: list[tuple[date, date]], get: Callable = http_ge
             print(f'PNCP {chave}: mantidos os dados anteriores. {erro}')
     return {'gravadas': ok, 'falhas': falhas}
 
+# Natureza dos itens (A7, docs/indicios/prazo-curto-servicos.md): pregão só de serviço exige 10 dias úteis de prazo (art. 55, II, a), não 8.
+URL_ITENS = 'https://pncp.gov.br/api/pncp/v1/orgaos/{cnpj}/compras/{ano}/{seq}/itens?pagina=1&tamanhoPagina=500'
+LIMITE_ITENS = 200
+
+
+def _feriados(ano: int) -> set[date]:
+    """Feriados nacionais, os mesmos de Empresas::feriadosNacionais (PHP): fixos, 20/11 desde 2024, Sexta-feira Santa e Corpus Christi."""
+    a, b, c = ano % 19, ano // 100, ano % 100
+    d, e, f = b // 4, b % 4, (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    mes, dia = (h + l - 7 * m + 114) // 31, (h + l - 7 * m + 114) % 31 + 1
+    pascoa = date(ano, mes, dia)
+    fixos = ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '12-25'] + (['11-20'] if ano >= 2024 else [])
+    return {date.fromisoformat(f'{ano}-{x}') for x in fixos} | {pascoa - timedelta(days=2), pascoa + timedelta(days=60)}
+
+
+def dias_uteis(de: date, ate: date) -> int:
+    """Dias úteis depois de `de` e até `ate` inclusive (sem sábado, domingo e feriado nacional), como Empresas::diasUteis."""
+    n, d = 0, de + timedelta(days=1)
+    while d <= ate:
+        if d.weekday() < 5 and d not in _feriados(d.year):
+            n += 1
+        d += timedelta(days=1)
+    return n
+
+
+def dias_uteis_da_compra(publicacao, abertura, encerramento, situacao) -> int | None:
+    """Como Empresas::diasUteisDaCompra: divulgação = a mais antiga entre publicação e abertura; cancelada, revogada, anulada ou deserta não mede."""
+    sit = unicodedata.normalize('NFD', str(situacao or '').lower()).encode('ascii', 'ignore').decode()
+    if not encerramento or re.search(r'cancel|revog|anul|desert', sit):
+        return None
+    datas = [str(x)[:10] for x in (publicacao, abertura) if x]
+    ate = str(encerramento)[:10]
+    if not datas or ate < min(datas):
+        return None
+    return dias_uteis(date.fromisoformat(min(datas)), date.fromisoformat(ate))
+
+
+def natureza_dos_itens(corpo: bytes) -> str | None:
+    """'M', 'S' ou 'MS' se a resposta é uma lista não vazia de itens com materialOuServico M/S; senão None (200 não é sucesso)."""
+    try:
+        j = json.loads(corpo)
+    except ValueError:
+        return None
+    if not isinstance(j, list) or not j or not all(isinstance(i, dict) and i.get('materialOuServico') in ('M', 'S') for i in j):
+        return None
+    return ''.join(sorted({i['materialOuServico'] for i in j}))
+
+
+def coletar_itens(conexao, get: Callable = http_get, dormir: Callable = time.sleep, limite: int = LIMITE_ITENS) -> dict:
+    """Natureza dos itens das compras com 8 ou 9 dias úteis de prazo (as únicas em que muda o fator). No máximo `limite` pedidos por execução.
+
+    Resposta fora do padrão não grava (a compra fica sem natureza e é tentada de novo). HTTP 429 ou falha de rede para a execução.
+    ponytail: só a primeira página de 500 itens; compra com mais itens que isso é rara e a natureza dela sai da amostra.
+    """
+    with conexao.cursor() as cur:
+        cur.execute('SELECT numero_controle, publicacao, abertura, encerramento, situacao FROM pncp_compra '
+                    'WHERE natureza_coletada IS NULL AND encerramento IS NOT NULL')
+        linhas = cur.fetchall()
+    # Seleção fina em Python (a mesma regra do PHP); as mais recentes primeiro.
+    fila = sorted((str(l[3]), l[0]) for l in linhas if dias_uteis_da_compra(l[1], l[2], l[3], l[4]) in (8, 9))
+    fila = [nc for _, nc in reversed(fila)]
+    saida = {'candidatas': len(fila), 'gravadas': 0, 'puladas': 0, 'parou': None}
+    pedidos = 0
+    for nc in fila:
+        m = re.fullmatch(r'(\d{14})-1-(\d+)/(\d{4})', nc)
+        if not m:
+            saida['puladas'] += 1
+            continue
+        if pedidos >= limite:
+            break
+        if pedidos:
+            dormir(PAUSA)
+        pedidos += 1
+        try:
+            status, corpo = get(URL_ITENS.format(cnpj=m.group(1), ano=m.group(3), seq=int(m.group(2))))
+        except Falha as erro:
+            saida['parou'] = str(erro)
+            break
+        if status == 429:
+            saida['parou'] = 'HTTP 429'
+            break
+        nat = natureza_dos_itens(corpo) if status == 200 else None
+        if nat is None:
+            saida['puladas'] += 1
+            continue
+        if hasattr(conexao, 'ping'):
+            conexao.ping(reconnect=True)
+        with conexao.cursor() as cur:
+            cur.execute('UPDATE pncp_compra SET natureza_itens=%s, natureza_coletada=%s WHERE numero_controle=%s',
+                        (nat, datetime.now().strftime('%Y-%m-%d %H:%M:%S'), nc))
+        conexao.commit()
+        saida['gravadas'] += 1
+    saida['faltam'] = saida['candidatas'] - saida['gravadas'] - saida['puladas']
+    return saida
+
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -196,6 +303,10 @@ def main() -> int:
     c = ligar()
     try:
         print(carregar(c, meses(a.desde or d0, a.ate or d1)))
+        try:
+            print('itens', coletar_itens(c))
+        except Falha as erro:
+            print(f'PNCP itens: mantidos os dados anteriores. {erro}')
     finally:
         c.close()
     return 0   # como CGU e SIGA: fonte de fora fora do ar não derruba o cron

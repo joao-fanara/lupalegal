@@ -10,7 +10,7 @@ from banco_teste import criar as criar_banco_teste
 from pymysql.constants import CLIENT
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.doerj_confirmar_cnpj import rodar, rodar_maioria, rodar_texto
+from tools.doerj_confirmar_cnpj import rodar, rodar_abertura, rodar_maioria, rodar_texto
 from tools.doerj_contratacoes import processar
 from tools.doerj_cnpj_razao import aplicar
 
@@ -38,7 +38,7 @@ class ConfirmarCnpjTest(unittest.TestCase):
             cur.execute('CREATE TABLE ato_corpo (ato_id VARCHAR(191) PRIMARY KEY, texto TEXT) ENGINE=InnoDB')
             cur.execute('CREATE TABLE ato_natureza (ato_id VARCHAR(191), natureza VARCHAR(30)) ENGINE=InnoDB')
             for migracao in ('024-contratacoes.sql', '035-contratacao-empresa.sql', '036-empresa-cnpj-razao.sql',
-                             '038-siga.sql', '049-cnpj-confirmada.sql'):
+                             '037-empresa-vinculo.sql', '038-siga.sql', '049-cnpj-confirmada.sql'):
                 cur.execute((BASE / migracao).read_text(encoding='utf8'))
                 while cur.nextset():
                     pass
@@ -154,6 +154,53 @@ class ConfirmarCnpjTest(unittest.TestCase):
                 cur.execute("DELETE FROM atos WHERE id IN ('c1','c2','c3','c4')")
                 cur.execute("DELETE FROM siga_contrato WHERE codigo BETWEEN 901 AND 903")
                 cur.execute("DELETE FROM empresa_cnpj_razao WHERE nome_normalizado='teta ltda'")
+            self.c.commit()
+
+    def test_empresa_aberta_depois_da_publicacao_perde_o_vinculo_menos_o_manual(self):
+        # publicadas em 2025-03-01; as raízes abriram em 2026 (OMEGA e MU) ou em 2020 (NU)
+        materias = {f'd{i}': f'INSTRUMENTO: Contrato nº 3{i}/2025. PARTES: SECTI e a empresa {n} LTDA. OBJETO: papel. PROCESSO: SEI-{i}/{i}/2025.'
+                    for i, n in enumerate(('OMEGA', 'MU', 'NU'), 1)}
+        with self.c.cursor() as cur:
+            for id_, texto in materias.items():
+                cur.execute("INSERT INTO atos VALUES (%s,'2025-03-01','','',NULL,'secti')", (id_,))
+                cur.execute('INSERT INTO ato_corpo VALUES (%s,%s)', (id_, texto))
+            cur.execute("INSERT INTO empresa_cnpj_razao (nome_normalizado,cnpj,criterio,origem,edicao) VALUES "
+                        "('omega ltda','12345678000100','razão','razao','2026-10'),"
+                        "('mu ltda','23456789000100','manual','manual','2026-10'),"
+                        "('nu ltda','34567890000100','razão','razao','2026-10')")
+            cur.execute("INSERT INTO empresa_receita (raiz, abertura, edicao) VALUES "
+                        "('12345678','2026-01-10','2026-10'),('23456789','2026-01-10','2026-10'),('34567890','2020-01-10','2026-10'),"
+                        "('45678901','2026-01-10','2026-10'),('56789012','2026-01-10','2026-10')")
+            # consórcio (instrumento) e PI (só licitação), ambos anteriores à abertura: ficam
+            cur.execute("INSERT INTO empresa_cnpj_razao (nome_normalizado,cnpj,criterio,origem,edicao) VALUES "
+                        "('consorcio xis','45678901000100','razão','razao','2026-10'),('pi ltda','56789012000100','razão','razao','2026-10')")
+            cur.execute("INSERT INTO contratacao_empresa (ato_id,fonte,ordem,papel,nome,nome_normalizado) VALUES "
+                        "('d1','instrumento',90,'contratada','CONSORCIO XIS','consorcio xis'),"
+                        "('d1','licitacao',91,'adjudicataria','PI LTDA','pi ltda')")
+        self.c.commit()
+        try:
+            processar(self.c, date(2008, 1, 1), True)
+            achados = rodar_abertura(self.c)
+            self.assertEqual(achados, {'omega ltda': 'aberta em 10/01/2026, depois da 1ª publicação do nome em 01/03/2025'})
+            with self.c.cursor() as cur:
+                cur.execute("SELECT cnpj FROM empresa_cnpj_razao WHERE nome_normalizado='omega ltda'")
+                self.assertEqual(cur.fetchone(), ('12345678000100',))   # simulação não grava
+            rodar_abertura(self.c, True)
+            with self.c.cursor() as cur:
+                cur.execute("SELECT nome_normalizado, cnpj, origem, criterio FROM empresa_cnpj_razao WHERE nome_normalizado IN "
+                            "('omega ltda','mu ltda','nu ltda','consorcio xis','pi ltda') ORDER BY 1")
+                self.assertEqual(cur.fetchall(), (
+                    ('consorcio xis', '45678901000100', 'razao', 'razão'),
+                    ('mu ltda', '23456789000100', 'manual', 'manual'),
+                    ('nu ltda', '34567890000100', 'razao', 'razão'),
+                    ('omega ltda', None, 'razao', 'aberta em 10/01/2026, depois da 1ª publicação do nome em 01/03/2025'),
+                    ('pi ltda', '56789012000100', 'razao', 'razão')))
+            self.assertEqual(rodar_abertura(self.c, True), {})   # idempotente
+        finally:
+            with self.c.cursor() as cur:
+                cur.execute("DELETE FROM atos WHERE id IN ('d1','d2','d3')")
+                cur.execute("DELETE FROM empresa_cnpj_razao WHERE nome_normalizado IN ('omega ltda','mu ltda','nu ltda','consorcio xis','pi ltda')")
+                cur.execute('DELETE FROM empresa_receita')
             self.c.commit()
 
 

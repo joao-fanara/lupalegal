@@ -1855,6 +1855,365 @@ Banco::pdo()->exec("DELETE FROM empresa_vinculo WHERE raiz_a LIKE '7600%'"); Ban
 Banco::pdo()->exec("DELETE FROM siga_sancao WHERE cnpj LIKE '7600%'"); Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7600%'"); Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7600%'");
 foreach (['contratacao_empresa', 'contratacao_instrumento', 'ato_corpo'] as $tb) { Banco::pdo()->exec("DELETE FROM $tb WHERE ato_id LIKE 'pu-%'"); }
 Banco::pdo()->exec("DELETE FROM atos WHERE id LIKE 'pu-%'");
+// Teste retroativo (docs/indicios/teste-retroativo.md): Empresas::comCorte monta o score "como era em T". Raízes 7700xxxx, apagadas ao fim.
+// A: contrato de 2022 e outro, grande, de 2023; sanção estadual de 2022 já terminada (status "Vigente" é de hoje) e outra de 2023. B: abriu em 2024.
+// C: contrato de R$ 5 mi e capital de R$ 1.000 (foto atual). E-F e G-H: sócio dono em comum; E vence F em 2022 e G vence H em 2023.
+// J: federal 2022-2025 (vigente em T, vencida hoje). K: federal de 2023. L: baixada em 2024 (depois de T).
+require_once RAIZ . '/tools/teste_retroativo.php';
+$TR = '2023-01-01';
+foreach ([1, 2, 3, 4, 5, 6, 7, 9, 10, 11] as $nR) {
+    $rzR = (string)(77000000 + $nR);
+    fxSiga($rzR, 'SECRETARIA DO TESTE RETROATIVO', '2022-06-01', $nR === 3 ? 5000000.0 : 2000000.0, 'Pregão', $L14);
+    Banco::pdo()->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,capital_social,data_situacao) VALUES (?,?,?,'RJ','2026-10','2062',?,?)")
+        ->execute([$rzR, $nR === 2 ? '2024-01-01' : '2000-01-01', $nR === 11 ? 'Baixada' : 'Ativa', $nR === 3 ? 1000 : 5000000, $nR === 11 ? '2024-01-01' : null]);
+}
+fxSiga('77000001', 'SECRETARIA DO TESTE RETROATIVO', '2023-06-01', 30000000.0, 'Pregão', $L14);
+fxSiga('77000011', 'SECRETARIA DO TESTE RETROATIVO', '2023-06-01', 100000.0, 'Pregão', $L14);
+Banco::pdo()->exec("UPDATE siga_contrato SET fim = '2025-12-31' WHERE cnpj = '77000011000100'");
+// M: escalada (R$ 50 mil em 2022 e R$ 2 mi em 2023): só com o contrato de 2023, que o corte tira.
+fxSiga('77000012', 'SECRETARIA DO TESTE RETROATIVO', '2022-06-01', 50000.0, 'Pregão', $L14); fxSiga('77000012', 'SECRETARIA DO TESTE RETROATIVO', '2023-06-01', 2000000.0, 'Pregão', $L14);
+Banco::pdo()->exec("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,capital_social) VALUES ('77000012','2000-01-01','Ativa','RJ','2026-10','2062',5000000)");
+Banco::pdo()->exec("INSERT INTO siga_sancao (cnpj,fornecedor,enquadramento,efetivacao,inicio,fim,orgao,status) VALUES "
+    . "('77000001000100','A','Lei 8.666/93, art. 87, Inc. III. (Suspensão)','2022-03-01','2022-03-01','2022-09-01','SEC TESTE','Vigente'),"
+    . "('77000001000100','A','Lei 8.666/93, art. 87, Inc. III. (Impedimento)','2023-03-01','2023-03-01','2026-03-01','SEC TESTE','Vigente'),"
+    . "('77000002000100','B','Lei 8.666/93, art. 87, Inc. III. (Suspensão)','2022-03-01','2022-03-01',NULL,'SEC TESTE','Vigente')");
+Banco::pdo()->exec("INSERT INTO sancao_federal (cadastro,tipo_pessoa,cnpj,nome,nome_normalizado,categoria,inicio,fim,orgao,uf,esfera,abrangencia) VALUES "
+    . "('CEIS','J','77000009000100','J','j','Inidoneidade','2022-05-01','2025-05-01','ORGAO','RJ','ESTADUAL','Todas as Esferas'),"
+    . "('CEIS','J','77000010000100','K','k','Impedimento de licitar','2023-06-01',NULL,'ORGAO','RJ','ESTADUAL','Todas as Esferas')");
+Banco::pdo()->exec("INSERT INTO empresa_vinculo (raiz_a,raiz_b,tipo,edicao) VALUES ('77000004','77000005','socio','2026-10'),('77000006','77000007','socio','2026-10')");
+Banco::pdo()->exec("INSERT INTO empresa_vinculo_detalhe (raiz_a,raiz_b,tipo,detalhe) VALUES ('77000004','77000005','socio','FULANO DE TAL (CPF ***111111**): Sócio em 77000004; Sócio em 77000005'),"
+    . "('77000006','77000007','socio','FULANO DE TAL (CPF ***111111**): Sócio em 77000006; Sócio em 77000007')");
+lgLic(770001, 'PE 001/22', $PEL, 'Homologado', '2022-05-01'); lgPart(770001, 1, 77000004, 1); lgPart(770001, 1, 77000005, 0);
+lgLic(770002, 'PE 002/23', $PEL, 'Homologado', '2023-05-01'); lgPart(770002, 1, 77000006, 1); lgPart(770002, 1, 77000007, 0);
+$fat = static fn(array $r, string $raiz): ?array => isset($r[$raiz]) ? array_keys($r[$raiz]['brutos'] ?? $r[$raiz]['fatores']) : null;
+$sem = Empresas::riscos();
+$trEst = array_column(Empresas::comCorte($TR, true, static fn() => Empresas::riscos())['itens'], null, 'raiz');
+$trCom = array_column(Empresas::comCorte($TR, false, static fn() => Empresas::riscos())['itens'], null, 'raiz');
+$semI = array_column($sem['itens'], null, 'raiz');
+$tem = static fn(?array $f, string $k): ?bool => $f === null ? null : in_array($k, $f, true);
+checa('retroativo: corte nulo devolve o mesmo score de sempre (itens, pontos, níveis e fatores), sem o campo do corte',
+    [json_encode(Empresas::comCorte(null, true, static fn() => Empresas::riscos())), isset($sem['itens'][0]['brutos'])], [json_encode($sem), false]);
+checa('retroativo: depois de comCorte o estado volta (riscos() sem corte continua igual)', json_encode(Empresas::riscos()), json_encode($sem));
+checa('retroativo: corte inválido é recusado', $lanca(fn() => Empresas::comCorte('2023-1-1', true, static fn() => 1)), 'corte inválido: 2023-1-1');
+checa('retroativo: empresa que abriu depois de T não existe (B: fora; sem corte, entra com a sanção)', [isset($trEst['77000002']), isset($trCom['77000002']), isset($semI['77000002'])], [false, false, true]);
+checa('retroativo: sanção estadual terminada antes de T é anterior (o status "Vigente" de hoje não vaza) e a de depois de T não entra; sem corte é vigente',
+    [$fat($trEst, '77000001') && in_array('sancao_anterior', $fat($trEst, '77000001'), true), $tem($fat($trEst, '77000001'), 'sancao_vigente'), $tem($fat($semI, '77000001') ?? [], 'sancao_vigente')], [true, false, true]);
+checa('retroativo: valor só até T (contrato de 2023 não conta): médio com corte, alto sem', [$tem($fat($trEst, '77000001'), 'valor_medio'), $tem($fat($trEst, '77000001'), 'valor_alto'), $tem($fat($semI, '77000001'), 'valor_alto')], [true, false, true]);
+checa('retroativo: federal vigente em T e vencida hoje: vigente com corte, anterior sem corte', [$tem($fat($trEst, '77000009'), 'sancao_vigente'), $tem($fat($semI, '77000009'), 'sancao_anterior')], [true, true]);
+checa('retroativo: federal que começou depois de T não entra (K); sem corte entra como vigente', [isset($trEst['77000010']), isset($trCom['77000010']), $tem($fat($semI, '77000010'), 'sancao_vigente')], [false, false, true]);
+checa('retroativo: situação cadastral com data depois de T não conta (L); sem corte conta', [$tem($fat($trEst, '77000011') ?? [], 'situacao'), $tem($fat($semI, '77000011'), 'situacao')], [false, true]);
+checa('retroativo: o filtro das linhas do SIGA corta (escalada de 2023 não existe em T; sem corte existe)', [isset($trEst['77000012']['brutos']['escalada']), $tem($fat($semI, '77000012'), 'escalada')], [false, true]);
+checa('retroativo: foto atual: capital irrisório (C) só no modo completo (estrito desliga); sem corte também marca', [isset($trEst['77000003']), $tem($fat($trCom, '77000003'), 'capital_irrisorio'), $tem($fat($semI, '77000003'), 'capital_irrisorio')], [false, true, true]);
+checa('retroativo: concorrente ligado: com a licitação de antes de T (E) só no completo; com a de depois de T (G) não entra em corte nenhum; sem corte, os dois',
+    [isset($trEst['77000004']), $tem($fat($trCom, '77000004'), 'concorrente_ligado_dono'), isset($trCom['77000006']), $tem($fat($semI, '77000004'), 'concorrente_ligado_dono'), $tem($fat($semI, '77000006'), 'concorrente_ligado_dono')], [false, true, false, true, true]);
+checa('retroativo: com corte o cache não é lido nem gravado (a data de cálculo é a do corte)', [Empresas::comCorte($TR, true, static fn() => Empresas::riscosEmCache())['calculado'], Empresas::riscos()['calculado'] === date('Y-m-d')], [$TR, true]);
+Empresas::marcarFalsoPositivo('empresa', '77000003', 'capital_irrisorio', 'Capital conferido no processo, teste retroativo', 'ana');
+$trRev = array_column(Empresas::comCorte($TR, false, static fn() => Empresas::riscos())['itens'], null, 'raiz');
+checa('retroativo: revisão humana é ignorada no corte (vazaria o futuro) e vale sem corte', [$tem(array_keys($trRev['77000003']['brutos'] ?? []), 'capital_irrisorio'), isset(array_column(Empresas::riscos()['itens'], null, 'raiz')['77000003']['fatores']['capital_irrisorio'])], [true, false]);
+Banco::pdo()->exec("DELETE FROM risco_revisao WHERE chave LIKE '7700%'");
+checa('retroativo: vigência em data passada (sancaoVigente e sancaoFederalVigente com $em)',
+    [Empresas::sancaoVigente(['status' => 'Vigente', 'fim' => '2022-01-01'], '2023-01-01'), Empresas::sancaoVigente(['status' => 'Vigente', 'fim' => null], '2023-01-01'), Empresas::sancaoVigente(['status' => 'Decorrido', 'fim' => '2024-01-01'], '2023-01-01'),
+     Empresas::sancaoVigente(['status' => 'Multado', 'fim' => null], '2023-01-01'), Empresas::sancaoFederalVigente(['fim' => '2025-01-01', 'categoria' => 'x'], '2023-01-01'), Empresas::sancaoFederalVigente(['fim' => '2025-01-01', 'categoria' => 'x'], '2026-01-01')],
+    [false, true, true, false, true, false]);
+// Medidas do tools/teste_retroativo.php.
+$yAuc = ['a' => 1, 'b' => 1, 'c' => 0, 'd' => 0];
+checa('retroativo: AUC 1 na ordem certa, 0 na invertida, 0,5 com tudo empatado, null sem positivos',
+    [rt_auc(['a' => 3, 'b' => 2, 'c' => 1, 'd' => 0], $yAuc), rt_auc(['a' => 0, 'b' => 1, 'c' => 2, 'd' => 3], $yAuc), rt_auc(['a' => 1, 'b' => 1, 'c' => 1, 'd' => 1], $yAuc), rt_auc(['a' => 1, 'b' => 2], ['a' => 0, 'b' => 0])], [1.0, 0.0, 0.5, null]);
+checa('retroativo: topo com empate na fronteira conta a parte esperada (2 de 4 positivos, k=2: 1 acerto)', [rt_topo(['a' => 1, 'b' => 1, 'c' => 1, 'd' => 1], $yAuc, 2)['acertos'], rt_topo(['a' => 3, 'b' => 2, 'c' => 1, 'd' => 0], $yAuc, 2)['acertos']], [1.0, 2.0]);
+checa('retroativo: Wilson 95% de 5 em 10 é 0,2366 a 0,7634; sem amostra é null', [array_map(static fn($x) => round($x, 4), rt_wilson(5, 10)), rt_wilson(0, 0)], [[0.2366, 0.7634], [null, null]]);
+checa('retroativo: score sem a família de sanção tira os pontos dela e mantém os outros', [rt_pontuar(['sancao_vigente', 'valor_alto'], false)[0], rt_pontuar(['sancao_vigente', 'valor_alto'], true)[0], rt_pontuar(['sancao_vigente', 'capital_irrisorio'], true)[0]], [30, 0, 10]);
+$pfR = rt_por_fator(['a' => ['f'], 'b' => ['f'], 'c' => []], ['a' => 1, 'b' => 0, 'c' => 0])['f'];
+checa('retroativo: por fator conta com e sem (2 raízes com o fator, 1 acerto; 1 sem, 0 acerto)', [$pfR['com']['n'], $pfR['com']['acertos'], $pfR['sem']['n'], $pfR['sem']['acertos']], [2, 1, 1, 0]);
+// Estratificação por volume (MH, AUC por faixa, combinado).
+$mhA = rt_mh([[2, 10, 1, 10], [4, 20, 2, 20]]);
+checa('retroativo: MH com RR 2 em cada faixa dá 2, com IC que contém 2', [round($mhA['rr'], 6), $mhA['ic95'][0] < 2 && $mhA['ic95'][1] > 2], [2.0, true]);
+checa('retroativo: MH com fator só numa faixa usa só ela (faixa sem o fator contribui zero)', round(rt_mh([[2, 10, 1, 10], [0, 0, 3, 20]])['rr'], 6), 2.0);
+checa('retroativo: MH sem positivos entre os sem o fator, ou sem nenhum positivo, é null', [rt_mh([[2, 10, 0, 10]])['rr'], rt_mh([[0, 10, 0, 10]]), rt_mh([])['rr']], [null, ['rr' => null, 'ic95' => [null, null]], null]);
+checa('retroativo: faixas de volume nos limites', array_map('rt_faixa', [0, 1, 2, 3, 4, 9, 10, 29, 30, 500]), ['1', '1', '2-3', '2-3', '4-9', '4-9', '10-29', '10-29', '30+', '30+']);
+$fxE = ['a' => '1', 'b' => '1', 'c' => '30+', 'd' => '30+', 'e' => '30+'];
+$estE = rt_estratificar(['a' => ['f'], 'c' => ['f'], 'd' => ['f']], ['a' => 1, 'b' => 0, 'c' => 1, 'd' => 0, 'e' => 0], $fxE)['f'];
+checa('retroativo: estratificado monta a 2x2 por faixa e o MH (faixa 1: 1/1 vs 0/1; 30+: 1/2 vs 0/1) é null sem positivo entre os sem', [$estE['faixas']['1'], $estE['faixas']['30+'], $estE['faixas']['2-3']['com_n'], $estE['mh']['rr']],
+    [['com_pos' => 1, 'com_n' => 1, 'sem_pos' => 0, 'sem_n' => 1], ['com_pos' => 1, 'com_n' => 2, 'sem_pos' => 0, 'sem_n' => 1], 0, null]);
+// AUC dentro das faixas: perfeita em cada faixa (1), inversa na outra (0); média ponderada pelos pares.
+$aF = rt_auc_faixas(['a' => 3, 'b' => 2, 'c' => 1, 'd' => 0, 'e' => 1], ['a' => 1, 'b' => 0, 'c' => 0, 'd' => 1, 'e' => 0], ['a' => '1', 'b' => '1', 'c' => '1', 'd' => '30+', 'e' => '30+']);
+checa('retroativo: AUC por faixa e média ponderada pelos pares (faixa 1: 2 pares, AUC 1; 30+: 1 par, AUC 0; faixa sem positivo: null)', [$aF['faixas']['1']['auc'], $aF['faixas']['30+']['auc'], $aF['faixas']['4-9']['auc'], $aF['faixas']['1']['pares'], round($aF['media_ponderada'], 6)], [1.0, 0.0, null, 2, round(2 / 3, 6)]);
+// Combinado: o volume manda; dentro da faixa o score desempata; sem score útil sobra o volume. Raízes a,b na faixa 1, c,d na 30+: positivos a e c.
+$yC = ['a' => 1, 'b' => 0, 'c' => 1, 'd' => 0];
+checa('retroativo: combinado ordena por faixa, depois pontos, depois contratos (0,375: tudo empatado em pontos, só o volume ordena; 0,75: o score acerta dentro de cada faixa, mas a faixa 30+ fica acima da 1)',
+    [rt_combinado(['a' => 0, 'b' => 0, 'c' => 0, 'd' => 0], ['a' => 1, 'b' => 1, 'c' => 40, 'd' => 50], $yC, ['a' => '1', 'b' => '1', 'c' => '30+', 'd' => '30+']),
+     rt_combinado(['a' => 9, 'b' => 0, 'c' => 9, 'd' => 0], ['a' => 1, 'b' => 1, 'c' => 40, 'd' => 50], $yC, ['a' => '1', 'b' => '1', 'c' => '30+', 'd' => '30+'])],
+    [0.375, 0.75]);
+$somaC = rt_somar_estratos([['estratificado' => ['estrito' => ['R1' => ['f' => $estE]]]], ['estratificado' => ['estrito' => ['R1' => ['f' => ['faixas' => ['1' => ['com_pos' => 4, 'com_n' => 20, 'sem_pos' => 2, 'sem_n' => 20]]]]]]]]);
+checa('retroativo: MH somado junta os estratos de todos os cortes', round($somaC['estrito']['R1']['f']['rr'], 4), round(rt_mh([[1, 1, 0, 1], [1, 2, 0, 1], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [4, 20, 2, 20]])['rr'], 4));
+// rt_iguais_isoladas (modo --lances): proposta igual e isolada, por lote, em centavos inteiros.
+$pl = static fn(string $lic, string $lote, string $f, ?string $raiz, string $v): array => ['id_lic' => $lic, 'lote' => $lote, 'fornecedor' => $f, 'raiz' => $raiz, 'valor' => $v];
+checa('lances [LAN-01]: par igual e isolado conta para as duas raízes; lote com 2 fornecedores não conta',
+    [rt_iguais_isoladas([$pl('1', '1', 'A', 'a', '100.00'), $pl('1', '1', 'B', 'b', '100.00'), $pl('1', '1', 'C', 'c', '150.00')]),
+     rt_iguais_isoladas([$pl('1', '1', 'A', 'a', '100.00'), $pl('1', '1', 'B', 'b', '100.00')])],
+    [['a' => 1, 'b' => 1], []]);
+checa('lances [LAN-03]: terceiro com o mesmo valor desfaz o par; valor 0 nunca conta',
+    [rt_iguais_isoladas([$pl('1', '1', 'A', 'a', '100.00'), $pl('1', '1', 'B', 'b', '100.00'), $pl('1', '1', 'C', 'c', '100.00'), $pl('1', '1', 'D', 'd', '300.00')]),
+     rt_iguais_isoladas([$pl('1', '1', 'A', 'a', '0.00'), $pl('1', '1', 'B', 'b', '0.00'), $pl('1', '1', 'C', 'c', '5.00')])],
+    [[], []]);
+checa('lances [LAN-04]: outro fornecedor a 1,5% não deixa isolar; a 2,5% deixa; exatos 2% ainda não isolam (precisa ser mais que 2%)',
+    [rt_iguais_isoladas([$pl('1', '1', 'A', 'a', '100.00'), $pl('1', '1', 'B', 'b', '100.00'), $pl('1', '1', 'C', 'c', '101.50')]),
+     rt_iguais_isoladas([$pl('1', '1', 'A', 'a', '100.00'), $pl('1', '1', 'B', 'b', '100.00'), $pl('1', '1', 'C', 'c', '102.50')]),
+     rt_iguais_isoladas([$pl('1', '1', 'A', 'a', '100.00'), $pl('1', '1', 'B', 'b', '100.00'), $pl('1', '1', 'C', 'c', '102.00')])],
+    [[], ['a' => 1, 'b' => 1], []]);
+checa('lances [LAN-03]: raiz nula ou a mesma raiz não conta',
+    [rt_iguais_isoladas([$pl('1', '1', 'A', null, '100.00'), $pl('1', '1', 'B', 'b', '100.00'), $pl('1', '1', 'C', 'c', '150.00')]),
+     rt_iguais_isoladas([$pl('1', '1', 'A', 'a', '100.00'), $pl('1', '1', 'B', 'a', '100.00'), $pl('1', '1', 'C', 'c', '150.00')])],
+    [[], []]);
+checa('lances [LAN-02]: fornecedor repetido fica com o menor valor; "100.10" e "100.1" são iguais',
+    [rt_iguais_isoladas([$pl('1', '1', 'A', 'a', '200.00'), $pl('1', '1', 'A', 'a', '100.10'), $pl('1', '1', 'B', 'b', '100.1'), $pl('1', '1', 'C', 'c', '150.00')]),
+     [rt_centavos('100.10'), rt_centavos('100.1'), rt_centavos('7'), rt_centavos('0.05')]],
+    [['a' => 1, 'b' => 1], [10010, 10010, 700, 5]]);
+checa('lances: dois lotes da mesma licitação contam 2; o mesmo lote em outra licitação é outro lote',
+    rt_iguais_isoladas([$pl('1', '1', 'A', 'a', '100.00'), $pl('1', '1', 'B', 'b', '100.00'), $pl('1', '1', 'C', 'c', '150.00'),
+                        $pl('1', '2', 'A', 'a', '80.00'), $pl('1', '2', 'B', 'b', '80.00'), $pl('1', '2', 'C', 'c', '150.00'),
+                        $pl('2', '1', 'A', 'a', '60.00'), $pl('2', '1', 'B', 'b', '60.00'), $pl('2', '1', 'C', 'c', '150.00')]),
+    ['a' => 3, 'b' => 3]);
+checa('lances: faixas de lotes nas bordas', array_map('rt_faixa_lotes', [1, 2, 3, 9, 10, 29, 30, 99, 100]), ['1-2', '1-2', '3-9', '3-9', '10-29', '10-29', '30-99', '30-99', '100+']);
+$fxL = ['a' => '1|1-2', 'b' => '1|1-2', 'c' => '30+|3-9'];
+$cruL = []; foreach (RT_FAIXAS as $va) { foreach (RT_FAIXAS_LOTES as $vb) { $cruL[] = $va . '|' . $vb; } }
+$estL = rt_estratificar(['a' => ['f'], 'c' => ['f']], ['a' => 1, 'b' => 0, 'c' => 0], $fxL, $cruL)['f'];
+checa('lances: rt_estratificar com estratos próprios (25 chaves volume x lotes) preserva as tabelas e não depende de RT_FAIXAS', [count($estL['faixas']), $estL['faixas']['1|1-2'], $estL['faixas']['30+|3-9']],
+    [25, ['com_pos' => 1, 'com_n' => 1, 'sem_pos' => 0, 'sem_n' => 1], ['com_pos' => 0, 'com_n' => 1, 'sem_pos' => 0, 'sem_n' => 0]]);
+// rt_lances lê do banco: só propostas de licitações com COALESCE(abertura, publicacao) < corte (aqui: abertura nula usa a publicação).
+Banco::pdo()->exec("INSERT INTO siga_licitacao (id, abertura, publicacao) VALUES (770100, '2022-06-01', NULL), (770101, '2024-06-01', NULL), (770102, NULL, '2022-01-01')");
+$lgIns = Banco::pdo()->prepare('INSERT INTO siga_lance (id_lic, lote, fase, ordem, fornecedor, raiz, valor) VALUES (?, ?, ?, ?, ?, ?, ?)');
+foreach ([[770100, '1', 'proposta', 1, 'A', '78000001', '100.00'], [770100, '1', 'proposta', 2, 'B', '78000002', '100.00'], [770100, '1', 'proposta', 3, 'C', '78000003', '150.00'], [770100, '1', 'lance', 4, 'C', '78000003', '100.00'],
+          [770101, '1', 'proposta', 1, 'A', '78000001', '100.00'], [770101, '1', 'proposta', 2, 'E', '78000005', '100.00'], [770101, '1', 'proposta', 3, 'C', '78000003', '150.00'],
+          [770102, '1', 'proposta', 1, 'A', '78000001', '90.00'], [770102, '1', 'proposta', 2, 'B', '78000002', '90.00'], [770102, '1', 'proposta', 3, 'D', null, '200.00'],
+          [770102, '2', 'proposta', 1, 'A', '78000001', '70.00'], [770102, '2', 'proposta', 2, 'B', '78000002', '70.00'], [770102, '2', 'proposta', 3, 'C', '78000003', '70.00']] as $lg) { $lgIns->execute($lg); }
+$lgR = rt_lances('2023-01-01');
+ksort($lgR['iguais']); ksort($lgR['cobertas']); ksort($lgR['lotes']);
+checa('lances: rt_lances conta lotes das licitações antes do corte (usa a publicação sem abertura), ignora a fase lance e as licitações depois do corte',
+    [$lgR['iguais'], array_keys($lgR['cobertas'])], [[78000001 => 2, 78000002 => 2], [78000001, 78000002, 78000003]]);
+checa('lances: rt_lances traz os lotes disputados por raiz (inteiros >= 1, cada lote uma vez; toda raiz de iguais está em lotes)',
+    [$lgR['lotes'], array_values(array_filter($lgR['lotes'], static fn($n) => !is_int($n) || $n < 1)), array_diff_key($lgR['iguais'], $lgR['lotes'])],
+    [[78000001 => 3, 78000002 => 3, 78000003 => 2], [], []]);
+Banco::pdo()->exec('DELETE FROM siga_lance WHERE id_lic >= 770100'); Banco::pdo()->exec('DELETE FROM siga_licitacao WHERE id >= 770100');
+// Modo --socios (sócio de OUTRA empresa punida): lógica pura de rt_socios_fatores, em T = 2022-12-31.
+$sc = static fn(string $raiz, string $nome, string $cpf, ?string $q, ?string $entrada): array => ['raiz' => $raiz, 'nome' => $nome, 'cpf' => $cpf, 'qualificacao' => $q, 'entrada' => $entrada];
+$TS = '2022-12-31';
+$uniS = array_fill_keys(['a', 'b', 'x', 'd', 'e', 'f', 'h', 'i', 'j'], true);
+$socS = [
+    $sc('a', 'joao silva', '***111111**', 'Sócio-Administrador', '2020-01-01'), $sc('b', 'joao silva', '***111111**', 'Sócio', '2020-01-01'),   // a e b: a pessoa em comum
+    $sc('x', 'maria souza', '***222222**', 'Sócio', '2020-01-01'),                                                                                  // x pune a si mesma: não liga
+    $sc('d', 'joao silva', '***111111**', 'Sócio', '2023-01-01'),                                                                                  // entrou depois de T
+    $sc('e', 'joao silva', '***111111**', 'Sócio', '2021-06-01'),                                                                                  // veio de evento, fora da foto atual
+    $sc('f', 'ana lima', '***333333**', 'Sócio', '2020-01-01'), $sc('g', 'ana lima', '***333333**', 'Sócio', '2020-01-01'),                          // g punida só depois de T
+    $sc('h', 'joao silva', '***111111**', 'Sócio', '2020-01-01'),                                                                                  // h abriu antes da sanção de b
+    $sc('i', 'joao silva', '***999999**', 'Sócio-Administrador', '2020-01-01'),                                                                    // homônimo, outro cpf
+    $sc('j', 'joao silva', '***111111**', 'Sócio', null),                                                                                          // sem data de entrada: não conta
+];
+$sanS = ['b' => [['data' => '2021-05-01', 'grave' => false]], 'x' => [['data' => '2021-05-01', 'grave' => true]], 'g' => [['data' => '2023-06-01', 'grave' => true]], 'z' => [['data' => '2022-01-01', 'grave' => true]]];
+$abeS = ['a' => '2022-01-01', 'e' => '2022-02-01', 'h' => '2019-01-01', 'f' => '2000-01-01'];
+$fS = rt_socios_fatores($socS, $sanS, $abeS, $uniS, $TS);
+checa('socios: sócio de outra punida liga; admin e sucessora só quando a qualificação e a abertura pedem; não-grave não vira grave',
+    [$fS['a'] ?? null, $fS['h'] ?? null], [['socio_punida', 'socio_punida_admin', 'sucessora_socio'], ['socio_punida']]);
+checa('socios: evento de entrada antes de T conta (e); entrada depois de T, sem data, a si mesma, sanção depois de T e homônimo com outro cpf não ligam',
+    [array_keys($fS), $fS['e'] ?? null], [['a', 'e', 'h'], ['socio_punida', 'sucessora_socio']]);
+$sanG = $sanS; $sanG['b'][] = ['data' => '2022-03-01', 'grave' => true];
+checa('socios: sanção grave de B até T dá socio_punida_grave; a primeira sanção de B continua a que decide a sucessora (a abriu depois dela)',
+    [rt_socios_fatores($socS, $sanG, $abeS, $uniS, $TS)['a'], rt_socios_fatores($socS, $sanG, ['a' => '2021-01-01'], $uniS, $TS)['a']],
+    [['socio_punida', 'socio_punida_grave', 'socio_punida_admin', 'sucessora_socio'], ['socio_punida', 'socio_punida_grave', 'socio_punida_admin']]);
+checa('socios: abertura de A depois de T não vale como sucessora; sem sócio compartilhado não há fator',
+    [rt_socios_fatores($socS, $sanS, ['a' => '2023-02-01'], ['a' => true], $TS)['a'], rt_socios_fatores([$sc('a', 'p', '***1**', 'Sócio', '2020-01-01')], $sanS, $abeS, $uniS, $TS)],
+    [['socio_punida', 'socio_punida_admin'], []]);
+// placebo de grupo: rt_socios_grupo. a liga b (duas pessoas, conta 1), e (entrou antes de T) e g (punida só depois de T); d entrou depois de T; i é homônimo com outro cpf; k não tem ligação.
+$socP = array_merge($socS, [$sc('a', 'carlos', '***666666**', 'Sócio', '2020-01-01'), $sc('b', 'carlos', '***666666**', 'Sócio', '2020-01-01'), $sc('k', 'solo', '***555555**', 'Sócio', '2020-01-01')]);
+$gP = rt_socios_grupo($socP, $sanS, array_fill_keys(['a', 'b', 'd', 'f', 'i', 'k', 'x'], true), $TS);
+checa('socios: rt_socios_grupo conta raízes distintas (a liga b por duas pessoas e conta 1), ignora entrada depois de T e homônimo com outro cpf, marca punida só com sanção até T, e raiz sem ligação sai com grupo 0',
+    [$gP['a'], $gP['d'], $gP['f'], $gP['i'], $gP['k'], $gP['x']],
+    [['grupo' => 3, 'punida' => true], ['grupo' => 0, 'punida' => false], ['grupo' => 1, 'punida' => false], ['grupo' => 0, 'punida' => false], ['grupo' => 0, 'punida' => false], ['grupo' => 0, 'punida' => false]]);
+checa('socios: rt_faixa_grupo nas fronteiras (0, 1, 2, 4, 5)', array_map('rt_faixa_grupo', [0, 1, 2, 4, 5]), ['0', '1', '2-4', '2-4', '5+']);
+checa('socios: administrador por qualificação (sem acento nem caixa)', array_map('rt_qualificacao_admin', ['Sócio-Administrador', 'DIRETOR', 'Presidente', 'Titular Pessoa Física', 'Empresário', 'Gerente', 'Sócio', null]),
+    [true, true, true, true, true, true, false, false]);
+// rt_socios_carregar e rt_socios_corte no banco: raízes 7801xxxx, apagadas ao fim. 1: sócia na foto (entrada 2020); 2: punida em 2021; 3: só no evento de entrada de 2021; 4: entrou na foto em 2023.
+$pdoS = Banco::pdo();
+$pdoS->exec("INSERT INTO empresa_socio (raiz,nome,nome_normalizado,cpf_mascarado,qualificacao,entrada,edicao) VALUES ('78010001','Rita Alves','rita alves','***444444**','Sócio-Administrador','2020-01-01','2026-10'),"
+    . "('78010002','Rita Alves','rita alves','***444444**','Sócio','2020-01-01','2026-10'),('78010004','Rita Alves','rita alves','***444444**','Sócio','2023-01-01','2026-10')");
+$pdoS->exec("INSERT INTO empresa_evento (raiz,tipo,data,data_min,edicao,pessoa,cpf_mascarado,qualificacao,`de`,`para`) VALUES ('78010003','socio_entrada',NULL,'2021-01-01','2026-10','RITA ÁLVES','***444444**','Sócio',NULL,NULL),"
+    . "('78010003','socio_saida','2021-02-01','2021-02-01','2026-10','RITA ALVES','***444444**','Sócio',NULL,NULL)");
+$pdoS->exec("INSERT INTO siga_sancao (cnpj,fornecedor,enquadramento,efetivacao,inicio,fim,orgao,status) VALUES ('78010002000100','B','Lei 8.666/93, art. 87, Inc. III. (Suspensão)','2021-05-01','2021-05-01',NULL,'SEC TESTE','Vigente')");
+[$cS, $sS, $aS] = rt_socios_carregar($TS);
+$cS = array_values(array_filter($cS, static fn($s) => str_starts_with($s['raiz'], '78010')));
+usort($cS, static fn($a, $b) => strcmp($a['raiz'], $b['raiz']));
+checa('socios: rt_socios_carregar traz foto com entrada <= T e evento de entrada (nome normalizado como a foto), sem a entrada de 2023 nem a saída',
+    [array_column($cS, 'raiz'), array_unique(array_column($cS, 'nome')), array_map('strval', array_keys(array_filter($sS, static fn($k) => str_starts_with((string)$k, '78010'), ARRAY_FILTER_USE_KEY)))],
+    [['78010001', '78010002', '78010003'], ['rita alves'], ['78010002']]);
+$fC = rt_socios_fatores($cS, $sS, $aS, ['78010001' => true, '78010003' => true], $TS);
+checa('socios: com dados do banco, 1 e 3 (sócia de 2, punida em 2021) ligam', array_map('strval', array_keys($fC)), ['78010001', '78010003']);
+$pdoS->exec("DELETE FROM empresa_socio WHERE raiz LIKE '7801%'"); $pdoS->exec("DELETE FROM empresa_evento WHERE raiz LIKE '7801%'"); $pdoS->exec("DELETE FROM siga_sancao WHERE cnpj LIKE '7801%'");
+$rt = rt_corte($TR, 24);
+$rtS = rt_socios_corte($TR, 24);
+checa('socios: rt_socios_corte traz com_grupo, os rótulos do placebo P e do teste G, e rt_somar_estratos soma os dois modos novos',
+    [is_int($rtS['com_grupo']), array_keys($rtS['estratificado']['placebo']), array_keys($rtS['estratificado']['grupo'])],
+    [true, ['R1', 'R2', 'R5'], ['R1', 'R2', 'R5']]);
+$estP = rt_estratificar(['p' => ['grupo_sem_punida'], 'q' => [], 'r' => []], ['p' => 1, 'q' => 0, 'r' => 0], ['p' => '1', 'q' => '1', 'r' => '1']);
+checa('socios: rt_somar_estratos soma também os modos placebo e grupo', array_keys(rt_somar_estratos([['estratificado' => ['placebo' => ['R2' => $estP]]]])), ['placebo']);
+checa('socios: rt_socios_corte roda no banco, traz os 4 fatores, os 3 rótulos e só agregados', [array_keys($rtS['com_fator']), array_keys($rtS['estratificado']['socios']), $rtS['universo_total'] > 0, str_contains(json_encode($rtS), '77000001')],
+    [['socio_punida', 'socio_punida_grave', 'socio_punida_admin', 'sucessora_socio'], ['R1', 'R2', 'R5'], true, false]);
+// Variantes restritas (rt_socios_pares / rt_socios_variantes), T = 2022-12-31. Cada cenário é um par A-B com uma pessoa em comum.
+$vS = []; $vSan = []; $vUni = []; $vSai = []; $vJan = [];
+$vPar = static function (string $n, string $qA, string $qB, string $entB, array $sanB, ?string $saidaB = null) use (&$vS, &$vSan, &$vUni, &$vSai, $sc): void {
+    $vS[] = $sc("a$n", "pessoa $n", "***$n**", $qA, '2020-01-01'); $vS[] = $sc("b$n", "pessoa $n", "***$n**", $qB, $entB);
+    $vUni["a$n"] = true; $vSan["b$n"] = $sanB;
+    if ($saidaB) { $vSai[] = ['raiz' => "b$n", 'nome' => "pessoa $n", 'cpf' => "***$n**", 'data' => $saidaB]; }
+};
+$est = static fn(string $proc = '10/2021'): array => [['data' => '2021-05-01', 'grave' => false, 'processo' => $proc, 'origem' => 'estadual']];
+$fed = [['data' => '2021-05-01', 'grave' => true, 'processo' => '77', 'origem' => 'federal']];
+$vPar('1', 'Sócio', 'Sócio', '2020-01-01', $est());                                  // tudo: V1, V3, V4, V5
+$vPar('2', 'Sócio', 'Sócio', '2021-09-01', $est());                                  // entrou em B depois da sanção: adquirente, não V1
+$vPar('3', 'Sócio', 'Sócio', '2020-01-01', $est(), '2021-01-01');                    // saiu de B antes da sanção: não V1
+$vPar('4', 'Diretor', 'Sócio', '2020-01-01', $est());                                // diretor em A: não V3
+$vPar('5', 'Sócio-Administrador', 'Sócio-Administrador', '2020-01-01', $est());      // dono nas duas
+$vPar('6', 'Sócio', 'Procurador', '2020-01-01', $est());                             // procurador em B: não V3
+$vPar('7', 'Sócio', 'Sócio', '2020-01-01', $fed);                                    // B só federal: V1 sim, V4 não
+$vPar('8', 'Sócio', 'Sócio', '2020-01-01', $est('55.1/2021'));                       // A recebe o mesmo processo na janela: excluída por V2
+$vPar('9', 'Sócio', 'Sócio', '2020-01-01', $est('55.1/2021'));                       // A recebe outro processo: não exclui
+$vPar('10', 'Sócio', 'Sócio', '2020-01-01', [['data' => '2021-05-01', 'grave' => true, 'processo' => '55-2/2021', 'origem' => 'federal']]);   // processo federal igual (só dígitos): exclui
+$vPar('11', 'Sócio', 'Sócio', '2020-01-01', $est(), '2023-03-01');                   // saída depois de T não vale
+$vPar('12', 'Sócio', 'Sócio', '2020-01-01', [['data' => '2021-05-01', 'grave' => false, 'processo' => null, 'origem' => 'estadual']]);   // B sem processo: A com processo na janela não é excluída
+$vPar('13', 'Sócio', 'Sócio', '2020-01-01', $est());   // a pessoa saiu de A antes de T: desfaz V1
+$vSai[] = ['raiz' => 'a13', 'nome' => 'pessoa 13', 'cpf' => '***13**', 'data' => '2022-01-01'];
+$vJan = ['a8' => ['5512021' => true], 'a9' => ['9999' => true], 'a10' => ['5522021' => true], 'a12' => ['1' => true]];
+$vV = rt_socios_variantes($vS, $vSai, $vSan, $vJan, $vUni, $TS);
+$vq = static fn(string $n): array => $vV["a$n"] ?? [];
+// V5 por registro: V1 por uma pessoa (diretor em A) e V3 por outra (entrou em B depois da sanção) não somam V5.
+$v5x = rt_socios_variantes([$sc('ax', 'pessoa p', '***p**', 'Diretor', '2020-01-01'), $sc('bx', 'pessoa p', '***p**', 'Sócio', '2020-01-01'),
+    $sc('ax', 'pessoa q', '***q**', 'Sócio', '2020-01-01'), $sc('bx', 'pessoa q', '***q**', 'Sócio', '2021-09-01')], [], ['bx' => $est()], [], ['ax' => true], $TS);
+checa('variantes V5: V1 e V3 vindos de pessoas diferentes não fazem V5', (static function (array $x) { sort($x); return $x; })($v5x['ax'] ?? []), ['adquirente', 'v1_sobreposicao', 'v3_dono_nas_duas', 'v4_so_estadual']);
+checa('adquirente: só adquirente quando não há V1 em A (cenário 2 sim; com V1 de outra pessoa, não)', [in_array('so_adquirente', $vq('2'), true), in_array('so_adquirente', $v5x['ax'] ?? [], true), in_array('so_adquirente', $vq('1'), true)], [true, false, false]);
+checa('variantes V1: entrada antes da sanção conta; entrada depois não conta e vira adquirente; saída registrada antes da sanção tira; saída depois de T não tira',
+    [in_array('v1_sobreposicao', $vq('1'), true), in_array('v1_sobreposicao', $vq('2'), true), in_array('adquirente', $vq('2'), true), in_array('adquirente', $vq('1'), true), in_array('v1_sobreposicao', $vq('3'), true), in_array('adquirente', $vq('3'), true), in_array('v1_sobreposicao', $vq('11'), true), in_array('v1_sobreposicao', $vq('13'), true)],
+    [true, false, true, false, false, false, true, false]);
+checa('variantes V3: diretor numa ponta não conta; sócio-administrador nas duas conta; procurador não',
+    [in_array('v3_dono_nas_duas', $vq('4'), true), in_array('v3_dono_nas_duas', $vq('5'), true), in_array('v3_dono_nas_duas', $vq('6'), true)], [false, true, false]);
+checa('variantes V4: só sanção federal de B não conta', [in_array('v4_so_estadual', $vq('7'), true), in_array('v1_sobreposicao', $vq('7'), true), in_array('v4_so_estadual', $vq('1'), true)], [false, true, true]);
+checa('variantes V2: mesmo processo (só dígitos, estadual ou federal) exclui A; outro processo, ou B sem processo, não',
+    [array_keys(rt_socios_excluidas_v2(rt_socios_pares($vS, $vSai, $vSan, $vUni, $TS), $vJan))], [['a8', 'a10']]);
+checa('variantes V5: é V1 e V3 e não excluída por V2', [in_array('v5_restrita', $vq('1'), true), in_array('v5_restrita', $vq('8'), true), in_array('v5_restrita', $vq('9'), true), in_array('v5_restrita', $vq('10'), true), in_array('v5_restrita', $vq('2'), true), in_array('v5_restrita', $vq('4'), true), in_array('v5_restrita', $vq('12'), true)],
+    [true, false, true, false, false, false, true]);
+checa('variantes: conjunto exato de nomes de A1', $vq('1'), ['v1_sobreposicao', 'v3_dono_nas_duas', 'v4_so_estadual', 'v5_restrita']);
+checa('variantes: cobertura conta pares A-B distintos e os com saída registrada até T (saída depois de T não conta)', rt_socios_cobertura(rt_socios_pares($vS, $vSai, $vSan, $vUni, $TS)), ['ligacoes' => 13, 'com_saida_registrada' => 1]);
+// estratos: sem_extensao e v5_restrita tiram as excluídas do $y; v1 não tira
+$eV = rt_socios_estratos_variantes($vV, ['a1' => ['socio_punida'], 'a8' => ['socio_punida'], 'a9' => ['socio_punida']], ['a8' => true], ['a1' => 1, 'a8' => 1, 'a9' => 0, 'a2' => 0], ['a1' => '1', 'a8' => '1', 'a9' => '1', 'a2' => '1'], ['1']);
+checa('variantes: estratos de sem_extensao e v5_restrita tiram a excluída pelo V2 do total; v1 e v4 a mantêm',
+    [$eV['sem_extensao']['faixas']['1'], $eV['v5_restrita']['faixas']['1'], $eV['v1_sobreposicao']['faixas']['1']],
+    [['com_pos' => 1, 'com_n' => 2, 'sem_pos' => 0, 'sem_n' => 1], ['com_pos' => 1, 'com_n' => 2, 'sem_pos' => 0, 'sem_n' => 1], ['com_pos' => 2, 'com_n' => 3, 'sem_pos' => 0, 'sem_n' => 1]]);
+// rt_socios_saidas e rt_socios_janela no banco (raízes 7802xxxx, apagadas ao fim): saída até T, sanção estadual na janela (T, fim] com processo.
+$pdoS->exec("INSERT INTO empresa_evento (raiz,tipo,data,data_min,edicao,pessoa,cpf_mascarado,qualificacao,`de`,`para`) VALUES ('78020002','socio_saida','2022-06-01','2022-06-01','2026-10','JOSÉ X','***1**','Sócio',NULL,NULL),"
+    . "('78020002','socio_saida','2023-06-01','2023-06-01','2026-10','JOSÉ X','***1**','Sócio',NULL,NULL)");
+$pdoS->exec("INSERT INTO siga_sancao (cnpj,fornecedor,enquadramento,processo,efetivacao,inicio,fim,orgao,status) VALUES ('78020001000100','A','Lei 8.666/93, art. 87, Inc. III. (Multa)','12.3/2023','2023-06-01','2023-06-01',NULL,'O','Vigente'),"
+    . "('78020001000100','A','Lei 8.666/93, art. 87, Inc. III. (Multa)','999','2025-01-01','2025-01-01',NULL,'O','Vigente'),"
+    . "('78020001000100','A','Lei 8.666/93, art. 87, Inc. III. (Multa)','555','2022-01-01','2022-01-01',NULL,'O','Decorrido'),"
+    . "('78020001000100','A','Lei 8.666/93, art. 87, Inc. III. (Multa)',NULL,'2023-07-01','2023-07-01',NULL,'O','Vigente')");
+checa('variantes: rt_socios_saidas traz a saída até T com a pessoa normalizada e rt_socios_janela só a sanção estadual da janela com processo (só dígitos)',
+    [array_values(array_filter(rt_socios_saidas($TS), static fn($s) => str_starts_with($s['raiz'], '78020'))), array_filter(rt_socios_janela($TS, '2024-12-31'), static fn($k) => str_starts_with((string)$k, '78020'), ARRAY_FILTER_USE_KEY)],
+    [[['raiz' => '78020002', 'nome' => 'jose x', 'cpf' => '***1**', 'data' => '2022-06-01']], [78020001 => [1232023 => true]]]);
+$pdoS->exec("INSERT INTO sancao_federal (cadastro,tipo_pessoa,cnpj,nome,nome_normalizado,categoria,inicio,processo) VALUES ('CEIS','J','78020003000100','M','m','Multa','2021-01-01','1'),('CEIS','J','78020004000100','I','i','Impedimento de licitar e contratar','2021-01-01','2')");
+$fedS = rt_socios_carregar($TS)[1];
+checa('variantes: federal só é grave se a categoria impede (multa não, impedimento sim); a federal traz origem e processo',
+    [$fedS[78020003][0]['grave'], $fedS[78020004][0]['grave'], $fedS[78020004][0]['origem'], $fedS[78020004][0]['processo']], [false, true, 'federal', '2']);
+$pdoS->exec("DELETE FROM sancao_federal WHERE cnpj LIKE '7802%'");
+$exAntes = rt_exclusoes_sem_fim($TS);
+foreach (['78030001', '78030002', '78030003', '78030004'] as $rzE) { fxSiga($rzE, 'UNIDADE EXCL', '2022-06-01', 1000.0, 'Pregão', 'Lei 14.133/2021'); }
+$pdoS->exec("INSERT INTO siga_sancao (cnpj,fornecedor,enquadramento,processo,efetivacao,inicio,fim,orgao,status) VALUES ('78030001000100','E','x','1','2021-01-01','2021-01-01',NULL,'O','Vigente'),"
+    . "('78030002000100','E','x','2','2021-01-01','2021-01-01','2030-01-01','O','Vigente'),('78030003000100','E','x','3','2021-01-01','2021-01-01',NULL,'O','Decorrido'),('78030004000100','E','x','4','2023-06-01','2023-06-01',NULL,'O','Vigente')");
+checa('exclusoes_sem_fim: conta só a raiz com sanção estadual vigente sem fim até T (com fim, decorrida e depois de T não)', rt_exclusoes_sem_fim($TS) - $exAntes, 1);
+$pdoS->exec("DELETE FROM siga_sancao WHERE cnpj LIKE '7803%'"); $pdoS->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7803%'");
+$pdoS->exec("DELETE FROM empresa_evento WHERE raiz LIKE '7802%'"); $pdoS->exec("DELETE FROM siga_sancao WHERE cnpj LIKE '7802%'");
+checa('variantes: rt_socios_corte traz cobertura, com_variante e os modos variantes e variantes_grupo (R1, R2, R5), e a soma por estratos os cobre',
+    [array_keys($rtS['cobertura']), array_keys($rtS['com_variante']), array_keys($rtS['estratificado']['variantes']), array_keys($rtS['estratificado']['variantes_grupo']), is_int($rtS['exclusoes_sem_fim']), str_contains(json_encode($rtS), '77000001')],
+    [['ligacoes', 'com_saida_registrada'], ['v1_sobreposicao', 'v3_dono_nas_duas', 'v4_so_estadual', 'v5_restrita', 'adquirente', 'so_adquirente', 'excluidas_v2', 'sem_extensao'], ['R1', 'R2', 'R5'], ['R1', 'R2', 'R5'], true, false]);
+checa('variantes: rt_somar_estratos soma os modos variantes e variantes_grupo', array_keys(rt_somar_estratos([['estratificado' => ['variantes' => ['R2' => $eV], 'variantes_grupo' => ['R2' => $eV]]]])), ['variantes', 'variantes_grupo']);
+checa('retroativo: o corte traz faixas, estratificado, AUC por faixa e combinado, e só agregados', [array_map('strval', array_keys($rt['faixas_volume'])), array_sum(array_column($rt['faixas_volume'], 'n')) === $rt['universo']['n'], isset($rt['estratificado']['estrito']['R1']), isset($rt['auc_dentro_das_faixas']['estrito_com_sancao']['R1']['media_ponderada']), isset($rt['auc_dentro_das_faixas']['materialidade']['R2']), array_key_exists('auc', $rt['combinado']['completo_sem_sancao']['R1'])],
+    [['1', '2-3', '4-9', '10-29', '30+'], true, true, true, true, true]);
+checa('retroativo: o corte completo roda e só traz agregados (nenhuma raiz nem CNPJ de empresa no JSON), com as 4 variantes de score e os 3 rótulos',
+    [array_keys($rt['scores']), array_keys($rt['rotulos']), str_contains(json_encode($rt), '77000001'), $rt['rotulos']['R1']['positivos'] >= 1, $rt['rotulos']['R3']['positivos'] >= 1, array_key_exists('auc', $rt['scores']['estrito_com_sancao']['R1']), isset($rt['comparacoes']['materialidade']['R1']), isset($rt['por_fator']['completo']['R1'])],
+    [['estrito_com_sancao', 'estrito_sem_sancao', 'completo_com_sancao', 'completo_sem_sancao'], ['R1', 'R2', 'R3', 'R5', 'R5b'], false, true, true, true, true, true]);
+// R5 (fraude) do teste retroativo (docs/indicios/fontes-rotulo-fraude.md): evento de cada fonte antes e depois de T. Janela de T=2023-01-01: até 2024-12-31.
+// 20: sanção SIGA com motivo de conluio (a). 21: "Falha ou fraude na execução do contrato" (fora do R5, dentro do R5b). 22: PAR no Diário (b). 23: PAR arquivado (fora).
+// 24: PAR de antes de T (fora). 25: CEIS com Lei 14.133 art. 155, IX (d). 26: SIGA com enquadramento "inidoneidade" e motivo de inexecução (fora: o enquadramento é a pena).
+// 27: CEIS com Lei 12.846 (d). 28: conluio de antes de T (fora). 29: conluio depois da janela (fora). 30: CEIS Lei 10.520 art. 7º (fora). 31: CEIS Lei 14.133 art. 155, III (fora).
+foreach (range(20, 31) as $nR5) {
+    $rzR5 = (string)(77000000 + $nR5);
+    fxSiga($rzR5, 'SECRETARIA DO TESTE RETROATIVO', '2022-06-01', 100000.0, 'Pregão', $L14);
+    Banco::pdo()->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,capital_social) VALUES (?,'2000-01-01','Ativa','RJ','2026-10','2062',5000000)")->execute([$rzR5]);
+}
+$sanR5 = Banco::pdo()->prepare('INSERT INTO siga_sancao (cnpj,fornecedor,enquadramento,motivo,efetivacao,inicio,fim,orgao,status) VALUES (?,?,?,?,?,?,?,?,?)');
+foreach ([['77000020', '2023-05-01', 'atos ilícitos visando frustrar os objetivos da licitação (conluio)', 'Decorrido', 'Lei 8.666/93, art. 87, Inc. III. (Multa)'],
+          ['77000021', '2023-05-01', 'Falha ou fraude na execução do contrato', 'Decorrido', 'Lei 8.666/93, art. 87, Inc. III. (Multa)'],
+          ['77000026', '2023-05-01', 'inexecução total ou parcial de contrato', 'Decorrido', 'art. 87, inc. iv (inidoneidade)'],
+          ['77000028', '2022-03-01', 'Conluio entre licitantes', 'Decorrido', 'Lei 8.666/93, art. 87, Inc. III. (Multa)'],
+          ['77000029', '2025-03-01', 'Conluio entre licitantes', 'Decorrido', 'Lei 8.666/93, art. 87, Inc. III. (Multa)']] as [$cR5, $dR5, $mR5, $stR5, $enR5]) {
+    $sanR5->execute([$cR5 . '000100', 'X', $enR5, $mR5, $dR5, $dR5, '2022-12-31', 'SEC TESTE', $stR5]);
+}
+$parR5 = Banco::pdo()->prepare('INSERT INTO responsabilizacao_pj (fonte,processo,raiz,nome_empresa,assunto,data_instauracao,fase,data_fase,ato_id,casamento) VALUES (?,?,?,?,?,?,?,?,?,?)');
+foreach ([['doerj', 'p22', '77000022', 'instauracao', '2023-04-01'], ['doerj', 'p23', '77000023', 'arquivamento', '2023-04-01'], ['doerj', 'p24', '77000024', 'instauracao', '2022-06-01']] as [$fR5, $pR5, $rR5, $faR5, $dtR5]) {
+    $parR5->execute([$fR5, $pR5, $rR5, 'EMPRESA TESTE LTDA', 'PAR (Lei 12.846)', $dtR5, $faR5, $dtR5, $pR5, 'cnpj']);
+}
+$fedR5 = Banco::pdo()->prepare("INSERT INTO sancao_federal (cadastro,tipo_pessoa,cnpj,nome,nome_normalizado,categoria,fundamentacao,inicio,fim,orgao,uf,esfera,abrangencia) VALUES ('CEIS','J',?,'Z','z','Declaração de Inidoneidade',?,'2023-09-01',NULL,'ORGAO','RJ','ESTADUAL','Todas as Esferas')");
+foreach ([['77000025', 'LEI 14133 - Art. 155, IX - Comportamento inidôneo'], ['77000027', 'LEI 12846 - ART. 5º, IV, D - Frustrar licitação'],
+          ['77000030', 'LEI 10520 - Art. 7º - Fraudar na execução do contrato'], ['77000031', 'LEI 14133 - Art. 155, III - Inexecução total do contrato']] as [$rFed, $fuFed]) {
+    $fedR5->execute([$rFed . '000100', $fuFed]);
+}
+$ev5 = rt_eventos_r5('2023-01-01', '2024-12-31');
+$meus5 = static fn(array $m): array => array_values(array_map('strval', array_filter(array_keys($m), static fn($r) => (int)$r >= 77000020 && (int)$r <= 77000031)));
+checa('retroativo R5: cada fonte acha só o evento da janela (a: sanção com motivo de conluio; b: PAR não arquivado; d: CEIS com dispositivo de fraude: 14.133 art. 155 IX e 12.846)',
+    [$meus5($ev5['a']), $meus5($ev5['b']), $meus5($ev5['d'])], [['77000020'], ['77000022'], ['77000025', '77000027']]);
+checa('retroativo R5: "Falha ou fraude na execução" fica fora do R5 e só no R5b; conluio de antes de T e depois da janela não conta', [$meus5($ev5['misto']), in_array('77000021', $meus5($ev5['a']), true), in_array('77000028', $meus5($ev5['a']), true), in_array('77000029', $meus5($ev5['a']), true)], [['77000021'], false, false, false]);
+checa('retroativo R5: PAR arquivado e PAR de antes de T ficam fora', [in_array('77000023', $meus5($ev5['b']), true), in_array('77000024', $meus5($ev5['b']), true)], [false, false]);
+checa('retroativo R5: enquadramento com inidoneidade e motivo de inexecução fica fora (a fonte a olha só o motivo)', [in_array('77000026', $meus5($ev5['a']), true), in_array('77000026', $meus5($ev5['misto']), true)], [false, false]);
+checa('retroativo R5: fundamentação Lei 10.520 art. 7º e Lei 14.133 art. 155, III ficam fora do d (descrevem inexecução, mesmo com "inidoneidade" na categoria)', [in_array('77000030', $meus5($ev5['d']), true), in_array('77000031', $meus5($ev5['d']), true)], [false, false]);
+checa('retroativo R5: a regex de fraude do motivo (sem acento, minúsculas) e o dispositivo legal do d (início da fundamentação)', [rt_fraude('Atos ilícitos... CONLUIO'), rt_fraude('Multa por atraso'), rt_fraude('Inidoneidade'),
+    rt_fraude_dispositivo('LEI 12846 - ART. 5º, I'), rt_fraude_dispositivo('LEI 8429 - Art. 11'), rt_fraude_dispositivo('LEI 14133 - Art. 155, XII'), rt_fraude_dispositivo('LEI 14133 - Art. 155, X - atos'), rt_fraude_dispositivo('LEI 14133 - Art. 155, XIII'),
+    rt_fraude_dispositivo('LEI 8666 - Art. 88, III'), rt_fraude_dispositivo('LEI 8666 - Art. 87, III'), rt_fraude_dispositivo('LEI 10520 - Art. 7º'), rt_fraude_dispositivo('Texto cita a Lei 12846'), rt_fraude_dispositivo(null)],
+    [true, false, true, true, true, true, true, false, true, false, false, false, false]);
+$rt5 = rt_corte($TR, 24);
+checa('retroativo R5: o corte traz o R5 com contagem por fonte, e o R5b só com contagem e AUC; R5 entra nas medidas de R1 e R2',
+    [$rt5['rotulos']['R5']['positivos'] >= 4, $rt5['rotulos']['R5']['por_fonte'], $rt5['rotulos']['R5b']['positivos'] > $rt5['rotulos']['R5']['positivos'], $rt5['rotulos']['R5']['fonte_d_perde_as_vencidas'],
+     isset($rt5['scores']['estrito_com_sancao']['R5']['topo']), array_keys($rt5['scores']['estrito_com_sancao']['R5b']), isset($rt5['comparacoes']['materialidade']['R5']['auc']), isset($rt5['auc_dentro_das_faixas']['completo_sem_sancao']['R5']['media_ponderada']),
+     isset($rt5['estratificado']['estrito']['R5']), array_key_exists('auc', $rt5['combinado']['completo_com_sancao']['R5']), isset($rt5['por_fator']['completo']['R5']), isset($rt5['faixas_volume']['30+']['R5'])],
+    [true, ['a' => 1, 'b' => 1, 'd' => 2], true, true, true, ['auc'], true, true, true, true, true, true]);
+checa('retroativo R5: o JSON do corte não leva raiz nem nome de empresa do R5', [str_contains(json_encode($rt5), '77000020'), str_contains(json_encode($rt5), 'EMPRESA TESTE')], [false, false]);
+// --matriz (tools/modelo_retroativo.py): uma linha por empresa do universo, sem identificador, com os fatores brutos 0/1 nos dois modos.
+$mx = rt_matriz($TR, 24);
+$mxJson = array_map('json_encode', array_values($mx));
+$mxIdent = array_sum(array_map(static fn($j) => preg_match('/77000\d{3}|SECRETARIA|EMPRESA|\d{14}/', $j), $mxJson));
+$mxFlags = array_unique(array_merge(...array_map(static fn($l) => array_merge(array_values($l['f']), array_values($l['f_estrito'])), array_values($mx))));
+sort($mxFlags);
+checa('retroativo --matriz: uma linha por empresa do universo, sem raiz, CNPJ nem nome, com as chaves esperadas e fatores só 0/1',
+    [count($mx) === $rt5['universo']['n'], $mxIdent, array_keys(reset($mx)), array_keys(reset($mx)['f']) === array_keys(Empresas::PESOS), array_keys(reset($mx)['f_estrito']) === array_keys(Empresas::PESOS), $mxFlags],
+    [true, 0, ['corte', 'faixa', 'n_contratos', 'valor', 'pontos_fila_completo_sem_sancao', 'pontos_fila_completo_com_sancao', 'pontos_fila_estrito_sem_sancao', 'pontos_fila_estrito_com_sancao', 'f', 'f_estrito', 'R1', 'R5'], true, true, [0, 1]]);
+$mxA = $mx['77000001']; $mxC = $mx['77000003'];
+checa('retroativo --matriz: a sanção de 2022 vira sancao_anterior e a de 2023 é o R1; a sanção sai dos pontos "sem sanção"; R5 bate com o corte',
+    [$mxA['f']['sancao_anterior'], $mxA['R1'], $mxA['pontos_fila_completo_com_sancao'] > $mxA['pontos_fila_completo_sem_sancao'], $mx['77000020']['R5'], $mx['77000021']['R5'], array_sum(array_column($mx, 'R5')) === $rt5['rotulos']['R5']['positivos']],
+    [1, 1, true, 1, 0, true]);
+checa('retroativo --matriz: o modo estrito desliga a foto atual da Receita (capital irrisório só no completo) e a faixa e o volume contam só até T (o contrato de 2023 fica de fora)',
+    [$mxC['f']['capital_irrisorio'], $mxC['f_estrito']['capital_irrisorio'], $mxA['faixa'], $mxA['n_contratos'], $mxA['valor']],
+    [1, 0, '1', 1, 2000000.0]);
+$mxFila = array_column(Empresas::comCorte($TR, false, static fn () => Empresas::riscos())['itens'], 'pontos', 'raiz');
+checa('retroativo --matriz: os pontos da matriz (com sanção) são os da fila no mesmo corte', array_sum(array_map(static fn($r) => ($mx[$r]['pontos_fila_completo_com_sancao'] ?? 0) === ($mxFila[$r] ?? 0) ? 0 : 1, array_keys($mx))), 0);
+// rt_processo(--matriz): o pai copia o pipe do filho; redirecionado a arquivo, os tres cortes se acumulam em vez de o ultimo sobrescrever (filho de mentira: 2 linhas por corte).
+$mxTmp = tempnam(sys_get_temp_dir(), 'mx'); $mxFilho = tempnam(sys_get_temp_dir(), 'mf');
+file_put_contents($mxFilho, '<?php $c = $argv[array_search("--corte", $argv) + 1]; echo "$c a
+$c b
+";');
+$mxPai = tempnam(sys_get_temp_dir(), 'mp');
+file_put_contents($mxPai, '<?php require ' . var_export(RAIZ . '/tools/teste_retroativo.php', true) . '; foreach (["2022-01-01", "2023-01-01", "2024-01-01"] as $c) { rt_processo($c, 24, true, ' . var_export($mxFilho, true) . '); }');
+exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($mxPai) . ' > ' . escapeshellarg($mxTmp));
+checa('retroativo --matriz sem --corte redirecionado: as linhas dos tres cortes se acumulam (nao sobrescrevem)', file($mxTmp, FILE_IGNORE_NEW_LINES), ['2022-01-01 a', '2022-01-01 b', '2023-01-01 a', '2023-01-01 b', '2024-01-01 a', '2024-01-01 b']);
+unlink($mxTmp); unlink($mxFilho); unlink($mxPai);
+Banco::pdo()->exec("DELETE FROM responsabilizacao_pj WHERE processo IN ('p22','p23','p24')");
+foreach (['siga_participante', 'siga_licitacao_processo'] as $tbR) { Banco::pdo()->exec("DELETE FROM $tbR WHERE id_licitacao >= 770000"); }
+Banco::pdo()->exec('DELETE FROM siga_licitacao WHERE id >= 770000');
+Banco::pdo()->exec("DELETE FROM empresa_vinculo WHERE raiz_a LIKE '7700%'"); Banco::pdo()->exec("DELETE FROM empresa_vinculo_detalhe WHERE raiz_a LIKE '7700%'");
+Banco::pdo()->exec("DELETE FROM siga_sancao WHERE cnpj LIKE '7700%'"); Banco::pdo()->exec("DELETE FROM sancao_federal WHERE cnpj LIKE '7700%'");
+Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7700%'"); Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7700%'");
 // As fixtures das calibragens (ids 'cb-*', raízes 7200xxxx) saem do banco, que provar_painel_http.php e provar_contratacoes_http.php reaproveitam:
 // os contratos delas ficam na Saúde (atoPasta) e tiravam a pasta da "amostra pequena" do painel (achado em 27/11/2026).
 foreach (['contratacao_empresa', 'contratacao_instrumento', 'ato_corpo'] as $tb) { Banco::pdo()->exec("DELETE FROM $tb WHERE ato_id LIKE 'cb-%'"); }

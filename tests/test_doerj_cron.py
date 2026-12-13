@@ -87,11 +87,14 @@ class PipelineTest(TestCase):
     def test_ordena_etapas_e_faz_backup_antes_da_carga(self):
         chamadas = []
         comandos = {}
+        responsabilizacao = []
 
         def executar(comando, **_):
             nome = Path(comando[1]).name
             chamadas.append(nome)
             comandos[nome] = [str(x) for x in comando[2:]]
+            if nome == "doerj_responsabilizacao.py":
+                responsabilizacao.append(comandos[nome])
             if nome == "doerj_download.py":
                 pdf = (
                     contexto.dados
@@ -133,8 +136,11 @@ class PipelineTest(TestCase):
                 "doerj_prazos.py",
                 "doerj_contratacoes.py",
                 "doerj_siga.py",
+                "doerj_siga_licitacoes.py",
+                "doerj_siga_lances.py",
                 "doerj_confirmar_cnpj.py",
                 "doerj_cgu.py",
+                "doerj_responsabilizacao.py",
                 "doerj_tcerj.py",
                 "doerj_pncp.py",
                 "doerj_pncp_contratos.py",
@@ -165,7 +171,13 @@ class PipelineTest(TestCase):
                          ["--carregar", "--desde", contexto.inicio.isoformat()])
         # SIGA: baixa as extrações do dia na pasta de trabalho; se o site falhar, mantém os dados anteriores.
         self.assertEqual(comandos["doerj_siga.py"], ["--carregar", "--trabalho", str(contexto.trabalho / "siga")])
+        # Licitações e participantes do SIGA: carga em fatias, que só roda se a última tem 6 dias ou mais.
+        self.assertEqual(comandos["doerj_siga_licitacoes.py"], ["--carregar", "--trabalho", str(contexto.trabalho / "siga-licitacoes")])
+        # Lances do SIGA: 600 licitações por dia, depois da lista de licitações.
+        self.assertEqual(comandos["doerj_siga_lances.py"], ["--coletar", "--limite", "600"])
         self.assertEqual(comandos["doerj_cgu.py"], ["--carregar", "--trabalho", str(contexto.trabalho / "cgu")])
+        # Responsabilização de empresas: só os atos do Diário (o CGU-PJ foi descartado em 09/12/2026).
+        self.assertEqual(responsabilizacao, [["--doerj"]])
         # TCE-RJ: lote de 600 raízes e no máximo 25 minutos por rodada, para caber no tempo do cron.
         self.assertEqual(comandos["doerj_tcerj.py"], ["--carregar", "--lote", "600", "--minutos", "25"])
         self.assertEqual(comandos["doerj_pncp.py"], ["--carregar"])

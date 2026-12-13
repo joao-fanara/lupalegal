@@ -85,6 +85,12 @@ class FluxosDoPainel(unittest.TestCase):
         self.assertEqual(sorted(citados - ids), [], "Código de regra citado nos fluxogramas e ausente do catálogo")
         self.assertEqual(sorted(ids - citados), [], "Regra do catálogo que nenhum fluxograma cita")
 
+    def test_regras_dos_lances_tem_teste(self):
+        """Toda regra LAN do catálogo tem ao menos um teste com o identificador no rótulo ('[LAN-01]')."""
+        provas = ler("tests/provar_contratacoes.php")
+        sem_teste = sorted(r["id"] for r in self.regras if r["id"].startswith("LAN-") and f"[{r['id']}]" not in provas)
+        self.assertEqual(sem_teste, [], "Regra dos lances sem teste com o identificador em tests/provar_contratacoes.php")
+
 
 def chamadas_e_funcoes_das_telas():
     """Chamadas Classe::metodo( e funções definidas nas views do painel e no roteador public/painel/index.php."""

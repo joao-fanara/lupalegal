@@ -19,6 +19,14 @@ mais frequente (empate: o menor). Raiz diferente entre elas: ambíguo, não faz 
 Terceira passada (maioria dos processos no SIGA): mesmo alvo da segunda. Para cada raiz de CNPJ do SIGA, N = em quantos
 dos M processos do nome ela aparece. Confirma se a raiz mais frequente tem N >= 3, N*2 > M e é única no topo (empate:
 não confirma); grava o CNPJ completo mais frequente dela (empate: o menor), origem 'confirmada'.
+
+Quarta passada (empresa aberta depois da publicação, falso positivo #33): uma empresa não assina antes de existir. Se a
+primeira publicação do nome no Diário (menor data_pub entre as linhas de INSTRUMENTO sem CNPJ no texto; licitação não conta) é ANTERIOR à abertura da raiz
+ligada (empresa_receita.abertura), o vínculo é de outra entidade que herdou o nome: grava cnpj = NULL e o critério
+"aberta em ..., depois da 1ª publicação do nome em ...". Vale para toda origem, menos 'manual'. Sem abertura conhecida,
+ou no mesmo dia, não mexe. Nome que começa por "consorcio " fica de fora: o Diário publica o resultado da licitação em nome
+do consórcio semanas antes de ele ter CNPJ, e o vínculo está certo. Não toca em contratacao_empresa.cnpj (CNPJ escrito no texto). Roda por último, depois do
+SIGA, que regrava 'siga' todo dia.
 """
 from __future__ import annotations
 
@@ -204,6 +212,44 @@ def rodar_maioria(conexao, aplicar: bool = False) -> tuple[dict[str, tuple[str, 
     return achados, empates
 
 
+def anteriores_a_abertura(primeiras: dict[str, str], aberturas: dict[str, str], ligados: dict[str, str]) -> dict[str, str]:
+    """Quarta passada. primeiras: nome_normalizado -> menor data_pub (AAAA-MM-DD) das linhas de instrumento do nome sem CNPJ no texto.
+    aberturas: raiz (8 dígitos) -> abertura (AAAA-MM-DD). ligados: nome_normalizado -> CNPJ atual do vínculo.
+    Devolve nome_normalizado -> critério, para o nome publicado antes da abertura da empresa ligada."""
+    br = lambda d: f'{d[8:10]}/{d[5:7]}/{d[:4]}'
+    saida = {}
+    for nn, cnpj in ligados.items():
+        if nn.startswith('consorcio '):
+            continue
+        pub, ab = primeiras.get(nn), aberturas.get(cnpj[:8])
+        if pub and ab and str(pub) < str(ab):
+            saida[nn] = f'aberta em {br(str(ab))}, depois da 1ª publicação do nome em {br(str(pub))}'[:160]
+    return saida
+
+
+def rodar_abertura(conexao, aplicar: bool = False) -> dict[str, str]:
+    """Quarta passada: devolve nome_normalizado -> critério dos vínculos desfeitos; grava só com aplicar."""
+    try:
+        with conexao.cursor() as cur:
+            cur.execute("SELECT nome_normalizado, cnpj FROM empresa_cnpj_razao WHERE origem <> 'manual' AND cnpj IS NOT NULL")
+            ligados = dict(cur.fetchall())
+            cur.execute('SELECT e.nome_normalizado, MIN(a.data_pub) FROM contratacao_empresa e JOIN atos a ON a.id = e.ato_id'
+                        " WHERE e.fonte = 'instrumento' AND e.cnpj IS NULL AND e.nome_normalizado <> '' GROUP BY e.nome_normalizado")
+            primeiras = {nn: d.isoformat() for nn, d in cur.fetchall() if d}
+            cur.execute('SELECT raiz, abertura FROM empresa_receita WHERE abertura IS NOT NULL')
+            aberturas = {r: d.isoformat() for r, d in cur.fetchall()}
+            achados = anteriores_a_abertura(primeiras, aberturas, ligados)
+            if aplicar:
+                cur.executemany("UPDATE empresa_cnpj_razao SET cnpj = NULL, criterio = %s "
+                                "WHERE nome_normalizado = %s AND origem <> 'manual'", [(crit, nn) for nn, crit in achados.items()])
+        if aplicar:
+            conexao.commit()
+    except Exception:
+        conexao.rollback()
+        raise
+    return achados
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--aplicar', action='store_true')
@@ -213,6 +259,7 @@ def main() -> int:
         total, achados = rodar(c, a.aplicar)
         texto, ambiguos = rodar_texto(c, a.aplicar)
         maioria, empates = rodar_maioria(c, a.aplicar)
+        desfeitos = rodar_abertura(c, a.aplicar)
     finally:
         c.close()
     siga_n = sum(1 for v in achados.values() if v.startswith('mesmo processo'))
@@ -222,6 +269,8 @@ def main() -> int:
     print(f'mesmo nome com CNPJ no texto: {len(texto)} nomes confirmados ({mp} com mesmo processo), {ambiguos} ambíguos'
           + ('' if a.aplicar else ' [simulação]'))
     print(f'maioria dos processos no SIGA: {len(maioria)} nomes confirmados, {empates} empates'
+          + ('' if a.aplicar else ' [simulação]'))
+    print(f'vínculos desfeitos (empresa aberta depois da publicação): {len(desfeitos)} nomes'
           + ('' if a.aplicar else ' [simulação]'))
     return 0
 

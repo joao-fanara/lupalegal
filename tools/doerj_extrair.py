@@ -110,6 +110,16 @@ SUMARIO = re.compile(r"\.{6,}")
 # O título do sumário, que só existe na capa e é o que autoriza o corte.
 TITULO_DO_SUMARIO = re.compile(r"^S\s*U\s*M\s*Á\s*R\s*I\s*O\s*$", re.I)
 
+# Blocos que só existem na capa, em qualquer coluna: o aviso de edição
+# eletrônica, o endereço do portal, o título do caderno e o cabeçalho do ano.
+# Sem esta lista, a correção da coluna (ver `cortar_capa`) deixaria a capa
+# moderna dentro do primeiro ato quando o sumário estiver em outra coluna.
+CAPA = re.compile(
+    r"^(ESTA PARTE É EDITADA|www\.rj\.gov\.br|PARTE I\b|ANO [IVXLCDM]+ - Nº|PORTAL DO CIDADÃO)",
+    re.I,
+)
+DATA_SOLTA = re.compile(r"^\d{1,2} DE [A-ZÇÃÉÊÓÁÍÚ]+\s+DE\s+\d{4}$", re.I)
+
 # O que não é órgão, embora saia na mesma fonte.
 NAO_E_ORGAO = re.compile(r"^(S\s*U\s*M\s*Á\s*R\s*I\s*O|www\.|ADMINISTRAÇÃO VINCULADA)", re.I)
 
@@ -122,7 +132,7 @@ MARCADOR = re.compile(
 )
 
 TIPOS = (
-    r"DECRETO|RESOLU[ÇC][ÃA]O CONJUNTA|RESOLU[ÇC][ÃA]O|PORTARIA|DELIBERA[ÇC][ÃA]O|"
+    r"LEI COMPLEMENTAR|LEI|DECRETO|RESOLU[ÇC][ÃA]O CONJUNTA|RESOLU[ÇC][ÃA]O|PORTARIA|DELIBERA[ÇC][ÃA]O|"
     r"INSTRU[ÇC][ÃA]O NORMATIVA|ATO NORMATIVO|ORDEM DE SERVI[ÇC]O|AVISO|EDITAL|"
     r"DECIS[ÃA]O|PROVIMENTO|CIRCULAR|COMUNICADO|CONVOCA[ÇC][ÃA]O"
 )
@@ -504,12 +514,38 @@ def cortar_capa(blocos: list[tuple]) -> list[tuple]:
     matérias reais evaporaram sem aviso nenhum. O sinal é a linha pontilhada
     **junto do título do sumário**, que só existe na capa.
     """
-    if not any(b[4] and TITULO_DO_SUMARIO.match(b[3].strip()) for b in blocos):
+    titulos = [b for b in blocos if b[4] and TITULO_DO_SUMARIO.match(b[3].strip())]
+    if not titulos:
         return blocos
-    fim = max((b[2] for b in blocos if SUMARIO.search(b[3])), default=None)
-    if fim is None:
+    # A faixa da capa é a da coluna do título do sumário. Edições antigas têm o
+    # sumário em duas colunas e leis na mesma altura da coluna vizinha; usar
+    # qualquer linha pontilhada como sinal transformava o texto da lei (artigo
+    # com reticências) em sumário e apagava a coluna inteira de atos.
+    colunas = {b[0] for b in titulos}
+    banda = [b for b in blocos if b[0] in colunas and (
+        SUMARIO.search(b[3]) or (b[4] and TITULO_DO_SUMARIO.match(b[3].strip())))]
+    if not banda:
         return blocos
-    return [b for b in blocos if b[1] >= fim - 1]
+    inicio_banda = min(b[1] for b in banda)
+    fim = max(b[2] for b in banda)
+    # Se houver atos na mesma coluna, acima do sumário, eles começam no cabeçalho
+    # do primeiro ato e vão até a faixa; o resto da coluna é capa.
+    primeiro_ato = min(
+        (b[1] for b in blocos if b[0] in colunas and achar_atos(b[3])), default=None)
+    capa_colunas = {b[0] for b in blocos if b[3].strip().upper().startswith("ESTA PARTE É EDITADA")}
+
+    def manter(b: tuple) -> bool:
+        if CAPA.match(b[3].strip()):
+            return False
+        if b[0] in capa_colunas and DATA_SOLTA.match(b[3].strip()):
+            return False
+        if b[0] not in colunas:
+            return True
+        if b[1] >= fim - 1:
+            return True
+        return (primeiro_ato is not None and primeiro_ato <= b[1] < inicio_banda)
+
+    return [b for b in blocos if manter(b)]
 
 
 # Os nomes de órgão do acervo vão até ~120 caracteres (medido em 2020–2026). Um
@@ -1013,6 +1049,13 @@ def autoteste() -> int:
     assert not em_caixa_alta(citada)
     assert em_caixa_alta("DECRETO Nº 50.485 DE 21 DE SETEMBRO DE 2026")
     assert achar_atos("DECRETO Nº 50.485 DE 21 DE SETEMBRO DE 2026")
+    # Lei publicada é ato numerado. Sem LEI em TIPOS, o Diário inteiro era
+    # lido e as leis ficavam de fora — o acervo tinha 883 mil atos e nenhuma lei.
+    lei = achar_atos("LEI Nº 7185 DE 05 DE JANEIRO DE 2016")[0]
+    assert lei["tipo"] == "Lei" and lei["numero"] == "7185", lei
+    assert lei["data_ato"] == "2016-01-05", lei
+    lc = achar_atos("LEI COMPLEMENTAR Nº 219 DE 06 DE JUNHO DE 2024")[0]
+    assert lc["tipo"] == "Lei Complementar" and lc["numero"] == "219", lc
 
     texto = (
         "DECRETO Nº 50.485 DE 21 DE SETEMBRO DE 2026\n"
@@ -1057,6 +1100,24 @@ def autoteste() -> int:
     # O texto do decreto na coluna 2 fica logo abaixo do sumário, e é o que
     # some quando o corte é feito com mão pesada.
     assert "2º deste Decreto e publicar anualmente" in ficou, ficou
+
+    # 2016: o sumário ocupa a coluna 0 até y=1097, e as leis começam na coluna
+    # 1 em y=248. O corte antigo, só por y, levava as leis junto com a capa.
+    antiga = [
+        (0, 110, 126, "ESTA PARTE É EDITADA", False),
+        (0, 128, 135, "3 DE MARÇO DE 2008", False),
+        (0, 852, 864, "S U M Á R I O", True),
+        (0, 868, 884, "Atos do Poder Legislativo.........................", False),
+        (1, 230, 242, "ATOS DO PODER LEGISLATIVO", True),
+        (1, 248, 255, "LEI Nº 7185 DE 05 DE JANEIRO DE 2016", False),
+        (1, 285, 306, "O GOVERNADOR DO ESTADO DO RIO DE JANEIRO", False),
+    ]
+    ficou = {b[3] for b in cortar_capa(antiga)}
+    assert "LEI Nº 7185 DE 05 DE JANEIRO DE 2016" in ficou, ficou
+    assert "O GOVERNADOR DO ESTADO DO RIO DE JANEIRO" in ficou, ficou
+    assert "ESTA PARTE É EDITADA" not in ficou, ficou
+    assert "3 DE MARÇO DE 2008" not in ficou, ficou
+    assert "S U M Á R I O" not in ficou, ficou
 
     # Página comum que cita artigo com reticências não é capa, e nada se corta.
     citacao = [

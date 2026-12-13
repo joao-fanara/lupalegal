@@ -64,7 +64,7 @@ $maxFator = max([1, ...array_values($porFator)]);
 </form>
 <div class="numeros-prazo contratacoes-numeros">
 <?php foreach ($rotulo as $k => $n): ?>
-  <a class="numero-prazo" href="<?= e($link(['nivel' => $f['nivel'] === $k ? '' : $k])) ?>"<?= $f['nivel'] === $k ? ' aria-current="true"' : '' ?>><strong><?= (int)($porNivel[$k] ?? 0) ?></strong><span>risco <?= mb_strtolower($n) ?> (<?= $k === 'alto' ? '50 pontos ou mais' : ($k === 'medio' ? '25 a 49' : 'até 24') ?>)</span></a>
+  <a class="numero-prazo" href="<?= e($link(['nivel' => $f['nivel'] === $k ? '' : $k])) ?>"<?= $f['nivel'] === $k ? ' aria-current="true"' : '' ?>><strong><?= (int)($porNivel[$k] ?? 0) ?></strong><span>risco <?= mb_strtolower($n) ?> (<?= $k === 'alto' ? '50 pontos ou mais e dois tipos de sinal' : ($k === 'medio' ? '25 a 49' : 'até 24') ?>)</span></a>
 <?php endforeach; ?>
   <div class="numero-prazo"><strong><?= count($itens) ?></strong><span>empresas com algum fator, de <?= $d['total'] ?> com CNPJ</span></div>
 </div>

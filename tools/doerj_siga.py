@@ -95,7 +95,15 @@ def mesmo_fornecedor(x: str, y: str) -> bool:
     # distintiva, que costuma ser a marca, tem de bater também.
     ma = next((w for w in a if w not in GENERICAS), a[0])
     mb = next((w for w in b if w not in GENERICAS), b[0])
-    if parecidos(x, y) and SequenceMatcher(None, ma, mb).ratio() >= 0.8:
+    # A sigla pode vir na frente num nome e no fim no outro ("IEBAS - INSTITUTO DE ATENÇÃO..." e
+    # "INSTITUTO DE ATENÇÃO ... - IEBAS"): vale quando a marca de um é a sigla das palavras do outro. Palavra comum
+    # dentro do outro nome não basta ("MEDICAMENTOS" está no nome de todo concorrente).
+    def e_sigla(m: str, ws: list[str]) -> bool:
+        iniciais = ''.join(w[0] for w in ws if w != m and not w.isdigit())
+        # Sigla longa tolera uma palavra que o Diário cortou ("Instituto de Excelência Básica à Saúde - IEBAS").
+        return len(m) >= 3 and m.isalpha() and (iniciais.startswith(m) or (
+            len(m) >= 5 and SequenceMatcher(None, m, iniciais[:len(m)]).ratio() >= 0.85))
+    if parecidos(x, y) and (SequenceMatcher(None, ma, mb).ratio() >= 0.8 or e_sigla(ma, b) or e_sigla(mb, a)):
         return True
     ca, cb = ''.join(a), ''.join(b)
     return len(ca) >= 6 and len(cb) >= 6 and SequenceMatcher(None, ca, cb).ratio() >= 0.85
@@ -151,20 +159,34 @@ def sancoes(linhas: list[dict]) -> list[tuple]:
     return saida
 
 
+# O Diário escreve organização social com o título na frente ("Organização Social de Saúde Instituto ..."); o SIGA, com a razão
+# social. Sem tirar o título, o nome não casa (caso IDEAS, 08/12/2026). Só o título explícito: "OS" solto fica (pode ser nome).
+_PREFIXO_OS = re.compile(r'^(?:organizacao social|oss)(?: de saude)? (?=\S)')
+
+
+def sem_prefixo_os(nn: str) -> str:
+    """'organizacao social de saude instituto x' -> 'instituto x' (nome já normalizado)."""
+    return _PREFIXO_OS.sub('', nn)
+
+
 def casar(sem_cnpj: list[tuple[str, str, str | None]], por_processo: dict[str, list[tuple[str, str]]],
           por_nome: dict[str, set[str]]) -> dict[str, tuple[str, str, str]]:
     """sem_cnpj: (nome_normalizado, nome, processo_digitos). por_processo: dígitos -> [(fornecedor, cnpj)].
     por_nome: nome_normalizado do SIGA -> CNPJs. Devolve nome_normalizado -> (cnpj, fornecedor no SIGA, critério)."""
     achados: dict[str, dict[str, tuple[str, str]]] = {}
     for nn, nome, proc in sem_cnpj:
-        cands = {c: f for f, c in por_processo.get(proc or '', []) if mesmo_fornecedor(nome, f)}
+        alvo = sem_prefixo_os(nn) if sem_prefixo_os(nn) != nn else nome
+        cands = {c: f for f, c in por_processo.get(proc or '', []) if mesmo_fornecedor(alvo, f)}
         if len(cands) == 1:
             c, f = next(iter(cands.items()))
             achados.setdefault(nn, {})[c] = (f, 'mesmo processo no SIGA')
     for nn, nome, _ in sem_cnpj:
-        if nn not in achados and len(por_nome.get(nn, ())) == 1:
-            c = next(iter(por_nome[nn]))
-            achados.setdefault(nn, {})[c] = (nome, 'nome igual no SIGA')
+        if nn in achados:
+            continue
+        if len(por_nome.get(nn, ())) == 1:
+            achados.setdefault(nn, {})[next(iter(por_nome[nn]))] = (nome, 'nome igual no SIGA')
+        elif sem_prefixo_os(nn) != nn and len(por_nome.get(sem_prefixo_os(nn), ())) == 1:
+            achados.setdefault(nn, {})[next(iter(por_nome[sem_prefixo_os(nn)]))] = (nome, 'nome igual no SIGA, sem o título de organização social')
     return {nn: (c, f, crit) for nn, cs in achados.items() if len(cs) == 1 for c, (f, crit) in cs.items()}
 
 

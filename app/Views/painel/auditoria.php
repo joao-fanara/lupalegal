@@ -28,7 +28,7 @@ if (!isset($titulos[$doc]) && !in_array($doc, ['catalogo', 'cobertura', 'autenti
 $areas = ['acesso' => 'Acesso e rotas', 'score-empresa' => 'Score por empresa', 'score-contrato' => 'Score por contrato', 'revisao' => 'Revisão humana',
     'orgaos' => 'Órgãos', 'prazos' => 'Prazos', 'sancionados' => 'Sancionados', 'pncp' => 'PNCP', 'fluxos' => 'Fluxos',
     'tomada-de-contas' => 'Tomada de contas', 'mapa' => 'Mapa', 'dados' => 'Cron', 'ficha-empresa' => 'Ficha da empresa', 'busca' => 'Busca',
-    'pastas' => 'Pastas', 'coletores' => 'Coletores'];
+    'pastas' => 'Pastas', 'coletores' => 'Coletores', 'lances' => 'Lances (medições)'];
 $area = $texto('area', 40);
 $area = isset($areas[$area]) ? $area : '';
 $q = $texto('q', 80);

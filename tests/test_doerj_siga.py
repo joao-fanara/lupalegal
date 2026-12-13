@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 from unittest import TestCase
 
-from tools.doerj_siga import abrir, casar, contratos, mesmo_fornecedor, obsoletos, sancoes
+from tools.doerj_siga import abrir, casar, contratos, mesmo_fornecedor, obsoletos, sancoes, sem_prefixo_os
 
 CAB = ('Código do Contrato;ID Processo;ID Licitação;Contratação;Status Contratação;Data Contratação;Unidade;IDUG;CodUG;Processo;'
        'Objeto;Tipo de Aquisição;Critério de Julgamento;Data Início Vigência;Data Fim Vigência;ID Forn;Fornecedor;CPF/CNPJ;'
@@ -82,6 +82,15 @@ class CasarTest(TestCase):
         self.assertFalse(mesmo_fornecedor('JRG DISTRIBUIDORA DE MEDICAMENTOS HOSPITALARES', 'UNIQUE DISTRIBUIDORA DE MEDICAMENTOS EIRELI'))
         self.assertFalse(mesmo_fornecedor('7Lan Comércio e Serviços Ltda', 'LPM TELEINFORMATICA LTDA - EPP'))
 
+    def test_mesmo_fornecedor_aceita_sigla_na_frente(self):
+        self.assertTrue(mesmo_fornecedor('INSTITUTO DE EXCELÊNCIA BÁSICA E AVANÇADA À SAÚDE - IEBAS',
+                                         'IEBAS - INTITUTO DE EXCELÊNCIA BÁSICA E AVANÇADA A SAÚDE (MATRIZ)'))
+        self.assertTrue(mesmo_fornecedor('Instituto de Excelência Básica à Saúde - IEBAS',
+                                         'IEBAS - INTITUTO DE EXCELÊNCIA BÁSICA E AVANÇADA A SAÚDE (MATRIZ)'))
+        # Nome cortado ou de uma palavra não casa só por estar dentro do outro.
+        self.assertFalse(mesmo_fornecedor('TECNOLOGIA LTDA', 'ALFA TECNOLOGIA LTDA'))
+        self.assertFalse(mesmo_fornecedor('VARGAS', 'FUNDACAO GETULIO VARGAS'))
+
     def test_mesmo_processo_um_fornecedor_parecido(self):
         r = casar([('r8 solucoes ltda', 'R8 Soluções Ltda', '123')],
                   {'123': [('R8 SOLUÇÕES EIRELI', '29962016000167'), ('OUTRA COISA SA', '39726824000189')]}, {})
@@ -91,6 +100,18 @@ class CasarTest(TestCase):
         r = casar([('alfa ltda', 'ALFA LTDA', None)], {}, {'alfa ltda': {'29962016000167'}})
         self.assertEqual(r['alfa ltda'][0], '29962016000167')
         self.assertEqual(casar([('alfa ltda', 'ALFA LTDA', None)], {}, {'alfa ltda': {'29962016000167', '39726824000189'}}), {})
+
+    def test_titulo_de_organizacao_social_sai_antes_de_casar(self):
+        # Caso IDEAS (08/12/2026): o Diário põe "Organização Social de Saúde" antes da razão social.
+        self.assertEqual(sem_prefixo_os('organizacao social de saude instituto gnosis'), 'instituto gnosis')
+        self.assertEqual(sem_prefixo_os('oss viva rio'), 'viva rio')
+        self.assertEqual(sem_prefixo_os('os pioneiros ltda'), 'os pioneiros ltda')   # "OS" solto pode ser nome
+        self.assertEqual(sem_prefixo_os('organizacao social'), 'organizacao social')
+        nn = 'organizacao social de saude instituto gnosis'
+        r = casar([(nn, 'Organização Social de Saúde Instituto Gnosis', None)], {}, {'instituto gnosis': {'10635117000100'}})
+        self.assertEqual(r[nn], ('10635117000100', 'Organização Social de Saúde Instituto Gnosis', 'nome igual no SIGA, sem o título de organização social'))
+        # Nome sem título casa como antes; título com dois CNPJs para o nome fica de fora.
+        self.assertEqual(casar([(nn, 'x', None)], {}, {'instituto gnosis': {'10635117000100', '39726824000189'}}), {})
 
     def test_mesmo_nome_com_dois_cnpjs_em_processos_diferentes_fica_de_fora(self):
         r = casar([('alfa ltda', 'ALFA LTDA', '1'), ('alfa ltda', 'ALFA LTDA', '2')],

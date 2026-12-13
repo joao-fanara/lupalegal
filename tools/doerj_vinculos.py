@@ -4,6 +4,10 @@
     python tools/doerj_vinculos.py --exportar CNPJS.tsv                  # CNPJs das contratadas, para a busca local
     ssh ... "python tools/doerj_vinculos.py SAIDA.json 2026-10 -" < DETALHE.csv   # substitui tudo; detalhe pela entrada padrão
 
+A lista exportada reúne as contratadas do Diário, as do SIGA (siga_contrato) e os participantes de licitações do SIGA
+(siga_participante, migração 058; 08/12/2026), para os vínculos também cobrirem quem perdeu a disputa. Sem a migração 058 a
+tabela não existe e a lista segue sem os participantes.
+
 Aplicar antes a migração 037. DETALHE.csv tem dado pessoal (nome de sócio, CPF mascarado, contatos): apague a
 cópia do servidor depois de gravar.
 """
@@ -65,10 +69,13 @@ def aplicar(conexao, dados: dict, edicao: str, detalhes: list[list[str]] | None 
 def cnpjs(conexao) -> list[str]:
     with conexao.cursor() as cur:
         # O Diário (aproximado pede conferência) e o SIGA (A8, 26/11/2026: a fila de risco cobre as contratadas sem contrato lido no Diário).
+        # Mais os participantes das licitações do SIGA (frente 5, 08/12/2026), se a migração 058 já foi aplicada.
+        cur.execute("SHOW TABLES LIKE 'siga_participante'")
+        participantes = ' UNION SELECT cnpj FROM siga_participante' if cur.fetchone() else ''
         cur.execute('SELECT COALESCE(e.cnpj, r.cnpj) FROM contratacao_empresa e'
                     ' LEFT JOIN empresa_cnpj_razao r ON r.nome_normalizado = e.nome_normalizado AND e.cnpj IS NULL'
                     " WHERE COALESCE(e.cnpj, r.cnpj) IS NOT NULL AND (e.cnpj IS NOT NULL OR r.origem <> 'aproximada')"
-                    " UNION SELECT cnpj FROM siga_contrato WHERE cnpj REGEXP '^[0-9]{14}$'")   # UNION já tira as repetições
+                    " UNION SELECT cnpj FROM siga_contrato WHERE cnpj REGEXP '^[0-9]{14}$'" + participantes)   # UNION já tira as repetições
         return sorted(r[0] for r in cur.fetchall())
 
 
