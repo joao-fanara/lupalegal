@@ -201,10 +201,45 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 .painel--curto { max-width: 34rem; margin: 3rem auto; }
 .painel--mapa { grid-column: 1 / -1; }
 
+/* Ficha restrita: uma coluna narrativa em sete etapas. A ordem vem do HTML; o CSS não reordena os blocos. */
+.ficha-narrativa { max-width: 72rem; margin: 0 auto; }
+.ficha-etapa {
+  margin: 1.4rem 0 0;
+  padding: 1.15rem 1.25rem 1.3rem;
+  background: var(--vidro-brilho), var(--vidro-base);
+  -webkit-backdrop-filter: var(--vidro-filtro);
+  backdrop-filter: var(--vidro-filtro);
+  border: 1px solid var(--vidro-borda);
+  border-top-color: var(--vidro-topo);
+  border-radius: .9rem;
+  box-shadow: var(--vidro-sombra);
+}
+.ficha-etapa > .painel { margin: 0 0 .9rem; }
+.ficha-etapa > .painel:last-child { margin-bottom: 0; }
+.ficha-etapa__cabeca { display: flex; align-items: flex-start; gap: .8rem; margin: 0 0 1rem; }
+.ficha-etapa__numero { display: grid; place-items: center; flex: 0 0 2rem; width: 2rem; height: 2rem; border: 1px solid var(--ciano); border-radius: .55rem; color: var(--ciano); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.ficha-etapa__rotulo { margin: 0 0 .2rem; color: var(--ciano); font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.ficha-etapa__cabeca h1, .ficha-etapa__cabeca h2 { margin-bottom: .25rem; }
+.ficha-etapa__cabeca .apoio { margin: 0; max-width: 72ch; }
+
 .grade { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .grade > .painel { margin: 0; }
 @media (min-width: 760px) { .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1200px) { .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grade > .painel--mapa { grid-column: 1 / -1; } }
+@media (max-width: 759px) {
+  .ficha-etapa { padding: 1rem .9rem 1.1rem; border-radius: .75rem; }
+  .ficha-etapa__cabeca { gap: .65rem; }
+  .ficha-etapa__cabeca h1, .ficha-etapa__cabeca h2 { font-size: 1.15rem; }
+}
+
+@media print {
+  .ficha-narrativa { max-width: none; }
+  .ficha-etapa { margin: 0 0 1rem; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .ficha-etapa__cabeca { break-after: avoid; page-break-after: avoid; margin-bottom: .5rem; color: #111; }
+  .ficha-etapa__numero { border-color: #555; color: #111; }
+  .ficha-etapa__rotulo { color: #333; }
+  .ficha-etapa > .painel { margin: 0 0 .6rem; }
+}
 
 /* Indicadores da Visão geral. A legenda acompanha o valor em qualquer tema. */
 .numeros { display: grid; gap: .9rem; margin: 1.1rem 0 .75rem; }

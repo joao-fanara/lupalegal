@@ -46,9 +46,15 @@ if (!function_exists('pn_nivel')) {
         return '<strong>' . $pontos . ' de 100 pontos</strong> ' . pn_nivel($nivel) . ' <span class="apoio">(' . e($corte) . ')</span>';
     }
 
+    /** A ausência de fator é uma ausência nas bases consultadas, não uma conclusão sobre a empresa. */
+    function pn_sem_sinal(): string
+    {
+        return 'Nenhum fator encontrado nesta pergunta. O painel não encontrou, nas bases consultadas, um sinal pertencente a este grupo. Essa ausência não encerra a verificação.';
+    }
+
     /**
-     * "As três perguntas": cada pergunta com os fatores que a respondem ou "sem sinal nesta pergunta" (lista semântica, sem JS). Se a pontuação
-     * é de alto mas o nível ficou médio, diz por quê. $alvo: 'empresa' ou 'contrato'.
+     * "As três perguntas": cada pergunta com os fatores que a respondem ou uma explicação explícita de ausência (lista semântica, sem JS).
+     * Se a pontuação é de alto mas o nível ficou médio, diz por quê. $alvo: 'empresa' ou 'contrato'.
      */
     function pn_tres_perguntas(array $item, string $alvo, bool $medicamento = false): string
     {
@@ -58,7 +64,7 @@ if (!function_exists('pn_nivel')) {
         foreach (Empresas::PERGUNTAS_TEXTO[$alvo] as $letra => $pergunta) {
             $h .= '<li><strong>' . $letra . '. ' . e($pergunta) . '</strong> ' . ($resp[$letra]
                 ? e(implode('; ', array_map(static fn ($k) => $pesos[$k][1], $resp[$letra])))
-                : '<span class="apoio">sem sinal nesta pergunta</span>') . '</li>';
+                : '<span class="apoio">' . e(pn_sem_sinal()) . '</span>') . '</li>';
         }
         $h .= '</ul><p class="apoio"><strong>Preço:</strong> ' . e(Empresas::PERGUNTA_PRECO) . ' ' . e(Empresas::RESPOSTA_PRECO)
             . ($medicamento ? ' Para medicamentos, veja a seção Preço de medicamento (contexto, fora do score).' : '') . '</p>';

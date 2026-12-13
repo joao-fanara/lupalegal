@@ -111,7 +111,7 @@ if ($modoResumo) {
         foreach ($porque as $k => $det) { $txt[] = '- ' . $pesosEmp[$k][1] . ' (fonte: ' . $pesosEmp[$k][2] . '): ' . $det; }
         $txt[] = 'As três perguntas:';
         foreach (Empresas::PERGUNTAS_TEXTO['empresa'] as $letra => $pergunta) {
-            $txt[] = '- ' . $letra . '. ' . $pergunta . ' ' . ($respostas[$letra] ? implode('; ', array_map(static fn ($k) => $pesosEmp[$k][1], $respostas[$letra])) : 'sem sinal nesta pergunta');
+            $txt[] = '- ' . $letra . '. ' . $pergunta . ' ' . ($respostas[$letra] ? implode('; ', array_map(static fn ($k) => $pesosEmp[$k][1], $respostas[$letra])) : pn_sem_sinal());
         }
         $txt[] = '- Preço: ' . Empresas::PERGUNTA_PRECO . ' ' . Empresas::RESPOSTA_PRECO;
     }
@@ -193,32 +193,73 @@ if ($modoResumo) {
     return;
 }
 ?>
+<div class="ficha-narrativa">
 <nav class="trilha" aria-label="Voltar"><a href="<?= e(pn_volta_fila('/painel/empresas', (string) $raiz)) ?>">← Empresas</a></nav>
-<h1 class="titulo"><?= e($nome) ?></h1>
-<?= pn_aviso_do_get() ?>
-<p class="ficha-cnpj"><strong>CNPJ <?= $cnpj ? e(Empresas::cnpjFormatado((string) $cnpj)) : 'raiz ' . e($raiz) ?></strong>
-<?php if ($risco): ?> · <?= pn_pontos_ficha((int) $risco['pontos'], (string) $risco['nivel']) ?><?php endif; ?>
-<?php if ($ficha): ?> · <a href="<?= e(portal('/empresas/' . (string) $cnpj)) ?>">Ficha pública</a><?php endif; ?>
-<?php if ($soSiga): ?> · <span class="selo">só no SIGA</span> <span class="apoio">sem contrato lido no Diário; contratos do Portal de Compras abaixo</span><?php endif; ?></p>
-<?php if ($cad && preg_match('/\b(em recuperacao judicial|em liquidacao(?: extrajudicial)?|massa falida|falida)\b/', Empresas::semAcento((string) $cad['razao_social']), $situacaoNome)): ?>
-<p class="aviso" role="note"><span class="selo"><?= e(mb_strtoupper($situacaoNome[1])) ?></span> consta na razão social da Receita: <?= e((string) $cad['razao_social']) ?>. Não pontua no score; confira a situação nas certidões e no processo.</p>
-<?php endif; ?>
-<?= pn_bloco_triagem($triagem, $nCitado) ?>
-<p class="nao-imprimir"><a class="botao" href="<?= e(pn_url_ficha($chave, $orgao, true)) ?>">Resumo de triagem (1 página)</a></p>
+
+<section class="ficha-etapa ficha-etapa--identidade" aria-labelledby="ficha-etapa-01">
+  <div class="ficha-etapa__cabeca">
+    <span class="ficha-etapa__numero" aria-hidden="true">01</span>
+    <div>
+      <p class="ficha-etapa__rotulo">Etapa 01 · Identidade da empresa</p>
+      <h1 class="titulo" id="ficha-etapa-01"><?= e($nome) ?></h1>
+      <p class="apoio">Esta ficha reúne dados de fontes públicas para decidir o que conferir primeiro. O CNPJ, o nome e a origem do vínculo devem ser conferidos na fonte antes de qualquer conclusão.</p>
+    </div>
+  </div>
+  <?= pn_aviso_do_get() ?>
+  <p class="ficha-cnpj"><strong>CNPJ <?= $cnpj ? e(Empresas::cnpjFormatado((string) $cnpj)) : 'raiz ' . e($raiz) ?></strong>
+  <?php if ($risco): ?> · <?= pn_pontos_ficha((int) $risco['pontos'], (string) $risco['nivel']) ?><?php endif; ?>
+  <?php if ($ficha): ?> · <a href="<?= e(portal('/empresas/' . (string) $cnpj)) ?>">Ficha pública</a><?php endif; ?>
+  <?php if ($soSiga): ?> · <span class="selo">só no SIGA</span> <span class="apoio">sem contrato lido no Diário; contratos do Portal de Compras abaixo</span><?php endif; ?></p>
+  <?php if ($cad && preg_match('/\b(em recuperacao judicial|em liquidacao(?: extrajudicial)?|massa falida|falida)\b/', Empresas::semAcento((string) $cad['razao_social']), $situacaoNome)): ?>
+  <p class="aviso" role="note"><span class="selo"><?= e(mb_strtoupper($situacaoNome[1])) ?></span> consta na razão social da Receita: <?= e((string) $cad['razao_social']) ?>. Não pontua no score; confira a situação nas certidões e no processo.</p>
+  <?php endif; ?>
+</section>
+
+<section class="ficha-etapa" aria-labelledby="ficha-etapa-02">
+  <div class="ficha-etapa__cabeca">
+    <span class="ficha-etapa__numero" aria-hidden="true">02</span>
+    <div>
+      <p class="ficha-etapa__rotulo">Etapa 02</p>
+      <h2 id="ficha-etapa-02">Por que esta empresa está na fila?</h2>
+      <p class="apoio">O painel encontrou sinais para conferir. Esta seção explica a prioridade, não conclui o caso.</p>
+    </div>
+  </div>
+  <?= pn_bloco_triagem($triagem, $nCitado) ?>
 <?php // O corte de cada lista recolhida (10, ou todos os do órgão citado, se forem mais) vale aqui e nas seções abaixo; o botão de imprimir precisa saber se alguma recolhe.
 $cortaDiario = max(10, count(array_filter($contratosDiario, static fn ($c) => pn_orgao_casa(pn_sigla_diario((string) $c['entidade']), $orgao))));
 $cortaSiga = max(10, count(array_filter($sigaContratos, static fn ($c) => pn_orgao_casa(pn_sigla_siga($c['unidade']), $orgao))));
 $lt = Empresas::linhaDoTempo($raiz, true, $ficha['contratos'] ?? [], $ficha['licitacoes'] ?? [], $sancoes);
 $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $cortaSiga || count($lt) > 10 || count($tcerj['votos']) > 5;
-if ($temResto && !$completa): ?>
-<p class="nao-imprimir"><a class="botao" href="<?= e(pn_url_ficha($chave, $orgao, false, '', true)) ?>">Imprimir esta ficha</a> <span class="apoio">A impressão leva a ficha completa.</span></p>
-<p class="so-impressao apoio">Impresso em <?= date('d/m/Y H:i') ?>.</p>
+?>
+  <section class="painel" aria-labelledby="c-fat"><h2 id="c-fat">Score e fatores</h2>
+<?php if ($risco): ?>
+    <p class="apoio">Cada fator traz o detalhe e a fonte. Dentro de cada grupo (sanção, sucessão, sócio servidor, valor) conta só o mais grave. Indício para verificação, não prova.</p>
+    <?= pn_fatores($risco, 'empresa', $raiz, $csrf) ?>
+    <?= pn_tres_perguntas($risco, 'empresa') ?>
 <?php else: ?>
-<?= pn_botao_imprimir() ?>
+    <p>Nenhum indício encontrado: a empresa não pontua em nenhum fator.</p>
+<?php endif; ?>
+  </section>
+  <p class="nao-imprimir"><a class="botao" href="<?= e(pn_url_ficha($chave, $orgao, true)) ?>">Resumo de triagem (1 página)</a></p>
+<?php if ($temResto && !$completa): ?>
+  <p class="nao-imprimir"><a class="botao" href="<?= e(pn_url_ficha($chave, $orgao, false, '', true)) ?>">Imprimir esta ficha</a> <span class="apoio">A impressão leva a ficha completa.</span></p>
+  <p class="so-impressao apoio">Impresso em <?= date('d/m/Y H:i') ?>.</p>
+<?php else: ?>
+  <?= pn_botao_imprimir() ?>
 <?php if ($completa): ?><p class="nao-imprimir apoio">Ficha completa, sem listas recolhidas. <a href="<?= e(pn_url_ficha($chave, $orgao)) ?>">Voltar à ficha recolhida</a></p><?php endif; ?>
 <?php endif; ?>
 <?php if (!empty($calculado)): ?><p class="so-impressao apoio">Pontuação calculada em <?= data_br($calculado) ?>.</p><?php endif; ?>
-<div class="grade">
+</section>
+
+<section class="ficha-etapa" aria-labelledby="ficha-etapa-03">
+  <div class="ficha-etapa__cabeca">
+    <span class="ficha-etapa__numero" aria-hidden="true">03</span>
+    <div>
+      <p class="ficha-etapa__rotulo">Etapa 03</p>
+      <h2 id="ficha-etapa-03">O que já foi encontrado nas fontes?</h2>
+      <p class="apoio">Registros cadastrais e decisões que ajudam a confirmar, contextualizar ou afastar a hipótese.</p>
+    </div>
+  </div>
   <section class="painel" aria-labelledby="c-rec"><h2 id="c-rec">Receita</h2>
 <?php if ($cad): ?>
     <dl class="dados">
@@ -233,17 +274,43 @@ if ($temResto && !$completa): ?>
     <p class="apoio">Sem cadastro da Receita carregado para esta raiz.</p>
 <?php endif; ?>
   </section>
-  <section class="painel" aria-labelledby="c-fat"><h2 id="c-fat">Score e fatores</h2>
-<?php if ($risco): ?>
-    <p class="apoio">Cada fator traz o detalhe e a fonte. Dentro de cada grupo (sanção, sucessão, sócio servidor, valor) conta só o mais grave. Indício para verificação, não prova.</p>
-    <?= pn_fatores($risco, 'empresa', $raiz, $csrf) ?>
-    <?= pn_tres_perguntas($risco, 'empresa') ?>
+  <section class="painel" aria-labelledby="c-san"><h2 id="c-san">Sanções <span class="apoio">(<?= count($sancoes) ?>)</span></h2>
+<?php if ($sancoes): ?>
+  <ul class="lista">
+<?php foreach ($sancoes as $s): ?>
+    <li><strong><?= e((string) $s['tipo']) ?></strong> <?= $s['vigente'] ? '<span class="selo">vigente</span>' : '<span class="apoio">(' . e((string) $s['status']) . ')</span>' ?>
+      <span class="apoio"><?= e((string) ($s['fonte'] ?? 'Estado (SIGA)')) ?> · <?= e((string) $s['orgao']) ?> · <?= $s['efetivacao'] ? 'aplicada em ' . data_br($s['efetivacao']) . ' · ' : '' ?><?= e(pn_intervalo_sancao($s['inicio'], $s['fim'])) ?></span>
+      <span class="apoio"><?= e((string) $s['motivo']) ?> · <?= Contratacoes::processoHtml($s['processo'], '') ?></span></li>
+<?php endforeach; ?>
+  </ul>
+  <p class="apoio">Impedimento e suspensão de outro ente (município, outro estado, União) valem, em regra, só para ele; a declaração de inidoneidade vale para toda a Administração.</p>
 <?php else: ?>
-    <p>Nenhum indício encontrado: a empresa não pontua em nenhum fator.</p>
+  <p class="apoio">Nenhuma sanção registrada.</p>
 <?php endif; ?>
   </section>
-<?php if ($risco) { echo pn_minutas('empresa', $raiz, true); } ?>
+  <?= pn_tcerj_secao($tcerj, $completa, false) ?>
+  <?php if ($cap = Empresas::capacidadeDaRaiz($raiz)) { $idCap = 'c-cap'; require dirname(__DIR__) . '/_capacidade.php'; } ?>
+  <?php $precoMed = PrecoMedicamento::daEmpresa($raiz); // contexto, fora do score
+  if (!empty($precoMed['linhas'])): $pmr = $precoMed['resumo']; ?>
+  <section class="painel" aria-labelledby="k-preco-med"><h2 id="k-preco-med">Preço de medicamento <span class="apoio">(<?= (int) $pmr['destoam'] ?>)</span></h2>
+    <p><?= (int) $pmr['destoam'] ?> de <?= (int) $pmr['comparadas'] ?> compras de medicamento com comparação ficaram <?= e(number_format(PrecoMedicamento::RAZAO_MINIMA, 1, ',', '')) ?> vez ou mais acima da referência<?= (int) $pmr['destoam'] > count($precoMed['linhas']) ? ' (as ' . count($precoMed['linhas']) . ' de maior excesso estimado estão abaixo)' : '' ?>.</p>
+    <?= pn_preco_medicamento_nota() ?>
+    <?= pn_preco_medicamento_tabela($precoMed['linhas'], 'Compras de medicamento desta empresa acima da mediana nacional ou do menor preço de outro órgão do Estado', true) ?>
+  </section>
+  <?php endif; ?>
+</section>
+
+<section class="ficha-etapa" aria-labelledby="ficha-etapa-04">
+  <div class="ficha-etapa__cabeca">
+    <span class="ficha-etapa__numero" aria-hidden="true">04</span>
+    <div>
+      <p class="ficha-etapa__rotulo">Etapa 04</p>
+      <h2 id="ficha-etapa-04">Que relações precisam de contexto?</h2>
+      <p class="apoio">O grafo e as listas indicam o que comparar; documentação e processo decidem o significado.</p>
+    </div>
+  </div>
   <section class="painel painel--grafo" aria-labelledby="c-gra"><h2 id="c-gra">Grafo de relações</h2>
+  <p class="apoio">O grafo organiza relações encontradas nas bases. Ele ajuda a escolher o que comparar, mas não prova controle comum, combinação ou fraude.</p>
 <?php
 $dc = Empresas::doacoes($raiz, true, $cad['natureza'] ?? null, $ficha['contratos'] ?? [], $nome);
 $indDoacao = $dc['indicios'] ?? [];
@@ -269,56 +336,9 @@ $grafoDados = [['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? 
       <?= pn_grafo_legenda($temCand, $tomadas !== []) ?>
     </dialog>
   </section>
-</div>
-<?php if ($cap = Empresas::capacidadeDaRaiz($raiz)) { $idCap = 'c-cap'; require dirname(__DIR__) . '/_capacidade.php'; } ?>
-<?php if ($inex = Empresas::inexigibilidades($raiz)) { $idInex = 'c-inex'; require dirname(__DIR__) . '/_inexigibilidade.php'; } ?>
-<section class="painel" aria-labelledby="c-soc"><h2 id="c-soc">Sócios <span class="apoio">(<?= count($socios) ?>)</span></h2>
-  <p class="apoio">Dado pessoal da base aberta da Receita, com CPF mascarado como ela publica. Uso restrito à fiscalização (LGPD).</p>
-<?php if ($socios): ?>
-  <ul class="lista">
-<?php foreach ($socios as $s): ?>
-    <li><strong><?= e((string) $s['nome']) ?></strong> <span class="apoio">CPF <?= e((string) ($s['cpf_mascarado'] ?: '—')) ?> · <?= e((string) ($s['qualificacao'] ?: 'qualificação não informada')) ?><?= $s['entrada'] ? ' · desde ' . data_br($s['entrada']) : '' ?></span></li>
-<?php endforeach; ?>
-  </ul>
-<?php else: ?>
-  <p class="apoio">Nenhum sócio carregado para esta raiz.</p>
-<?php endif; ?>
-</section>
-<?php
-$coinc = Empresas::coincidenciasTempo($lt, $cad['natureza'] ?? null);
-$edicoesLt = Empresas::edicoesComparadas();
-?>
-<section class="painel" aria-labelledby="c-lt"><h2 id="c-lt">Linha do tempo societária <span class="apoio">(<?= count($lt) ?>)</span></h2>
-  <p class="apoio">Entradas e saídas de sócios e mudanças cadastrais vêm da comparação de edições mensais da base aberta da Receita, junto dos contratos, licitações e sanções do Estado. Dado pessoal: uso restrito à fiscalização (LGPD).</p>
-<?php if ($coinc): ?>
-  <div class="empresas-troca"><p class="aviso" role="note">Coincidência de datas não é prova; confira o contexto.</p>
-    <ul class="lista"><?php foreach ($coinc as $c): ?><li><strong><?= e($c['texto']) ?></strong> <span class="apoio"><?= e(data_br($c['data'])) ?></span></li><?php endforeach; ?></ul></div>
-<?php endif; ?>
-  <p class="apoio"><?= $edicoesLt ?> <?= $edicoesLt === 1 ? 'edição da base foi comparada.' : 'edições da base foram comparadas.' ?><?= $edicoesLt === 1 ? ' Com uma edição só, saídas de sócios ainda não aparecem.' : '' ?></p>
-<?php if ($lt): $compacto = false; [$ltVis, $ltResto] = pn_dividir($lt, $completa ? PHP_INT_MAX : 10); $lt = $ltVis; require __DIR__ . '/../_linha_tempo.php';
-    if ($ltResto): $lt = $ltResto; ?>
-  <details class="mais"><summary>Ver os outros <?= count($ltResto) ?></summary>
-<?php require __DIR__ . '/../_linha_tempo.php'; ?>
-  </details>
-<?php endif; else: ?>
-  <p class="apoio">Nenhum evento para esta raiz.</p>
-<?php endif; ?>
-</section>
-<?php if (!empty($dc['doacoes'])): ?>
-<section class="painel" aria-labelledby="c-doacoes"><h2 id="c-doacoes">Doações eleitorais (TSE) <span class="apoio">(<?= count($dc['doacoes']) ?>)</span></h2>
-  <p class="apoio">Doações de campanha publicadas pelo TSE (eleições gerais do RJ) ligadas aos sócios da empresa pelo nome e pelos 6 dígitos do CPF mascarado; homônimos são possíveis. Dado pessoal: uso restrito à fiscalização (LGPD).</p>
-<?php $compacto = false; require __DIR__ . '/../_doacoes.php'; ?>
-</section>
-<?php endif; ?>
-<?php if ($servidores): ?>
-<section class="painel" aria-labelledby="c-srv"><h2 id="c-srv">Servidores com nome igual ao de sócio</h2>
-  <p class="aviso" role="note">Nome igual não é a mesma pessoa: homônimos acontecem. Confira antes de qualquer conclusão.</p>
-  <ul class="lista"><?php foreach ($servidores as [$rotulo, $detalhe]): ?><li><strong><?= e($rotulo) ?></strong>: <?= e((string) $detalhe) ?></li><?php endforeach; ?></ul>
-</section>
-<?php endif; ?>
-<section class="painel" aria-labelledby="c-vin"><h2 id="c-vin">Vínculos com outras contratadas <span class="apoio">(<?= count($vinculos) ?>)</span></h2>
+  <section class="painel" aria-labelledby="c-vin"><h2 id="c-vin">Vínculos com outras contratadas <span class="apoio">(<?= count($vinculos) ?>)</span></h2>
 <?php if ($vinculos): ?>
-  <p class="apoio">Sócio ou administrador em comum, ligação societária, mesmo endereço, telefone ou e-mail. Indício para verificação: homônimos e endereços compartilhados acontecem.</p>
+  <p class="apoio">Sócio ou administrador em comum, ligação societária, mesmo endereço, telefone ou e-mail. Indício para verificação: homônimos e endereços compartilhados acontecem. A pergunta documental é em qual processo, item, órgão e período as empresas participaram.</p>
   <ul class="lista">
 <?php foreach ($vinculos as $v): ?>
     <li><a href="/painel/empresa/<?= e($v['outra'][0]) ?>"><strong><?= e($v['outra'][1]) ?></strong></a>
@@ -331,9 +351,15 @@ $edicoesLt = Empresas::edicoesComparadas();
 <?php else: ?>
   <p class="apoio">Nenhum vínculo detectado.</p>
 <?php endif; ?>
-</section>
+  </section>
+<?php if ($servidores): ?>
+  <section class="painel" aria-labelledby="c-srv"><h2 id="c-srv">Servidores com nome igual ao de sócio</h2>
+  <p class="aviso" role="note">Nome igual não é a mesma pessoa: homônimos acontecem. Confira antes de qualquer conclusão.</p>
+  <ul class="lista"><?php foreach ($servidores as [$rotulo, $detalhe]): ?><li><strong><?= e($rotulo) ?></strong>: <?= e((string) $detalhe) ?></li><?php endforeach; ?></ul>
+  </section>
+<?php endif; ?>
 <?php $socSan = Empresas::sociosEmSancionadas($raiz); if ($socSan): ?>
-<section class="painel" aria-labelledby="c-socsan"><h2 id="c-socsan">Sócio em comum com empresa sancionada <span class="apoio">(<?= count($socSan) ?>)</span></h2>
+  <section class="painel" aria-labelledby="c-socsan"><h2 id="c-socsan">Sócio em comum com empresa sancionada <span class="apoio">(<?= count($socSan) ?>)</span></h2>
   <p class="aviso" role="note">Sócio em comum não prova irregularidade. Para estender uma sanção a outra empresa, a Lei 14.133 exige comprovar o propósito de burlar a sanção (art. 14, § 1º) ou o abuso da personalidade jurídica, com contraditório e ampla defesa (art. 160).</p>
 <?php
     $itemSocSan = static function (array $p): void { ?>
@@ -355,24 +381,69 @@ $edicoesLt = Empresas::edicoesComparadas();
   </details>
 <?php endif; ?>
   <p class="apoio">Fonte: quadro de sócios da Receita (foto atual e edições desde 05/2023; saídas anteriores não aparecem) e sanções do SIGA e do CEIS/CNEP. Mesma pessoa = nome e CPF mascarado (6 de 11 dígitos); homônimos são possíveis. Dado pessoal: uso restrito à fiscalização (LGPD). Fora do score.</p>
-</section>
+  </section>
 <?php endif; ?>
-<section class="painel" aria-labelledby="c-san"><h2 id="c-san">Sanções <span class="apoio">(<?= count($sancoes) ?>)</span></h2>
-<?php if ($sancoes): ?>
-  <ul class="lista">
-<?php foreach ($sancoes as $s): ?>
-    <li><strong><?= e((string) $s['tipo']) ?></strong> <?= $s['vigente'] ? '<span class="selo">vigente</span>' : '<span class="apoio">(' . e((string) $s['status']) . ')</span>' ?>
-      <span class="apoio"><?= e((string) ($s['fonte'] ?? 'Estado (SIGA)')) ?> · <?= e((string) $s['orgao']) ?> · <?= $s['efetivacao'] ? 'aplicada em ' . data_br($s['efetivacao']) . ' · ' : '' ?><?= e(pn_intervalo_sancao($s['inicio'], $s['fim'])) ?></span>
-      <span class="apoio"><?= e((string) $s['motivo']) ?> · <?= Contratacoes::processoHtml($s['processo'], '') ?></span></li>
+</section>
+
+<section class="ficha-etapa" aria-labelledby="ficha-etapa-05">
+  <div class="ficha-etapa__cabeca">
+    <span class="ficha-etapa__numero" aria-hidden="true">05</span>
+    <div>
+      <p class="ficha-etapa__rotulo">Etapa 05</p>
+      <h2 id="ficha-etapa-05">Como a composição societária mudou?</h2>
+      <p class="apoio">Sócios atuais, mudanças ao longo do tempo e doações aparecem juntos para contexto.</p>
+    </div>
+  </div>
+  <section class="painel" aria-labelledby="c-soc"><h2 id="c-soc">Sócios <span class="apoio">(<?= count($socios) ?>)</span></h2>
+    <p class="apoio">Dado pessoal da base aberta da Receita, com CPF mascarado como ela publica. Uso restrito à fiscalização (LGPD).</p>
+<?php if ($socios): ?>
+    <ul class="lista">
+<?php foreach ($socios as $s): ?>
+      <li><strong><?= e((string) $s['nome']) ?></strong> <span class="apoio">CPF <?= e((string) ($s['cpf_mascarado'] ?: '—')) ?> · <?= e((string) ($s['qualificacao'] ?: 'qualificação não informada')) ?><?= $s['entrada'] ? ' · desde ' . data_br($s['entrada']) : '' ?></span></li>
 <?php endforeach; ?>
-  </ul>
-  <p class="apoio">Impedimento e suspensão de outro ente (município, outro estado, União) valem, em regra, só para ele; a declaração de inidoneidade vale para toda a Administração.</p>
+    </ul>
 <?php else: ?>
-  <p class="apoio">Nenhuma sanção registrada.</p>
+    <p class="apoio">Nenhum sócio carregado para esta raiz.</p>
+<?php endif; ?>
+  </section>
+<?php
+$coinc = Empresas::coincidenciasTempo($lt, $cad['natureza'] ?? null);
+$edicoesLt = Empresas::edicoesComparadas();
+?>
+  <section class="painel" aria-labelledby="c-lt"><h2 id="c-lt">Linha do tempo societária <span class="apoio">(<?= count($lt) ?>)</span></h2>
+    <p class="apoio">Entradas e saídas de sócios e mudanças cadastrais vêm da comparação de edições mensais da base aberta da Receita, junto dos contratos, licitações e sanções do Estado. Dado pessoal: uso restrito à fiscalização (LGPD).</p>
+<?php if ($coinc): ?>
+    <div class="empresas-troca"><p class="aviso" role="note">Coincidência de datas não é prova; confira o contexto.</p>
+      <ul class="lista"><?php foreach ($coinc as $c): ?><li><strong><?= e($c['texto']) ?></strong> <span class="apoio"><?= e(data_br($c['data'])) ?></span></li><?php endforeach; ?></ul></div>
+<?php endif; ?>
+    <p class="apoio"><?= $edicoesLt ?> <?= $edicoesLt === 1 ? 'edição da base foi comparada.' : 'edições da base foram comparadas.' ?><?= $edicoesLt === 1 ? ' Com uma edição só, saídas de sócios ainda não aparecem.' : '' ?></p>
+<?php if ($lt): $compacto = false; [$ltVis, $ltResto] = pn_dividir($lt, $completa ? PHP_INT_MAX : 10); $lt = $ltVis; require __DIR__ . '/../_linha_tempo.php';
+    if ($ltResto): $lt = $ltResto; ?>
+    <details class="mais"><summary>Ver os outros <?= count($ltResto) ?></summary>
+<?php require __DIR__ . '/../_linha_tempo.php'; ?>
+    </details>
+<?php endif; else: ?>
+    <p class="apoio">Nenhum evento para esta raiz.</p>
+<?php endif; ?>
+  </section>
+<?php if (!empty($dc['doacoes'])): ?>
+  <section class="painel" aria-labelledby="c-doacoes"><h2 id="c-doacoes">Doações eleitorais (TSE) <span class="apoio">(<?= count($dc['doacoes']) ?>)</span></h2>
+    <p class="apoio">Doações de campanha publicadas pelo TSE (eleições gerais do RJ) ligadas aos sócios da empresa pelo nome e pelos 6 dígitos do CPF mascarado; homônimos são possíveis. Dado pessoal: uso restrito à fiscalização (LGPD).</p>
+<?php $compacto = false; require __DIR__ . '/../_doacoes.php'; ?>
+  </section>
 <?php endif; ?>
 </section>
-<?= pn_tcerj_secao($tcerj, $completa, false) ?>
-<section class="painel" aria-labelledby="c-con"><h2 id="c-con">Contratos e atas <span class="apoio">(<?= count($contratosDiario) ?>)</span></h2>
+
+<section class="ficha-etapa" aria-labelledby="ficha-etapa-06">
+  <div class="ficha-etapa__cabeca">
+    <span class="ficha-etapa__numero" aria-hidden="true">06</span>
+    <div>
+      <p class="ficha-etapa__rotulo">Etapa 06</p>
+      <h2 id="ficha-etapa-06">O que foi contratado?</h2>
+      <p class="apoio">Leve a pergunta da triagem aos instrumentos e processos correspondentes.</p>
+    </div>
+  </div>
+  <section class="painel" aria-labelledby="c-con"><h2 id="c-con">Contratos e atas <span class="apoio">(<?= count($contratosDiario) ?>)</span></h2>
 <?php if ($contratosDiario):
     $itemDiario = static function (array $c) use ($orgao): void { ?>
     <li>
@@ -396,11 +467,11 @@ $edicoesLt = Empresas::edicoesComparadas();
 <?php else: ?>
   <p class="apoio">Nenhum contrato ou ata no acervo.</p>
 <?php endif; ?>
-</section>
+  </section>
 <?php if ($soSiga || $sigaContratos): ?>
-<section class="painel" aria-labelledby="c-siga"><h2 id="c-siga">Contratos no Portal de Compras (SIGA) <span class="apoio">(<?= count($sigaContratos) ?><?= count($sigaContratos) === 100 ? ' mais recentes' : '' ?>)</span></h2>
+  <section class="painel" aria-labelledby="c-siga"><h2 id="c-siga">Contratos no Portal de Compras (SIGA) <span class="apoio">(<?= count($sigaContratos) ?><?= count($sigaContratos) === 100 ? ' mais recentes' : '' ?>)</span></h2>
 <?php if (!$soSiga): ?>
-  <p class="apoio">Estes contratos vêm do Portal de Compras (SIGA), outra fonte além do Diário, e podem se sobrepor aos do Diário acima. Confira o órgão e o processo de cada um.</p>
+    <p class="apoio">Estes contratos vêm do Portal de Compras (SIGA), outra fonte além do Diário, e podem se sobrepor aos do Diário acima. Confira o órgão e o processo de cada um.</p>
 <?php endif; ?>
 <?php $itemSiga = static function (array $c) use ($orgao): void { ?>
     <li><strong>Contrato <?= e((string) $c['codigo']) ?></strong><?= pn_orgao_casa(pn_sigla_siga($c['unidade']), $orgao) ? ' <span class="selo">órgão citado</span>' : '' ?> <span class="apoio">· <?= e((string) ($c['unidade'] ?: 'unidade não informada')) ?> · <?= data_br($c['data_contratacao']) ?> · <?= e((string) ($c['status'] ?: 'situação não informada')) ?> · <?= $c['valor_total'] !== null ? 'R$ ' . number_format((float) $c['valor_total'], 2, ',', '.') : 'valor não informado' ?> · processo <?= e((string) ($c['processo'] ?: '—')) ?></span></li>
@@ -416,17 +487,22 @@ $edicoesLt = Empresas::edicoesComparadas();
     </ul>
   </details>
 <?php endif; ?>
-</section>
+  </section>
 <?php endif; ?>
-<?php $precoMed = PrecoMedicamento::daEmpresa($raiz); // contexto, fora do score
-if (!empty($precoMed['linhas'])): $pmr = $precoMed['resumo']; ?>
-<section class="painel" aria-labelledby="k-preco-med"><h2 id="k-preco-med">Preço de medicamento <span class="apoio">(<?= (int) $pmr['destoam'] ?>)</span></h2>
-  <p><?= (int) $pmr['destoam'] ?> de <?= (int) $pmr['comparadas'] ?> compras de medicamento com comparação ficaram <?= e(number_format(PrecoMedicamento::RAZAO_MINIMA, 1, ',', '')) ?> vez ou mais acima da referência<?= (int) $pmr['destoam'] > count($precoMed['linhas']) ? ' (as ' . count($precoMed['linhas']) . ' de maior excesso estimado estão abaixo)' : '' ?>.</p>
-  <?= pn_preco_medicamento_nota() ?>
-  <?= pn_preco_medicamento_tabela($precoMed['linhas'], 'Compras de medicamento desta empresa acima da mediana nacional ou do menor preço de outro órgão do Estado', true) ?>
+<?php if ($inex = Empresas::inexigibilidades($raiz)) { $idInex = 'c-inex'; require dirname(__DIR__) . '/_inexigibilidade.php'; } ?>
 </section>
-<?php endif; ?>
-<section class="painel" aria-labelledby="c-nao"><h2 id="c-nao">O que esta ficha não mostra</h2>
+
+<section class="ficha-etapa" aria-labelledby="ficha-etapa-07">
+  <div class="ficha-etapa__cabeca">
+    <span class="ficha-etapa__numero" aria-hidden="true">07</span>
+    <div>
+      <p class="ficha-etapa__rotulo">Etapa 07</p>
+      <h2 id="ficha-etapa-07">O que conferir agora?</h2>
+      <p class="apoio">A ficha aponta caminhos para a conferência documental e deixa claros os limites das bases.</p>
+    </div>
+  </div>
+  <?php if ($risco) { echo '<p class="apoio">Use este roteiro para transformar o sinal em uma solicitação de documentos. O roteiro não substitui a análise dos autos.</p>' . pn_minutas('empresa', $raiz, true); } ?>
+  <section class="painel" aria-labelledby="c-nao"><h2 id="c-nao">O que esta ficha não mostra</h2>
   <ul class="lista">
     <li>Os autos do processo no SEI (estudo técnico preliminar, pesquisa de preços, justificativa, parecer jurídico, atestos e medições). O número do processo de cada contrato leva à pesquisa pública do SEI.</li>
     <li>Empenhos e pagamentos (SIAFE-Rio): não são carregados aqui.</li>
@@ -434,8 +510,11 @@ if (!empty($precoMed['linhas'])): $pmr = $precoMed['resumo']; ?>
     <li>Contratos com municípios e com a União, e contratos do Estado que não foram publicados no Diário (a partir de 2019) nem registrados no SIGA (a partir de 2011).</li>
     <li>Apurações em andamento na CGE, no TCE ou no Ministério Público, e denúncias anteriores.</li>
   </ul>
-  <p><strong>Para a triagem:</strong> nenhum indício nesta ficha quer dizer que nada apareceu nestas bases públicas, e não que não haja problema. Passos comuns: abrir no SEI o processo citado na denúncia; pedir ao denunciante o que as bases não trazem (número do processo, datas, valores); conferir as certidões oficiais (CEIS, CNEP e regularidade fiscal) antes de concluir.</p>
+  <p><strong>Para a triagem:</strong> nenhum indício nesta ficha significa que nada apareceu nas bases públicas consultadas para este cadastro. A conferência ainda depende dos autos, das certidões oficiais e da edição oficial correspondente. Passos comuns: abrir no SEI o processo citado na denúncia; pedir ao denunciante o que as bases não trazem (número do processo, datas, valores); conferir as certidões oficiais (CEIS, CNEP e regularidade fiscal) antes de concluir.</p>
+  </section>
+  <p class="aviso" role="note">Indícios para verificação, não prova de irregularidade.</p>
 </section>
+</div>
 <?php
 $conteudo = ob_get_clean();
 $scripts = ['/assets/js/dialogo.js', '/assets/js/grafo.js'];

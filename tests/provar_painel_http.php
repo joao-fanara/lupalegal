@@ -627,9 +627,22 @@ try {
     $pgEmp = $req('/painel/empresa/29962016', null, $cookie);
     $pgEmpCtx = $req('/painel/empresa/72999001', null, $cookie);
     $htmls[] = $pgCtx['corpo']; $htmls[] = $pgEmpCtx['corpo'];
-    $checa('três perguntas: a ficha da empresa e a do contrato listam A, B e C com "sem sinal nesta pergunta" quando falta sinal',
+    $mensagemSemFator = 'Nenhum fator encontrado nesta pergunta. O painel não encontrou, nas bases consultadas, um sinal pertencente a este grupo. Essa ausência não encerra a verificação.';
+    $checa('três perguntas: a ficha da empresa e a do contrato explicam quando não há fator encontrado',
         $pgEmp['status'] === 200 && str_contains($pgEmp['corpo'], 'As três perguntas') && str_contains($pgEmp['corpo'], 'A. Deveria ter sido licitado?') && str_contains($pgEmp['corpo'], 'C. Esta empresa ficou com fatia grande ou crescente da unidade?') && str_contains($pgEmp['corpo'], 'Preço:') && str_contains($pgEmp['corpo'], 'o score não compara preço') && !str_contains($pgEmp['corpo'], 'Está caro')
-        && str_contains($ct['corpo'], 'As três perguntas') && str_contains($ct['corpo'], 'B. Quem está por trás?') && str_contains($ct['corpo'], 'sem sinal nesta pergunta'));
+        && str_contains($pgEmp['corpo'], $mensagemSemFator) && !str_contains($pgEmp['corpo'], 'sem sinal nesta pergunta')
+        && str_contains($ct['corpo'], 'As três perguntas') && str_contains($ct['corpo'], 'B. Quem está por trás?') && str_contains($ct['corpo'], $mensagemSemFator) && !str_contains($ct['corpo'], 'sem sinal nesta pergunta')
+        && str_contains($pgEmp['corpo'], 'id="ficha-etapa-01"') && str_contains($pgEmp['corpo'], 'id="ficha-etapa-07"')
+        && str_contains($pgEmp['corpo'], 'Identidade da empresa') && str_contains($pgEmp['corpo'], 'O que já foi encontrado nas fontes?')
+        && str_contains($pgEmp['corpo'], 'Que relações precisam de contexto?') && str_contains($pgEmp['corpo'], 'Como a composição societária mudou?')
+        && str_contains($pgEmp['corpo'], 'O que foi contratado?') && str_contains($pgEmp['corpo'], 'O que conferir agora?')
+        && (static function (string $h): bool {
+            $ordem = static fn (string $a, string $b): bool => ($p = strpos($h, $a)) !== false && ($q = strpos($h, $b)) !== false && $p < $q;
+            return $ordem('id="ficha-etapa-01"', 'id="ficha-etapa-02"') && $ordem('id="ficha-etapa-02"', 'id="ficha-etapa-03"')
+                && $ordem('id="ficha-etapa-03"', 'id="ficha-etapa-04"') && $ordem('id="ficha-etapa-04"', 'id="ficha-etapa-05"')
+                && $ordem('id="ficha-etapa-05"', 'id="ficha-etapa-06"') && $ordem('id="ficha-etapa-06"', 'id="ficha-etapa-07"')
+                && $ordem('Por que esta empresa está na fila?', 'Grafo de relações') && $ordem('id="c-gra"', 'id="c-soc"') && $ordem('id="c-soc"', 'id="c-con"');
+        })($pgEmp['corpo']));
     $checa('contrato só com valor: fora da fila, a ficha abre (200), mostra o valor do SIGA, o rótulo de contexto e 0 pontos; a empresa só com valor também abre',
         $ctxCt !== null && $pgCtx['status'] === 200 && str_contains($pgCtx['corpo'], 'R$ 5.000.000,00') && str_contains($pgCtx['corpo'], 'contexto, não soma pontos') && str_contains($pgCtx['corpo'], '0 de 100 pontos')
         && !str_contains($pgCtx['corpo'], 'A pontuação está na faixa alta, mas') && $pgEmpCtx['status'] === 200 && str_contains($pgEmpCtx['corpo'], '5.000.000'));
@@ -1510,8 +1523,8 @@ try {
         && str_contains($secSs, 'Saiu da GAMA SINTETICA LTDA até 10/01/2021, antes da sanção.') && str_contains($secSs, 'Fora do score.')
         && !preg_match('/sucessora|herdou|punida/i', $secSs) && substr_count($secSs, 'burlar') === 1
         && !str_contains($fSs['corpo'], 'Warning') && !str_contains($fSs['corpo'], 'Notice'));
-    $checa('ficha do painel: o bloco fica depois de "Vínculos com outras contratadas" e antes de "Sanções"; sem sessão dá 403 e não vaza',
-        strpos($fSs['corpo'], 'id="c-vin"') < strpos($fSs['corpo'], 'id="c-socsan"') && strpos($fSs['corpo'], 'id="c-socsan"') < strpos($fSs['corpo'], 'id="c-san"')
+    $checa('ficha do painel: sanções vêm na etapa das fontes e o bloco de sócio sancionado fica depois de "Vínculos com outras contratadas"; sem sessão dá 403 e não vaza',
+        strpos($fSs['corpo'], 'id="c-san"') < strpos($fSs['corpo'], 'id="c-vin"') && strpos($fSs['corpo'], 'id="c-vin"') < strpos($fSs['corpo'], 'id="c-socsan"')
         && $req('/painel/empresa/29962016000167')['status'] === 403 && !str_contains($req('/painel/empresa/29962016000167')['corpo'], 'BETA SINTETICA'));
     $checa('resumo de triagem (?resumo=1) e página pública da empresa não trazem o bloco nem a pessoa; a ficha sem pares também não',
         $rSs['status'] === 200 && !str_contains($rSs['corpo'], 'socsan') && !str_contains($rSs['corpo'], 'Sócio em comum') && !str_contains($rSs['corpo'], 'ANA SINTETICA')

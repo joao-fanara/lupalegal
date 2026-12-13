@@ -793,6 +793,9 @@
   "pn_sem_pessoas": {
    "apresentacao": "tira nomes de pessoa física dos textos do resumo; só privacidade"
   },
+  "pn_sem_sinal": {
+   "apresentacao": "texto que explica a ausência de fator nas bases consultadas, usado nas três perguntas e no resumo copiável; não decide o que entra nem a ordem"
+  },
   "pn_sigla_diario": {
    "regras": [
     "FIC-08"

@@ -3,6 +3,7 @@
 Os fatores e a pontuação da ficha são os do <a href="/painel/auditoria?doc=02-score-empresa">score por empresa</a>. Esta página cobre o que a ficha calcula <strong>além</strong> do score. Quase tudo aqui é <strong>contexto fora do score</strong>: não soma pontos.
 Cada <code>[FIC-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
 <p>A função <code>Empresas::ficha</code> também calcula alertas, troca de nome, pistas de CNPJ e o gráfico de vigências, mas a ficha <strong>do painel</strong> não os mostra (são da ficha pública <code>/empresas/...</code>), por isso ficam fora daqui.</p>
+<p><strong>Ordem narrativa (13/12/2026).</strong> A ficha restrita é renderizada em sete etapas, na ordem do HTML: identidade, motivo da triagem, fontes, relações, composição societária, contratações e o que conferir. A ordem é só apresentação: não muda cálculo, pesos, fatores, limiares, fontes nem regras de casamento, e a ficha pública <code>/empresas/...</code> não participa.</p>
 <h2 id="141-abertura-da-ficha">14.1 Abertura da ficha</h2>
 <figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/14-ficha-empresa-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/14-ficha-empresa-1.svg" alt="Fluxograma 1 de 14 · Ficha da empresa no painel (/painel/empresa/...)" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/14-ficha-empresa-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
     A([&quot;/painel/empresa/ + 8 ou 14 dígitos [ACE-15]&quot;]) --&gt; F[&quot;Procura a empresa na fila do score,&lt;br/&gt;no Diário e no SIGA&quot;]
@@ -97,7 +98,7 @@ Cada <code>[FIC-nn]</code> está no <a href="/painel/auditoria/regras.json">cat�
 </tr>
 <tr>
 <td>Sócio em comum com empresa sancionada</td>
-<td>Contexto, <strong>fora do score</strong>, só com sessão. Pessoa (nome e CPF mascarado) sócia da raiz e de outra raiz que não é ente público e tem sanção (SIGA ou CEIS/CNEP); a frase compara a entrada e a saída da pessoa na outra empresa com a data da sanção mais grave [<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-28">FIC-28</a>]. Depois de "Vínculos com outras contratadas" e antes de "Sanções"; fora do resumo de triagem e de toda página pública</td>
+<td>Contexto, <strong>fora do score</strong>, só com sessão. Pessoa (nome e CPF mascarado) sócia da raiz e de outra raiz que não é ente público e tem sanção (SIGA ou CEIS/CNEP); a frase compara a entrada e a saída da pessoa na outra empresa com a data da sanção mais grave [<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-28">FIC-28</a>]. Depois de "Vínculos com outras contratadas", na etapa das relações; as "Sanções" ficam na etapa anterior, das fontes; fora do resumo de triagem e de toda página pública</td>
 </tr>
 <tr>
 <td>Decisões do TCE-RJ e cobertura da coleta</td>

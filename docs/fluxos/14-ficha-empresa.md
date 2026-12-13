@@ -6,6 +6,8 @@ Cada `[FIC-nn]` está no [catálogo](regras.json).
 
 A função `Empresas::ficha` também calcula alertas, troca de nome, pistas de CNPJ e o gráfico de vigências, mas a ficha **do painel** não os mostra (são da ficha pública `/empresas/...`), por isso ficam fora daqui.
 
+**Ordem narrativa (13/12/2026).** A ficha restrita é renderizada em sete etapas, na ordem do HTML: identidade, motivo da triagem, fontes, relações, composição societária, contratações e o que conferir. A ordem é só apresentação: não muda cálculo, pesos, fatores, limiares, fontes nem regras de casamento, e a ficha pública `/empresas/...` não participa.
+
 ## 14.1 Abertura da ficha
 
 ```mermaid
@@ -117,7 +119,7 @@ flowchart TD
 | Seção | Regra |
 |---|---|
 | Vínculos com outras contratadas | Todos os pares da raiz no cálculo do governo inteiro; dono em comum primeiro, depois mais órgãos em comum [FIC-12] |
-| Sócio em comum com empresa sancionada | Contexto, **fora do score**, só com sessão. Pessoa (nome e CPF mascarado) sócia da raiz e de outra raiz que não é ente público e tem sanção (SIGA ou CEIS/CNEP); a frase compara a entrada e a saída da pessoa na outra empresa com a data da sanção mais grave [FIC-28]. Depois de "Vínculos com outras contratadas" e antes de "Sanções"; fora do resumo de triagem e de toda página pública |
+| Sócio em comum com empresa sancionada | Contexto, **fora do score**, só com sessão. Pessoa (nome e CPF mascarado) sócia da raiz e de outra raiz que não é ente público e tem sanção (SIGA ou CEIS/CNEP); a frase compara a entrada e a saída da pessoa na outra empresa com a data da sanção mais grave [FIC-28]. Depois de "Vínculos com outras contratadas", na etapa das relações; as "Sanções" ficam na etapa anterior, das fontes; fora do resumo de triagem e de toda página pública |
 | Decisões do TCE-RJ e cobertura da coleta | Votos e acórdãos que citam o CNPJ da raiz (`tcerj_voto`), contexto **fora do score**, com a classificação automática avisada na tela. A página `/painel/tcerj` (só com sessão) mostra a cobertura da coleta: elegíveis, consultas por status, idade da última consulta válida e descartes; leitura pura, nada ali muda score, fila ou classificação |
 | Servidores com nome igual | Só aparece quando o fator de servidor existe no score [FIC-13] |
 | Preço de medicamento | Contexto, **fora do score**. Compras de comprimido e cápsula da empresa (`preco_medicamento`, migração 059, carregada por `tools/doerj_preco_medicamento.py`) que ficaram **1,5 vez ou mais** acima da mediana nacional do Banco de Preços em Saúde no mesmo ano (só com 5 ou mais compras) **ou** acima do menor preço pago por outra contratação do Estado no mesmo ano. Até 20 linhas, ordenadas pelo excesso estimado `(preço - referência) x quantidade` (com as duas referências, usa a maior); o resumo diz quantas das compras com comparação destoam. Seção só aparece se alguma destoa. Genérico e marca, importação por falta do produto e compra pequena explicam parte das diferenças, e o SIGA não informa a marca. [FIC-27] `PrecoMedicamento::daEmpresa` |

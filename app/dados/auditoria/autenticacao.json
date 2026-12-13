@@ -27,7 +27,7 @@
  "publicados": {
   "archify/painel-funcoes.html": "4b4c741b634e6e07f353ca79f14c6ff309a586234f7973209cf514a9ad7d9594",
   "archify/painel-visao-geral.html": "15f39372feeeb899e1fad50c59607eeb6696583a2c5d53ae8106f7e0e5ffb338",
-  "cobertura.json": "9939996681c05c95532b9f38f647555cf682cbde4ab11d672885e33307b5895e",
+  "cobertura.json": "3b33538615d1d5f05b10ab886bac7cd84fd35a2e057a0d19ca88f78ae1e88842",
   "desenhos.json": "618be2746cccbbb1cd66de7a0210518880b7a91fcbbe4f36359bc9a96134fcdd",
   "docs/01-acesso.html": "f1fa1558f212f54d3b16366421c0409cd9a9e21822ff6cc9acb86c498a6fc889",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
@@ -42,13 +42,13 @@
   "docs/11-tomada-de-contas.html": "2e91f2ddd1d0c6c5ac99fca3b1fad110c12f3d5252c2b61b9604699af29d414a",
   "docs/12-mapa.html": "4c068768ac55327f1f05c51ffd8d6efa902cfa20b77715f890937b0dcc6b30f9",
   "docs/13-dados.html": "032f80fad5c981bc157dd56323c3d8d20908226c2bbf4476ba7c88e52c3614f1",
-  "docs/14-ficha-empresa.html": "527b2c81718b007213d5eeb563ba466431cd6cf9802d9bd928a299870ecb4ee6",
+  "docs/14-ficha-empresa.html": "9ddeea2fa5a42d3a06f9a33da3971345fe69a8d861b36a46bb566fe5b4cde9b1",
   "docs/15-busca.html": "12affdd08edcfe4469402811bb09aa1587d170b95a8a409984f558e13cf24ee9",
   "docs/16-pastas.html": "adcc572f7097c5d07c38d701293e7206030a649a18eef98fa9f575241cd2603b",
   "docs/17-coletores.html": "2042068cdcce8d490d193e1d22fa3ded63e6125504908e15ee632f4e4f06f64f",
   "docs/18-medicoes.html": "b26647e1fe197c3f75e8fa499209299dfe13c05fc8f8121c3837ff2847d67896",
   "docs/leia-me.html": "d7f0e649ae4bac0f4f0e001cb240e9878bd33357aa7fe30699d7d247827933cf",
   "indice.json": "3fe8bba8c29e3d9ed0cb7412f7d5418807df16d54b5996e67784db20dafe0754",
-  "regras.json": "3f3facac96e3348eae2f75f260c58ae4856a439f134f35903b570e78021cb7d3"
+  "regras.json": "956d76f321c70c60200fa0af84166ef567fdea21a0a7af544211ac2869914c46"
  }
 }
