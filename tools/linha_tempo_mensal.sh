@@ -10,7 +10,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PASTA=/c/projetos/dados-receita-cnpj
-H=hostgator-fanara
+H=${DOERJ_SSH:?defina DOERJ_SSH com o alias SSH do servidor}
+R=${DOERJ_RAIZ_REMOTA:?defina DOERJ_RAIZ_REMOTA com a pasta do projeto no servidor}
+T=${DOERJ_TRABALHO_REMOTO:?defina DOERJ_TRABALHO_REMOTO com a pasta de trabalho no servidor}
 LOG=$PASTA/linha-tempo-mensal.log
 exec >>"$LOG" 2>&1
 echo "== $(date '+%Y-%m-%d %H:%M') início"
@@ -21,9 +23,9 @@ if [ -f "$PASTA/$ED/.socios-ok" ] && [ -f "$PASTA/$ED/.estabelecimentos-ok" ] &&
 fi
 echo "edição nova: $ED"
 
-ssh $H 'cd ~/doerj/tools && eval "$(~/doerj-var/venv/bin/python doerj_ambiente.py)" && ~/doerj-var/venv/bin/python -c "
+ssh "$H" "cd $R/tools && eval \"\$($T/venv/bin/python doerj_ambiente.py)\" && $T/venv/bin/python -c \"
 import doerj_prazos, doerj_vinculos
-c = doerj_prazos.ligar(); print(chr(10).join(doerj_vinculos.cnpjs(c))); c.close()"' > outputs/cnpjs.tsv.novo
+c = doerj_prazos.ligar(); print(chr(10).join(doerj_vinculos.cnpjs(c))); c.close()\"" > outputs/cnpjs.tsv.novo
 [ "$(wc -l < outputs/cnpjs.tsv.novo)" -gt 1000 ] || { echo "lista de CNPJs curta demais; nada alterado"; exit 1; }
 mv outputs/cnpjs.tsv.novo outputs/cnpjs.tsv
 
@@ -33,5 +35,5 @@ python tools/receita_baixar_socios.py "$PASTA" outputs/cnpjs.tsv --cadastro "$ED
 CSV=$(mktemp)
 trap 'rm -f "$CSV"' EXIT
 python tools/receita_linha_tempo.py "$PASTA" outputs/cnpjs.tsv "$CSV"
-ssh $H 'umask 077; cd ~/doerj/tools && eval "$(~/doerj-var/venv/bin/python doerj_ambiente.py)" && ~/doerj-var/venv/bin/python doerj_linha_tempo.py -' < "$CSV"
+ssh "$H" "umask 077; cd $R/tools && eval \"\$($T/venv/bin/python doerj_ambiente.py)\" && $T/venv/bin/python doerj_linha_tempo.py -" < "$CSV"
 echo "== $(date '+%Y-%m-%d %H:%M') fim: $ED carregada"

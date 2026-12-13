@@ -190,7 +190,7 @@ art. 23, §1º), e o portal não tem a renda de ninguém. Comparar com o capital
 
 **Como rodar** (nesta máquina; o CSV tem dado pessoal e nunca vai para o Git nem para arquivo no servidor):
 
-    python tools/tse_doacoes.py 2014,2018,2022,2026 outputs/cnpjs.tsv C:/projetos/dados-receita-cnpj       | ssh hostgator-fanara 'umask 077; cd ~/doerj/tools && eval "$(~/doerj-var/venv/bin/python doerj_ambiente.py)" && ~/doerj-var/venv/bin/python doerj_doacoes.py -'
+    python tools/tse_doacoes.py 2014,2018,2022,2026 outputs/cnpjs.tsv C:/projetos/dados-receita-cnpj       | ssh servidor 'umask 077; cd <raiz>/tools && eval "$(<trabalho>/venv/bin/python doerj_ambiente.py)" && <trabalho>/venv/bin/python doerj_doacoes.py -'
 
 O comando ssh é o de `tools/linha_tempo_mensal.sh`. Se a ferramenta falhar (fonte quebrada, 200 que não é zip, CRC errado, poucas linhas), sai com código 1 e escreve nada: o banco fica com os dados anteriores. Aplicar antes a migração 051 no servidor.
 
@@ -207,7 +207,7 @@ O comando ssh é o de `tools/linha_tempo_mensal.sh`. Se a ferramenta falhar (fon
 ## No ar em 26/11/2026 (commits `0828509` e `bb314d9`)
 
 - **Publicação:** produção conferida igual ao commit anterior nos 4 arquivos do app antes do envio; cópia
-  `~/doerj-antes-doacoes-20261126-2023.tgz`; enviados 7 arquivos por `git -c core.autocrlf=false archive`, md5 iguais ao commit,
+  `<cópia de segurança>`; enviados 7 arquivos por `git -c core.autocrlf=false archive`, md5 iguais ao commit,
   `php -l` limpo; aplicada só a migração 051. `instalar.sql` não foi enviado (o do servidor já difere do Git; não é usado em produção).
 - **Carga:** 1.147 linhas em 337 raízes, pela entrada padrão do ssh (`umask 077`); CSV local apagado em seguida; nenhum arquivo no
   servidor. Por eleição: 2014 com 252 doações da própria empresa, 187 de sócios (117 já sócios) e 16 candidatos; 2018 com 234 de
@@ -248,7 +248,7 @@ voltou à pasta fica como se tivesse ficado o tempo todo; separar por mês sem c
 
 ### Indício A no ar (26/11/2026, commits `a7a4be2`, `6be0b72` e `be1b84b`)
 
-- Só `app/Empresas.php` foi enviado (sem migração). A produção estava igual ao commit anterior (md5); cópia `~/doerj-antes-indicio-a-20261126-2150.tgz`; md5 igual ao commit e `php -l` limpo.
+- Só `app/Empresas.php` foi enviado (sem migração). A produção estava igual ao commit anterior (md5); cópia `<cópia de segurança>`; md5 igual ao commit e `php -l` limpo.
 - Correções na revisão: o contrato que casa com duas pastas do mesmo titular não conta duas vezes; plural em "N primeiros com o órgão".
 - Conferido no servidor com `Empresas::doacoes` sobre todas as raízes com doação, pelo mesmo caminho do painel: **A em 3 raízes**, igual à medição prévia. São 1 doação de sócio ao governador eleito em 2018, com o primeiro contrato da empresa com o órgão no mandato, e 2 doações de sócio a deputados estaduais eleitos em 2022 que chefiaram a pasta contratante: Desenvolvimento Regional do Interior, com 3 contratos, e Turismo, com 1 contrato que também é contratação direta. B (28) e D (2) não mudaram, e a ficha pública continua sem valor nem candidato.
 
@@ -256,7 +256,7 @@ O painel mostra os candidatos dos indícios A, B e D no grafo de relações da f
 
 ### Candidatos no grafo e regras no "Como funciona" no ar (26/11/2026, commits `d8ebf7c`, `f81f93e` e `111bab8`)
 
-- Enviados `app/Empresas.php`, `app/Views/painel/_grafo.php`, `app/Views/painel/empresa.php`, `app/Views/painel/como-funciona.php` e `public/assets/css/painel.css`. A produção estava em `dcb520b`, publicado por outra sessão e já contido neste HEAD. Cópia `~/doerj-antes-grafo-doacoes-20261126-2228.tgz`; md5 igual ao commit; `php -l` limpo.
+- Enviados `app/Empresas.php`, `app/Views/painel/_grafo.php`, `app/Views/painel/empresa.php`, `app/Views/painel/como-funciona.php` e `public/assets/css/painel.css`. A produção estava em `dcb520b`, publicado por outra sessão e já contido neste HEAD. Cópia `<cópia de segurança>`; md5 igual ao commit; `php -l` limpo.
 - Conferido no ar com um link de 1 hora criado e revogado no servidor (403 depois da revogação):
   - as 5 fichas de casos (3 de A, 1 de D, 1 de B) respondem 200, com o nó `g-candidato` e as arestas de doação;
   - "chefiou a pasta" aparece nas 2 fichas de A de deputado;
@@ -267,7 +267,7 @@ O painel mostra os candidatos dos indícios A, B e D no grafo de relações da f
 
 ### Grafo ampliado arrastável no ar (26/11/2026, commit `6b77b59`)
 
-- Enviados `_grafo.php`, `painel/empresa.php`, `painel.css` e o novo `public/assets/js/grafo.js`. A produção estava igual ao commit anterior nos três arquivos que já existiam. Cópia `~/doerj-antes-grafo-arrasto-20261126-2252.tgz`; md5 igual ao commit; `php -l` limpo; `grafo.js` responde 200 como `text/javascript`.
+- Enviados `_grafo.php`, `painel/empresa.php`, `painel.css` e o novo `public/assets/js/grafo.js`. A produção estava igual ao commit anterior nos três arquivos que já existiam. Cópia `<cópia de segurança>`; md5 igual ao commit; `php -l` limpo; `grafo.js` responde 200 como `text/javascript`.
 - Conferido no ar com link de 1 hora criado e revogado no servidor (403 depois), em duas fichas:
   - só o SVG ampliado tem `data-arrastavel`;
   - `data-no` únicos, e toda aresta aponta para um nó existente;

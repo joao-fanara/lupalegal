@@ -136,7 +136,7 @@ No resultado, Haiku e Sonnet chamam de "aplicação" o voto do relator, que é p
 
 ## Volume fora da bateria (tarefa 1b, 12/12/2026)
 
-Amostra de 100 raízes de CNPJ nunca consultadas, sorteadas com semente fixa (`RAND(20261212)`) do mesmo universo que o coletor usa (`contratacao_empresa` ∪ `siga_contrato`). O coletor de produção rodou nelas sem baixar PDF, das 22:32 às 22:36 de 12/12/2026. A lista ficou em `~/doerj-var/amostra-volume.txt` no servidor.
+Amostra de 100 raízes de CNPJ nunca consultadas, sorteadas com semente fixa (`RAND(20261212)`) do mesmo universo que o coletor usa (`contratacao_empresa` ∪ `siga_contrato`). O coletor de produção rodou nelas sem baixar PDF, das 22:32 às 22:36 de 12/12/2026. A lista ficou em `<trabalho>/amostra-volume.txt` no servidor.
 
 - 100 consultas com status `ok`, nenhuma parcial nem com erro.
 - **97 raízes sem documento; 3 com 1 documento cada** (1 `autora`, 2 `mencao`).

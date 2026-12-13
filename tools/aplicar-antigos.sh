@@ -2,9 +2,9 @@
 #
 # Acrescenta os anos antigos a um banco que já está no ar, RODANDO NO SERVIDOR.
 #
-#   setsid nohup bash ~/doerj/aplicar-antigos.sh > ~/aplicar-antigos.log 2>&1 < /dev/null &
+#   DOERJ_RAIZ=<pasta do projeto> DOERJ_BANCO_DIR=<pasta dos dumps> setsid nohup bash aplicar-antigos.sh > aplicar-antigos.log 2>&1 < /dev/null &
 #
-# Aplica `~/doerj-banco/_banco/antigos.sql.gz`, gerado por
+# Aplica `$DOERJ_BANCO_DIR/antigos.sql.gz`, gerado por
 # `tools/gerar_dump_incremental.py`. Diferente do `instalar-banco.sh`, **não derruba
 # nenhuma tabela**: o arquivo só tem `INSERT IGNORE`, a troca das relações e o
 # status. Pode ser rodado de novo se a hospedagem interromper o processo.
@@ -14,8 +14,9 @@
 
 set -euo pipefail
 
-CONFIG=~/doerj/config/config.php
-ARQ=~/doerj-banco/_banco/antigos.sql.gz
+RAIZ=${DOERJ_RAIZ:?defina DOERJ_RAIZ com a pasta do projeto no servidor}
+CONFIG=$RAIZ/config/config.php
+ARQ=${DOERJ_BANCO_DIR:?defina DOERJ_BANCO_DIR com a pasta dos dumps}/antigos.sql.gz
 
 ler() { php -r "\$c = require \"$CONFIG\"; echo \$c[\"banco\"][\"$1\"] ?? \"\";"; }
 NOME=$(ler nome); USUARIO=$(ler usuario); SENHA=$(ler senha)
@@ -35,7 +36,7 @@ fi
 ATOS_ANTES=$($M -N -B -e "SELECT COUNT(*) FROM atos")
 echo "atos antes: $ATOS_ANTES | cabeçalho do dump: $(gunzip -c "$ARQ" | head -3 | tr '\n' ' ')"
 
-BK=~/doerj-backup-antes-antigos-$(date +%Y%m%d-%H%M).sql.gz
+BK=$HOME/backup-banco-antes-antigos-$(date +%Y%m%d-%H%M).sql.gz
 echo "[$(date +%T)] guardando o banco atual em $BK..."
 mysqldump --defaults-extra-file="$CNF" --no-tablespaces "$NOME" | gzip > "$BK"
 gzip -t "$BK"

@@ -1,7 +1,7 @@
 """Imprime `export DOERJ_...` lidos do config.php do servidor, para rodar as ferramentas por SSH sem arquivo intermediário:
 
-    ssh hostgator-fanara 'cd ~/doerj/tools && eval "$(~/doerj-var/venv/bin/python doerj_ambiente.py)" && \
-        ~/doerj-var/venv/bin/python doerj_socios.py - 2026-10' < socios.csv
+    ssh servidor 'cd <raiz>/tools && eval "$(<trabalho>/venv/bin/python doerj_ambiente.py)" && \
+        <trabalho>/venv/bin/python doerj_socios.py - 2026-10' < socios.csv
 
 A saída tem a senha do banco: só serve para o `eval`, nunca para log nem arquivo.
 """

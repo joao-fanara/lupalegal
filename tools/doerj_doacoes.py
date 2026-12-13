@@ -1,6 +1,6 @@
 """Grava em `empresa_doacao` (migração 051) o CSV de tools/tse_doacoes.py.
 
-    ssh hostgator-fanara "cd ~/doerj && .../python tools/doerj_doacoes.py -" < DOACOES.csv
+    ssh servidor "cd <raiz> && .../python tools/doerj_doacoes.py -" < DOACOES.csv
 
 Substitui tudo numa transação. O CSV tem DADO PESSOAL (nome de sócio, CPF mascarado): só é aceito pela entrada padrão
 ("-"), para ir da máquina local direto ao banco pela conexão SSH, SEM ARQUIVO NO SERVIDOR. Qualquer campo com 11 dígitos

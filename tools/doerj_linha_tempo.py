@@ -1,6 +1,6 @@
 """Grava em `empresa_evento` (migração 050) o CSV de tools/receita_linha_tempo.py.
 
-    ssh hostgator-fanara "cd ~/doerj && .../python tools/doerj_linha_tempo.py -" < LINHA-TEMPO.csv
+    ssh servidor "cd <raiz> && .../python tools/doerj_linha_tempo.py -" < LINHA-TEMPO.csv
 
 Substitui tudo numa transação. O CSV tem DADO PESSOAL (nome de sócio, CPF mascarado): só é aceito pela entrada padrão
 ("-"), para ir da máquina local direto ao banco pela conexão SSH, SEM ARQUIVO NO SERVIDOR.

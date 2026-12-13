@@ -4,8 +4,8 @@
     python tools/tse_doacoes.py ANOS CNPJS.tsv PASTA_RECEITA [--candidatos ANOS] > SAIDA.csv
 
     python tools/tse_doacoes.py 2014,2018,2022,2026 outputs/cnpjs.tsv C:/projetos/dados-receita-cnpj \
-      | ssh hostgator-fanara 'umask 077; cd ~/doerj/tools && eval "$(~/doerj-var/venv/bin/python doerj_ambiente.py)" \
-        && ~/doerj-var/venv/bin/python doerj_doacoes.py -'
+      | ssh servidor 'umask 077; cd <raiz>/tools && eval "$(<trabalho>/venv/bin/python doerj_ambiente.py)" \
+        && <trabalho>/venv/bin/python doerj_doacoes.py -'
 
 ANOS: eleições de doações (padrão 2014,2018,2022,2026). `--candidatos`: eleições de consulta_cand (padrão 2014,2018,2022;
 2026 vem sem CPF do candidato, então não gera o tipo `candidato`). PASTA_RECEITA: pastas AAAA-MM com Socios*.zip já filtrados

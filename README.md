@@ -153,7 +153,7 @@ A página `/transparencia/secti/acordos` (antes `/acordos`; migração 033, `pyt
 
 As páginas `/contratos` e `/licitacoes` usam tabelas derivadas da migração 024. A carga inicial é `python tools/doerj_contratacoes.py --carregar`, com as mesmas variáveis DOERJ_* da carga do acervo. O cron mantém a janela recarregada. A origem é o DOERJ; a detecção automática não equivale a inventário completo ou execução financeira. Regras e implantação: [contratos e licitações](docs/codex-contratos-licitacoes.md).
 
-O backfill de vigência relê o texto já guardado: `python tools/doerj_contratacoes.py --reprocessar` mede a seco e `--aplicar` grava somente `inicio`/`fim`/`como` de linhas com `fim` nulo. Em 03/12/2026 recuperou 359 linhas e reduziu os grupos sem vigência de 16.167 para 15.877; o backup foi `doerj-var/backups/doerj-20261203-091616.sql.gz`. Limites e decisão: [spec do backfill](docs/superpowers/specs/2026-12-03-backfill-vigencia-design.md).
+O backfill de vigência relê o texto já guardado: `python tools/doerj_contratacoes.py --reprocessar` mede a seco e `--aplicar` grava somente `inicio`/`fim`/`como` de linhas com `fim` nulo. Em 03/12/2026 recuperou 359 linhas e reduziu os grupos sem vigência de 16.167 para 15.877; o backup foi `<trabalho>/backups/doerj-20261203-091616.sql.gz`. Limites e decisão: [spec do backfill](docs/superpowers/specs/2026-12-03-backfill-vigencia-design.md).
 
 Provas específicas (somente bancos descartáveis; `DOERJ_PORT=3307` no ambiente local):
 

@@ -2,7 +2,7 @@
 #
 # Cria as tabelas e carrega os dados no banco, rodando NO SERVIDOR.
 #
-#   bash ~/doerj/instalar-banco.sh
+#   DOERJ_RAIZ=<pasta do projeto> DOERJ_BANCO_DIR=<pasta dos dumps> bash instalar-banco.sh
 #
 # Lê a credencial do próprio `config.php`, que é onde ela já mora. Não recebe
 # senha por argumento: argumento de linha de comando aparece em `ps` e no
@@ -10,8 +10,9 @@
 
 set -euo pipefail
 
-CONFIG=~/doerj/config/config.php
-BANCO_DIR=~/doerj-banco/_banco
+RAIZ=${DOERJ_RAIZ:?defina DOERJ_RAIZ com a pasta do projeto no servidor}
+CONFIG=$RAIZ/config/config.php
+BANCO_DIR=${DOERJ_BANCO_DIR:?defina DOERJ_BANCO_DIR com a pasta dos dumps}
 
 ler() {
   php -r "\$c = require \"$CONFIG\"; echo \$c[\"banco\"][\"$1\"] ?? \"\";"
@@ -42,7 +43,7 @@ mysql --defaults-extra-file="$CNF" "$NOME" -e "SELECT 1" >/dev/null
 # Guarda o que está lá antes de mexer. Nada aqui é fonte primária — o acervo
 # inteiro se refaz dos PDFs — mas refazer leva meia hora e este arquivo leva um
 # minuto.
-GUARDADO=~/doerj-backup-$(date +%Y%m%d-%H%M).sql.gz
+GUARDADO=$HOME/backup-banco-$(date +%Y%m%d-%H%M).sql.gz
 if mysql --defaults-extra-file="$CNF" "$NOME" -e "SELECT 1 FROM atos LIMIT 1" >/dev/null 2>&1; then
   echo "Guardando o acervo atual em $GUARDADO..."
   mysqldump --defaults-extra-file="$CNF" --no-tablespaces "$NOME" | gzip > "$GUARDADO"

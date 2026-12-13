@@ -1,7 +1,7 @@
 <?php
 // Bateria de triagem do Painel de Indícios RJ (docs/triagem-bateria.md). Roda NO SERVIDOR, só leitura:
-//   scp tools/medir_triagem.php hostgator-fanara:medir_triagem.php
-//   ssh hostgator-fanara "php ~/medir_triagem.php; rm -f ~/medir_triagem.php" < dados/triagem/bateria.csv > dados/triagem/resultado.jsonl
+//   scp tools/medir_triagem.php servidor:medir_triagem.php
+//   ssh servidor "php ~/medir_triagem.php; rm -f ~/medir_triagem.php" < dados/triagem/bateria.csv > dados/triagem/resultado.jsonl
 // A bateria (casos reais da CGE-RJ reescritos como denúncia) fica em dados/, fora do Git.
 // Bateria de triagem: para cada denúncia (CSV pela entrada padrão), faz o que o triador faria no painel de produção
 // (busca por termo ou processo, depois a ficha) e extrai o que a ficha mostra. Só leitura. O link de acesso é criado aqui,

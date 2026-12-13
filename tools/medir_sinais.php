@@ -2,8 +2,8 @@
 // Bateria 2 de triagem (docs/triagem-bateria.md): para cada caso de dados/triagem/sinais.jsonl (sorteado em produção por sinal),
 // abre a ficha do painel e mede ONDE a evidência da alegação aparece: no bloco "Para a triagem" (topo), só mais abaixo na ficha,
 // ou em lugar nenhum. Roda NO SERVIDOR, só leitura; o link de acesso é criado aqui e revogado ao fim.
-//   scp tools/medir_sinais.php hostgator-fanara:medir_sinais.php
-//   ssh hostgator-fanara "php ~/medir_sinais.php; rm -f ~/medir_sinais.php" < dados/triagem/sinais.jsonl > dados/triagem/sinais-resultado.jsonl
+//   scp tools/medir_sinais.php servidor:medir_sinais.php
+//   ssh servidor "php ~/medir_sinais.php; rm -f ~/medir_sinais.php" < dados/triagem/sinais.jsonl > dados/triagem/sinais-resultado.jsonl
 declare(strict_types=1);
 chdir(getenv('HOME') . '/doerj');
 require 'app/bootstrap.php';

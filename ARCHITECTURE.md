@@ -85,7 +85,7 @@ Foram comparados o agrupamento de navegação e os cartões do [Tabler (MIT)](ht
 
 **Leitura.** `tools/doerj_prazos.py` passou a aceitar rótulo exato ou começo de rótulo (`PRAZO DE VIGÊNCIA DO CONTRATO`), sem mudar a regra de duração/assinatura. A prova de carga (`tests/provar_contratacoes_carga.py`) cobre dry-run, aplicação, data esperada e idempotência; `tests/test_doerj_contratacoes.py` cobre o rótulo e o casamento.
 
-**Resultado (03/12/2026).** 20.342 linhas com `fim` nulo; 359 com data nova; 19.981 sem data (a maioria acessório sem termo próprio); 2 sem casamento; 0 erro. A tela caiu de 16.167 para 15.877 grupos sem vigência. O backup do banco foi `doerj-var/backups/doerj-20261203-091616.sql.gz`. O vínculo de acessórios ao contrato original não entrou nesta etapa.
+**Resultado (03/12/2026).** 20.342 linhas com `fim` nulo; 359 com data nova; 19.981 sem data (a maioria acessório sem termo próprio); 2 sem casamento; 0 erro. A tela caiu de 16.167 para 15.877 grupos sem vigência. O backup do banco foi `<trabalho>/backups/doerj-20261203-091616.sql.gz`. O vínculo de acessórios ao contrato original não entrou nesta etapa.
 
 ## Manual do Painel de Indícios RJ (2026-11-28)
 
@@ -321,9 +321,9 @@ Um cron da HostGator executa, às 09:15 de Brasília em dias úteis, a janela do
 três dias anteriores fora do document root. O relógio do host foi conferido em
 UTC-03:00 antes da ativação:
 
-    PATH=/usr/local/bin:/usr/bin:/bin TZ=America/Sao_Paulo ~/doerj-var/venv/bin/python
-      ~/doerj/tools/doerj_cron.py
-      --raiz ~/doerj --trabalho ~/doerj-var
+    PATH=/usr/local/bin:/usr/bin:/bin TZ=America/Sao_Paulo <trabalho>/venv/bin/python
+      <raiz>/tools/doerj_cron.py
+      --raiz <raiz> --trabalho <trabalho>
 
 O orquestrador adquire trava exclusiva, baixa, extrai, classifica, cria backup
 gzip antes de carregar, recalcula relações e prazos e grava contagens/estado.
