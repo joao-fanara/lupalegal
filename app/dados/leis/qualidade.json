@@ -1,0 +1,26 @@
+{
+  "gerado_em": "2026-12-09",
+  "observado_em": "2026-12-09",
+  "total": 11537,
+  "com_texto": 5993,
+  "leis_com_texto": 5993,
+  "leis_com_dispositivo": 5989,
+  "total_dispositivos": 72666,
+  "texto_sem_dispositivo": [
+    {
+      "id": "ordinaria-7837-2018"
+    },
+    {
+      "id": "ordinaria-7781-2017"
+    },
+    {
+      "id": "ordinaria-6851-2014-1695281"
+    },
+    {
+      "id": "ordinaria-5737-2010"
+    }
+  ],
+  "relacoes_sem_artigo": [],
+  "relacoes_fora_do_catalogo": 0,
+  "numero_repetido": 204
+}

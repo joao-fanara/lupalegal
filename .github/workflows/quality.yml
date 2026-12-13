@@ -23,6 +23,8 @@ jobs:
           --health-retries=10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.3"
@@ -34,6 +36,12 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Testes unitarios do cron
         run: python -m unittest discover -s tests -v
+      - name: Testes do modelo retroativo (pytest)
+        run: python -m pytest tests/test_modelo_retroativo.py -q
+      - name: Prova do catálogo e da busca de leis
+        run: |
+          for f in app/Leis.php app/LeisGrafo.php app/Views/leis.php app/Views/lei.php app/Views/_lei_relacoes.php public/index.php tests/provar_leis.php; do php -l "$f" || exit; done
+          php tests/provar_leis.php
       - name: Autotestes Python
         run: |
           python tools/doerj_download.py --autoteste
@@ -105,6 +113,8 @@ jobs:
           php tests/provar_pncp_publicacao.php
           php tests/provar_interno_http.php
           php tests/provar_painel_http.php
+          php -l app/PrecoMedicamento.php && php -l app/Views/painel/_preco_medicamento.php && php -l tests/provar_preco_medicamento.php
+          php tests/provar_preco_medicamento.php
           php tests/provar_tomadas.php
           php -l app/Acordos.php && php -l app/Views/acordos.php
           php tests/provar_acordos.php

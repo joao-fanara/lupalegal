@@ -32,6 +32,7 @@ $menu = [
     ],
     'Diário Oficial' => array_merge(
         [['/busca', 'Buscar atos', 'lupa']],
+        [['/leis', 'Leis estaduais', 'edital']],
         [['/sobre', 'Sobre o portal', 'info']],
     ),
     // Um item só: a navegação dos módulos da SECTI é a página inicial da seção (cartões). O item fica marcado na seção e em toda subpágina.

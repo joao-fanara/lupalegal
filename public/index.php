@@ -49,6 +49,36 @@ try {
         json(['erro' => 'Endereço desconhecido. Ver /sobre.'], 404);
     } elseif ($caminho === '/') {
         ver('home');
+    } elseif ($caminho === '/leis' || str_starts_with($caminho, '/leis/')) {
+        require RAIZ . '/app/Leis.php';
+        require RAIZ . '/app/LeisGrafo.php';
+        $leis = Leis::catalogo();
+        if ($caminho === '/leis') {
+            $q = is_string($_GET['q'] ?? null) ? trim(mb_substr($_GET['q'], 0, 160)) : '';
+            $tipo = is_string($_GET['tipo'] ?? null) ? $_GET['tipo'] : '';
+            $tipo = in_array($tipo, ['ordinaria', 'complementar'], true) ? $tipo : '';
+            $acervo = Leis::meta();
+            $anos = array_keys($acervo['por_ano'] ?? []);
+            rsort($anos);
+            $ano = is_string($_GET['ano'] ?? null) ? $_GET['ano'] : '';
+            $ano = in_array($ano, array_map('strval', $anos), true) ? $ano : '';
+            $todos = Leis::buscar($leis, $q, $tipo, $ano);
+            $total = count($todos);
+            $porPagina = 50;
+            $paginas = max(1, (int) ceil($total / $porPagina));
+            $pagina = min(max(1, (int) ($_GET['pagina'] ?? 1)), $paginas);
+            ver('leis', [
+                'q' => $q, 'tipo' => $tipo, 'ano' => $ano, 'anos' => $anos,
+                'acervo' => $acervo, 'total' => $total, 'pagina' => $pagina,
+                'paginas' => $paginas, 'por_pagina' => $porPagina,
+                'resultados' => array_slice($todos, ($pagina - 1) * $porPagina, $porPagina),
+            ]);
+        } elseif ($lei = $leis[substr($caminho, strlen('/leis/'))] ?? null) {
+            ver('lei', ['lei' => Leis::carregar($lei), 'leis' => $leis]);
+        } else {
+            http_response_code(404);
+            ver('erro', ['codigo' => 404, 'mensagem' => 'Esta lei não está no acervo piloto.']);
+        }
     } elseif ($caminho === '/busca') {
         $filtros = filtros_da_busca($_GET);
         $pagina = max(1, (int) ($_GET['pagina'] ?? 1));

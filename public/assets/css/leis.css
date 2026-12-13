@@ -1,0 +1,210 @@
+.cartoes.cartoes--leis {
+    display: block;
+}
+
+.lei-artigos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.8rem;
+    align-items: baseline;
+    margin: 0 0 1rem;
+    font-size: var(--t-apoio);
+}
+
+.lei-artigos .apoio {
+    margin-right: 0.2rem;
+}
+
+.lei-artigos a {
+    white-space: nowrap;
+}
+
+.texto p:target {
+    background: var(--acento-claro);
+    border-radius: 4px;
+    box-shadow: 0 0 0 4px var(--acento-claro);
+}
+
+/*
+  Ficha da lei: as relações com outras normas. O grafo (SVG do servidor) fica ao
+  lado da lista; a lista é a mesma informação em texto e é o que sobra no
+  celular, onde o grafo sai de cena por ficar ilegível em 390 px.
+*/
+.relacoes-lei {
+    margin: 1.5rem 0;
+}
+
+.relacoes-lei__caixa {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 1rem;
+    margin-top: 0.75rem;
+    padding: var(--respiro);
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-cartao);
+    box-shadow: var(--sombra);
+}
+
+.relacoes-lei__grafo {
+    min-width: 0;
+}
+
+.gl-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.gl-aresta {
+    fill: none;
+    stroke-width: 1.8;
+}
+
+.gl-aresta--altera {
+    stroke: var(--acento);
+}
+
+.gl-aresta--revoga {
+    stroke: var(--perigo);
+}
+
+.gl-aresta--mista {
+    stroke: var(--foco);
+}
+
+.gl-seta--altera {
+    fill: var(--acento);
+}
+
+.gl-seta--revoga {
+    fill: var(--perigo);
+}
+
+.gl-seta--mista {
+    fill: var(--foco);
+}
+
+.gl-caixa {
+    fill: var(--acento-claro);
+    stroke: var(--borda-forte);
+    stroke-width: 1.5;
+}
+
+.gl-caixa--atual {
+    fill: var(--superficie);
+    stroke: var(--acento);
+    stroke-width: 2.5;
+}
+
+.gl-titulo {
+    fill: var(--tinta);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.gl-nota {
+    fill: var(--tinta-suave);
+    font-size: 12px;
+}
+
+.gl-rotulo {
+    fill: var(--tinta-suave);
+    font-size: 12px;
+    font-weight: 700;
+    paint-order: stroke;
+    stroke: var(--superficie);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+}
+
+a.gl-no {
+    cursor: pointer;
+}
+
+a.gl-no:hover .gl-caixa {
+    stroke: var(--acento);
+}
+
+a.gl-no:focus-visible {
+    outline: none;
+}
+
+a.gl-no:focus-visible .gl-caixa {
+    stroke: var(--foco);
+    stroke-width: 4;
+}
+
+.gl-no--fora .gl-caixa {
+    fill: var(--fundo);
+    stroke-dasharray: 5 4;
+}
+
+.relacoes-lei__lista > ul {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.relacoes-lei__item {
+    padding: 0 0 0.9rem;
+    border-bottom: 1px solid var(--borda);
+}
+
+.relacoes-lei__item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.relacoes-lei__frase {
+    margin: 0;
+}
+
+.relacoes-lei__fora {
+    font-weight: 700;
+}
+
+.relacoes-lei__dispositivos {
+    margin: 0.35rem 0 0;
+    font-size: var(--t-apoio);
+}
+
+.relacoes-lei__dispositivos summary {
+    color: var(--acento);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.relacoes-lei__dispositivos ul {
+    display: block;
+    margin: 0.35rem 0 0;
+    padding-left: 1.2rem;
+    list-style: disc;
+}
+
+.relacoes-lei__dispositivos li {
+    margin: 0.15rem 0;
+}
+
+.relacoes-lei__origem {
+    margin: 0.35rem 0 0;
+    overflow-wrap: anywhere;
+}
+
+.relacoes-lei__limite {
+    margin-top: 0.5rem;
+}
+
+@media (max-width: 62rem) {
+    .relacoes-lei__caixa {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 45rem) {
+    .relacoes-lei__grafo {
+        display: none;
+    }
+}

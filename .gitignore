@@ -48,3 +48,6 @@ id_ed25519*
 # Evidências locais de inspeção de interface.
 /.playwright-cli/
 /output/playwright/
+
+# A reextracao das leis, como o extraido, se refaz dos PDFs: fica fora do git
+/extraido-leis/

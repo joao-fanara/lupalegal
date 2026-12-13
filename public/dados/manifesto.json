@@ -1,0 +1,11 @@
+{
+  "formato": "doerj-leis/1",
+  "gerado_em": "2026-12-09",
+  "observado_em": "2026-12-09",
+  "arquivo": "leis.jsonl.gz",
+  "sha256": "1e9af252f7ff7575d0cd7364bb807646ed28e2a6271f6b7f68b299fd9bc95478",
+  "bytes": 8090066,
+  "total": 11537,
+  "com_texto": 5993,
+  "com_relacoes": 1573
+}
