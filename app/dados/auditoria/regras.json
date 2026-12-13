@@ -1537,7 +1537,7 @@
   "ancora": "$vig = array_values(array_filter($t['sancoes'], static fn ($s) => !empty($s['vigente'])));",
   "regra": "Só fatos com fonte, sem pontos: situação na Receita, sanções (vigentes, anteriores, a primeira vigente), até 12 órgãos contratantes, valor no SIGA, número de fatores e de vínculos.",
   "efeito": "O mesmo texto vai para o resumo copiável.",
-  "linha": 563
+  "linha": 565
  },
  {
   "id": "FIC-06",
@@ -1548,7 +1548,7 @@
   "ancora": "if ($base === $c || str_starts_with($base, $c . '-')) { return true; }",
   "regra": "?orgao=SIGLA (2 a 20 caracteres): casa sigla igual, equivalente cadastrada ou com hífen depois (PESAGRO casa PESAGRO-RIO).",
   "efeito": "Contratos desse órgão sobem para o topo; nada some da lista.",
-  "linha": 505
+  "linha": 507
  },
  {
   "id": "FIC-07",
@@ -1559,7 +1559,7 @@
   "ancora": "return ['SETRAM' => 'SETRANS', 'SEE' => 'SEEDUC'];",
   "regra": "Só pares provados na bateria de denúncias: SETRAM = SETRANS, SEE = SEEDUC (SECID NÃO é SEIOP).",
   "efeito": "Unir órgãos diferentes inventaria contrato.",
-  "linha": 496
+  "linha": 498
  },
  {
   "id": "FIC-08",
@@ -1581,7 +1581,7 @@
   "ancora": "if (empty($n['contratos'])) { continue; }",
   "regra": "Diário (só entidades com contrato) e SIGA (unidade 'SIGLA - NOME') somados pela sigla, do que mais contratou ao que menos.",
   "efeito": "",
-  "linha": 525
+  "linha": 527
  },
  {
   "id": "FIC-10",
@@ -1834,7 +1834,7 @@
   "ancora": "if (!$porCnpj && mb_strlen($q) < 3) { return []; }",
   "regra": "Nome com 3 caracteres ou mais, ou 8 dígitos ou mais; Diário (CNPJ escrito ou pela razão, sem o aproximado) até 30 e SIGA (CNPJ de 14 dígitos) até 30, sem repetir a fila.",
   "efeito": "Ente público marcado.",
-  "linha": 730
+  "linha": 732
  },
  {
   "id": "BUS-05",
@@ -1845,7 +1845,7 @@
   "ancora": "usort($linhas, static fn ($x, $y) => [(int) $y['vigente'], (string) $y['inicio']]",
   "regra": "Só pessoa jurídica (CNPJ de 14 dígitos) do CEIS, CNEP e SIGA, cuja raiz não está na fila nem no acervo listado.",
   "efeito": "Vigentes primeiro, depois as mais recentes; até 30.",
-  "linha": 813
+  "linha": 815
  },
  {
   "id": "BUS-06",
@@ -1856,7 +1856,7 @@
   "ancora": "if ($d <= 2 && ($melhor === null || $d < $melhor)) { $melhor = $d; }",
   "regra": "Só quando nada foi achado: cada palavra contida no nome ou, com 5 letras ou mais, a até 2 letras de diferença; ao menos uma aproximada.",
   "efeito": "Até 5 sugestões, uma por raiz.",
-  "linha": 862
+  "linha": 864
  },
  {
   "id": "BUS-07",
@@ -1878,7 +1878,7 @@
   "ancora": "sem indício na fila</span>';",
   "regra": "Cada empresa achada mostra o nível da fila, ou 'sem indício na fila'.",
   "efeito": "",
-  "linha": 914
+  "linha": 916
  },
  {
   "id": "BUS-09",
