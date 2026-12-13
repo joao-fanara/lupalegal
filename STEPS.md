@@ -2,9 +2,9 @@
 
 ## Tabela em cartões no celular — 13/12/2026
 
-**Implementado localmente, não publicado.** Toda tabela com `<thead>` e linhas simples vira cartões até 760 px: o rótulo da coluna aparece acima do valor, a tabela continua no HTML e sem JavaScript ela continua tabela. O CSS e o JS são carregados pelo layout público (que também serve a área interna) e pelo layout do painel. Ficam de fora as tabelas de chave/valor (sem `<thead>`), as de Créditos (já têm cartão próprio) e as com `rowspan`/`colspan` no corpo, para não deslocar rótulo.
+**Publicado em produção em 13/12/2026, por envio seletivo.** Toda tabela com `<thead>` e linhas simples vira cartões até 760 px: o rótulo da coluna aparece acima do valor, a tabela continua no HTML e sem JavaScript ela continua tabela. O CSS e o JS são carregados pelo layout público (que também serve a área interna) e pelo layout do painel. Ficam de fora as tabelas de chave/valor (sem `<thead>`), as de Créditos (já têm cartão próprio) e as com `rowspan`/`colspan` no corpo, para não deslocar rótulo.
 
-**Provas.** `tests/test_tabela_cartoes.py` 4 ok; no navegador, `/painel/auditoria` e `/contratos` converteram as tabelas (no celular `display:block` e rótulo `Doc`; no desktop `table`), a tabela do manual caiu de 544 px para 324 px e não transborda; suíte completa a rodar. Falta publicar: o envio será seletivo, porque a branch de deploy continua divergente (incidente abaixo).
+**Provas.** `tests/test_tabela_cartoes.py` 4 ok; suíte completa com 580 testes (3 ignorados); manual 1.43. Em produção, no celular: `/contratos` 2 de 2 tabelas em cartão (330 px), `/prazos` 4 de 4 (360 px), `/creditos` 0 (as 7 tabelas continuam com o cartão próprio), `/painel/auditoria` 2 de 2 (324 px), sem transbordo horizontal em nenhuma; no desktop a tabela continua `table`. O envio foi seletivo (assets + os dois layouts + manual) porque a branch de deploy continua divergente (incidente abaixo).
 
 ## Grafo exportável em texto — 13/12/2026
 

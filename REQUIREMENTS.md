@@ -6,7 +6,7 @@ As tabelas do portal, da área interna e do painel passam a virar cartões em te
 
 | Id | Prio | Requisito | Aceite | Status |
 |---|---|---|---|---|
-| RF-UI-06 | P1 | Em telas de até 760 px, toda tabela com `<thead>` e linhas simples vira uma sequência de cartões; cada célula mostra o rótulo da coluna acima do valor. Tabelas de chave/valor, as de Créditos (que já têm cartão próprio) e as com `rowspan`/`colspan` no corpo continuam como estão. | Teste de CSS/JS e verificação em navegador: no celular a tabela fica `display:block`, as células viram blocos com `data-label`; no desktop continua `table`; sem JavaScript a tabela original permanece; os dois layouts carregam o CSS e o JS. | implementado localmente em 13/12/2026 |
+| RF-UI-06 | P1 | Em telas de até 760 px, toda tabela com `<thead>` e linhas simples vira uma sequência de cartões; cada célula mostra o rótulo da coluna acima do valor. Tabelas de chave/valor, as de Créditos (que já têm cartão próprio) e as com `rowspan`/`colspan` no corpo continuam como estão. | Teste de CSS/JS e verificação em navegador: no celular a tabela fica `display:block`, as células viram blocos com `data-label`; no desktop continua `table`; sem JavaScript a tabela original permanece; os dois layouts carregam o CSS e o JS. | publicado em produção em 13/12/2026 |
 
 Critério de aceitação geral: nenhum conteúdo é escondido; a tabela e o `<thead>` continuam no HTML (o cabeçalho só é recortado visualmente); os rótulos vêm do texto do cabeçalho; a regra não altera dados, filtros, score ou navegação.
 
