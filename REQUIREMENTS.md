@@ -696,8 +696,9 @@ Status: implementado e provado localmente; publicação pendente.
 
 ## Receita e benefícios — 15/12/2026
 
-RF-BEN-7 (P1, parcial) — cobertura: carga local pronta em 15/12/2026 (22.792 empresas com matriz, 6.957 vínculos,
-11.518 detalhes; 2 raízes sem matriz), sócios já conferidos em produção (21.288 raízes, 49.868 linhas); o envio do
-cadastro e dos vínculos ficou pendente por bloqueio de SSH da HostGator. Ficha restrita: a conferir depois do envio.
-Atualização periódica: CODIN agendada no `doerj_cron.py` via `tools/doerj_beneficios.py`; SEFAZ-RJ depende de
-navegador e de execução local com `--navegador`.
+RF-BEN-7 (P1, concluído) — cobertura: carga local pronta em 15/12/2026 (22.792 empresas com matriz, 6.957 vínculos,
+11.518 detalhes; 2 raízes sem matriz), sócios conferidos em produção (21.288 raízes, 49.868 linhas); envio feito em
+uma conexão: 22.792 empresas, 6.957 vínculos e 11.518 detalhes, edição 2026-10; os 1.706 raízes de benefício estão no
+cadastro. Ficha restrita: a raiz 00074569 (só de benefício) abriu 200 com a seção de benefícios, o nó no grafo e o nó
+no JSON; acesso temporário revogado. Atualização periódica: CODIN agendada no `doerj_cron.py` via
+`tools/doerj_beneficios.py`; SEFAZ-RJ depende de navegador e de execução local com `--navegador`.

@@ -44,8 +44,10 @@ alfanumérico do SIGA e o manual 1.50.
 **Carga local da Receita (15/12/2026).** A lista expandida tinha 23.917 CNPJs e 22.794 raízes; a carga local gerou
 22.792 empresas com matriz, 6.957 vínculos e 11.518 linhas de detalhe; só 2 raízes não tinham matriz. Os sócios em
 produção conferem com o CSV: 21.288 raízes e 49.868 linhas. Backups das quatro tabelas e de `contratacao_empresa`
-foram feitos antes da troca. O envio do `saida.json`/`detalhe.csv` à produção ficou pendente nesta sessão: depois de
-várias conexões, a HostGator fechou o SSH/SCP (`Connection closed`/timeout). O carregador local e o
+foram feitos antes da troca. O acesso SSH ficou bloqueado por algumas horas depois de várias conexões e voltou às
+12:24; o envio foi feito em uma conexão: **22.792 empresas, 6.957 vínculos e 11.518 detalhes** gravados, edição
+2026-10. Os 1.706 raízes de benefício estão no cadastro; a ficha restrita da raiz 00074569 (só de benefício) abriu
+com 200, seção de benefícios, nó no grafo e nó no JSON; o acesso temporário foi revogado. O carregador local e o
 `doerj_vinculos.py` passaram a mascarar CPF na razão social; 211 ocorrências foram mascaradas no arquivo.
 **Cron.** A carga periódica roda em `tools/doerj_beneficios.py`, chamado pelo `doerj_cron.py` depois da confirmação
 de CNPJ. A CODIN foi baixada e carregada no servidor (1.260 linhas; 629 por processo, 95 por nome); a SEFAZ-RJ
