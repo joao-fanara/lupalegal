@@ -17,7 +17,7 @@ require_once __DIR__ . '/Views/painel/_grafo.php';      // PG_TIPOS, pn_grafo_ca
 final class GrafoExport
 {
     /** Modelo único: nós e arestas, sem coordenadas. */
-    public static function modelo(array $empresa, array $socios, array $vinculos, array $sancoes, array $orgaos, array $doacoes, array $tomadas): array
+    public static function modelo(array $empresa, array $socios, array $vinculos, array $sancoes, array $orgaos, array $doacoes, array $tomadas, array $beneficios = []): array
     {
         $nos = [];
         $arestas = [];
@@ -142,6 +142,28 @@ final class GrafoExport
             $arestas[] = ['de' => $idEmpresa, 'para' => $idTom, 'tipo' => 'tomada_contas', 'rotulo' => 'cita a empresa'];
         }
 
+        foreach ($beneficios as $b) {
+            $idBen = (string) ($b['id'] ?? '');
+            if ($idBen === '') {
+                $idBen = 'beneficio-' . substr(sha1((string) ($b['chave'] ?? '')), 0, 12);
+            }
+            $nos[$idBen] = [
+                'id' => $idBen, 'tipo' => 'beneficio_fiscal', 'rotulo' => (string) ($b['rotulo'] ?? 'Benefício fiscal'),
+                'fonte' => $b['fonte'] ?? null, 'norma' => $b['norma'] ?? null, 'tipos' => $b['tipos'] ?? null,
+                'inicio' => $b['inicio'] ?? null, 'fim' => $b['fim'] ?? null, 'processo' => $b['processo'] ?? null,
+                'cnpj' => $b['cnpj'] ?? null, 'situacao' => $b['situacao'] ?? null,
+                'incentivo_resultado' => $b['incentivo_resultado'] ?? null,
+                'incentivo_publicacao' => $b['incentivo_publicacao'] ?? null,
+                'incentivo_renuncia' => $b['incentivo_renuncia'] ?? null,
+                'incentivo_investimento' => $b['incentivo_investimento'] ?? null,
+                'incentivo_empregos' => $b['incentivo_empregos'] ?? null,
+            ];
+            $rotulo = ($b['fonte'] ?? '') === 'CODIN/CPPDE'
+                ? 'pedido de incentivo deferido (CPPDE)'
+                : (!empty($b['incentivo_resultado']) ? 'benefício fiscal de ICMS e incentivo CPPDE' : 'benefício fiscal de ICMS');
+            $arestas[] = ['de' => $idEmpresa, 'para' => $idBen, 'tipo' => 'beneficio_fiscal', 'rotulo' => $rotulo];
+        }
+
         return [
             'formato' => 'lupalegal.grafo/1',
             'gerado_em' => date('c'),
@@ -151,7 +173,9 @@ final class GrafoExport
             ],
             'nos' => array_values($nos),
             'arestas' => $arestas,
-            'fontes' => ['Receita (sócios e endereço)', 'Portal de Compras SIGA (contratos e sanções)', 'Diário Oficial (contratos e atos)', 'CGU CEIS/CNEP (sanções)', 'TSE (doações)'],
+            'fontes' => ['Receita (sócios e endereço)', 'Portal de Compras SIGA (contratos e sanções)',
+                'Diário Oficial (contratos e atos)', 'CGU CEIS/CNEP (sanções)', 'TSE (doações)',
+                'SEFAZ-RJ BEFIS (benefícios fiscais de ICMS)', 'CODIN CPPDE (pedidos e decisões de incentivo)'],
             'aviso' => 'Relações para verificação; não prova de irregularidade. Dados pessoais restritos à fiscalização (LGPD); sem CPF.',
         ];
     }
@@ -166,7 +190,9 @@ final class GrafoExport
         $h = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
             . '<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"'
             . ' xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">' . "\n";
-        foreach (['rotulo', 'tipo', 'nivel', 'orgao', 'qualificacao', 'entrada', 'cargo', 'ano', 'data', 'url', 'contratos', 'vigente'] as $k) {
+        foreach (['rotulo', 'tipo', 'nivel', 'orgao', 'qualificacao', 'entrada', 'cargo', 'ano', 'data', 'url', 'contratos', 'vigente',
+            'fonte', 'norma', 'tipos', 'inicio', 'fim', 'processo', 'situacao', 'cnpj', 'incentivo_resultado',
+            'incentivo_publicacao', 'incentivo_renuncia', 'incentivo_investimento', 'incentivo_empregos'] as $k) {
             $h .= '  <key id="n-' . $k . '" for="node" attr.name="' . $k . '" attr.type="string"/>' . "\n";
         }
         $h .= '  <key id="e-relacao" for="edge" attr.name="relacao" attr.type="string"/>' . "\n"

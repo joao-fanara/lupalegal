@@ -1,5 +1,46 @@
 # Registro de mudanças
 
+## Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN) — 14/12/2026
+
+**Implementado localmente, ainda sem publicação.** A pedido do usuário, o painel passou a guardar e mostrar duas bases
+públicas de pessoa jurídica: a consulta da SEFAZ-RJ sobre benefícios fiscais tributários de ICMS de caráter não
+geral (`beneficio_fiscal`, migração 064) e a planilha de deliberações da CPPDE/CODIN (`beneficio_cppde`). A SEFAZ já
+traz CNPJ; a CODIN não traz, e cada linha é ligada à raiz pelo processo SEI igual ao da SEFAZ, pelo nome exato da
+SEFAZ ou por nome já confirmado na Receita, nessa ordem. Linha ambígua fica com raiz nula e não aparece em ficha.
+As duas cargas marcam `presente = 0` no que não veio e fazem upsert pelo hash do conteúdo: repetir não duplica e o
+histórico não é apagado. Nenhuma tabela guarda CPF.
+
+**Na ficha e no grafo.** A etapa 03 da ficha restrita ganhou a seção "Benefícios fiscais e incentivos", com tabela
+da SEFAZ (norma, tipos, início, fim, processo, situação, estabelecimento) e tabela dos pedidos da CPPDE (resultado,
+publicação, renúncia estimada, investimento, empregos, processo, município), datas de carga e a origem da ligação.
+Uma empresa que só existe nas bases de benefícios abre a ficha, com o selo "só nas bases de benefícios". No grafo,
+benefício da SEFAZ vira um nó verde no anel externo de cima; pedido da CPPDE com resultado exatamente "deferido"
+é anexado ao nó do mesmo processo ou vira nó próprio. Indeferido e baixado em diligência ficam só na ficha. Sem
+benefício, o desenho não mudou; JSON e GraphML levam os nós e arestas `beneficio_fiscal`, sem CPF.
+
+**Tela e menu.** `GET /painel/beneficios` tem as abas SEFAZ-RJ e CODIN/CPPDE, busca por empresa, CNPJ, norma ou
+processo, paginação de 50 e link para a ficha pela raiz. Só abre com a sessão do painel. O item "Benefícios fiscais"
+entrou em **Cruzamentos**, depois de "Sanções"; a página de entrada lista a tela.
+
+**Provas locais.** `python -m unittest tests.test_beneficios_fiscais` 7 testes OK (parser, planilha, carga em MySQL
+descartável, ligação por processo/nome/Receita, ambíguo sem ligação, idempotência e `presente = 0`);
+`php tests/provar_painel_http.php` 288 ok e 0 falhas (ficha só de benefícios, tabelas, grafo, JSON, GraphML,
+base, 403 sem sessão e volta a 404 sem as linhas); `php tests/provar_menu_painel.php` 0 falhas;
+`python -m unittest tests.test_fluxos` 10 OK, `python tools/conferir_fluxos.py --atualizar` 252 regras conferidas;
+`python -m unittest tests.test_manual_painel` 5 OK, manual 1.46 regenerado; `php tests/provar_auditoria_painel.php`
+0 falhas e `python tools/auditoria_painel.py --verificar` 27 arquivos e 79 desenhos. Em `docs/fluxos` entrou o
+documento 19-beneficios e as regras BEN-01 a BEN-05; a cobertura classifica as chamadas novas de
+`BeneficiosFiscais`. `php -l` passou nos arquivos alterados.
+
+**Limites e pendências.** As duas cargas são sob demanda, ainda não agendadas no cron; a SEFAZ pode exigir um
+desafio de navegador, e o coletor aceita JSON baixado pela tela ou `--navegador` (Playwright opcional, fora de
+`requirements.txt`). A planilha da CODIN não tem CNPJ: na carga local de teste, 536 de 1.260 linhas ficaram sem
+ligação; elas continuam consultáveis na aba da CODIN, fora das fichas. Empresa que só tem benefício não tem, no
+painel, quadro societário nem contratos, porque essas bases são carregadas das contratadas; o grafo dela mostra a
+empresa e os nós de benefício. Carregar a Receita para essas empresas e publicar a migração, os coletores, a tela,
+o manual e a auditoria ficam para a próxima etapa. A suíte completa e a regeração do archify são conferidas no
+fechamento desta entrega.
+
 ## Ficha de contrato com storytelling — 13/12/2026
 
 **Publicado em produção em 13/12/2026.** A ficha restrita de `/painel/contrato?chave=...` deixou a grade de três colunas e passou a uma coluna narrativa em seis etapas, na ordem do HTML: (1) identidade do contrato; (2) por que está na fila, com pergunta e datas antes da pontuação, fatores e as três perguntas; (3) o que já foi encontrado nas fontes, com publicação/vigência e PNCP; (4) quanto custou e como se compara, com valor do SIGA e preço de medicamento; (5) o que mudou ao longo do tempo, com o histórico de publicações; (6) o que conferir agora, com minutas, limites e aviso final.

@@ -14,12 +14,15 @@ A função `Empresas::ficha` também calcula alertas, troca de nome, pistas de C
 flowchart TD
     A(["/painel/empresa/ + 8 ou 14 dígitos [ACE-15]"]) --> F["Procura a empresa na fila do score,<br/>no Diário e no SIGA"]
     F --> D["Ficha do Diário: a raiz inteira (matriz e filiais)<br/>e nomes sem CNPJ achados pela razão social,<br/>INCLUSIVE os de origem aproximada [FIC-03]"]
-    F --> Q{"Está na ficha do Diário, na fila do score<br/>ou no SIGA com CNPJ de 14 dígitos? [FIC-01]"}
-    Q -- não --> N404["404: não aparece no acervo<br/>(Diário desde 2019, SIGA desde 2011);<br/>não quer dizer que nunca contratou"]
-    Q -- sim --> SS{"Origem siga na fila,<br/>ou sem contrato lido no Diário? [FIC-02]"}
+    F --> Q{"Está na ficha do Diário, na fila do score,<br/>no SIGA com CNPJ de 14 dígitos<br/>ou nas bases de benefícios? [FIC-01]"}
+    Q -- não --> N404["404: não aparece no acervo<br/>(Diário desde 2019, SIGA desde 2011,<br/>benefícios carregados);<br/>não quer dizer que nunca contratou"]
+    Q -- sim --> BQ{"Só nas bases de benefícios,<br/>sem ficha, fila ou SIGA? [FIC-01]"}
+    BQ -- sim --> BS["Selo 'só nas bases de benefícios'"]
+    BQ -- não --> SS{"Origem siga na fila,<br/>ou sem contrato lido no Diário? [FIC-02]"}
     SS -- sim --> SEL["Selo 'só no SIGA'"]
     SS -- não --> FI["Ficha completa"]
     SEL --> FI
+    BS --> FI
     FI --> RJ{"Razão social com recuperação judicial,<br/>liquidação ou falência? [FIC-11]"}
     RJ -- sim --> AV["Aviso no topo (não é fator)"]
     FI --> V["Valor no SIGA: o da fila; fora da fila,<br/>soma dos contratos da raiz com CNPJ de 14 dígitos [FIC-04]"]
@@ -112,6 +115,7 @@ flowchart TD
     G --> G2["Vinculada liga pelo sócio em comum quando o<br/>nome dele aparece no detalhe; senão, pelo tipo"]
     G --> G3["Candidatos dos indícios A, B e D"]
     G --> G4["Até 4 tomadas de contas que citam o CNPJ<br/>da raiz no texto (nunca por nome) [FIC-26]"]
+    G --> G5["Benefícios fiscais e incentivos no anel externo de cima;<br/>só pedido deferido da CPPDE vira nó [BEN-03]"]
 ```
 
 ## 14.7 Outras seções da ficha
@@ -120,6 +124,7 @@ flowchart TD
 |---|---|
 | Vínculos com outras contratadas | Todos os pares da raiz no cálculo do governo inteiro; dono em comum primeiro, depois mais órgãos em comum [FIC-12] |
 | Sócio em comum com empresa sancionada | Contexto, **fora do score**, só com sessão. Pessoa (nome e CPF mascarado) sócia da raiz e de outra raiz que não é ente público e tem sanção (SIGA ou CEIS/CNEP); a frase compara a entrada e a saída da pessoa na outra empresa com a data da sanção mais grave [FIC-28]. Depois de "Vínculos com outras contratadas", na etapa das relações; as "Sanções" ficam na etapa anterior, das fontes; fora do resumo de triagem e de toda página pública |
+| Benefícios fiscais e incentivos | Contexto, **fora do score**. A etapa das fontes lê a SEFAZ-RJ (benefícios de ICMS) e a CODIN/CPPDE (pedidos e decisões) pela raiz, só as linhas presentes; o grafo põe até 4 nós no anel externo de cima, e só pedido deferido vira nó de incentivo [BEN-02] [BEN-03]. O detalhe das fontes, da ligação e da tela está em [19-beneficios](19-beneficios.md) |
 | Decisões do TCE-RJ e cobertura da coleta | Votos e acórdãos que citam o CNPJ da raiz (`tcerj_voto`), contexto **fora do score**, com a classificação automática avisada na tela. A página `/painel/tcerj` (só com sessão) mostra a cobertura da coleta: elegíveis, consultas por status, idade da última consulta válida e descartes; leitura pura, nada ali muda score, fila ou classificação |
 | Servidores com nome igual | Só aparece quando o fator de servidor existe no score [FIC-13] |
 | Preço de medicamento | Contexto, **fora do score**. Compras de comprimido e cápsula da empresa (`preco_medicamento`, migração 059, carregada por `tools/doerj_preco_medicamento.py`) que ficaram **1,5 vez ou mais** acima da mediana nacional do Banco de Preços em Saúde no mesmo ano (só com 5 ou mais compras) **ou** acima do menor preço pago por outra contratação do Estado no mesmo ano. Até 20 linhas, ordenadas pelo excesso estimado `(preço - referência) x quantidade` (com as duas referências, usa a maior); o resumo diz quantas das compras com comparação destoam. Seção só aparece se alguma destoa. Genérico e marca, importação por falta do produto e compra pequena explicam parte das diferenças, e o SIGA não informa a marca. [FIC-27] `PrecoMedicamento::daEmpresa` |

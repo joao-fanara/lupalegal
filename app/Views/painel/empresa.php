@@ -20,18 +20,22 @@ foreach (Empresas::riscosEmCache()['itens'] as $i) {
 }
 $cnpj = strlen($chave) === 14 ? $chave : ($risco['cnpj'] ?? (Empresas::empresasPorRaiz([$raiz])[$raiz]['cnpj'] ?? null));
 $ficha = $cnpj ? Empresas::ficha((string) $cnpj, new DateTimeImmutable('today')) : null;
+require_once dirname(__DIR__, 2) . '/BeneficiosFiscais.php';
+$beneficios = BeneficiosFiscais::daEmpresa($raiz);
 // Empresa que só consta no SIGA e não pontua em nenhum fator: nem a ficha do Diário nem a fila a conhecem. O CPF (11 dígitos) nunca entra.
 $siga = !$ficha && !$risco ? (Banco::todos('SELECT MIN(fornecedor) AS nome, MIN(cnpj) AS cnpj FROM siga_contrato WHERE cnpj LIKE ? AND CHAR_LENGTH(cnpj) = 14', [$raiz . '%'])[0] ?? null) : null;
-if (!$ficha && !$risco && empty($siga['nome'])) {
+$soBeneficio = !$ficha && !$risco && empty($siga['nome']) && ($beneficios['sefaz'] || $beneficios['cppde']);
+if (!$ficha && !$risco && empty($siga['nome']) && !$soBeneficio) {
     http_response_code(404);
-    $mensagem = 'Esta empresa não aparece nos contratos e licitações do acervo (Diário a partir de 2019 e Portal de Compras, o SIGA, a partir de 2011). Isso não quer dizer que ela nunca tenha contratado com o Estado: confira o CNPJ ou busque pelo nome em Empresas.';
+    $mensagem = 'Esta empresa não aparece nos contratos e licitações do acervo (Diário a partir de 2019 e Portal de Compras, o SIGA, a partir de 2011) nem nas bases de benefícios fiscais e incentivos carregadas. Isso não quer dizer que ela nunca tenha contratado ou recebido benefício: confira o CNPJ ou busque pelo nome em Empresas.';
     require __DIR__ . '/erro.php';
     return;
 }
-$cnpj ??= $siga['cnpj'] ?? null;
-$soSiga = ($risco['origem'] ?? '') === 'siga' || !$ficha;
+$cnpj ??= $beneficios['sefaz'][0]['cnpj'] ?? $beneficios['cppde'][0]['cnpj'] ?? $siga['cnpj'] ?? null;
+$soSiga = !$soBeneficio && (($risco['origem'] ?? '') === 'siga' || !$ficha);
 ob_start();
-$nome = (string) ($ficha['nome'] ?? $risco['nome'] ?? $siga['nome']);
+$nome = (string) ($ficha['nome'] ?? $risco['nome'] ?? $siga['nome'] ?? $beneficios['sefaz'][0]['nome']
+    ?? $beneficios['cppde'][0]['empresa'] ?? 'Empresa sem nome');
 // Empresa só no SIGA não tem ficha do Diário, mas tem cadastro na Receita: sem isto o bloco da triagem dizia "sem cadastro" enquanto o
 // fator recém-aberta citava a abertura (bateria 2, 28/11/2026).
 $cad = $ficha['cadastro'] ?? Banco::um('SELECT * FROM empresa_receita WHERE raiz = ?', [$raiz]);
@@ -68,7 +72,7 @@ $grafoTipo = strtolower((string) ($_GET['grafo'] ?? ''));
 if (in_array($grafoTipo, ['json', 'graphml'], true)) {
     $modelo = GrafoExport::modelo(
         ['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? null, 'cnpj' => $cnpj],
-        $socios, $vinculos, $sancoes, $orgaosGrafo, $indDoacao, $tomadas
+        $socios, $vinculos, $sancoes, $orgaosGrafo, $indDoacao, $tomadas, $beneficios['grafo']
     );
     ob_end_clean();
     header('Cache-Control: no-store');
@@ -237,7 +241,8 @@ if ($modoResumo) {
   <p class="ficha-cnpj"><strong>CNPJ <?= $cnpj ? e(Empresas::cnpjFormatado((string) $cnpj)) : 'raiz ' . e($raiz) ?></strong>
   <?php if ($risco): ?> · <?= pn_pontos_ficha((int) $risco['pontos'], (string) $risco['nivel']) ?><?php endif; ?>
   <?php if ($ficha): ?> · <a href="<?= e(portal('/empresas/' . (string) $cnpj)) ?>">Ficha pública</a><?php endif; ?>
-  <?php if ($soSiga): ?> · <span class="selo">só no SIGA</span> <span class="apoio">sem contrato lido no Diário; contratos do Portal de Compras abaixo</span><?php endif; ?></p>
+  <?php if ($soSiga): ?> · <span class="selo">só no SIGA</span> <span class="apoio">sem contrato lido no Diário; contratos do Portal de Compras abaixo</span><?php endif; ?>
+  <?php if ($soBeneficio): ?> · <span class="selo">só nas bases de benefícios</span> <span class="apoio">sem contrato, licitação ou sanção lida no acervo; a ficha ainda é contexto para conferência</span><?php endif; ?></p>
   <?php if ($cad && preg_match('/\b(em recuperacao judicial|em liquidacao(?: extrajudicial)?|massa falida|falida)\b/', Empresas::semAcento((string) $cad['razao_social']), $situacaoNome)): ?>
   <p class="aviso" role="note"><span class="selo"><?= e(mb_strtoupper($situacaoNome[1])) ?></span> consta na razão social da Receita: <?= e((string) $cad['razao_social']) ?>. Não pontua no score; confira a situação nas certidões e no processo.</p>
   <?php endif; ?>
@@ -316,6 +321,7 @@ $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $c
   <p class="apoio">Nenhuma sanção registrada.</p>
 <?php endif; ?>
   </section>
+  <?php require __DIR__ . '/_beneficios.php'; ?>
   <?= pn_tcerj_secao($tcerj, $completa, false) ?>
   <?php if ($cap = Empresas::capacidadeDaRaiz($raiz)) { $idCap = 'c-cap'; require dirname(__DIR__) . '/_capacidade.php'; } ?>
   <?php $precoMed = PrecoMedicamento::daEmpresa($raiz); // contexto, fora do score
@@ -343,8 +349,8 @@ $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $c
 $temCand = pn_grafo_candidatos($indDoacao) !== [];
 $grafoDados = [['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? null], $socios, $vinculos, $sancoes, $orgaosGrafo];
 ?>
-    <div class="grafo--mini"><?= pn_grafo_empresa(...$grafoDados, ...['gm', $indDoacao, false, $tomadas]) ?></div>
-    <?= pn_grafo_legenda($temCand, $tomadas !== []) ?>
+<div class="grafo--mini"><?= pn_grafo_empresa(...$grafoDados, ...['gm', $indDoacao, false, $tomadas, $beneficios['grafo']]) ?></div>
+<?= pn_grafo_legenda($temCand, $tomadas !== [], $beneficios['grafo'] !== []) ?>
 <?php if ($tomadas): ?>
     <p class="grafo-tomadas apoio">Tomadas de contas que citam a empresa:</p>
     <ul class="lista lista--fina">
@@ -358,8 +364,8 @@ $grafoDados = [['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? 
     <p class="apoio">JSON e GraphML para outros programas: nós e arestas completos, sem CPF; requer sessão; uso restrito à fiscalização (LGPD).</p>
     <dialog class="grafo-dialogo" id="grafo-grande" aria-label="Grafo de relações ampliado">
       <div class="grafo-dialogo__topo"><h2>Grafo de relações de <?= e($nome) ?></h2><span class="grafo-dialogo__botoes"><button type="button" class="botao" data-reorganiza hidden>Reorganizar</button> <button type="button" class="botao" data-fecha>Fechar</button></span></div>
-      <div class="grafo--grande"><?= pn_grafo_empresa(...$grafoDados, ...['gg', $indDoacao, true, $tomadas]) ?></div>
-      <?= pn_grafo_legenda($temCand, $tomadas !== []) ?>
+<div class="grafo--grande"><?= pn_grafo_empresa(...$grafoDados, ...['gg', $indDoacao, true, $tomadas, $beneficios['grafo']]) ?></div>
+<?= pn_grafo_legenda($temCand, $tomadas !== [], $beneficios['grafo'] !== []) ?>
     </dialog>
   </section>
   <section class="painel" aria-labelledby="c-vin"><h2 id="c-vin">Vínculos com outras contratadas <span class="apoio">(<?= count($vinculos) ?>)</span></h2>

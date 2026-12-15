@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="t d">
+  <title id="t">Como um benefício fiscal chega à ficha e ao grafo</title>
+  <desc id="d">Exemplo fictício: a lista pública da SEFAZ-RJ e da CODIN é ligada à Empresa Alfa, aparece na ficha e vira um nó do grafo.</desc>
+  <rect x="0" y="0" width="1200" height="520" fill="#ffffff"/>
+  <text x="600" y="44" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="28" font-weight="700" fill="#17323a">Como um benefício fiscal chega à ficha e ao grafo</text>
+  <text x="600" y="76" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#4a646d">Exemplo fictício</text>
+
+  <rect x="30" y="104" width="330" height="382" rx="14" fill="#f7fbfb" stroke="#d3dfde" stroke-width="2"/>
+  <text x="50" y="142" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" fill="#17323a">Fontes públicas</text>
+  <text x="50" y="185" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700" fill="#1b8b80">SEFAZ-RJ · BEFIS</text>
+  <text x="50" y="215" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#17323a">CNPJ da empresa</text>
+  <text x="50" y="243" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#17323a">Lei e tipo de benefício</text>
+  <text x="50" y="271" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#17323a">Início e fim da fruição</text>
+  <line x1="50" y1="292" x2="340" y2="292" stroke="#d3dfde" stroke-width="1.5"/>
+  <text x="50" y="327" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700" fill="#1b8b80">CODIN · CPPDE</text>
+  <text x="50" y="357" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#17323a">Processo SEI e decisão</text>
+  <text x="50" y="385" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#17323a">Renúncia estimada</text>
+  <text x="50" y="413" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#17323a">Investimento e empregos</text>
+  <text x="50" y="459" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#4a646d">A planilha da CODIN não traz CNPJ.</text>
+
+  <line x1="365" y1="292" x2="423" y2="292" stroke="#1b8b80" stroke-width="3"/>
+  <polygon points="423,282 441,292 423,302" fill="#1b8b80"/>
+
+  <rect x="435" y="104" width="330" height="382" rx="14" fill="#f7fbfb" stroke="#d3dfde" stroke-width="2"/>
+  <text x="455" y="142" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" fill="#17323a">Ficha da Empresa Alfa</text>
+  <text x="455" y="180" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#4a646d">Etapa 03 · O que já foi encontrado</text>
+  <text x="455" y="216" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#17323a">Benefícios fiscais e incentivos</text>
+  <text x="455" y="252" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#17323a">SEFAZ: Isenção desde 01/01/2026</text>
+  <text x="455" y="280" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#17323a">CPPDE: Deferido, R$ 1 milhão</text>
+  <text x="455" y="308" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#17323a">Link pelo processo SEI</text>
+  <rect x="455" y="340" width="290" height="98" rx="10" fill="#ffffff" stroke="#c9d3d4" stroke-width="1.5"/>
+  <text x="470" y="370" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#4a646d">A ficha mostra a fonte, a data</text>
+  <text x="470" y="396" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#4a646d">e o processo. Isso é contexto,</text>
+  <text x="470" y="422" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#4a646d">não uma acusação.</text>
+
+  <line x1="770" y1="292" x2="828" y2="292" stroke="#1b8b80" stroke-width="3"/>
+  <polygon points="828,282 846,292 828,302" fill="#1b8b80"/>
+
+  <rect x="840" y="104" width="330" height="382" rx="14" fill="#f7fbfb" stroke="#d3dfde" stroke-width="2"/>
+  <text x="860" y="142" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" fill="#17323a">Grafo</text>
+  <line x1="1005" y1="232" x2="1005" y2="310" stroke="#1b8b80" stroke-width="3"/>
+  <rect x="942" y="190" width="126" height="42" rx="10" fill="#a8d8d2" stroke="#1b8b80" stroke-width="2"/>
+  <text x="1005" y="218" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#17323a">Benefício</text>
+  <polygon points="1005,310 1050,355 1005,400 960,355" fill="#c9d3d4" stroke="#17323a" stroke-width="2"/>
+  <text x="1005" y="436" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#17323a">Empresa Alfa</text>
+  <text x="860" y="450" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#4a646d">O nó do benefício</text>
+  <text x="860" y="476" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" fill="#4a646d">fica ligado à empresa.</text>
+</svg>

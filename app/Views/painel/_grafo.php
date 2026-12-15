@@ -48,6 +48,10 @@ if (!function_exists('pn_grafo_empresa')) {
             }
             return '<polygon class="' . $c . '" points="' . implode(' ', $pts) . '"/>';
         }
+        if ($tipo === 'beneficio') {
+            return '<rect class="' . $c . '" x="' . $f($x - $r * 1.25) . '" y="' . $f($y - $r * .7)
+                . '" width="' . $f($r * 2.5) . '" height="' . $f($r * 1.4) . '" rx="' . $f($r * .35) . '"/>';
+        }
         return '<circle class="' . $c . '" cx="' . $f($x) . '" cy="' . $f($y) . '" r="' . $f($r) . '"/>';
     }
 
@@ -169,8 +173,9 @@ if (!function_exists('pn_grafo_empresa')) {
      * @param array $doacoes   indícios de Empresas::doacoes() (cada um com 'grafo'); só A, B e D entram, um nó por candidato (ano e nome)
      * @param bool $arrastavel marca o SVG com data-arrastavel (grafo.js só mexe nos que têm)
      * @param array $tomadas   TomadasContas::daEmpresa(): matérias de tomada de contas que citam a empresa por CNPJ, no anel direito
+     * @param array $beneficios BeneficiosFiscais::paraGrafo(): nós de benefício/incentivo, no anel de cima quando existem
      */
-    function pn_grafo_empresa(array $empresa, array $socios, array $vinculos, array $sancoes, array $orgaos, string $prefixo = 'gm', array $doacoes = [], bool $arrastavel = false, array $tomadas = []): string
+    function pn_grafo_empresa(array $empresa, array $socios, array $vinculos, array $sancoes, array $orgaos, string $prefixo = 'gm', array $doacoes = [], bool $arrastavel = false, array $tomadas = [], array $beneficios = []): string
     {
         $niveis = [];
         if ($vinculos) { foreach (Empresas::riscosEmCache()['itens'] as $i) { $niveis[(string) $i['raiz']] = (string) $i['nivel']; } }
@@ -188,17 +193,20 @@ if (!function_exists('pn_grafo_empresa')) {
         [$candV, $candX] = $corte(pn_grafo_candidatos($doacoes), 4);
         $nT = count($tomadas);
         [$tomV, $tomX] = $corte(array_values($tomadas), 4);
+        $nB = count($beneficios);
+        [$benV, $benX] = $corte(array_values($beneficios), 4);
         $posS = pn_grafo_pos(count($socV) + ($socX ? 1 : 0), 250, $candV ? 400 : 470, 100);   // com candidatos, sócios e vinculadas ficam do lado esquerdo e de cima: o rótulo do sócio não entra no setor dos candidatos
         $posV = pn_grafo_pos(count($vinV) + ($vinX ? 1 : 0), 250, $candV ? 400 : 470, 205);
         $posC = pn_grafo_pos(count($candV) + ($candX ? 1 : 0), 405, 470, 205);
         $posO = pn_grafo_pos(count($orgV) + ($orgX ? 1 : 0), 105, 175, 295);
         $posSan = pn_grafo_pos(count($sanV) + ($sanX ? 1 : 0), 185, 245, 295);
         $posT = pn_grafo_pos(count($tomV) + ($tomX ? 1 : 0), 0, 100, 250);
+        $posB = pn_grafo_pos(count($benV) + ($benX ? 1 : 0), 270, 450, 345);
 
         // Nós ocupados (centro, meia-largura): os rótulos de aresta não pousam em cima deles.
         $est = &pn_grafo_estado();
         $est = ['nos' => [[PG_CX, PG_CY, 32]], 'rot' => []];
-        foreach ([$posS, $posV, $posC, $posO, $posSan, $posT] as $anel) { foreach ($anel as [$px, $py]) { $est['nos'][] = [$px, $py, 13]; } }
+        foreach ([$posS, $posV, $posC, $posO, $posSan, $posT, $posB] as $anel) { foreach ($anel as [$px, $py]) { $est['nos'][] = [$px, $py, 13]; } }
         unset($est);
 
         $arestas = ''; $nos = '';
@@ -323,21 +331,52 @@ if (!function_exists('pn_grafo_empresa')) {
             $nos .= $mais('tx', 'Mais ' . count($tomX) . ' tomadas de contas: ' . implode('; ', array_map(static fn ($t) => data_br((string) $t['data_pub']), $tomX)), 'tomada', 13, '+' . count($tomX) . ' tomadas', $x, $y);
         }
 
+        // Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN/CPPDE): anel externo na metade de cima, só quando há.
+        foreach ($benV as $i => $b) {
+            [$x, $y] = $posB[$i];
+            $arestas .= pn_grafo_aresta(PG_CX, PG_CY, $x, $y, 'g-aresta--beneficio', '', '', .5, 26, 'c', 'b' . $i);
+            $titulo = (string) ($b['rotulo'] ?? 'Benefício fiscal') . ' · ' . (string) ($b['fonte'] ?? '')
+                . (!empty($b['tipos']) ? ' · ' . $b['tipos'] : '')
+                . (!empty($b['inicio']) ? ' · início ' . data_br((string) $b['inicio']) : '')
+                . (!empty($b['fim']) ? ' · fim ' . data_br((string) $b['fim']) : '')
+                . (!empty($b['processo']) ? ' · processo ' . $b['processo'] : '');
+            if (!empty($b['incentivo_resultado'])) {
+                $titulo .= ' · CPPDE: ' . $b['incentivo_resultado'];
+                if (!empty($b['incentivo_publicacao'])) { $titulo .= ' em ' . data_br((string) $b['incentivo_publicacao']); }
+                if (!empty($b['incentivo_renuncia'])) { $titulo .= ', renúncia estimada R$ ' . number_format((float) $b['incentivo_renuncia'], 2, ',', '.'); }
+            }
+            $nos .= '<g class="g-no g-no--beneficio"' . pn_grafo_no('b' . $i, $x, $y)
+                . '><title>' . e($titulo) . '</title>'
+                . pn_grafo_forma('beneficio', $x, $y, 13, 'g-beneficio')
+                . pn_grafo_rotulo(pn_grafo_corta((string) ($b['rotulo'] ?? 'Benefício'), 22), $x, $y, 13) . '</g>';
+        }
+        if ($benX) {
+            [$x, $y] = $posB[count($benV)];
+            $arestas .= pn_grafo_aresta(PG_CX, PG_CY, $x, $y, 'g-aresta--beneficio', '', '', .5, 26, 'c', 'bx');
+            $nos .= $mais('bx', 'Mais ' . count($benX) . ' benefícios ou incentivos: ' . implode('; ', array_map(static fn ($b) => (string) ($b['rotulo'] ?? ''), $benX)), 'beneficio', 13, '+' . count($benX) . ' benefícios', $x, $y);
+        }
+
         $nCand = count($candV) + count($candX);
         $nivelEmp = $nivelDe($empresa['nivel'] ?? null);
         $nomeEmp = (string) $empresa['nome'];
         $centro = '<g class="g-no g-no--centro"' . pn_grafo_no('c', PG_CX, PG_CY) . '><title>' . e($nomeEmp) . '</title>' . pn_grafo_forma($nivelEmp, PG_CX, PG_CY, 30, 'g-n-' . $nivelEmp)
             . '<text class="g-rot g-rot--centro" x="' . PG_CX . '" y="' . (PG_CY + 56) . '" text-anchor="middle">' . e(pn_grafo_corta($nomeEmp, 30)) . '</text></g>';
 
-        return '<svg class="grafo-svg" role="img" aria-labelledby="' . $prefixo . '-t ' . $prefixo . '-d" viewBox="0 0 ' . PG_L . ' ' . PG_A . '" preserveAspectRatio="xMidYMid meet" focusable="false"' . ($arrastavel ? ' data-arrastavel' : '') . '>'
+        $corpo = $arestas . $nos . $centro;
+        if ($nB > 0) {
+            $corpo = '<g transform="translate(0,140)">' . $corpo . '</g>';
+        }
+        return '<svg class="grafo-svg" role="img" aria-labelledby="' . $prefixo . '-t ' . $prefixo . '-d" viewBox="0 0 ' . PG_L . ' ' . ($nB > 0 ? 800 : PG_A) . '" preserveAspectRatio="xMidYMid meet" focusable="false"' . ($arrastavel ? ' data-arrastavel' : '') . '>'
             . '<title id="' . $prefixo . '-t">Grafo de relações de ' . e($nomeEmp) . '</title>'
             . '<desc id="' . $prefixo . '-d">' . e(pn_grafo_resumo($nV, $nS, $nSan, $nO)) . '.' . ($nCand ? ' Candidatos com doação em indício: ' . $nCand . '.' : '')
-            . ($nT ? ' Tomadas de contas que citam a empresa: ' . $nT . '.' : '') . ' As listas abaixo na página trazem o mesmo conteúdo em texto.</desc>'
-            . $arestas . $nos . $centro . '</svg>';
+            . ($nT ? ' Tomadas de contas que citam a empresa: ' . $nT . '.' : '')
+            . ($nB ? ' Benefícios ou incentivos fiscais: ' . $nB . '.' : '')
+            . ' As listas abaixo na página trazem o mesmo conteúdo em texto.</desc>'
+            . $corpo . '</svg>';
     }
 
     /** A legenda: formas e cores em texto (a cor sozinha não diz nada). Sem SVG, para não repetir ids. */
-    function pn_grafo_legenda(bool $doacoes = false, bool $tomadas = false): string
+    function pn_grafo_legenda(bool $doacoes = false, bool $tomadas = false, bool $beneficios = false): string
     {
         return '<ul class="grafo-legenda">'
             . '<li><span class="lg lg--alto" aria-hidden="true">▲</span> empresa de risco alto</li>'
@@ -348,6 +387,7 @@ if (!function_exists('pn_grafo_empresa')) {
             . '<li><span class="lg lg--sancao" aria-hidden="true">▼</span> sanção (tracejada: não vigente)</li>'
             . ($doacoes ? '<li><span class="lg lg--candidato" aria-hidden="true">⬢</span> candidato com doação em indício</li><li><span class="lg lg--candidato" aria-hidden="true">╌╌</span> doação eleitoral</li>' : '')
             . ($tomadas ? '<li><span class="lg lg--tomada" aria-hidden="true">⬠</span> tomada de contas que cita a empresa</li>' : '')
+            . ($beneficios ? '<li><span class="lg lg--beneficio" aria-hidden="true">▬</span> benefício fiscal ou incentivo deferido (fonte na ficha)</li>' : '')
             . '</ul>';
     }
 }

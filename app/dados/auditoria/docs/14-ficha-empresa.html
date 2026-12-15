@@ -8,12 +8,15 @@ Cada <code>[FIC-nn]</code> está no <a href="/painel/auditoria/regras.json">cat�
 <figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/14-ficha-empresa-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/14-ficha-empresa-1.svg" alt="Fluxograma 1 de 14 · Ficha da empresa no painel (/painel/empresa/...)" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/14-ficha-empresa-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
     A([&quot;/painel/empresa/ + 8 ou 14 dígitos [ACE-15]&quot;]) --&gt; F[&quot;Procura a empresa na fila do score,&lt;br/&gt;no Diário e no SIGA&quot;]
     F --&gt; D[&quot;Ficha do Diário: a raiz inteira (matriz e filiais)&lt;br/&gt;e nomes sem CNPJ achados pela razão social,&lt;br/&gt;INCLUSIVE os de origem aproximada [FIC-03]&quot;]
-    F --&gt; Q{&quot;Está na ficha do Diário, na fila do score&lt;br/&gt;ou no SIGA com CNPJ de 14 dígitos? [FIC-01]&quot;}
-    Q -- não --&gt; N404[&quot;404: não aparece no acervo&lt;br/&gt;(Diário desde 2019, SIGA desde 2011);&lt;br/&gt;não quer dizer que nunca contratou&quot;]
-    Q -- sim --&gt; SS{&quot;Origem siga na fila,&lt;br/&gt;ou sem contrato lido no Diário? [FIC-02]&quot;}
+    F --&gt; Q{&quot;Está na ficha do Diário, na fila do score,&lt;br/&gt;no SIGA com CNPJ de 14 dígitos&lt;br/&gt;ou nas bases de benefícios? [FIC-01]&quot;}
+    Q -- não --&gt; N404[&quot;404: não aparece no acervo&lt;br/&gt;(Diário desde 2019, SIGA desde 2011,&lt;br/&gt;benefícios carregados);&lt;br/&gt;não quer dizer que nunca contratou&quot;]
+    Q -- sim --&gt; BQ{&quot;Só nas bases de benefícios,&lt;br/&gt;sem ficha, fila ou SIGA? [FIC-01]&quot;}
+    BQ -- sim --&gt; BS[&quot;Selo &#x27;só nas bases de benefícios&#x27;&quot;]
+    BQ -- não --&gt; SS{&quot;Origem siga na fila,&lt;br/&gt;ou sem contrato lido no Diário? [FIC-02]&quot;}
     SS -- sim --&gt; SEL[&quot;Selo &#x27;só no SIGA&#x27;&quot;]
     SS -- não --&gt; FI[&quot;Ficha completa&quot;]
     SEL --&gt; FI
+    BS --&gt; FI
     FI --&gt; RJ{&quot;Razão social com recuperação judicial,&lt;br/&gt;liquidação ou falência? [FIC-11]&quot;}
     RJ -- sim --&gt; AV[&quot;Aviso no topo (não é fator)&quot;]
     FI --&gt; V[&quot;Valor no SIGA: o da fila; fora da fila,&lt;br/&gt;soma dos contratos da raiz com CNPJ de 14 dígitos [FIC-04]&quot;]</code></pre></details></figure>
@@ -82,7 +85,8 @@ Cada <code>[FIC-nn]</code> está no <a href="/painel/auditoria/regras.json">cat�
     G([&quot;Grafo de relações [FIC-25]&quot;]) --&gt; G1[&quot;Até 6 sócios, 8 vinculadas, 8 órgãos, 6 sanções;&lt;br/&gt;o excedente vira um nó &#x27;+N&#x27;&quot;]
     G --&gt; G2[&quot;Vinculada liga pelo sócio em comum quando o&lt;br/&gt;nome dele aparece no detalhe; senão, pelo tipo&quot;]
     G --&gt; G3[&quot;Candidatos dos indícios A, B e D&quot;]
-    G --&gt; G4[&quot;Até 4 tomadas de contas que citam o CNPJ&lt;br/&gt;da raiz no texto (nunca por nome) [FIC-26]&quot;]</code></pre></details></figure>
+    G --&gt; G4[&quot;Até 4 tomadas de contas que citam o CNPJ&lt;br/&gt;da raiz no texto (nunca por nome) [FIC-26]&quot;]
+    G --&gt; G5[&quot;Benefícios fiscais e incentivos no anel externo de cima;&lt;br/&gt;só pedido deferido da CPPDE vira nó [BEN-03]&quot;]</code></pre></details></figure>
 <h2 id="147-outras-secoes-da-ficha">14.7 Outras seções da ficha</h2>
 <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
 <thead>
@@ -99,6 +103,10 @@ Cada <code>[FIC-nn]</code> está no <a href="/painel/auditoria/regras.json">cat�
 <tr>
 <td>Sócio em comum com empresa sancionada</td>
 <td>Contexto, <strong>fora do score</strong>, só com sessão. Pessoa (nome e CPF mascarado) sócia da raiz e de outra raiz que não é ente público e tem sanção (SIGA ou CEIS/CNEP); a frase compara a entrada e a saída da pessoa na outra empresa com a data da sanção mais grave [<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-28">FIC-28</a>]. Depois de "Vínculos com outras contratadas", na etapa das relações; as "Sanções" ficam na etapa anterior, das fontes; fora do resumo de triagem e de toda página pública</td>
+</tr>
+<tr>
+<td>Benefícios fiscais e incentivos</td>
+<td>Contexto, <strong>fora do score</strong>. A etapa das fontes lê a SEFAZ-RJ (benefícios de ICMS) e a CODIN/CPPDE (pedidos e decisões) pela raiz, só as linhas presentes; o grafo põe até 4 nós no anel externo de cima, e só pedido deferido vira nó de incentivo [<a class="regra-id" href="/painel/auditoria?doc=catalogo#BEN-02">BEN-02</a>] [<a class="regra-id" href="/painel/auditoria?doc=catalogo#BEN-03">BEN-03</a>]. O detalhe das fontes, da ligação e da tela está em <a href="/painel/auditoria?doc=19-beneficios">19-beneficios</a></td>
 </tr>
 <tr>
 <td>Decisões do TCE-RJ e cobertura da coleta</td>

@@ -1436,8 +1436,8 @@ try {
         && preg_match_all('~<h3>~', preg_replace('~^.*?<ol class="passos">|</ol>.*$~s', '', $r0['corpo'])) === 4 && str_contains($r0['corpo'], 'id="entrar"') && str_contains($r0['corpo'], 'href="#entrar"') && str_contains($r0['corpo'], 'id="como-funciona"')
         && str_contains($r0['corpo'], '/assets/css/lupa.css') && str_contains($r0['corpo'], '/assets/js/lupa.js') && !str_contains($r0['corpo'], '_layout')
         && $req('/assets/css/lupa.css', null, '', $lupa)['status'] === 200 && $req('/assets/js/lupa.js', null, '', $lupa)['status'] === 200 && $req('/assets/painel/lupa.svg', null, '', $lupa)['status'] === 200);
-    $checa('lupalegal.rio: dobra "O que você encontra no painel" com os 4 grupos do menu e as 13 telas, e a ilustração de segurança vazia em HTML (desenho só por CSS)',
-        str_contains($r0['corpo'], 'id="por-dentro"') && substr_count($r0['corpo'], '<div class="menu-grupo">') === 4 && substr_count($r0['corpo'], '<li><strong>') === 13
+    $checa('lupalegal.rio: dobra "O que você encontra no painel" com os 4 grupos do menu e as 14 telas, e a ilustração de segurança vazia em HTML (desenho só por CSS)',
+        str_contains($r0['corpo'], 'id="por-dentro"') && substr_count($r0['corpo'], '<div class="menu-grupo">') === 4 && substr_count($r0['corpo'], '<li><strong>') === 14
         && preg_match('~<div class="cofre" aria-hidden="true"><div class="cofre-cena">(?:<i class="cofre-[a-z]+(?: [a-z0-9]+)?"></i>)+</div></div>~', $r0['corpo']) === 1);
     // Cena 3D do hero: decorativa (aria-hidden), com fallback estático e script do próprio site (CSP), sem style inline.
     $cj = $req('/assets/js/cena-rj.js', null, '', $lupa);
@@ -1558,6 +1558,51 @@ try {
     $checa('o bloco não dá pontos: o cabeçalho da ficha (CNPJ e pontuação) é o mesmo com e sem pares', $cab($paginaAntes['corpo']) !== '' && $cab($paginaAntes['corpo']) === $cab($fSs['corpo']));
     $limpaSs();
     $checa('depois de limpar os dados sintéticos a ficha volta a não ter o bloco', !str_contains($req('/painel/empresa/29962016000167', null, $cookie)['corpo'], 'c-socsan'));
+
+    // Benefícios fiscais (14/12/2026): uma empresa que só existe nas bases de benefícios (sem ficha do Diário
+    // nem do SIGA) abre a ficha, mostra as duas fontes (SEFAZ e CODIN/CPPDE) e o grafo; o pedido indeferido
+    // fica na lista de texto e não vira nó de incentivo.
+    $limpaBen = static function () use ($pdo): void {
+        $pdo->exec("DELETE FROM beneficio_fiscal WHERE raiz = '78200001'");
+        $pdo->exec("DELETE FROM beneficio_cppde WHERE raiz = '78200001'");
+    };
+    $limpaBen();
+    $insBef = $pdo->prepare('INSERT INTO beneficio_fiscal (chave,cnpj,raiz,nome,nome_chave,inscricao_estadual,processo,legislacao,legislacoes,tipos,desoneracoes,inicio,fim,status,presente,coletado_em,atualizado_em) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)');
+    $insBef->execute(['b-sint-1', '78200001000100', '78200001', 'BENEFICIO SINTETICO LTDA', 'beneficiosinteticoltda', '123', 'SEI-7/8/2026', 'Lei nº 9.025/2020', '[]', 'Isenção; Diferimento', '[]', '2026-01-01', '2030-12-31', 'ENQUADRADO', '2026-12-14 23:00:00', '2026-12-14 23:00:00']);
+    $insCpp = $pdo->prepare('INSERT INTO beneficio_cppde (chave,planilha,linha,processo,empresa,empresa_chave,cnpj,raiz,cnpj_origem,norma,resultado,renuncia,investimento,empregos,publicacao_texto,publicacao_mais_recente,presente,coletado_em,atualizado_em) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)');
+    $insCpp->execute(['c-sint-1', 'Lei 9.025', 2, 'SEI-7/8/2026', 'BENEFICIO SINTETICO LTDA', 'beneficiosinteticoltda', '78200001000100', '78200001', 'processo', 'Lei nº 9.025/2020', 'Deferido', 1000000, 500000, 10, '01/11/2025', '2025-11-01', '2026-12-14 23:00:00', '2026-12-14 23:00:00']);
+    $insCpp->execute(['c-sint-2', 'Lei 6.979', 2, 'SEI-9/9/2026', 'BENEFICIO SINTETICO LTDA', 'beneficiosinteticoltda', '78200001000100', '78200001', 'processo', 'Lei nº 6.979/2015', 'Indeferido', null, null, null, '01/10/2025', '2025-10-01', '2026-12-14 23:00:00', '2026-12-14 23:00:00']);
+    $bf = $req('/painel/empresa/78200001', null, $cookie);
+    $checa('benefícios: empresa só nas bases de benefícios abre ficha, mostra SEFAZ + CPPDE, valores, aviso e sem Warning',
+        $bf['status'] === 200 && str_contains($bf['corpo'], 'BENEFICIO SINTETICO LTDA') && str_contains($bf['corpo'], 'id="c-ben"')
+        && str_contains($bf['corpo'], 'Lei nº 9.025/2020') && str_contains($bf['corpo'], 'Lei nº 6.979/2015')
+        && str_contains($bf['corpo'], 'Isenção') && str_contains($bf['corpo'], 'R$ 1.000.000,00')
+        && str_contains($bf['corpo'], 'Indeferido') && str_contains($bf['corpo'], 'não é, por si, indício')
+        && !str_contains($bf['corpo'], 'Warning') && !str_contains($bf['corpo'], 'Notice'));
+    $checa('benefícios: grafo da ficha ganha nó e aresta e a legenda',
+        substr_count($bf['corpo'], 'g-no--beneficio') === 2 && str_contains($bf['corpo'], 'g-beneficio')
+        && str_contains($bf['corpo'], 'g-aresta--beneficio') && substr_count($bf['corpo'], 'lg--beneficio') === 2);
+    $bj = $req('/painel/empresa/78200001?grafo=json', null, $cookie);
+    $bjd = json_decode($bj['corpo'], true);
+    $nodesBen = array_values(array_filter($bjd['nos'] ?? [], static fn (array $n): bool => ($n['tipo'] ?? '') === 'beneficio_fiscal'));
+    $checa('benefícios: JSON leva o nó da SEFAZ com o incentivo CPPDE anexado e deixa o indeferido fora do grafo',
+        $bj['status'] === 200 && count($nodesBen) === 1 && ($nodesBen[0]['fonte'] ?? '') === 'SEFAZ-RJ'
+        && ($nodesBen[0]['incentivo_resultado'] ?? '') === 'Deferido' && (float) ($nodesBen[0]['incentivo_renuncia'] ?? 0) === 1000000.0
+        && !str_contains($bj['corpo'], 'Lei nº 6.979/2015') && in_array('SEFAZ-RJ BEFIS (benefícios fiscais de ICMS)', $bjd['fontes'] ?? [], true)
+        && in_array('CODIN CPPDE (pedidos e decisões de incentivo)', $bjd['fontes'] ?? [], true));
+    $bg = $req('/painel/empresa/78200001?grafo=graphml', null, $cookie);
+    $checa('benefícios: GraphML declara e leva os campos do nó, sem CPF',
+        $bg['status'] === 200 && str_contains($bg['corpo'], 'beneficio_fiscal') && str_contains($bg['corpo'], 'incentivo_renuncia')
+        && str_contains($bg['corpo'], '<node') && str_contains($bg['corpo'], '<edge') && !str_contains($bg['corpo'], '***'));
+    $bl = $req('/painel/beneficios?base=sefaz&q=78200001', null, $cookie);
+    $bc = $req('/painel/beneficios?base=cppde&q=BENEFICIO', null, $cookie);
+    $checa('benefícios: a base lista SEFAZ e CPPDE, com valores, e exige sessão',
+        $bl['status'] === 200 && str_contains($bl['corpo'], 'BENEFICIO SINTETICO LTDA') && str_contains($bl['corpo'], 'Lei nº 9.025/2020')
+        && $bc['status'] === 200 && str_contains($bc['corpo'], 'Lei nº 9.025/2020') && str_contains($bc['corpo'], 'Deferido')
+        && $req('/painel/beneficios')['status'] === 403);
+    $limpaBen();
+    $checa('benefícios: sem as linhas sintéticas, a empresa volta a não existir no painel',
+        $req('/painel/empresa/78200001', null, $cookie)['status'] === 404);
 
     // A lista e a lista de acessos no serviço.
     $lista = array_column(PainelAcesso::lista(), 'situacao', 'nome');

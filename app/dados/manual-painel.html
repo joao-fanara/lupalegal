@@ -1,6 +1,6 @@
 <!-- Arquivo GERADO por tools/manual_painel.py a partir de docs/manual-painel.md. Não edite à mão: altere o markdown e rode python tools/manual_painel.py. -->
-<nav class="manual__sumario" aria-label="Sumário do manual"><h2 class="manual__sumario-titulo">Sumário</h2><ul><li><a href="#parte-i-fundamentos">Parte I. Fundamentos</a><ul><li><a href="#1-como-ler-este-manual">1. Como ler este manual</a></li><li><a href="#2-o-painel">2. O painel</a></li><li><a href="#3-a-administracao-publica-em-oito-termos">3. A administração pública em oito termos</a></li><li><a href="#4-empresas-e-pessoas">4. Empresas e pessoas</a></li><li><a href="#5-sancoes">5. Sanções</a></li></ul></li><li><a href="#parte-ii-fontes-de-dados">Parte II. Fontes de dados</a><ul><li><a href="#6-como-os-dados-chegam-ao-painel">6. Como os dados chegam ao painel</a></li><li><a href="#7-fonte-diario-oficial-doerj">7. Fonte: Diário Oficial (DOERJ)</a></li><li><a href="#8-fonte-receita-federal-base-aberta-do-cnpj">8. Fonte: Receita Federal (base aberta do CNPJ)</a></li><li><a href="#9-fonte-siga-portal-de-compras-do-estado">9. Fonte: SIGA (Portal de Compras do Estado)</a></li><li><a href="#10-fonte-pncp">10. Fonte: PNCP</a></li><li><a href="#11-fonte-cgu-ceis-e-cnep">11. Fonte: CGU (CEIS e CNEP)</a></li><li><a href="#12-fonte-tse-prestacao-de-contas-eleitorais">12. Fonte: TSE (prestação de contas eleitorais)</a></li></ul></li><li><a href="#parte-iii-o-score">Parte III. O score</a><ul><li><a href="#13-como-o-score-funciona">13. Como o score funciona</a></li><li><a href="#14-fatores-do-score-por-empresa">14. Fatores do score por empresa</a></li><li><a href="#15-fatores-do-score-por-contrato">15. Fatores do score por contrato</a></li><li><a href="#16-falsos-positivos-protecoes-e-o-banco-de-indicios">16. Falsos positivos, proteções e o banco de indícios</a></li></ul></li><li><a href="#parte-iv-analises-fora-do-score">Parte IV. Análises fora do score</a><ul><li><a href="#17-linha-do-tempo-societaria-e-coincidencias-de-datas">17. Linha do tempo societária e coincidências de datas</a></li><li><a href="#18-vinculos-entre-empresas-e-o-grafo-de-relacoes">18. Vínculos entre empresas e o grafo de relações</a></li><li><a href="#19-doacoes-eleitorais">19. Doações eleitorais</a></li><li><a href="#20-indicadores-de-orgao">20. Indicadores de órgão</a></li></ul></li><li><a href="#parte-v-dados-pessoais-e-limites">Parte V. Dados pessoais e limites</a><ul><li><a href="#21-dado-pessoal-o-que-e-publico-o-que-e-restrito-e-por-que">21. Dado pessoal: o que é público, o que é restrito e por quê</a></li><li><a href="#22-limites-do-painel-e-o-que-ele-nao-faz">22. Limites do painel e o que ele não faz</a></li></ul></li><li><a href="#parte-vi-consulta-ao-acervo">Parte VI. Consulta ao acervo</a><ul><li><a href="#23-tomada-de-contas-no-diario">23. Tomada de contas no Diário</a></li><li><a href="#24-fornecedores-sancionados">24. Fornecedores sancionados</a></li><li><a href="#25-prazos-criticos">25. Prazos críticos</a></li><li><a href="#26-fluxos-de-contratacao">26. Fluxos de contratação</a></li><li><a href="#27-auditoria-das-regras">27. Auditoria das regras</a></li></ul></li><li><a href="#apendices">Apêndices</a><ul><li><a href="#apendice-a-tabela-resumo-dos-pesos">Apêndice A. Tabela-resumo dos pesos</a></li><li><a href="#apendice-b-referencias-legais-e-tecnicas">Apêndice B. Referências legais e técnicas</a></li><li><a href="#apendice-c-glossario">Apêndice C. Glossário</a></li><li><a href="#apendice-d-indice-remissivo">Apêndice D. Índice remissivo</a></li></ul></li></ul></nav>
-<p><strong>Versão 1.45</strong>, de 13/12/2026 · Responsável: João Marcel Fanara Corrêa</p>
+<nav class="manual__sumario" aria-label="Sumário do manual"><h2 class="manual__sumario-titulo">Sumário</h2><ul><li><a href="#parte-i-fundamentos">Parte I. Fundamentos</a><ul><li><a href="#1-como-ler-este-manual">1. Como ler este manual</a></li><li><a href="#2-o-painel">2. O painel</a></li><li><a href="#3-a-administracao-publica-em-oito-termos">3. A administração pública em oito termos</a></li><li><a href="#4-empresas-e-pessoas">4. Empresas e pessoas</a></li><li><a href="#5-sancoes">5. Sanções</a></li></ul></li><li><a href="#parte-ii-fontes-de-dados">Parte II. Fontes de dados</a><ul><li><a href="#6-como-os-dados-chegam-ao-painel">6. Como os dados chegam ao painel</a></li><li><a href="#7-fonte-diario-oficial-doerj">7. Fonte: Diário Oficial (DOERJ)</a></li><li><a href="#8-fonte-receita-federal-base-aberta-do-cnpj">8. Fonte: Receita Federal (base aberta do CNPJ)</a></li><li><a href="#9-fonte-siga-portal-de-compras-do-estado">9. Fonte: SIGA (Portal de Compras do Estado)</a></li><li><a href="#10-fonte-pncp">10. Fonte: PNCP</a></li><li><a href="#11-fonte-cgu-ceis-e-cnep">11. Fonte: CGU (CEIS e CNEP)</a></li><li><a href="#12-fonte-tse-prestacao-de-contas-eleitorais">12. Fonte: TSE (prestação de contas eleitorais)</a></li></ul></li><li><a href="#parte-iii-o-score">Parte III. O score</a><ul><li><a href="#13-como-o-score-funciona">13. Como o score funciona</a></li><li><a href="#14-fatores-do-score-por-empresa">14. Fatores do score por empresa</a></li><li><a href="#15-fatores-do-score-por-contrato">15. Fatores do score por contrato</a></li><li><a href="#16-falsos-positivos-protecoes-e-o-banco-de-indicios">16. Falsos positivos, proteções e o banco de indícios</a></li></ul></li><li><a href="#parte-iv-analises-fora-do-score">Parte IV. Análises fora do score</a><ul><li><a href="#17-linha-do-tempo-societaria-e-coincidencias-de-datas">17. Linha do tempo societária e coincidências de datas</a></li><li><a href="#18-vinculos-entre-empresas-e-o-grafo-de-relacoes">18. Vínculos entre empresas e o grafo de relações</a></li><li><a href="#19-doacoes-eleitorais">19. Doações eleitorais</a></li><li><a href="#20-indicadores-de-orgao">20. Indicadores de órgão</a></li></ul></li><li><a href="#parte-v-dados-pessoais-e-limites">Parte V. Dados pessoais e limites</a><ul><li><a href="#21-dado-pessoal-o-que-e-publico-o-que-e-restrito-e-por-que">21. Dado pessoal: o que é público, o que é restrito e por quê</a></li><li><a href="#22-limites-do-painel-e-o-que-ele-nao-faz">22. Limites do painel e o que ele não faz</a></li></ul></li><li><a href="#parte-vi-consulta-ao-acervo">Parte VI. Consulta ao acervo</a><ul><li><a href="#23-tomada-de-contas-no-diario">23. Tomada de contas no Diário</a></li><li><a href="#24-fornecedores-sancionados">24. Fornecedores sancionados</a></li><li><a href="#25-prazos-criticos">25. Prazos críticos</a></li><li><a href="#26-fluxos-de-contratacao">26. Fluxos de contratação</a></li><li><a href="#27-auditoria-das-regras">27. Auditoria das regras</a></li></ul></li><li><a href="#apendices">Apêndices</a><ul><li><a href="#28-fonte-beneficios-fiscais-e-incentivos-sefaz-rj-e-codin">28. Fonte: benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)</a></li><li><a href="#apendice-a-tabela-resumo-dos-pesos">Apêndice A. Tabela-resumo dos pesos</a></li><li><a href="#apendice-b-referencias-legais-e-tecnicas">Apêndice B. Referências legais e técnicas</a></li><li><a href="#apendice-c-glossario">Apêndice C. Glossário</a></li><li><a href="#apendice-d-indice-remissivo">Apêndice D. Índice remissivo</a></li></ul></li></ul></nav>
+<p><strong>Versão 1.46</strong>, de 14/12/2026 · Responsável: João Marcel Fanara Corrêa</p>
 <h2 id="apresentacao">Apresentação</h2>
 <h3 id="em-palavras-simples-o-que-e-este-painel">Em palavras simples: o que é este painel</h3>
 <p>Imagine a triagem de um pronto-socorro. Chegam muitas pessoas ao mesmo tempo, e ninguém consegue atender todas de uma vez. Então alguém olha rápido para cada caso e define <strong>quem deve ser visto primeiro</strong>. A triagem não faz o diagnóstico: ela só organiza a fila. O LupaLegal.rio faz isso com as empresas e os contratos do Estado do Rio de Janeiro. A pergunta que ele ajuda a responder é: <strong>por onde começar a conferir os contratos do Estado?</strong></p>
@@ -330,7 +330,7 @@
 <tr>
 <td>Ficha da empresa</td>
 <td><code>/painel/empresa/{CNPJ ou raiz}</code></td>
-<td>Por que esta empresa está na fila. Abre pela identidade e segue sete etapas na ordem do HTML: (1) identidade; (2) por que a empresa está na fila, com o bloco "Para a triagem" (situação na Receita, sanções, órgãos contratantes com número de contratos, valor no SIGA, quantidade de fatores e de vínculos), fatores ativos, as três perguntas e as ações de resumo e impressão; (3) o que já foi encontrado nas fontes (Receita, sanções, TCE-RJ, capacidade econômica e preço de medicamento); (4) relações (grafo, vínculos, servidores com nome igual e sócio em comum com empresa sancionada); (5) composição societária (sócios, linha do tempo e doações); (6) contratações (Diário, SIGA e inexigibilidades); (7) o que conferir (minutas, o que a ficha não mostra e o aviso final). Só fatos com fonte, sem pontos nem cor de nível. <code>?orgao=SIGLA</code> (clicando na sigla do bloco) põe primeiro, com o selo "órgão citado", os contratos daquele órgão no Diário e no SIGA, sem tirar nenhum da lista; <code>?resumo=1</code> mostra o resumo de triagem de uma página (quem consultou, as bases e suas datas, o bloco, as sanções e os contratos do órgão citado ou os 10 mais recentes), sem sócios, CPF, nomes de pessoas físicas, grafo, linha do tempo nem doações, com o botão "Copiar resumo" (texto puro para o ofício ou a planilha) e a impressão em uma página. Contratos do Diário, do SIGA e a linha do tempo mostram os 10 primeiros (ou todos os do órgão citado, se forem mais) e recolhem o resto em "Ver os outros N"; a busca da página (Ctrl+F) acha o que está recolhido. "Imprimir esta ficha" leva à versão <code>?completa=1</code>, sem nada recolhido. O grafo oferece JSON e GraphML para outros programas (18.5)</td>
+<td>Por que esta empresa está na fila. Abre pela identidade e segue sete etapas na ordem do HTML: (1) identidade; (2) por que a empresa está na fila, com o bloco "Para a triagem" (situação na Receita, sanções, órgãos contratantes com número de contratos, valor no SIGA, quantidade de fatores e de vínculos), fatores ativos, as três perguntas e as ações de resumo e impressão; (3) o que já foi encontrado nas fontes (Receita, sanções, benefícios fiscais e incentivos, TCE-RJ, capacidade econômica e preço de medicamento); (4) relações (grafo, vínculos, servidores com nome igual e sócio em comum com empresa sancionada); (5) composição societária (sócios, linha do tempo e doações); (6) contratações (Diário, SIGA e inexigibilidades); (7) o que conferir (minutas, o que a ficha não mostra e o aviso final). Só fatos com fonte, sem pontos nem cor de nível. <code>?orgao=SIGLA</code> (clicando na sigla do bloco) põe primeiro, com o selo "órgão citado", os contratos daquele órgão no Diário e no SIGA, sem tirar nenhum da lista; <code>?resumo=1</code> mostra o resumo de triagem de uma página (quem consultou, as bases e suas datas, o bloco, as sanções e os contratos do órgão citado ou os 10 mais recentes), sem sócios, CPF, nomes de pessoas físicas, grafo, linha do tempo nem doações, com o botão "Copiar resumo" (texto puro para o ofício ou a planilha) e a impressão em uma página. Contratos do Diário, do SIGA e a linha do tempo mostram os 10 primeiros (ou todos os do órgão citado, se forem mais) e recolhem o resto em "Ver os outros N"; a busca da página (Ctrl+F) acha o que está recolhido. "Imprimir esta ficha" leva à versão <code>?completa=1</code>, sem nada recolhido. O grafo oferece JSON e GraphML para outros programas (18.5). Uma empresa que só aparece nas bases de benefícios, sem contrato nem sanção no acervo, também tem ficha, marcada com o selo "só nas bases de benefícios" (Capítulo 28)</td>
 </tr>
 <tr>
 <td>Ficha do contrato</td>
@@ -361,6 +361,11 @@
 <td>Fornecedores sancionados</td>
 <td><code>/painel/sancionados</code></td>
 <td>Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado depois da sanção (Capítulo 24)</td>
+</tr>
+<tr>
+<td>Benefícios fiscais e incentivos</td>
+<td><code>/painel/beneficios</code></td>
+<td>Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. Sem sessão, não abre (Capítulo 28)</td>
 </tr>
 <tr>
 <td>Tomada de contas</td>
@@ -399,7 +404,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><strong>Menu.</strong> As telas se agrupam em quatro blocos, na ordem da triagem: <strong>Triagem</strong> (Visão geral, Empresas, Contratos), <strong>Cruzamentos</strong> (Fluxos, Sanções, Prazos críticos, Tomada de contas, PNCP), <strong>Recortes</strong> (Órgãos, Mapa) e <strong>Ajuda</strong> (Como funciona, Manual, Auditoria). Em telas estreitas, o menu vira um botão "Menu" com os mesmos grupos; o grupo não muda a pergunta de cada tela.</p>
+<p><strong>Menu.</strong> As telas se agrupam em quatro blocos, na ordem da triagem: <strong>Triagem</strong> (Visão geral, Empresas, Contratos), <strong>Cruzamentos</strong> (Fluxos, Sanções, Benefícios fiscais, Prazos críticos, Tomada de contas, PNCP), <strong>Recortes</strong> (Órgãos, Mapa) e <strong>Ajuda</strong> (Como funciona, Manual, Auditoria). Em telas estreitas, o menu vira um botão "Menu" com os mesmos grupos; o grupo não muda a pergunta de cada tela.</p>
 <p>O manual vive no repositório (<code>docs/manual-painel.md</code>) e a tela "Manual" o mostra. Um teste automático falha quando o painel ganha uma tela ou um fator que o manual não cita, e as regras do projeto mandam atualizá-lo junto com qualquer mudança no painel.</p>
 <p>A página "Como funciona" lê os pesos e os cortes direto de <code>Empresas::PESOS</code>, <code>PESOS_CONTRATO</code> e <code>Empresas::nivelRisco</code>. Se o código mudar, a tela muda junto, e não há duas versões da regra.</p>
 <p><strong>Identidade e leitura (03/12/2026).</strong> O cabeçalho apresenta a marca do painel, com camadas que representam o cruzamento de fontes, e ícones acompanhados dos nomes das telas. Os temas claro e escuro têm cores próprias para fundos, textos e controles. A Visão geral reúne busca e mapa de sedes. Os três cartões mostram contagem, proporção e base avaliada. A faixa de fontes informa as datas disponíveis e a data do cálculo. As filas mantêm dez itens e os fatores apresentam contagens em uma linha.</p>
@@ -1153,6 +1158,20 @@
 <td>À mão, a cada base nova (anual)</td>
 <td>Servidor</td>
 <td>2.416 compras do Estado casadas em 2019–2024 (10/12/2026, seção 9.4)</td>
+</tr>
+<tr>
+<td>SEFAZ-RJ (BEFIS)</td>
+<td>Consulta pública das empresas que usufruem benefícios fiscais tributários de ICMS, de caráter não geral</td>
+<td>Sob demanda; a consulta é uma fotografia</td>
+<td>Estação com navegador ou servidor com Playwright; o JSON também pode ser baixado pela tela</td>
+<td>2.280 registros e 1.706 raízes na consulta de 14/12/2026; 1 registro sem CNPJ descartado e 2.265 registros após deduplicação (Capítulo 28)</td>
+</tr>
+<tr>
+<td>CODIN (CPPDE)</td>
+<td>Planilha de resultados das deliberações da CPPDE, por lei ou decreto</td>
+<td>Sob demanda; o conjunto de dados declara atualização mensal</td>
+<td>Servidor</td>
+<td>1.267 linhas, 1.260 de dados e 7 notas na planilha de 14/12/2026 (Capítulo 28)</td>
 </tr>
 </tbody>
 </table></div>
@@ -2906,7 +2925,7 @@
 <p>Na ficha com sessão, a seção <strong>Sócio em comum com empresa sancionada</strong> lista as pessoas que são sócias da empresa e também de outra empresa que tem sanção (SIGA ou CEIS/CNEP, de qualquer data; ente público fica de fora). A mesma pessoa é a que tem o mesmo nome e o mesmo CPF mascarado; quem não tem CPF não entra, por causa dos homônimos. Cada item conta quando a pessoa entrou nas duas empresas e compara isso com a data da sanção mais grave da outra empresa: consta desde antes, entrou depois, saiu antes, saiu depois ou não se sabe, porque a base só registra saídas a partir de 2023. É contexto: <strong>não dá pontos</strong>, não entra no score nem na fila, e nunca aparece em página pública. Sócio em comum não prova irregularidade: estender uma sanção a outra empresa exige comprovar o propósito de burlar a sanção ou o abuso da personalidade jurídica (Lei 14.133, art. 14, § 1º, e art. 160).</p>
 <h2 id="18-vinculos-entre-empresas-e-o-grafo-de-relacoes">18. Vínculos entre empresas e o grafo de relações</h2>
 <h3 id="em-palavras-simples-vinculos-entre-empresas-e-o-grafo-de-relacoes-em-uma-pagina">Em palavras simples: vínculos entre empresas e o grafo de relações em uma página</h3>
-<p>Pense numa árvore genealógica ou num mapa de metrô: você vê de uma vez quem se liga a quem e por qual linha. O grafo da ficha da empresa é um mapa assim. A empresa fica no centro, e ao redor aparecem os sócios, as empresas ligadas a ela, os órgãos que a contrataram, as sanções e, às vezes, candidatos que receberam doação. A pergunta é: <strong>com quem esta empresa tem algo em comum e para quem ela vende?</strong></p>
+<p>Pense numa árvore genealógica ou num mapa de metrô: você vê de uma vez quem se liga a quem e por qual linha. O grafo da ficha da empresa é um mapa assim. A empresa fica no centro, e ao redor aparecem os sócios, as empresas ligadas a ela, os órgãos que a contrataram, as sanções, às vezes candidatos que receberam doação e, quando houver, os benefícios fiscais e incentivos (Capítulo 28). A pergunta é: <strong>com quem esta empresa tem algo em comum e para quem ela vende?</strong></p>
 <h4 id="por-que-isso-importa_18">Por que isso importa</h4>
 <p>Duas empresas com o mesmo sócio, o mesmo telefone ou o mesmo endereço, que vendem para o mesmo órgão, podem ser um grupo econômico legítimo. Também podem ser concorrentes que combinam entre si, fingindo disputa. A tela não diz qual das duas é verdade. Ela mostra onde começar a procurar.</p>
 <h4 id="o-que-isto-nao-e_8">O que isto não é</h4>
@@ -2973,6 +2992,7 @@
 <li><strong>No centro:</strong> a empresa, com a forma e a cor do nível de risco (▲ alto, ◆ médio, ● baixo).</li>
 <li><strong>Embaixo:</strong> os órgãos contratantes (■) e as sanções (▼). No máximo 8 órgãos e 6 sanções.</li>
 <li><strong>No lado:</strong> candidatos ligados por doação eleitoral, em hexágono e com linha tracejada. No máximo 4.</li>
+<li><strong>No anel externo de cima, quando houver:</strong> benefícios fiscais e incentivos, em retângulo verde. No máximo 4 e um nó "+N". A forma e a legenda distinguem o benefício de uma sanção ou de um sócio.</li>
 </ol>
 <p>Além do grafo, a seção <strong>Vínculos com outras contratadas</strong> lista cada empresa ligada, com o tipo de vínculo e o detalhe, que explica quem é o sócio em comum ou qual o contato.</p>
 <p><img loading="lazy" alt="O grafo da ficha tem a empresa no centro, sócios e empresas ligadas em cima, órgãos e sanções embaixo e candidatos ao lado" src="/assets/manual/cap18-grafo.svg" /></p>
@@ -3071,6 +3091,11 @@
 <td>Candidatos ligados por doação eleitoral (Capítulo 19), em hexágono e com linha tracejada</td>
 <td>4 candidatos</td>
 </tr>
+<tr>
+<td>Anel externo de cima, quando há</td>
+<td>Benefícios fiscais de ICMS (SEFAZ-RJ) e incentivos deferidos da CPPDE (CODIN), em retângulo verde; o título de cada nó diz a norma, o tipo, o período e o processo</td>
+<td>4 benefícios e um "+N"</td>
+</tr>
 </tbody>
 </table></div>
 <p>O que passa do limite vira um nó "+N". Uma empresa vinculada é um link para a ficha dela. <strong>O grafo nunca mostra CPF.</strong></p>
@@ -3088,7 +3113,7 @@
 <h3 id="185-exportar-o-grafo-em-texto">18.5 Exportar o grafo em texto</h3>
 <p>Ao lado de <strong>Ampliar o grafo</strong>, a ficha oferece <strong>Baixar JSON</strong> e <strong>GraphML</strong>. São duas formas de levar as mesmas relações para outro programa, sem copiar o desenho à mão.</p>
 <ul>
-<li><strong>O que vai.</strong> Todos os nós e arestas que o painel conhece para aquela empresa: a empresa, os sócios, as vinculadas, os órgãos contratantes, as sanções, os candidatos com doação em indício e as tomadas de contas. A exportação <strong>não</strong> usa o corte de 6 sócios, 8 vinculadas, 8 órgãos, 6 sanções e 4 candidatos do desenho: leva as listas completas. O nó "+N" não aparece.</li>
+<li><strong>O que vai.</strong> Todos os nós e arestas que o painel conhece para aquela empresa: a empresa, os sócios, as vinculadas, os órgãos contratantes, as sanções, os candidatos com doação em indício, as tomadas de contas e os benefícios fiscais e incentivos. A exportação <strong>não</strong> usa o corte de 6 sócios, 8 vinculadas, 8 órgãos, 6 sanções, 4 candidatos e 4 benefícios do desenho: leva as listas completas. O nó "+N" não aparece. O pedido da CPPDE indeferido ou baixado em diligência fica na lista da ficha, não vira nó de incentivo.</li>
 <li><strong>O que não vai.</strong> CPF, CPF mascarado e coordenadas do desenho. O nome do sócio vai porque é o elo da relação; o resto é o que a ficha já mostra.</li>
 <li><strong>Quem abre.</strong> O JSON (<code>lupalegal.grafo/1</code>) serve a scripts, planilhas e qualquer programa que leia JSON. O GraphML abre em Gephi, Cytoscape, yEd e ferramentas equivalentes; para Graphviz, converta antes. Cada nó tem <code>id</code>, <code>tipo</code> e <code>rotulo</code>; cada aresta tem <code>de</code>, <code>para</code>, <code>tipo</code> e <code>rotulo</code>.</li>
 <li><strong>Sessão e LGPD.</strong> O download exige a mesma sessão do painel. O nome de sócio e de candidato é dado pessoal: uso restrito à fiscalização (LGPD), como no resto da ficha. O arquivo traz o aviso de que relação é indício para verificação, não prova de irregularidade.</li>
@@ -4359,6 +4384,170 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <p>Os diagramas interativos repetem as ressalvas que valem para todo o painel: os pesos são escolha do projeto, sem norma que os imponha; o valor contratado é contexto e não soma pontos (desde 08/12/2026), e o nível alto exige sinais de duas das três perguntas ou uma violação objetiva (13.3); o PDF do Diário não tem valor legal, e o achado cita a edição oficial; o pacote para IA troca por pseudônimos só os nomes completos já conhecidos, e o analista confere o texto antes de enviar (16.5).</p>
 <p><strong>Como as citações se mantêm certas.</strong> Cada caixa dos diagramas interativos cita uma função, constante ou tabela, ou um trecho com começo e fim, escolhidos em <code>docs/fluxos/archify/ancoras.json</code>. O programa <code>tools/archify_painel.py</code> calcula as linhas a partir do código e só gera as páginas se o código citado for igual ao do commit fixado nos links. O teste <code>tests/test_archify.py</code> refaz a conta a cada mudança e falha se uma citação, um número de fatores ou um SHA-256 deixar de bater.</p>
 <h1 id="apendices">Apêndices</h1>
+<h2 id="28-fonte-beneficios-fiscais-e-incentivos-sefaz-rj-e-codin">28. Fonte: benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)</h2>
+<h3 id="em-palavras-simples-beneficios-fiscais-e-incentivos-em-uma-pagina">Em palavras simples: benefícios fiscais e incentivos em uma página</h3>
+<p>Pense numa lista de moradores que têm desconto na conta de luz por um programa do governo. A lista diz quem tem o desconto, desde quando e por qual regra, mas não diz se cada um cumpriu as condições nem se algum deles tem alguma relação que mereça atenção. O LupaLegal.rio faz uma lista parecida com os incentivos fiscais das empresas do Rio de Janeiro. A pergunta é: <strong>quais empresas receberam um incentivo fiscal, de que tipo, por qual norma e por qual processo, e o que mais aparece na ficha e no grafo dela?</strong></p>
+<h4 id="por-que-isso-importa_26">Por que isso importa</h4>
+<p>Um benefício fiscal pode ser normal e legítimo: a empresa investe, gera empregos e recebe um tratamento tributário especial previsto em lei. Também pode ser um ponto de partida para conferir se as contrapartidas foram cumpridas, se o processo está bem instruído e se o cruzamento com contratos, sócios ou doações eleitorais mostra alguma ligação que precisa ser explicada. O painel não decide entre uma coisa e outra. Ele junta as duas fontes públicas na ficha e no grafo e mostra onde começar a ler.</p>
+<h4 id="o-que-isto-nao-e_10">O que isto não é</h4>
+<ul>
+<li><strong>Não é prova de irregularidade.</strong> Receber benefício fiscal não é erro nem crime. A base mostra o incentivo, não a conduta.</li>
+<li><strong>Não é score.</strong> Benefício e incentivo não têm peso, não somam pontos e não mudam a ordem da fila. Ficam como contexto (Apêndice A.3).</li>
+<li><strong>Não é a lista completa de todo benefício fiscal.</strong> A SEFAZ-RJ publica os benefícios tributários de ICMS de caráter não geral, isto é, os que dependem de condição da empresa. Benefícios gerais, ligados ao produto, como os de cesta básica, não entram na consulta.</li>
+<li><strong>A planilha da CODIN não traz CNPJ.</strong> A ligação com a empresa é feita com cuidado, pelo processo SEI ou pelo nome; quando não é possível ligar sem dúvida, a linha fica na base e não aparece na ficha.</li>
+<li><strong>A renúncia estimada não é dinheiro que saiu.</strong> É uma estimativa da própria planilha, calculada na análise do pedido. Também não é valor pago nem imposto efetivamente deixado de arrecadar.</li>
+</ul>
+<h4 id="as-palavras-deste-capitulo_20">As palavras deste capítulo</h4>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Palavra</th>
+<th>O que quer dizer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Benefício fiscal</td>
+<td>Redução ou eliminação de um tributo prevista em lei ou norma</td>
+</tr>
+<tr>
+<td>Incentivo fiscal</td>
+<td>Tratamento tributário especial que pode vir com contrapartidas, como investimento e geração de empregos</td>
+</tr>
+<tr>
+<td>Isenção</td>
+<td>O tributo deixa de ser cobrado sobre aquela operação ou aquele contribuinte</td>
+</tr>
+<tr>
+<td>Diferimento</td>
+<td>O tributo é cobrado depois, em outro momento da cadeia</td>
+</tr>
+<tr>
+<td>Redução de base de cálculo</td>
+<td>O valor sobre o qual o tributo é calculado fica menor</td>
+</tr>
+<tr>
+<td>Crédito presumido</td>
+<td>Um crédito de imposto é reconhecido por uma regra, sem que tenha havido o pagamento correspondente</td>
+</tr>
+<tr>
+<td>BEFIS</td>
+<td>Consulta pública da SEFAZ-RJ com as empresas que usufruem benefícios fiscais tributários de ICMS, de caráter não geral</td>
+</tr>
+<tr>
+<td>CPPDE</td>
+<td>Comissão Permanente de Políticas para o Desenvolvimento Econômico, que delibera sobre os pedidos depois do parecer da CODIN</td>
+</tr>
+<tr>
+<td>Processo SEI</td>
+<td>Número do processo administrativo no Sistema Eletrônico de Informações; é por ele que se chega ao parecer e ao pedido</td>
+</tr>
+<tr>
+<td>Renúncia estimada (5 anos)</td>
+<td>Valor que a planilha da CODIN estima para o período de cinco anos; não é o valor efetivamente arrecadado a menos</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="onde-isto-aparece-no-painel_18">Onde isto aparece no painel</h4>
+<ol>
+<li><strong>Cruzamentos → Benefícios fiscais</strong> (<code>/painel/beneficios</code>): a base consultável. A aba <strong>Benefícios fiscais de ICMS (SEFAZ-RJ)</strong> mostra a situação publicada pela SEFAZ; a aba <strong>Pedidos e decisões de incentivo (CODIN/CPPDE)</strong> mostra as deliberações. A busca aceita empresa, CNPJ, norma ou processo. Cada linha da CODIN informa como foi ligada à raiz do CNPJ.</li>
+<li><strong>Ficha da empresa, etapa 03:</strong> a seção <strong>Benefícios fiscais e incentivos</strong> traz duas tabelas: a situação na SEFAZ e os pedidos da CPPDE, com norma, resultado, publicação, renúncia estimada, investimento, empregos e processo. Para a SEFAZ, mostra ainda os tipos de desoneração, o início e o fim da fruição e o estabelecimento. A seção diz a data da última carga.</li>
+<li><strong>Ficha da empresa, grafo:</strong> cada benefício da SEFAZ vira um nó em retângulo verde no anel externo de cima. Se a CPPDE tiver decisão deferida no mesmo processo, os valores dela aparecem no título do nó. Um pedido deferido sem benefício correspondente na SEFAZ vira um nó próprio. Pedido indeferido ou baixado em diligência fica na tabela da ficha e não vira nó de incentivo.</li>
+<li><strong>Ficha sem contrato:</strong> uma empresa que só está nas bases de benefícios abre a ficha, marcada com <strong>só nas bases de benefícios</strong>. Como a base de contratos e o quadro societário do painel são carregados para as contratadas, essa ficha pode ter só a identidade, os benefícios, o grafo com os nós de benefício e os blocos vazios do restante.</li>
+<li><strong>Fora do score:</strong> a tela e a ficha dizem isso; nenhum peso, fator ou limiar foi alterado (Apêndice A.3).</li>
+</ol>
+<p><img loading="lazy" alt="Lista pública da SEFAZ e da CODIN ligada à ficha da Empresa Alfa e ao nó do benefício no grafo" src="/assets/manual/cap28-beneficios.svg" /></p>
+<h4 id="exemplo-1-a-isencao-e-o-pedido-de-incentivo">Exemplo 1: a isenção e o pedido de incentivo</h4>
+<p><em>Fictício.</em> A Empresa Alfa aparece na consulta pública da SEFAZ com uma isenção de ICMS desde 01/01/2026, norma "Lei X", processo SEI-1/0001/2026. Na planilha da CODIN há um pedido deferido com o mesmo processo, renúncia estimada de R$ 1 milhão em cinco anos, investimento de R$ 2 milhões e 50 empregos incrementais. A ficha mostra as duas linhas e o grafo mostra um nó verde ligado à empresa. Nada disso diz que o benefício é irregular. Próximo passo: abra o processo no SEI, leia o parecer da CODIN e confira se as contrapartidas e as condições da norma estão sendo cumpridas.</p>
+<h4 id="exemplo-2-a-armadilha-da-renuncia-estimada">Exemplo 2: a armadilha da renúncia estimada</h4>
+<p><em>Fictício.</em> A Empresa Beta tem um pedido com renúncia estimada de R$ 30 milhões em cinco anos. O número impresso na planilha impressiona, mas é uma estimativa feita no pedido, não o valor que o Estado deixou de arrecadar. A empresa pode ter investido menos, gerado menos empregos ou nem ter começado a fruir. Próximo passo: confira a data de publicação, o resultado, o valor declarado na SEFAZ e as contrapartidas, antes de tratar o número como perda fiscal.</p>
+<h4 id="exemplo-3-o-homonimo">Exemplo 3: o homônimo</h4>
+<p><em>Fictício.</em> Duas empresas diferentes se chamam "Comercial Alfa Ltda" e não têm CNPJ na planilha da CODIN. O painel não sabe qual delas é a dona do pedido. A linha fica gravada, mas sem ligação com a raiz; ela aparece na base da CODIN e não aparece em nenhuma das duas fichas. Próximo passo: procure o processo na base da SEFAZ e confira o CNPJ no sistema da própria CODIN antes de atribuir o pedido a uma empresa. A mesma cautela vale para nome que mudou.</p>
+<h4 id="um-roteiro-em-cinco-passos_11">Um roteiro em cinco passos</h4>
+<ol>
+<li>Abra <strong>Cruzamentos → Benefícios fiscais</strong> e escolha a aba da SEFAZ ou da CODIN.</li>
+<li>Busque o CNPJ, o nome ou o processo SEI.</li>
+<li>Abra a ficha da empresa e leia <strong>Benefícios fiscais e incentivos</strong>, com as datas de carga e a origem da ligação.</li>
+<li>Abra o processo no SEI e a norma; veja quem pediu, o que foi decidido e quais contrapartidas foram prometidas.</li>
+<li>Olhe o grafo e o resto da ficha, sem concluir só pelo incentivo: confira contrato, sócio, doação ou sanção separadamente.</li>
+</ol>
+<p>As seções a seguir explicam as duas fontes, a ligação com o CNPJ, os campos do banco e os limites, para quem precisa conferir os números.</p>
+<h3 id="281-o-que-cada-fonte-publica">28.1 O que cada fonte publica</h3>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Fonte</th>
+<th>O que traz</th>
+<th>Como se liga à empresa</th>
+<th>Publicação e atualização</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SEFAZ-RJ — BEFIS</td>
+<td>Estabelecimentos que usufruem benefícios fiscais tributários de ICMS, de caráter não geral; norma, tipos de desoneração, início e fim, processo, status, inscrição estadual</td>
+<td>CNPJ do estabelecimento; raiz na ficha</td>
+<td>Consulta pública da SEFAZ-RJ; a carga é uma fotografia do dia</td>
+</tr>
+<tr>
+<td>CODIN — CPPDE</td>
+<td>Resultados das deliberações da CPPDE: processo SEI, empresa, município, CNAE, norma, classificação, protocolo, renúncia estimada, investimento, empregos, publicação e resultado</td>
+<td>Processo SEI igual ao da SEFAZ ou nome empresarial exato, com conferência de unicidade; último recurso, nome já confirmado na Receita</td>
+<td>Planilha pública da CODIN; o conjunto de dados declara atualização mensal</td>
+</tr>
+</tbody>
+</table></div>
+<p>Endereços das fontes primárias: <a href="https://portal.fazenda.rj.gov.br/transparencia-da-receita-estadual/usuarios-de-beneficios-fiscais/" rel="noopener noreferrer" target="_blank">consulta pública da SEFAZ-RJ</a>, <a href="https://befis-externo.fazenda.rj.gov.br/befis-externo/#/consulta-publica" rel="noopener noreferrer" target="_blank">consulta dos benefícios</a> e <a href="https://www.codin.rj.gov.br/cppde" rel="noopener noreferrer" target="_blank">planilha da CPPDE</a>. O conjunto de dados da CODIN está no <a href="https://dadosabertos.rj.gov.br/dataset/incentivos-fiscais" rel="noopener noreferrer" target="_blank">Portal de Dados Abertos do Estado</a>, com licença PDDL.</p>
+<p><strong>Medição local de 14/12/2026.</strong> A consulta da SEFAZ trouxe 2.280 registros; um não tinha CNPJ válido, e 2.265 registros ficaram após a deduplicação, de 1.706 raízes. A planilha da CODIN tinha 1.267 linhas, das quais 1.260 são dados e 7 são notas de rodapé. Na carga local de teste, 724 linhas da CODIN ficaram ligadas a uma raiz (629 pelo processo e 95 pelo nome da SEFAZ) e 536 ficaram sem ligação; a base da Receita não estava carregada nesse teste. Esses números são uma fotografia e não uma meta de cobertura.</p>
+<h3 id="282-como-as-duas-bases-sao-ligadas">28.2 Como as duas bases são ligadas</h3>
+<ol>
+<li><strong>Pelo CNPJ, na SEFAZ.</strong> A consulta pública já é por CNPJ de estabelecimento. A ficha e o grafo agrupam pela raiz de oito dígitos, como no resto do painel.</li>
+<li><strong>Pelo processo SEI, na CODIN.</strong> O número do processo é normalizado sem pontuação; se todos os registros da SEFAZ com aquele processo forem de uma única raiz, a ligação é aceita. É o caminho mais forte.</li>
+<li><strong>Pelo nome empresarial, na falta do processo.</strong> O nome é comparado sem acento, pontuação nem espaço. O nome só é aceito quando leva a uma única raiz na SEFAZ.</li>
+<li><strong>Pela base da Receita, por último.</strong> Se o nome já foi confirmado na <code>empresa_cnpj_razao</code> (isto é, sem a origem <code>aproximada</code>), a linha da CODIN herda o CNPJ daquela raiz.</li>
+<li><strong>Sem ligação não se inventa.</strong> Nome que aponta para mais de uma raiz, nome que não aparece em nenhuma base ou processo ambíguo deixa a linha com <code>raiz</code> nula. Ela continua na base e não aparece em ficha nenhuma. O campo <code>cnpj_origem</code> registra qual dos caminhos foi usado.</li>
+</ol>
+<p>As linhas da SEFAZ são gravadas em <code>beneficio_fiscal</code>; as da CODIN, em <code>beneficio_cppde</code>. As duas cargas marcam como <code>presente = 0</code> o que não veio na última fotografia, sem apagar: assim o histórico de uma retirada fica no banco, ainda que a tela mostre só o presente. A carga é idempotente e roda por <code>tools/sefaz_beneficios.py</code> e <code>tools/codin_cppde.py</code>; a da SEFAZ pode ser feita pelo JSON baixado ou com um navegador para passar pelo desafio do sítio. Nenhuma das duas tabelas guarda CPF ou outro dado pessoal.</p>
+<h3 id="283-o-que-fica-no-banco">28.3 O que fica no banco</h3>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Tabela</th>
+<th>Campos que a tela usa</th>
+<th>Regra de identidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>beneficio_fiscal</code></td>
+<td>CNPJ, raiz, nome, inscrição estadual, processo, norma e título, tipos, datas, status, <code>presente</code></td>
+<td>Hash do CNPJ, processo, norma, tipos, datas e status; o outro formato de data ou título não cria uma segunda linha</td>
+</tr>
+<tr>
+<td><code>beneficio_cppde</code></td>
+<td>Planilha, linha, processo, empresa, CNPJ e raiz ligados, origem da ligação, município, CNAE, norma, classificação, datas, renúncia, investimento, empregos, clientes, área, resultado, <code>presente</code></td>
+<td>Hash da aba e de todas as células da linha; linhas iguais são deduplicadas, e o que sumiu do arquivo vira histórico</td>
+</tr>
+</tbody>
+</table></div>
+<p>Valores que a planilha escreve como texto, como "CRÉDITO ICMS, EM TESE, NULA", "DESISTÊNCIA" ou "NÃO INFORMADO", ficam em coluna <code>*_texto</code>; a coluna numérica correspondente fica nula. A ficha mostra o texto original, para não transformar uma resposta jurídica em zero.</p>
+<h3 id="284-regras-da-ficha-e-do-grafo">28.4 Regras da ficha e do grafo</h3>
+<ul>
+<li><strong>Fonte e data.</strong> A seção da ficha diz a data da última carga de cada base. A situação da SEFAZ é uma fotografia da consulta pública; a planilha da CODIN, a última publicada.</li>
+<li><strong>Contexto, não score.</strong> Nem o benefício nem o incentivo entram em <code>Empresas::PESOS</code>, <code>PESOS_CONTRATO</code>, fatores, perguntas ou limiares. Nenhum alerta de sanção ou de risco é criado pela simples existência do benefício.</li>
+<li><strong>Grafo.</strong> A forma é um retângulo verde (<code>--beneficio</code>), no anel externo de cima, com o nó da empresa no centro; o limite visual é 4 benefícios e um "+N". O título do nó traz norma, fonte, tipos, período e processo; quando há decisão da CPPDE, traz também o resultado, a publicação e a renúncia estimada. A exportação em JSON/GraphML segue a mesma regra do Capítulo 18.5 e leva as listas completas.</li>
+<li><strong>Pedido indeferido.</strong> Aparece na tabela da ficha, com o resultado original, para mostrar que houve pedido e que ele não foi deferido. Não vira nó no grafo e não é apresentado como benefício vigente.</li>
+<li><strong>Sem sessão.</strong> A base <code>/painel/beneficios</code> e a ficha seguem o link pessoal do painel; a página pública de empresas não recebe esta seção.</li>
+</ul>
+<h3 id="285-limites-e-o-que-conferir">28.5 Limites e o que conferir</h3>
+<ul>
+<li><strong>Só benefícios de caráter não geral.</strong> A consulta da SEFAZ exclui os benefícios gerais, ligados ao produto. A ausência de uma empresa na base não prova que ela nunca teve benefício.</li>
+<li><strong>A planilha da CODIN não tem CNPJ.</strong> Nome homônimo, mudança de nome ou processo ambíguo podem deixar uma linha sem ligação. O painel prefere não mostrar a mostrar na empresa errada. A linha continua consultável na aba da CODIN.</li>
+<li><strong>Fotografia, não tempo real.</strong> A tela não acompanha a fruição dia a dia. Uma decisão publicada depois da última carga, ou um benefício que saiu da consulta, pode não aparecer. Confira a data de carga e a fonte primária.</li>
+<li><strong>Histórico curto.</strong> O banco guarda o que existia na primeira carga e o que aparecer nas próximas; não reconstrói benefícios que já tinham saído antes de a base começar. A coluna <code>presente</code> separa o que consta da última fotografia.</li>
+<li><strong>Empresa só com benefício.</strong> A ficha abre, mas o painel só tem o quadro societário e os contratos das contratadas que já estavam na base. Nesse caso, o grafo mostra a empresa e os nós de benefício; sócio, sanção e contrato podem não aparecer. Carregar a base societária das empresas com benefício é uma etapa posterior.</li>
+<li><strong>Benefício não é irregularidade.</strong> A conferência é documental: leia o processo no SEI, a norma, o parecer da CODIN, as contrapartidas prometidas e a situação fiscal na SEFAZ. O que a ficha entrega é o caminho e a data; a conclusão não vem do incentivo sozinho.</li>
+</ul>
 <h2 id="apendice-a-tabela-resumo-dos-pesos">Apêndice A. Tabela-resumo dos pesos</h2>
 <p>Os três caminhos por tarefa e as quatro perguntas da Visão geral (12/12/2026) usam as telas e os filtros existentes. Os dois mapas de abertura também não pontuam. Nenhum peso ou nível muda.</p>
 <p>A exploração de fluxos, incluída em 03/12/2026, tem peso zero no score.</p>
@@ -4796,6 +4985,11 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <td>Ficha do contrato e ficha da empresa</td>
 <td>9</td>
 </tr>
+<tr>
+<td>Benefícios fiscais e incentivos (SEFAZ-RJ/BEFIS e CODIN/CPPDE)</td>
+<td>Tela Benefícios fiscais, ficha da empresa e grafo</td>
+<td>28</td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="a4-limiares-numericos">A.4 Limiares numéricos</h3>
@@ -5114,6 +5308,31 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <td>Atalho por tarefa</td>
 <td>Link que leva à busca, à fila de contratos ou à comparação de órgãos conforme o que se deseja conferir</td>
 <td>2</td>
+</tr>
+<tr>
+<td>Benefício fiscal</td>
+<td>Redução ou eliminação de tributo prevista em lei ou norma; no painel, é contexto, sem peso no score</td>
+<td>28</td>
+</tr>
+<tr>
+<td>BEFIS</td>
+<td>Consulta pública das empresas que usufruem benefícios fiscais tributários de ICMS, de caráter não geral, da SEFAZ-RJ</td>
+<td>28</td>
+</tr>
+<tr>
+<td>CPPDE</td>
+<td>Comissão Permanente de Políticas para o Desenvolvimento Econômico, que delibera sobre pedidos de incentivo depois do parecer da CODIN</td>
+<td>28</td>
+</tr>
+<tr>
+<td>Incentivo fiscal</td>
+<td>Tratamento tributário especial que pode vir com contrapartidas, como investimento e empregos; no painel, também fica fora do score</td>
+<td>28</td>
+</tr>
+<tr>
+<td>Renúncia estimada</td>
+<td>Estimativa da planilha da CODIN para o prazo indicado; não é o valor efetivamente deixado de arrecadar</td>
+<td>28</td>
 </tr>
 <tr>
 <td>Aditivo</td>

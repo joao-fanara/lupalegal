@@ -27,9 +27,9 @@
  "publicados": {
   "archify/painel-funcoes.html": "4b4c741b634e6e07f353ca79f14c6ff309a586234f7973209cf514a9ad7d9594",
   "archify/painel-visao-geral.html": "15f39372feeeb899e1fad50c59607eeb6696583a2c5d53ae8106f7e0e5ffb338",
-  "cobertura.json": "c91615812e03c885ae80ce80d8764a3d19e1974176860e500cc487a39f493ef1",
-  "desenhos.json": "618be2746cccbbb1cd66de7a0210518880b7a91fcbbe4f36359bc9a96134fcdd",
-  "docs/01-acesso.html": "f1fa1558f212f54d3b16366421c0409cd9a9e21822ff6cc9acb86c498a6fc889",
+  "cobertura.json": "b02049b209911fb3564da1e68b62331e696ac54d07351208174d465c09b79ae0",
+  "desenhos.json": "8ff49834a3f4ef769faec190592a8776d07a3ef54c6e67a447fb688a5ce3d110",
+  "docs/01-acesso.html": "1bad1866390568a1c612b2650f4041074e095d29ae330bcc278af035e3038452",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
   "docs/03-fatores-empresa.html": "26dd53ee62d45184234c20fffcae40458733b28544351eb9024ad63794ccc8c3",
   "docs/04-score-contrato.html": "dbb7c86dfa097742ee3363006dd48bb5cd101b47033f400f0952096bf62c7916",
@@ -42,13 +42,14 @@
   "docs/11-tomada-de-contas.html": "2e91f2ddd1d0c6c5ac99fca3b1fad110c12f3d5252c2b61b9604699af29d414a",
   "docs/12-mapa.html": "4c068768ac55327f1f05c51ffd8d6efa902cfa20b77715f890937b0dcc6b30f9",
   "docs/13-dados.html": "032f80fad5c981bc157dd56323c3d8d20908226c2bbf4476ba7c88e52c3614f1",
-  "docs/14-ficha-empresa.html": "9ddeea2fa5a42d3a06f9a33da3971345fe69a8d861b36a46bb566fe5b4cde9b1",
+  "docs/14-ficha-empresa.html": "c909c145601a9eaf05f522b4278dcac05fb2009579f62c67e8372d206c942a1c",
   "docs/15-busca.html": "12affdd08edcfe4469402811bb09aa1587d170b95a8a409984f558e13cf24ee9",
   "docs/16-pastas.html": "adcc572f7097c5d07c38d701293e7206030a649a18eef98fa9f575241cd2603b",
   "docs/17-coletores.html": "2042068cdcce8d490d193e1d22fa3ded63e6125504908e15ee632f4e4f06f64f",
   "docs/18-medicoes.html": "b26647e1fe197c3f75e8fa499209299dfe13c05fc8f8121c3837ff2847d67896",
-  "docs/leia-me.html": "d7f0e649ae4bac0f4f0e001cb240e9878bd33357aa7fe30699d7d247827933cf",
-  "indice.json": "3fe8bba8c29e3d9ed0cb7412f7d5418807df16d54b5996e67784db20dafe0754",
-  "regras.json": "20cdef0ac496081aedf274c5be9e6ea3f641b3929399cd0073a267602cef2cf3"
+  "docs/19-beneficios.html": "4b6358f1661f683eba580549cf7aa942e18ef3f3e6196ffdb72cd24ca9c366bc",
+  "docs/leia-me.html": "39a112278e088297b024a644c05d2cd05250534abdcce7870309adf5692bcb31",
+  "indice.json": "1661768c31a3046c216129d0eab4a9ca296ba8349ea278586b2bb5b14f2a9f47",
+  "regras.json": "9bd0a1d0412b11028f5004bc0cfed56a981cd4741fefaebac5b91493f6c68fb6"
  }
 }

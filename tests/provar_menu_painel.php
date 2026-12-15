@@ -37,9 +37,9 @@ $h = render('/painel');
 $checa('menu: marca própria, nome legível e link fora do nav',
     preg_match('~<a class="cab__marca" href="/painel/">\s*<svg class="marca-svg"[^>]*aria-hidden="true".*?</svg><span class="marca-nome">Lupa<span class="marca-legal">Legal</span><span class="marca-rio">\.rio</span></span>.*?</a>~s', $h) === 1
     && strpos($h, 'class="cab__marca"') < strpos($h, '<nav class="cab__nav"'));
-$checa('identidade: favicon próprio e ícones nos treze destinos dos dois menus',
+$checa('identidade: favicon próprio e ícones nos catorze destinos dos dois menus',
     preg_match('~<link rel="icon" href="[^"]*lupa\.svg~', $h) === 1
-    && substr_count($h, '<li data-icone=') === 26);
+    && substr_count($h, '<li data-icone=') === 28);
 $checa('cabeçalho: marca e acesso na mesma faixa, acima do aviso e da navegação',
     preg_match('~<div class="cab__topo">.*class="cab__marca".*class="cab__acesso".*</div>~s', $h) === 1
     && strpos($h, 'class="cab__topo"') < strpos($h, 'class="cab__aviso"')
@@ -48,7 +48,7 @@ $checa('menu: quatro grupos no desktop e quatro no celular', substr_count($h, '<
 $checa('menu: rótulos na ordem Triagem, Cruzamentos, Recortes, Ajuda',
     preg_match('~>Triagem</p>.*>Cruzamentos</p>.*>Recortes</p>.*>Ajuda</p>~s', $h) === 1);
 $checa('menu: destinos na ordem da triagem',
-    preg_match('~>Visão geral</a>.*>Empresas</a>.*>Contratos</a>.*>Sanções</a>.*>Prazos críticos</a>.*>Tomada de contas</a>.*>PNCP</a>.*>Órgãos</a>.*>Mapa</a>.*>Como funciona</a>.*>Manual</a>.*>Auditoria</a>~s', $h) === 1);
+    preg_match('~>Visão geral</a>.*>Empresas</a>.*>Contratos</a>.*>Sanções</a>.*>Benefícios fiscais</a>.*>Prazos críticos</a>.*>Tomada de contas</a>.*>PNCP</a>.*>Órgãos</a>.*>Mapa</a>.*>Como funciona</a>.*>Manual</a>.*>Auditoria</a>~s', $h) === 1);
 $checa('menu: Sanções substitui Sancionados', str_contains($h, '>Sanções</a>') && !str_contains($h, '>Sancionados</a>'));
 $checa('menu: celular é details/summary nativo', str_contains($h, '<details class="cab__menu">') && str_contains($h, '<summary>Menu</summary>'));
 $checa('menu: ids dos grupos são únicos', substr_count($h, 'id="cab-grupo-d-0"') === 1
@@ -68,6 +68,8 @@ $checa('ativo: Órgãos na ficha do órgão',
 $checa('ativo: Fluxos nos dois menus', substr_count(render('/painel/fluxos'), '<a href="/painel/fluxos" aria-current="page">Fluxos</a>') === 2);
 $checa('ativo: Prazos críticos',
     str_contains(render('/painel/prazos'), '<a href="/painel/prazos" aria-current="page">Prazos críticos</a>'));
+$checa('ativo: Benefícios fiscais',
+    str_contains(render('/painel/beneficios'), '<a href="/painel/beneficios" aria-current="page">Benefícios fiscais</a>'));
 $checa('ativo: Auditoria', str_contains(render('/painel/auditoria'), '<a href="/painel/auditoria" aria-current="page">Auditoria</a>'));
 $checa('ativo: nenhum item aceso fora do menu', !str_contains(render('/painel/consulta-ia'), 'aria-current="page"'));
 
@@ -76,4 +78,3 @@ if ($falhas > 0) {
     exit(1);
 }
 echo "0 falhas\n";
-

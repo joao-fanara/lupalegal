@@ -61,6 +61,7 @@
   --traco-svg: #38598a;
   --orgao: #5c7fb0;
   --doacao: #c4a1ff;
+  --beneficio: #7bd88f;
   --sancao-passada: rgb(255 138 122 / .25);
   --vidro-opaco: #142632;
   --dialogo: rgb(10 19 34 / .88);
@@ -535,6 +536,7 @@ textarea { resize: vertical; }
 .g-aresta--elo { stroke: var(--ciano); stroke-width: 2; }
 .g-aresta--vinc { stroke: var(--apoio); stroke-width: 2; }
 .g-aresta--doacao { stroke: var(--doacao); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.g-aresta--beneficio { stroke: var(--beneficio); stroke-width: 1.5; }
 .g-forma { stroke: var(--fundo); stroke-width: 2; }
 .g-n-alto { fill: var(--alto); }
 .g-n-medio { fill: var(--medio); }
@@ -546,6 +548,7 @@ textarea { resize: vertical; }
 .g-sancao { fill: var(--alto); }
 .g-sancao--passada { fill: var(--sancao-passada); stroke: var(--alto); stroke-dasharray: 4 3; }
 .g-tomada { fill: var(--foco); }
+.g-beneficio { fill: var(--beneficio); }
 .g-rot { fill: var(--tinta); font-size: 15px; font-family: inherit; paint-order: stroke; stroke: var(--painel); stroke-width: 4px; stroke-linejoin: round; }
 .g-rot--centro { font-size: 18px; font-weight: 700; }
 .g-ar { fill: var(--apoio); font-size: 12px; font-family: inherit; paint-order: stroke; stroke: var(--painel); stroke-width: 4px; stroke-linejoin: round; }
@@ -558,7 +561,7 @@ a.g-no:focus-visible .g-rot { fill: var(--foco); }
 .grafo-legenda { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .5rem 0 0; padding: 0; list-style: none; font-size: .875rem; color: var(--apoio); }
 .lg--alto { color: var(--alto); } .lg--medio { color: var(--medio); } .lg--baixo { color: var(--baixo); }
 .lg--candidato { color: var(--doacao); }
-.lg--socio { color: var(--ciano); } .lg--orgao { color: var(--orgao); } .lg--sancao { color: var(--alto); } .lg--tomada { color: var(--foco); }
+.lg--socio { color: var(--ciano); } .lg--orgao { color: var(--orgao); } .lg--sancao { color: var(--alto); } .lg--tomada { color: var(--foco); } .lg--beneficio { color: var(--beneficio); }
 .grafo-acoes { margin: .5rem 0 0; }
 .grafo-acoes .botao[hidden] { display: none; }
 .grafo-dialogo {
@@ -677,6 +680,7 @@ html[data-tema="claro"] {
   --traco-svg: #6f88ab;
   --orgao: #3d5f8f;
   --doacao: #7c3aed;
+  --beneficio: #1f6b3b;
   --sancao-passada: rgb(180 35 24 / .15);
   --vidro-opaco: #fff;
   --dialogo: rgb(248 250 253 / .92);

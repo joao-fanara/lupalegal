@@ -2,7 +2,7 @@
 
 Tradução da lógica do painel em fluxogramas, para que pessoas e outros sistemas possam auditar **como o painel decide**: quem entra, que regra marca cada fator, quanto ele pesa e o que tira um caso da fila.
 
-Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`EMP-23`, `CON-15`...) que aponta o arquivo, a função, o trecho literal e a linha no [catálogo `regras.json`](regras.json) (247 regras).
+Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`EMP-23`, `CON-15`...) que aponta o arquivo, a função, o trecho literal e a linha no [catálogo `regras.json`](regras.json) (252 regras).
 
 ## Mapa dos documentos
 
@@ -26,8 +26,9 @@ Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`
 | [16-pastas](16-pastas.md) | Como grafias do Diário viram um órgão, pasta reconhecida, períodos | `/painel/orgaos`, filtros | PAS-01..09 |
 | [17-coletores](17-coletores.md) | Regras dos coletores em Python: que CNPJ cada empresa recebe, vínculos, vigência, conferência das fontes, TSE, pessoal | — (alimenta todas) | COL-01..38 |
 | [18-medicoes](18-medicoes.md) | Por que cada regra entrou, mudou ou ficou fora: medições com gráficos, data, fonte e como refazer; diário de versões e retratos do score | — | LAN-01..04 |
+| [19-beneficios](19-beneficios.md) | Benefícios fiscais de ICMS (SEFAZ-RJ/BEFIS) e incentivos da CODIN/CPPDE: carga, ligação, ficha e grafo | `/painel/beneficios` | BEN-01..05 |
 
-Rotas cobertas (uma por linha da tabela de [01-acesso](01-acesso.md#14-rotas)): `/painel`, `/painel/empresas`, `/painel/empresa/`, `/painel/contratos`, `/painel/contrato`, `/painel/orgaos`, `/painel/orgao/`, `/painel/prazos`, `/painel/sancionados`, `/painel/pncp`, `/painel/fluxos`, `/painel/tomada-de-contas`, `/painel/mapa`, `/painel/consulta-ia`, `/painel/como-funciona`, `/painel/manual`, `/painel/auditoria`, `/painel/auditoria/`, `/painel/tema`, `/painel/busca`.
+Rotas cobertas (uma por linha da tabela de [01-acesso](01-acesso.md#14-rotas)): `/painel`, `/painel/empresas`, `/painel/empresa/`, `/painel/contratos`, `/painel/contrato`, `/painel/orgaos`, `/painel/orgao/`, `/painel/prazos`, `/painel/sancionados`, `/painel/pncp`, `/painel/fluxos`, `/painel/tomada-de-contas`, `/painel/mapa`, `/painel/consulta-ia`, `/painel/como-funciona`, `/painel/manual`, `/painel/auditoria`, `/painel/auditoria/`, `/painel/tema`, `/painel/busca`, `/painel/beneficios`.
 
 ## Versão interativa (archify)
 

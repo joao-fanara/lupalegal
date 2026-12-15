@@ -146,6 +146,7 @@ $menu = [
     'Cruzamentos' => [
         ['Fluxos', 'Quais fornecedores ganharam espaço no valor contratado por cada unidade.'],
         ['Sanções', 'Empresas com sanção no CEIS, no CNEP ou no Portal de Compras do Estado.'],
+        ['Benefícios fiscais', 'Empresas com benefício fiscal de ICMS na SEFAZ-RJ ou pedido de incentivo na CODIN, com norma, processo e valores.'],
         ['Prazos críticos', 'Contratos e atas que vencem ou venceram, com o ato que os publicou.'],
         ['Tomada de contas', 'Instaurações, comissões e revogações publicadas no Diário Oficial.'],
         ['PNCP', 'Se o órgão publicou o contrato no Portal Nacional, como pede o art. 94 da Lei 14.133.'],

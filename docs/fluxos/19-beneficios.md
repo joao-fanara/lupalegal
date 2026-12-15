@@ -1,0 +1,64 @@
+# 19 · Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)
+
+Código: `app/BeneficiosFiscais.php`, `app/Views/painel/beneficios.php`, `app/Views/painel/_beneficios.php`, `tools/sefaz_beneficios.py` e `tools/codin_cppde.py`. A base é de leitura: não altera score, pesos, fatores, limiares ou regras de casamento.
+Cada `[BEN-nn]` está no [catálogo](regras.json).
+
+## 19.1 A base consultável (`/painel/beneficios`)
+
+```mermaid
+flowchart TD
+    A(["GET /painel/beneficios?base=sefaz|cppde&q=...&pagina=..."]) --> S{"Sessão válida do painel? [ACE-03]"}
+    S -- não --> X["403"]
+    S -- sim --> B{"Qual aba? [BEN-01]"}
+    B -- sefaz --> S1["beneficio_fiscal: presente = 1<br/>empresa, CNPJ, norma, tipos, início, fim, processo"]
+    B -- cppde --> C1["beneficio_cppde: presente = 1<br/>empresa, norma, resultado, publicação, renúncia,<br/>investimento, empregos, processo e origem da ligação"]
+    S1 --> Q{"Busca informada? [BEN-01]"}
+    C1 --> Q
+    Q -- sim --> F["Filtra empresa, CNPJ, processo, norma e resultado,<br/>ou empresa, CNPJ, processo, norma, tipos e lei"]
+    Q -- não --> P["Ordena e pagina em 50"]
+    F --> P
+    P --> L["Cada empresa com raiz liga para a ficha;<br/>linha da CODIN sem ligação fica na lista sem link"]
+```
+
+A página não expõe dado pessoal: as duas fontes são de pessoa jurídica. A data da última carga aparece na ficha e a base não entra no cálculo do score.
+
+## 19.2 Carga e ligação
+
+```mermaid
+flowchart TD
+    A["tools/sefaz_beneficios.py"] --> A1["Consulta pública da SEFAZ-RJ (BEFIS)<br/>ou JSON baixado pela tela"]
+    A1 --> A2["Registro com CNPJ de 14 dígitos<br/>e nome empresarial"]
+    A2 --> A3{"CNPJ e nome válidos? [BEN-05]"}
+    A3 -- não --> A4["Descarta e conta; a carga segue"]
+    A3 -- sim --> A5["Hash do conteúdo; upsert em beneficio_fiscal;<br/>o que não veio na consulta vira presente = 0"]
+
+    B["tools/codin_cppde.py"] --> B1["Planilha de resultados da CPPDE<br/>(leitura pelo openpyxl)"]
+    B1 --> B2["Processo SEI, empresa, norma, resultado,<br/>renúncia, investimento, empregos..."]
+    B2 --> B3{"Processo SEI aparece na SEFAZ<br/>com uma única raiz? [BEN-04]"}
+    B3 -- sim --> B4["Liga por processo"]
+    B3 -- não --> B5{"Nome exato leva a uma única raiz<br/>na SEFAZ? [BEN-04]"}
+    B5 -- sim --> B6["Liga por nome_sefaz"]
+    B5 -- não --> B7{"Nome já confirmado na<br/>empresa_cnpj_razao? [BEN-04]"}
+    B7 -- sim --> B8["Liga por nome_receita"]
+    B7 -- não --> B9["Fica com raiz nula;<br/>continua na base, não entra em ficha"]
+    B4 & B6 & B8 & B9 --> B10["Upsert por hash da linha;<br/>o que sumiu da planilha vira presente = 0"]
+```
+
+As duas cargas são idempotentes e preservam histórico. Rodar a mesma consulta ou a mesma planilha de novo não duplica linhas. A coluna `cnpj_origem` diz qual caminho foi usado; o valor original dos campos que não são número fica em `*_texto`.
+
+## 19.3 Na ficha e no grafo
+
+```mermaid
+flowchart TD
+    F(["Ficha da raiz"]) --> D["Lê benefício_fiscal e beneficio_cppde<br/>com presente = 1 [BEN-02]"]
+    D --> S["Seção Benefícios fiscais e incentivos:<br/>tabela SEFAZ + tabela CPPDE; texto de contexto,<br/>fora do score"]
+    D --> G{"Há benefício da SEFAZ ou pedido deferido? [BEN-03]"}
+    G -- não --> N["Sem nó de benefício;<br/>seções vazias continuam explicando"]
+    G -- sim --> G1["Nó verde (retângulo) no anel externo de cima;<br/>até 4 e um '+N'; a CSP e o arrasto do grafo continuam"]
+    G1 --> G2["Pedido deferido no mesmo processo é anexado<br/>ao nó da SEFAZ; pedido deferido sem par vira nó próprio"]
+    G1 --> G3["Indeferido e baixado em diligência ficam<br/>na tabela da ficha, fora do grafo"]
+    G1 --> E["JSON/GraphML levam o nó e a aresta<br/>beneficio_fiscal, sem CPF"]
+```
+
+O selo "só nas bases de benefícios" aparece quando não há ficha do Diário, fila do score nem contrato no SIGA. Nesse caso a ficha pode não ter sócio, contrato ou sanção: o quadro societário e os contratos são carregados das contratadas, não de toda empresa que recebe benefício.
+

@@ -85,6 +85,7 @@ flowchart TD
 | `/painel` | `geral.php` | [02](02-score-empresa.md), [04](04-score-contrato.md), [06](06-orgaos.md), [12](12-mapa.md) |
 | `/painel/empresas` | `empresas.php` | fila do score por empresa, filtros de nível, órgão, fator e texto ([02](02-score-empresa.md)) |
 | `/painel/empresa/` + 8 ou 14 dígitos | `empresa.php` | ficha: fatores, sanções, vínculos, linha do tempo ([03](03-fatores-empresa.md)) |
+| `/painel/beneficios` | `beneficios.php` | base de benefícios fiscais (SEFAZ-RJ) e incentivos (CODIN/CPPDE) ([19](19-beneficios.md)) |
 | `/painel/contratos` | `contratos.php` | fila do score por contrato ([04](04-score-contrato.md)) |
 | `/painel/contrato` | `contrato.php` | um contrato da fila, pela `chave` ([04](04-score-contrato.md), [09](09-pncp.md)) |
 | `/painel/orgaos` | `orgaos.php` | exposição das pastas ([06](06-orgaos.md)) |

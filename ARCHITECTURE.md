@@ -1,5 +1,52 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN) — 14/12/2026
+
+**AD-BEN-1. Duas fontes, duas tabelas, o mesmo cuidado com a ligação.** `beneficio_fiscal` guarda a consulta pública
+da SEFAZ-RJ (BEFIS), que já traz CNPJ de estabelecimento; `beneficio_cppde` guarda a planilha de deliberações da
+CPPDE (CODIN), que não traz CNPJ. A raiz de oito dígitos é a chave da ficha nos dois casos. A planilha da CODIN é
+ligada por `cnpj_origem` nesta ordem: processo SEI igual ao de um benefício da SEFAZ (uma única raiz), nome
+empresarial exato contra a SEFAZ (uma única raiz) e nome já confirmado em `empresa_cnpj_razao` (sem origem
+`aproximada`). Nome ou processo ambíguo fica com raiz nula, continua na base e não aparece em ficha. As cargas
+marcam `presente = 0` no que não veio e fazem upsert pelo hash do conteúdo, preservando o histórico sem duplicar.
+Nenhuma das duas tabelas tem CPF ou campo de pessoa física; benefício e incentivo ficam fora do score.
+
+**AD-BEN-2. Coletores separados, com o mesmo contrato.** `tools/sefaz_beneficios.py` baixa o JSON do serviço usado
+pela consulta pública (`befis-externo-service`) ou aceita um JSON salvo pela tela; o sítio pode responder um
+desafio de navegador, por isso há `--navegador` opcional com Playwright, sem entrar em `requirements.txt`, e
+`--arquivo` para a coleta feita à mão. `tools/codin_cppde.py` descobre o link do XLSX na página
+`codin.rj.gov.br/cppde`, lê as abas com `openpyxl` (agora em `requirements.txt`) e divide cada célula em valor
+numérico e texto original (`*_texto`). Os dois scripts normalizam nomes com `receita_razao.chave`, têm
+`--autoteste` e gravam por conexão `doerj_prazos.ligar()`. Rodar SEFAZ antes de CODIN é o caminho que permite a
+ligação pelo processo.
+
+**AD-BEN-3. Ficha e grafo por um modelo só.** `BeneficiosFiscais::daEmpresa($raiz)` lê as duas tabelas com
+`presente = 1`, devolve as linhas e uma lista `grafo` já montada por `paraGrafo()`: cada benefício da SEFAZ vira nó;
+pedido da CPPDE com resultado exatamente "deferido" é anexado ao nó do mesmo processo ou vira nó próprio; pedido
+indeferido ou baixado em diligência fica só na ficha. `_beneficios.php` desenha a etapa 03 com as duas tabelas, as
+datas de carga e as ressalvas. A ficha também aceita empresa que só existe nas bases de benefícios: `empresa.php`
+verifica `$beneficios` antes do 404, usa o nome/CNPJ da fonte e marca "só nas bases de benefícios".
+`_grafo.php` só muda o desenho quando há benefícios: acrescenta um anel externo no alto (r 345, 270–450°), aumenta o
+`viewBox` para 960×800, envolve o conteúdo existente em `<g transform="translate(0,140)">` e desenha o nó em
+retângulo com a cor `--beneficio`. Sem benefício, o SVG é byte a byte o de antes. A exportação `GrafoExport::modelo`
+recebe a lista completa e emite `tipo: beneficio_fiscal` e `fonte` SEFAZ-RJ ou CODIN/CPPDE no JSON e no GraphML.
+
+**AD-BEN-4. Base consultável sem misturar com a fila.** `GET /painel/beneficios` passa pelo mesmo portão de sessão
+do painel; `public/painel/index.php` carrega `BeneficiosFiscais` e entrega a `app/Views/painel/beneficios.php`.
+A tela tem as abas SEFAZ-RJ e CODIN/CPPDE, busca por empresa, CNPJ, norma ou processo, paginação de 50 e link
+para a ficha pela raiz. O item "Benefícios fiscais" entra em **Cruzamentos**, depois de "Sanções"; a página de
+entrada lista a nova tela. O pedido indeferido aparece na tabela da CODIN, marcado pelo resultado original, sem
+virar nó.
+
+**AD-BEN-5. Documentação e provas no mesmo commit.** `docs/fluxos/19-beneficios.md` e as regras BEN-01 a BEN-05
+cobrem a base, a carga, a ligação, a ficha e o grafo; `cobertura.json` classifica as chamadas novas de
+`BeneficiosFiscais`. O manual sobe para 1.46 com o capítulo 28, a tabela de telas, a periodicidade das fontes,
+o Apêndice A.3 e o glossário. Provas: `tests/test_beneficios_fiscais.py` (parser e MySQL descartável),
+`tests/provar_painel_http.php` (ficha só de benefícios, grafo, JSON/GraphML, lista e 403), `tests/provar_menu_painel.php`,
+`tests/test_fluxos.py`, `tests/test_manual_painel.py`, `tools/auditoria_painel.py --verificar` e
+`tools/archify_painel.py --verificar`. Ficam fora do escopo desta etapa: carregar sócios da Receita só para as
+empresas de benefício e agendar as cargas no cron.
+
 ## Tabela em cartões no celular — 13/12/2026
 
 **AD-UI-4. Melhoria progressiva, sem trocar a tabela.** `public/assets/css/tabela-cartoes.css` traz a regra de cartão dentro de `@media (max-width: 760px)`; `public/assets/js/tabela-cartoes.js` lê o `<thead>` e copia o texto de cada coluna para `data-label` nas células, adiciona a classe `tabela-cartoes` e libera a rolagem do contêiner. O HTML continua uma tabela de verdade: o `<thead>` é recortado, não removido, e os `role` explícitos preservam a semântica quando o `display` muda. Sem JS, nada acontece e a tabela continua legível. O JS pula tabelas sem `<thead>`, as de Créditos (`.tabela-creditos-card`/`.tabela-credito-zoom`, que têm cartão próprio) e as com `rowspan`/`colspan` no corpo, para não deslocar rótulo. Os dois layouts (`app/Views/layout.php` e `app/Views/painel/_layout.php`) carregam os dois arquivos. Trava: `tests/test_tabela_cartoes.py` e verificação em navegador no celular e no desktop.

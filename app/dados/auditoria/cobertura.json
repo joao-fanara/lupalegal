@@ -18,6 +18,37 @@
     "EMP-37"
    ]
   },
+  "BeneficiosFiscais::daEmpresa": {
+   "regras": [
+    "BEN-02"
+   ]
+  },
+  "BeneficiosFiscais::dinheiro": {
+   "apresentacao": "formata o valor em reais ou preserva o texto original da planilha; não decide o que entra"
+  },
+  "BeneficiosFiscais::filtros": {
+   "regras": [
+    "BEN-01"
+   ]
+  },
+  "BeneficiosFiscais::listar": {
+   "regras": [
+    "BEN-01"
+   ]
+  },
+  "BeneficiosFiscais::paraGrafo": {
+   "regras": [
+    "BEN-03"
+   ]
+  },
+  "BeneficiosFiscais::quantidade": {
+   "apresentacao": "formata uma contagem ou preserva o texto original da planilha; não decide o que entra"
+  },
+  "BeneficiosFiscais::totais": {
+   "regras": [
+    "BEN-01"
+   ]
+  },
   "Contratacoes::agruparContratos": {
    "regras": [
     "CON-03",

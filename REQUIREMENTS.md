@@ -1,5 +1,31 @@
 # REQUIREMENTS.md — Portal de Normas DOERJ
 
+## Benefícios fiscais e incentivos de empresas (SEFAZ-RJ e CODIN) — 14/12/2026
+
+Base consultável de benefícios fiscais tributários de ICMS (SEFAZ-RJ, consulta pública BEFIS) e de pedidos e
+decisões de incentivo da CPPDE (CODIN), **fora do score**. O objetivo é que a informação apareça na ficha da
+empresa e no grafo, com a fonte, a data da carga e o caminho de ligação ao CNPJ. As duas fontes são públicas e
+de pessoa jurídica; nenhum CPF entra. O pedido do usuário é de 14/12/2026. **Implementado localmente, ainda sem
+publicação.**
+
+| Id | Prio | Requisito | Aceite | Status |
+|---|---|---|---|---|
+| RF-BEN-1 | P0 | `tools/sefaz_beneficios.py` lê a consulta pública da SEFAZ-RJ (BEFIS), por CNPJ de estabelecimento, e grava `beneficio_fiscal` (norma, tipos, datas, processo, status, `presente`). A carga é idempotente e não apaga o que sumiu da última fotografia. | Teste de parser e de carga em MySQL descartável: CNPJ de 14 dígitos, norma/tipos/datas normalizados, registro sem CNPJ descartado, reload sem duplicar e linha ausente com `presente = 0`; `--autoteste` verde. | implementado localmente |
+| RF-BEN-2 | P0 | `tools/codin_cppde.py` lê a planilha pública da CPPDE (CODIN), preserva texto quando o valor não é numérico e grava `beneficio_cppde`. Sem CNPJ na planilha, liga à raiz pelo processo SEI da SEFAZ, depois pelo nome exato na SEFAZ e, por último, por nome já confirmado na Receita; nome ou processo ambíguo fica sem ligação. | Teste de parser das abas e de carga: sete notas de rodapé ignoradas, valores "CRÉDITO ICMS, EM TESE, NULA" e "NÃO INFORMADO" preservados, ligações por processo/nome/Receita e duas linhas sem ligação; reload sem duplicar. | implementado localmente |
+| RF-BEN-3 | P0 | A ficha restrita da empresa mostra, na etapa das fontes, os benefícios da SEFAZ-RJ e os pedidos/decisões da CPPDE da raiz, com a data da carga, a origem da ligação e a ressalva de que não é indício de irregularidade nem fator de score. Uma empresa que só está nas bases de benefícios abre a ficha. | `provar_painel_http.php`: empresa fictícia só de benefícios abre com 200, mostra as duas tabelas, valores, resultado e aviso; sem as linhas volta a 404. | implementado localmente |
+| RF-BEN-4 | P0 | O grafo da ficha ganha nó de benefício/incentivo conforme a fonte: benefício da SEFAZ vira nó; pedido da CPPDE com resultado exatamente "deferido" é anexado ao nó do mesmo processo ou vira nó próprio; indeferido e baixado em diligência ficam só na ficha. JSON e GraphML levam os nós e arestas, sem CPF. | `provar_painel_http.php`: SVG com `g-no--beneficio`, aresta e legenda; JSON com um nó da SEFAZ e o incentivo anexado, sem o indeferido; GraphML com o nó e os campos; `Provar` de grafo sem benefícios continua com o mesmo md5. | implementado localmente |
+| RF-BEN-5 | P1 | A tela `/painel/beneficios` reúne as duas bases em abas, com busca por empresa, CNPJ, norma ou processo e paginação; cada empresa com raiz leva à ficha; a rota exige sessão do painel e aparece no menu Cruzamentos. | Teste HTTP: as duas abas e a busca encontram a empresa fictícia; sem sessão, 403; `provar_menu_painel.php` confere o item e o menu em cima/baixo; manual e fluxograma citam a rota. | implementado localmente |
+| RF-BEN-6 | P1 | Documentação viva e manual: `docs/fluxos` cobre a base, a carga, a ligação e a ficha; o manual ganha capítulo com a parte leiga, o método, a ilustração e as fontes. | `tests/test_fluxos.py`, `tests/test_manual_painel.py`, `tools/auditoria_painel.py --verificar`, `tools/archify_painel.py --verificar` e os testes de auditoria verdes; manual 1.46 e HTML regenerado. | implementado localmente |
+
+Critério de aceitação geral: `Empresas::PESOS`, `PESOS_CONTRATO`, fatores, limiares, perguntas, regras de casamento e a ficha
+pública `/empresas/...` ficam iguais. Benefício e incentivo são contexto para conferência, nunca pontuação nem acusação.
+Nenhuma tabela ou arquivo guarda CPF; os nomes de sócios continuam restritos ao que a ficha já mostra.
+
+**Fora desta entrega (P2, a decidir):** carregar o quadro societário da Receita para as empresas que só existem nas
+bases de benefícios (hoje o grafo delas mostra a empresa e os nós de benefício, sem sócio nem contrato); agendar as
+duas cargas no cron; publicar a migração, os coletores, a tela, o manual e a auditoria em produção. A fonte da SEFAZ
+pode responder um desafio de navegador; a carga aceita JSON baixado pela tela ou `--navegador` (Playwright opcional).
+
 ## Ficha de contrato com storytelling — 13/12/2026
 
 Reorganização editorial da ficha restrita em `/painel/contrato?chave=...`, a partir do [wireframe de 13/12/2026](docs/ux-discovery/2026-12-13-wireframe-ficha-contrato-painel.md). **Nada aqui muda score, peso, fator, limiar, fonte, regra de casamento, permissão, o resumo de uma página ou a página pública de contratos.**

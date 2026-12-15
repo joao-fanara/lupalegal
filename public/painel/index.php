@@ -20,6 +20,7 @@ require dirname(__DIR__, 2) . '/app/bootstrap.php';
 require RAIZ . '/app/Interno.php';
 require RAIZ . '/app/Contratacoes.php';
 require RAIZ . '/app/Empresas.php';
+require RAIZ . '/app/BeneficiosFiscais.php';
 require RAIZ . '/app/Mapa.php';
 require RAIZ . '/app/PainelAcesso.php';
 require RAIZ . '/app/PncpPublicacao.php';
@@ -298,6 +299,8 @@ try {
         ver('painel/tomada-de-contas', $dados);
     } elseif ($caminho === '/painel/tcerj') {
         ver('painel/tcerj', $dados);
+    } elseif ($caminho === '/painel/beneficios') {
+        ver('painel/beneficios', $dados);
     } elseif ($caminho === '/painel/manual') {
         ver('painel/manual', $dados);
     } elseif ($caminho === '/painel/consulta-ia') {

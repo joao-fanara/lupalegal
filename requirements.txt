@@ -9,4 +9,5 @@ markdown==3.9   # Python-Markdown (BSD). Só gera o HTML do manual do painel (to
 pymysql>=1.1     # carga e relações. Consulta parametrizada, não SQL montado à mão
 pytest>=8        # suíte de testes (tests/test_modelo_retroativo.py); a coleta não usa
 anthropic>=0.115 # leitura do dispositivo do TCE-RJ (tools/doerj_tcerj_dispositivo.py); traz o httpx. O servidor tem 0.115.1
+openpyxl>=3.1    # leitura da planilha de incentivos da CODIN (tools/codin_cppde.py)
 tzdata>=2025.2; sys_platform == "win32"  # ZoneInfo no desenvolvimento Windows
