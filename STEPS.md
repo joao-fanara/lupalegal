@@ -2,7 +2,7 @@
 
 ## Caminhos de verificação de benefícios fiscais — 15/12/2026
 
-**Implementado em 15/12/2026; publicação em produção pendente.** A biblioteca de trilhas, os cartões contextuais,
+**Implementado e publicado em produção em 15/12/2026.** A biblioteca de trilhas, os cartões contextuais,
 o roteiro copiável e o retorno estruturado saíram como uma camada de método sobre os dados que o painel já tem.
 O painel mostra o que conferir e onde olhar, sem afirmar ilícito, sem ranking de suspeita e sem qualquer efeito
 no score. `app/CaminhosBeneficios.php` concentra o catálogo, as regras determinísticas, a validação e os retornos;
@@ -26,9 +26,13 @@ em dia com o código; a auditoria foi sincronizada de novo (27 arquivos, 80 dese
 feature: `df39184` (implementação, documentação, manual, fluxos, instalador, testes e auditoria) e `d534204`
 (archify regenerado).
 
-**Pendente.** Portar a implementação para a branch de produção preservando o trabalho das outras sessões,
-publicar pelo workflow `Publicar`, aplicar a migração 065 em produção e verificar `/painel/caminhos`, os cartões
-da ficha e os retornos com uma sessão de teste.
+**Publicado em produção em 15/12/2026.** A implementação foi portada para a branch privada
+`feat/caminhos-verificacao` e enviada pelo `Publicar` `49584899832`, depois do `Qualidade` `49584104925` verde.
+A migração 065 foi aplicada antes: `caminho_feedback` existia com 0 linhas. A verificação de produção foi feita do
+próprio servidor com uma sessão temporária: `/painel/caminhos` 403 sem sessão e 200 com sessão; a biblioteca abriu
+com o título; a ficha `00070112` mostrou a seção e o cartão de contrato; o POST de retorno respondeu 303 para
+`/painel/caminhos?aviso=ok` e a linha foi conferida no banco. O retorno de teste foi apagado e o acesso temporário,
+revogado.
 
 ## Piloto juscraper/TJRJ — decisões por empresa (15/12/2026)
 
