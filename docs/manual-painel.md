@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.49**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.51**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -268,7 +268,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Mapa | `/painel/mapa` | Onde ficam as sedes das empresas com indício, por município. A Visão geral permite abrir a lista municipal diretamente |
 | Fornecedores sancionados | `/painel/sancionados` | Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado depois da sanção (Capítulo 24) |
 | Benefícios fiscais e incentivos | `/painel/beneficios` | Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. Sem sessão, não abre (Capítulo 28) |
-| Caminhos de verificação | `/painel/caminhos` | Biblioteca de trilhas para conferir benefícios fiscais e incentivos, com cartões nas fichas, roteiro copiável e retorno estruturado. Abre pelos cartões e pela base de benefícios; não está no menu. Sem sessão, não abre (Capítulo 29) |
+| Caminhos de verificação | `/painel/caminhos` | Biblioteca de trilhas para conferir benefícios fiscais e incentivos, com listas expansíveis nas fichas, roteiro copiável e retorno estruturado. Abre pelas listas e pela base de benefícios; não está no menu. Sem sessão, não abre (Capítulo 29) |
 | Tomada de contas | `/painel/tomada-de-contas` | O que o Diário publicou sobre tomadas de contas (instauração, especial, comissão, revogação, avisos), com classificação automática, trecho da menção e link para a publicação |
 | Consulta à IA | `/painel/consulta-ia` | O pacote de evidência pseudonimizado para pedir apoio a uma ferramenta de IA (Capítulo 16) |
 | Como funciona | `/painel/como-funciona` | Os pesos, os cortes de risco e o glossário, lidos do próprio código |
@@ -277,7 +277,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Busca | `/painel/busca` | Não é tela: decide se o termo digitado na Visão geral é CNPJ, número de processo ou nome e leva à busca de Empresas. O termo não vai para o log de páginas vistas |
 | Tema | `/painel/tema` | Não é tela: o link "Usar tema claro" ou "Usar tema escuro" do cabeçalho grava a escolha num cookie do painel e volta à página em que a pessoa estava. O escuro é o padrão; a impressão sai em branco nos dois |
 
-**Menu.** As telas se agrupam em quatro blocos, na ordem da triagem: **Triagem** (Visão geral, Empresas, Contratos), **Cruzamentos** (Fluxos, Sanções, Benefícios fiscais, Prazos críticos, Tomada de contas, PNCP), **Recortes** (Órgãos, Mapa) e **Ajuda** (Como funciona, Manual, Auditoria). Em telas estreitas, o menu vira um botão "Menu" com os mesmos grupos; o grupo não muda a pergunta de cada tela. Na barra larga, os espaços se ajustam para os destinos caberem em uma linha; se um destino novo não couber, os grupos passam inteiros para a linha seguinte, sem esconder destinos nem criar rolagem horizontal.
+**Menu.** As telas se agrupam em quatro blocos, na ordem da triagem: **Triagem** (Visão geral, Empresas, Contratos), **Cruzamentos** (Fluxos, Sanções, Benefícios fiscais, Prazos críticos, Tomada de contas, PNCP), **Recortes** (Órgãos, Mapa) e **Ajuda** (Como funciona, Manual, Auditoria). Em telas estreitas, o menu vira um botão "Menu" com os mesmos grupos; o grupo não muda a pergunta de cada tela. Na barra larga, os espaços se ajustam e, quando o conjunto não cabe, os itens de cada grupo quebram em linhas, sem esconder destinos nem criar rolagem horizontal.
 
 O manual vive no repositório (`docs/manual-painel.md`) e a tela "Manual" o mostra. Um teste automático falha quando o painel ganha uma tela ou um fator que o manual não cita, e as regras do projeto mandam atualizá-lo junto com qualquer mudança no painel.
 
@@ -3453,9 +3453,9 @@ Um benefício fiscal pode ser normal e legítimo: a empresa investe, gera empreg
 
 1. **Cabeçalho e aviso.** "Caminhos de verificação" informa que benefício fiscal é contexto, não conclusão, e que nada ali altera o score.
 2. **Como usar.** Três orientações: não é conclusão; a data importa; a fonte importa. Há o link **Abrir a base de benefícios fiscais**.
-3. **Biblioteca.** Nove cartões, um por trilha, com a pergunta, o resumo, o que conferir, o que isso não prova, as fontes e o link para a base de benefícios. Cada cartão tem o formulário **Deu retorno?**.
-4. **Faixa nas fichas.** Nas fichas da empresa e do contrato e na base de benefícios, os cartões aplicáveis aparecem em uma faixa com os controles **Anterior** e **Próximo**.
-5. **Roteiro copiável.** A faixa traz **Copiar roteiro de verificação**, com os cartões aplicáveis em texto puro.
+3. **Biblioteca.** Nove trilhas em lista expansível, uma por pergunta: o título e a pergunta ficam visíveis e o resumo, o que conferir, o que isso não prova, as fontes e o link abrem ao clicar. Cada trilha tem o formulário **Deu retorno?**.
+4. **Lista nas fichas.** Nas fichas da empresa e do contrato e na base de benefícios, as trilhas aplicáveis aparecem em uma lista expansível; sem JavaScript, todas as linhas começam abertas.
+5. **Roteiro copiável.** A lista traz **Copiar roteiro de verificação**, com as trilhas aplicáveis em texto puro.
 6. **Retornos.** Os retornos são lidos na área interna, na página `/interno/?p=retornos-caminhos`, intitulada **Retornos dos caminhos**.
 
 ![Caminhos de verificação: o benefício leva a perguntas, não a uma conclusão](/assets/manual/cap29-caminhos.svg)
@@ -3514,9 +3514,9 @@ Os cartões não são gerados por texto livre nem por modelo de linguagem. Eles 
 
 A SEFAZ-RJ fornece o período do benefício. A CPPDE não traz vigência; quando só há CPPDE, o cartão diz que a comparação de datas fica limitada. Quando a base não tem data de início, o cartão não inventa intervalo.
 
-### 29.3 A faixa acessível e o roteiro
+### 29.3 A lista expansível e o roteiro
 
-A faixa usa HTML comum. Sem JavaScript, os cartões ficam empilhados e legíveis; com JavaScript, a lista vira uma faixa horizontal com os botões **Anterior** e **Próximo**, sem rotação automática. Os botões têm rótulo para leitor de tela, o movimento é reduzido para quem pede menos animação e a impressão mostra todos os cartões, escondendo só os controles.
+A lista usa HTML comum: cada trilha é um `<details>` com `<summary>`. Sem JavaScript, todas as linhas ficam abertas e legíveis; com JavaScript, a lista vira um índice compacto, cada linha abre ao clique e a trilha apontada no endereço (âncora) abre sozinha. O sumário é alcançável pelo teclado e tem foco visível. A impressão abre todas as trilhas e esconde só o retorno e o roteiro copiável. Nada roda em rotação automática.
 
 O **Copiar roteiro de verificação** abre um texto puro com os cartões aplicáveis, o que conferir, o limite, as fontes e os links. A cópia usa o botão progressivo do painel: sem JavaScript o botão não aparece, mas o texto continua visível para copiar à mão.
 

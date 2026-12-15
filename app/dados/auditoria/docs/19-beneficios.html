@@ -61,11 +61,11 @@ dependendo de execução local com <code>--navegador</code>.</p>
     R([&quot;GET /painel/caminhos&quot;]) --&gt; S{&quot;Sessão válida do painel? [ACE-03]&quot;}
     S -- não --&gt; X[&quot;403&quot;]
     S -- sim --&gt; L[&quot;Biblioteca de caminhos [BEN-07]&lt;br/&gt;nove trilhas com pergunta, passos, limites e fontes&quot;]
-    L --&gt; B[&quot;/painel/beneficios: faixa de caminhos gerais [BEN-07]&quot;]
+    L --&gt; B[&quot;/painel/beneficios: lista expansível de caminhos gerais [BEN-07]&quot;]
     L --&gt; F[&quot;Ficha da empresa: cartões da raiz [BEN-08]&quot;]
     L --&gt; C[&quot;Ficha do contrato: cartão do benefício da contratada [BEN-08]&quot;]
     F --&gt; G[&quot;Contrato, sanção, grupo, tempo,&lt;br/&gt;município, licitação, valores e fontes&quot;]
-    B --&gt; A[&quot;Faixa acessível e roteiro copiável [BEN-09]&quot;]
+    B --&gt; A[&quot;Lista expansível e roteiro copiável [BEN-09]&quot;]
     F --&gt; A
     C --&gt; A
     A --&gt; RS[&quot;Retorno estruturado: ajudou, não se aplica, já sabia [BEN-10]&quot;]
@@ -76,9 +76,10 @@ compatível com a fruição da SEFAZ, sanção com período compatível, outra r
 societário ou abertura próximo ao início do benefício ou ao primeiro contrato, município da CPPDE diferente do
 município da matriz, valores declarados e presença nas duas fontes. A CPPDE não informa vigência; por isso o
 cartão não inventa intervalo quando a fonte não tem datas.</p>
-<p>Cada cartão traz o fato que o acionou, o que conferir, o que aquilo não prova, a fonte e o endereço de
-continuação. A faixa tem controles explícitos de anterior/próximo, sem rotação automática; sem JavaScript os
-cartões ficam empilhados e legíveis [<a class="regra-id" href="/painel/auditoria?doc=catalogo#BEN-09">BEN-09</a>]. O roteiro pode ser copiado em texto puro, sem nome de pessoa física
+<p>Cada trilha traz o fato que o acionou, o que conferir, o que aquilo não prova, a fonte e o endereço de
+continuação. A lista é expansível (<code>details</code>/<code>summary</code>): sem JavaScript, todas as linhas ficam abertas e
+legíveis; com JavaScript, a lista vira um índice compacto, cada linha abre ao clique e a âncora reabre a
+trilha [<a class="regra-id" href="/painel/auditoria?doc=catalogo#BEN-09">BEN-09</a>]. O roteiro pode ser copiado em texto puro, sem nome de pessoa física
 nem CPF. O retorno é uma escolha fechada (ajudou, não se aplica ou já sabia), sem texto livre, com a sessão e o
 CSRF do painel; fica em <code>caminho_feedback</code> (migração 065) e é lido em <code>/interno/?p=retornos-caminhos</code> [<a class="regra-id" href="/painel/auditoria?doc=catalogo#BEN-10">BEN-10</a>].</p>
 <p>Os limites ficam explícitos: endereço, telefone ou e-mail em comum podem ser de contabilidade ou escritório; sanção

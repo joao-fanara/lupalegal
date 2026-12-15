@@ -34,6 +34,42 @@ com o título; a ficha `00070112` mostrou a seção e o cartão de contrato; o P
 `/painel/caminhos?aviso=ok` e a linha foi conferida no banco. O retorno de teste foi apagado e o acesso temporário,
 revogado.
 
+## Caminhos em lista expansível e menu em duas linhas — 15/12/2026
+
+**Diagnóstico.** O carrossel de caminhos, em `/painel/beneficios`, usava uma faixa horizontal com cartões de 24 rem
+e os controles **Anterior**/**Próximo** com a classe `botao-leve`, que não existe no CSS do painel (o painel não
+carrega `base.css`). Em 1536 px a lista ocupava 656 px de altura e 2.384 px de rolagem para 1.435 px de largura,
+deixando três das seis trilhas fora da vista. Os cartões ainda eram um painel dentro de outro. No menu, a barra
+com os 15 destinos do `main` (inclui Alertas de contratação) continuava numa linha acima da largura útil: em
+1536 px o conteúdo pedia mais do que os 1.472 px disponíveis. A primeira correção (5162afb) quebrava o grupo
+inteiro; o pedido foi quebrar os itens.
+
+**Mudança.** Em `app/Views/painel/_caminhos.php`, cada trilha virou um `details`/`summary` nativo: título e
+pergunta ficam visíveis, o restante abre ao clique, e o `details` nasce `open` (sem JavaScript tudo fica
+visível). `public/assets/js/caminhos.js` fecha as linhas com JavaScript, reabre a trilha apontada na âncora e
+abre todas em `beforeprint`; a biblioteca `/painel/caminhos` também recebe o script. O CSS
+`public/assets/css/painel.css` troca os cartões empilhados por linhas com divisórias, conteúdo em duas colunas
+no desktop e seleção nativa; o retorno usa `.botao` do painel, não `.botao-leve`. O carrossel e os controles
+**Anterior**/**Próximo** saíram. No menu, `public/assets/css/painel.css` usa `flex-wrap: wrap` no `ul` de cada
+grupo e `flex: 0 1 auto; min-width: 0` nos grupos, com a barra em `nowrap`; os itens quebram em linhas e os
+grupos encolhem sem rolagem horizontal. O manual 1.51, `REQUIREMENTS.md` (RF-CAM-2, RF-CAM-5 e RF-NAR-17),
+`ARCHITECTURE.md` (AD-CAM-3 e menu responsivo), o fluxo 19 e a auditoria foram atualizados.
+
+**Provas em 15/12/2026.** No Chromium, a lista fechada tem 428 px de altura em 1536 px (eram 656 px), com as
+seis trilhas visíveis e nenhuma rolagem horizontal; a primeira trilha aberta mede 264 px, com o conteúdo em
+duas colunas; a biblioteca tem nove linhas de 71 px e zero abertas por padrão. Em 390, 768, 1024, 1280, 1536 e
+1920 px, `scrollWidth == innerWidth`, sem rolagem horizontal. No `main`, com os 15 destinos, o menu quebra os
+itens em duas linhas em 1480, 1536, 1600, 1680 e 1920 px, sem rolagem horizontal; o botão "Menu" continua
+abaixo de 1480 px. `php tests/provar_caminhos.php` e `php tests/provar_painel_http.php` verdes;
+`python -m unittest tests.test_fluxos tests.test_auditoria_painel tests.test_manual_painel` (16 testes) verde;
+`python tools/conferir_fluxos.py --atualizar` atualizou duas linhas; auditoria regenerada (27 arquivos, 80
+desenhos); `python tools/archify_painel.py --verificar` em dia; `python tools/manual_painel.py --verificar`
+em dia.
+
+**Publicação.** O CSS, o JS, as views, o manual e a auditoria deste branch precisam ir juntos para produção.
+O menu do `main` foi medido com os 15 destinos; o ajuste de CSS é o mesmo nos dois branches. Nada foi enviado
+ao servidor nesta sessão.
+
 ## Piloto juscraper/TJRJ — decisões por empresa (15/12/2026)
 
 **Executado e decidido.** Amostra de 20 empresas (10 do topo da fila e 10 aleatórias com contrato 2020–2026):

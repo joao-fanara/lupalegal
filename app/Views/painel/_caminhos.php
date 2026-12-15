@@ -4,31 +4,36 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/CaminhosBeneficios.php';
 
 /**
- * Peças da faixa "Caminhos de verificação". Os caminhos são perguntas de conferência; não são conclusão,
- * não têm cor de risco e não alteram o score. O JavaScript só melhora a leitura em faixa; sem ele a lista
- * continua empilhada e legível.
+ * Peças de "Caminhos de verificação". Os caminhos são perguntas de conferência; não são conclusão,
+ * não têm cor de risco e não alteram o score. Cada caminho é uma linha expansível nativa
+ * (details/summary): sem JavaScript todas começam abertas; o script fecha as linhas e reabre a
+ * trilha apontada na âncora.
  *
  * @param array<string,mixed> $c
  */
 function pn_caminho_card(array $c, string $csrf, string $alvo, string $chave): string
 {
     $ancora = (string) ($c['ancora'] ?? ('caminho-' . (string) ($c['id'] ?? '')));
-    $h = '<li class="caminho" id="' . e($ancora) . '">';
+    $titulo = (string) ($c['titulo'] ?? '');
+    $rotulo = (string) ($c['rotulo_fato'] ?? 'Por que aparece');
+    $porque = (string) ($c['porque'] ?? '');
+    $h = '<li class="caminho" id="' . e($ancora) . '"><article class="caminho__corpo">';
+    $h .= '<details class="caminho__abertura" open><summary>'
+        . '<span class="caminho__linha">'
+        . '<span class="caminho__titulo" role="heading" aria-level="3">' . e($titulo) . '</span>'
+        . '<span class="caminho__fato"><span class="caminho__rotulo">' . e($rotulo) . ':</span> ' . e($porque) . '</span>';
     if (!empty($c['restrito'])) {
-        $h .= '<p class="caminho__escopo"><span class="selo">uso restrito</span></p>';
+        $h .= '<span class="caminho__escopo"><span class="selo">uso restrito</span></span>';
     }
-    $h .= '<article class="caminho__corpo">';
-    $h .= '<h3 class="caminho__titulo">' . e((string) ($c['titulo'] ?? '')) . '</h3>';
+    $h .= '</span></summary><div class="caminho__detalhe">';
     if (!empty($c['resumo'])) {
         $h .= '<p class="caminho__resumo">' . e((string) $c['resumo']) . '</p>';
     }
-    $h .= '<p class="caminho__fato"><span class="caminho__rotulo">' . e((string) ($c['rotulo_fato'] ?? 'Por que aparece')) . ':</span> '
-        . e((string) ($c['porque'] ?? '')) . '</p>';
-    $h .= '<h4>O que conferir</h4><ul class="caminho__passos">';
+    $h .= '<div class="caminho__grade"><div class="caminho__conferir"><h4>O que conferir</h4><ul class="caminho__passos">';
     foreach (($c['conferir'] ?? []) as $passo) {
         $h .= '<li>' . e((string) $passo) . '</li>';
     }
-    $h .= '</ul>';
+    $h .= '</ul></div><div class="caminho__notas">';
     $h .= '<p class="caminho__limite"><strong>O que isso não prova:</strong> ' . e((string) ($c['limites'] ?? '')) . '</p>';
     $h .= '<p class="caminho__fontes"><strong>Fontes:</strong> ' . e((string) ($c['fontes'] ?? '')) . '</p>';
     $links = [];
@@ -41,6 +46,7 @@ function pn_caminho_card(array $c, string $csrf, string $alvo, string $chave): s
     if ($links) {
         $h .= '<p class="caminho__links"><strong>Onde continuar:</strong> ' . implode(' · ', $links) . '</p>';
     }
+    $h .= '</div></div>';
     if ($csrf !== '' && $alvo !== '') {
         $h .= '<details class="caminho__retorno"><summary>Deu retorno?</summary>'
             . '<form method="post" action="/painel/">'
@@ -51,17 +57,17 @@ function pn_caminho_card(array $c, string $csrf, string $alvo, string $chave): s
             . '<input type="hidden" name="chave" value="' . e($chave) . '">'
             . '<input type="hidden" name="volta" value="' . e(pn_volta()) . '">'
             . '<fieldset><legend>Este caminho ajudou a orientar a conferência?</legend>'
-            . '<button type="submit" class="botao-leve" name="resposta" value="ajudou">Ajudou</button> '
-            . '<button type="submit" class="botao-leve" name="resposta" value="nao_se_aplica">Não se aplica</button> '
-            . '<button type="submit" class="botao-leve" name="resposta" value="ja_sabia">Já sabia</button>'
+            . '<button type="submit" class="botao" name="resposta" value="ajudou">Ajudou</button> '
+            . '<button type="submit" class="botao" name="resposta" value="nao_se_aplica">Não se aplica</button> '
+            . '<button type="submit" class="botao" name="resposta" value="ja_sabia">Já sabia</button>'
             . '</fieldset><p class="apoio">Retorno estruturado, sem texto livre; não grava nome de pessoa nem CPF.</p>'
             . '</form></details>';
     }
-    return $h . '</article></li>';
+    return $h . '</div></details></article></li>';
 }
 
 /**
- * Faixa de caminhos de uma empresa, de um contrato ou da base de benefícios.
+ * Lista expansível de caminhos de uma empresa, de um contrato ou da base de benefícios.
  *
  * @param array<int,array<string,mixed>> $caminhos
  */
@@ -74,10 +80,7 @@ function pn_caminhos_rail(string $id, string $titulo, array $caminhos, string $c
         . '<h2 id="' . e($id) . '">' . e($titulo) . ' <span class="apoio">(' . count($caminhos) . ')</span></h2>'
         . '<p class="apoio">Caminhos são perguntas de conferência. O painel não conclui que algo tenha acontecido; ele mostra o que comparar, onde olhar e o que uma coincidência não prova.</p>';
     if ($caminhos) {
-        $h .= '<div class="caminhos__acoes">'
-            . '<button type="button" class="botao-leve caminhos__controle" data-caminhos-anterior aria-controls="' . e($listaId) . '" aria-label="Caminho anterior" hidden>Anterior</button>'
-            . '<button type="button" class="botao-leve caminhos__controle" data-caminhos-proximo aria-controls="' . e($listaId) . '" aria-label="Próximo caminho" hidden>Próximo</button>'
-            . '</div><ul class="caminhos__lista" id="' . e($listaId) . '" aria-label="Caminhos de verificação">';
+        $h .= '<ul class="caminhos__lista" id="' . e($listaId) . '" aria-label="Caminhos de verificação">';
         foreach ($caminhos as $c) {
             $h .= pn_caminho_card($c, $csrf, $alvo, $chave);
         }
@@ -95,13 +98,13 @@ function pn_caminhos_rail(string $id, string $titulo, array $caminhos, string $c
 }
 
 /**
- * Lista vertical usada na página da biblioteca. Cada trilha vira um cartão completo, com âncora e retorno.
+ * Lista vertical usada na página da biblioteca. Cada trilha vira uma linha expansível, com âncora e retorno.
  *
  * @param array<string,array<string,mixed>> $trilhas
  */
 function pn_caminhos_biblioteca(array $trilhas, string $csrf): string
 {
-    $h = '<ul class="caminhos caminhos--biblioteca" aria-label="Biblioteca de caminhos de verificação">';
+    $h = '<ul class="caminhos caminhos--biblioteca" data-caminhos aria-label="Biblioteca de caminhos de verificação">';
     foreach ($trilhas as $id => $t) {
         $card = [
             'id' => (string) $id,

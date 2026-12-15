@@ -1600,14 +1600,17 @@ try {
         $bl['status'] === 200 && str_contains($bl['corpo'], 'BENEFICIO SINTETICO LTDA') && str_contains($bl['corpo'], 'Lei nº 9.025/2020')
         && $bc['status'] === 200 && str_contains($bc['corpo'], 'Lei nº 9.025/2020') && str_contains($bc['corpo'], 'Deferido')
         && $req('/painel/beneficios')['status'] === 403);
-    $checa('caminhos: ficha com benefício mostra faixa, cartões de valores e fontes, roteiro e retorno',
+    $checa('caminhos: ficha com benefício mostra lista expansível, cartões de valores e fontes, roteiro e retorno',
         str_contains($bf['corpo'], 'Caminhos de verificação a partir dos benefícios') && str_contains($bf['corpo'], 'data-caminhos')
         && str_contains($bf['corpo'], 'caminho-BEN-VAL-01') && str_contains($bf['corpo'], 'caminho-BEN-FON-01')
+        && str_contains($bf['corpo'], 'class="caminho__abertura" open')
+        && !str_contains($bf['corpo'], 'data-caminhos-anterior')
         && str_contains($bf['corpo'], 'O que isso não prova') && str_contains($bf['corpo'], 'Copiar roteiro de verificação')
         && str_contains($bf['corpo'], 'Deu retorno?') && !str_contains($bf['corpo'], 'Warning'));
-    $checa('caminhos: base de benefícios mostra a faixa e o link da biblioteca',
+    $checa('caminhos: base de benefícios mostra a lista expansível e o link da biblioteca',
         str_contains($bl['corpo'], 'Caminhos de verificação a partir desta base') && str_contains($bl['corpo'], 'data-caminhos')
-        && str_contains($bl['corpo'], 'caminho-BEN-CON-01') && str_contains($bl['corpo'], 'Ver a biblioteca de caminhos de verificação'));
+        && str_contains($bl['corpo'], 'caminho-BEN-CON-01') && str_contains($bl['corpo'], 'class="caminho__abertura" open')
+        && str_contains($bl['corpo'], 'Ver a biblioteca de caminhos de verificação'));
     $limpaBen();
     $checa('benefícios: sem as linhas sintéticas, a empresa volta a não existir no painel',
         $req('/painel/empresa/78200001', null, $cookie)['status'] === 404);
@@ -1619,6 +1622,7 @@ try {
         $libSem['status'] === 403 && $lib['status'] === 200
         && str_contains($lib['corpo'], 'Benefício e contrato no mesmo período')
         && str_contains($lib['corpo'], 'Dados restritos: servidores e doações')
+        && str_contains($lib['corpo'], 'class="caminho__abertura" open')
         && str_contains($lib['corpo'], 'uso restrito') && substr_count($lib['corpo'], 'caminho__retorno') === 9
         && str_contains($lib['corpo'], 'O que isso não prova'));
     preg_match('/name="csrf" value="([0-9a-f]{64})"/', $lib['corpo'], $mCam);

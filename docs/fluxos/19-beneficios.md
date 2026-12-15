@@ -83,11 +83,11 @@ flowchart TD
     R(["GET /painel/caminhos"]) --> S{"Sessão válida do painel? [ACE-03]"}
     S -- não --> X["403"]
     S -- sim --> L["Biblioteca de caminhos [BEN-07]<br/>nove trilhas com pergunta, passos, limites e fontes"]
-    L --> B["/painel/beneficios: faixa de caminhos gerais [BEN-07]"]
+    L --> B["/painel/beneficios: lista expansível de caminhos gerais [BEN-07]"]
     L --> F["Ficha da empresa: cartões da raiz [BEN-08]"]
     L --> C["Ficha do contrato: cartão do benefício da contratada [BEN-08]"]
     F --> G["Contrato, sanção, grupo, tempo,<br/>município, licitação, valores e fontes"]
-    B --> A["Faixa acessível e roteiro copiável [BEN-09]"]
+    B --> A["Lista expansível e roteiro copiável [BEN-09]"]
     F --> A
     C --> A
     A --> RS["Retorno estruturado: ajudou, não se aplica, já sabia [BEN-10]"]
@@ -101,9 +101,10 @@ societário ou abertura próximo ao início do benefício ou ao primeiro contrat
 município da matriz, valores declarados e presença nas duas fontes. A CPPDE não informa vigência; por isso o
 cartão não inventa intervalo quando a fonte não tem datas.
 
-Cada cartão traz o fato que o acionou, o que conferir, o que aquilo não prova, a fonte e o endereço de
-continuação. A faixa tem controles explícitos de anterior/próximo, sem rotação automática; sem JavaScript os
-cartões ficam empilhados e legíveis [BEN-09]. O roteiro pode ser copiado em texto puro, sem nome de pessoa física
+Cada trilha traz o fato que o acionou, o que conferir, o que aquilo não prova, a fonte e o endereço de
+continuação. A lista é expansível (`details`/`summary`): sem JavaScript, todas as linhas ficam abertas e
+legíveis; com JavaScript, a lista vira um índice compacto, cada linha abre ao clique e a âncora reabre a
+trilha [BEN-09]. O roteiro pode ser copiado em texto puro, sem nome de pessoa física
 nem CPF. O retorno é uma escolha fechada (ajudou, não se aplica ou já sabia), sem texto livre, com a sessão e o
 CSRF do painel; fica em `caminho_feedback` (migração 065) e é lido em `/interno/?p=retornos-caminhos` [BEN-10].
 

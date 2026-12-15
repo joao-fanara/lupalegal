@@ -2791,7 +2791,7 @@
   "ancora": "<section class=\"painel caminhos\"",
   "regra": "A rota /painel/caminhos, a faixa nas telas e os cartões contextuais mostram perguntas de conferência ligadas aos benefícios; a rota exige a sessão do painel.",
   "efeito": "O bloco é método e fontes, não conclusão; não altera score, pesos, fatores ou limiares.",
-  "linha": 73
+  "linha": 79
  },
  {
   "id": "BEN-08",
@@ -2813,7 +2813,7 @@
   "ancora": "<details class=\"caminhos__roteiro\"",
   "regra": "A faixa tem controles explícitos de anterior/próximo, sem rotação automática, e o roteiro pode ser copiado em texto puro; sem JavaScript a lista continua empilhada e legível.",
   "efeito": "A impressão mostra todos os cartões e esconde os controles; o roteiro não contém nome de pessoa física nem CPF.",
-  "linha": 86
+  "linha": 89
  },
  {
   "id": "BEN-10",

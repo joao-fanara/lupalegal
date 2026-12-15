@@ -16,11 +16,12 @@ datas de eventos societários e cadastrais, sem expor nomes. A regra de período
 SEFAZ; a CPPDE não informa vigência, e isso fica escrito no limite do cartão. Quando falta data, o cartão
 não inventa intervalo.
 
-**AD-CAM-3. Interface progressiva e acessível.** `app/Views/painel/_caminhos.php` desenha a faixa de
-cartões e o roteiro copiável; `public/assets/js/caminhos.js` transforma a lista em faixa com botões de
-anterior/próximo, sem rotação automática. Sem JavaScript, a lista continua empilhada e legível. O CSS
-`public/assets/css/painel.css` usa as classes `caminhos*` e não cria cores de risco. A impressão mostra
-todos os cartões e esconde apenas os controles.
+**AD-CAM-3. Interface progressiva e acessível.** `app/Views/painel/_caminhos.php` desenha as trilhas como
+linhas expansíveis (`details`/`summary`) e o roteiro copiável; `public/assets/js/caminhos.js` fecha as
+linhas para deixar a lista compacta, reabre a trilha da âncora e abre todas antes de imprimir. Sem
+JavaScript, todas as linhas chegam abertas e legíveis. O CSS `public/assets/css/painel.css` usa as classes
+`caminhos*` e não cria cores de risco; a impressão mostra todas as trilhas e esconde apenas o retorno e o
+roteiro copiável. Não há carrossel nem rotação automática.
 
 **AD-CAM-4. Retorno estruturado.** A migração `065-caminhos-feedback.sql` cria `caminho_feedback`
 (caminho, alvo, chave, resposta, acesso_id, criado), sem texto livre e sem CPF. O POST passa pelo mesmo
@@ -190,7 +191,7 @@ A exploração em /painel/fluxos usa o roteamento autenticado existente, agrega 
 
 **Decisão de apresentação.** O layout PHP já compartilha o cabeçalho entre as rotas e escolhe o tema pelo cookie. A revisão usa esse ponto para a marca, ícones locais e controles de acesso e tema. A Visão geral reúne busca e acesso ao mapa e mantém cada indicador ligado à sua base de cálculo. A ilustração territorial usa a malha do projeto. O mapa de dados continua na sua própria rota.
 
-**Menu responsivo (15/12/2026).** O layout compartilhado tem 14 destinos em quatro grupos. Em `public/assets/css/painel.css`, acima de 1480 px a barra usa espaçamento compacto nos grupos e nos links e `flex-wrap: wrap` para quebrar por grupo inteiro; se um destino novo não couber, os grupos descem para a linha seguinte, sem esconder destinos nem gerar rolagem horizontal. Abaixo de 1480 px continua o `<details>` "Menu", com os mesmos grupos; de 1480 a 1599 px os rótulos dos grupos ficam recortados visualmente e seguem no HTML para leitores de tela. A largura foi medida no Chromium em 15/12/2026: 1413 px de conteúdo em 1472 px úteis no desktop, sem rolagem horizontal de 360 a 1920 px.
+**Menu responsivo (15/12/2026).** O layout compartilhado tem quatro grupos de destinos. Em `public/assets/css/painel.css`, acima de 1480 px a barra usa espaçamento compacto; os grupos encolhem e os itens quebram em linhas dentro de cada grupo (`ul` com `flex-wrap`), sem esconder destinos nem gerar rolagem horizontal. Abaixo de 1480 px continua o `<details>` "Menu", com os mesmos grupos; de 1480 a 1599 px os rótulos dos grupos ficam recortados visualmente e seguem no HTML para leitores de tela. Medido no Chromium em 15/12/2026, a barra não gera rolagem horizontal de 360 a 1920 px e os itens quebram em linhas a partir de 1480 px.
 
 Foram comparados o agrupamento de navegação e os cartões do [Tabler (MIT)](https://github.com/tabler/tabler) com os painéis de métricas do [Grafana (AGPL-3.0)](https://github.com/grafana/grafana). Adotamos a organização por tarefa e a apresentação conjunta de valor, unidade e contexto em PHP e CSS locais. Importar os componentes exigiria Bootstrap ou a pilha de visualização do Grafana para controles que o painel já renderiza no servidor.
 

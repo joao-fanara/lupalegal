@@ -1,37 +1,32 @@
-// Faixa de "Caminhos de verificação": melhoria progressiva, sem rotação automática.
-// Sem este script (ou sem JavaScript) os cartões já estão no HTML e ficam empilhados pelo CSS.
+// Caminhos de verificação: cada trilha é um details/summary nativo. O HTML já chega com todas abertas;
+// com JavaScript a lista vira um índice compacto (linhas fechadas), a trilha apontada na âncora abre e
+// a impressão abre todas. Sem rotação automática e sem mover o foco.
 document.querySelectorAll('[data-caminhos]').forEach(function (secao) {
-  var lista = secao.querySelector('.caminhos__lista');
-  var anterior = secao.querySelector('[data-caminhos-anterior]');
-  var proximo = secao.querySelector('[data-caminhos-proximo]');
-  if (!lista || !anterior || !proximo) { return; }
-  if (lista.querySelectorAll('.caminho').length < 2) { return; }
+  var itens = Array.prototype.slice.call(secao.querySelectorAll('details.caminho__abertura'));
+  if (itens.length < 2) { return; }
 
-  secao.classList.add('caminhos--ativo');
-  lista.classList.add('caminhos__lista--faixa');
-  anterior.hidden = false;
-  proximo.hidden = false;
+  itens.forEach(function (item) { item.open = false; });
 
-  var reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var comportamento = reduzir ? 'auto' : 'smooth';
-  var passo = function () {
-    var primeiro = lista.querySelector('.caminho');
-    return primeiro ? Math.max(240, primeiro.getBoundingClientRect().width + 16) : 320;
+  var abrirAncora = function () {
+    if (!window.location.hash) { return; }
+    var id = '';
+    try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (erro) { id = window.location.hash.slice(1); }
+    var alvo = id ? document.getElementById(id) : null;
+    if (!alvo) { return; }
+    var detalhe = alvo.matches('details.caminho__abertura') ? alvo : alvo.querySelector('details.caminho__abertura');
+    if (detalhe) { detalhe.open = true; }
   };
-  var mover = function (direcao) {
-    if (typeof lista.scrollBy === 'function') {
-      lista.scrollBy({ left: direcao * passo(), behavior: comportamento });
-    } else {
-      lista.scrollLeft += direcao * passo();
-    }
-  };
-  anterior.addEventListener('click', function () { mover(-1); });
-  proximo.addEventListener('click', function () { mover(1); });
-  var atualizar = function () {
-    anterior.disabled = lista.scrollLeft <= 2;
-    proximo.disabled = lista.scrollLeft + lista.clientWidth >= lista.scrollWidth - 2;
-  };
-  lista.addEventListener('scroll', atualizar, { passive: true });
-  window.addEventListener('resize', atualizar);
-  atualizar();
+  abrirAncora();
+  window.addEventListener('hashchange', abrirAncora);
+
+  var antesDeImprimir = null;
+  window.addEventListener('beforeprint', function () {
+    antesDeImprimir = itens.map(function (item) { return item.open; });
+    itens.forEach(function (item) { item.open = true; });
+  });
+  window.addEventListener('afterprint', function () {
+    if (!antesDeImprimir) { return; }
+    itens.forEach(function (item, i) { item.open = antesDeImprimir[i]; });
+    antesDeImprimir = null;
+  });
 });

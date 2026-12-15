@@ -149,14 +149,18 @@ try {
     $html = (string) file_get_contents(RAIZ . '/app/Views/painel/_caminhos.php');
     $js = (string) file_get_contents(RAIZ . '/public/assets/js/caminhos.js');
     $css = (string) file_get_contents(RAIZ . '/public/assets/css/painel.css');
-    checa('acessibilidade: controles rotulados, relação com a lista e fallback sem JS',
-        str_contains($html, 'data-caminhos-anterior') && str_contains($html, 'aria-controls') && str_contains($html, 'hidden')
+    checa('acessibilidade: cada trilha é details/summary com título, pergunta e fallback aberto',
+        str_contains($html, '<details class="caminho__abertura" open>') && str_contains($html, '<summary>')
+        && str_contains($html, 'class="caminho__linha"') && str_contains($html, 'role="heading"')
         && str_contains($html, 'fieldset') && str_contains($html, 'legend'), true);
-    checa('acessibilidade: faixa sem rotação automática e com movimento reduzido',
-        !str_contains($js, 'setInterval') && !str_contains($js, 'setTimeout') && str_contains($js, 'prefers-reduced-motion')
-        && str_contains($js, 'caminhos__lista--faixa'), true);
-    checa('acessibilidade: impressão mostra os cartões e esconde só os controles',
-        str_contains($css, '@media print') && str_contains($css, '.caminhos__lista--faixa') && str_contains($css, '.caminho__retorno'), true);
+    checa('acessibilidade: lista compacta só com JS, âncora reabre a trilha e impressão abre todas',
+        !str_contains($js, 'setInterval') && !str_contains($js, 'setTimeout')
+        && str_contains($js, 'details.caminho__abertura') && str_contains($js, 'item.open = false')
+        && str_contains($js, 'hashchange') && str_contains($js, 'beforeprint') && !str_contains($js, 'scrollBy'), true);
+    checa('acessibilidade: impressão mostra as linhas e esconde só o retorno e o roteiro',
+        str_contains($css, '@media print') && str_contains($css, '.caminho__abertura')
+        && str_contains($css, '.caminho__retorno') && str_contains($css, '.caminhos__roteiro')
+        && !str_contains($css, '.caminhos__lista--faixa'), true);
     checa('score: o módulo não altera Empresas nem pesos', !str_contains((string) file_get_contents(RAIZ . '/app/Empresas.php'), 'CaminhosBeneficios')
         && !str_contains((string) file_get_contents(RAIZ . '/app/CaminhosBeneficios.php'), 'PESOS'), true);
 } finally {

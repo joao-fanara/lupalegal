@@ -33,4 +33,5 @@ não prova. Nenhum caminho altera o score ou cria uma classificação de risco.<
 <?php
 $conteudo = ob_get_clean();
 $titulo = 'Caminhos de verificação';
+$scripts = ['/assets/js/caminhos.js'];
 require __DIR__ . '/_layout.php';
