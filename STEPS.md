@@ -280,7 +280,11 @@ sem contatos pessoais. Licença AGPL-3.0.
 
 ## Receita e benefícios — 15/12/2026
 
-P1 em andamento — validar lista expandida, extrair sócios e vínculos, comparar com produção, conferir ficha e registrar resultados. Verificar competência da linha do tempo e preparar agendamento dos benefícios.
+**Concluído.** Lista expandida (23.917 CNPJs, 22.794 raízes) validada; carga local gerou 22.792 empresas, 6.957
+vínculos e 11.518 detalhes; sócios (21.288 raízes, 49.868 linhas) conferidos; envio em 15/12/2026; ficha 00074569
+(só de benefício) 200 com seção, grafo e JSON; backups antes da troca; cron dos benefícios no `doerj_cron.py`
+(CODIN agendada; SEFAZ exige navegador); CPF na razão social mascarado (211 ocorrências). A linha do tempo histórica
+(`empresa_evento`) das novas raízes não foi recalculada nesta rodada; a edição atual do cadastro é 2026-10.
 
 ## Menu do painel sem rolagem horizontal — 15/12/2026
 
