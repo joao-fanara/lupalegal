@@ -597,3 +597,9 @@ pelo leitor de contratações só para dispensa e inexigibilidade e recalculadas
 cache, como os da AD-INX-1. O SIGA não serve para isso: guarda o valor, não a quantidade. A extração é por padrão de texto e prefere
 abster-se a errar: na dúvida, a quantidade fica vazia. Limite conhecido: despacho com quebra de página no meio do objeto (Empresa B/SERGB
 ago/2024) não é lido, e o extrato do contrato ainda não é usado.
+
+AD-PU-2 — fonte do preço por unidade, em ordem: itens do SIGA, despacho do Diário, extrato do Diário; o mesmo contrato conta uma vez,
+pela primeira fonte que o tiver. O PNCP foi consultado em 15/12/2026 (itens e resultados das compras, API pública) e deu os mesmos
+números do SIGA, ao centavo, nos sete contratos conferidos; como o SIGA cobre todos os contratos do Estado, vem num arquivo que já é
+baixado e não tem limite de pedidos (o PNCP responde 429 depois de uns 10 pedidos), não se constrói coletor de itens do PNCP. Ele fica
+como conferência de um caso e como fonte para quando o SIGA faltar.

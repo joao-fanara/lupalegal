@@ -763,3 +763,12 @@ ou mais são ruído (vagas de garagem em locação, vagas de concurso, bolsas de
 mesmo processo SEI contam uma vez só (vale o despacho). Ganho esperado pequeno: o extrato da Empresa B de mai/2024 (800 inscrições) é o
 único dos casos conhecidos que existe; os contratos de ago/2024 e jun/2025 (Empresa B e Empresa D, 7.200 por R$ 6.120.000,00) não têm extrato
 publicado que o leitor tenha encontrado.
+
+RF-PU-6 (P1) — carregar os itens dos contratos do SIGA (`ITENS_CONTRATOS.CSV`, dentro do `CONTRATOS.zip` que o coletor do SIGA já
+baixa; 346 mil linhas) em `siga_item`, e calcular `siga_item_preco` (mediana do Estado por item de catálogo e ano). Os itens viram a
+fonte principal do preço por unidade: quantidade e valor unitário do próprio contrato, com o código do item no catálogo. Despacho e
+extrato do Diário ficam para o que não estiver no SIGA. Aceite (conferido em 15/12/2026 no arquivo de 14/12/2026): Empresa B/SERGB ago/2024 e
+Empresa D/SERGB jun/2025, item 92401, 7.200 a R$ 850,00 (preço igual); Empresa A/SEGOV dez/2025, item 73478, 6.000 a R$ 2.115,00; Empresa A/SETRAB
+fev/2026, item 73478, 1.000 a R$ 2.115,00, e item 123751, 1.000 a R$ 4.000,00; Empresa A/SEGOV fev/2026, item 73478, 2.158 a R$ 9.265,32
+(salto de 4,38 vezes). Também entra o alerta "acima da mediana do Estado": item de catálogo com 5 ou mais compras no ano, preço 3 vezes
+ou mais a mediana e excesso de R$ 1 milhão ou mais.
