@@ -44,7 +44,7 @@ cobrem a base, a carga, a ligação, a ficha e o grafo; `cobertura.json` classif
 o Apêndice A.3 e o glossário. Provas: `tests/test_beneficios_fiscais.py` (parser e MySQL descartável),
 `tests/provar_painel_http.php` (ficha só de benefícios, grafo, JSON/GraphML, lista e 403), `tests/provar_menu_painel.php`,
 `tests/test_fluxos.py`, `tests/test_manual_painel.py`, `tools/auditoria_painel.py --verificar` e
-`tools/archify_painel.py --verificar`. Agendar as cargas no cron fica para depois.
+`tools/archify_painel.py --verificar`. Publicado em produção em 15/12/2026. Agendar as cargas no cron fica para depois.
 
 **AD-BEN-6. A carga local da Receita passa a incluir as empresas com benefício.** `tools/doerj_vinculos.cnpjs()`
 soma à lista exportada as raízes com `presente = 1` em `beneficio_fiscal` e as linhas de `beneficio_cppde` com
@@ -54,8 +54,8 @@ arquivo continua sendo produzido no computador local (`doerj_vinculos.py --expor
 `receita_vinculos.py` e `receita_linha_tempo.py`, que rodam contra a base de 7 GB fora do repositório. A próxima
 carga local traz o cadastro e os sócios das empresas que só apareciam nos benefícios; a ficha delas passa a mostrar
 esse quadro sem mudar o score das contratadas. Prova: `test_exportacao_para_a_receita_inclui_os_beneficios_presentes`
-em `tests/test_beneficios_fiscais.py`. A carga em si e a publicação dos dados no servidor continuam operacionais,
-fora deste checkout.
+em `tests/test_beneficios_fiscais.py`. A migração 064 e as duas bases foram publicadas em produção em 15/12/2026;
+a carga local da Receita que traz cadastro e sócios das novas raízes continua operacional, fora deste checkout.
 
 ## Tabela em cartões no celular — 13/12/2026
 

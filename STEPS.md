@@ -21,13 +21,23 @@ e o funcionamento sem as tabelas de benefícios; `python tools/conferir_fluxos.p
 a suíte completa passou com 589 testes (3 ignorados), a auditoria ficou em dia com 27 arquivos e 79 desenhos e o
 archify foi regenerado e conferiu em dia.
 
-**Pendente.** Rodar a carga local da Receita com a lista ampliada, enviar os arquivos ao servidor e publicar a
-migração, os coletores, a tela, o manual e a auditoria. A inclusão da lista não altera o score nem as regras de
+**Publicado em produção em 15/12/2026.** A versão de produção foi portada para a branch reconciliada e publicada
+pelo workflow `Publicar` `49458978366` (CI `Qualidade` `49458638238`, verde), com backup do código anterior e sem
+`--delete`. Antes do envio, a migração 064 foi aplicada e as duas bases carregadas: `beneficio_fiscal` com 2.265
+registros em 1.706 raízes e `beneficio_cppde` com 1.260 linhas, 724 ligadas (629 por processo e 95 por nome exato
+na SEFAZ) e 536 sem ligação. O painel fica em `lupalegal.rio`; `doerj.rio/painel/...` redireciona para lá. Com um
+acesso temporário de 24 h, revogado em seguida, a produção respondeu: `/painel/beneficios` 403 sem sessão e 200
+com sessão, com as duas bases; a ficha de uma raiz com benefício abriu com a seção e o nó do grafo; o JSON trouxe
+`lupalegal.grafo/1` e o nó `beneficio_fiscal`, sem CPF mascarado. A versão de produção inclui a regex de CNPJ
+alfanumérico do SIGA e o manual 1.50.
+
+**Pendente.** Rodar a carga local da Receita com a lista ampliada e enviar cadastro e sócios das novas raízes. As
+cargas de benefícios ainda não estão agendadas no cron. A inclusão da lista não altera o score nem as regras de
 casamento; as empresas de benefício passam a ter cadastro e sócios quando a carga chegar ao banco.
 
 ## Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN) — 14/12/2026
 
-**Implementado localmente, ainda sem publicação.** A pedido do usuário, o painel passou a guardar e mostrar duas bases
+**Publicado em produção em 15/12/2026.** A pedido do usuário, o painel passou a guardar e mostrar duas bases
 públicas de pessoa jurídica: a consulta da SEFAZ-RJ sobre benefícios fiscais tributários de ICMS de caráter não
 geral (`beneficio_fiscal`, migração 064) e a planilha de deliberações da CPPDE/CODIN (`beneficio_cppde`). A SEFAZ já
 traz CNPJ; a CODIN não traz, e cada linha é ligada à raiz pelo processo SEI igual ao da SEFAZ, pelo nome exato da
@@ -69,7 +79,7 @@ desafio de navegador, e o coletor aceita JSON baixado pela tela ou `--navegador`
 ligação; elas continuam consultáveis na aba da CODIN, fora das fichas. Empresa que só tem benefício não tem, no
 painel, contratos das contratadas; o grafo dela mostra a empresa e os nós de benefício. A lista de CNPJs da carga
 local da Receita passou a incluir essas raízes (seção de 15/12/2026), então a próxima carga pode trazer o cadastro
-e os sócios; publicar a migração, os coletores, a tela, o manual e a auditoria fica para a próxima etapa.
+e os sócios. A publicação em produção foi feita em 15/12/2026, com a migração 064 e as duas bases carregadas.
 
 ## Ficha de contrato com storytelling — 13/12/2026
 
