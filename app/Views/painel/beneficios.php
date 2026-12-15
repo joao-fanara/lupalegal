@@ -52,8 +52,8 @@ não traz CNPJ, então cada linha dela mostra como foi ligada à raiz do CNPJ.</
 <?php if (!$d['itens']): ?>
   <p>Nenhum registro neste recorte. A base pode estar sem carga; confira a data da última coleta na ficha de uma empresa antes de concluir qualquer coisa.</p>
 <?php elseif ($base === 'sefaz'): ?>
-  <div class="quadro tabela-rolante" tabindex="0" role="region" aria-label="Benefícios fiscais de ICMS, tabela com rolagem horizontal">
-  <table class="tabela-atos">
+  <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Benefícios fiscais de ICMS, tabela com rolagem horizontal">
+  <table class="tabela">
     <caption class="oculto-visualmente">Benefícios fiscais tributários de ICMS de caráter não geral, da consulta pública da SEFAZ-RJ.</caption>
     <thead><tr><th scope="col">Empresa</th><th scope="col">CNPJ</th><th scope="col">Norma</th><th scope="col">Benefício</th><th scope="col">Início</th><th scope="col">Fim</th><th scope="col">Processo</th></tr></thead>
     <tbody>
@@ -72,8 +72,8 @@ não traz CNPJ, então cada linha dela mostra como foi ligada à raiz do CNPJ.</
   </table>
   </div>
 <?php else: ?>
-  <div class="quadro tabela-rolante" tabindex="0" role="region" aria-label="Pedidos e decisões da CPPDE, tabela com rolagem horizontal">
-  <table class="tabela-atos">
+  <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Pedidos e decisões da CPPDE, tabela com rolagem horizontal">
+  <table class="tabela">
     <caption class="oculto-visualmente">Resultados das deliberações da CPPDE (CODIN) ligados a empresas.</caption>
     <thead><tr><th scope="col">Empresa</th><th scope="col">Norma</th><th scope="col">Resultado</th><th scope="col">Publicação</th><th scope="col">Renúncia estimada (5 anos)</th><th scope="col">Investimento</th><th scope="col">Empregos</th><th scope="col">Processo</th><th scope="col">Ligação com a empresa</th></tr></thead>
     <tbody>

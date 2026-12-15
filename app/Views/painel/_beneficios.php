@@ -22,8 +22,8 @@ foreach ($cppde as $c) {
 
   <h3>Benefícios fiscais de ICMS (SEFAZ-RJ)</h3>
 <?php if ($sefaz): ?>
-  <div class="quadro tabela-rolante" tabindex="0" role="region" aria-label="Benefícios fiscais de ICMS da SEFAZ-RJ, tabela com rolagem horizontal">
-  <table class="tabela-atos">
+  <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Benefícios fiscais de ICMS da SEFAZ-RJ, tabela com rolagem horizontal">
+  <table class="tabela">
     <caption class="oculto-visualmente">Benefícios fiscais tributários de ICMS, de caráter não geral, da consulta pública da SEFAZ-RJ.</caption>
     <thead><tr><th scope="col">Norma</th><th scope="col">Benefício</th><th scope="col">Início da fruição</th><th scope="col">Fim</th><th scope="col">Processo</th><th scope="col">Situação</th><th scope="col">Estabelecimento</th></tr></thead>
     <tbody>
@@ -48,8 +48,8 @@ foreach ($cppde as $c) {
 
   <h3>Pedidos e decisões de incentivo (CODIN/CPPDE)</h3>
 <?php if ($cppde): ?>
-  <div class="quadro tabela-rolante" tabindex="0" role="region" aria-label="Pedidos e decisões da CPPDE, tabela com rolagem horizontal">
-  <table class="tabela-atos">
+  <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Pedidos e decisões da CPPDE, tabela com rolagem horizontal">
+  <table class="tabela">
     <caption class="oculto-visualmente">Resultados das deliberações da Comissão Permanente de Políticas para o Desenvolvimento Econômico (CPPDE) ligados a esta raiz.</caption>
     <thead><tr><th scope="col">Norma</th><th scope="col">Resultado</th><th scope="col">Publicação</th><th scope="col">Renúncia estimada (5 anos)</th><th scope="col">Investimento</th><th scope="col">Empregos incrementais</th><th scope="col">Processo</th><th scope="col">Município</th></tr></thead>
     <tbody>

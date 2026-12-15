@@ -30,7 +30,13 @@ base, 403 sem sessão e volta a 404 sem as linhas); `php tests/provar_menu_paine
 `python -m unittest tests.test_manual_painel` 5 OK, manual 1.46 regenerado; `php tests/provar_auditoria_painel.php`
 0 falhas e `python tools/auditoria_painel.py --verificar` 27 arquivos e 79 desenhos. Em `docs/fluxos` entrou o
 documento 19-beneficios e as regras BEN-01 a BEN-05; a cobertura classifica as chamadas novas de
-`BeneficiosFiscais`. `php -l` passou nos arquivos alterados.
+`BeneficiosFiscais`. `php -l` passou nos arquivos alterados. `python -m unittest discover -s tests` passou com
+587 testes (3 ignorados); `python -m pytest tests/test_modelo_retroativo.py -q` passou com 13; `tools/lgpd.py`,
+`tools/vocabulario.py`, `tools/contraste.py` e `php app/provar_texto.php` passaram. O archify foi regenerado
+(`python tools/archify_painel.py`) e conferiu em dia; os desenhos do manual e da auditoria foram gerados e
+conferidos. Na conferência visual com `astryx-base.css`, `painel.css` e `tabela-cartoes.css`, a seção de
+benefícios ficou legível em 1440 px e em 390 px, sem transbordo horizontal: tabela no desktop e cartões no
+celular.
 
 **Limites e pendências.** As duas cargas são sob demanda, ainda não agendadas no cron; a SEFAZ pode exigir um
 desafio de navegador, e o coletor aceita JSON baixado pela tela ou `--navegador` (Playwright opcional, fora de
@@ -38,8 +44,7 @@ desafio de navegador, e o coletor aceita JSON baixado pela tela ou `--navegador`
 ligação; elas continuam consultáveis na aba da CODIN, fora das fichas. Empresa que só tem benefício não tem, no
 painel, quadro societário nem contratos, porque essas bases são carregadas das contratadas; o grafo dela mostra a
 empresa e os nós de benefício. Carregar a Receita para essas empresas e publicar a migração, os coletores, a tela,
-o manual e a auditoria ficam para a próxima etapa. A suíte completa e a regeração do archify são conferidas no
-fechamento desta entrega.
+o manual e a auditoria ficam para a próxima etapa.
 
 ## Ficha de contrato com storytelling — 13/12/2026
 
