@@ -11,6 +11,8 @@ require RAIZ . '/app/Acervo.php';
 require RAIZ . '/app/Contratacoes.php';
 require RAIZ . '/app/Empresas.php';
 require RAIZ . '/app/Mapa.php';
+require RAIZ . '/app/Interno.php';
+require RAIZ . '/app/TomadasContas.php';
 $falhas = 0;
 function checa(string $nome, mixed $valor, mixed $esperado): void {
     global $falhas;
@@ -1748,6 +1750,33 @@ $ix = Empresas::inexigibilidades('74000001');
 checa('inexigibilidade: 3 unidades distintas, ordenadas por valor, com contagem e soma', [$ix['n'] ?? null, array_column($ix['unidades'] ?? [], 'unidade'), array_column($ix['unidades'] ?? [], 'n'), array_column($ix['unidades'] ?? [], 'valor')], [3, ['UNID B', 'UNID A', 'UNID C'], [2, 1, 1], [1000.0, 300.0, 50.0]]);
 checa('inexigibilidade: uma unidade só (e outra modalidade não conta) devolve null', Empresas::inexigibilidades('74000002'), null);
 checa('inexigibilidade: ente público (natureza 1xxx) devolve null mesmo com 2 unidades; privada com 2 devolve', [Empresas::inexigibilidades('74000004'), Empresas::inexigibilidades('74000003')['n'] ?? null], [null, 2]);
+// Inexigibilidade em série (RF-INX-2): funções puras e a lista (Empresa A fictícia, raiz 7410xxxx; dados reais do caso Empresa A no Diário e no SIGA).
+$empresa_a = [['unidade' => 'SEGOV', 'data' => '2025-12-09', 'valor' => 12690000.0], ['unidade' => 'SETRAB', 'data' => '2026-02-24', 'valor' => 6115000.0], ['unidade' => 'SEGOV', 'data' => '2026-02-27', 'valor' => 19994560.13]];
+checa('série: Empresa A = 2 unidades, 3 contratos, R$ 38.799.560,13, de 2025-12-09 a 2026-02-27', Empresas::serieInexigibilidade($empresa_a), ['unidades' => 2, 'contratos' => 3, 'valor' => 38799560.13, 'de' => '2025-12-09', 'ate' => '2026-02-27']);
+checa('série: duas unidades a 200 dias não é série', Empresas::serieInexigibilidade([['unidade' => 'A', 'data' => '2025-01-01', 'valor' => 6e6], ['unidade' => 'B', 'data' => '2025-07-20', 'valor' => 6e6]]), null);
+checa('série: 180 dias exatos (inclusive) é série', Empresas::serieInexigibilidade([['unidade' => 'A', 'data' => '2025-01-01', 'valor' => 6e6], ['unidade' => 'B', 'data' => '2025-06-30', 'valor' => 6e6]])['unidades'] ?? null, 2);
+checa('série: R$ 4,9 milhões não é série', Empresas::serieInexigibilidade([['unidade' => 'A', 'data' => '2025-01-01', 'valor' => 2.4e6], ['unidade' => 'B', 'data' => '2025-01-10', 'valor' => 2.5e6]]), null);
+checa('série: uma unidade só não é série, por mais contratos e valor que tenha', Empresas::serieInexigibilidade([['unidade' => 'A', 'data' => '2025-01-01', 'valor' => 9e6], ['unidade' => 'A', 'data' => '2025-01-10', 'valor' => 9e6]]), null);
+$empate = Empresas::serieInexigibilidade([['unidade' => 'A', 'data' => '2024-01-01', 'valor' => 3e6], ['unidade' => 'B', 'data' => '2024-01-05', 'valor' => 3e6],
+    ['unidade' => 'C', 'data' => '2025-01-01', 'valor' => 5e6], ['unidade' => 'D', 'data' => '2025-01-05', 'valor' => 5e6]]);
+checa('série: empate de unidades escolhe a janela de maior valor', [$empate['valor'] ?? null, $empate['de'] ?? null], [10000000.0, '2025-01-01']);
+checa('rotina: CNAE 3514000, natureza 1031 e natureza 2011 são rotina; Empresa A (8230001, 2054) e sem dados não', [Empresas::rotinaInexigibilidade(null, '3514000'), Empresas::rotinaInexigibilidade('1031', null), Empresas::rotinaInexigibilidade('2011', '8230001'),
+    Empresas::rotinaInexigibilidade('2054', '8230001'), Empresas::rotinaInexigibilidade(null, null)], [true, true, true, false, false]);
+checa('reforços da Empresa A: CNAE de eventos, curso ou vaga, fora do RJ; capital de 5,0% do maior contrato não conta', Empresas::reforcosInexigibilidade('8230001', 'SP', 1000000.0, '2054', 19994560.0, 'Aquisição de vagas em cursos'),
+    ['CNAE de eventos (82.30)', 'objeto de curso ou vaga', 'sede fora do RJ']);
+checa('reforços: evento e capital abaixo de 5% (natureza 2xxx) contam; sede no RJ e UF vazia não', Empresas::reforcosInexigibilidade(null, 'RJ', 100000.0, '2062', 19994560.0, 'Patrocínio de festival'), ['objeto de evento ou patrocínio', 'capital abaixo de 5% do maior contrato']);
+Banco::pdo()->exec("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,cnae,capital_social,razao_social) VALUES ('74100001','2000-01-01','Ativa','SP','2026-10','2054','8230001',1000000,'Empresa A TESTE SA'),('74100002','2000-01-01','Ativa','RJ','2026-10','2062','3514000',1,'ENERGIA TESTE')");
+foreach ([[97501, '74100001', 'SEGOV', '2025-12-09', 12690000, 'Aquisição de vagas em cursos'], [97502, '74100001', 'SETRAB', '2026-02-24', 6115000, 'vagas'], [97503, '74100001', 'SEGOV', '2026-02-27', 19994560.13, 'itinerários formativos'],
+          [97504, '74100002', 'SEGOV', '2025-12-09', 9000000, 'energia'], [97505, '74100002', 'SETRAB', '2025-12-10', 9000000, 'energia']] as [$cod, $r, $un, $dt, $val, $obj]) {
+    Banco::pdo()->prepare("INSERT INTO siga_contrato (codigo,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total,tipo_aquisicao,objeto) VALUES (?,?,'Empresa A TESTE','empresa_a',?,'Ativo',?,?,'Inexigibilidade',?)")->execute([$cod, $un, $r . '000100', $dt, $val, $obj]);
+}
+$ixs = Empresas::inexigibilidades('74100001');
+checa('ficha: Empresa A tem série e reforços; empresa de rotina (CNAE 35) tem 2 unidades mas nenhuma série', [$ixs['serie']['valor'] ?? null, $ixs['reforcos'] ?? null, Empresas::inexigibilidades('74100002')['serie']],
+    [38799560.13, ['CNAE de eventos (82.30)', 'objeto de curso ou vaga', 'sede fora do RJ'], null]);
+$lista = array_values(array_filter(Empresas::inexigibilidadesEmSerie(true), static fn ($x) => str_starts_with($x['raiz'], '7410')));
+checa('lista: só a Empresa A (a de rotina fica de fora), com série, reforços e 0 apurações (sem tomada de contas citando)', [array_column($lista, 'raiz'), $lista[0]['serie']['unidades'] ?? null, $lista[0]['apuracoes'] ?? null, $lista[0]['nome'] ?? null], [['74100001'], 2, 0, 'Empresa A TESTE']);
+Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7410%'");
+Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7410%'");
 Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7400%'");
 Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7400%'");
 // Participantes do SIGA (regras-fp-20, 08/12/2026): concorrente_ligado_dono (25), concorrente_ligado_contato (10 desde regras-fp-21) e proposta_unica (contrato, 5). Raízes 7600xxxx, apagadas ao fim.

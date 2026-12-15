@@ -1,4 +1,6 @@
+import json
 from datetime import date
+from pathlib import Path
 from unittest import TestCase
 
 from tools.doerj_contratacoes import (_casar_instrumento, cnpj_valido, cnpjs, contratada, empresa_instrumento,
@@ -94,6 +96,23 @@ class LicitacaoTest(TestCase):
         for texto, fase in casos:
             with self.subTest(fase=fase):
                 self.assertEqual(licitacao(texto)['fase'], fase)
+
+    def test_declaro_inexigibilidade_e_dispensa_com_empresa_e_cnpj(self):
+        # Despachos reais da SEGOV (Diário público): "DECLARO a inexigibilidade e AUTORIZO ...", CNPJ com e sem traço.
+        fixtures = json.loads((Path(__file__).parent / 'fixtures' / 'inexigibilidade_declaro.json').read_text(encoding='utf-8'))
+        for chave, texto in fixtures.items():
+            with self.subTest(chave=chave):
+                r = licitacao(texto['texto'])
+                self.assertEqual((r['fase'], r['modalidade']), ('inexigibilidade', 'inexigibilidade'))
+                self.assertIn(('EMPRESA A S.A', '11222333000181'),
+                              [(e['nome'].rstrip(')'), e['cnpj']) for e in empresas_licitacao(r['janela'])])
+        r = licitacao('PROCESSO SEI-1/2/2026 - DECLARO a dispensa de licitação para aquisição de papel, em favor da empresa PAPEL LTDA.')
+        self.assertEqual(r['fase'], 'dispensa')
+        self.assertEqual(licitacao('AUTORIZO a inexigibilidade de licitação para treinamento.')['fase'], 'inexigibilidade')
+        self.assertEqual(licitacao('Inexigibilidade de licitação para treinamento, que AUTORIZO.')['fase'], 'inexigibilidade')
+
+    def test_declaro_sem_contexto_de_contratacao_direta_nao_casa(self):
+        self.assertIsNone(licitacao('DECLARO que o servidor não responde a processo administrativo. Pregão eletrônico 1/2026 citado.'))
 
     def test_rejeita_referencia_incidental_e_homologacao_academica(self):
         for texto in ['INSTRUMENTO: Contrato nº 1/2026. OBJETO: limpeza. FUNDAMENTO: dispensa de licitação.',

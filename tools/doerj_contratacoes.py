@@ -370,8 +370,8 @@ def licitacao(texto: str, cabecalho: str = '', processo: str | None = None,
         ('homologacao', r'\bhomologo\b.{0,200}(?:pregao|licitac|concorrencia)|(?:aviso|termo|ato|resultado).{0,60}homologacao|^homologacao'),
         ('adjudicacao', r'\badjudico\b.{0,200}(?:pregao|licitac|concorrencia)|(?:aviso|termo|ato).{0,60}adjudicacao'),
         ('resultado', r'\bresultado.{0,140}(?:pregao|licitacao|concorrencia)|licitacao.{0,60}(?:deserta|fracassada)'),
-        ('inexigibilidade', r'(?:ratifico|autorizo|reconheco|ratificacao|autorizacao|extrato).{0,400}inexigibilidade'),
-        ('dispensa', r'(?:ratifico|autorizo|reconheco|ratificacao|autorizacao|extrato).{0,400}dispensa de licitacao'),
+        ('inexigibilidade', r'(?:ratifico|autorizo|reconheco|declaro|ratificacao|autorizacao|extrato).{0,400}inexigibilidade|inexigibilidade.{0,400}(?:autorizo|ratifico)'),
+        ('dispensa', r'(?:ratifico|autorizo|reconheco|declaro|ratificacao|autorizacao|extrato).{0,400}dispensa de licitacao|dispensa de licitacao.{0,400}(?:autorizo|ratifico)'),
         ('abertura', r'aviso de licitacao|aviso de pregao|edital.{0,50}(?:pregao|concorrencia|licitacao)|aviso.{0,50}(?:abertura|concorrencia)'),
     ]
     encontrado = next(((f, re.search(padrao, t)) for f, padrao in fases if re.search(padrao, t)), None)
@@ -402,8 +402,10 @@ def licitacao(texto: str, cabecalho: str = '', processo: str | None = None,
     c = campos(trecho)
     anteriores = [m for m in PROCESSO.finditer(original[:evidencia.start()]) if m.start() >= inicio]
     proc = processo_lido(anteriores[-1].group(1)) if anteriores else processo_lido(trecho, processo)
+    # Despacho de contratação direta traz a empresa e o CNPJ no fim de um objeto longo: a janela das empresas é maior que o trecho gravado.
+    janela = original[inicio:evidencia.start() + 1600] if fase in ('dispensa', 'inexigibilidade') else trecho
     return {'fase': fase, 'modalidade': modalidade, 'numero': numero,
-            'processo': proc, 'objeto': (c.get('OBJETO') or trecho)[:700], 'trecho': trecho[:1000]}
+            'processo': proc, 'objeto': (c.get('OBJETO') or trecho)[:700], 'trecho': trecho[:1000], 'janela': janela}
 
 
 def processar(conexao, desde: date, escrever: bool = False, ate: date = date.max, so_empresas: bool = False) -> dict:
@@ -424,12 +426,13 @@ def processar(conexao, desde: date, escrever: bool = False, ate: date = date.max
                 totais['materias'] += 1
                 instrumentos_lidos = instrumentos(texto, pub, cab or rotulo or '', processo, entidade)
                 evento = licitacao(texto, cab or rotulo or '', processo, entidade)
+                janela = evento.pop('janela') if evento else ''
                 totais['instrumentos'] += len(instrumentos_lidos)
                 totais['licitacoes'] += int(evento is not None)
                 linhas = [e for e in map(empresa_instrumento, instrumentos_lidos) if e]
                 if evento:
                     linhas += [linha_empresa('licitacao', i, 'favorecida' if evento['fase'] in ('dispensa', 'inexigibilidade') else 'adjudicataria',
-                                             e['nome'], e['cnpj']) for i, e in enumerate(empresas_licitacao(evento['trecho']))]
+                                             e['nome'], e['cnpj']) for i, e in enumerate(empresas_licitacao(janela))]
                 totais['empresas'] += len(linhas)
                 totais['empresas_cnpj'] += sum(1 for e in linhas if e['cnpj'])
                 if not escrever:

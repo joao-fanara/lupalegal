@@ -1,6 +1,6 @@
 <!-- Arquivo GERADO por tools/manual_painel.py a partir de docs/manual-painel.md. Não edite à mão: altere o markdown e rode python tools/manual_painel.py. -->
-<nav class="manual__sumario" aria-label="Sumário do manual"><h2 class="manual__sumario-titulo">Sumário</h2><ul><li><a href="#parte-i-fundamentos">Parte I. Fundamentos</a><ul><li><a href="#1-como-ler-este-manual">1. Como ler este manual</a></li><li><a href="#2-o-painel">2. O painel</a></li><li><a href="#3-a-administracao-publica-em-oito-termos">3. A administração pública em oito termos</a></li><li><a href="#4-empresas-e-pessoas">4. Empresas e pessoas</a></li><li><a href="#5-sancoes">5. Sanções</a></li></ul></li><li><a href="#parte-ii-fontes-de-dados">Parte II. Fontes de dados</a><ul><li><a href="#6-como-os-dados-chegam-ao-painel">6. Como os dados chegam ao painel</a></li><li><a href="#7-fonte-diario-oficial-doerj">7. Fonte: Diário Oficial (DOERJ)</a></li><li><a href="#8-fonte-receita-federal-base-aberta-do-cnpj">8. Fonte: Receita Federal (base aberta do CNPJ)</a></li><li><a href="#9-fonte-siga-portal-de-compras-do-estado">9. Fonte: SIGA (Portal de Compras do Estado)</a></li><li><a href="#10-fonte-pncp">10. Fonte: PNCP</a></li><li><a href="#11-fonte-cgu-ceis-e-cnep">11. Fonte: CGU (CEIS e CNEP)</a></li><li><a href="#12-fonte-tse-prestacao-de-contas-eleitorais">12. Fonte: TSE (prestação de contas eleitorais)</a></li></ul></li><li><a href="#parte-iii-o-score">Parte III. O score</a><ul><li><a href="#13-como-o-score-funciona">13. Como o score funciona</a></li><li><a href="#14-fatores-do-score-por-empresa">14. Fatores do score por empresa</a></li><li><a href="#15-fatores-do-score-por-contrato">15. Fatores do score por contrato</a></li><li><a href="#16-falsos-positivos-protecoes-e-o-banco-de-indicios">16. Falsos positivos, proteções e o banco de indícios</a></li></ul></li><li><a href="#parte-iv-analises-fora-do-score">Parte IV. Análises fora do score</a><ul><li><a href="#17-linha-do-tempo-societaria-e-coincidencias-de-datas">17. Linha do tempo societária e coincidências de datas</a></li><li><a href="#18-vinculos-entre-empresas-e-o-grafo-de-relacoes">18. Vínculos entre empresas e o grafo de relações</a></li><li><a href="#19-doacoes-eleitorais">19. Doações eleitorais</a></li><li><a href="#20-indicadores-de-orgao">20. Indicadores de órgão</a></li></ul></li><li><a href="#parte-v-dados-pessoais-e-limites">Parte V. Dados pessoais e limites</a><ul><li><a href="#21-dado-pessoal-o-que-e-publico-o-que-e-restrito-e-por-que">21. Dado pessoal: o que é público, o que é restrito e por quê</a></li><li><a href="#22-limites-do-painel-e-o-que-ele-nao-faz">22. Limites do painel e o que ele não faz</a></li></ul></li><li><a href="#parte-vi-consulta-ao-acervo">Parte VI. Consulta ao acervo</a><ul><li><a href="#23-tomada-de-contas-no-diario">23. Tomada de contas no Diário</a></li><li><a href="#24-fornecedores-sancionados">24. Fornecedores sancionados</a></li><li><a href="#25-prazos-criticos">25. Prazos críticos</a></li><li><a href="#26-fluxos-de-contratacao">26. Fluxos de contratação</a></li><li><a href="#27-auditoria-das-regras">27. Auditoria das regras</a></li></ul></li><li><a href="#apendices">Apêndices</a><ul><li><a href="#28-fonte-beneficios-fiscais-e-incentivos-sefaz-rj-e-codin">28. Fonte: benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)</a></li><li><a href="#apendice-a-tabela-resumo-dos-pesos">Apêndice A. Tabela-resumo dos pesos</a></li><li><a href="#apendice-b-referencias-legais-e-tecnicas">Apêndice B. Referências legais e técnicas</a></li><li><a href="#apendice-c-glossario">Apêndice C. Glossário</a></li><li><a href="#apendice-d-indice-remissivo">Apêndice D. Índice remissivo</a></li></ul></li></ul></nav>
-<p><strong>Versão 1.48</strong>, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa</p>
+<nav class="manual__sumario" aria-label="Sumário do manual"><h2 class="manual__sumario-titulo">Sumário</h2><ul><li><a href="#parte-i-fundamentos">Parte I. Fundamentos</a><ul><li><a href="#1-como-ler-este-manual">1. Como ler este manual</a></li><li><a href="#2-o-painel">2. O painel</a></li><li><a href="#3-a-administracao-publica-em-oito-termos">3. A administração pública em oito termos</a></li><li><a href="#4-empresas-e-pessoas">4. Empresas e pessoas</a></li><li><a href="#5-sancoes">5. Sanções</a></li></ul></li><li><a href="#parte-ii-fontes-de-dados">Parte II. Fontes de dados</a><ul><li><a href="#6-como-os-dados-chegam-ao-painel">6. Como os dados chegam ao painel</a></li><li><a href="#7-fonte-diario-oficial-doerj">7. Fonte: Diário Oficial (DOERJ)</a></li><li><a href="#8-fonte-receita-federal-base-aberta-do-cnpj">8. Fonte: Receita Federal (base aberta do CNPJ)</a></li><li><a href="#9-fonte-siga-portal-de-compras-do-estado">9. Fonte: SIGA (Portal de Compras do Estado)</a></li><li><a href="#10-fonte-pncp">10. Fonte: PNCP</a></li><li><a href="#11-fonte-cgu-ceis-e-cnep">11. Fonte: CGU (CEIS e CNEP)</a></li><li><a href="#12-fonte-tse-prestacao-de-contas-eleitorais">12. Fonte: TSE (prestação de contas eleitorais)</a></li></ul></li><li><a href="#parte-iii-o-score">Parte III. O score</a><ul><li><a href="#13-como-o-score-funciona">13. Como o score funciona</a></li><li><a href="#14-fatores-do-score-por-empresa">14. Fatores do score por empresa</a></li><li><a href="#15-fatores-do-score-por-contrato">15. Fatores do score por contrato</a></li><li><a href="#16-falsos-positivos-protecoes-e-o-banco-de-indicios">16. Falsos positivos, proteções e o banco de indícios</a></li></ul></li><li><a href="#parte-iv-analises-fora-do-score">Parte IV. Análises fora do score</a><ul><li><a href="#17-linha-do-tempo-societaria-e-coincidencias-de-datas">17. Linha do tempo societária e coincidências de datas</a></li><li><a href="#18-vinculos-entre-empresas-e-o-grafo-de-relacoes">18. Vínculos entre empresas e o grafo de relações</a></li><li><a href="#19-doacoes-eleitorais">19. Doações eleitorais</a></li><li><a href="#20-indicadores-de-orgao">20. Indicadores de órgão</a></li></ul></li><li><a href="#parte-v-dados-pessoais-e-limites">Parte V. Dados pessoais e limites</a><ul><li><a href="#21-dado-pessoal-o-que-e-publico-o-que-e-restrito-e-por-que">21. Dado pessoal: o que é público, o que é restrito e por quê</a></li><li><a href="#22-limites-do-painel-e-o-que-ele-nao-faz">22. Limites do painel e o que ele não faz</a></li></ul></li><li><a href="#parte-vi-consulta-ao-acervo">Parte VI. Consulta ao acervo</a><ul><li><a href="#23-tomada-de-contas-no-diario">23. Tomada de contas no Diário</a></li><li><a href="#24-fornecedores-sancionados">24. Fornecedores sancionados</a></li><li><a href="#25-prazos-criticos">25. Prazos críticos</a></li><li><a href="#26-fluxos-de-contratacao">26. Fluxos de contratação</a></li><li><a href="#27-auditoria-das-regras">27. Auditoria das regras</a></li></ul></li><li><a href="#apendices">Apêndices</a><ul><li><a href="#28-fonte-beneficios-fiscais-e-incentivos-sefaz-rj-e-codin">28. Fonte: benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)</a></li><li><a href="#29-inexigibilidade-em-serie">29. Inexigibilidade em série</a></li><li><a href="#apendice-a-tabela-resumo-dos-pesos">Apêndice A. Tabela-resumo dos pesos</a></li><li><a href="#apendice-b-referencias-legais-e-tecnicas">Apêndice B. Referências legais e técnicas</a></li><li><a href="#apendice-c-glossario">Apêndice C. Glossário</a></li><li><a href="#apendice-d-indice-remissivo">Apêndice D. Índice remissivo</a></li></ul></li></ul></nav>
+<p><strong>Versão 1.49</strong>, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa</p>
 <h2 id="apresentacao">Apresentação</h2>
 <h3 id="em-palavras-simples-o-que-e-este-painel">Em palavras simples: o que é este painel</h3>
 <p>Imagine a triagem de um pronto-socorro. Chegam muitas pessoas ao mesmo tempo, e ninguém consegue atender todas de uma vez. Então alguém olha rápido para cada caso e define <strong>quem deve ser visto primeiro</strong>. A triagem não faz o diagnóstico: ela só organiza a fila. O LupaLegal.rio faz isso com as empresas e os contratos do Estado do Rio de Janeiro. A pergunta que ele ajuda a responder é: <strong>por onde começar a conferir os contratos do Estado?</strong></p>
@@ -371,6 +371,11 @@
 <td>Tomada de contas</td>
 <td><code>/painel/tomada-de-contas</code></td>
 <td>O que o Diário publicou sobre tomadas de contas (instauração, especial, comissão, revogação, avisos), com classificação automática, trecho da menção e link para a publicação</td>
+</tr>
+<tr>
+<td>Inexigibilidade em série</td>
+<td><code>/painel/inexigibilidade-em-serie</code></td>
+<td>Quais empresas várias unidades contrataram por inexigibilidade em até 180 dias, somando R$ 5 milhões ou mais; contexto fora do score (Capítulo 29)</td>
 </tr>
 <tr>
 <td>Consulta à IA</td>
@@ -4552,6 +4557,68 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <p>A base de sócios e o cadastro da Receita não cabem no servidor: a carga é feita no computador local, com os arquivos de cerca de 7 GB, e o resultado é enviado ao servidor. Desde 15/12/2026, a lista de CNPJs que essa carga local usa (<code>tools/doerj_vinculos.py --exportar</code>) soma as raízes com benefício presente na SEFAZ-RJ e as linhas ligadas da CPPDE às contratadas e aos participantes de licitação do SIGA. A próxima carga local, portanto, traz <code>empresa_receita</code>, <code>empresa_socio</code> e os vínculos também para as empresas que só apareciam nos benefícios.</p>
 <p>A lista funciona mesmo antes de a migração 064 ser aplicada, porque a consulta confere a existência das tabelas. Ela não muda o score das contratadas: as empresas de benefício entram na base cadastral e societária e podem aparecer nas fichas e nos vínculos; a pontuação continua a das regras do Capítulo 13.</p>
 <p><strong>Medição de 15/12/2026.</strong> A lista usada na carga local tinha 21.987 CNPJs e 21.250 raízes. A união com as 1.706 raízes da SEFAZ e com as raízes ligadas da CPPDE chega a 23.889 CNPJs e 22.766 raízes, das quais 1.516 são novas. É uma conta de conjunto sobre as listas existentes; a carga em si depende do próximo processamento local e do envio ao servidor.</p>
+<h2 id="29-inexigibilidade-em-serie">29. Inexigibilidade em série</h2>
+<h3 id="em-palavras-simples-o-que-e-a-tela-de-inexigibilidade-em-serie">Em palavras simples: o que é a tela de Inexigibilidade em série</h3>
+<p>Pense num vendedor que diz a cada loja do bairro: "só eu faço isto, não precisa de concorrência". Numa loja, pode ser verdade. Se ele diz a mesma coisa para várias lojas em poucos meses, vale perguntar se era mesmo único. A tela de <strong>Inexigibilidade em série</strong> faz essa pergunta com os contratos do Estado: lista as empresas que várias unidades contrataram sem licitação, por inexigibilidade, em até 180 dias. Pergunta que a tela responde: <strong>quem foi contratado como "único" por vários órgãos em pouco tempo?</strong></p>
+<h4 id="por-que-isso-importa_27">Por que isso importa</h4>
+<p>Inexigibilidade é permitida quando a competição é inviável (Lei 14.133, art. 74), por exemplo para um artista consagrado ou para um serviço técnico singular. Mas serviço como curso on-line, vaga em evento ou cota de patrocínio dificilmente é singular, e vendê-lo a vários órgãos pelo mesmo caminho é o padrão que a CGE-RJ apontou em 2026. Há explicações inocentes: fabricante com exclusividade real, entidade que é a única organizadora de um evento.</p>
+<h4 id="o-que-a-tela-nao-e_3">O que a tela não é</h4>
+<p>Ela não conclui que algo é ilegal e <strong>não entra no score</strong> de nenhuma empresa. Não está na ficha pública nem no site público: só no painel. O que a tela mostra é um encontro de datas e valores no SIGA, o sistema de compras do Estado.</p>
+<h4 id="as-palavras-que-aparecem-na-tela_6">As palavras que aparecem na tela</h4>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Palavra</th>
+<th>O que quer dizer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unidades</td>
+<td>Quantos órgãos ou unidades diferentes contrataram a empresa por inexigibilidade na janela</td>
+</tr>
+<tr>
+<td>Contratos</td>
+<td>Quantos contratos há na janela</td>
+</tr>
+<tr>
+<td>Valor na janela</td>
+<td>A soma desses contratos. É o valor contratado, não o pago</td>
+</tr>
+<tr>
+<td>Período</td>
+<td>Da primeira à última data de contratação da janela</td>
+</tr>
+<tr>
+<td>Reforços</td>
+<td>Sinais de contexto, sem peso: CNAE de eventos (82.30), objeto de curso ou vaga, objeto de evento ou patrocínio, sede fora do RJ, capital abaixo de 5% do maior contrato</td>
+</tr>
+<tr>
+<td>Apurações no Diário</td>
+<td>Quantas matérias de tomada de contas do Diário citam o CNPJ da empresa</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="como-a-tela-esta-organizada_5">Como a tela está organizada</h4>
+<ol>
+<li><strong>Abertura.</strong> O título com a contagem e o texto da regra, com o aviso de que é indício para verificação, não prova.</li>
+<li><strong>A tabela.</strong> Cada linha é uma empresa, com o nome (que abre a ficha), as unidades, os contratos, o valor, o período, os reforços e as apurações. Vem ordenada pelo valor da janela.</li>
+</ol>
+<p><img loading="lazy" alt="Duas unidades contratam a mesma empresa por inexigibilidade em menos de 180 dias, somando mais de R$ 5 milhões" src="/assets/manual/cap29-inexigibilidade-serie.svg" /></p>
+<h4 id="exemplo">Exemplo</h4>
+<p><em>Os nomes e valores abaixo são fictícios, só para ilustrar.</em> A Empresa Alfa vende vagas em cursos. A Unidade X a contratou em 09/12/2025 por R$ 3 milhões e a Unidade Y, em 24/02/2026, por R$ 3 milhões. São duas unidades, 77 dias e R$ 6 milhões: a Alfa entra na tela, com o reforço "objeto de curso ou vaga". <strong>Próximo passo:</strong> abra os dois processos, compare o preço por vaga e leia a justificativa de inviabilidade de competição. Se a Alfa fosse uma concessionária de energia, ficaria de fora: nessa atividade, inexigibilidade em vários órgãos é rotina.</p>
+<h4 id="um-roteiro-em-4-passos">Um roteiro em 4 passos</h4>
+<ol>
+<li>Abra <strong>Inexigibilidade em série</strong> e leia o texto da regra.</li>
+<li>Escolha uma empresa pela ordem da tabela e abra a ficha pelo nome.</li>
+<li>Na ficha, confira as unidades e os contratos antes da tabela de unidades.</li>
+<li>Peça os processos e confira a justificativa; o painel não prova nada.</li>
+</ol>
+<p>As seções a seguir dão a regra exata, para quem precisa conferir os números.</p>
+<h3 id="291-a-regra">29.1 A regra</h3>
+<p>A página (<code>/painel/inexigibilidade-em-serie</code>) e o alerta da ficha usam a mesma regra (<code>Empresas::serieInexigibilidade</code>, tipologia T24 do catálogo): para cada contrato por inexigibilidade do SIGA como início, a janela vai até 180 dias depois, inclusive. Vale a janela com mais unidades distintas; em empate, a de maior valor. É série com <strong>2 unidades ou mais e R$ 5 milhões ou mais</strong> na janela. Ficam de fora o ente público (natureza 1xxx), a empresa pública e a de economia mista (2011, 2038) e as atividades em que isso é rotina: CNAE de energia, água, esgoto, resíduos, correios, telecomunicações, bancos, seguros e administração pública (divisões 35, 36, 37, 38, 53, 61, 64, 65, 66 e 84). Contratos cancelados ou rejeitados não contam.</p>
+<h3 id="292-reforcos-e-limites">29.2 Reforços e limites</h3>
+<p>Os reforços são rótulos de contexto (<code>Empresas::reforcosInexigibilidade</code>) e não mudam nada na lista. O objeto vem do SIGA, que o escreve de forma resumida: o texto do despacho no Diário traz a quantidade de vagas e o preço por unidade, que o painel não lê. A lista é calculada numa consulta ao SIGA com a Receita, guardada em cache até mudar a versão do score. Falsos positivos conhecidos: software de fabricante com exclusividade real, entidade que é a única organizadora do evento e hospital ou clínica credenciada. Medição e validação do caso: <code>docs/indicios/casos/empresa_a.md</code>.</p>
 <h2 id="apendice-a-tabela-resumo-dos-pesos">Apêndice A. Tabela-resumo dos pesos</h2>
 <p>Os três caminhos por tarefa e as quatro perguntas da Visão geral (12/12/2026) usam as telas e os filtros existentes. Os dois mapas de abertura também não pontuam. Nenhum peso ou nível muda.</p>
 <p>A exploração de fluxos, incluída em 03/12/2026, tem peso zero no score.</p>
@@ -5655,7 +5722,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 </tr>
 <tr>
 <td>Tipologia</td>
-<td>Modo de fraudar descrito no catálogo de indícios (T01 a T23)</td>
+<td>Modo de fraudar descrito no catálogo de indícios (T01 a T24)</td>
 <td>16</td>
 </tr>
 <tr>
@@ -6071,7 +6138,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <td>14.2</td>
 </tr>
 <tr>
-<td>Tipologias T01 a T23</td>
+<td>Tipologias T01 a T24</td>
 <td>16.6, Apêndice A</td>
 </tr>
 <tr>

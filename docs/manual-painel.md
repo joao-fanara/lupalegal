@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.48**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.49**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -269,6 +269,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Fornecedores sancionados | `/painel/sancionados` | Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado depois da sanção (Capítulo 24) |
 | Benefícios fiscais e incentivos | `/painel/beneficios` | Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. Sem sessão, não abre (Capítulo 28) |
 | Tomada de contas | `/painel/tomada-de-contas` | O que o Diário publicou sobre tomadas de contas (instauração, especial, comissão, revogação, avisos), com classificação automática, trecho da menção e link para a publicação |
+| Inexigibilidade em série | `/painel/inexigibilidade-em-serie` | Quais empresas várias unidades contrataram por inexigibilidade em até 180 dias, somando R$ 5 milhões ou mais; contexto fora do score (Capítulo 29) |
 | Consulta à IA | `/painel/consulta-ia` | O pacote de evidência pseudonimizado para pedir apoio a uma ferramenta de IA (Capítulo 16) |
 | Como funciona | `/painel/como-funciona` | Os pesos, os cortes de risco e o glossário, lidos do próprio código |
 | Manual | `/painel/manual` | Este manual: os conceitos, as fontes e as regras por trás de cada número |
@@ -3413,6 +3414,59 @@ A lista funciona mesmo antes de a migração 064 ser aplicada, porque a consulta
 
 **Medição de 15/12/2026.** A lista usada na carga local tinha 21.987 CNPJs e 21.250 raízes. A união com as 1.706 raízes da SEFAZ e com as raízes ligadas da CPPDE chega a 23.889 CNPJs e 22.766 raízes, das quais 1.516 são novas. É uma conta de conjunto sobre as listas existentes; a carga em si depende do próximo processamento local e do envio ao servidor.
 
+## 29. Inexigibilidade em série
+
+### Em palavras simples: o que é a tela de Inexigibilidade em série
+
+Pense num vendedor que diz a cada loja do bairro: "só eu faço isto, não precisa de concorrência". Numa loja, pode ser verdade. Se ele diz a mesma coisa para várias lojas em poucos meses, vale perguntar se era mesmo único. A tela de **Inexigibilidade em série** faz essa pergunta com os contratos do Estado: lista as empresas que várias unidades contrataram sem licitação, por inexigibilidade, em até 180 dias. Pergunta que a tela responde: **quem foi contratado como "único" por vários órgãos em pouco tempo?**
+
+#### Por que isso importa
+
+Inexigibilidade é permitida quando a competição é inviável (Lei 14.133, art. 74), por exemplo para um artista consagrado ou para um serviço técnico singular. Mas serviço como curso on-line, vaga em evento ou cota de patrocínio dificilmente é singular, e vendê-lo a vários órgãos pelo mesmo caminho é o padrão que a CGE-RJ apontou em 2026. Há explicações inocentes: fabricante com exclusividade real, entidade que é a única organizadora de um evento.
+
+#### O que a tela não é
+
+Ela não conclui que algo é ilegal e **não entra no score** de nenhuma empresa. Não está na ficha pública nem no site público: só no painel. O que a tela mostra é um encontro de datas e valores no SIGA, o sistema de compras do Estado.
+
+#### As palavras que aparecem na tela
+
+| Palavra | O que quer dizer |
+| --- | --- |
+| Unidades | Quantos órgãos ou unidades diferentes contrataram a empresa por inexigibilidade na janela |
+| Contratos | Quantos contratos há na janela |
+| Valor na janela | A soma desses contratos. É o valor contratado, não o pago |
+| Período | Da primeira à última data de contratação da janela |
+| Reforços | Sinais de contexto, sem peso: CNAE de eventos (82.30), objeto de curso ou vaga, objeto de evento ou patrocínio, sede fora do RJ, capital abaixo de 5% do maior contrato |
+| Apurações no Diário | Quantas matérias de tomada de contas do Diário citam o CNPJ da empresa |
+
+#### Como a tela está organizada
+
+1. **Abertura.** O título com a contagem e o texto da regra, com o aviso de que é indício para verificação, não prova.
+2. **A tabela.** Cada linha é uma empresa, com o nome (que abre a ficha), as unidades, os contratos, o valor, o período, os reforços e as apurações. Vem ordenada pelo valor da janela.
+
+![Duas unidades contratam a mesma empresa por inexigibilidade em menos de 180 dias, somando mais de R$ 5 milhões](/assets/manual/cap29-inexigibilidade-serie.svg)
+
+#### Exemplo
+
+*Os nomes e valores abaixo são fictícios, só para ilustrar.* A Empresa Alfa vende vagas em cursos. A Unidade X a contratou em 09/12/2025 por R$ 3 milhões e a Unidade Y, em 24/02/2026, por R$ 3 milhões. São duas unidades, 77 dias e R$ 6 milhões: a Alfa entra na tela, com o reforço "objeto de curso ou vaga". **Próximo passo:** abra os dois processos, compare o preço por vaga e leia a justificativa de inviabilidade de competição. Se a Alfa fosse uma concessionária de energia, ficaria de fora: nessa atividade, inexigibilidade em vários órgãos é rotina.
+
+#### Um roteiro em 4 passos
+
+1. Abra **Inexigibilidade em série** e leia o texto da regra.
+2. Escolha uma empresa pela ordem da tabela e abra a ficha pelo nome.
+3. Na ficha, confira as unidades e os contratos antes da tabela de unidades.
+4. Peça os processos e confira a justificativa; o painel não prova nada.
+
+As seções a seguir dão a regra exata, para quem precisa conferir os números.
+
+### 29.1 A regra
+
+A página (`/painel/inexigibilidade-em-serie`) e o alerta da ficha usam a mesma regra (`Empresas::serieInexigibilidade`, tipologia T24 do catálogo): para cada contrato por inexigibilidade do SIGA como início, a janela vai até 180 dias depois, inclusive. Vale a janela com mais unidades distintas; em empate, a de maior valor. É série com **2 unidades ou mais e R$ 5 milhões ou mais** na janela. Ficam de fora o ente público (natureza 1xxx), a empresa pública e a de economia mista (2011, 2038) e as atividades em que isso é rotina: CNAE de energia, água, esgoto, resíduos, correios, telecomunicações, bancos, seguros e administração pública (divisões 35, 36, 37, 38, 53, 61, 64, 65, 66 e 84). Contratos cancelados ou rejeitados não contam.
+
+### 29.2 Reforços e limites
+
+Os reforços são rótulos de contexto (`Empresas::reforcosInexigibilidade`) e não mudam nada na lista. O objeto vem do SIGA, que o escreve de forma resumida: o texto do despacho no Diário traz a quantidade de vagas e o preço por unidade, que o painel não lê. A lista é calculada numa consulta ao SIGA com a Receita, guardada em cache até mudar a versão do score. Falsos positivos conhecidos: software de fabricante com exclusividade real, entidade que é a única organizadora do evento e hospital ou clínica credenciada. Medição e validação do caso: `docs/indicios/casos/empresa_a.md`.
+
 ## Apêndice A. Tabela-resumo dos pesos
 
 Os três caminhos por tarefa e as quatro perguntas da Visão geral (12/12/2026) usam as telas e os filtros existentes. Os dois mapas de abertura também não pontuam. Nenhum peso ou nível muda.
@@ -3660,7 +3714,7 @@ Nenhum código de terceiros foi copiado sem licença compatível (`AGENTS.md`). 
 | Raiz | Os 8 primeiros dígitos do CNPJ, comuns a matriz e filiais | 4 |
 | Score | Soma de pesos de 0 a 100 que ordena a fila | 13 |
 | SIGA | Sistema de compras do Estado do Rio de Janeiro (Portal de Compras) | 9 |
-| Tipologia | Modo de fraudar descrito no catálogo de indícios (T01 a T23) | 16 |
+| Tipologia | Modo de fraudar descrito no catálogo de indícios (T01 a T24) | 16 |
 | Tomada de contas | Procedimento que apura responsabilidade por omissão na prestação de contas ou por dano ao erário | 23 |
 | Tomada de contas especial | Tomada de contas instaurada quando a prestação de contas é omitida ou reprovada sem regularização | 23 |
 | Validação | Se já se mediu quantas vezes um sinal acerta casos reais | 1, 16 |
@@ -3766,7 +3820,7 @@ As referências são por seção, que se mantêm na impressão. Nomes de campo d
 | `socio_mesmo_orgao` | 14.4 |
 | `socio_sancionado` | 4.3, 14.2 |
 | `sucede_sancionada`, `sucessao` | 14.2 |
-| Tipologias T01 a T23 | 16.6, Apêndice A |
+| Tipologias T01 a T24 | 16.6, Apêndice A |
 | Sanção federal em fornecedor | 5.2, 11, 24 |
 | Tomada de contas | 23 |
 | Tomada de contas especial | 23 |

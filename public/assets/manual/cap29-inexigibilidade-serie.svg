@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Inexigibilidade em série: duas unidades em até 180 dias</title>
+  <desc id="d">Linha do tempo fictícia: a Empresa Alfa é contratada por inexigibilidade pela Unidade X em 09/12/2025 e pela Unidade Y em 24/02/2026, dentro de 180 dias, somando mais de R$ 5 milhões. A tela mostra isso como indício para verificação, fora do score.</desc>
+  <rect width="1200" height="560" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Inexigibilidade em série</text>
+  <text x="40" y="86" font-size="20" fill="#4a646d">Exemplo fictício. A mesma empresa, dois órgãos, poucos meses.</text>
+  <line x1="100" y1="250" x2="1100" y2="250" stroke="#4a646d" stroke-width="3"/>
+  <text x="1140" y="230" font-size="20" fill="#4a646d" text-anchor="end">tempo →</text>
+  <rect x="200" y="226" width="720" height="48" rx="8" fill="#a8d8d2" opacity=".8"/>
+  <text x="216" y="257" font-size="20" font-weight="700" fill="#17323a">Janela de até 180 dias</text>
+  <circle cx="200" cy="250" r="12" fill="#b4532a"/>
+  <text x="200" y="316" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">Unidade X</text>
+  <text x="200" y="344" font-size="20" fill="#4a646d" text-anchor="middle">09/12/2025 · R$ 3 mi</text>
+  <circle cx="720" cy="250" r="12" fill="#b4532a"/>
+  <text x="720" y="316" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">Unidade Y</text>
+  <text x="720" y="344" font-size="20" fill="#4a646d" text-anchor="middle">24/02/2026 · R$ 3 mi</text>
+  <rect x="80" y="400" width="1040" height="120" rx="12" fill="#ffffff" stroke="#b4532a" stroke-width="2"/>
+  <text x="104" y="438" font-size="22" font-weight="700" fill="#b4532a">Duas unidades e R$ 5 milhões ou mais na janela</text>
+  <text x="104" y="472" font-size="20" fill="#17323a">É um indício para verificação, fora do score. Serviço por notória especialização</text>
+  <text x="104" y="500" font-size="20" fill="#17323a">é legal quando a competição é inviável; só o processo mostra se era.</text>
+</svg>

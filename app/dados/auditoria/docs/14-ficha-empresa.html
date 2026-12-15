@@ -80,7 +80,7 @@ Cada <code>[FIC-nn]</code> está no <a href="/painel/auditoria/regras.json">cat�
     K1 --&gt; K3{&quot;Valor do ano de 100 vezes o capital social ou mais? [FIC-23]&quot;}
     K3 -- sim --&gt; KB[&quot;Aviso: sociedades de profissionais&lt;br/&gt;têm capital baixo por natureza&quot;]
     K0 -- não --&gt; I1{&quot;Contratada por inexigibilidade no SIGA&lt;br/&gt;em 2 unidades ou mais? [FIC-24]&quot;}
-    I1 -- sim --&gt; IB[&quot;Lista das unidades, por valor&quot;]
+    I1 -- sim --&gt; IB[&quot;Lista das unidades, por valor&lt;br/&gt;e, havendo série, o alerta (20-inexigibilidade-serie)&quot;]
 
     G([&quot;Grafo de relações [FIC-25]&quot;]) --&gt; G1[&quot;Até 6 sócios, 8 vinculadas, 8 órgãos, 6 sanções;&lt;br/&gt;o excedente vira um nó &#x27;+N&#x27;&quot;]
     G --&gt; G2[&quot;Vinculada liga pelo sócio em comum quando o&lt;br/&gt;nome dele aparece no detalhe; senão, pelo tipo&quot;]

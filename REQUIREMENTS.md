@@ -702,3 +702,30 @@ uma conexão: 22.792 empresas, 6.957 vínculos e 11.518 detalhes, edição 2026-
 cadastro. Ficha restrita: a raiz 00074569 (só de benefício) abriu 200 com a seção de benefícios, o nó no grafo e o nó
 no JSON; acesso temporário revogado. Atualização periódica: CODIN agendada no `doerj_cron.py` via
 `tools/doerj_beneficios.py`; SEFAZ-RJ depende de navegador e de execução local com `--navegador`.
+
+## Inexigibilidade em série (caso Empresa A) — 15/12/2026
+
+Origem e medições: `docs/indicios/casos/empresa_a.md`.
+
+RF-INX-1 (P1) — a extração do Diário reconhece o despacho de inexigibilidade (e de dispensa) que **declara** e depois autoriza
+("DECLARO a Inexigibilidade … e AUTORIZO a contratação"), e liga a empresa favorecida ao ato. Aceite: os três atos da Empresa A
+(11/12/2025, 26/02/2026) ganham a empresa com a raiz 11222333; os 205 atos com "declaro a inexigibilidade" do acervo são
+reprocessados e o número dos que ganham empresa é registrado.
+
+RF-INX-2 (P1) — alerta "inexigibilidade em série", **fora do score**: fornecedor contratado por inexigibilidade no SIGA em 2 ou mais
+unidades dentro de 180 dias, somando R$ 5 milhões ou mais na janela, exceto ente público, empresa pública ou de economia mista
+(natureza 1xxx, 2011, 2038) e CNAE de serviço regulado (divisões 35, 36, 37, 38, 53, 61, 64, 65, 66, 84). Mostra ao lado, sem
+pontuar, os reforços: CNAE 82.30 (eventos), objeto de curso/vaga ou de evento/patrocínio, sede fora do RJ, capital abaixo de 5% do
+maior contrato (natureza 2xxx). Aparece no bloco de inexigibilidade da ficha do painel e numa lista própria do painel, ordenada pelo
+valor da janela, com a apuração já publicada no Diário (tomada de contas) ao lado. Nunca na ficha pública. Aceite: Empresa A, Empresa B
+do Brasil e Empresa E estão na lista; luz, água e Correios não.
+
+RF-INX-3 (P1) — CNAEs secundários: a carga da Receita (`tools/receita_vinculos.py` e o carregador do servidor) passa a levar, por raiz,
+o CNAE principal da matriz e os CNAEs (principal e secundários) de todos os estabelecimentos, numa tabela própria. Aceite: as raízes
+11222333, 10614200 e 42649950 têm 85xx, 85xx e 75xx entre os secundários.
+
+RF-INX-4 (P1) — alerta "contrato fora do ramo principal", **fora do score**: para fornecedor sociedade empresária (natureza 2xxx), os
+contratos do SIGA desde 2021 são classificados em 9 categorias de objeto (padrões de `docs/indicios/casos/imprensa-2026-12.md`); quando a
+soma de uma categoria for de R$ 1 milhão ou mais e o CNAE principal não for compatível com ela, mas um secundário for, a ficha do painel
+mostra o alerta (categoria, valor, CNAE principal e o secundário que cobre). Aparece também como reforço na lista de inexigibilidade em
+série e numa lista própria do painel, ordenada pelo valor. Aceite: Empresa C, Empresa A e Empresa B marcados.

@@ -109,7 +109,7 @@ flowchart TD
     K1 --> K3{"Valor do ano de 100 vezes o capital social ou mais? [FIC-23]"}
     K3 -- sim --> KB["Aviso: sociedades de profissionais<br/>têm capital baixo por natureza"]
     K0 -- não --> I1{"Contratada por inexigibilidade no SIGA<br/>em 2 unidades ou mais? [FIC-24]"}
-    I1 -- sim --> IB["Lista das unidades, por valor"]
+    I1 -- sim --> IB["Lista das unidades, por valor<br/>e, havendo série, o alerta (20-inexigibilidade-serie)"]
 
     G(["Grafo de relações [FIC-25]"]) --> G1["Até 6 sócios, 8 vinculadas, 8 órgãos, 6 sanções;<br/>o excedente vira um nó '+N'"]
     G --> G2["Vinculada liga pelo sócio em comum quando o<br/>nome dele aparece no detalhe; senão, pelo tipo"]

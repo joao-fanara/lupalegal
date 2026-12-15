@@ -27,9 +27,9 @@
  "publicados": {
   "archify/painel-funcoes.html": "be4348e50d52b76a383f807d0e05298d34e131e818af835deaf841d5eb74afc9",
   "archify/painel-visao-geral.html": "3a546a42411d5198f1833a4c10c5eedb7a74186c97637faabed8e17c9f85df34",
-  "cobertura.json": "b02049b209911fb3564da1e68b62331e696ac54d07351208174d465c09b79ae0",
-  "desenhos.json": "92b004e1b18cf4735510a66c54de0ed12881741e27a7e2eb321e77e716834ccf",
-  "docs/01-acesso.html": "1bad1866390568a1c612b2650f4041074e095d29ae330bcc278af035e3038452",
+  "cobertura.json": "0c7bab32d5f636d2e6c2323265abd117da06e1b03cc35b724646a55ad9213171",
+  "desenhos.json": "d7a5e3b74ce9e058b9be40d446961caaae8eec96d4e8a681f24824996abb8f40",
+  "docs/01-acesso.html": "56f3095e19f2fdd19be313a60a37eef3c82c807724c431f280ac93cac841c2a9",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
   "docs/03-fatores-empresa.html": "26dd53ee62d45184234c20fffcae40458733b28544351eb9024ad63794ccc8c3",
   "docs/04-score-contrato.html": "dbb7c86dfa097742ee3363006dd48bb5cd101b47033f400f0952096bf62c7916",
@@ -42,14 +42,15 @@
   "docs/11-tomada-de-contas.html": "2e91f2ddd1d0c6c5ac99fca3b1fad110c12f3d5252c2b61b9604699af29d414a",
   "docs/12-mapa.html": "4c068768ac55327f1f05c51ffd8d6efa902cfa20b77715f890937b0dcc6b30f9",
   "docs/13-dados.html": "032f80fad5c981bc157dd56323c3d8d20908226c2bbf4476ba7c88e52c3614f1",
-  "docs/14-ficha-empresa.html": "c909c145601a9eaf05f522b4278dcac05fb2009579f62c67e8372d206c942a1c",
+  "docs/14-ficha-empresa.html": "4ea3b020453e3c989c53fa4a2473546040fa8ec2a72c75d94f1ecbe6e6d69840",
   "docs/15-busca.html": "12affdd08edcfe4469402811bb09aa1587d170b95a8a409984f558e13cf24ee9",
   "docs/16-pastas.html": "adcc572f7097c5d07c38d701293e7206030a649a18eef98fa9f575241cd2603b",
   "docs/17-coletores.html": "54383a10fb23687e9672ff1cb6e17fca87e3742e57d1fcccdc85070410683ee8",
   "docs/18-medicoes.html": "b26647e1fe197c3f75e8fa499209299dfe13c05fc8f8121c3837ff2847d67896",
   "docs/19-beneficios.html": "0d28b365dd403ad9f2a8897ba6002a868d08afcfa98f6d93aca5a37ea7fa096f",
-  "docs/leia-me.html": "083d759e8078a223b495a6e6a16b915c3b7fb44735bf8d8485ec49404f3a3f48",
-  "indice.json": "1661768c31a3046c216129d0eab4a9ca296ba8349ea278586b2bb5b14f2a9f47",
-  "regras.json": "2d0399e3acb0f76888bbd18fd4d8c7386bc1980780b49c192f1cb98625ea6ed0"
+  "docs/20-inexigibilidade-serie.html": "8b585414874a589df26316be7ac7ad18df2ea2f09df7e3290feaf3c81c13d47b",
+  "docs/leia-me.html": "5f57921b5cbf7f6a00b64fa14382917ca067cc74bc8793ce6403f38b1c992652",
+  "indice.json": "3622aeff3f364e71256eed75c9fd61cc9ac1621ea7d1b89663418ffcac7a374d",
+  "regras.json": "818fbc9d566779e5a67f56dc563852f449fdcf9403bde18ffadb66a5324990b6"
  }
 }

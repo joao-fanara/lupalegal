@@ -49,6 +49,7 @@ $validade = !empty($acesso['expira']) ? date('d/m/Y H:i', (int) strtotime((strin
           ['/painel/beneficios', 'Benefícios fiscais', '/painel/beneficios'],
           ['/painel/prazos', 'Prazos críticos', '/painel/prazos'],
           ['/painel/tomada-de-contas', 'Tomada de contas', '/painel/tomada-de-contas'],
+          ['/painel/inexigibilidade-em-serie', 'Inexigibilidade em série', '/painel/inexigibilidade-em-serie'],
           ['/painel/pncp', 'PNCP', '/painel/pncp'],
       ],
       'Recortes' => [

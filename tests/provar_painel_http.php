@@ -570,6 +570,21 @@ try {
     $pdo->exec("DELETE FROM siga_contrato WHERE codigo IN (98011, 98012)");
     $checa('inexigibilidade: ficha do painel mostra o título com a contagem, as unidades e o texto da CGE; ficha pública não',
         str_contains($inxEmp, 'Contratada por inexigibilidade em 2 unidades') && str_contains($inxEmp, 'UNID X') && str_contains($inxEmp, 'Decreto 50.254') && !str_contains($inxPub, 'por inexigibilidade em'));
+    // Inexigibilidade em série (RF-INX-2): contratos fictícios da ALFA (raiz 29962016) em 2 unidades, 5 mi cada, em 10 dias; ficha e página nova mostram, a pública nunca.
+    $pdo->exec("INSERT INTO siga_contrato (codigo,processo,fornecedor,nome_normalizado,cnpj,valor_total,unidade,data_contratacao,tipo_aquisicao,objeto) VALUES (98021,'SEI-98/021/2025','ALFA SERIE','alfa serie','29962016000167',5000000,'UNID X','2025-03-01','Inexigibilidade','vagas em cursos'),(98022,'SEI-98/022/2025','ALFA SERIE','alfa serie','29962016000167',5000000,'UNID Y','2025-03-10','Inexigibilidade','vagas')");
+    $serEmp = $req('/painel/empresa/29962016', null, $cookie)['corpo'];
+    $serPub = $req('/empresas/29962016000167')['corpo'];
+    $serPg = $req('/painel/inexigibilidade-em-serie?atualizar=1', null, $cookie);
+    $serSem = $req('/painel/inexigibilidade-em-serie');
+    $pdo->exec("DELETE FROM siga_contrato WHERE codigo IN (98021, 98022)");
+    $htmls[] = $serPg['corpo'];
+    $checa('inexigibilidade em série: ficha do painel mostra o alerta (2 unidades, R$ 10.000.000,00, fora do score); ficha pública não',
+        str_contains($serEmp, 'Inexigibilidade em série:') && str_contains($serEmp, '2 unidades em até 180 dias (de 01/03/2025 a 10/03/2025), R$ 10.000.000,00') && str_contains($serEmp, 'fora do score') && !str_contains($serPub, 'Inexigibilidade em série'));
+    $checa('inexigibilidade em série: página nova 200 com sessão, um h1, caption, th scope, link da ficha, menu ativo, sem style/script; sem sessão 403',
+        $serPg['status'] === 200 && substr_count($serPg['corpo'], '<h1') === 1 && str_contains($serPg['corpo'], '<caption>') && str_contains($serPg['corpo'], '<th scope="col">Valor na janela</th>')
+        && str_contains($serPg['corpo'], 'href="/painel/empresa/29962016"') && str_contains($serPg['corpo'], 'R$ 10.000.000,00') && str_contains($serPg['corpo'], 'Indício para verificação, não prova')
+        && preg_match('~<a href="/painel/inexigibilidade-em-serie" aria-current="page">Inexigibilidade em série~', $serPg['corpo']) === 1
+        && !preg_match('/\sstyle\s*=/i', $serPg['corpo']) && !preg_match('~<script(?![^>]*\ssrc=)~i', $serPg['corpo']) && $serSem['status'] === 403);
     $checa('empresa: "N de 100 pontos" com o corte do nível, botão data-imprimir oculto e, se a empresa tem contrato, "Publicação no Diário" ligada a /ato/', preg_match('~<strong>\d+ de 100 pontos</strong> <span class="nivel nivel--(alto|medio|baixo)">.*?\((a partir de 50|de 25 a 49|abaixo de 25|pontuação na faixa alta, sem dois tipos de sinal)\)~s', $emp['corpo']) === 1
         && (str_contains($emp['corpo'], '<button type="button" class="botao" data-imprimir hidden>Imprimir esta ficha</button>') || str_contains($emp['corpo'], '?completa=1">Imprimir esta ficha</a>'))   // I5: o botão vira link quando alguma lista recolhe
         && (!str_contains($emp['corpo'], 'Contrato nº') && !preg_match('~<strong>Contrato ~', $emp['corpo']) || preg_match('~href="/ato/[^"]+">Publicação no Diário</a>~', $emp['corpo']) === 1));

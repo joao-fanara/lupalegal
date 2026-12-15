@@ -2490,18 +2490,119 @@ final class Empresas
     /**
      * Contexto (fora do score): as unidades do Estado que contrataram a raiz por inexigibilidade no SIGA, com contratos, valor e período.
      * null com menos de 2 unidades ou para ente público (natureza 1xxx). Ordenado por valor.
-     * @return ?array{unidades:list<array{unidade:string,n:int,valor:float,de:string,ate:string}>,n:int}
+     * 'serie' (RF-INX-2): a janela de 180 dias com mais unidades, ou null (inclusive para atividade de rotina); 'reforcos' só com série.
+     * @return ?array{unidades:list<array{unidade:string,n:int,valor:float,de:string,ate:string}>,n:int,serie:?array,reforcos:list<string>}
      */
     public static function inexigibilidades(string $raiz): ?array
     {
-        $nat = Banco::valor('SELECT natureza FROM empresa_receita WHERE raiz = ?', [$raiz]);
-        if (self::ehAdministracaoPublica($nat !== null && $nat !== false ? (string)$nat : null)) { return null; }
+        $rec = Banco::um('SELECT natureza, cnae, uf, capital_social FROM empresa_receita WHERE raiz = ?', [$raiz]) ?: [];
+        $nat = isset($rec['natureza']) ? (string)$rec['natureza'] : null;
+        if (self::ehAdministracaoPublica($nat)) { return null; }
         $un = [];
         foreach (Banco::todos("SELECT unidade, COUNT(*) AS n, COALESCE(SUM(valor_total), 0) AS v, MIN(data_contratacao) AS de, MAX(data_contratacao) AS ate FROM siga_contrato WHERE LEFT(cnpj, 8) = ? AND tipo_aquisicao LIKE '%nexigib%' AND "
             . self::sigaValido() . ' GROUP BY unidade ORDER BY v DESC, unidade', [$raiz]) as $x) {
             $un[] = ['unidade' => (string)$x['unidade'], 'n' => (int)$x['n'], 'valor' => (float)$x['v'], 'de' => (string)$x['de'], 'ate' => (string)$x['ate']];
         }
-        return count($un) < 2 ? null : ['unidades' => $un, 'n' => count($un)];
+        if (count($un) < 2) { return null; }
+        $serie = null; $reforcos = [];
+        if (!self::rotinaInexigibilidade($nat, isset($rec['cnae']) ? (string)$rec['cnae'] : null)) {
+            $linhas = Banco::todos("SELECT unidade, data_contratacao AS data, valor_total AS valor, objeto FROM siga_contrato WHERE LEFT(cnpj, 8) = ? AND tipo_aquisicao LIKE '%nexigib%' AND "
+                . self::sigaValido(), [$raiz]);
+            [$serie, $reforcos] = self::serieEReforcos($linhas, $rec);
+        }
+        return ['unidades' => $un, 'n' => count($un), 'serie' => $serie, 'reforcos' => $reforcos];
+    }
+
+    /** Série e reforços de uma raiz, das linhas (unidade, data, valor, objeto) e do cadastro da Receita. @return array{0:?array,1:list<string>} */
+    private static function serieEReforcos(array $linhas, array $rec): array
+    {
+        $contratos = []; $maior = 0.0; $objetos = '';
+        foreach ($linhas as $l) {
+            $v = (float)($l['valor'] ?? 0);
+            $contratos[] = ['unidade' => (string)$l['unidade'], 'data' => (string)$l['data'], 'valor' => $v];
+            $maior = max($maior, $v); $objetos .= ' ' . (string)($l['objeto'] ?? '');
+        }
+        $serie = self::serieInexigibilidade($contratos);
+        if ($serie === null) { return [null, []]; }
+        return [$serie, self::reforcosInexigibilidade(isset($rec['cnae']) ? (string)$rec['cnae'] : null, isset($rec['uf']) ? (string)$rec['uf'] : null,
+            isset($rec['capital_social']) ? (float)$rec['capital_social'] : null, isset($rec['natureza']) ? (string)$rec['natureza'] : null, $maior, $objetos)];
+    }
+
+    /**
+     * Inexigibilidade em série (RF-INX-2, contexto fora do score): a janela de $dias dias (a partir de cada contrato, inclusive) com mais unidades distintas;
+     * empate, maior valor. null com menos de 2 unidades ou valor abaixo de $minimo. Puro. Cada contrato: ['unidade', 'data' AAAA-MM-DD, 'valor'].
+     * @return ?array{unidades:int,contratos:int,valor:float,de:string,ate:string}
+     */
+    public static function serieInexigibilidade(array $contratos, int $dias = 180, float $minimo = 5_000_000): ?array
+    {
+        $melhor = null;
+        foreach ($contratos as $ini) {
+            $limite = date('Y-m-d', strtotime($ini['data'] . " +$dias days"));
+            $un = []; $n = 0; $valor = 0.0; $de = $ate = $ini['data'];
+            foreach ($contratos as $c) {
+                if ($c['data'] < $ini['data'] || $c['data'] > $limite) { continue; }
+                $un[$c['unidade']] = true; $n++; $valor += (float)$c['valor'];
+                $ate = max($ate, $c['data']);
+            }
+            $valor = round($valor, 2);
+            if ($melhor === null || count($un) > $melhor['unidades'] || (count($un) === $melhor['unidades'] && $valor > $melhor['valor'])) {
+                $melhor = ['unidades' => count($un), 'contratos' => $n, 'valor' => $valor, 'de' => $de, 'ate' => $ate];
+            }
+        }
+        return $melhor === null || $melhor['unidades'] < 2 || $melhor['valor'] < $minimo ? null : $melhor;
+    }
+
+    /** Atividade em que contratar por inexigibilidade em vários órgãos é rotina (concessionárias, correios, bancos, administração pública): natureza 1xxx, 2011, 2038 ou CNAE de 35, 36, 37, 38, 53, 61, 64, 65, 66, 84. Puro. */
+    public static function rotinaInexigibilidade(?string $natureza, ?string $cnae): bool
+    {
+        return ($natureza !== null && ($natureza[0] === '1' || in_array($natureza, ['2011', '2038'], true)))
+            || ($cnae !== null && in_array(substr($cnae, 0, 2), ['35', '36', '37', '38', '53', '61', '64', '65', '66', '84'], true));
+    }
+
+    /** Rótulos de reforço da série (contexto para verificação, fora do score). Puro. @return list<string> */
+    public static function reforcosInexigibilidade(?string $cnae, ?string $uf, ?float $capital, ?string $natureza, float $maiorContrato, string $objetos): array
+    {
+        $r = [];
+        if ($cnae !== null && str_starts_with($cnae, '8230')) { $r[] = 'CNAE de eventos (82.30)'; }
+        if (preg_match('/curso|vaga|capacita|treinament|forma[cç][aã]o|itiner/iu', $objetos)) { $r[] = 'objeto de curso ou vaga'; }
+        if (preg_match('/patroc[ií]n|cota|evento|show|festival|feira|congresso|exposi|carnaval/iu', $objetos)) { $r[] = 'objeto de evento ou patrocínio'; }
+        if ($uf !== null && $uf !== '' && $uf !== 'RJ') { $r[] = 'sede fora do RJ'; }
+        if ($natureza !== null && str_starts_with($natureza, '2') && $capital !== null && $capital > 0 && $capital < 0.05 * $maiorContrato) { $r[] = 'capital abaixo de 5% do maior contrato'; }
+        return $r;
+    }
+
+    /**
+     * Todas as raízes com inexigibilidade em série (mesma regra e exclusões da ficha), por valor da janela decrescente, para /painel/inexigibilidade-em-serie.
+     * Uma consulta ao SIGA com a Receita; as apurações no Diário vêm de TomadasContas::contagemPorRaiz (uma consulta). Em cache da versão do score.
+     * @return list<array{raiz:string,nome:string,serie:array,reforcos:list<string>,apuracoes:int}>
+     */
+    public static function inexigibilidadesEmSerie(bool $forcar = false): array
+    {
+        $calcular = static function (): array {
+            $ix = "tipo_aquisicao LIKE '%nexigib%' AND " . self::sigaValido('s.');
+            $porRaiz = [];
+            foreach (Banco::todos('SELECT LEFT(s.cnpj, 8) AS raiz, s.fornecedor, s.unidade, s.data_contratacao AS data, s.valor_total AS valor, s.objeto,'
+                . ' r.razao_social, r.natureza, r.cnae, r.uf, r.capital_social FROM siga_contrato s LEFT JOIN empresa_receita r ON r.raiz = LEFT(s.cnpj, 8)'
+                . " WHERE s.$ix AND LEFT(s.cnpj, 8) IN (SELECT raiz FROM (SELECT LEFT(cnpj, 8) AS raiz FROM siga_contrato s WHERE $ix GROUP BY LEFT(cnpj, 8) HAVING COUNT(DISTINCT unidade) >= 2) q)") as $l) {
+                $porRaiz[$l['raiz']][] = $l;
+            }
+            $lista = [];
+            foreach ($porRaiz as $raiz => $linhas) {
+                $rec = ['natureza' => $linhas[0]['natureza'], 'cnae' => $linhas[0]['cnae'], 'uf' => $linhas[0]['uf'], 'capital_social' => $linhas[0]['capital_social']];
+                if (self::ehAdministracaoPublica($rec['natureza'] !== null ? (string)$rec['natureza'] : null)
+                    || self::rotinaInexigibilidade($rec['natureza'] !== null ? (string)$rec['natureza'] : null, $rec['cnae'] !== null ? (string)$rec['cnae'] : null)) { continue; }
+                [$serie, $reforcos] = self::serieEReforcos($linhas, $rec);
+                if ($serie === null) { continue; }
+                $nome = (string)($linhas[0]['fornecedor'] ?: ($linhas[0]['razao_social'] ?? ''));
+                $lista[] = ['raiz' => (string)$raiz, 'nome' => $nome, 'serie' => $serie, 'reforcos' => $reforcos, 'apuracoes' => 0];
+            }
+            usort($lista, static fn ($a, $b) => $b['serie']['valor'] <=> $a['serie']['valor'] ?: strcmp($a['raiz'], $b['raiz']));
+            $conta = TomadasContas::contagemPorRaiz(array_column($lista, 'raiz'));
+            foreach ($lista as &$item) { $item['apuracoes'] = $conta[$item['raiz']] ?? 0; }
+            return $lista;
+        };
+        if (self::$corte !== null) { return $calcular(); }   // corte: nunca lê nem grava o cache
+        return Interno::emCache('inexserie-' . substr(sha1(self::versaoRiscos() . '|inex-serie-1'), 0, 12), $calcular, $forcar, 'inexserie');
     }
 
     /** Natureza jurídica da Receita: 1xxx é administração pública (Naturezas.zip). Puro. */

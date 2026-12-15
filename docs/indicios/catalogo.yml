@@ -670,3 +670,33 @@ tipologias:
     referencias:
       - {ref: "Lei 14.133/2021, art. 75, VIII (até 1 ano; vedadas prorrogação e recontratação da mesma empresa); Lei 8.666, art. 24, IV (180 dias, vedada a prorrogação)", url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm", grau: lei, conferido: true}
       - {ref: "STF, ADI 6890 (plenário virtual, encerrado em 06/09/2024, rel. Zanin): a vedação de recontratar a mesma empresa só incide pela MESMA situação emergencial com prazo total acima de 1 ano", url: "https://noticias.stf.jus.br/?p=93808", grau: jurisprudencia, conferido: true}
+
+  - id: T24
+    nome: Inexigibilidade em série em vários órgãos
+    roteiro: >-
+      O mesmo fornecedor é contratado sem licitação, por inexigibilidade, por vários órgãos em poucos meses, para serviço que
+      dificilmente é singular (curso on-line, vaga em evento, cota de patrocínio), muitas vezes com preço por unidade diferente de um
+      órgão para outro.
+    sinais:
+      - inexigibilidade em 2 ou mais unidades em até 180 dias, somando R$ 5 milhões ou mais
+      - CNAE de eventos, objeto de curso ou evento, sede fora do RJ, capital baixo (reforços, sem peso)
+    dados:
+      - {dado: modalidade, unidade, data e valor, onde: SIGA, no_portal: sim}
+      - {dado: CNAE, UF e capital, onde: Receita, no_portal: sim}
+      - {dado: quantidade de vagas ou cotas (preço por unidade), onde: Diário (texto do despacho), no_portal: nao}
+    regra: >-
+      Portal (desde 15/12/2026, contexto fora do score): janela de 180 dias, 2 ou mais unidades, R$ 5 milhões ou mais, sem ente
+      público, estatal ou CNAE de serviço regulado (35, 36, 37, 38, 53, 61, 64, 65, 66, 84).
+    falsos_positivos:
+      - software de fabricante com exclusividade real (licença, suporte)
+      - entidade cultural ou esportiva que é a única organizadora do evento patrocinado
+      - hospital ou clínica credenciada
+    evidencia: auditoria
+    validacao: fraca
+    fatores: []
+    situacao: parcial
+    referencias:
+      - {ref: "CGE-RJ, ação coordenada de 2026 (Decreto 50.254): inviabilidade de competição frágil em ~17 relatórios; mesmo evento com valores diferentes em órgãos diferentes", url: null, grau: auditoria, conferido: true}
+      - {ref: "Resolução SEGOV 206/2026 e Resolução SETRAB 1086/2026 (DOERJ 15/12 e 07/12/2026): tomadas de contas sobre a Empresa A", url: null, grau: auditoria, conferido: true}
+    nota: >-
+      Medição e validação em docs/indicios/casos/empresa_a.md. Pega Empresa A, Empresa B e Empresa E; a Empresa F só com janela de 365 dias.

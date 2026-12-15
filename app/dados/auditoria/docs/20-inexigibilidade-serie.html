@@ -1,0 +1,14 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>app/Empresas.php</code> (<code>inexigibilidades</code>, <code>serieInexigibilidade</code>, <code>rotinaInexigibilidade</code>, <code>reforcosInexigibilidade</code>, <code>inexigibilidadesEmSerie</code>). Tela: <code>/painel/inexigibilidade-em-serie</code>; o alerta também aparece na ficha da empresa (<a href="/painel/auditoria?doc=14-ficha-empresa">14</a>).
+É <strong>contexto para verificação, fora do score</strong>: não pontua e não é prova de irregularidade. Nunca vai à ficha pública nem ao site público.
+Cada <code>[INX-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/20-inexigibilidade-serie-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/20-inexigibilidade-serie-1.svg" alt="Fluxograma 1 de 20 · Inexigibilidade em série" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/20-inexigibilidade-serie-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    C([&quot;Contratos por inexigibilidade da raiz no SIGA&lt;br/&gt;(linhas válidas: com data e unidade, sem cancelado ou rejeitado)&quot;]) --&gt; R{&quot;Ente público ou atividade de rotina?&lt;br/&gt;(natureza 1xxx, 2011, 2038; CNAE 35, 36, 37, 38, 53, 61, 64, 65, 66, 84) [INX-02]&quot;}
+    R -- sim --&gt; X[&quot;Sem série&quot;]
+    R -- não --&gt; J[&quot;Para cada contrato como início, janela de 180 dias (inclusive);&lt;br/&gt;vale a de mais unidades distintas, empate pelo maior valor [INX-01]&quot;]
+    J --&gt; M{&quot;2 unidades ou mais&lt;br/&gt;e R$ 5 milhões ou mais na janela?&quot;}
+    M -- não --&gt; X
+    M -- sim --&gt; S[&quot;Série: unidades, contratos, valor e período&quot;]
+    S --&gt; F[&quot;Reforços [INX-03]: CNAE de eventos, objeto de curso ou vaga,&lt;br/&gt;objeto de evento ou patrocínio, sede fora do RJ,&lt;br/&gt;capital abaixo de 5% do maior contrato&quot;]
+    S --&gt; L[&quot;Lista /painel/inexigibilidade-em-serie [INX-04]:&lt;br/&gt;por valor da janela, com as apurações no Diário&quot;]
+    S --&gt; A[&quot;Alerta na ficha do painel, antes da tabela de unidades [FIC-24]&quot;]</code></pre></details></figure>

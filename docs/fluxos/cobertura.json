@@ -134,6 +134,14 @@
     "FIC-24"
    ]
   },
+  "Empresas::inexigibilidadesEmSerie": {
+   "regras": [
+    "INX-01",
+    "INX-02",
+    "INX-03",
+    "INX-04"
+   ]
+  },
   "Empresas::leituraSancaoAssinatura": {
    "apresentacao": "ordena as datas já usadas pelo fator sancionada_na_assinatura e escreve a leitura (RF-NAR-1); não decide nem pontua"
   },

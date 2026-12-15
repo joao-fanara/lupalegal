@@ -297,6 +297,8 @@ try {
         ver('painel/sancionados', $dados);
     } elseif ($caminho === '/painel/tomada-de-contas') {
         ver('painel/tomada-de-contas', $dados);
+    } elseif ($caminho === '/painel/inexigibilidade-em-serie') {
+        ver('painel/inexigibilidade-em-serie', $dados);
     } elseif ($caminho === '/painel/tcerj') {
         ver('painel/tcerj', $dados);
     } elseif ($caminho === '/painel/beneficios') {

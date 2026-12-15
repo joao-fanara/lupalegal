@@ -289,4 +289,34 @@ final class TomadasContas
         }
         return $saida;
     }
+
+    /**
+     * Quantas matérias de tomada de contas citam cada raiz (a mesma regra de `daEmpresa`, sem o limite), numa consulta só: para listas com muitas empresas.
+     * @param list<string> $raizes
+     * @return array<string,int>  raiz => matérias (só as com pelo menos uma)
+     */
+    public static function contagemPorRaiz(array $raizes): array
+    {
+        $alvo = array_flip(array_filter($raizes, static fn ($r) => preg_match('/^\d{8}$/D', (string) $r) === 1));
+        if (!$alvo) {
+            return [];
+        }
+        $saida = [];
+        foreach (Banco::todos('SELECT SUBSTRING(c.texto, 1, 4000) AS texto FROM ato_corpo c WHERE MATCH(c.texto) AGAINST (:t IN BOOLEAN MODE)', ['t' => self::BUSCA]) as $l) {
+            if (!preg_match_all(self::CNPJ_RE, (string) $l['texto'], $m, PREG_SET_ORDER)) {
+                continue;
+            }
+            $citadas = [];
+            foreach ($m as $cnpj) {
+                $dig = $cnpj[1] . $cnpj[2] . $cnpj[3] . $cnpj[4] . $cnpj[5];
+                if (isset($alvo[substr($dig, 0, 8)])) {
+                    $citadas[substr($dig, 0, 8)] = true;
+                }
+            }
+            foreach ($citadas as $r => $_) {
+                $saida[$r] = ($saida[$r] ?? 0) + 1;
+            }
+        }
+        return $saida;
+    }
 }

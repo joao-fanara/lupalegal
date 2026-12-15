@@ -575,3 +575,19 @@ O painel por link tem domínio próprio, mas não código nem banco próprios (a
 AD-BEN-6 (P1) — a extração usa a edição completa de outubro de 2026. Os dois importadores substituem quatro tabelas em transações separadas. Conferir cobertura e garantir reversão antes da troca. Arquivos pessoais permanecem fora do Git.
 
 AD-BEN-7 (P1) — a carga periódica dos benefícios roda no `doerj_cron.py` depois da confirmação de CNPJ, via `tools/doerj_beneficios.py --trabalho ...`: baixa e carrega SEFAZ-RJ e CODIN; se uma fonte falha, avisa, mantém os dados anteriores e não derruba o cron. A CODIN está agendada; a SEFAZ-RJ devolve desafio de navegador no servidor e depende de execução local com `--navegador`. O carregador local (`receita_vinculos.py`) e o `doerj_vinculos.py` mascararam CPF na razão social (211 ocorrências na carga de 15/12/2026). A carga local gerou 22.792 empresas com matriz, 6.957 vínculos e 11.518 detalhes, e foi enviada em 15/12/2026: `empresa_receita`/`empresa_vinculo`/`empresa_vinculo_detalhe` com esses totais, edição 2026-10; os 1.706 raízes de benefício estão no cadastro. A ficha restrita da raiz 00074569 (só de benefício) abriu 200 com a seção, o nó no grafo e o nó no JSON; o acesso temporário foi revogado. O SSH da HostGator ficou bloqueado por algumas horas após várias conexões e voltou às 12:24.
+
+## Inexigibilidade em série — 15/12/2026
+
+AD-INX-1 — contexto, não fator. O sinal pega 3 dos 4 casos de sobrepreço da ação coordenada da CGE (Empresa A, Empresa B, Empresa E), mas foi
+escolhido olhando a Empresa A, e o rótulo disponível no Diário (apuração posterior citando o CNPJ) mostrou-se sujo demais para medir
+precisão: dos 7 positivos da série, 5 eram ruído. Por isso entra como alerta para leitura humana (36 fornecedores em 15/12/2026), sem
+peso. Virar fator exige rótulo melhor (lista de processos da ação coordenada) ou leitura da lista.
+
+AD-INX-2 — a janela é calculada sobre `siga_contrato` (`tipo_aquisicao LIKE '%nexigib%'`, `sigaValido`), por função pura que recebe os
+contratos (unidade, data, valor) e devolve a melhor janela (mais unidades, depois mais valor). A lista reaproveita o cache da área
+interna (`Interno::emCache`) com a mesma versão do score, e o bloco da ficha reaproveita `Empresas::inexigibilidades`.
+
+AD-INX-3 — o sinal de CNAE é "ramo só no secundário", não "CNAE incompatível": medido em 15/12/2026, o incompatível com secundários
+não marca nenhum dos três casos e marca 29 pares quase todos de ruído; o "só secundário" marca os três em 102 pares. Classificação do
+objeto por padrão de texto, com divisões CNAE compatíveis por categoria tiradas da distribuição observada no próprio SIGA. Contexto, sem
+peso, pelo mesmo motivo de AD-INX-1. A tabela de CNAEs é só de pessoa jurídica (nenhum dado pessoal).

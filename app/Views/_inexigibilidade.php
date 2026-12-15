@@ -10,6 +10,11 @@ $brl = static fn(float $v): string => 'R$ ' . number_format($v, 2, ',', '.');
 $dia = static fn(string $d): string => date('d/m/Y', (int)strtotime($d));
 ?>
 <section class="painel capacidade" aria-labelledby="<?= e($idInex) ?>"><h2 id="<?= e($idInex) ?>">Contratada por inexigibilidade em <?= (int)$inex['n'] ?> unidades <span class="apoio">(contexto, fora do score)</span></h2>
+<?php if (!empty($inex['serie'])): $sr = $inex['serie']; ?>
+  <div class="aviso"><p><strong>Inexigibilidade em série:</strong> <?= (int)$sr['unidades'] ?> unidades em até 180 dias (de <?= e($dia($sr['de'])) ?> a <?= e($dia($sr['ate'])) ?>), <?= e($brl($sr['valor'])) ?>.
+    <?php if (!empty($inex['reforcos'])): ?>Reforços: <?= e(implode('; ', $inex['reforcos'])) ?>.<?php endif; ?>
+    É contexto para verificação, fora do score, e não prova de irregularidade.</p></div>
+<?php endif; ?>
   <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela">
     <thead><tr><th scope="col">Unidade</th><th scope="col">Contratos</th><th scope="col">Valor</th><th scope="col">Período</th></tr></thead>
     <tbody>
