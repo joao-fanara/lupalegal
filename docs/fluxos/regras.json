@@ -2769,6 +2769,6 @@
   "ancora": "cur.execute(\"UPDATE beneficio_fiscal SET presente=0\")",
   "regra": "Cada carga marca tudo como ausente, faz upsert pelo hash do conteúdo e marca presente = 1 no que veio; não apaga o que sumiu. A planilha da CODIN usa a mesma regra.",
   "efeito": "Rodar de novo não duplica; o histórico de retiradas fica no banco, fora da tela por padrão.",
-  "linha": 176
+  "linha": 177
  }
 ]

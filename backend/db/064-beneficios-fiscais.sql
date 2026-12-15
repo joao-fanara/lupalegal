@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS beneficio_cppde (
   empresa_chave VARCHAR(300) NOT NULL,
   cnpj CHAR(14) DEFAULT NULL COMMENT 'CNPJ do estabelecimento, quando a ligação é unívoca',
   raiz CHAR(8) DEFAULT NULL,
-  cnpj_origem VARCHAR(20) DEFAULT NULL COMMENT 'processo (SEFAZ), nome (SEFAZ) ou nome (Receita); NULL = sem ligação',
+  cnpj_origem VARCHAR(20) DEFAULT NULL COMMENT 'processo, nome_sefaz ou nome_receita; NULL = sem ligação',
   municipio VARCHAR(120) DEFAULT NULL,
   cnae VARCHAR(20) DEFAULT NULL,
   norma VARCHAR(120) NOT NULL COMMENT 'lei ou decreto do benefício, como na planilha',

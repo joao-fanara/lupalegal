@@ -37,6 +37,7 @@ URL_PAGINA = "https://befis-externo.fazenda.rj.gov.br/befis-externo/#/consulta-p
 CAMINHO_PAGINA = "api/consulta-publica/listarBeneficioEmpresaConsultaPublica"
 TAMANHO_PAGINA = 500
 USER_AGENT = "Mozilla/5.0 (compatible; LupaLegal/1.0; consulta publica SEFAZ-RJ)"
+USER_AGENT_NAVEGADOR = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
 
 def texto(valor: Any) -> str:
@@ -236,7 +237,7 @@ def baixar_navegador() -> list[dict]:
         raise RuntimeError("Playwright não está instalado. Instale-o ou use o JSON baixado pelo navegador.") from e
     with sync_playwright() as p:
         navegador = p.chromium.launch(headless=True)
-        contexto = navegador.new_context(locale="pt-BR", user_agent=USER_AGENT)
+        contexto = navegador.new_context(locale="pt-BR", user_agent=USER_AGENT_NAVEGADOR)
         page = contexto.new_page()
         page.goto(URL_PAGINA, timeout=90000, wait_until="domcontentloaded")
         page.wait_for_timeout(5000)
