@@ -1482,7 +1482,7 @@
   "ancora": "executar([\"php\", ferramentas / \"aquecer_interno.php\"]",
   "regra": "Por último, com a edição nova carregada.",
   "efeito": "",
-  "linha": 534
+  "linha": 536
  },
  {
   "id": "FIC-01",

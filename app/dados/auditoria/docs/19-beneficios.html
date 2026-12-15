@@ -1,5 +1,5 @@
 <!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
-<p>Código: <code>app/BeneficiosFiscais.php</code>, <code>app/Views/painel/beneficios.php</code>, <code>app/Views/painel/_beneficios.php</code>, <code>tools/sefaz_beneficios.py</code> e <code>tools/codin_cppde.py</code>. A base é de leitura: não altera score, pesos, fatores, limiares ou regras de casamento.
+<p>Código: <code>app/BeneficiosFiscais.php</code>, <code>app/Views/painel/beneficios.php</code>, <code>app/Views/painel/_beneficios.php</code>, <code>tools/sefaz_beneficios.py</code>, <code>tools/codin_cppde.py</code> e <code>tools/doerj_beneficios.py</code>. A base é de leitura: não altera score, pesos, fatores, limiares ou regras de casamento.
 Cada <code>[BEN-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
 <h2 id="191-a-base-consultavel-painelbeneficios">19.1 A base consultável (<code>/painel/beneficios</code>)</h2>
 <figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/19-beneficios-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/19-beneficios-1.svg" alt="Fluxograma 1 de 19 · Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/19-beneficios-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
@@ -51,3 +51,8 @@ calculados para as contratadas.</p>
     G1 --&gt; G3[&quot;Indeferido e baixado em diligência ficam&lt;br/&gt;na tabela da ficha, fora do grafo&quot;]
     G1 --&gt; E[&quot;JSON/GraphML levam o nó e a aresta&lt;br/&gt;beneficio_fiscal, sem CPF&quot;]</code></pre></details></figure>
 <p>O selo "só nas bases de benefícios" aparece quando não há ficha do Diário, fila do score nem contrato no SIGA. Nesse caso a ficha pode não ter sócio, contrato ou sanção: o quadro societário e os contratos são carregados das contratadas, não de toda empresa que recebe benefício.</p>
+<h2 id="194-carga-periodica">19.4 Carga periódica</h2>
+<p>O <code>doerj_cron.py</code> chama <code>tools/doerj_beneficios.py --trabalho ...</code> depois da confirmação de CNPJ. O wrapper baixa e
+carrega as duas bases; se uma fonte falhar, avisa, mantém os dados anteriores e continua com a outra, sem derrubar o
+cron. A SEFAZ-RJ pode exigir navegador a partir do servidor; nesse caso a carga periódica daquela fonte continua
+dependendo de execução local com <code>--navegador</code>.</p>
