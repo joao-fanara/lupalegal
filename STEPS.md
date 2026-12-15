@@ -296,7 +296,10 @@ vínculos e 11.518 detalhes; sócios (21.288 raízes, 49.868 linhas) conferidos;
 
 **Ajuste de quebra dos itens (15/12/2026).** Com o 15º destino (Alertas de contratação), a barra passou a quebrar os itens dentro de cada grupo: `.cab__nav` fica em `nowrap`, `.cab__grupo` usa `flex: 0 1 auto; min-width: 0`, o `ul` usa `flex-wrap: wrap` e a faixa compacta não fixa mais `nowrap` nos itens. Medido no Chromium em 1480, 1536, 1600, 1680 e 1920 px: os itens ocupam duas linhas por grupo e a página não rola horizontalmente; o botão "Menu" continua abaixo de 1480 px. `tests/provar_menu_painel.php` 21 ok; manual 1.51 regenerado.
 
-**Publicação.** Pendente: o CSS e o manual precisam ir juntos para produção; nada foi enviado ao servidor.
+**Publicação.** Publicado em produção em 15/12/2026 por envio seletivo, junto da lista expansível de caminhos;
+o CSS de produção com os 15 destinos recebeu as regras do menu sem trocar a árvore inteira. O `main` público
+recebeu o ajuste, a regeneração de archify/auditoria e as correções de migração 066 nas provas de contratações;
+`Qualidade` `49673245966` verde.
 
 ## Inexigibilidade em série (caso Empresa A) — 15/12/2026
 
