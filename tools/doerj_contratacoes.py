@@ -203,6 +203,9 @@ def empresas_licitacao(trecho: str) -> list[dict]:
         seguinte = _FAVOR.search(t, m.end())
         janela = t[m.end() + len(nome):(seguinte.start() if seguinte else m.end() + len(nome) + 160)]
         achado = cnpjs(janela[:160])
+        # Quantidade por extenso não é empresa: "contratação direta de 2.158 (duas mil ...)".
+        if not achado and re.match(r'\d[\d.]*\s*\(', nome):
+            continue
         limpo = limpar_nome_empresa(nome)
         if limpo is None and not achado:
             continue

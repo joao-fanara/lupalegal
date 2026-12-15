@@ -2153,7 +2153,7 @@
   "ancora": "achados = cnpjs(partes[pos + len(nome):pos + len(nome) + 200]) if pos >= 0 else []",
   "regra": "No campo PARTES, vale o primeiro CNPJ válido nos 200 caracteres depois do nome da contratada (o anterior costuma ser o do contratante).",
   "efeito": "origem_cnpj = 'texto'.",
-  "linha": 306
+  "linha": 309
  },
  {
   "id": "COL-03",
@@ -2164,7 +2164,7 @@
   "ancora": "if limpo is None and not achados:",
   "regra": "Nome que a limpeza recusa (lixo de leitura) e sem CNPJ depois dele.",
   "efeito": "A linha da empresa não é criada.",
-  "linha": 308
+  "linha": 311
  },
  {
   "id": "COL-04",
@@ -2175,7 +2175,7 @@
   "ancora": "if not tipo_lido or re.search(r'estagio|convenio', normalizar(nome)):",
   "regra": "Só contrato e ata de registro de preços; estágio e convênio ficam fora. Matéria da SECTI ou vinculada: descarta o extrato cujas PARTES citam explicitamente outro órgão.",
   "efeito": "",
-  "linha": 328
+  "linha": 331
  },
  {
   "id": "COL-05",
@@ -2186,7 +2186,7 @@
   "ancora": "'rescisao': bool(re.search(r'rescis|resilicao'",
   "regra": "Título ou objeto com 'rescisão' ou 'resilição'.",
   "efeito": "Base da situação rescindido [CON-04].",
-  "linha": 350
+  "linha": 353
  },
  {
   "id": "COL-06",
@@ -2197,7 +2197,7 @@
   "ancora": "if not re.search(r'prorrog|vigencia|prazo de execucao', normalizar(c.get('OBJETO', ''))):",
   "regra": "O texto do objeto só entra na leitura do prazo se falar de prorrogação, vigência ou prazo de execução.",
   "efeito": "Reajuste e medição no objeto não viram vigência.",
-  "linha": 336
+  "linha": 339
  },
  {
   "id": "COL-07",

@@ -104,8 +104,9 @@ class LicitacaoTest(TestCase):
             with self.subTest(chave=chave):
                 r = licitacao(texto['texto'])
                 self.assertEqual((r['fase'], r['modalidade']), ('inexigibilidade', 'inexigibilidade'))
-                self.assertIn(('EMPRESA A S.A', '11222333000181'),
-                              [(e['nome'].rstrip(')'), e['cnpj']) for e in empresas_licitacao(r['janela'])])
+                lidas = [(e['nome'].rstrip(')'), e['cnpj']) for e in empresas_licitacao(r['janela'])]
+                self.assertIn(('EMPRESA A S.A', '11222333000181'), lidas)
+                self.assertFalse([n for n, c in lidas if c is None and n[0].isdigit()], 'quantidade por extenso lida como empresa')
         r = licitacao('PROCESSO SEI-1/2/2026 - DECLARO a dispensa de licitação para aquisição de papel, em favor da empresa PAPEL LTDA.')
         self.assertEqual(r['fase'], 'dispensa')
         self.assertEqual(licitacao('AUTORIZO a inexigibilidade de licitação para treinamento.')['fase'], 'inexigibilidade')
