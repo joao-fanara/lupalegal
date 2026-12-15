@@ -269,7 +269,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Fornecedores sancionados | `/painel/sancionados` | Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado depois da sanção (Capítulo 24) |
 | Benefícios fiscais e incentivos | `/painel/beneficios` | Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. Sem sessão, não abre (Capítulo 28) |
 | Tomada de contas | `/painel/tomada-de-contas` | O que o Diário publicou sobre tomadas de contas (instauração, especial, comissão, revogação, avisos), com classificação automática, trecho da menção e link para a publicação |
-| Alertas de contratação | `/painel/inexigibilidade-em-serie` | Duas listas de contexto, fora do score: quais empresas várias unidades contrataram por inexigibilidade em até 180 dias, somando R$ 5 milhões ou mais, e quais têm R$ 1 milhão ou mais em contratos de uma atividade que só consta entre os CNAEs secundários (Capítulo 29) |
+| Alertas de contratação | `/painel/inexigibilidade-em-serie` | Listas de contexto, fora do score: quais empresas várias unidades contrataram por inexigibilidade em até 180 dias, somando R$ 5 milhões ou mais, e quais têm R$ 1 milhão ou mais em contratos de uma atividade que só consta entre os CNAEs secundários, além do preço por unidade (Capítulo 29) |
 | Consulta à IA | `/painel/consulta-ia` | O pacote de evidência pseudonimizado para pedir apoio a uma ferramenta de IA (Capítulo 16) |
 | Como funciona | `/painel/como-funciona` | Os pesos, os cortes de risco e o glossário, lidos do próprio código |
 | Manual | `/painel/manual` | Este manual: os conceitos, as fontes e as regras por trás de cada número |
@@ -3476,6 +3476,14 @@ Os reforços são rótulos de contexto (`Empresas::reforcosInexigibilidade`) e n
 **A regra.** Para cada categoria, soma-se o valor. Com **R$ 1 milhão ou mais**, olha-se o CNAE principal: se a divisão (os dois primeiros dígitos) é compatível com a categoria, não há alerta. Se não é, mas **um CNAE secundário** é, o alerta mostra categoria, valor, contratos, o CNAE principal e o secundário que cobre. Se nenhum CNAE cobre, o caso fica de fora: é outro sinal, ainda com muito ruído (medição de 15/12/2026: 29 pares, quase todos erro do padrão de obra, contra 102 do sinal escolhido). Os CNAEs de todos os estabelecimentos vêm dos `Estabelecimentos*.zip` da Receita (tabela `empresa_cnae`, migração 065).
 
 **Limites.** A categoria sai de texto do objeto e pode errar. Ter uma atividade secundária é legal e comum. Validação fraca: três casos, dois da mesma auditoria. Falta datar a entrada do CNAE secundário: se entrou pouco antes do contrato, é adaptação ao edital. Detalhe da medição em `docs/indicios/casos/imprensa-2026-12.md`.
+
+### 29.4 Preço por unidade
+
+**O que é.** Alerta de contexto (RF-PU-1 a RF-PU-6, tipologia T25 do catálogo), fora do score, só no painel. Compara o preço de cada vaga, inscrição, licença e similares nas compras do Estado. A fonte principal são os itens dos contratos do SIGA (quantidade e valor unitário do próprio contrato, com o código do item do catálogo); o que não está lá vem do texto do despacho de dispensa ou inexigibilidade e do extrato do contrato no Diário, e o mesmo contrato conta uma vez, pela primeira fonte que o tiver. O que não é unidade comprada (horas, vagas de garagem, vagas de concurso) e o que for ambíguo ficam de fora.
+
+**A regra.** Há quatro listas. **Salto de preço do mesmo fornecedor:** compra de R$ 1 milhão ou mais com preço por unidade 2 vezes ou mais o menor preço anterior da mesma empresa, no mesmo item (ou na mesma unidade, no Diário), em até 365 dias. **Mesmo preço em fornecedores diferentes:** duas ou mais empresas com o mesmo preço por unidade, ao centavo, em compras de 100 unidades ou mais. **Acima da mediana do Estado:** item do catálogo com 5 ou mais compras no ano, preço 3 vezes ou mais a mediana e excesso de R$ 1 milhão ou mais (fora o que parece caixa contra unidade). **Maiores preços por unidade:** os 30 maiores por unidade no Diário, com a mediana como referência. A ficha da empresa mostra a tabela das compras com a fonte de cada uma e o aviso de salto.
+
+**Limites.** Indício, não acusação: o preço sai de padrões de texto e de itens de catálogo, e objetos diferentes (curso presencial, pacote, ferramenta) custam diferente. Despacho com quebra de página no meio do objeto não é lido.
 
 ## Apêndice A. Tabela-resumo dos pesos
 

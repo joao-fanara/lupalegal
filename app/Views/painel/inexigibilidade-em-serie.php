@@ -1,6 +1,6 @@
 <?php
 /**
- * Alertas de contratação do painel: (1) inexigibilidade em série (RF-INX-2) e (2) contrato fora do ramo principal (RF-INX-4).
+ * Alertas de contratação do painel: (1) inexigibilidade em série (RF-INX-2) e (2) contrato fora do ramo principal (RF-INX-4) e (3) preço por unidade (RF-PU-4).
  * Contexto para verificação, fora do score; nunca na ficha pública.
  * @var array $acesso
  */
@@ -10,13 +10,17 @@ ob_start();
 $atualizar = isset($_GET['atualizar']);
 $lista = Empresas::inexigibilidadesEmSerie($atualizar);
 $fora = Empresas::foraDoRamoLista($atualizar);
+$pu = Empresas::precosUnidadeLista($atualizar);
 $brl = static fn (float $v): string => 'R$ ' . number_format($v, 2, ',', '.');
+$qtd = static fn (array $l, bool $plural = true): string => number_format((int) $l['quantidade'], 0, ',', '.') . ' ' . ($l['fonte'] === 'siga' ? $l['unidade'] . ' (item ' . $l['id_item'] . ')' : Empresas::rotuloUnidade($l['unidade'], $plural));
+$ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contratação ' . e((string) $l['processo'])
+    : '<a href="' . e(portal('/ato/' . rawurlencode((string) $l['ato_id']))) . '">Abrir no Diário</a> (' . ($l['fonte'] === 'extrato' ? 'extrato' : 'despacho') . ')';
 ?>
 <h1 class="titulo">Alertas de contratação</h1>
 <div class="aviso" role="note"><p><strong>Indício para verificação, não prova.</strong> Nada aqui entra no score. Inexigibilidade é legal quando a
   competição é inviável, e uma empresa pode ter mais de uma atividade; confira o processo e a justificativa antes de qualquer conclusão.
   Fonte: Portal de Compras (SIGA), Receita e Diário Oficial.</p></div>
-<nav aria-label="Nesta página"><ul><li><a href="#serie">Inexigibilidade em série (<?= count($lista) ?>)</a></li><li><a href="#fora-do-ramo">Contrato fora do ramo principal (<?= count($fora) ?>)</a></li></ul></nav>
+<nav aria-label="Nesta página"><ul><li><a href="#serie">Inexigibilidade em série (<?= count($lista) ?>)</a></li><li><a href="#fora-do-ramo">Contrato fora do ramo principal (<?= count($fora) ?>)</a></li><li><a href="#preco-unidade">Preço por unidade (<?= count($pu['saltos']) ?> saltos, <?= count($pu['iguais']) ?> preços iguais, <?= count($pu['acima_mediana'] ?? []) ?> acima da mediana)</a></li></ul></nav>
 <section class="painel" aria-labelledby="serie">
 <h2 id="serie">Inexigibilidade em série <span class="apoio">(<?= count($lista) ?>)</span></h2>
 <p class="prosa">Empresas contratadas por inexigibilidade (SIGA) por duas ou mais unidades do Estado em uma janela de até 180 dias,
@@ -62,6 +66,93 @@ $brl = static fn (float $v): string => 'R$ ' . number_format($v, 2, ',', '.');
     </tbody>
   </table></div>
 <?php endif; ?>
+</section>
+<section class="painel" aria-labelledby="preco-unidade">
+<h2 id="preco-unidade">Preço por unidade <span class="apoio">(<?= count($pu['saltos']) ?> saltos, <?= count($pu['iguais']) ?> preços iguais)</span></h2>
+<p class="prosa">Despachos de dispensa e inexigibilidade que informam a quantidade comprada (vagas, inscrições, licenças e similares) e o valor.
+  O preço por unidade é o valor dividido pela quantidade. <strong>É indício, não acusação:</strong> o preço sai do texto do despacho por
+  padrões de texto, o que for ambíguo fica de fora, e objetos diferentes (curso presencial, pacote, ferramenta) têm preços diferentes.
+  Confira o despacho antes de qualquer conclusão. A fonte principal são os itens dos contratos do SIGA (quantidade e valor unitário do contrato, com o código do
+  item do catálogo); o Diário entra para o que não está no SIGA, e o mesmo contrato conta uma vez.</p>
+<h3>Salto de preço do mesmo fornecedor</h3>
+<p class="prosa">Compra de R$ 1 milhão ou mais com preço por unidade 2 vezes ou mais o menor preço anterior da mesma empresa, no mesmo item do SIGA (ou, no Diário, na mesma unidade), em até 365 dias.</p>
+<?php if (!$pu['saltos']): ?>
+  <p>Nenhum salto nos dados carregados.</p>
+<?php else: ?>
+  <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela">
+    <caption>Saltos de preço por unidade, do maior para o menor</caption>
+    <thead><tr><th scope="col">Empresa</th><th scope="col">Data</th><th scope="col">Órgão</th><th scope="col">Quantidade</th><th scope="col">Valor</th><th scope="col">Preço anterior</th><th scope="col">Preço por unidade</th><th scope="col">Vezes</th><th scope="col">Publicação</th></tr></thead>
+    <tbody>
+<?php foreach ($pu['saltos'] as $l): ?>
+      <tr><th scope="row"><a href="/painel/empresa/<?= e(rawurlencode($l['raiz'])) ?>"><?= e($l['nome'] !== '' ? $l['nome'] : $l['raiz']) ?></a></th>
+        <td><?= e(data_br($l['data'])) ?></td><td><?= e((string) ($l['orgao'] ?? '')) ?></td>
+        <td><?= e($qtd($l, (int) $l['quantidade'] !== 1)) ?></td>
+        <td><?= e($brl((float) $l['valor'])) ?></td><td><?= e($brl((float) $l['anterior'])) ?></td><td><?= e($brl((float) $l['preco'])) ?></td>
+        <td><?= e(number_format((float) $l['vezes'], 1, ',', '.')) ?></td>
+        <td><?= $ver($l) ?></td></tr>
+<?php endforeach; ?>
+    </tbody>
+  </table></div>
+<?php endif; ?>
+<h3>Mesmo preço em fornecedores diferentes</h3>
+<p class="prosa">Duas ou mais empresas (raízes de CNPJ diferentes) com o mesmo preço por unidade, ao centavo, em compras de 100 unidades ou mais (mesmo item do SIGA, ou mesma unidade no Diário).</p>
+<?php if (!$pu['iguais']): ?>
+  <p>Nenhum preço igual nos dados carregados.</p>
+<?php else: ?>
+  <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela">
+    <caption>Despachos de fornecedores diferentes com o mesmo preço por unidade</caption>
+    <thead><tr><th scope="col">Preço por unidade</th><th scope="col">Empresa</th><th scope="col">Data</th><th scope="col">Órgão</th><th scope="col">Quantidade</th><th scope="col">Valor</th><th scope="col">Publicação</th></tr></thead>
+    <tbody>
+<?php foreach ($pu['iguais'] as $grupo): foreach ($grupo as $l): ?>
+      <tr><th scope="row"><?= e($brl((float) $l['preco'])) ?> por <?= e($l['fonte'] === 'siga' ? 'unidade do item ' . $l['id_item'] : Empresas::rotuloUnidade($l['unidade'])) ?></th>
+        <td><a href="/painel/empresa/<?= e(rawurlencode($l['raiz'])) ?>"><?= e($l['nome'] !== '' ? $l['nome'] : $l['raiz']) ?></a></td>
+        <td><?= e(data_br($l['data'])) ?></td><td><?= e((string) ($l['orgao'] ?? '')) ?></td>
+        <td><?= e($qtd($l)) ?></td>
+        <td><?= e($brl((float) $l['valor'])) ?></td>
+        <td><?= $ver($l) ?></td></tr>
+<?php endforeach; endforeach; ?>
+    </tbody>
+  </table></div>
+<?php endif; ?>
+<h3>Acima da mediana do Estado</h3>
+<p class="prosa">Itens do catálogo do SIGA com 5 ou mais compras no ano em que uma compra pagou 3 vezes ou mais a mediana do Estado, com excesso (diferença para a mediana vezes a quantidade) de R$ 1 milhão ou mais.
+  Ficam de fora os preços a 10, 100 ou 1.000 vezes a mediana, que costumam ser caixa contra unidade. Os 50 maiores excessos.</p>
+<?php if (empty($pu['acima_mediana'])): ?>
+  <p>Nenhum item acima da mediana nos dados carregados.</p>
+<?php else: ?>
+  <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela">
+    <caption>Itens do SIGA pagos acima da mediana do Estado, do maior excesso para o menor</caption>
+    <thead><tr><th scope="col">Empresa</th><th scope="col">Item</th><th scope="col">Data</th><th scope="col">Órgão</th><th scope="col">Quantidade</th><th scope="col">Preço pago</th><th scope="col">Mediana</th><th scope="col">Vezes a mediana</th><th scope="col">Excesso</th></tr></thead>
+    <tbody>
+<?php foreach ($pu['acima_mediana'] as $l): ?>
+      <tr><th scope="row"><a href="/painel/empresa/<?= e(rawurlencode($l['raiz'])) ?>"><?= e($l['nome'] !== '' ? $l['nome'] : $l['raiz']) ?></a></th>
+        <td><?= (int) $l['id_item'] ?>: <?= e(mb_substr((string) $l['descricao'], 0, 100)) ?></td><td><?= e(data_br($l['data'])) ?></td><td><?= e((string) ($l['orgao'] ?? '')) ?></td>
+        <td><?= e(number_format((float) $l['quantidade'], 0, ',', '.')) ?></td><td><?= e($brl((float) $l['preco'])) ?></td><td><?= e($brl((float) $l['mediana'])) ?></td>
+        <td><?= e(number_format((float) $l['razao'], 1, ',', '.')) ?></td><td><?= e($brl((float) $l['excesso'])) ?></td></tr>
+<?php endforeach; ?>
+    </tbody>
+  </table></div>
+<?php endif; ?>
+<h3>Maiores preços por unidade</h3>
+<p class="prosa">Os 30 maiores preços por unidade nos despachos e extratos do Diário de 100 unidades ou mais, por unidade, com a mediana de todos eles como referência.</p>
+<?php if (!$pu['maiores']): ?>
+  <p>Nenhum despacho com quantidade de 100 unidades ou mais nos dados carregados.</p>
+<?php else: foreach ($pu['maiores'] as $un => $m): ?>
+  <h4><?= e(ucfirst(Empresas::rotuloUnidade((string) $un, true))) ?> <span class="apoio">(mediana <?= e($brl((float) $m['mediana'])) ?> por <?= e(Empresas::rotuloUnidade((string) $un)) ?>, <?= (int) $m['n'] ?> despachos)</span></h4>
+  <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela">
+    <caption>Maiores preços por <?= e(Empresas::rotuloUnidade((string) $un)) ?>, do maior para o menor</caption>
+    <thead><tr><th scope="col">Empresa</th><th scope="col">Data</th><th scope="col">Órgão</th><th scope="col">Quantidade</th><th scope="col">Valor</th><th scope="col">Preço por unidade</th><th scope="col">Publicação</th></tr></thead>
+    <tbody>
+<?php foreach ($m['linhas'] as $l): ?>
+      <tr><th scope="row"><a href="/painel/empresa/<?= e(rawurlencode($l['raiz'])) ?>"><?= e($l['nome'] !== '' ? $l['nome'] : $l['raiz']) ?></a></th>
+        <td><?= e(data_br($l['data'])) ?></td><td><?= e((string) ($l['orgao'] ?? '')) ?></td>
+        <td><?= e(number_format((int) $l['quantidade'], 0, ',', '.')) ?></td>
+        <td><?= e($brl((float) $l['valor'])) ?></td><td><?= e($brl((float) $l['preco'])) ?></td>
+        <td><?= $ver($l) ?></td></tr>
+<?php endforeach; ?>
+    </tbody>
+  </table></div>
+<?php endforeach; endif; ?>
 </section>
 <?php
 $conteudo = ob_get_clean();

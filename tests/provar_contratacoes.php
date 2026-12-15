@@ -1792,6 +1792,66 @@ $fl = array_values(array_filter(Empresas::foraDoRamoLista(true), static fn ($x) 
 checa('lista: só a Empresa A fictícia, com nome e modalidades', [array_column($fl, 'raiz'), $fl[0]['modalidades'] ?? null, $fl[0]['nome'] ?? null], [['74100001'], ['Inexigibilidade' => 2], 'Empresa A TESTE']);
 checa('reforço da série: a lista de inexigibilidades marca "ramo do contrato só em CNAE secundário" na Empresa A fictícia', in_array('ramo do contrato só em CNAE secundário', Empresas::inexigibilidades('74100001')['reforcos'] ?? [], true), true);
 checa('reforço da série: a lista em cache também', in_array('ramo do contrato só em CNAE secundário', array_values(array_filter(Empresas::inexigibilidadesEmSerie(true), static fn ($x) => $x['raiz'] === '74100001'))[0]['reforcos'] ?? [], true), true);
+// Preço por unidade (RF-PU-1..4): linhas sintéticas (Empresa A: 6.000 vagas por R$ 12.690.000 em 2025-12-11 e 2.158 por R$ 19.994.560 em 2026-02-26; dois fornecedores com 7.200 inscrições por R$ 6.120.000).
+$pl = static fn (string $raiz, string $ato, string $data, int $q, string $un, float $v) => ['raiz' => $raiz, 'nome' => 'N' . $raiz, 'ato_id' => $ato, 'data' => $data, 'orgao' => 'SEGOV', 'fase' => 'inexigibilidade', 'quantidade' => $q, 'unidade' => $un, 'valor' => $v];
+$pu = Empresas::alertasPrecoUnidade([$pl('74300001', 'pu-b', '2026-02-26', 2158, 'vaga', 19994560.0), $pl('74300001', 'pu-a', '2025-12-11', 6000, 'vaga', 12690000.0),
+    $pl('74300002', 'pu-c', '2026-03-01', 7200, 'inscricao', 6120000.0), $pl('74300003', 'pu-d', '2026-03-02', 7200, 'inscricao', 6120000.0), $pl('74300004', 'pu-e', '2026-03-03', 50, 'vaga', 1500000.0)]);
+checa('preço por unidade: salto da Empresa A (2.115 para 9.265,32, 4,38 vezes) e só ele', [count($pu['saltos']), $pu['saltos'][0]['ato_id'] ?? null, $pu['saltos'][0]['anterior'] ?? null, $pu['saltos'][0]['preco'] ?? null, $pu['saltos'][0]['vezes'] ?? null], [1, 'pu-b', 2115.0, 9265.32, 4.38]);
+checa('preço por unidade: dois fornecedores com 7.200 inscrições por R$ 6.120.000 dão o preço igual 850,00; a Empresa A (um fornecedor) e 50 vagas não', [count($pu['iguais']), array_column($pu['iguais'][0] ?? [], 'raiz'), $pu['iguais'][0][0]['preco'] ?? null], [1, ['74300002', '74300003'], 850.0]);
+checa('preço por unidade: maiores por unidade só com 100 ou mais e mediana (vaga: 2.115 e 9.265,32 -> 5.690,16)', [array_keys($pu['maiores']), $pu['maiores']['vaga']['mediana'] ?? null, $pu['maiores']['vaga']['n'] ?? null, $pu['maiores']['inscricao']['mediana'] ?? null], [['inscricao', 'vaga'], 5690.16, 2, 850.0]);
+checa('preço por unidade: salto só na mesma unidade, com 365 dias e valor de R$ 1 milhão; abaixo disso não',
+    [count(Empresas::alertasPrecoUnidade([$pl('7', 'a', '2025-01-01', 100, 'vaga', 100000.0), $pl('7', 'b', '2025-06-01', 100, 'inscricao', 5000000.0)])['saltos']),
+     count(Empresas::alertasPrecoUnidade([$pl('7', 'a', '2024-01-01', 100, 'vaga', 100000.0), $pl('7', 'b', '2025-06-01', 100, 'vaga', 5000000.0)])['saltos']),
+     count(Empresas::alertasPrecoUnidade([$pl('7', 'a', '2025-01-01', 100, 'vaga', 100000.0), $pl('7', 'b', '2025-06-01', 100, 'vaga', 900000.0)])['saltos']),
+     count(Empresas::alertasPrecoUnidade([$pl('7', 'a', '2025-01-01', 100, 'vaga', 100000.0), $pl('7', 'b', '2025-06-01', 100, 'vaga', 5000000.0)])['saltos'])], [0, 0, 0, 1]);
+Banco::pdo()->exec("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,razao_social) VALUES ('74300001','2000-01-01','Ativa','SP','2026-10','2054','Empresa A PU TESTE')");
+foreach ([['pu-1', '2025-12-11', 6000, 12690000.00, 'dispensa'], ['pu-2', '2026-02-26', 2158, 19994560.00, 'inexigibilidade']] as [$id, $dt, $q, $v, $fase]) {
+    ato($id, $dt);
+    Banco::pdo()->prepare('INSERT INTO licitacao_publicacao (ato_id,fase,trecho,quantidade,unidade,valor) VALUES (?,?,?,?,?,?)')->execute([$id, $fase, 'Trecho fictício', $q, 'vaga', $v]);
+    Banco::pdo()->prepare("INSERT INTO contratacao_empresa (ato_id,fonte,ordem,papel,nome,nome_normalizado,cnpj) VALUES (?,'licitacao',0,'favorecida','Empresa A PU TESTE','empresa_a pu teste','74300001000100')")->execute([$id]);
+}
+// Extratos (RF-PU-5): o do mesmo processo do despacho (formato SEI diferente) é descartado; o de outro processo entra com fonte 'extrato'.
+foreach ([['pu-3', '2026-03-10', 'SEI-260001/000009/2026'], ['pu-4', '2026-03-11', 'SEI-260001/000001/2026']] as [$id, $dt, $proc]) {
+    ato($id, $dt);
+    Banco::pdo()->prepare("INSERT INTO contratacao_instrumento (ato_id,ordem,tipo,instrumento,como,processo,quantidade,unidade,valor_num) VALUES (?,0,'contrato','Contrato nº 1/2026','x',?,300,'vaga',600000)")->execute([$id, $proc]);
+    Banco::pdo()->prepare("INSERT INTO contratacao_empresa (ato_id,fonte,ordem,papel,nome,nome_normalizado,cnpj) VALUES (?,'instrumento',0,'contratada','Empresa A PU TESTE','empresa_a pu teste','74300001000100')")->execute([$id]);
+}
+Banco::pdo()->exec("UPDATE licitacao_publicacao SET processo = 'SEI-260001/000001/2026' WHERE ato_id = 'pu-2'");
+$fp = Empresas::precosUnidade('74300001');
+checa('extrato: o de processo já com despacho (pu-4) cai; o de outro processo (pu-3) entra com fonte extrato e preço 2.000,00', [array_column($fp['linhas'] ?? [], 'ato_id'), array_column($fp['linhas'] ?? [], 'fonte'), $fp['linhas'][2]['preco'] ?? null],
+    [['pu-1', 'pu-2', 'pu-3'], ['despacho', 'despacho', 'extrato'], 2000.0]);
+checa('ficha: três linhas (2 despachos e 1 extrato) do mais antigo ao mais novo, preços 2.115,00 e 9.265,32 e o salto só na segunda; raiz sem despacho devolve null', [array_column($fp['linhas'] ?? [], 'ato_id'), array_column($fp['linhas'] ?? [], 'preco'), array_column($fp['linhas'] ?? [], 'salto'), Empresas::precosUnidade('74399999')], [['pu-1', 'pu-2', 'pu-3'], [2115.0, 9265.32, 2000.0], [false, true, false], null]);
+checa('lista: a raiz da Empresa A fictícia aparece nos saltos', array_column(array_filter(Empresas::precosUnidadeLista(true)['saltos'], static fn ($x) => $x['raiz'] === '74300001'), 'ato_id'), ['pu-2']);
+Banco::pdo()->exec("DELETE FROM atos WHERE id LIKE 'pu-%'");
+Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7430%'");
+// Itens do SIGA (RF-PU-6, AD-PU-2): Empresa A item 73478 (6.000 a 2.115 e 2.158 a 9.265,3198), Empresa B e Empresa D item 92401 (7.200 a 850), raízes 7431xxxx.
+foreach ([[97601, '2025010381', '7431000100', '2025-12-11', 12690000.00, '2600010002025'], [97602, '2026001271', '7431000100', '2026-02-26', 19994560.00, '2600010002026'],
+          [97603, '2024006295', '7432000100', '2024-08-01', 6120000.00, '2600010003024'], [97604, '2025004505', '7433000100', '2025-06-10', 6120000.00, '2600010004025']] as [$cod, $ctr, $cnpj, $dt, $val, $pd]) {
+    Banco::pdo()->prepare("INSERT INTO siga_contrato (codigo,contratacao,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total,tipo_aquisicao) VALUES (?,?,?,'SEGOV','FORN SIGA','forn siga',?,'Ativo',?,?,'Inexigibilidade')")->execute([$cod, $ctr, $pd, $cnpj . '00', $dt, $val]);
+}
+foreach ([['2025010381', 73478, 'VAGA EM CURSO Unidade: VAGA', 6000, 2115], ['2026001271', 73478, 'VAGA EM CURSO Unidade: VAGA', 2158, 9265.3198], ['2024006295', 92401, 'INSCRICAO EM SEMINARIO', 7200, 850], ['2025004505', 92401, 'INSCRICAO EM SEMINARIO', 7200, 850]] as [$ctr, $it, $ds, $q, $vu]) {
+    Banco::pdo()->prepare('INSERT INTO siga_item (contratacao,id_item,descricao,qtde,vl_unit) VALUES (?,?,?,?,?)')->execute([$ctr, $it, $ds, $q, $vu]);
+}
+// Despacho do Diário do mesmo contrato da Empresa A (mesmo valor, 2 dias depois) cai; despacho de outro contrato (R$ 500 mil, mesma raiz) fica.
+foreach ([['pu2-1', '2025-12-13', 'SEI-999/001/2025', 12690000.00, 6000], ['pu2-2', '2026-04-01', 'SEI-999/002/2026', 500000.00, 250]] as [$id, $dt, $proc, $v, $q]) {
+    ato($id, $dt);
+    Banco::pdo()->prepare('INSERT INTO licitacao_publicacao (ato_id,fase,trecho,processo,quantidade,unidade,valor) VALUES (?,?,?,?,?,?,?)')->execute([$id, 'inexigibilidade', 'Trecho fictício', $proc, $q, 'vaga', $v]);
+    Banco::pdo()->prepare("INSERT INTO contratacao_empresa (ato_id,fonte,ordem,papel,nome,nome_normalizado,cnpj) VALUES (?,'licitacao',0,'favorecida','Empresa A SIGA','empresa_a siga','74310001000100')")->execute([$id]);
+}
+$fs = Empresas::precosUnidade('74310001');
+checa('siga: a ficha da Empresa A tem 2 itens do SIGA e o despacho de outro contrato; o do mesmo contrato (mesmo valor em 30 dias) foi descartado', [array_column($fs['linhas'] ?? [], 'ato_id'), array_column($fs['linhas'] ?? [], 'fonte')], [['siga-' . Banco::valor("SELECT id FROM siga_item WHERE contratacao = '2025010381'"), 'siga-' . Banco::valor("SELECT id FROM siga_item WHERE contratacao = '2026001271'"), 'pu2-2'], ['siga', 'siga', 'despacho']]);
+checa('siga: salto Empresa A pelo item 73478, de 2.115,00 a 9.265,32, 4,38 vezes, fonte siga; a unidade vem de "Unidade: VAGA"', [$fs['saltos'][0]['fonte'] ?? null, $fs['saltos'][0]['anterior'] ?? null, $fs['saltos'][0]['preco'] ?? null, $fs['saltos'][0]['vezes'] ?? null, $fs['saltos'][0]['unidade'] ?? null], ['siga', 2115.0, 9265.32, 4.38, 'vaga']);
+$lp = Empresas::precosUnidadeLista(true);
+$ig = array_values(array_filter($lp['iguais'], static fn ($g) => ($g[0]['chave'] ?? '') === 'item:92401'));
+checa('siga: Empresa B e Empresa D têm o preço igual 850,00 no item 92401, raízes diferentes', [count($ig), array_column($ig[0] ?? [], 'raiz'), $ig[0][0]['preco'] ?? null], [1, ['74320001', '74330001'], 850.0]);
+Banco::pdo()->exec("INSERT INTO siga_item_preco (item_id,contratacao,id_item,ano,vl_unit,mediana,n_compras,razao,excesso,suspeita_unidade) SELECT id,contratacao,id_item,2025,vl_unit,100,6,4.00,2000000,0 FROM siga_item WHERE contratacao = '2025004505'");
+Banco::pdo()->exec("INSERT INTO siga_item_preco (item_id,contratacao,id_item,ano,vl_unit,mediana,n_compras,razao,excesso,suspeita_unidade) SELECT id,contratacao,id_item,2024,vl_unit,85,6,10.00,2000000,1 FROM siga_item WHERE contratacao = '2024006295'");
+$lp = Empresas::precosUnidadeLista(true);
+checa('siga: "acima da mediana" lista só o de razão 4 sem suspeita de unidade (o de razão 10 é caixa x unidade)', array_column($lp['acima_mediana'] ?? [], 'razao'), ['4.00']);
+Banco::pdo()->exec("DELETE FROM siga_item_preco WHERE id_item = 92401");
+Banco::pdo()->exec("DELETE FROM siga_item WHERE id_item IN (73478, 92401)");
+Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '743%'");
+Banco::pdo()->exec("DELETE FROM atos WHERE id LIKE 'pu2-%'");
 Banco::pdo()->exec("DELETE FROM empresa_cnae WHERE raiz LIKE '7410%'");
 Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7410%'");
 Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7410%'");

@@ -136,6 +136,7 @@ class PipelineTest(TestCase):
                 "doerj_prazos.py",
                 "doerj_contratacoes.py",
                 "doerj_siga.py",
+                "doerj_siga_itens.py",
                 "doerj_siga_licitacoes.py",
                 "doerj_siga_lances.py",
                 "doerj_confirmar_cnpj.py",
@@ -174,6 +175,7 @@ class PipelineTest(TestCase):
         # SIGA: baixa as extrações do dia na pasta de trabalho; se o site falhar, mantém os dados anteriores.
         self.assertEqual(comandos["doerj_siga.py"], ["--carregar", "--trabalho", str(contexto.trabalho / "siga")])
         # Licitações e participantes do SIGA: carga em fatias, que só roda se a última tem 6 dias ou mais.
+        self.assertEqual(comandos["doerj_siga_itens.py"], ["--carregar", "--zip", str(contexto.trabalho / "siga" / "CONTRATOS.zip")])
         self.assertEqual(comandos["doerj_siga_licitacoes.py"], ["--carregar", "--trabalho", str(contexto.trabalho / "siga-licitacoes")])
         # Lances do SIGA: 600 licitações por dia, depois da lista de licitações.
         self.assertEqual(comandos["doerj_siga_lances.py"], ["--coletar", "--limite", "600"])

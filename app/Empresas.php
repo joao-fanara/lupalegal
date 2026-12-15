@@ -2710,6 +2710,153 @@ final class Empresas
     }
 
     /**
+     * Preço por unidade dos despachos de contratação direta (RF-PU-1..3, contexto fora do score). Puro: recebe as linhas (raiz, nome, data, ato_id, quantidade,
+     * unidade, valor) e devolve 'saltos', 'iguais' e 'maiores' (por unidade, com mediana). Salto: mesma raiz e unidade, valor de R$ 1 milhão ou mais e preço
+     * por unidade 2 vezes ou mais o menor de um despacho anterior em até 365 dias. Iguais: mesmo preço ao centavo em 2 raízes e 2 despachos, 100 unidades ou mais.
+     * @param list<array<string,mixed>> $linhas
+     * @return array{saltos:list<array>,iguais:list<array>,maiores:array<string,array{mediana:float,n:int,linhas:list<array>}>}
+     */
+    public static function alertasPrecoUnidade(array $linhas): array
+    {
+        $linhas = self::precificar($linhas);
+        usort($linhas, static fn ($a, $b) => [$a['data'], $a['ato_id']] <=> [$b['data'], $b['ato_id']]);
+        $saltos = []; $porPreco = []; $porUnidade = [];
+        foreach ($linhas as $i => $l) {
+            $menor = null;
+            if ($l['valor'] >= 1_000_000) {
+                $de = date('Y-m-d', strtotime($l['data'] . ' -365 days'));
+                foreach ($linhas as $j => $o) {
+                    if ($j < $i && $o['raiz'] === $l['raiz'] && self::chavePreco($o) === self::chavePreco($l) && $o['data'] >= $de && $o['data'] < $l['data'] && ($menor === null || $o['preco'] < $menor['preco'])) { $menor = $o; }
+                }
+            }
+            if ($menor !== null && $menor['preco'] > 0 && $l['preco'] >= 2 * $menor['preco']) {
+                $saltos[] = $l + ['anterior' => $menor['preco'], 'anterior_data' => $menor['data'], 'vezes' => round($l['preco'] / $menor['preco'], 2)];
+            }
+            if ($l['quantidade'] >= 100) {
+                $porPreco[self::chavePreco($l) . '|' . number_format($l['preco'], 2, '.', '')][] = $l;
+                if ($l['fonte'] !== 'siga') { $porUnidade[$l['unidade']][] = $l; }   // item do SIGA tem a lista própria, acima da mediana.
+            }
+        }
+        $iguais = [];
+        foreach ($porPreco as $grupo) {
+            if (count(array_unique(array_column($grupo, 'raiz'))) >= 2 && count(array_unique(array_column($grupo, 'ato_id'))) >= 2) { $iguais[] = $grupo; }
+        }
+        usort($iguais, static fn ($a, $b) => $b[0]['preco'] <=> $a[0]['preco']);
+        $maiores = [];
+        foreach ($porUnidade as $un => $ls) {
+            usort($ls, static fn ($a, $b) => $b['preco'] <=> $a['preco'] ?: strcmp($a['ato_id'], $b['ato_id']));
+            $p = array_column($ls, 'preco'); sort($p); $n = count($p);
+            $maiores[$un] = ['mediana' => $n % 2 ? $p[intdiv($n, 2)] : round(($p[$n / 2 - 1] + $p[$n / 2]) / 2, 2), 'n' => $n, 'linhas' => array_slice($ls, 0, 30)];
+        }
+        ksort($maiores);
+        usort($saltos, static fn ($a, $b) => $b['vezes'] <=> $a['vezes']);
+        return ['saltos' => $saltos, 'iguais' => $iguais, 'maiores' => $maiores];
+    }
+
+    /** Valor, quantidade e preço por unidade de cada linha (o preço do item do SIGA já vem pronto); fonte padrão 'despacho'. */
+    private static function precificar(array $linhas): array
+    {
+        foreach ($linhas as &$l) {
+            $l['valor'] = (float)$l['valor']; $l['quantidade'] = (int)$l['quantidade']; $l['fonte'] ??= 'despacho';
+            $l['preco'] = isset($l['preco']) ? round((float)$l['preco'], 2) : round($l['valor'] / max(1, $l['quantidade']), 2);
+        }
+        unset($l);
+        return $linhas;
+    }
+
+    /** O que se compara no salto e no preço igual: o item de catálogo (SIGA) ou a unidade lida no Diário. */
+    private static function chavePreco(array $l): string
+    {
+        return (string)($l['chave'] ?? $l['unidade']);
+    }
+
+    /** Rótulo de leitura da unidade gravada (sem acento) no singular ou no plural. Puro. */
+    public static function rotuloUnidade(string $unidade, bool $plural = false): string
+    {
+        $r = ['vaga' => ['vaga', 'vagas'], 'inscricao' => ['inscrição', 'inscrições'], 'participante' => ['participante', 'participantes'], 'aluno' => ['aluno', 'alunos'],
+            'licenca' => ['licença', 'licenças'], 'assinatura' => ['assinatura', 'assinaturas'], 'matricula' => ['matrícula', 'matrículas'], 'bolsa' => ['bolsa', 'bolsas']];
+        return $r[$unidade][(int)$plural] ?? $unidade;
+    }
+
+    /**
+     * Linhas de preço por unidade, de três fontes em ordem de prioridade (AD-PU-2): itens dos contratos do SIGA (fonte 'siga', R$ 100 mil ou mais por item,
+     * comparação pelo código do item), despachos do Diário ('despacho', empresa favorecida) e extratos de contrato ('extrato', RF-PU-5). O mesmo contrato conta
+     * uma vez: despacho ou extrato é descartado quando a mesma raiz tem item do SIGA de contrato com o mesmo processo (só dígitos) ou o mesmo valor total
+     * (diferença menor que R$ 1,00) em até 30 dias; o extrato também cai quando o despacho tem o mesmo processo. $raiz null: todas. Migração 066; sem as colunas: [].
+     */
+    private static function linhasPrecoUnidade(?string $raiz): array
+    {
+        $filtro = $raiz === null ? '' : ' AND e.cnpj LIKE ?'; $p = $raiz === null ? [] : [$raiz . '%'];
+        try {
+            $despachos = Banco::todos('SELECT LEFT(e.cnpj, 8) AS raiz, MIN(e.nome) AS nome, l.ato_id, a.data_pub AS data, a.orgao, l.fase, l.quantidade, l.unidade, l.valor, l.processo, \'despacho\' AS fonte'
+                . " FROM licitacao_publicacao l JOIN contratacao_empresa e ON e.ato_id = l.ato_id AND e.fonte = 'licitacao' AND e.papel = 'favorecida' AND e.cnpj IS NOT NULL"
+                . ' JOIN atos a ON a.id = l.ato_id WHERE l.quantidade IS NOT NULL AND l.unidade IS NOT NULL AND l.valor IS NOT NULL' . $filtro
+                . ' GROUP BY LEFT(e.cnpj, 8), l.ato_id, a.data_pub, a.orgao, l.fase, l.quantidade, l.unidade, l.valor, l.processo', $p);
+            $extratos = Banco::todos('SELECT LEFT(e.cnpj, 8) AS raiz, MIN(e.nome) AS nome, i.ato_id, a.data_pub AS data, a.orgao, \'extrato\' AS fase, i.quantidade, i.unidade, i.valor_num AS valor, i.processo, \'extrato\' AS fonte'
+                . " FROM contratacao_instrumento i JOIN contratacao_empresa e ON e.ato_id = i.ato_id AND e.fonte = 'instrumento' AND e.ordem = i.ordem AND e.papel = 'contratada' AND e.cnpj IS NOT NULL"
+                . ' JOIN atos a ON a.id = i.ato_id WHERE i.quantidade IS NOT NULL AND i.unidade IS NOT NULL AND i.valor_num IS NOT NULL' . $filtro
+                . ' GROUP BY LEFT(e.cnpj, 8), i.ato_id, a.data_pub, a.orgao, i.quantidade, i.unidade, i.valor_num, i.processo', $p);
+        } catch (PDOException $e) { return []; }
+        try {
+            $siga = Banco::todos('SELECT c.raiz, c.fornecedor AS nome, CONCAT(\'siga-\', i.id) AS ato_id, c.d AS data, c.u AS orgao, \'item\' AS fase, i.qtde AS quantidade, i.descricao, i.id_item,'
+                . ' i.qtde * i.vl_unit AS valor, i.vl_unit AS preco, c.contratacao AS processo, c.pd, c.v AS contrato_valor'
+                . ' FROM siga_item i JOIN (SELECT contratacao, MIN(LEFT(cnpj, 8)) AS raiz, MIN(fornecedor) AS fornecedor, MIN(unidade) AS u, MIN(data_contratacao) AS d, MIN(processo_digitos) AS pd, MAX(valor_total) AS v'
+                . ' FROM siga_contrato' . ($raiz === null ? '' : ' WHERE LEFT(cnpj, 8) = ?') . ' GROUP BY contratacao) c ON c.contratacao = i.contratacao'
+                . ' WHERE i.qtde > 0 AND i.vl_unit > 0 AND i.qtde * i.vl_unit >= 100000 AND c.d IS NOT NULL', $raiz === null ? [] : [$raiz]);
+        } catch (PDOException $e) { $siga = []; }
+        foreach ($siga as &$x) {
+            $x['fonte'] = 'siga'; $x['chave'] = 'item:' . $x['id_item'];
+            $x['unidade'] = preg_match('/Unidade:\s*([^;,\n]+)/iu', (string)$x['descricao'], $m) ? mb_strtolower(trim($m[1])) : 'unidade';
+        }
+        unset($x);
+        $dig = static fn (?string $v): string => preg_replace('/\D/', '', (string)$v) ?? '';
+        $porRaiz = [];
+        foreach ($siga as $x) { $porRaiz[$x['raiz']][] = $x; }
+        $mesmo = static function (array $l) use ($porRaiz, $dig): bool {
+            foreach ($porRaiz[$l['raiz']] ?? [] as $x) {
+                if (($dig($l['processo']) !== '' && $dig($l['processo']) === $dig($x['pd'])) || (abs((float)$l['valor'] - (float)$x['contrato_valor']) < 1.0 && abs(strtotime($l['data']) - strtotime($x['data'])) <= 30 * 86400)) { return true; }
+            }
+            return false;
+        };
+        $tem = [];
+        foreach ($despachos as $d) { if ($dig($d['processo']) !== '') { $tem[$d['raiz'] . '|' . $dig($d['processo'])] = true; } }
+        $despachos = array_values(array_filter($despachos, static fn ($l) => !$mesmo($l)));
+        $extratos = array_values(array_filter($extratos, static fn ($l) => !$mesmo($l) && ($dig($l['processo']) === '' || !isset($tem[$l['raiz'] . '|' . $dig($l['processo'])]))));
+        return array_merge($siga, $despachos, $extratos);
+    }
+
+    /** Para a ficha: despachos da raiz com preço por unidade (do mais antigo ao mais novo) e os saltos (RF-PU-2, RF-PU-4). null se não houver nenhum. */
+    public static function precosUnidade(string $raiz): ?array
+    {
+        $linhas = self::linhasPrecoUnidade($raiz);
+        if (!$linhas) { return null; }
+        $a = self::alertasPrecoUnidade($linhas);
+        $salto = [];
+        foreach ($a['saltos'] as $s) { $salto[$s['ato_id']] = $s; }
+        $linhas = self::precificar($linhas);
+        foreach ($linhas as &$l) { $l['salto'] = isset($salto[$l['ato_id']]); $l['razao'] = $l['salto'] ? $salto[$l['ato_id']]['vezes'] . ' vezes o menor preço anterior' : null; }
+        unset($l);
+        usort($linhas, static fn ($x, $y) => [$x['data'], $x['ato_id']] <=> [$y['data'], $y['ato_id']]);
+        return ['linhas' => $linhas, 'saltos' => $a['saltos']];
+    }
+
+    /** Alertas de preço por unidade de todas as raízes (saltos, preços iguais, maiores preços), em cache da mesma edição das listas de inexigibilidade. */
+    public static function precosUnidadeLista(bool $forcar = false): array
+    {
+        $calcular = static function (): array {
+            $r = self::alertasPrecoUnidade(self::linhasPrecoUnidade(null));
+            try {   // itens de catálogo do SIGA com 5 ou mais compras no ano, 3 vezes a mediana ou mais e excesso de R$ 1 milhão ou mais (siga_item_preco, sem suspeita de unidade)
+                $r['acima_mediana'] = Banco::todos('SELECT c.raiz, c.fornecedor AS nome, c.u AS orgao, c.d AS data, i.descricao, i.id_item, i.qtde AS quantidade, p.vl_unit AS preco, p.mediana, p.n_compras, p.razao, p.excesso'
+                    . ' FROM siga_item_preco p JOIN siga_item i ON i.id = p.item_id JOIN (SELECT contratacao, MIN(LEFT(cnpj, 8)) AS raiz, MIN(fornecedor) AS fornecedor, MIN(unidade) AS u, MIN(data_contratacao) AS d FROM siga_contrato GROUP BY contratacao) c ON c.contratacao = p.contratacao'
+                    . ' WHERE p.n_compras >= 5 AND p.razao >= 3 AND p.excesso >= 1000000 AND p.suspeita_unidade = 0 ORDER BY p.excesso DESC LIMIT 50');
+            } catch (PDOException $e) { $r['acima_mediana'] = []; }
+            return $r;
+        };
+        if (self::$corte !== null) { return $calcular(); }
+        return Interno::emCache('precounid-' . substr(sha1(self::versaoRiscos() . '|preco-unidade-2'), 0, 12), $calcular, $forcar, 'precounid');
+    }
+
+    /**
      * Todas as raízes com inexigibilidade em série (mesma regra e exclusões da ficha), por valor da janela decrescente, para /painel/inexigibilidade-em-serie.
      * Uma consulta ao SIGA com a Receita; as apurações no Diário vêm de TomadasContas::contagemPorRaiz (uma consulta). Em cache da versão do score.
      * @return list<array{raiz:string,nome:string,serie:array,reforcos:list<string>,apuracoes:int}>

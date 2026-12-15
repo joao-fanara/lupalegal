@@ -593,6 +593,25 @@ try {
     $checa('alertas de contratação: a página tem um h1, as duas seções com h2 e âncora, caption e th scope em cada tabela, o reforço do ramo e a empresa nas duas listas',
         substr_count($serPg['corpo'], '<h1') === 1 && str_contains($serPg['corpo'], '<h2 id="serie">') && str_contains($serPg['corpo'], '<h2 id="fora-do-ramo">') && substr_count($serPg['corpo'], '<caption>') === 2
         && str_contains($serPg['corpo'], 'ramo do contrato só em CNAE secundário') && substr_count($serPg['corpo'], 'href="/painel/empresa/29962016"') === 2 && str_contains($serPg['corpo'], '<th scope="col">CNAE secundário que cobre</th>'));
+    // Preço por unidade (RF-PU-4): dois despachos fictícios da ALFA (2.115 e 9.265,32 por vaga) mostram a tabela e o aviso de salto na ficha do painel; nunca na pública.
+    foreach ([['pu-http-1', '2025-12-11', 6000, 12690000.00], ['pu-http-2', '2026-02-26', 2158, 19994560.00]] as [$pid, $pdt, $pq, $pv]) {
+        $pdo->exec("INSERT INTO atos (id,data_pub,entidade_sistema,orgao) VALUES ('$pid','$pdt','secti','SEGOV')");
+        $pdo->exec("INSERT INTO licitacao_publicacao (ato_id,fase,trecho,quantidade,unidade,valor) VALUES ('$pid','inexigibilidade','x',$pq,'vaga',$pv)");
+        $pdo->exec("INSERT INTO contratacao_empresa (ato_id,fonte,ordem,papel,nome,nome_normalizado,cnpj) VALUES ('$pid','licitacao',0,'favorecida','ALFA SERIE','alfa serie','29962016000167')");
+    }
+    $pdo->exec("INSERT INTO siga_contrato (codigo,contratacao,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total,tipo_aquisicao) VALUES (98031,'2026009999','1','SEGOV','ALFA SERIE','alfa serie','29962016000167','Ativo','2026-01-10',300000,'Inexigibilidade')");
+    $pdo->exec("INSERT INTO siga_item (contratacao,id_item,descricao,qtde,vl_unit) VALUES ('2026009999',73478,'VAGA EM CURSO Unidade: VAGA',100,3000)");
+    $puEmp = $req('/painel/empresa/29962016', null, $cookie)['corpo'];
+    $puPub = $req('/empresas/29962016000167')['corpo'];
+    $puPg = $req('/painel/inexigibilidade-em-serie?atualizar=1', null, $cookie)['corpo'];
+    $pdo->exec("DELETE FROM atos WHERE id LIKE 'pu-http-%'");
+    $pdo->exec("DELETE FROM siga_item WHERE contratacao = '2026009999'"); $pdo->exec('DELETE FROM siga_contrato WHERE codigo = 98031');
+    $htmls[] = $puEmp; $htmls[] = $puPg;
+    $checa('preço por unidade: a ficha do painel traz a tabela (caption, th scope, R$ 2.115,00 e R$ 9.265,32) e o aviso de salto, e a página de alertas lista o salto; a ficha pública não',
+        str_contains($puEmp, 'Preço por unidade nos despachos') && str_contains($puEmp, '<th scope="col">Preço por unidade</th>') && str_contains($puEmp, 'R$ 2.115,00') && str_contains($puEmp, 'R$ 9.265,32')
+        && str_contains($puEmp, 'Preço por vaga subiu de R$ 2.115,00 para R$ 9.265,32 (4,4 vezes) em 26/02/2026') && str_contains($puPg, 'Saltos de preço por unidade') && str_contains($puEmp, 'item do contrato (SIGA)') && str_contains($puEmp, '(item 73478: VAGA EM CURSO') && !str_contains($puPub, 'Preço por unidade'));
+    $checa('alertas de contratação: a seção de preço por unidade tem h2 com âncora, o aviso de indício e as quatro listas (h3), sem tabela quando não há despacho',
+        str_contains($serPg['corpo'], '<h2 id="preco-unidade">') && str_contains($serPg['corpo'], 'É indício, não acusação') && substr_count($serPg['corpo'], '<h3>') === 4 && str_contains($serPg['corpo'], 'href="#preco-unidade"'));
     $checa('inexigibilidade em série: página nova 200 com sessão, um h1, caption, th scope, link da ficha, menu ativo, sem style/script; sem sessão 403',
         $serPg['status'] === 200 && str_contains($serPg['corpo'], '<th scope="col">Valor na janela</th>')
         && str_contains($serPg['corpo'], 'href="/painel/empresa/29962016"') && str_contains($serPg['corpo'], 'R$ 10.000.000,00') && str_contains($serPg['corpo'], 'Indício para verificação, não prova')

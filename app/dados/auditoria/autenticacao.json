@@ -27,8 +27,8 @@
  "publicados": {
   "archify/painel-funcoes.html": "0a4d8f029020b21747eb72e774fd7505f47ae02ca0044f83d95922329da56af2",
   "archify/painel-visao-geral.html": "afcf52aa9a5a3c712c8129f5b1dd126ad8e9daa7c341dd1798ba6b62557ecf75",
-  "cobertura.json": "cad03764a67c9ff376c72ea1b0a9f8640021b7ea0c97ab08c9c0a2158356de2f",
-  "desenhos.json": "7cb0d468aa7c5c4726ef44aca754e0d73e79d04ca8a1d9d469b104e0837c3636",
+  "cobertura.json": "907ebb72bd806ecf4c4fb7d790bd3a9dfd535b8a0d0f89009d94899a444d89ae",
+  "desenhos.json": "eeba611185f85b4e2f4e27530a32ddc833f8f2a12464d90b67874c12f9ea6bf9",
   "docs/01-acesso.html": "811a4dcf90d939fab5b5f5ecb83538e8ff381f5330a6c19dd7d9dd43fb7357fe",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
   "docs/03-fatores-empresa.html": "26dd53ee62d45184234c20fffcae40458733b28544351eb9024ad63794ccc8c3",
@@ -48,9 +48,9 @@
   "docs/17-coletores.html": "54383a10fb23687e9672ff1cb6e17fca87e3742e57d1fcccdc85070410683ee8",
   "docs/18-medicoes.html": "b26647e1fe197c3f75e8fa499209299dfe13c05fc8f8121c3837ff2847d67896",
   "docs/19-beneficios.html": "0d28b365dd403ad9f2a8897ba6002a868d08afcfa98f6d93aca5a37ea7fa096f",
-  "docs/20-inexigibilidade-serie.html": "f385085993e85f0576f40b8c7271625a2a976be84c7ba87bd004b726a8bcf05e",
-  "docs/leia-me.html": "228f3b7e657df2f142f0ea79f3665e436f52668ca52f77cbf28ec244dc503280",
-  "indice.json": "9529931d72c96e96e24f02eca86ae4dabbfafc16b0e37273cfc5d9f8962d3a87",
-  "regras.json": "890cb83d75582e36a60c8a812c057162d07fb59487a964e4a8cf9efedc18048d"
+  "docs/20-inexigibilidade-serie.html": "72e6a50311c8d20d652407526a7b50f525c1d1c6ebe50ee952bb511cefab63c1",
+  "docs/leia-me.html": "c6d1feea66494c8e96d10434224f7e0a73b97e93dc6a38df06a159164626e8da",
+  "indice.json": "2edc5526822bfad9cd663520b4ac9d80ada86dcf707544b427629ad400669c55",
+  "regras.json": "a12be702a975a0a9352caf4a9ff1183c687bc1fe75716eef59e71e276d7eac42"
  }
 }

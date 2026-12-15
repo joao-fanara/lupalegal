@@ -1,11 +1,12 @@
 import json
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from unittest import TestCase
 
 from tools.doerj_contratacoes import (_casar_instrumento, cnpj_valido, cnpjs, contratada, empresa_instrumento,
                                       empresas_licitacao, instrumentos, licitacao, limpar_nome_empresa,
-                                      nome_normalizado)
+                                      nome_normalizado, preco_unidade, preco_unidade_extrato)
 from tools.doerj_prazos import campos
 
 
@@ -387,3 +388,49 @@ class LimparNomeEmpresaTest(TestCase):
         self.assertEqual((e['nome'], e['cnpj']), ('31.426.322 DÉBORAH DANTAS MONTES', '11444777000161'))
         t = 'em favor da empresa 13 2022 HURHC HUNTER CIENTIFICA COMERCIAL LTDA, CNPJ 11.444.777/0001-61, objeto: papel.'
         self.assertEqual([(x['nome'], x['cnpj']) for x in empresas_licitacao(t)], [('HUNTER CIENTIFICA COMERCIAL LTDA', '11444777000161')])
+
+
+class PrecoUnidadeTest(TestCase):
+    def test_casos_reais(self):
+        D = Decimal
+        casos = [
+            ('DECLARO a inexigibilidade e AUTORIZO a contratação direta para contratação de 1.500 (um mil e quinhentas) vagas para cada um '
+             'dos quatro cursos, totalizando 6.000 (seis mil) vagas pagas, com previsão de bonificação de 200 (duzentas) vagas adicionais '
+             'por curso, resultando em 6.800 (seis mil e oitocentas) vagas oferecidas, em favor da empresa EMPRESA FICTICIA S.A., '
+             'no valor total de R$ 12.690.000,00 (doze milhões).', (6000, 'vaga', D('12690000.00'))),
+            ('AUTORIZO a inexigibilidade a favor da empresa X LTDA, cujo objeto é contratação de 800 (oitocentas) vagas no Seminário '
+             'on-line, no valor de R$ 1.272.512,00 ( um milhão ...)', (800, 'vaga', D('1272512.00'))),
+            ('contratação de 4.050 (quatro mil e cinquenta)\ninscrições em três seminários, R$ 3.746.695,50', (4050, 'inscricao', D('3746695.50'))),
+            ('contratação de 2.158 (duas mil,\ncento e cinquenta e oito) vagas, R$ 19.994.560,00', (2158, 'vaga', D('19994560.00'))),
+            ('locação de imóvel comercial com 10 (dez) vagas de garagem, valor global de R$ 1.158.912,09', (None, None, None)),
+            ('inscrição de Servidores no 32 Congresso, 26 horas, R$ 6.605,00', (None, None, None)),
+            ('cujo objeto é Contratação de 7.200 (sete mil e duzentas) V - CRÉDITO: Art. 2º, R$ 5,00', (None, None, None)),
+            ('contratação de 10 (vagas) vagas para a participação no curso, R$ 20.250,00', (10, 'vaga', D('20250.00'))),
+            ('300 vagas para o curso A e 200 vagas para o curso B, R$ 1.000,00', (None, None, None)),
+        ]
+        for texto, esperado in casos:
+            self.assertEqual(preco_unidade(texto), esperado, texto[:60])
+
+    def test_corta_na_materia_seguinte(self):
+        texto = 'x' * 200 + ' contratação de 5 vagas. PROCESSO Nº E-01/001/2026 contratação de 9 vagas, R$ 10,00'
+        self.assertEqual(preco_unidade(texto), (None, None, None))  # R$ só na matéria seguinte
+
+
+class PrecoUnidadeExtratoTest(TestCase):
+    def test_extrato(self):
+        D = Decimal
+        v = 'R$ 1.272.512,00 (um milhão duzentos e setenta e dois mil)'
+        self.assertEqual(preco_unidade_extrato('Contratação, por inexigibilidade de licitação, de 800 (oitocentas) inscrições de gestores e técnicos '
+                                               'estaduais e municipais fluminenses, por meio do desenvolvimento e oferecimento de seminário on-line', v),
+                         (800, 'inscricao', D('1272512.00')))
+        for objeto in ('Locação do imóvel comercial, curso, com 25 (vinte e cinco) vagas de garagem',
+                       'Concurso público para o provimento de 2000 vagas para o Curso de Formação de Soldados',
+                       'Prorrogação dos prazos de vigência do Contrato nº 068/2022, relativo à contratação de 25 (vinte e cinco) vagas em curso',
+                       'Fornecimento de 30 licenças de software para evento'):
+            self.assertEqual(preco_unidade_extrato(objeto, v), (None, None, None), objeto)
+        self.assertEqual(preco_unidade_extrato('curso com 10 vagas', None), (None, None, None))
+
+    def test_instrumentos_traz_os_tres_campos(self):
+        r = instrumentos('INSTRUMENTO: Contrato nº 001/2026. PARTES: SECTI e Empresa Fictícia. OBJETO: Contratação por inexigibilidade de 800 (oitocentas) '
+                         'inscrições em seminário. VALOR: R$ 1.272.512,00. DATA DA ASSINATURA: 01/02/2026.', date(2026, 2, 5))
+        self.assertEqual((r[0]['quantidade'], r[0]['unidade'], r[0]['valor_num']), (800, 'inscricao', Decimal('1272512.00')))

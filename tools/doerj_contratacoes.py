@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import date
+from decimal import Decimal
 import re
 import unicodedata
 
@@ -340,6 +341,7 @@ def instrumentos(texto: str, data_pub: date, cabecalho: str = '',
             c_prazo.pop('OBJETO', None)
         prazo = ler('. '.join(k + ': ' + v for k, v in c_prazo.items()), data_pub) or {}
         pega = lambda *chaves: next((c[k] for k in chaves if c.get(k)), None)
+        quantidade, unidade, valor_num = preco_unidade_extrato(c.get('OBJETO', ''), pega('VALOR', 'VALOR TOTAL', 'VALOR GLOBAL'))
         saida.append({
             'ordem': ordem, 'tipo': 'ata' if tipo_lido.group(1).startswith('ata') else 'contrato',
             'numero': numero_limpo(ident.group(2)) if ident else None, 'instrumento': nome[:300],
@@ -351,6 +353,7 @@ def instrumentos(texto: str, data_pub: date, cabecalho: str = '',
             'inicio': prazo.get('inicio'), 'fim': prazo.get('fim'),
             'como': prazo.get('como', 'vigência não lida'),
             'rescisao': bool(re.search(r'rescis|resilicao', normalizar(nome + ' ' + (pega('OBJETO') or '')))),
+            'quantidade': quantidade, 'unidade': unidade, 'valor_num': valor_num,
         })
     return saida
 
@@ -411,6 +414,66 @@ def licitacao(texto: str, cabecalho: str = '', processo: str | None = None,
             'processo': proc, 'objeto': (c.get('OBJETO') or trecho)[:700], 'trecho': trecho[:1000], 'janela': janela}
 
 
+FIM_MATERIA = re.compile(r'PROCESSO N[ºo°]|DESPACHO D|EXTRATO D|RESOLU[ÇC][ÃA]O |PORTARIA ', re.I)
+UNIDADES = {'vaga': 'vaga', 'inscricao': 'inscricao', 'inscricoes': 'inscricao', 'inscritos': 'inscricao',
+            'participante': 'participante', 'aluno': 'aluno', 'licenca': 'licenca', 'assinatura': 'assinatura',
+            'matricula': 'matricula', 'bolsa': 'bolsa'}
+QUANTIDADE = re.compile(
+    r'(?<![\d.,/])(\d{1,3}(?:\.\d{3})+|\d+)(?![\d.,])(?:\s*\([^)]{0,120}\))?\s+'
+    r'(vagas?|inscri[çc][ãa]o|inscri[çc][õo]es|inscritos|participantes?|alunos?|licen[çc]as?|assinaturas?'
+    r'|matr[íi]culas?|bolsas?)\b(?!\s+de\s+(?:garagem|estacionamento))', re.I)
+TOTAL_ANTES = re.compile(r'totaliz\w*|total de|perfazendo|no total', re.I)
+
+
+def _unidade(palavra: str) -> str:
+    u = normalizar(palavra)
+    return UNIDADES.get(u) or UNIDADES[u[:-1]]
+
+
+def quantidade_unidade(texto: str) -> tuple[int | None, str | None]:
+    """Quantidade e unidade comprada no texto; (None, None) na dúvida (RF-PU-1)."""
+    achados = [(m, int(m.group(1).replace('.', '')), _unidade(m.group(2))) for m in QUANTIDADE.finditer(texto)]
+    achados = [a for a in achados if a[1] < 2 ** 32]
+    if not achados:
+        return None, None
+    total = next((a for a in achados if TOTAL_ANTES.search(texto[max(0, a[0].start() - 40):a[0].start()])
+                  or re.match(r'\s*pagas?\b', texto[a[0].end():], re.I)), None)
+    if total is None:
+        if len({a[1:] for a in achados}) != 1:
+            return None, None
+        total = achados[0]
+    return total[1], total[2]
+
+
+def _dinheiro(texto: str) -> Decimal | None:
+    m = re.search(r'R\$\s*([\d.]+,\d{2})', texto)
+    return Decimal(m.group(1).replace('.', '').replace(',', '.')) if m else None
+
+
+def preco_unidade(janela: str, valor: str | None = None, so_unidades: tuple[str, ...] = ()) -> tuple[int | None, str | None, Decimal | None]:
+    """Quantidade, unidade e valor do despacho de contratação direta; (None, None, None) na dúvida (RF-PU-1).
+    Com `valor` (campo VALOR do extrato), o R$ vem dele e o texto não é cortado; `so_unidades` restringe a unidade (RF-PU-5)."""
+    if valor is None:
+        corte = FIM_MATERIA.search(janela, 200)
+        janela = janela[:corte.start()] if corte else janela
+    quantidade, unidade = quantidade_unidade(janela)
+    dinheiro = _dinheiro(janela if valor is None else valor)
+    if quantidade is None or dinheiro is None or (so_unidades and unidade not in so_unidades):
+        return None, None, None
+    return quantidade, unidade, dinheiro
+
+
+EXTRATO_COMPRA = re.compile(r'capacita|curso|semin[áa]rio|treinamento|congresso|evento|inexigibilidade|dispensa', re.I)
+EXTRATO_FORA = re.compile(r'aditivo|prorroga|altera[çc][ãa]o|loca[çc][ãa]o|concurso p[úu]blico', re.I)
+
+
+def preco_unidade_extrato(objeto: str, valor: str | None) -> tuple[int | None, str | None, Decimal | None]:
+    """RF-PU-5: só compra de capacitação ou evento; aditivo, locação e concurso público ficam de fora."""
+    if not valor or not EXTRATO_COMPRA.search(objeto) or EXTRATO_FORA.search(objeto):
+        return None, None, None
+    return preco_unidade(objeto, valor, ('vaga', 'inscricao', 'participante', 'aluno', 'matricula'))
+
+
 def processar(conexao, desde: date, escrever: bool = False, ate: date = date.max, so_empresas: bool = False) -> dict:
     totais = {'instrumentos': 0, 'licitacoes': 0, 'materias': 0, 'empresas': 0, 'empresas_cnpj': 0}
     try:
@@ -430,6 +493,9 @@ def processar(conexao, desde: date, escrever: bool = False, ate: date = date.max
                 instrumentos_lidos = instrumentos(texto, pub, cab or rotulo or '', processo, entidade)
                 evento = licitacao(texto, cab or rotulo or '', processo, entidade)
                 janela = evento.pop('janela') if evento else ''
+                if evento:
+                    evento.update(zip(('quantidade', 'unidade', 'valor'),
+                                      preco_unidade(janela) if evento['fase'] in ('dispensa', 'inexigibilidade') else (None,) * 3))
                 totais['instrumentos'] += len(instrumentos_lidos)
                 totais['licitacoes'] += int(evento is not None)
                 linhas = [e for e in map(empresa_instrumento, instrumentos_lidos) if e]

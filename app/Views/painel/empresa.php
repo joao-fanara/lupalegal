@@ -523,6 +523,7 @@ $edicoesLt = Empresas::edicoesComparadas();
 <?php endif; ?>
 <?php if ($inex = Empresas::inexigibilidades($raiz)) { $idInex = 'c-inex'; require dirname(__DIR__) . '/_inexigibilidade.php'; } ?>
 <?php if ($fora = Empresas::foraDoRamo($raiz)) { $idFora = 'c-fora-ramo'; require dirname(__DIR__) . '/_fora_do_ramo.php'; } ?>
+<?php if ($preco = Empresas::precosUnidade($raiz)) { $idPreco = 'c-preco-unidade'; require dirname(__DIR__) . '/_preco_unidade.php'; } ?>
 </section>
 
 <section class="ficha-etapa" aria-labelledby="ficha-etapa-07">

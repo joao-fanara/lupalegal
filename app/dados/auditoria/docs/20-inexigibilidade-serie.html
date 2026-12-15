@@ -1,7 +1,7 @@
 <!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
 <p>Código: <code>app/Empresas.php</code> (<code>inexigibilidades</code>, <code>serieInexigibilidade</code>, <code>rotinaInexigibilidade</code>, <code>reforcosInexigibilidade</code>, <code>inexigibilidadesEmSerie</code>, <code>categoriaRamoObjeto</code>, <code>ramoForaDoPrincipal</code>, <code>foraDoRamo</code>, <code>foraDoRamoLista</code>). Tela: <code>/painel/inexigibilidade-em-serie</code> (menu "Alertas de contratação", duas seções); o alerta também aparece na ficha da empresa (<a href="/painel/auditoria?doc=14-ficha-empresa">14</a>).
 É <strong>contexto para verificação, fora do score</strong>: não pontua e não é prova de irregularidade. Nunca vai à ficha pública nem ao site público.
-Cada <code>[INX-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
+Cada <code>[INX-nn]</code> e <code>[PRU-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
 <figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/20-inexigibilidade-serie-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/20-inexigibilidade-serie-1.svg" alt="Fluxograma 1 de 20 · Alertas de contratação: inexigibilidade em série e contrato fora do ramo" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/20-inexigibilidade-serie-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
     C([&quot;Contratos por inexigibilidade da raiz no SIGA&lt;br/&gt;(linhas válidas: com data e unidade, sem cancelado ou rejeitado)&quot;]) --&gt; R{&quot;Ente público ou atividade de rotina?&lt;br/&gt;(natureza 1xxx, 2011, 2038; CNAE 35, 36, 37, 38, 53, 61, 64, 65, 66, 84) [INX-02]&quot;}
     R -- sim --&gt; X[&quot;Sem série&quot;]
@@ -23,3 +23,11 @@ Cada <code>[INX-nn]</code> está no <a href="/painel/auditoria/regras.json">cat�
     K4 -- não --&gt; KY[&quot;Fora: outro sinal, ainda com ruído&quot;]
     K4 -- sim --&gt; K5[&quot;Alerta: categoria, valor, contratos,&lt;br/&gt;CNAE principal e o secundário que cobre&quot;]
     K5 --&gt; K6[&quot;Bloco na ficha do painel e lista por valor [INX-08];&lt;br/&gt;reforço da série [INX-03]&quot;]</code></pre></details></figure>
+<h2 id="preco-por-unidade-rf-pu-1-a-rf-pu-6">Preço por unidade (RF-PU-1 a RF-PU-6)</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/20-inexigibilidade-serie-3.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/20-inexigibilidade-serie-3.svg" alt="Fluxograma 3 de 20 · Alertas de contratação: inexigibilidade em série e contrato fora do ramo" loading="lazy"></a><figcaption>Fluxograma 3. <a href="/painel/auditoria/desenho/20-inexigibilidade-serie-3.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    P([&quot;Itens dos contratos do SIGA (R$ 100 mil ou mais), despachos e extratos do Diário&quot;]) --&gt; P1[&quot;O mesmo contrato conta uma vez, pela primeira fonte:&lt;br/&gt;siga, despacho, extrato [PRU-01]&quot;]
+    P1 --&gt; P2{&quot;Mesma raiz e mesmo item (SIGA) ou unidade (Diário):&lt;br/&gt;R$ 1 milhão ou mais e preço 2 vezes o menor anterior em 365 dias? [PRU-02]&quot;}
+    P2 -- sim --&gt; P3[&quot;Salto: aviso na ficha e lista&quot;]
+    P2 -- não --&gt; P4[&quot;Sem salto&quot;]
+    P1 --&gt; P5[&quot;Mesmo preço ao centavo em 2 raízes, 100 unidades ou mais;&lt;br/&gt;maiores preços do Diário [PRU-02]&quot;]
+    P1 --&gt; P6[&quot;Itens do SIGA 3 vezes a mediana do Estado,&lt;br/&gt;excesso de R$ 1 milhão ou mais, sem caixa contra unidade [PRU-03]&quot;]</code></pre></details></figure>

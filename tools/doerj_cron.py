@@ -467,6 +467,8 @@ def rodar_pipeline(
         # Portal de Compras do Estado (SIGA): contratos e sanções de hoje, e o CNPJ das empresas novas pelo mesmo
         # processo. Site de fora: se falhar, a ferramenta mantém os dados anteriores e não derruba o cron.
         ("doerj_siga.py", ["--carregar", "--trabalho", contexto.trabalho / "siga"]),
+        # Itens dos contratos (RF-PU-6): lê ITENS_CONTRATOS.CSV do mesmo CONTRATOS.zip que a linha acima acabou de baixar.
+        ("doerj_siga_itens.py", ["--carregar", "--zip", contexto.trabalho / "siga" / "CONTRATOS.zip"]),
         # Licitações e participantes do SIGA (08/12/2026): carga pesada, em fatias; só roda se a última tem 6 dias ou mais.
         ("doerj_siga_licitacoes.py", ["--carregar", "--trabalho", contexto.trabalho / "siga-licitacoes"]),
         # Propostas e lances das licitações eletrônicas (09/12/2026): a página de detalhe de cada uma, 600 por dia, 3 s entre páginas,
