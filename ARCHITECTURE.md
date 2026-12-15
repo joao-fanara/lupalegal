@@ -591,3 +591,9 @@ AD-INX-3 — o sinal de CNAE é "ramo só no secundário", não "CNAE incompatí
 não marca nenhum dos três casos e marca 29 pares quase todos de ruído; o "só secundário" marca os três em 102 pares. Classificação do
 objeto por padrão de texto, com divisões CNAE compatíveis por categoria tiradas da distribuição observada no próprio SIGA. Contexto, sem
 peso, pelo mesmo motivo de AD-INX-1. A tabela de CNAEs é só de pessoa jurídica (nenhum dado pessoal).
+
+AD-PU-1 — quantidade, unidade e valor do despacho ficam em três colunas novas de `licitacao_publicacao` (migração 066), preenchidas
+pelo leitor de contratações só para dispensa e inexigibilidade e recalculadas no reprocessamento; o alerta é calculado no painel, em
+cache, como os da AD-INX-1. O SIGA não serve para isso: guarda o valor, não a quantidade. A extração é por padrão de texto e prefere
+abster-se a errar: na dúvida, a quantidade fica vazia. Limite conhecido: despacho com quebra de página no meio do objeto (Empresa B/SERGB
+ago/2024) não é lido, e o extrato do contrato ainda não é usado.

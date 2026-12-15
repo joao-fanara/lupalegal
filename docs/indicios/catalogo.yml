@@ -702,3 +702,21 @@ tipologias:
       - {ref: "Resolução SEGOV 206/2026 e Resolução SETRAB 1086/2026 (DOERJ 15/12 e 07/12/2026): tomadas de contas sobre a Empresa A", url: null, grau: auditoria, conferido: true}
     nota: >-
       Medição e validação em docs/indicios/casos/empresa_a.md. Pega Empresa A, Empresa B e Empresa E; a Empresa F só com janela de 365 dias.
+  - id: T25
+    nome: Preço por unidade fora do padrão em contratação direta
+    roteiro: >-
+      Contratação direta de vagas, inscrições ou licenças cujo preço por unidade salta de uma compra para a seguinte do mesmo
+      fornecedor, ou é idêntico entre fornecedores supostamente singulares.
+    sinais:
+      - mesmo fornecedor, preço por unidade 2 vezes ou mais o menor anterior em até 365 dias, despacho de R$ 1 milhão ou mais
+      - fornecedores diferentes com o mesmo preço por unidade, ao centavo, em compras de 100 unidades ou mais
+    dados:
+      - {dado: quantidade, unidade e valor do despacho, onde: Diário (texto do despacho), no_portal: sim}
+    regra: >-
+      Portal (desde 15/12/2026, contexto fora do score): RF-PU-1 a RF-PU-4.
+    falsos_positivos:
+      - curso presencial ou com carga horária diferente comprado como a mesma unidade
+      - preço de tabela pública do fornecedor (o preço igual entre fornecedores pode ser tabela de mercado)
+    evidencia: auditoria
+    validacao: fraca
+    fatores: []

@@ -729,3 +729,28 @@ contratos do SIGA desde 2021 são classificados em 9 categorias de objeto (padr�
 soma de uma categoria for de R$ 1 milhão ou mais e o CNAE principal não for compatível com ela, mas um secundário for, a ficha do painel
 mostra o alerta (categoria, valor, CNAE principal e o secundário que cobre). Aparece também como reforço na lista de inexigibilidade em
 série e numa lista própria do painel, ordenada pelo valor. Aceite: Empresa C, Empresa A e Empresa B marcados.
+
+### Preço por unidade nas contratações diretas (casos Empresa A e SERGB) — 15/12/2026
+
+Medido em 15/12/2026: dos 3.252 despachos de inexigibilidade publicados desde 2023, 113 trazem a quantidade comprada (vagas 66,
+inscrições 9, licenças 5, horas 30, que é carga horária e não conta) e 107 trazem também o valor. Os casos grandes de curso estão
+todos aí.
+
+RF-PU-1 (P1) — o leitor de contratações extrai, do despacho de dispensa ou de inexigibilidade, a quantidade comprada, a unidade
+(vaga, inscrição, participante, aluno, licença, assinatura, matrícula, bolsa) e o valor total. Quando o despacho dá itens e um total
+("1.500 vagas para cada um dos quatro cursos, totalizando 6.000 vagas pagas"), vale o total pago, não a bonificação nem o item. Fica
+de fora o que não é unidade comprada (horas, vagas de garagem) e o que for ambíguo (duas quantidades diferentes da mesma unidade sem
+um total). Aceite: Empresa A/SEGOV dez/2025 = 6.000 vagas, R$ 12.690.000,00; Empresa A/SEGOV fev/2026 = 2.158 vagas, R$ 19.994.560,00;
+Empresa B/SERGB mai/2024 = 800 vagas.
+
+RF-PU-2 (P1) — alerta "salto de preço por unidade", fora do score: o mesmo fornecedor, na mesma unidade de medida, recebe em até 365
+dias um despacho de R$ 1 milhão ou mais com preço por unidade 2 vezes ou mais o menor preço anterior dele. Aceite: Empresa A em 26/02/2026
+(R$ 2.115 para R$ 9.265 por vaga, 4,4 vezes).
+
+RF-PU-3 (P2) — alerta "mesmo preço em fornecedores diferentes", fora do score: dois ou mais fornecedores (raízes diferentes) com o
+mesmo preço por unidade, ao centavo, em despachos de 100 unidades ou mais.
+
+RF-PU-4 (P1) — a ficha da empresa mostra a tabela dos despachos com preço por unidade (data, órgão, quantidade, unidade, valor,
+preço por unidade, link para o ato) e o alerta do RF-PU-2. A página "Alertas de contratação" ganha a seção de preço por unidade:
+saltos, preços iguais e os maiores preços por unidade em compras de 100 unidades ou mais, com a mediana de cada unidade como
+referência.
