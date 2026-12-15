@@ -2,7 +2,7 @@
 
 ## Benefícios fiscais — lista de CNPJs para a carga da Receita (15/12/2026)
 
-**Implementado localmente; a carga da Receita e a publicação ficam para o próximo passo.** `tools/doerj_vinculos.cnpjs()`
+**A funcionalidade de benefícios foi publicada em produção em 15/12/2026; a carga local da Receita com a lista ampliada fica para o próximo passo.** `tools/doerj_vinculos.cnpjs()`
 passou a somar à lista exportada as raízes com `presente = 1` em `beneficio_fiscal` e as linhas de `beneficio_cppde`
 com CNPJ de 14 dígitos, além das contratadas do Diário e do SIGA e dos participantes de licitação. As consultas às
 tabelas novas só entram quando `SHOW TABLES` confirma que a migração 064 foi aplicada; `UNION` tira repetições.

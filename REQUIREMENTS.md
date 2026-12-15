@@ -21,10 +21,11 @@ Critério de aceitação geral: `Empresas::PESOS`, `PESOS_CONTRATO`, fatores, li
 pública `/empresas/...` ficam iguais. Benefício e incentivo são contexto para conferência, nunca pontuação nem acusação.
 Nenhuma tabela ou arquivo guarda CPF; os nomes de sócios continuam restritos ao que a ficha já mostra.
 
-**Fora desta entrega (P2, a decidir):** gerar e gravar no servidor os arquivos da próxima carga local da Receita
+**Fora desta entrega e ainda pendente:** gerar e gravar no servidor os arquivos da próxima carga local da Receita
 (cadastro, sócios e linha do tempo) com as raízes de benefício já incluídas na lista exportada; agendar as duas cargas
-no cron; publicar a migração, os coletores, a tela, o manual e a auditoria em produção. A fonte da SEFAZ pode responder
-um desafio de navegador; a carga aceita JSON baixado pela tela ou `--navegador` (Playwright opcional).
+no cron. A migração 064, a tela, o manual e a auditoria já estão em produção; os coletores foram usados na carga
+local e não foram para o pacote do `Publicar` nem para o cron. A fonte da SEFAZ pode responder um desafio de
+navegador; a carga aceita JSON baixado pela tela ou `--navegador` (Playwright opcional).
 
 ## Ficha de contrato com storytelling — 13/12/2026
 
