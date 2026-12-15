@@ -41,9 +41,16 @@ com sessão, com as duas bases; a ficha de uma raiz com benefício abriu com a s
 `lupalegal.grafo/1` e o nó `beneficio_fiscal`, sem CPF mascarado. A versão de produção inclui a regex de CNPJ
 alfanumérico do SIGA e o manual 1.50.
 
-**Pendente.** Rodar a carga local da Receita com a lista ampliada e enviar cadastro e sócios das novas raízes. As
-cargas de benefícios ainda não estão agendadas no cron. A inclusão da lista não altera o score nem as regras de
-casamento; as empresas de benefício passam a ter cadastro e sócios quando a carga chegar ao banco.
+**Carga local da Receita (15/12/2026).** A lista expandida tinha 23.917 CNPJs e 22.794 raízes; a carga local gerou
+22.792 empresas com matriz, 6.957 vínculos e 11.518 linhas de detalhe; só 2 raízes não tinham matriz. Os sócios em
+produção conferem com o CSV: 21.288 raízes e 49.868 linhas. Backups das quatro tabelas e de `contratacao_empresa`
+foram feitos antes da troca. O envio do `saida.json`/`detalhe.csv` à produção ficou pendente nesta sessão: depois de
+várias conexões, a HostGator fechou o SSH/SCP (`Connection closed`/timeout). O carregador local e o
+`doerj_vinculos.py` passaram a mascarar CPF na razão social; 211 ocorrências foram mascaradas no arquivo.
+**Cron.** A carga periódica roda em `tools/doerj_beneficios.py`, chamado pelo `doerj_cron.py` depois da confirmação
+de CNPJ. A CODIN foi baixada e carregada no servidor (1.260 linhas; 629 por processo, 95 por nome); a SEFAZ-RJ
+devolve desafio de navegador no servidor e continua dependendo de execução local com `--navegador`. O venv do
+servidor tem `openpyxl`; os coletores estão no repositório e foram mantidos no servidor.
 
 ## Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN) — 14/12/2026
 
@@ -272,3 +279,13 @@ sem contatos pessoais. Licença AGPL-3.0.
 ## Receita e benefícios — 15/12/2026
 
 P1 em andamento — validar lista expandida, extrair sócios e vínculos, comparar com produção, conferir ficha e registrar resultados. Verificar competência da linha do tempo e preparar agendamento dos benefícios.
+
+## Menu do painel sem rolagem horizontal — 15/12/2026
+
+**Diagnóstico.** Em 1536 px de largura CSS (o print de 1920 px a 125%), a barra do menu com 14 destinos media 1577 px contra 1472 px úteis do cabeçalho: a página ganhava rolagem horizontal e "Visão geral"/"Auditoria" ficavam cortados. O limiar de 1480 px continuava o mesmo depois de Benefícios fiscais e Auditoria entrarem; a faixa de 1480 a 1599 px escondia só os rótulos dos grupos, e os itens já somavam o excesso.
+
+**Mudança.** Em `public/assets/css/painel.css`, a barra do desktop usa `gap: .4rem` e `flex-wrap: wrap`; os grupos usam `padding-left: .4rem`; os links usam `gap: .18em` e `padding: .45rem .26rem` (`.55rem` na vertical entre 1480 e 1599 px, mantendo o padding horizontal); os itens ficam sem gap entre si. Se um destino novo não couber, os grupos passam inteiros para a linha seguinte em vez de gerar rolagem horizontal. O botão "Menu" continua abaixo de 1480 px, com a mesma marcação e os mesmos grupos. Sem mudança no HTML, nas rotas, nos dados ou no score; `tests/provar_menu_painel.php` ganhou 2 conferências do contrato de CSS; o manual 1.48 registra a regra e o HTML foi regenerado.
+
+**Provas em 15/12/2026.** No Chromium com a fonte do projeto, `scrollWidth == innerWidth` em 360, 390, 768, 1024, 1280, 1366, 1440, 1480, 1536, 1599, 1600, 1680, 1746 e 1920 px; os 14 destinos ficam em uma linha a partir de 1480 px (1413 px de conteúdo em 1440 px úteis a 1480 px e 1472 px a 1536 px); acima de 1600 px os rótulos dos grupos aparecem; abaixo de 1480 px aparece o botão "Menu". Capturas em 1480, 1536 e 1920 px, no tema claro. `php tests/provar_menu_painel.php`: 21 ok e 0 falhas; `python -m unittest tests.test_manual_painel -v`: 5 ok; `python tools/manual_painel.py --verificar`: HTML em dia.
+
+**Publicação.** Pendente: o CSS e o manual precisam ir juntos para produção; nada foi enviado ao servidor.

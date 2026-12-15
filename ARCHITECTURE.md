@@ -148,6 +148,8 @@ A exploração em /painel/fluxos usa o roteamento autenticado existente, agrega 
 
 **Decisão de apresentação.** O layout PHP já compartilha o cabeçalho entre as rotas e escolhe o tema pelo cookie. A revisão usa esse ponto para a marca, ícones locais e controles de acesso e tema. A Visão geral reúne busca e acesso ao mapa e mantém cada indicador ligado à sua base de cálculo. A ilustração territorial usa a malha do projeto. O mapa de dados continua na sua própria rota.
 
+**Menu responsivo (15/12/2026).** O layout compartilhado tem 14 destinos em quatro grupos. Em `public/assets/css/painel.css`, acima de 1480 px a barra usa espaçamento compacto nos grupos e nos links e `flex-wrap: wrap` para quebrar por grupo inteiro; se um destino novo não couber, os grupos descem para a linha seguinte, sem esconder destinos nem gerar rolagem horizontal. Abaixo de 1480 px continua o `<details>` "Menu", com os mesmos grupos; de 1480 a 1599 px os rótulos dos grupos ficam recortados visualmente e seguem no HTML para leitores de tela. A largura foi medida no Chromium em 15/12/2026: 1413 px de conteúdo em 1472 px úteis no desktop, sem rolagem horizontal de 360 a 1920 px.
+
 Foram comparados o agrupamento de navegação e os cartões do [Tabler (MIT)](https://github.com/tabler/tabler) com os painéis de métricas do [Grafana (AGPL-3.0)](https://github.com/grafana/grafana). Adotamos a organização por tarefa e a apresentação conjunta de valor, unidade e contexto em PHP e CSS locais. Importar os componentes exigiria Bootstrap ou a pilha de visualização do Grafana para controles que o painel já renderiza no servidor.
 
 ## Prazos críticos no painel (/painel/prazos) — 2026-12-03
@@ -571,3 +573,5 @@ O painel por link tem domínio próprio, mas não código nem banco próprios (a
 ## Receita e benefícios — 15/12/2026
 
 AD-BEN-6 (P1) — a extração usa a edição completa de outubro de 2026. Os dois importadores substituem quatro tabelas em transações separadas. Conferir cobertura e garantir reversão antes da troca. Arquivos pessoais permanecem fora do Git.
+
+AD-BEN-7 (P1) — a carga periódica dos benefícios roda no `doerj_cron.py` depois da confirmação de CNPJ, via `tools/doerj_beneficios.py --trabalho ...`: baixa e carrega SEFAZ-RJ e CODIN; se uma fonte falha, avisa, mantém os dados anteriores e não derruba o cron. A CODIN está agendada; a SEFAZ-RJ devolve desafio de navegador no servidor e depende de execução local com `--navegador`. O carregador local (`receita_vinculos.py`) e o `doerj_vinculos.py` mascararam CPF na razão social (211 ocorrências na carga de 15/12/2026). A carga local gerou 22.792 empresas com matriz, 6.957 vínculos e 11.518 detalhes; o envio do cadastro/vínculos ficou pendente por bloqueio de SSH da HostGator.

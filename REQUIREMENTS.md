@@ -88,6 +88,8 @@ RF-NAR-9 e RF-NAR-10 (P0, implementados localmente). A Visão geral oferece trê
 
 O menu compartilhado apresenta **Fluxos** no grupo **Cruzamentos**, com o mesmo destino no desktop e no celular.
 
+RF-NAR-17 (P2, implementado localmente em 15/12/2026; publicação pendente). O menu do painel não cria rolagem horizontal: a partir de 1480 px os 14 destinos usam espaçamento compacto e cabem em uma linha; se um destino novo não couber, os grupos passam inteiros para a linha seguinte. Abaixo de 1480 px, o botão "Menu" mantém os mesmos destinos e grupos. Aceite: em 360, 390, 768, 1024, 1280, 1366, 1440, 1480, 1536, 1600, 1680, 1746 e 1920 px, a largura da página é igual à da janela, sem rolagem horizontal; `tests/provar_menu_painel.php` continua verde.
+
 ## Narrativa investigativa no painel (piloto) — 12/12/2026
 
 Está no ar no lupalegal.rio desde 12/12/2026; este repositório é a cópia pública do piloto, portada do repositório de origem em 12/12/2026.
@@ -694,4 +696,8 @@ Status: implementado e provado localmente; publicação pendente.
 
 ## Receita e benefícios — 15/12/2026
 
-RF-BEN-7 (P1, parcial) — conferir a cobertura da Receita nas raízes de benefícios e verificar ficha restrita após a carga. Atualização periódica dos benefícios pendente.
+RF-BEN-7 (P1, parcial) — cobertura: carga local pronta em 15/12/2026 (22.792 empresas com matriz, 6.957 vínculos,
+11.518 detalhes; 2 raízes sem matriz), sócios já conferidos em produção (21.288 raízes, 49.868 linhas); o envio do
+cadastro e dos vínculos ficou pendente por bloqueio de SSH da HostGator. Ficha restrita: a conferir depois do envio.
+Atualização periódica: CODIN agendada no `doerj_cron.py` via `tools/doerj_beneficios.py`; SEFAZ-RJ depende de
+navegador e de execução local com `--navegador`.
