@@ -9,7 +9,7 @@
   "repository": {
    "url": "https://github.com/joao-fanara/lupalegal.git",
    "provider": "github",
-   "revision": "3ea427c4ad01ea0639244fa9febbe7634530bd09"
+   "revision": "3d4bf49b7f9e5d4fd955136487fcae74643f8d57"
   },
   "parentHref": "painel-visao-geral.html"
  },
@@ -25,8 +25,8 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 2717,
-     "end_line": 2905,
+     "line": 2818,
+     "end_line": 3006,
      "label": "riscos"
     },
     {
@@ -52,14 +52,14 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 3189,
-     "end_line": 3569,
+     "line": 3290,
+     "end_line": 3670,
      "label": "riscosContratos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 2911,
-     "end_line": 2939,
+     "line": 3012,
+     "end_line": 3040,
      "label": "PESOS_CONTRATO"
     }
    ],
@@ -73,14 +73,14 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 3572,
-     "end_line": 3578,
+     "line": 3673,
+     "end_line": 3679,
      "label": "EIXOS_ORGAO"
     },
     {
      "path": "app/Empresas.php",
-     "line": 3588,
-     "end_line": 3622,
+     "line": 3689,
+     "end_line": 3723,
      "label": "exposicaoOrgaos"
     }
    ],
