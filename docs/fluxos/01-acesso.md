@@ -43,20 +43,25 @@ flowchart TD
 
 ## 1.2 O que o convidado pode gravar (POST)
 
-O link dá acesso de leitura a tudo o que o painel mostra e permite só duas escritas. Marcar ou desfazer falso positivo e decidir dúvida mudam o score de todos e ficam na área interna (`/interno`).
+O link dá acesso de leitura a tudo o que o painel mostra e permite três escritas: marcar um fator como em dúvida,
+guardar o parecer de IA da dúvida e enviar um retorno estruturado de um caminho de verificação. O retorno de caminho
+não tem texto livre, não altera o score e é lido na área interna. Marcar ou desfazer falso positivo e decidir dúvida
+mudam o score de todos e ficam na área interna (`/interno`).
 
 ```mermaid
 flowchart TD
     P(["POST em /painel/..."]) --> C1{"csrf do formulário = csrf da sessão?<br/>(comparação em tempo constante)"}
     C1 -- não --> X1["403 Pedido recusado."]
-    C1 -- sim --> C2{"acao é duvida ou parecer_ia?<br/>[ACE-06]"}
+    C1 -- sim --> C2{"acao em {duvida, parecer_ia, caminho_feedback}?<br/>[ACE-06]"}
     C2 -- não --> X2["403 Este link não permite essa ação.<br/>(falso positivo e decisão: só em /interno)"]
     C2 -- sim --> AUT["Autor = NOME (INSTITUIÇÃO) via link<br/>nunca um campo do formulário [ACE-07]"]
     AUT --> AC{"acao"}
     AC -- duvida --> D["Empresas::marcarDuvida<br/>ver 05-revisao [REV-03]"]
     AC -- parecer_ia --> G["Empresas::guardarParecer<br/>ver 05-revisao [REV-04]"]
+    AC -- caminho_feedback --> K["CaminhosBeneficios::registrarFeedback<br/>ver 19-beneficios [BEN-10]"]
     D --> OK{"Dados válidos?"}
     G --> OK
+    K --> OK
     OK -- sim --> AV1["aviso = ok"]
     OK -- não --> AV2["aviso = invalido<br/>mensagem guardada na sessão"]
     AV1 --> VOLTA{"volta é caminho /painel/... válido?<br/>[ACE-08]"}
@@ -86,6 +91,7 @@ flowchart TD
 | `/painel/empresas` | `empresas.php` | fila do score por empresa, filtros de nível, órgão, fator e texto ([02](02-score-empresa.md)) |
 | `/painel/empresa/` + 8 ou 14 dígitos | `empresa.php` | ficha: fatores, sanções, vínculos, linha do tempo ([03](03-fatores-empresa.md)) |
 | `/painel/beneficios` | `beneficios.php` | base de benefícios fiscais (SEFAZ-RJ) e incentivos (CODIN/CPPDE) ([19](19-beneficios.md)) |
+| `/painel/caminhos` | `caminhos.php` | biblioteca de caminhos de verificação ([19](19-beneficios.md)) |
 | `/painel/contratos` | `contratos.php` | fila do score por contrato ([04](04-score-contrato.md)) |
 | `/painel/contrato` | `contrato.php` | um contrato da fila, pela `chave` ([04](04-score-contrato.md), [09](09-pncp.md)) |
 | `/painel/orgaos` | `orgaos.php` | exposição das pastas ([06](06-orgaos.md)) |

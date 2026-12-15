@@ -1,5 +1,29 @@
 # Registro de mudanças
 
+## Caminhos de verificação de benefícios fiscais — 15/12/2026
+
+**Implementado em 15/12/2026; publicação em produção pendente.** A biblioteca de trilhas, os cartões contextuais,
+o roteiro copiável e o retorno estruturado saíram como uma camada de método sobre os dados que o painel já tem.
+O painel mostra o que conferir e onde olhar, sem afirmar ilícito, sem ranking de suspeita e sem qualquer efeito
+no score. `app/CaminhosBeneficios.php` concentra o catálogo, as regras determinísticas, a validação e os retornos;
+`app/Views/painel/_caminhos.php` e `public/assets/js/caminhos.js` desenham a faixa acessível; a rota
+`/painel/caminhos` abre a biblioteca; a ação POST `caminho_feedback` grava na tabela `caminho_feedback` (migração
+065); `/interno/?p=retornos-caminhos` lê os retornos. A ficha da empresa, a ficha do contrato e a base de
+benefícios recebem os cartões aplicáveis. O retorno é estruturado, sem texto livre e sem nome de pessoa ou CPF.
+
+**Provas até aqui.** `php tests/provar_caminhos.php` (30 checagens de regra, retorno, roteiro, termos proibidos,
+acessibilidade e ausência de efeito no score); `php tests/provar_painel_http.php` (294 checagens, incluindo rota,
+biblioteca, cartões nas fichas, retorno, CSRF e contrato); `php tests/provar_interno_http.php` (65 checagens,
+incluindo a página dos retornos); `python -m unittest tests.test_manual_painel tests.test_fluxos` (15 testes);
+`python tools/conferir_fluxos.py` (257 regras); `python tools/auditoria_painel.py --desenhar` (27 arquivos e 80
+desenhos); manual 1.49 com o capítulo 29 e a ilustração. A página foi conferida em Chromium (desktop), com a
+árvore de acessibilidade do navegador e operação do controle "Próximo" pelo teclado. O bloco continua fora do
+score e sem dado pessoal novo.
+
+**Pendente.** Regenerar o archify depois do commit, rodar a suíte completa e o pipeline, portar a implementação
+para a branch de produção, publicar pelo workflow `Publicar`, aplicar a migração 065 em produção e verificar
+`/painel/caminhos`, os cartões da ficha e os retornos com uma sessão de teste.
+
 ## Piloto juscraper/TJRJ — decisões por empresa (15/12/2026)
 
 **Executado e decidido.** Amostra de 20 empresas (10 do topo da fila e 10 aleatórias com contrato 2020–2026):

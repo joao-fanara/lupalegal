@@ -2,7 +2,7 @@
 
 Tradução da lógica do painel em fluxogramas, para que pessoas e outros sistemas possam auditar **como o painel decide**: quem entra, que regra marca cada fator, quanto ele pesa e o que tira um caso da fila.
 
-Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`EMP-23`, `CON-15`...) que aponta o arquivo, a função, o trecho literal e a linha no [catálogo `regras.json`](regras.json) (253 regras).
+Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`EMP-23`, `CON-15`...) que aponta o arquivo, a função, o trecho literal e a linha no [catálogo `regras.json`](regras.json) (257 regras).
 
 ## Mapa dos documentos
 
@@ -26,9 +26,9 @@ Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`
 | [16-pastas](16-pastas.md) | Como grafias do Diário viram um órgão, pasta reconhecida, períodos | `/painel/orgaos`, filtros | PAS-01..09 |
 | [17-coletores](17-coletores.md) | Regras dos coletores em Python: que CNPJ cada empresa recebe, vínculos, vigência, conferência das fontes, TSE, pessoal | — (alimenta todas) | COL-01..38 |
 | [18-medicoes](18-medicoes.md) | Por que cada regra entrou, mudou ou ficou fora: medições com gráficos, data, fonte e como refazer; diário de versões e retratos do score | — | LAN-01..04 |
-| [19-beneficios](19-beneficios.md) | Benefícios fiscais de ICMS (SEFAZ-RJ/BEFIS) e incentivos da CODIN/CPPDE: carga, ligação, ficha, grafo e lista de CNPJs da Receita | `/painel/beneficios` | BEN-01..06 |
+| [19-beneficios](19-beneficios.md) | Benefícios fiscais de ICMS (SEFAZ-RJ/BEFIS) e incentivos da CODIN/CPPDE: carga, ligação, ficha, grafo, lista de CNPJs da Receita e caminhos de verificação | `/painel/beneficios`, `/painel/caminhos` | BEN-01..10 |
 
-Rotas cobertas (uma por linha da tabela de [01-acesso](01-acesso.md#14-rotas)): `/painel`, `/painel/empresas`, `/painel/empresa/`, `/painel/contratos`, `/painel/contrato`, `/painel/orgaos`, `/painel/orgao/`, `/painel/prazos`, `/painel/sancionados`, `/painel/pncp`, `/painel/fluxos`, `/painel/tomada-de-contas`, `/painel/mapa`, `/painel/consulta-ia`, `/painel/como-funciona`, `/painel/manual`, `/painel/auditoria`, `/painel/auditoria/`, `/painel/tema`, `/painel/busca`, `/painel/beneficios`.
+Rotas cobertas (uma por linha da tabela de [01-acesso](01-acesso.md#14-rotas)): `/painel`, `/painel/empresas`, `/painel/empresa/`, `/painel/contratos`, `/painel/contrato`, `/painel/orgaos`, `/painel/orgao/`, `/painel/prazos`, `/painel/sancionados`, `/painel/pncp`, `/painel/fluxos`, `/painel/tomada-de-contas`, `/painel/mapa`, `/painel/consulta-ia`, `/painel/como-funciona`, `/painel/manual`, `/painel/auditoria`, `/painel/auditoria/`, `/painel/tema`, `/painel/busca`, `/painel/beneficios`, `/painel/caminhos`.
 
 ## Versão interativa (archify)
 
@@ -56,7 +56,7 @@ Estes documentos aparecem para quem tem o link do painel em **Ajuda → Auditori
 3. **Conferência contra o código**: `python tools/conferir_fluxos.py` procura cada `ancora` a partir da função `simbolo`. Se um trecho sumiu, a regra mudou no código e o fluxograma precisa ser revisto; se só a linha andou, `--atualizar` regrava os números.
 4. **Teste** `tests/test_fluxos.py` (roda no CI com os demais; 8 testes): falha se um trecho do catálogo sumir, se uma linha estiver desatualizada, se uma rota do painel não aparecer aqui, se um fator ou peso de `PESOS` / `PESOS_CONTRATO` divergir das tabelas de 03 e 04, ou se um código de regra citado nos diagramas não existir no catálogo (e vice-versa).
 
-5. **Cobertura das telas** [`cobertura.json`](cobertura.json): toda chamada `Classe::metodo` e toda função definida nas views do painel (73 chamadas e 87 funções em 06/12/2026) aparece uma vez, apontando as regras do catálogo que a cobrem ou dizendo por que só desenha a tela. O teste falha se surgir chamada ou função sem classificação, se uma regra citada não existir no catálogo ou se uma entrada ficar órfã.
+5. **Cobertura das telas** [`cobertura.json`](cobertura.json): toda chamada `Classe::metodo` e toda função definida nas views do painel (100 chamadas e 113 funções em 15/12/2026) aparece uma vez, apontando as regras do catálogo que a cobrem ou dizendo por que só desenha a tela. O teste falha se surgir chamada ou função sem classificação, se uma regra citada não existir no catálogo ou se uma entrada ficar órfã.
 
 Regra de manutenção: mudou fator, peso, limiar ou fluxo do painel, atualize o fluxograma e o catálogo **no mesmo commit**, como já se faz com o manual (`docs/manual-painel.md`).
 

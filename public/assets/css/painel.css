@@ -909,3 +909,36 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
   .roteiro ul { grid-template-columns: 1fr; }
   .tarefas { flex-direction: column; align-items: start; }
 }
+
+/* Caminhos de verificação: perguntas de conferência, não conclusão. Sem JavaScript a lista fica empilhada;
+   com JavaScript vira faixa com controles explícitos, sem rotação automática. Nada usa cor de risco. */
+.caminhos { margin-top: .6rem; }
+.caminhos__acoes { display: none; justify-content: flex-end; gap: .5rem; margin: .25rem 0 .75rem; }
+.caminhos--ativo .caminhos__acoes { display: flex; }
+.caminhos__lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.caminhos__lista--faixa { display: flex; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 0 .5rem; }
+.caminhos__lista--faixa .caminho { flex: 0 0 min(24rem, 88vw); scroll-snap-align: start; }
+.caminhos--biblioteca { display: grid; grid-template-columns: 1fr; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.caminho { min-width: 0; padding: 1rem; background: var(--vidro-campo); border: 1px solid var(--vidro-borda); border-top-color: var(--vidro-topo); border-radius: var(--radius-element, .5rem); scroll-margin-top: 25vh; }
+.caminho__corpo { min-width: 0; }
+.caminho__titulo { margin: 0 0 .35rem; font-size: 1.05rem; }
+.caminho__resumo { margin: 0 0 .5rem; color: var(--apoio); }
+.caminho__fato { margin: 0 0 .5rem; }
+.caminho__rotulo { font-weight: 700; }
+.caminho h4 { margin: .75rem 0 .25rem; font-size: .95rem; }
+.caminho__passos { margin: 0 0 .65rem 1.1rem; padding: 0; }
+.caminho__passos li { margin: 0 0 .25rem; }
+.caminho__limite, .caminho__fontes, .caminho__links { margin: 0 0 .45rem; font-size: .9375rem; color: var(--apoio); }
+.caminho__links a { white-space: normal; }
+.caminho__retorno { margin-top: .6rem; }
+.caminho__retorno fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .5rem 0 0; padding: 0; border: 0; }
+.caminho__retorno legend { float: none; width: 100%; margin: 0 0 .25rem; font-size: .9375rem; }
+.caminho__escopo { margin: 0 0 .35rem; }
+.caminho:target { outline: 2px solid var(--link); outline-offset: .2rem; }
+.caminhos__roteiro { margin-top: .75rem; }
+.caminhos__roteiro summary { cursor: pointer; font-weight: 650; }
+@media print {
+  .caminhos__acoes, .caminho__retorno, .caminhos__roteiro { display: none !important; }
+  .caminhos__lista, .caminhos__lista--faixa, .caminhos--biblioteca { display: block !important; overflow: visible !important; }
+  .caminhos__lista .caminho, .caminhos--biblioteca .caminho { margin: 0 0 .75rem; break-inside: avoid; }
+}

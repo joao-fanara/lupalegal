@@ -1,5 +1,47 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Caminhos de verificação de benefícios fiscais — 15/12/2026
+
+**AD-CAM-1. Método, não veredito.** `app/CaminhosBeneficios.php` lê as bases já carregadas e monta cartões
+com um fato, uma pergunta, o que conferir, o que o painel não prova, fonte e links. O catálogo de trilhas é
+constante em PHP, com texto revisado; não há geração por modelo de linguagem. Nenhum cartão entra em
+`Empresas::PESOS`, `PESOS_CONTRATO`, nos fatores ou no nível. A ficha pública `/empresas/...` e o score
+permanecem iguais.
+
+**AD-CAM-2. Regras determinísticas e reutilização dos dados da ficha.** Os cartões da empresa partem dos
+mesmos arrays já carregados na ficha (contratos, licitações, sanções, cadastro e benefícios). Para
+o grupo, a regra consulta `empresa_vinculo` e as duas bases de benefícios, porque uma raiz beneficiária
+pode não ser contratada e não aparecer na lista de vínculos da ficha. Para a linha do tempo, consulta
+datas de eventos societários e cadastrais, sem expor nomes. A regra de período usa apenas a vigência da
+SEFAZ; a CPPDE não informa vigência, e isso fica escrito no limite do cartão. Quando falta data, o cartão
+não inventa intervalo.
+
+**AD-CAM-3. Interface progressiva e acessível.** `app/Views/painel/_caminhos.php` desenha a faixa de
+cartões e o roteiro copiável; `public/assets/js/caminhos.js` transforma a lista em faixa com botões de
+anterior/próximo, sem rotação automática. Sem JavaScript, a lista continua empilhada e legível. O CSS
+`public/assets/css/painel.css` usa as classes `caminhos*` e não cria cores de risco. A impressão mostra
+todos os cartões e esconde apenas os controles.
+
+**AD-CAM-4. Retorno estruturado.** A migração `065-caminhos-feedback.sql` cria `caminho_feedback`
+(caminho, alvo, chave, resposta, acesso_id, criado), sem texto livre e sem CPF. O POST passa pelo mesmo
+CSRF da sessão do painel em `public/painel/index.php`, na ação `caminho_feedback`; o modelo valida
+caminho, alvo, resposta e tamanho da chave. A área interna lê os retornos em
+`/interno/?p=retornos-caminhos`, para revisão de utilidade, clareza e falsos positivos. A página não
+expõe token nem CPF.
+
+**AD-CAM-5. Documentação e testes no mesmo commit.** `docs/fluxos/19-beneficios.md` ganha a seção dos
+caminhos e as regras BEN-07 a BEN-10; `cobertura.json` classifica as
+chamadas `CaminhosBeneficios::*` e as funções novas; o manual ganha o capítulo 29 com a seção leiga,
+ilustração, biblioteca e roteiro; o instalador inclui a migração 065. Os testes ficam em
+`tests/provar_caminhos.php` (regras, termos proibidos, validação e roteiro), `tests/provar_painel_http.php`
+(renderização, rota, feedback e sessão) e `tests/provar_interno_http.php` (leitura dos retornos). A
+auditoria e o archify são regenerados da árvore.
+
+**AD-CAM-6. Limites explicitados.** Endereço, telefone ou e-mail em comum podem ser de contabilidade ou
+escritório; sanção de outro ente pode não alcançar o Estado; a Receita não publica data de saída de sócio;
+a renúncia da CPPDE é estimativa hipotética em cinco anos; o Diário costuma publicar apenas a vencedora
+da licitação. Esses limites estão nos cartões e na biblioteca, para que a orientação não vire conclusão.
+
 ## Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN) — 14/12/2026
 
 **AD-BEN-1. Duas fontes, duas tabelas, o mesmo cuidado com a ligação.** `beneficio_fiscal` guarda a consulta pública

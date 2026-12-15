@@ -1,6 +1,6 @@
 # 19 · Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)
 
-Código: `app/BeneficiosFiscais.php`, `app/Views/painel/beneficios.php`, `app/Views/painel/_beneficios.php`, `tools/sefaz_beneficios.py`, `tools/codin_cppde.py` e `tools/doerj_beneficios.py`. A base é de leitura: não altera score, pesos, fatores, limiares ou regras de casamento.
+Código: `app/BeneficiosFiscais.php`, `app/CaminhosBeneficios.php`, `app/Views/painel/beneficios.php`, `app/Views/painel/_beneficios.php`, `app/Views/painel/caminhos.php`, `app/Views/painel/_caminhos.php`, `backend/db/065-caminhos-feedback.sql`, `public/assets/js/caminhos.js`, `tools/sefaz_beneficios.py`, `tools/codin_cppde.py` e `tools/doerj_beneficios.py`. A base é de leitura: não altera score, pesos, fatores, limiares ou regras de casamento.
 Cada `[BEN-nn]` está no [catálogo](regras.json).
 
 ## 19.1 A base consultável (`/painel/beneficios`)
@@ -75,3 +75,39 @@ O `doerj_cron.py` chama `tools/doerj_beneficios.py --trabalho ...` depois da con
 carrega as duas bases; se uma fonte falhar, avisa, mantém os dados anteriores e continua com a outra, sem derrubar o
 cron. A SEFAZ-RJ pode exigir navegador a partir do servidor; nesse caso a carga periódica daquela fonte continua
 dependendo de execução local com `--navegador`.
+
+## 19.5 Caminhos de verificação
+
+```mermaid
+flowchart TD
+    R(["GET /painel/caminhos"]) --> S{"Sessão válida do painel? [ACE-03]"}
+    S -- não --> X["403"]
+    S -- sim --> L["Biblioteca de caminhos [BEN-07]<br/>nove trilhas com pergunta, passos, limites e fontes"]
+    L --> B["/painel/beneficios: faixa de caminhos gerais [BEN-07]"]
+    L --> F["Ficha da empresa: cartões da raiz [BEN-08]"]
+    L --> C["Ficha do contrato: cartão do benefício da contratada [BEN-08]"]
+    F --> G["Contrato, sanção, grupo, tempo,<br/>município, licitação, valores e fontes"]
+    B --> A["Faixa acessível e roteiro copiável [BEN-09]"]
+    F --> A
+    C --> A
+    A --> RS["Retorno estruturado: ajudou, não se aplica, já sabia [BEN-10]"]
+    RS --> I["/interno/?p=retornos-caminhos"]
+```
+
+A biblioteca `/painel/caminhos` exige a sessão do painel e não é um fator de score. Os cartões da ficha da
+empresa e da ficha do contrato são gerados por regras determinísticas [BEN-08]: contrato ou licitação com data
+compatível com a fruição da SEFAZ, sanção com período compatível, outra raiz ligada com benefício, evento
+societário ou abertura próximo ao início do benefício ou ao primeiro contrato, município da CPPDE diferente do
+município da matriz, valores declarados e presença nas duas fontes. A CPPDE não informa vigência; por isso o
+cartão não inventa intervalo quando a fonte não tem datas.
+
+Cada cartão traz o fato que o acionou, o que conferir, o que aquilo não prova, a fonte e o endereço de
+continuação. A faixa tem controles explícitos de anterior/próximo, sem rotação automática; sem JavaScript os
+cartões ficam empilhados e legíveis [BEN-09]. O roteiro pode ser copiado em texto puro, sem nome de pessoa física
+nem CPF. O retorno é uma escolha fechada (ajudou, não se aplica ou já sabia), sem texto livre, com a sessão e o
+CSRF do painel; fica em `caminho_feedback` (migração 065) e é lido em `/interno/?p=retornos-caminhos` [BEN-10].
+
+Os limites ficam explícitos: endereço, telefone ou e-mail em comum podem ser de contabilidade ou escritório; sanção
+de outro ente pode não alcançar o Estado; a Receita não publica a data de saída de sócio; a renúncia da CPPDE é
+uma estimativa hipotética em cinco anos; o Diário costuma publicar apenas a vencedora da licitação. O caminho é
+método para a conferência documental, não conclusão.

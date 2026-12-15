@@ -1,5 +1,5 @@
 <!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
-<p>Código: <code>app/BeneficiosFiscais.php</code>, <code>app/Views/painel/beneficios.php</code>, <code>app/Views/painel/_beneficios.php</code>, <code>tools/sefaz_beneficios.py</code>, <code>tools/codin_cppde.py</code> e <code>tools/doerj_beneficios.py</code>. A base é de leitura: não altera score, pesos, fatores, limiares ou regras de casamento.
+<p>Código: <code>app/BeneficiosFiscais.php</code>, <code>app/CaminhosBeneficios.php</code>, <code>app/Views/painel/beneficios.php</code>, <code>app/Views/painel/_beneficios.php</code>, <code>app/Views/painel/caminhos.php</code>, <code>app/Views/painel/_caminhos.php</code>, <code>backend/db/065-caminhos-feedback.sql</code>, <code>public/assets/js/caminhos.js</code>, <code>tools/sefaz_beneficios.py</code>, <code>tools/codin_cppde.py</code> e <code>tools/doerj_beneficios.py</code>. A base é de leitura: não altera score, pesos, fatores, limiares ou regras de casamento.
 Cada <code>[BEN-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
 <h2 id="191-a-base-consultavel-painelbeneficios">19.1 A base consultável (<code>/painel/beneficios</code>)</h2>
 <figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/19-beneficios-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/19-beneficios-1.svg" alt="Fluxograma 1 de 19 · Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/19-beneficios-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
@@ -56,3 +56,32 @@ calculados para as contratadas.</p>
 carrega as duas bases; se uma fonte falhar, avisa, mantém os dados anteriores e continua com a outra, sem derrubar o
 cron. A SEFAZ-RJ pode exigir navegador a partir do servidor; nesse caso a carga periódica daquela fonte continua
 dependendo de execução local com <code>--navegador</code>.</p>
+<h2 id="195-caminhos-de-verificacao">19.5 Caminhos de verificação</h2>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/19-beneficios-4.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/19-beneficios-4.svg" alt="Fluxograma 4 de 19 · Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)" loading="lazy"></a><figcaption>Fluxograma 4. <a href="/painel/auditoria/desenho/19-beneficios-4.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    R([&quot;GET /painel/caminhos&quot;]) --&gt; S{&quot;Sessão válida do painel? [ACE-03]&quot;}
+    S -- não --&gt; X[&quot;403&quot;]
+    S -- sim --&gt; L[&quot;Biblioteca de caminhos [BEN-07]&lt;br/&gt;nove trilhas com pergunta, passos, limites e fontes&quot;]
+    L --&gt; B[&quot;/painel/beneficios: faixa de caminhos gerais [BEN-07]&quot;]
+    L --&gt; F[&quot;Ficha da empresa: cartões da raiz [BEN-08]&quot;]
+    L --&gt; C[&quot;Ficha do contrato: cartão do benefício da contratada [BEN-08]&quot;]
+    F --&gt; G[&quot;Contrato, sanção, grupo, tempo,&lt;br/&gt;município, licitação, valores e fontes&quot;]
+    B --&gt; A[&quot;Faixa acessível e roteiro copiável [BEN-09]&quot;]
+    F --&gt; A
+    C --&gt; A
+    A --&gt; RS[&quot;Retorno estruturado: ajudou, não se aplica, já sabia [BEN-10]&quot;]
+    RS --&gt; I[&quot;/interno/?p=retornos-caminhos&quot;]</code></pre></details></figure>
+<p>A biblioteca <code>/painel/caminhos</code> exige a sessão do painel e não é um fator de score. Os cartões da ficha da
+empresa e da ficha do contrato são gerados por regras determinísticas [<a class="regra-id" href="/painel/auditoria?doc=catalogo#BEN-08">BEN-08</a>]: contrato ou licitação com data
+compatível com a fruição da SEFAZ, sanção com período compatível, outra raiz ligada com benefício, evento
+societário ou abertura próximo ao início do benefício ou ao primeiro contrato, município da CPPDE diferente do
+município da matriz, valores declarados e presença nas duas fontes. A CPPDE não informa vigência; por isso o
+cartão não inventa intervalo quando a fonte não tem datas.</p>
+<p>Cada cartão traz o fato que o acionou, o que conferir, o que aquilo não prova, a fonte e o endereço de
+continuação. A faixa tem controles explícitos de anterior/próximo, sem rotação automática; sem JavaScript os
+cartões ficam empilhados e legíveis [<a class="regra-id" href="/painel/auditoria?doc=catalogo#BEN-09">BEN-09</a>]. O roteiro pode ser copiado em texto puro, sem nome de pessoa física
+nem CPF. O retorno é uma escolha fechada (ajudou, não se aplica ou já sabia), sem texto livre, com a sessão e o
+CSRF do painel; fica em <code>caminho_feedback</code> (migração 065) e é lido em <code>/interno/?p=retornos-caminhos</code> [<a class="regra-id" href="/painel/auditoria?doc=catalogo#BEN-10">BEN-10</a>].</p>
+<p>Os limites ficam explícitos: endereço, telefone ou e-mail em comum podem ser de contabilidade ou escritório; sanção
+de outro ente pode não alcançar o Estado; a Receita não publica a data de saída de sócio; a renúncia da CPPDE é
+uma estimativa hipotética em cinco anos; o Diário costuma publicar apenas a vencedora da licitação. O caminho é
+método para a conferência documental, não conclusão.</p>

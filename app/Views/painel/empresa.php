@@ -11,6 +11,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/_pecas.php';
 require_once __DIR__ . '/_grafo.php';
 require_once __DIR__ . '/_preco_medicamento.php';
+require_once __DIR__ . '/_caminhos.php';
 require_once dirname(__DIR__, 2) . '/GrafoExport.php';
 $raiz = substr($chave, 0, 8);
 $risco = null;
@@ -534,6 +535,19 @@ $edicoesLt = Empresas::edicoesComparadas();
     </div>
   </div>
   <?php if ($risco) { echo '<p class="apoio">Use este roteiro para transformar o sinal em uma solicitação de documentos. O roteiro não substitui a análise dos autos.</p>' . pn_minutas('empresa', $raiz, true); } ?>
+  <?php
+  if ($beneficios['sefaz'] || $beneficios['cppde']) {
+      $caminhosEmpresa = CaminhosBeneficios::daEmpresa($raiz, $beneficios, [
+          'contratos' => $contratosDiario,
+          'licitacoes' => $ficha['licitacoes'] ?? [],
+          'sancoes' => $sancoes,
+          'siga' => $sigaContratos,
+          'cadastro' => $cad ?: [],
+      ]);
+      echo pn_caminhos_rail('c-caminhos', 'Caminhos de verificação a partir dos benefícios', $caminhosEmpresa, (string) $csrf, 'empresa', $raiz,
+          'Empresa ' . $raiz . ($nome !== '' ? ' — ' . $nome : ''));
+  }
+  ?>
   <section class="painel" aria-labelledby="c-nao"><h2 id="c-nao">O que esta ficha não mostra</h2>
   <ul class="lista">
     <li>Os autos do processo no SEI (estudo técnico preliminar, pesquisa de preços, justificativa, parecer jurídico, atestos e medições). O número do processo de cada contrato leva à pesquisa pública do SEI.</li>
@@ -549,6 +563,6 @@ $edicoesLt = Empresas::edicoesComparadas();
 </div>
 <?php
 $conteudo = ob_get_clean();
-$scripts = ['/assets/js/dialogo.js', '/assets/js/grafo.js'];
+$scripts = ['/assets/js/dialogo.js', '/assets/js/grafo.js', '/assets/js/caminhos.js'];
 $titulo = $nome;
 require __DIR__ . '/_layout.php';

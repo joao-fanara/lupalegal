@@ -27,9 +27,9 @@
  "publicados": {
   "archify/painel-funcoes.html": "be4348e50d52b76a383f807d0e05298d34e131e818af835deaf841d5eb74afc9",
   "archify/painel-visao-geral.html": "3a546a42411d5198f1833a4c10c5eedb7a74186c97637faabed8e17c9f85df34",
-  "cobertura.json": "b02049b209911fb3564da1e68b62331e696ac54d07351208174d465c09b79ae0",
-  "desenhos.json": "92b004e1b18cf4735510a66c54de0ed12881741e27a7e2eb321e77e716834ccf",
-  "docs/01-acesso.html": "1bad1866390568a1c612b2650f4041074e095d29ae330bcc278af035e3038452",
+  "cobertura.json": "7d1c361ebe0934d2d72d75a5438784aeffdf0ec1f33f0f0aca58ffe27f78c9ad",
+  "desenhos.json": "b58d6983f268577aff640c8763293d84dc92bd39f4916e761e26521ab1d3b600",
+  "docs/01-acesso.html": "5b69bebe156dc0b6fe264fb161283b4b6879be0d8ebedc1bd2503020181a6682",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
   "docs/03-fatores-empresa.html": "26dd53ee62d45184234c20fffcae40458733b28544351eb9024ad63794ccc8c3",
   "docs/04-score-contrato.html": "dbb7c86dfa097742ee3363006dd48bb5cd101b47033f400f0952096bf62c7916",
@@ -47,9 +47,9 @@
   "docs/16-pastas.html": "adcc572f7097c5d07c38d701293e7206030a649a18eef98fa9f575241cd2603b",
   "docs/17-coletores.html": "54383a10fb23687e9672ff1cb6e17fca87e3742e57d1fcccdc85070410683ee8",
   "docs/18-medicoes.html": "b26647e1fe197c3f75e8fa499209299dfe13c05fc8f8121c3837ff2847d67896",
-  "docs/19-beneficios.html": "0d28b365dd403ad9f2a8897ba6002a868d08afcfa98f6d93aca5a37ea7fa096f",
-  "docs/leia-me.html": "083d759e8078a223b495a6e6a16b915c3b7fb44735bf8d8485ec49404f3a3f48",
-  "indice.json": "1661768c31a3046c216129d0eab4a9ca296ba8349ea278586b2bb5b14f2a9f47",
-  "regras.json": "2d0399e3acb0f76888bbd18fd4d8c7386bc1980780b49c192f1cb98625ea6ed0"
+  "docs/19-beneficios.html": "d4491f702e9999797de4bb7f1b945b3a182fe9a0f1c3b696a208e9b404d82850",
+  "docs/leia-me.html": "3bd7a372a66a02bf0f857ecf4944ec70bab542dc124fdcb089462c95e9a1ef80",
+  "indice.json": "e330fa9e62067f5c4ca6f781e1fa4e48792d180250fed0a89bc0624a81c2193d",
+  "regras.json": "acae2b773c9426c29bc0eb5482305bf58dd55f6b11ba3d71ba18b289f0a6ce70"
  }
 }
