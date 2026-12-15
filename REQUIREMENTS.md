@@ -754,3 +754,12 @@ RF-PU-4 (P1) — a ficha da empresa mostra a tabela dos despachos com preço por
 preço por unidade, link para o ato) e o alerta do RF-PU-2. A página "Alertas de contratação" ganha a seção de preço por unidade:
 saltos, preços iguais e os maiores preços por unidade em compras de 100 unidades ou mais, com a mediana de cada unidade como
 referência.
+
+RF-PU-5 (P2) — a mesma extração vale para o extrato do contrato (`contratacao_instrumento`, objeto e valor), mas só para compra de
+capacitação ou evento: o objeto cita capacitação, curso, seminário, treinamento, congresso, evento, inexigibilidade ou dispensa; a
+unidade é vaga, inscrição, participante, aluno ou matrícula; ficam de fora aditivo, prorrogação, alteração, locação e concurso
+público. Medido em 15/12/2026: 143 extratos desde 2023 trazem quantidade no objeto, 117 com valor, e quase todos os de R$ 1 milhão
+ou mais são ruído (vagas de garagem em locação, vagas de concurso, bolsas de sangue, licenças de vários itens). Extrato e despacho do
+mesmo processo SEI contam uma vez só (vale o despacho). Ganho esperado pequeno: o extrato da Empresa B de mai/2024 (800 inscrições) é o
+único dos casos conhecidos que existe; os contratos de ago/2024 e jun/2025 (Empresa B e Empresa D, 7.200 por R$ 6.120.000,00) não têm extrato
+publicado que o leitor tenha encontrado.
