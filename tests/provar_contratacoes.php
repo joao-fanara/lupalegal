@@ -1775,6 +1775,24 @@ checa('ficha: Empresa A tem série e reforços; empresa de rotina (CNAE 35) tem 
     [38799560.13, ['CNAE de eventos (82.30)', 'objeto de curso ou vaga', 'sede fora do RJ'], null]);
 $lista = array_values(array_filter(Empresas::inexigibilidadesEmSerie(true), static fn ($x) => str_starts_with($x['raiz'], '7410')));
 checa('lista: só a Empresa A (a de rotina fica de fora), com série, reforços e 0 apurações (sem tomada de contas citando)', [array_column($lista, 'raiz'), $lista[0]['serie']['unidades'] ?? null, $lista[0]['apuracoes'] ?? null, $lista[0]['nome'] ?? null], [['74100001'], 2, 0, 'Empresa A TESTE']);
+// Contrato fora do ramo principal (RF-INX-4): categorias de objeto, ramo só no secundário e a lista (raízes 7420xxxx; a Empresa A fictícia 74100001 continua acima).
+checa('ramo: "Aquisição de vagas em cursos" é curso; treinamento acessório de equipamento não é categoria', [Empresas::categoriaRamoObjeto('Aquisição de vagas em cursos'), Empresas::categoriaRamoObjeto('fornecimento de equipamento com treinamento')], ['curso/capacitação', null]);
+checa('ramo: desobstrução de estradas não é limpeza; castração é castração; "mão de obra" não é obra; refeições é refeição; vale-refeição não é refeição',
+    [Empresas::categoriaRamoObjeto('locação de máquinas para desobstrução de estradas'), Empresas::categoriaRamoObjeto('serviços de castração de cães e gatos'), Empresas::categoriaRamoObjeto('contratação de mão de obra'),
+     Empresas::categoriaRamoObjeto('fornecimento de refeições'), Empresas::categoriaRamoObjeto('vale-refeição')], [null, 'castração/veterinária', null, 'refeição preparada', null]);
+checa('ramo: Empresa A (principal 8230001, secundário 8599604) em curso devolve 8599604; Empresa C (6203100, 7500100) em castração devolve 7500100',
+    [Empresas::ramoForaDoPrincipal('curso/capacitação', '8230001', ['8230001', '8599604']), Empresas::ramoForaDoPrincipal('castração/veterinária', '6203100', ['6203100', '7500100'])], ['8599604', '7500100']);
+checa('ramo: principal compatível devolve null; nenhum CNAE compatível devolve null; categoria desconhecida devolve null',
+    [Empresas::ramoForaDoPrincipal('curso/capacitação', '8599604', ['8599604', '4120400']), Empresas::ramoForaDoPrincipal('curso/capacitação', '4120400', ['4120400', '4321500']), Empresas::ramoForaDoPrincipal('x', '4120400', ['8599604'])], [null, null, null]);
+Banco::pdo()->exec("INSERT INTO empresa_cnae (raiz,cnae,principal,edicao) VALUES ('74100001','8230001',1,'2026-10'),('74100001','8599604',0,'2026-10'),('74100002','3514000',1,'2026-10'),('74100002','8599604',0,'2026-10')");
+$fr = Empresas::foraDoRamo('74100001');
+checa('ficha: a Empresa A fictícia (2054) tem curso/capacitação fora do ramo, R$ 32.684.560,13 em 2 contratos (o objeto só "vagas" não é categoria), 8599604 cobre; energia sem contrato de categoria e sem série não marca',
+    [$fr[0]['categoria'] ?? null, $fr[0]['valor'] ?? null, $fr[0]['contratos'] ?? null, $fr[0]['secundario'] ?? null, $fr[0]['principal'] ?? null, Empresas::foraDoRamo('74100002')], ['curso/capacitação', 32684560.13, 2, '8599604', '8230001', null]);
+$fl = array_values(array_filter(Empresas::foraDoRamoLista(true), static fn ($x) => str_starts_with($x['raiz'], '7410')));
+checa('lista: só a Empresa A fictícia, com nome e modalidades', [array_column($fl, 'raiz'), $fl[0]['modalidades'] ?? null, $fl[0]['nome'] ?? null], [['74100001'], ['Inexigibilidade' => 2], 'Empresa A TESTE']);
+checa('reforço da série: a lista de inexigibilidades marca "ramo do contrato só em CNAE secundário" na Empresa A fictícia', in_array('ramo do contrato só em CNAE secundário', Empresas::inexigibilidades('74100001')['reforcos'] ?? [], true), true);
+checa('reforço da série: a lista em cache também', in_array('ramo do contrato só em CNAE secundário', array_values(array_filter(Empresas::inexigibilidadesEmSerie(true), static fn ($x) => $x['raiz'] === '74100001'))[0]['reforcos'] ?? [], true), true);
+Banco::pdo()->exec("DELETE FROM empresa_cnae WHERE raiz LIKE '7410%'");
 Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7410%'");
 Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7410%'");
 Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7400%'");

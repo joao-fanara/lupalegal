@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from tools.receita_vinculos import contatos, razao_social_mascarada, socios, vinculos
+from tools.receita_vinculos import cnaes_da_linha, contatos, razao_social_mascarada, socios, vinculos
 
 
 def est(raiz, logradouro='RUA A', numero='10', compl='', cep='20000000', ddd='21', tel='22223333', email=''):
@@ -23,6 +23,14 @@ class ContatosTest(TestCase):
     def test_sem_numero_e_telefone_de_mentira_nao_contam(self):
         k = contatos(est('1', numero='S/N', tel='00000000'))
         self.assertEqual((k['endereco'], k['telefone']), (set(), set()))
+
+
+class CnaesTest(TestCase):
+    def test_principal_e_secundarios_sem_repeticao_e_sem_lixo(self):
+        c = [''] * 13
+        c[11], c[12] = '8230001', '8599604, 7500100,8230001,,abc'
+        self.assertEqual(sorted(cnaes_da_linha(c)), ['7500100', '8230001', '8599604'])
+        self.assertEqual(cnaes_da_linha([''] * 13), set())
 
 
 class SociosTest(TestCase):

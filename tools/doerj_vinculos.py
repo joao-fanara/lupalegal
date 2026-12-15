@@ -18,6 +18,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 import sys
 
 try:
@@ -66,6 +67,14 @@ def aplicar(conexao, dados: dict, edicao: str, detalhes: list[list[str]] | None 
                             + ') VALUES (' + ','.join(['%s'] * (8 + len(LOCAL))) + ')', empresas)
             cur.executemany('INSERT INTO empresa_vinculo (raiz_a,raiz_b,tipo,edicao) VALUES (%s,%s,%s,%s)', vinculos)
             cur.executemany('INSERT INTO empresa_vinculo_detalhe (raiz_a,raiz_b,tipo,detalhe) VALUES (%s,%s,%s,%s)', det)
+            # CNAEs de todos os estabelecimentos (migração 065, RF-INX-3). JSON antigo, sem a chave: a tabela fica como está.
+            if any('cnaes' in e for e in dados['empresas']):
+                cur.execute('DELETE FROM empresa_cnae')
+                cnaes = sorted({(e['raiz'], c, int(c == e.get('cnae')), edicao) for e in dados['empresas'] for c in e.get('cnaes') or []
+                                if re.fullmatch(r'\d{7}', str(c))})
+                cur.executemany('INSERT INTO empresa_cnae (raiz,cnae,principal,edicao) VALUES (%s,%s,%s,%s)', cnaes)
+            else:
+                print('aviso: o JSON não traz "cnaes" (arquivo antigo); empresa_cnae ficou como estava', file=sys.stderr)
             # Com o titular de cada CNPJ carregado, confere o CNPJ escrito no Diário (migração 039).
             conferir_cnpj_texto(cur)
         conexao.commit()

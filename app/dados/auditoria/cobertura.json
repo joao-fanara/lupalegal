@@ -134,6 +134,18 @@
     "FIC-24"
    ]
   },
+  "Empresas::foraDoRamo": {
+   "regras": [
+    "INX-05",
+    "INX-06",
+    "INX-07"
+   ]
+  },
+  "Empresas::foraDoRamoLista": {
+   "regras": [
+    "INX-08"
+   ]
+  },
   "Empresas::inexigibilidadesEmSerie": {
    "regras": [
     "INX-01",

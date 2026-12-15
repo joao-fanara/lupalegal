@@ -522,6 +522,7 @@ $edicoesLt = Empresas::edicoesComparadas();
   </section>
 <?php endif; ?>
 <?php if ($inex = Empresas::inexigibilidades($raiz)) { $idInex = 'c-inex'; require dirname(__DIR__) . '/_inexigibilidade.php'; } ?>
+<?php if ($fora = Empresas::foraDoRamo($raiz)) { $idFora = 'c-fora-ramo'; require dirname(__DIR__) . '/_fora_do_ramo.php'; } ?>
 </section>
 
 <section class="ficha-etapa" aria-labelledby="ficha-etapa-07">

@@ -112,11 +112,13 @@ tipologias:
     dados:
       - {dado: objeto de cada contrato, onde: SIGA e Diário, no_portal: sim}
       - {dado: classificação padronizada do item, onde: PNCP (CATMAT/CATSER), no_portal: nao}
-      - {dado: CNAE principal e secundários, onde: Receita (estabelecimentos), no_portal: nao}
+      - {dado: CNAE principal e secundários, onde: Receita (estabelecimentos; empresa_cnae, migração 065), no_portal: sim}
     regra: >-
       Portal (desde 26/11/2026): 20 ou mais contratos em 5 ou mais áreas (categoriaObjeto), nenhuma com 70% ou mais; o mínimo era 8 e
       subiu para o do Cardinal (20 processos). Cardinal (OCP): variedade de classes de 1º nível >= Q3 + 1,5 IQR, calculada só entre
-      fornecedores com 20 processos ou mais.
+      fornecedores com 20 processos ou mais. Contexto, fora do score (RF-INX-4, desde 15/12/2026): "contrato fora do ramo principal" — sociedade
+      empresária (natureza 2xxx) com R$ 1 milhão ou mais, desde 2021, numa de 9 categorias de objeto cujo ramo está só num CNAE secundário (não no
+      principal); sem CNAE compatível em lugar nenhum fica de fora (ruído). Validação fraca: 3 casos, 2 da mesma auditoria (Empresa A, Empresa B, Empresa C).
     falsos_positivos:
       - atacadistas e distribuidores legítimos
       - empresas de facilities (limpeza, manutenção, portaria juntas)

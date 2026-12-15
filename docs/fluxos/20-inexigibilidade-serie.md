@@ -1,6 +1,6 @@
-# 20 · Inexigibilidade em série
+# 20 · Alertas de contratação: inexigibilidade em série e contrato fora do ramo
 
-Código: `app/Empresas.php` (`inexigibilidades`, `serieInexigibilidade`, `rotinaInexigibilidade`, `reforcosInexigibilidade`, `inexigibilidadesEmSerie`). Tela: `/painel/inexigibilidade-em-serie`; o alerta também aparece na ficha da empresa ([14](14-ficha-empresa.md)).
+Código: `app/Empresas.php` (`inexigibilidades`, `serieInexigibilidade`, `rotinaInexigibilidade`, `reforcosInexigibilidade`, `inexigibilidadesEmSerie`, `categoriaRamoObjeto`, `ramoForaDoPrincipal`, `foraDoRamo`, `foraDoRamoLista`). Tela: `/painel/inexigibilidade-em-serie` (menu "Alertas de contratação", duas seções); o alerta também aparece na ficha da empresa ([14](14-ficha-empresa.md)).
 É **contexto para verificação, fora do score**: não pontua e não é prova de irregularidade. Nunca vai à ficha pública nem ao site público.
 Cada `[INX-nn]` está no [catálogo](regras.json).
 
@@ -15,4 +15,19 @@ flowchart TD
     S --> F["Reforços [INX-03]: CNAE de eventos, objeto de curso ou vaga,<br/>objeto de evento ou patrocínio, sede fora do RJ,<br/>capital abaixo de 5% do maior contrato"]
     S --> L["Lista /painel/inexigibilidade-em-serie [INX-04]:<br/>por valor da janela, com as apurações no Diário"]
     S --> A["Alerta na ficha do painel, antes da tabela de unidades [FIC-24]"]
+```
+
+## Contrato fora do ramo principal (RF-INX-4)
+
+```mermaid
+flowchart TD
+    K(["Contratos do SIGA desde 2021 de sociedade empresária (natureza 2xxx)"]) --> K1["Categoria do objeto: a primeira de 9 padrões<br/>que casa e não é excluída [INX-05]"]
+    K1 --> K2{"Soma da categoria de R$ 1 milhão ou mais? [INX-07]"}
+    K2 -- não --> KX["Sem alerta"]
+    K2 -- sim --> K3{"Divisão do CNAE principal compatível com a categoria? [INX-06]"}
+    K3 -- sim --> KX
+    K3 -- não --> K4{"Algum CNAE secundário compatível?"}
+    K4 -- não --> KY["Fora: outro sinal, ainda com ruído"]
+    K4 -- sim --> K5["Alerta: categoria, valor, contratos,<br/>CNAE principal e o secundário que cobre"]
+    K5 --> K6["Bloco na ficha do painel e lista por valor [INX-08];<br/>reforço da série [INX-03]"]
 ```

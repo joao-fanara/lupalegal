@@ -1,3 +1,5 @@
+import contextlib
+import io
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -7,7 +9,7 @@ from tools.doerj_vinculos import LOCAL, aplicar
 
 class Cursor:
     def __init__(self, antigos):
-        self.antigos, self.sql, self.inseridos = antigos, [], []
+        self.antigos, self.sql, self.inseridos, self.cnaes = antigos, [], [], None
 
     def __enter__(self):
         return self
@@ -24,6 +26,8 @@ class Cursor:
     def executemany(self, sql, linhas):
         if 'empresa_receita' in sql:
             self.inseridos = list(linhas)
+        if 'empresa_cnae' in sql:
+            self.cnaes = list(linhas)
 
 
 class Conexao:
@@ -51,6 +55,19 @@ class AplicarLocalTest(TestCase):
         with patch.object(doerj_vinculos, 'conferir_cnpj_texto'):
             aplicar(c, {'empresas': empresas, 'vinculos': []}, '2026-10')
         return c.cur
+
+    def test_com_cnaes_troca_a_tabela_e_marca_o_principal_da_matriz(self):
+        cur = self.rodar([{**BASE, **NOVOS, 'cnaes': ['4120400', '8599604', '4120400', 'x']}])
+        self.assertEqual(cur.cnaes, [('11111111', '4120400', 1, '2026-10'), ('11111111', '8599604', 0, '2026-10')])
+        self.assertIn('DELETE FROM empresa_cnae', cur.sql)
+
+    def test_sem_cnaes_deixa_a_tabela_como_esta_e_avisa(self):
+        erro = io.StringIO()
+        with contextlib.redirect_stderr(erro):
+            cur = self.rodar([{**BASE, **NOVOS}])
+        self.assertIsNone(cur.cnaes)
+        self.assertNotIn('DELETE FROM empresa_cnae', cur.sql)
+        self.assertIn('cnaes', erro.getvalue())
 
     def test_grava_as_colunas_novas(self):
         cur = self.rodar([{**BASE, **NOVOS}])

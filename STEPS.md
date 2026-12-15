@@ -303,3 +303,11 @@ vínculos e 11.518 detalhes; sócios (21.288 raízes, 49.868 linhas) conferidos;
 **Provas em 15/12/2026.** `python -m unittest discover -s tests`: 596 testes, 2 do archify dependem do commit do código (refeitos num segundo commit); `tests/test_doerj_contratacoes.py`: 48 testes, 2 novos. `tests/provar_contratacoes.php` e `tests/provar_painel_http.php` com os casos da Empresa A (2 unidades, 3 contratos, R$ 38.799.560,13, 2025-12-09 a 2026-02-27; 200 dias, R$ 4,9 mi e uma unidade só dão null; empate pelo maior valor; rotina; reforços sem o capital de 5,0%; página 200 com sessão, 403 sem).
 
 **Falta:** publicar, reprocessar os atos "declaro" em produção, conferir a lista.
+
+## CNAEs secundários e alerta de contrato fora do ramo (RF-INX-3, RF-INX-4) — 15/12/2026
+
+**Feito.** (C) `tools/receita_vinculos.py` leva `cnaes` (principal e secundários de todos os estabelecimentos da raiz, de qualquer situação, ordenados e sem repetição); migração `065-empresa-cnae.sql` (e `instalar.sql`); `tools/doerj_vinculos.py` troca `empresa_cnae` junto de `empresa_receita`, com `principal=1` no CNAE da matriz, e avisa sem tocar na tabela se o JSON não traz `cnaes`. (D) `Empresas::categoriaRamoObjeto` (a função `categoriaObjeto` já existia, do score: o nome novo evita a colisão), `ramoForaDoPrincipal`, `foraDoRamo` (ficha), `foraDoRamoLista` (cache), bloco `_fora_do_ramo.php` depois da inexigibilidade, reforço "ramo do contrato só em CNAE secundário" e a página `/painel/inexigibilidade-em-serie` virou "Alertas de contratação" (duas seções; o menu segue com 15 destinos). Manual 1.50 (capítulo 29), fluxograma 20, regras INX-05..08 (261 no catálogo), T04 com `no_portal: sim`.
+
+**Provas em 15/12/2026.** Python: `python -m unittest discover -s tests` verde (testes novos de `cnaes` com e sem a chave no carregador e na leitura da Receita); PHP: `provar_contratacoes.php` e `provar_painel_http.php` com as categorias, o ramo (Empresa A 8599604, Empresa C 7500100, compatível e sem cobertura devolvem null), a ficha com e sem o bloco, a página com as duas seções e o 403 sem sessão.
+
+**Falta:** regenerar o SAIDA.json com os ZIPs de 2026-10, aplicar a migração, carregar e publicar.

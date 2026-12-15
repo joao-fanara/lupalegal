@@ -74,6 +74,11 @@ def local(m: list[str], nomes: dict[str, str], tabela: dict) -> dict:
             'cep': cep if len(cep) == 8 and cep != '00000000' else None, 'bairro': ' '.join(m[17].split())[:80] or None}
 
 
+def cnaes_da_linha(c: list[str]) -> set[str]:
+    """CNAEs de uma linha de Estabelecimentos, de qualquer situação: o principal (coluna 11) e os secundários (coluna 12, separados por vírgula). Só código de atividade: nenhum dado pessoal."""
+    return {x for x in (v.strip() for v in [c[11], *c[12].split(',')]) if re.fullmatch(r'\d{7}', x)}
+
+
 def capital(s: str) -> float | None:
     """Capital social da Receita ("1000,00", vírgula decimal); vazio ou ilegível vira None."""
     try:
@@ -134,12 +139,14 @@ def main(pasta: Path, entrada: Path, saida: Path, detalhe: Path) -> None:
     raizes = {l[:8] for l in entrada.read_text(encoding='utf-8').splitlines() if re.match(r'\d{8}', l)}
     chaves: dict[str, dict[str, set[str]]] = {r: {t: set() for t in ('socio', 'endereco', 'telefone', 'email')} for r in raizes}
     matriz: dict[str, list[str]] = {}
+    cnaes: dict[str, set[str]] = {r: set() for r in raizes}   # RF-INX-3: CNAEs (principal e secundários) de todos os estabelecimentos
     nomes_socio: dict[str, str] = {}
     for z in sorted(pasta.glob('Estabelecimentos*.zip')):
         for c in linhas(z):
             if c[0] in raizes:
                 for tipo, ks in contatos(c).items():
                     chaves[c[0]][tipo] |= ks
+                cnaes[c[0]] |= cnaes_da_linha(c)
                 if c[3] == '1':
                     matriz[c[0]] = c
     procurados = {tipo + ':' + k for t in chaves.values() for tipo in ('endereco', 'telefone', 'email') for k in t[tipo]}
@@ -177,7 +184,7 @@ def main(pasta: Path, entrada: Path, saida: Path, detalhe: Path) -> None:
         if not m:
             continue
         empresas.append({'raiz': raiz, 'abertura': f'{m[10][:4]}-{m[10][4:6]}-{m[10][6:8]}' if len(m[10]) == 8 and m[10] != '00000000' else None,
-                         'situacao': SITUACAO.get(m[5], m[5]), 'uf': m[19], 'razao_social': razao_social_mascarada(razao.get(raiz)), 'cnae': m[11] or None,
+                         'situacao': SITUACAO.get(m[5], m[5]), 'uf': m[19], 'razao_social': razao_social_mascarada(razao.get(raiz)), 'cnae': m[11] or None, 'cnaes': sorted(cnaes[raiz]),
                          'data_situacao': f'{m[6][:4]}-{m[6][4:6]}-{m[6][6:8]}' if len(m[6]) == 8 and m[6] != '00000000' else None,
                          'natureza': natureza_porte.get(raiz, (None, None, None))[0], 'porte': natureza_porte.get(raiz, (None, None, None))[1],
                          'capital_social': natureza_porte.get(raiz, (None, None, None))[2],

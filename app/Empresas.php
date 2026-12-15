@@ -2508,13 +2508,13 @@ final class Empresas
         if (!self::rotinaInexigibilidade($nat, isset($rec['cnae']) ? (string)$rec['cnae'] : null)) {
             $linhas = Banco::todos("SELECT unidade, data_contratacao AS data, valor_total AS valor, objeto FROM siga_contrato WHERE LEFT(cnpj, 8) = ? AND tipo_aquisicao LIKE '%nexigib%' AND "
                 . self::sigaValido(), [$raiz]);
-            [$serie, $reforcos] = self::serieEReforcos($linhas, $rec);
+            [$serie, $reforcos] = self::serieEReforcos($linhas, $rec, self::foraDoRamo($raiz) !== null);
         }
         return ['unidades' => $un, 'n' => count($un), 'serie' => $serie, 'reforcos' => $reforcos];
     }
 
     /** Série e reforços de uma raiz, das linhas (unidade, data, valor, objeto) e do cadastro da Receita. @return array{0:?array,1:list<string>} */
-    private static function serieEReforcos(array $linhas, array $rec): array
+    private static function serieEReforcos(array $linhas, array $rec, bool $foraDoRamo = false): array
     {
         $contratos = []; $maior = 0.0; $objetos = '';
         foreach ($linhas as $l) {
@@ -2525,7 +2525,7 @@ final class Empresas
         $serie = self::serieInexigibilidade($contratos);
         if ($serie === null) { return [null, []]; }
         return [$serie, self::reforcosInexigibilidade(isset($rec['cnae']) ? (string)$rec['cnae'] : null, isset($rec['uf']) ? (string)$rec['uf'] : null,
-            isset($rec['capital_social']) ? (float)$rec['capital_social'] : null, isset($rec['natureza']) ? (string)$rec['natureza'] : null, $maior, $objetos)];
+            isset($rec['capital_social']) ? (float)$rec['capital_social'] : null, isset($rec['natureza']) ? (string)$rec['natureza'] : null, $maior, $objetos, $foraDoRamo)];
     }
 
     /**
@@ -2560,7 +2560,7 @@ final class Empresas
     }
 
     /** Rótulos de reforço da série (contexto para verificação, fora do score). Puro. @return list<string> */
-    public static function reforcosInexigibilidade(?string $cnae, ?string $uf, ?float $capital, ?string $natureza, float $maiorContrato, string $objetos): array
+    public static function reforcosInexigibilidade(?string $cnae, ?string $uf, ?float $capital, ?string $natureza, float $maiorContrato, string $objetos, bool $foraDoRamo = false): array
     {
         $r = [];
         if ($cnae !== null && str_starts_with($cnae, '8230')) { $r[] = 'CNAE de eventos (82.30)'; }
@@ -2568,7 +2568,145 @@ final class Empresas
         if (preg_match('/patroc[ií]n|cota|evento|show|festival|feira|congresso|exposi|carnaval/iu', $objetos)) { $r[] = 'objeto de evento ou patrocínio'; }
         if ($uf !== null && $uf !== '' && $uf !== 'RJ') { $r[] = 'sede fora do RJ'; }
         if ($natureza !== null && str_starts_with($natureza, '2') && $capital !== null && $capital > 0 && $capital < 0.05 * $maiorContrato) { $r[] = 'capital abaixo de 5% do maior contrato'; }
+        if ($foraDoRamo) { $r[] = 'ramo do contrato só em CNAE secundário'; }
         return $r;
+    }
+
+    /** Categorias de objeto em que o ramo da empresa importa (RF-INX-4): ordem importa, a primeira que casa vence. Padrões de docs/indicios/casos/imprensa-2026-12.md, sobre o texto em minúsculas. */
+    private const CATEGORIAS_RAMO = [
+        'castração/veterinária' => '~castra[cç]|veterin[aá]ri|zoonos|c[aã]es e gatos|bem.estar animal~u',
+        'curso/capacitação' => '~\bcursos?\b|capacita[cç][aã]o|treinamento|qualifica[cç][aã]o profissional|itiner[aá]rios? formativ|forma[cç][aã]o continuada|ensino a dist|\bead\b~u',
+        'evento' => '~\beventos?\b|\bshows?\b|festival|\bfeiras?\b|congresso|semin[aá]rio|carnaval|r[eé]veillon|patroc[ií]nio|cota de patroc~u',
+        'vigilância' => '~vigil[aâ]ncia (?:armada|desarmada|patrimonial|eletr[oô]nica|ostensiva)|seguran[cç]a (?:patrimonial|privada|armada)~u',
+        'refeição preparada' => '~refei[cç][oõ]es|alimenta[cç][aã]o (?:pronta|preparada|escolar|hospitalar)|quentinhas?|lanches|merenda|nutri[cç][aã]o e aliment~u',
+        'limpeza/conservação' => '~\blimpeza\b|asseio|higieniza[cç][aã]o|conserva[cç][aã]o predial~u',
+        'obra/reforma' => '~(?<!m[aã]o de )(?<!m[aã]o-de-)\bobras?\b|\breformas?\b|constru[cç][aã]o d[aoe]|pavimenta[cç]|drenagem|recupera[cç][aã]o estrutural|edifica[cç]~u',
+        'locação de veículos' => '~loca[cç][aã]o de ve[ií]culos|loca[cç][aã]o de viaturas|loca[cç][aã]o de [aô]nibus~u',
+        'software/TI' => '~\bsoftware\b|licen[cç]as? de (?:uso|software)|sistema (?:de gest|informatizad)|desenvolvimento de sistema|f[aá]brica de software~u',
+    ];
+    private const EXCLUI_RAMO = [
+        'refeição preparada' => '~vale|cart[aã]o|benef[ií]cio|t[ií]quete|ticket~u',
+        'limpeza/conservação' => '~material de limpeza|produtos? de limpeza|desobstru|estradas|vicina|\bvias\b|canais|\brios?\b|loca[cç][aã]o de m[aá]quinas~u',
+        'curso/capacitação' => '~hardware|software|equipament|manuten[cç]|suporte t[eé]cnico|engenharia|instala[cç]|loca[cç][aã]o|solu[cç][aã]o de|sala|aquisi[cç][aã]o de (?!vagas|cursos?)~u',
+    ];
+    /** Divisões CNAE (2 dígitos) compatíveis com cada categoria; basta uma, no principal ou em qualquer secundário. */
+    public const COMPATIVEL = [
+        'castração/veterinária' => ['75', '46', '47', '21', '86', '72', '01'],
+        'curso/capacitação' => ['85', '94', '72', '70', '74', '78', '88'],
+        'evento' => ['82', '90', '93', '73', '59', '77', '79', '94', '85', '56', '55', '74', '18', '60', '47', '46', '91'],
+        'vigilância' => ['80'],
+        'refeição preparada' => ['56', '10', '46', '47', '55', '78', '81'],
+        'limpeza/conservação' => ['81', '78', '80', '41', '42', '43', '77', '38', '37', '39', '82'],
+        'obra/reforma' => ['41', '42', '43', '71'],
+        'locação de veículos' => ['77', '49', '45', '50', '51'],
+        'software/TI' => ['62', '63', '58', '46', '47', '26', '95', '61', '33'],
+    ];
+
+    /** Categoria do objeto do contrato (RF-INX-4), ou null. Puro: a primeira categoria que casa e não é excluída vence. */
+    public static function categoriaRamoObjeto(?string $objeto): ?string
+    {
+        $o = mb_strtolower((string)$objeto);
+        foreach (self::CATEGORIAS_RAMO as $nome => $padrao) {
+            if (preg_match($padrao, $o) === 1 && !(isset(self::EXCLUI_RAMO[$nome]) && preg_match(self::EXCLUI_RAMO[$nome], $o) === 1)) { return $nome; }
+        }
+        return null;
+    }
+
+    /**
+     * Ramo do contrato só num CNAE secundário (RF-INX-4, contexto fora do score). null se a divisão do principal é compatível com a categoria;
+     * o primeiro CNAE de $cnaes de divisão compatível se só um secundário cobre; null se nenhum cobre (outro sinal, ainda ruidoso). Puro.
+     */
+    public static function ramoForaDoPrincipal(string $categoria, ?string $principal, array $cnaes): ?string
+    {
+        $divisoes = self::COMPATIVEL[$categoria] ?? [];
+        if ($principal !== null && in_array(substr($principal, 0, 2), $divisoes, true)) { return null; }
+        foreach ($cnaes as $c) {
+            if (in_array(substr((string)$c, 0, 2), $divisoes, true)) { return (string)$c; }
+        }
+        return null;
+    }
+
+    /** Soma por categoria (R$ 1 milhão ou mais) em que o ramo está só num CNAE secundário. $linhas: objeto, tipo, valor, n (contratos), agrupadas. @return list<array> */
+    private static function categoriasForaDoRamo(array $linhas, ?string $principal, array $cnaes): array
+    {
+        $por = [];
+        foreach ($linhas as $l) {
+            $cat = self::categoriaRamoObjeto($l['objeto'] ?? null);
+            if ($cat === null) { continue; }
+            $por[$cat]['valor'] = ($por[$cat]['valor'] ?? 0.0) + (float)$l['valor'];
+            $por[$cat]['contratos'] = ($por[$cat]['contratos'] ?? 0) + (int)$l['n'];
+            $t = (string)($l['tipo'] ?? '');
+            $por[$cat]['modalidades'][$t] = ($por[$cat]['modalidades'][$t] ?? 0) + (int)$l['n'];
+        }
+        $saida = [];
+        foreach ($por as $cat => $p) {
+            if ($p['valor'] < 1_000_000) { continue; }
+            $sec = self::ramoForaDoPrincipal($cat, $principal, $cnaes);
+            if ($sec === null) { continue; }
+            arsort($p['modalidades']);
+            $saida[] = ['categoria' => $cat, 'valor' => round($p['valor'], 2), 'contratos' => $p['contratos'], 'principal' => $principal, 'secundario' => $sec, 'modalidades' => $p['modalidades']];
+        }
+        usort($saida, static fn ($a, $b) => $b['valor'] <=> $a['valor']);
+        return $saida;
+    }
+
+    /** CNAEs (todos os estabelecimentos) por raiz, de empresa_cnae (migração 065); tabela ausente: []. @return array<string,list<string>> */
+    private static function cnaesPorRaiz(?string $raiz = null): array
+    {
+        try {
+            $m = [];
+            foreach (Banco::todos('SELECT raiz, cnae FROM empresa_cnae' . ($raiz === null ? '' : ' WHERE raiz = ?') . ' ORDER BY raiz, principal DESC, cnae', $raiz === null ? [] : [$raiz]) as $x) { $m[(string)$x['raiz']][] = (string)$x['cnae']; }
+            return $m;
+        } catch (PDOException $e) { return []; }
+    }
+
+    /**
+     * Para a ficha: categorias de objeto (R$ 1 milhão ou mais desde 2021, SIGA) em que o ramo está só num CNAE secundário (RF-INX-4, contexto fora do score).
+     * Só sociedade empresária (natureza 2xxx). null se não houver nenhuma.
+     * @return ?list<array{categoria:string,valor:float,contratos:int,principal:?string,secundario:string,modalidades:array<string,int>}>
+     */
+    public static function foraDoRamo(string $raiz): ?array
+    {
+        $rec = Banco::um('SELECT natureza, cnae FROM empresa_receita WHERE raiz = ?', [$raiz]);
+        if (!$rec || !str_starts_with((string)$rec['natureza'], '2')) { return null; }
+        $cnaes = self::cnaesPorRaiz($raiz)[$raiz] ?? [];
+        if (!$cnaes) { return null; }
+        $linhas = Banco::todos("SELECT objeto, tipo_aquisicao AS tipo, SUM(valor_total) AS valor, COUNT(*) AS n FROM siga_contrato WHERE LEFT(cnpj, 8) = ? AND data_contratacao >= '2021-01-01' AND objeto IS NOT NULL AND "
+            . self::sigaValido() . ' GROUP BY objeto, tipo_aquisicao', [$raiz]);
+        return self::categoriasForaDoRamo($linhas, $rec['cnae'] !== null ? (string)$rec['cnae'] : null, $cnaes) ?: null;
+    }
+
+    /**
+     * Todas as raízes com contrato fora do ramo principal (mesma regra da ficha), por valor decrescente: raiz, nome, categoria, valor, contratos, principal, secundário
+     * e modalidades. Uma consulta aos contratos e uma a empresa_cnae; em cache da mesma versão da lista de inexigibilidade em série.
+     * @return list<array>
+     */
+    public static function foraDoRamoLista(bool $forcar = false): array
+    {
+        $calcular = static function (): array {
+            $cnaes = self::cnaesPorRaiz();
+            if (!$cnaes) { return []; }
+            $linhas = [];
+            // ponytail: agrupa por objeto e modalidade no SQL para poupar memória; um objeto repetido vira uma linha só.
+            foreach (Banco::todos("SELECT LEFT(s.cnpj, 8) AS raiz, MAX(s.fornecedor) AS fornecedor, r.cnae AS principal, s.objeto, s.tipo_aquisicao AS tipo, SUM(s.valor_total) AS valor, COUNT(*) AS n"
+                . ' FROM siga_contrato s JOIN empresa_receita r ON r.raiz = LEFT(s.cnpj, 8)'
+                . " WHERE r.natureza LIKE '2%' AND s.data_contratacao >= '2021-01-01' AND s.objeto IS NOT NULL AND " . self::sigaValido('s.')
+                . ' GROUP BY LEFT(s.cnpj, 8), r.cnae, s.objeto, s.tipo_aquisicao') as $l) {
+                $linhas[$l['raiz']][] = $l;
+            }
+            $lista = [];
+            foreach ($linhas as $raiz => $ls) {
+                if (!isset($cnaes[$raiz])) { continue; }
+                $nome = (string)$ls[0]['fornecedor'];
+                foreach (self::categoriasForaDoRamo($ls, $ls[0]['principal'] !== null ? (string)$ls[0]['principal'] : null, $cnaes[$raiz]) as $c) {
+                    $lista[] = ['raiz' => (string)$raiz, 'nome' => $nome] + $c;
+                }
+            }
+            usort($lista, static fn ($a, $b) => $b['valor'] <=> $a['valor'] ?: strcmp($a['raiz'], $b['raiz']));
+            return $lista;
+        };
+        if (self::$corte !== null) { return $calcular(); }
+        return Interno::emCache('foraramo-' . substr(sha1(self::versaoRiscos() . '|inex-serie-2'), 0, 12), $calcular, $forcar, 'foraramo');
     }
 
     /**
@@ -2578,8 +2716,10 @@ final class Empresas
      */
     public static function inexigibilidadesEmSerie(bool $forcar = false): array
     {
-        $calcular = static function (): array {
+        $calcular = static function () use ($forcar): array {
             $ix = "tipo_aquisicao LIKE '%nexigib%' AND " . self::sigaValido('s.');
+            $fora = [];
+            foreach (self::foraDoRamoLista($forcar) as $f) { $fora[$f['raiz']] = true; }   // lista em cache: nenhuma consulta por empresa
             $porRaiz = [];
             foreach (Banco::todos('SELECT LEFT(s.cnpj, 8) AS raiz, s.fornecedor, s.unidade, s.data_contratacao AS data, s.valor_total AS valor, s.objeto,'
                 . ' r.razao_social, r.natureza, r.cnae, r.uf, r.capital_social FROM siga_contrato s LEFT JOIN empresa_receita r ON r.raiz = LEFT(s.cnpj, 8)'
@@ -2591,7 +2731,7 @@ final class Empresas
                 $rec = ['natureza' => $linhas[0]['natureza'], 'cnae' => $linhas[0]['cnae'], 'uf' => $linhas[0]['uf'], 'capital_social' => $linhas[0]['capital_social']];
                 if (self::ehAdministracaoPublica($rec['natureza'] !== null ? (string)$rec['natureza'] : null)
                     || self::rotinaInexigibilidade($rec['natureza'] !== null ? (string)$rec['natureza'] : null, $rec['cnae'] !== null ? (string)$rec['cnae'] : null)) { continue; }
-                [$serie, $reforcos] = self::serieEReforcos($linhas, $rec);
+                [$serie, $reforcos] = self::serieEReforcos($linhas, $rec, isset($fora[(string)$raiz]));
                 if ($serie === null) { continue; }
                 $nome = (string)($linhas[0]['fornecedor'] ?: ($linhas[0]['razao_social'] ?? ''));
                 $lista[] = ['raiz' => (string)$raiz, 'nome' => $nome, 'serie' => $serie, 'reforcos' => $reforcos, 'apuracoes' => 0];
@@ -2602,7 +2742,7 @@ final class Empresas
             return $lista;
         };
         if (self::$corte !== null) { return $calcular(); }   // corte: nunca lê nem grava o cache
-        return Interno::emCache('inexserie-' . substr(sha1(self::versaoRiscos() . '|inex-serie-1'), 0, 12), $calcular, $forcar, 'inexserie');
+        return Interno::emCache('inexserie-' . substr(sha1(self::versaoRiscos() . '|inex-serie-2'), 0, 12), $calcular, $forcar, 'inexserie');
     }
 
     /** Natureza jurídica da Receita: 1xxx é administração pública (Naturezas.zip). Puro. */

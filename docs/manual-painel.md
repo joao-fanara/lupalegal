@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.49**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.50**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -269,7 +269,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Fornecedores sancionados | `/painel/sancionados` | Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado depois da sanção (Capítulo 24) |
 | Benefícios fiscais e incentivos | `/painel/beneficios` | Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. Sem sessão, não abre (Capítulo 28) |
 | Tomada de contas | `/painel/tomada-de-contas` | O que o Diário publicou sobre tomadas de contas (instauração, especial, comissão, revogação, avisos), com classificação automática, trecho da menção e link para a publicação |
-| Inexigibilidade em série | `/painel/inexigibilidade-em-serie` | Quais empresas várias unidades contrataram por inexigibilidade em até 180 dias, somando R$ 5 milhões ou mais; contexto fora do score (Capítulo 29) |
+| Alertas de contratação | `/painel/inexigibilidade-em-serie` | Duas listas de contexto, fora do score: quais empresas várias unidades contrataram por inexigibilidade em até 180 dias, somando R$ 5 milhões ou mais, e quais têm R$ 1 milhão ou mais em contratos de uma atividade que só consta entre os CNAEs secundários (Capítulo 29) |
 | Consulta à IA | `/painel/consulta-ia` | O pacote de evidência pseudonimizado para pedir apoio a uma ferramenta de IA (Capítulo 16) |
 | Como funciona | `/painel/como-funciona` | Os pesos, os cortes de risco e o glossário, lidos do próprio código |
 | Manual | `/painel/manual` | Este manual: os conceitos, as fontes e as regras por trás de cada número |
@@ -3414,11 +3414,11 @@ A lista funciona mesmo antes de a migração 064 ser aplicada, porque a consulta
 
 **Medição de 15/12/2026.** A lista usada na carga local tinha 21.987 CNPJs e 21.250 raízes. A união com as 1.706 raízes da SEFAZ e com as raízes ligadas da CPPDE chega a 23.889 CNPJs e 22.766 raízes, das quais 1.516 são novas. É uma conta de conjunto sobre as listas existentes; a carga em si depende do próximo processamento local e do envio ao servidor.
 
-## 29. Inexigibilidade em série
+## 29. Alertas de contratação
 
-### Em palavras simples: o que é a tela de Inexigibilidade em série
+### Em palavras simples: o que é a tela de Alertas de contratação
 
-Pense num vendedor que diz a cada loja do bairro: "só eu faço isto, não precisa de concorrência". Numa loja, pode ser verdade. Se ele diz a mesma coisa para várias lojas em poucos meses, vale perguntar se era mesmo único. A tela de **Inexigibilidade em série** faz essa pergunta com os contratos do Estado: lista as empresas que várias unidades contrataram sem licitação, por inexigibilidade, em até 180 dias. Pergunta que a tela responde: **quem foi contratado como "único" por vários órgãos em pouco tempo?**
+Pense num vendedor que diz a cada loja do bairro: "só eu faço isto, não precisa de concorrência". Numa loja, pode ser verdade. Se ele diz a mesma coisa para várias lojas em poucos meses, vale perguntar se era mesmo único. A tela de **Alertas de contratação** faz essa pergunta com os contratos do Estado, em duas listas. Na primeira, **Inexigibilidade em série**, estão as empresas que várias unidades contrataram sem licitação, por inexigibilidade, em até 180 dias. Pergunta: **quem foi contratado como "único" por vários órgãos em pouco tempo?** Na segunda, **Contrato fora do ramo principal**, estão as empresas com milhões em contratos de uma atividade que não é a principal delas na Receita. É como a padaria que, de repente, vende cursos: pode ter aberto uma escola, mas vale conferir. Pergunta: **o contrato combina com o que a empresa faz?**
 
 #### Por que isso importa
 
@@ -3441,8 +3441,9 @@ Ela não conclui que algo é ilegal e **não entra no score** de nenhuma empresa
 
 #### Como a tela está organizada
 
-1. **Abertura.** O título com a contagem e o texto da regra, com o aviso de que é indício para verificação, não prova.
-2. **A tabela.** Cada linha é uma empresa, com o nome (que abre a ficha), as unidades, os contratos, o valor, o período, os reforços e as apurações. Vem ordenada pelo valor da janela.
+1. **Abertura.** O título único e o aviso de que é indício para verificação, não prova, com links para as duas seções.
+2. **Inexigibilidade em série.** O texto da regra e uma tabela: cada linha é uma empresa, com o nome (que abre a ficha), as unidades, os contratos, o valor, o período, os reforços e as apurações. Vem ordenada pelo valor da janela.
+3. **Contrato fora do ramo principal.** O texto da regra e uma tabela: empresa, categoria do objeto, valor, contratos, modalidades, CNAE principal e o CNAE secundário que cobre a atividade. Vem ordenada pelo valor.
 
 ![Duas unidades contratam a mesma empresa por inexigibilidade em menos de 180 dias, somando mais de R$ 5 milhões](/assets/manual/cap29-inexigibilidade-serie.svg)
 
@@ -3456,6 +3457,7 @@ Ela não conclui que algo é ilegal e **não entra no score** de nenhuma empresa
 2. Escolha uma empresa pela ordem da tabela e abra a ficha pelo nome.
 3. Na ficha, confira as unidades e os contratos antes da tabela de unidades.
 4. Peça os processos e confira a justificativa; o painel não prova nada.
+5. Na segunda seção, confira na Receita se a atividade secundária é antiga ou entrou perto do contrato; a ficha mostra o mesmo bloco, depois do alerta de série.
 
 As seções a seguir dão a regra exata, para quem precisa conferir os números.
 
@@ -3465,7 +3467,15 @@ A página (`/painel/inexigibilidade-em-serie`) e o alerta da ficha usam a mesma 
 
 ### 29.2 Reforços e limites
 
-Os reforços são rótulos de contexto (`Empresas::reforcosInexigibilidade`) e não mudam nada na lista. O objeto vem do SIGA, que o escreve de forma resumida: o texto do despacho no Diário traz a quantidade de vagas e o preço por unidade, que o painel não lê. A lista é calculada numa consulta ao SIGA com a Receita, guardada em cache até mudar a versão do score. Falsos positivos conhecidos: software de fabricante com exclusividade real, entidade que é a única organizadora do evento e hospital ou clínica credenciada. Medição e validação do caso: `docs/indicios/casos/empresa_a.md`.
+Os reforços são rótulos de contexto (`Empresas::reforcosInexigibilidade`) e não mudam nada na lista; desde 15/12/2026 há também "ramo do contrato só em CNAE secundário" (29.3). O objeto vem do SIGA, que o escreve de forma resumida: o texto do despacho no Diário traz a quantidade de vagas e o preço por unidade, que o painel não lê. A lista é calculada numa consulta ao SIGA com a Receita, guardada em cache até mudar a versão do score. Falsos positivos conhecidos: software de fabricante com exclusividade real, entidade que é a única organizadora do evento e hospital ou clínica credenciada. Medição e validação do caso: `docs/indicios/casos/empresa_a.md`.
+
+### 29.3 Contrato fora do ramo principal
+
+**O que é.** Alerta de contexto (RF-INX-4, tipologia T04 do catálogo), fora do score, só no painel. Para sociedade empresária (natureza jurídica 2xxx), os contratos do SIGA desde 01/01/2021 são classificados por padrões de texto do objeto em 9 categorias: castração e veterinária, curso e capacitação, evento, vigilância, refeição preparada, limpeza e conservação, obra e reforma, locação de veículos e software. Valem a primeira categoria que casa e as exclusões (por exemplo, curso com equipamento ou software, limpeza de estradas, vale-refeição, "mão de obra").
+
+**A regra.** Para cada categoria, soma-se o valor. Com **R$ 1 milhão ou mais**, olha-se o CNAE principal: se a divisão (os dois primeiros dígitos) é compatível com a categoria, não há alerta. Se não é, mas **um CNAE secundário** é, o alerta mostra categoria, valor, contratos, o CNAE principal e o secundário que cobre. Se nenhum CNAE cobre, o caso fica de fora: é outro sinal, ainda com muito ruído (medição de 15/12/2026: 29 pares, quase todos erro do padrão de obra, contra 102 do sinal escolhido). Os CNAEs de todos os estabelecimentos vêm dos `Estabelecimentos*.zip` da Receita (tabela `empresa_cnae`, migração 065).
+
+**Limites.** A categoria sai de texto do objeto e pode errar. Ter uma atividade secundária é legal e comum. Validação fraca: três casos, dois da mesma auditoria. Falta datar a entrada do CNAE secundário: se entrou pouco antes do contrato, é adaptação ao edital. Detalhe da medição em `docs/indicios/casos/imprensa-2026-12.md`.
 
 ## Apêndice A. Tabela-resumo dos pesos
 
