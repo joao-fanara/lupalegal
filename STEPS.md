@@ -17,8 +17,9 @@ A conta é sobre as listas existentes; a carga de 7 GB não foi reprocessada nes
 
 **Provas.** `tests/test_beneficios_fiscais.py` passou com 9 testes, incluindo a exportação com as tabelas novas
 e o funcionamento sem as tabelas de benefícios; `python tools/conferir_fluxos.py` conferiu 253 regras;
-`tests/test_fluxos.py` passou. O manual subiu para 1.47, com o item 28.6 sobre a lista da Receita; o restante da
-bateria (suíte completa, auditoria e archify) é conferido no fechamento.
+`tests/test_fluxos.py` passou com 10 testes. O manual subiu para 1.47, com o item 28.6 sobre a lista da Receita;
+a suíte completa passou com 589 testes (3 ignorados), a auditoria ficou em dia com 27 arquivos e 79 desenhos e o
+archify foi regenerado e conferiu em dia.
 
 **Pendente.** Rodar a carga local da Receita com a lista ampliada, enviar os arquivos ao servidor e publicar a
 migração, os coletores, a tela, o manual e a auditoria. A inclusão da lista não altera o score nem as regras de
