@@ -9,7 +9,7 @@
   "repository": {
    "url": "https://github.com/joao-fanara/lupalegal.git",
    "provider": "github",
-   "revision": "fede1bd727080524785c4c84c62fa78ec51c14f3"
+   "revision": "d692362fdacce333d9b278e453aa0ca01fe3b34a"
   }
  },
  "layout": {
@@ -82,8 +82,8 @@
     },
     {
      "path": "tools/doerj_contratacoes.py",
-     "line": 111,
-     "end_line": 138,
+     "line": 112,
+     "end_line": 139,
      "label": "contratada"
     },
     {
@@ -200,7 +200,7 @@
     {
      "path": "tools/doerj_cron.py",
      "line": 388,
-     "end_line": 544,
+     "end_line": 546,
      "label": "rodar_pipeline"
     }
    ],
@@ -298,14 +298,14 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 2958,
-     "end_line": 3146,
+     "line": 3105,
+     "end_line": 3293,
      "label": "riscos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 3430,
-     "end_line": 3810,
+     "line": 3577,
+     "end_line": 3957,
      "label": "riscosContratos"
     },
     {
