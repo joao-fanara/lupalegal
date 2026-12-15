@@ -772,3 +772,48 @@ Empresa D/SERGB jun/2025, item 92401, 7.200 a R$ 850,00 (preço igual); Empresa 
 fev/2026, item 73478, 1.000 a R$ 2.115,00, e item 123751, 1.000 a R$ 4.000,00; Empresa A/SEGOV fev/2026, item 73478, 2.158 a R$ 9.265,32
 (salto de 4,38 vezes). Também entra o alerta "acima da mediana do Estado": item de catálogo com 5 ou mais compras no ano, preço 3 vezes
 ou mais a mediana e excesso de R$ 1 milhão ou mais.
+
+### Método de leitura de casos, automatizado (docs/indicios/metodo.md) — 15/12/2026
+
+Decisão do usuário (15/12/2026): o meio-termo entre "não afirmar sem evidência" e "nada aparece" vira um método escrito, e o método
+não fica no papel: é executado pelo sistema, registrado e relatado em período fixo.
+
+RF-MET-1 (P1) — achado em quatro partes: todo fator do score e todo alerta de contexto de um fornecedor é apresentado como achado com
+fato (números, data, link da fonte), raridade (N de M fornecedores privados com contrato desde 2019, recalculada a cada execução),
+explicações legítimas e documento que decide (de `Empresas::ROTEIRO` ou do roteiro dos alertas) e família. Achado sem as quatro partes
+não é publicado; um teste confere.
+
+RF-MET-2 (P1) — famílias e graus conforme as seções 2 e 3 do método: anotação (raridade acima de 10% ou coincidência isolada de
+datas), pista (10% ou menos), padrão (pistas de 3 ou mais famílias no mesmo fornecedor em 24 meses), com a data em que virou padrão.
+Um teste confere que todo fator e todo alerta têm família.
+
+RF-MET-3 (P1) — família "contradição": (a) porte declarado contra valor contratado, a partir de `Empresas::capacidadeEconomica`
+(medido em 15/12/2026: 365 dos 8.327 fornecedores privados com contrato desde 2019 têm, num ano, contratos de 3 vezes ou mais o teto
+do porte; Empresa B, Empresa D e Empresa G estão entre eles); (b) valor inicial do contrato no SIGA (soma de quantidade vezes valor unitário
+original dos itens) contra o valor inicial no PNCP, para o mesmo processo e a mesma raiz (medido em 15/12/2026 com o valor total do
+SIGA: 387 de 7.990 divergem mais de 1% e R$ 10 mil, a maioria por aditivo; por isso a comparação é com o valor original dos itens);
+(c) valor do extrato no Diário contra o valor original no SIGA. O grau de (b) e (c) sai da raridade medida na primeira execução.
+
+RF-MET-4 (P1) — ficha de caso na página da empresa, no início da etapa 07: grau, famílias, achados em quatro partes, data em que virou
+padrão, documentos a pedir (união do "documento que decide" dos achados). A minuta de LAI que já existe (`Empresas::minutas`) passa a
+listar esses documentos. Lista dos casos com grau padrão na página "Alertas de contratação", da mais recente para a mais antiga.
+
+RF-MET-5 (P1) — histórico: execução diária grava, por fornecedor e achado, a primeira e a última vez em que apareceu, a família, o
+grau e a versão das regras (hash do código de leitura e do catálogo); liga o fornecedor às apurações públicas já no banco (tomadas de
+contas, sindicâncias, Parte IB) e aos casos de `docs/indicios/casos/`.
+
+RF-MET-6 (P1) — relatórios: semanal (padrões novos, padrões que ganharam família, achados novos dos padrões antigos) e mensal
+(padrões que viraram apuração e antecedência em dias, apurações sem padrão anterior, padrões marcados como falso positivo, variação das
+taxas de base). Ficam no painel, área restrita, um por período, com histórico e JSON. Execução que falha não apaga o relatório anterior
+e aparece no seguinte.
+
+RF-MET-7 (P2) — IA redatora e contraditora (seção 5 do método), em lote semanal, só para padrões novos ou alterados, com as travas
+automáticas (citação por frase, números conferidos contra os achados, vocabulário proibido, descarte do resumo se sobrar menos da
+metade), teto de chamadas por execução, chave em arquivo fora do git, pessoas físicas pseudonimizadas. Antes de ligar: validação nos
+casos conhecidos (Empresa A, Empresa B, Empresa C, Empresa E) e em seis padrões sem apuração, com revisão humana registrada.
+
+RF-MET-8 (P3) — IA leitora e comparadora (seção 5 do método): só quando houver fonte em que a regra de texto se abstém em volume
+que justifique; validação de 20 casos rotulados, 18 acertos no mínimo.
+
+Aceite do conjunto: Empresa A vira padrão em 27/02/2026 (preço, modalidade, cadastro); Empresa B vira padrão (modalidade, cadastro,
+preço ou contradição); o relatório mensal, rodado sobre o histórico reconstruído, mostra a antecedência dos casos conhecidos.

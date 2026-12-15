@@ -603,3 +603,14 @@ pela primeira fonte que o tiver. O PNCP foi consultado em 15/12/2026 (itens e re
 números do SIGA, ao centavo, nos sete contratos conferidos; como o SIGA cobre todos os contratos do Estado, vem num arquivo que já é
 baixado e não tem limite de pedidos (o PNCP responde 429 depois de uns 10 pedidos), não se constrói coletor de itens do PNCP. Ele fica
 como conferência de um caso e como fonte para quando o SIGA faltar.
+
+AD-MET-1 — o método de leitura (`docs/indicios/metodo.md`) mora numa classe nova, `app/Leitura.php`, que não recalcula sinais: lê os
+fatores de `Empresas::riscos`, os alertas de contexto (série, fora do ramo, preço por unidade, capacidade) e as contradições novas,
+e os traduz em achados (quatro partes, família, grau). As taxas de base são calculadas na mesma passada, sobre todos os fornecedores, e
+ficam em cache. O histórico é uma tabela (`achado_historico`, migração nova) gravada por um executor de linha de comando no cron diário;
+os relatórios são gerados do histórico, guardados como JSON em `app/dados/relatorios/` e mostrados no painel. O histórico inicial é
+reconstruído uma vez, avaliando as regras a cada data de contrato (como o teste retroativo), marcado como reconstruído.
+
+AD-MET-2 — a IA do método roda no cron, nunca na consulta, pelo mesmo caminho da leitura do TCE (AD-TCE-8: SDK oficial, chave fora do
+git, teto de chamadas). O que a IA produz fica numa tabela própria, com modelo, versão do prompt e resultado das travas; o painel
+mostra só o que passou nas travas, marcado como gerado por IA. Modelo: decidido na validação do RF-MET-7, como foi no TCE.
