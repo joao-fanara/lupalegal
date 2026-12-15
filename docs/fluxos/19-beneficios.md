@@ -1,6 +1,6 @@
 # 19 · Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)
 
-Código: `app/BeneficiosFiscais.php`, `app/Views/painel/beneficios.php`, `app/Views/painel/_beneficios.php`, `tools/sefaz_beneficios.py` e `tools/codin_cppde.py`. A base é de leitura: não altera score, pesos, fatores, limiares ou regras de casamento.
+Código: `app/BeneficiosFiscais.php`, `app/Views/painel/beneficios.php`, `app/Views/painel/_beneficios.php`, `tools/sefaz_beneficios.py`, `tools/codin_cppde.py` e `tools/doerj_beneficios.py`. A base é de leitura: não altera score, pesos, fatores, limiares ou regras de casamento.
 Cada `[BEN-nn]` está no [catálogo](regras.json).
 
 ## 19.1 A base consultável (`/painel/beneficios`)
@@ -68,3 +68,10 @@ flowchart TD
 ```
 
 O selo "só nas bases de benefícios" aparece quando não há ficha do Diário, fila do score nem contrato no SIGA. Nesse caso a ficha pode não ter sócio, contrato ou sanção: o quadro societário e os contratos são carregados das contratadas, não de toda empresa que recebe benefício.
+
+## 19.4 Carga periódica
+
+O `doerj_cron.py` chama `tools/doerj_beneficios.py --trabalho ...` depois da confirmação de CNPJ. O wrapper baixa e
+carrega as duas bases; se uma fonte falhar, avisa, mantém os dados anteriores e continua com a outra, sem derrubar o
+cron. A SEFAZ-RJ pode exigir navegador a partir do servidor; nesse caso a carga periódica daquela fonte continua
+dependendo de execução local com `--navegador`.
