@@ -78,14 +78,18 @@ $regraCss = static function (string $css, string $seletor): string {
     return preg_match('~' . preg_quote($seletor, '~') . '\s*\{([^}]*)\}~', $css, $m) === 1 ? $m[1] : '';
 };
 $nav = $regraCss($css, '.cab__nav');
+$grupo = $regraCss($css, '.cab__grupo');
 $navA = $regraCss($css, '.cab__nav a');
 $compacto = preg_match('~@media \(min-width: 1480px\) and \(max-width: 1599px\) \{(.*?)\n\}~s', $css, $m) === 1 ? $m[1] : '';
-$checa('menu: barra do desktop quebra por grupo em vez de abrir rolagem horizontal',
-    str_contains($nav, 'flex-wrap: wrap') && str_contains($nav, 'gap: .4rem')
+$checa('menu: barra do desktop quebra os itens em linhas dentro de cada grupo',
+    str_contains($nav, 'flex-wrap: nowrap') && str_contains($nav, 'gap: .4rem')
+    && str_contains($grupo, 'min-width: 0') && str_contains($grupo, 'flex: 0 1 auto')
+    && str_contains($regraCss($css, '.cab__nav ul'), 'flex-wrap: wrap')
     && str_contains($regraCss($css, '.cab__nav ul'), 'gap: 0')
     && str_contains($navA, 'padding: .45rem .26rem') && str_contains($navA, 'gap: .18em'));
-$checa('menu: faixa compacta não reintroduz o padding que vazava em 1480 px',
-    str_contains($compacto, 'padding: .55rem .26rem') && !str_contains($compacto, 'padding-left: .9rem'));
+$checa('menu: faixa compacta não reintroduz o padding que vazava em 1480 px nem trava a quebra',
+    str_contains($compacto, 'padding: .55rem .26rem') && !str_contains($compacto, 'padding-left: .9rem')
+    && !str_contains($compacto, 'flex-wrap: nowrap'));
 
 if ($falhas > 0) {
     fwrite(STDERR, $falhas . " falha(s)\n");

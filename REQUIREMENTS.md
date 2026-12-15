@@ -88,7 +88,7 @@ RF-NAR-9 e RF-NAR-10 (P0, implementados localmente). A Visão geral oferece trê
 
 O menu compartilhado apresenta **Fluxos** no grupo **Cruzamentos**, com o mesmo destino no desktop e no celular.
 
-RF-NAR-17 (P2, implementado localmente em 15/12/2026; publicação pendente). O menu do painel não cria rolagem horizontal: a partir de 1480 px os 14 destinos usam espaçamento compacto e cabem em uma linha; se um destino novo não couber, os grupos passam inteiros para a linha seguinte. Abaixo de 1480 px, o botão "Menu" mantém os mesmos destinos e grupos. Aceite: em 360, 390, 768, 1024, 1280, 1366, 1440, 1480, 1536, 1600, 1680, 1746 e 1920 px, a largura da página é igual à da janela, sem rolagem horizontal; `tests/provar_menu_painel.php` continua verde.
+RF-NAR-17 (P2, implementado localmente em 15/12/2026; publicação pendente). O menu do painel não cria rolagem horizontal: a partir de 1480 px os destinos usam espaçamento compacto e, quando o conjunto não cabe, os itens quebram em linhas dentro de cada grupo, sem esconder destinos; os grupos encolhem e os itens permanecem inteiros. Abaixo de 1480 px, o botão "Menu" mantém os mesmos destinos e grupos. Aceite: em 360, 390, 768, 1024, 1280, 1366, 1440, 1480, 1536, 1600, 1680, 1746 e 1920 px, a largura da página é igual à da janela, sem rolagem horizontal; `tests/provar_menu_painel.php` continua verde.
 
 ## Narrativa investigativa no painel (piloto) — 12/12/2026
 

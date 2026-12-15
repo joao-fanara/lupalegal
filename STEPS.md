@@ -294,6 +294,8 @@ vínculos e 11.518 detalhes; sócios (21.288 raízes, 49.868 linhas) conferidos;
 
 **Provas em 15/12/2026.** No Chromium com a fonte do projeto, `scrollWidth == innerWidth` em 360, 390, 768, 1024, 1280, 1366, 1440, 1480, 1536, 1599, 1600, 1680, 1746 e 1920 px; os 14 destinos ficam em uma linha a partir de 1480 px (1413 px de conteúdo em 1440 px úteis a 1480 px e 1472 px a 1536 px); acima de 1600 px os rótulos dos grupos aparecem; abaixo de 1480 px aparece o botão "Menu". Capturas em 1480, 1536 e 1920 px, no tema claro. `php tests/provar_menu_painel.php`: 21 ok e 0 falhas; `python -m unittest tests.test_manual_painel -v`: 5 ok; `python tools/manual_painel.py --verificar`: HTML em dia.
 
+**Ajuste de quebra dos itens (15/12/2026).** Com o 15º destino (Alertas de contratação), a barra passou a quebrar os itens dentro de cada grupo: `.cab__nav` fica em `nowrap`, `.cab__grupo` usa `flex: 0 1 auto; min-width: 0`, o `ul` usa `flex-wrap: wrap` e a faixa compacta não fixa mais `nowrap` nos itens. Medido no Chromium em 1480, 1536, 1600, 1680 e 1920 px: os itens ocupam duas linhas por grupo e a página não rola horizontalmente; o botão "Menu" continua abaixo de 1480 px. `tests/provar_menu_painel.php` 21 ok; manual 1.51 regenerado.
+
 **Publicação.** Pendente: o CSS e o manual precisam ir juntos para produção; nada foi enviado ao servidor.
 
 ## Inexigibilidade em série (caso Empresa A) — 15/12/2026
