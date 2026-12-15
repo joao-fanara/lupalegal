@@ -66,9 +66,18 @@ abaixo de 1480 px. `php tests/provar_caminhos.php` e `php tests/provar_painel_ht
 desenhos); `python tools/archify_painel.py --verificar` em dia; `python tools/manual_painel.py --verificar`
 em dia.
 
-**Publicação.** O CSS, o JS, as views, o manual e a auditoria deste branch precisam ir juntos para produção.
-O menu do `main` foi medido com os 15 destinos; o ajuste de CSS é o mesmo nos dois branches. Nada foi enviado
-ao servidor nesta sessão.
+**Publicado em produção em 15/12/2026.** O envio foi seletivo: `app/Views/painel/_caminhos.php`,
+`app/Views/painel/caminhos.php`, `app/dados/manual-painel.html` (1.52), `public/assets/css/painel.css` e
+`public/assets/js/caminhos.js` foram para `~/doerj`, e os dois assets também para `~/lupalegal.rio`, com
+backup. O CSS de produção (15 destinos e arquivos que não estão neste branch) foi copiado e recebeu só os
+dois blocos do ajuste; a árvore inteira não foi enviada. O workflow privado
+`publicar-ajuste-caminhos-20261215` (`49671328265`) passou; os assets responderam 200 e o painel sem sessão,
+403. O código público foi enviado em `origin/feat/caminhos-verificacao` (`5cfeb9b`), com `Qualidade` verde;
+o `main` público recebeu o ajuste do menu e as correções de CI (`Qualidade` `49673245966`, verde).
+
+**Atenção para o próximo envio.** A árvore de produção está à frente das branches privadas (inclui os 15
+destinos e arquivos que não estão em `feat/caminhos-verificacao`); não usar o `Publicar` de árvore inteira
+com este branch enquanto a produção não for reconciliada.
 
 ## Piloto juscraper/TJRJ — decisões por empresa (15/12/2026)
 
@@ -358,4 +367,5 @@ P1 em andamento — validar lista expandida, extrair sócios e vínculos, compar
 
 **Provas em 15/12/2026.** No Chromium com a fonte do projeto, `scrollWidth == innerWidth` em 360, 390, 768, 1024, 1280, 1366, 1440, 1480, 1536, 1599, 1600, 1680, 1746 e 1920 px; os 14 destinos ficam em uma linha a partir de 1480 px (1413 px de conteúdo em 1440 px úteis a 1480 px e 1472 px a 1536 px); acima de 1600 px os rótulos dos grupos aparecem; abaixo de 1480 px aparece o botão "Menu". Capturas em 1480, 1536 e 1920 px, no tema claro. `php tests/provar_menu_painel.php`: 21 ok e 0 falhas; `python -m unittest tests.test_manual_painel -v`: 5 ok; `python tools/manual_painel.py --verificar`: HTML em dia.
 
-**Publicação.** Pendente: o CSS e o manual precisam ir juntos para produção; nada foi enviado ao servidor.
+**Publicação.** Publicado em produção em 15/12/2026 por envio seletivo, junto da lista expansível de caminhos;
+o CSS de produção com os 15 destinos foi preservado e recebeu só as regras do menu.
