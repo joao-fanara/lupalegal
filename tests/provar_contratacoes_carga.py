@@ -26,7 +26,7 @@ class CargaTest(unittest.TestCase):
                         'rotulo TEXT, processo VARCHAR(100), entidade_sistema VARCHAR(20)) ENGINE=InnoDB')
             cur.execute('CREATE TABLE ato_corpo (ato_id VARCHAR(191) PRIMARY KEY, texto TEXT) ENGINE=InnoDB')
             cur.execute('CREATE TABLE ato_natureza (ato_id VARCHAR(191), natureza VARCHAR(30)) ENGINE=InnoDB')
-            for migracao in ('024-contratacoes.sql', '035-contratacao-empresa.sql'):
+            for migracao in ('024-contratacoes.sql', '035-contratacao-empresa.sql', '066-preco-unidade.sql'):
                 cur.execute((Path(__file__).resolve().parents[1] / 'backend/db' / migracao).read_text(encoding='utf8'))
                 while cur.nextset():
                     pass
