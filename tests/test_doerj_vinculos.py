@@ -68,3 +68,7 @@ class AplicarLocalTest(TestCase):
         antigos = [('11111111',) + tuple(NOVOS[k] for k in LOCAL)]
         cur = self.rodar([{**BASE, **{k: None for k in LOCAL}}], antigos)
         self.assertEqual(cur.inseridos[0][8:], (None,) * len(LOCAL))
+
+    def test_razao_social_com_cpf_sai_mascarada(self):
+        cur = self.rodar([{**BASE, 'razao_social': 'FULANO DE TAL - CPF:111.444.777-35'}])
+        self.assertEqual(cur.inseridos[0][4], 'FULANO DE TAL - CPF:***.***.***-**')

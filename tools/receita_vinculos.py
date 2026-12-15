@@ -32,9 +32,11 @@ from pathlib import Path
 try:
     from .receita_cnpj import linhas, limpa, SITUACAO
     from .municipios_ibge import ibge, receita as municipios_receita, codigo as codigo_ibge
+    from .lgpd import mascarar
 except ImportError:
     from receita_cnpj import linhas, limpa, SITUACAO
     from municipios_ibge import ibge, receita as municipios_receita, codigo as codigo_ibge
+    from lgpd import mascarar
 
 LIMITE = 10
 TIPOS = ('socio', 'sociedade', 'endereco', 'telefone', 'email')
@@ -121,6 +123,13 @@ def explicar(tipo: str, k: str, a: str, b: str, nomes: dict[str, str], qual_em: 
     return k.replace('|', ', ')
 
 
+def razao_social_mascarada(razao: str | None) -> str | None:
+    """Nome empresarial como está na Receita, mas sem CPF completo (MEI pode trazer CPF no nome)."""
+    if not razao:
+        return razao
+    return mascarar(razao)[0]
+
+
 def main(pasta: Path, entrada: Path, saida: Path, detalhe: Path) -> None:
     raizes = {l[:8] for l in entrada.read_text(encoding='utf-8').splitlines() if re.match(r'\d{8}', l)}
     chaves: dict[str, dict[str, set[str]]] = {r: {t: set() for t in ('socio', 'endereco', 'telefone', 'email')} for r in raizes}
@@ -168,7 +177,7 @@ def main(pasta: Path, entrada: Path, saida: Path, detalhe: Path) -> None:
         if not m:
             continue
         empresas.append({'raiz': raiz, 'abertura': f'{m[10][:4]}-{m[10][4:6]}-{m[10][6:8]}' if len(m[10]) == 8 and m[10] != '00000000' else None,
-                         'situacao': SITUACAO.get(m[5], m[5]), 'uf': m[19], 'razao_social': razao.get(raiz), 'cnae': m[11] or None,
+                         'situacao': SITUACAO.get(m[5], m[5]), 'uf': m[19], 'razao_social': razao_social_mascarada(razao.get(raiz)), 'cnae': m[11] or None,
                          'data_situacao': f'{m[6][:4]}-{m[6][4:6]}-{m[6][6:8]}' if len(m[6]) == 8 and m[6] != '00000000' else None,
                          'natureza': natureza_porte.get(raiz, (None, None, None))[0], 'porte': natureza_porte.get(raiz, (None, None, None))[1],
                          'capital_social': natureza_porte.get(raiz, (None, None, None))[2],

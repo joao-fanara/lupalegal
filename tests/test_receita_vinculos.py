@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from tools.receita_vinculos import contatos, socios, vinculos
+from tools.receita_vinculos import contatos, razao_social_mascarada, socios, vinculos
 
 
 def est(raiz, logradouro='RUA A', numero='10', compl='', cep='20000000', ddd='21', tel='22223333', email=''):
@@ -10,6 +10,10 @@ def est(raiz, logradouro='RUA A', numero='10', compl='', cep='20000000', ddd='21
 
 
 class ContatosTest(TestCase):
+    def test_razao_social_com_cpf_e_mascarada(self):
+        self.assertEqual(razao_social_mascarada('FULANO DE TAL - CPF:111.444.777-35'), 'FULANO DE TAL - CPF:***.***.***-**')
+        self.assertIsNone(razao_social_mascarada(None))
+
     def test_endereco_telefone_email_normalizados(self):
         k = contatos(est('1', 'Praça São João', '10', 'sala 2', '20.000-000', '21', '2222-3333', 'X@Y.COM '))
         self.assertEqual(k['endereco'], {'RUA PRACA SAO JOAO|10|SALA 2|20000000'})

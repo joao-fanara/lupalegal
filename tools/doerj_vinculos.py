@@ -23,9 +23,11 @@ import sys
 try:
     from .doerj_prazos import ligar
     from .doerj_siga import conferir_cnpj_texto
+    from .lgpd import mascarar
 except ImportError:
     from doerj_prazos import ligar
     from doerj_siga import conferir_cnpj_texto
+    from lgpd import mascarar
 
 TIPOS = {'socio', 'sociedade', 'endereco', 'telefone', 'email'}
 # Migrações 047 e 053. Se o JSON não trouxer a chave (arquivo antigo), o valor que já está no banco é mantido.
@@ -51,8 +53,13 @@ def aplicar(conexao, dados: dict, edicao: str, detalhes: list[list[str]] | None 
     try:
         with conexao.cursor() as cur:
             antes = antigos(cur)
-            empresas = [(e['raiz'], e.get('abertura'), e.get('situacao'), e.get('uf'), (e.get('razao_social') or '')[:300] or None,
-                         e.get('cnae'), e.get('data_situacao'), edicao) + novos(e, antes) for e in dados['empresas']]
+            empresas = []
+            for e in dados['empresas']:
+                razao_social = (e.get('razao_social') or '')[:300] or None
+                if razao_social:
+                    razao_social = mascarar(razao_social)[0]
+                empresas.append((e['raiz'], e.get('abertura'), e.get('situacao'), e.get('uf'), razao_social,
+                                 e.get('cnae'), e.get('data_situacao'), edicao) + novos(e, antes))
             for tabela in ('empresa_vinculo_detalhe', 'empresa_vinculo', 'empresa_receita'):
                 cur.execute('DELETE FROM ' + tabela)
             cur.executemany('INSERT INTO empresa_receita (raiz,abertura,situacao,uf,razao_social,cnae,data_situacao,edicao,' + ','.join(LOCAL)
