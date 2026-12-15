@@ -15,16 +15,17 @@ publicação.**
 | RF-BEN-3 | P0 | A ficha restrita da empresa mostra, na etapa das fontes, os benefícios da SEFAZ-RJ e os pedidos/decisões da CPPDE da raiz, com a data da carga, a origem da ligação e a ressalva de que não é indício de irregularidade nem fator de score. Uma empresa que só está nas bases de benefícios abre a ficha. | `provar_painel_http.php`: empresa fictícia só de benefícios abre com 200, mostra as duas tabelas, valores, resultado e aviso; sem as linhas volta a 404. | implementado localmente |
 | RF-BEN-4 | P0 | O grafo da ficha ganha nó de benefício/incentivo conforme a fonte: benefício da SEFAZ vira nó; pedido da CPPDE com resultado exatamente "deferido" é anexado ao nó do mesmo processo ou vira nó próprio; indeferido e baixado em diligência ficam só na ficha. JSON e GraphML levam os nós e arestas, sem CPF. | `provar_painel_http.php`: SVG com `g-no--beneficio`, aresta e legenda; JSON com um nó da SEFAZ e o incentivo anexado, sem o indeferido; GraphML com o nó e os campos; `Provar` de grafo sem benefícios continua com o mesmo md5. | implementado localmente |
 | RF-BEN-5 | P1 | A tela `/painel/beneficios` reúne as duas bases em abas, com busca por empresa, CNPJ, norma ou processo e paginação; cada empresa com raiz leva à ficha; a rota exige sessão do painel e aparece no menu Cruzamentos. | Teste HTTP: as duas abas e a busca encontram a empresa fictícia; sem sessão, 403; `provar_menu_painel.php` confere o item e o menu em cima/baixo; manual e fluxograma citam a rota. | implementado localmente |
-| RF-BEN-6 | P1 | Documentação viva e manual: `docs/fluxos` cobre a base, a carga, a ligação e a ficha; o manual ganha capítulo com a parte leiga, o método, a ilustração e as fontes. | `tests/test_fluxos.py`, `tests/test_manual_painel.py`, `tools/auditoria_painel.py --verificar`, `tools/archify_painel.py --verificar` e os testes de auditoria verdes; manual 1.46 e HTML regenerado. | implementado localmente |
+| RF-BEN-6 | P1 | Documentação viva e manual: `docs/fluxos` cobre a base, a carga, a ligação e a ficha; o manual ganha capítulo com a parte leiga, o método, a ilustração e as fontes. | `tests/test_fluxos.py`, `tests/test_manual_painel.py`, `tools/auditoria_painel.py --verificar`, `tools/archify_painel.py --verificar` e os testes de auditoria verdes; manual 1.47 e HTML regenerado. | implementado localmente |
+| RF-BEN-7 | P1 | A lista de CNPJs exportada para a carga local da Receita inclui as raízes com benefício presente na SEFAZ-RJ e as linhas ligadas da CPPDE, sem quebrar instalação anterior à migração 064. | Teste em MySQL descartável: `doerj_vinculos.cnpjs()` devolve contratada, SIGA, SEFAZ e CPPDE presentes, sem duplicar e sem as linhas `presente = 0`; o exportador continua funcionando quando as tabelas novas não existem. | implementado localmente |
 
 Critério de aceitação geral: `Empresas::PESOS`, `PESOS_CONTRATO`, fatores, limiares, perguntas, regras de casamento e a ficha
 pública `/empresas/...` ficam iguais. Benefício e incentivo são contexto para conferência, nunca pontuação nem acusação.
 Nenhuma tabela ou arquivo guarda CPF; os nomes de sócios continuam restritos ao que a ficha já mostra.
 
-**Fora desta entrega (P2, a decidir):** carregar o quadro societário da Receita para as empresas que só existem nas
-bases de benefícios (hoje o grafo delas mostra a empresa e os nós de benefício, sem sócio nem contrato); agendar as
-duas cargas no cron; publicar a migração, os coletores, a tela, o manual e a auditoria em produção. A fonte da SEFAZ
-pode responder um desafio de navegador; a carga aceita JSON baixado pela tela ou `--navegador` (Playwright opcional).
+**Fora desta entrega (P2, a decidir):** gerar e gravar no servidor os arquivos da próxima carga local da Receita
+(cadastro, sócios e linha do tempo) com as raízes de benefício já incluídas na lista exportada; agendar as duas cargas
+no cron; publicar a migração, os coletores, a tela, o manual e a auditoria em produção. A fonte da SEFAZ pode responder
+um desafio de navegador; a carga aceita JSON baixado pela tela ou `--navegador` (Playwright opcional).
 
 ## Ficha de contrato com storytelling — 13/12/2026
 

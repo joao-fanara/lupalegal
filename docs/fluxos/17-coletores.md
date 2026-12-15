@@ -41,11 +41,11 @@ flowchart TD
     AB -- "não, mesmo dia ou sem abertura" --> FICA["O vínculo fica"]
 ```
 
-## 17.2 Vínculos entre contratadas (Receita, computador do mantenedor)
+## 17.2 Vínculos entre empresas (Receita, computador do mantenedor)
 
 ```mermaid
 flowchart TD
-    U(["Raízes das contratadas do Diário e do SIGA [COL-24]"]) --> K["Chaves de cada raiz, de todos os estabelecimentos [COL-21]:<br/>sócio (nome + CPF mascarado; PJ pela raiz)<br/>endereço = logradouro + número + complemento + CEP (sem número não conta)<br/>telefone = DDD + número (10+ dígitos, não todos iguais)<br/>e-mail"]
+    U(["Raízes das contratadas do Diário e do SIGA, dos participantes<br/>de licitação e das empresas com benefício [COL-24]"]) --> K["Chaves de cada raiz, de todos os estabelecimentos [COL-21]:<br/>sócio (nome + CPF mascarado; PJ pela raiz)<br/>endereço = logradouro + número + complemento + CEP (sem número não conta)<br/>telefone = DDD + número (10+ dígitos, não todos iguais)<br/>e-mail"]
     K --> F{"Endereço, telefone ou e-mail presente em<br/>mais de 10 raízes na base inteira da Receita? [COL-22]"}
     F -- sim --> X["Não conta (contabilidade, coworking)"]
     F -- não --> P["Par entre duas raízes DIFERENTES<br/>que compartilham a chave"]
@@ -54,6 +54,8 @@ flowchart TD
     P & SO --> DB["empresa_vinculo (só o tipo; o detalhe<br/>fica numa tabela da área restrita)"]
     DB --> USO["Usado em EMP-14..17 (score), FIC-12 (ficha), MAP-05 (mapa)"]
 ```
+
+A partir de 15/12/2026 a lista inclui as raízes com benefício fiscal da SEFAZ-RJ e as linhas ligadas da CPPDE (19-beneficios). Elas entram no cadastro e no quadro societário; a ficha de uma empresa de benefício pode mostrar vínculos com contratadas. O score das contratadas e as regras de casamento não mudam pela simples inclusão na lista.
 
 ## 17.3 Vigência do contrato
 

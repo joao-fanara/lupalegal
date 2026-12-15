@@ -1,5 +1,29 @@
 # Registro de mudanças
 
+## Benefícios fiscais — lista de CNPJs para a carga da Receita (15/12/2026)
+
+**Implementado localmente; a carga da Receita e a publicação ficam para o próximo passo.** `tools/doerj_vinculos.cnpjs()`
+passou a somar à lista exportada as raízes com `presente = 1` em `beneficio_fiscal` e as linhas de `beneficio_cppde`
+com CNPJ de 14 dígitos, além das contratadas do Diário e do SIGA e dos participantes de licitação. As consultas às
+tabelas novas só entram quando `SHOW TABLES` confirma que a migração 064 foi aplicada; `UNION` tira repetições.
+O arquivo `CNPJS.tsv` alimenta, no computador local, `receita_socios.py`, `receita_vinculos.py` e
+`receita_linha_tempo.py`; a próxima carga deve trazer cadastro, sócios e vínculos também para as empresas que só
+apareciam nos benefícios. Os docstrings desses três coletores foram ajustados para dizer que a entrada pode incluir
+essas raízes.
+
+**Medição de 15/12/2026.** A lista usada na última carga local tinha 21.987 CNPJs e 21.250 raízes. A união com as
+1.706 raízes da SEFAZ e as raízes ligadas da CPPDE chega a 23.889 CNPJs e 22.766 raízes, das quais 1.516 são novas.
+A conta é sobre as listas existentes; a carga de 7 GB não foi reprocessada nesta sessão.
+
+**Provas.** `tests/test_beneficios_fiscais.py` passou com 9 testes, incluindo a exportação com as tabelas novas
+e o funcionamento sem as tabelas de benefícios; `python tools/conferir_fluxos.py` conferiu 253 regras;
+`tests/test_fluxos.py` passou. O manual subiu para 1.47, com o item 28.6 sobre a lista da Receita; o restante da
+bateria (suíte completa, auditoria e archify) é conferido no fechamento.
+
+**Pendente.** Rodar a carga local da Receita com a lista ampliada, enviar os arquivos ao servidor e publicar a
+migração, os coletores, a tela, o manual e a auditoria. A inclusão da lista não altera o score nem as regras de
+casamento; as empresas de benefício passam a ter cadastro e sócios quando a carga chegar ao banco.
+
 ## Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN) — 14/12/2026
 
 **Implementado localmente, ainda sem publicação.** A pedido do usuário, o painel passou a guardar e mostrar duas bases
@@ -42,9 +66,9 @@ celular.
 desafio de navegador, e o coletor aceita JSON baixado pela tela ou `--navegador` (Playwright opcional, fora de
 `requirements.txt`). A planilha da CODIN não tem CNPJ: na carga local de teste, 536 de 1.260 linhas ficaram sem
 ligação; elas continuam consultáveis na aba da CODIN, fora das fichas. Empresa que só tem benefício não tem, no
-painel, quadro societário nem contratos, porque essas bases são carregadas das contratadas; o grafo dela mostra a
-empresa e os nós de benefício. Carregar a Receita para essas empresas e publicar a migração, os coletores, a tela,
-o manual e a auditoria ficam para a próxima etapa.
+painel, contratos das contratadas; o grafo dela mostra a empresa e os nós de benefício. A lista de CNPJs da carga
+local da Receita passou a incluir essas raízes (seção de 15/12/2026), então a próxima carga pode trazer o cadastro
+e os sócios; publicar a migração, os coletores, a tela, o manual e a auditoria fica para a próxima etapa.
 
 ## Ficha de contrato com storytelling — 13/12/2026
 

@@ -3,7 +3,7 @@
 
     python tools/receita_vinculos.py PASTA_ZIPS CNPJS.tsv SAIDA.json DETALHE.csv
 
-CNPJS.tsv: um CNPJ de 14 dígitos por linha, do Diário e do SIGA (sai de tools/doerj_vinculos.py --exportar). Só os 8 primeiros dígitos (a raiz) são lidos.
+CNPJS.tsv: um CNPJ de 14 dígitos por linha, do Diário, do SIGA e das bases de benefícios (sai de tools/doerj_vinculos.py --exportar). Só os 8 primeiros dígitos (a raiz) são lidos.
 
 Roda na máquina local, que tem os zip. SAIDA.json vai ao servidor e tem só dado de pessoa jurídica: abertura,
 situação, UF, município (com código IBGE, tools/municipios_ibge.py), CEP e bairro da matriz, natureza jurídica e porte, e pares de CNPJ com o TIPO do vínculo. Nenhum nome de pessoa, CPF,

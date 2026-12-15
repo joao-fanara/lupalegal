@@ -34,9 +34,9 @@ Cada <code>[COL-nn]</code> está no <a href="/painel/auditoria/regras.json">cat�
     OCF --&gt; AB{&quot;4ª passada (por último, depois do SIGA) [COL-33]: a 1ª publicação do nome&lt;br/&gt;é anterior à abertura da raiz ligada na Receita?&quot;}
     AB -- sim --&gt; DESF[&quot;O CNPJ do vínculo sai (&#x27;manual&#x27; nunca é tocado)&quot;]
     AB -- &quot;não, mesmo dia ou sem abertura&quot; --&gt; FICA[&quot;O vínculo fica&quot;]</code></pre></details></figure>
-<h2 id="172-vinculos-entre-contratadas-receita-computador-do-mantenedor">17.2 Vínculos entre contratadas (Receita, computador do mantenedor)</h2>
+<h2 id="172-vinculos-entre-empresas-receita-computador-do-mantenedor">17.2 Vínculos entre empresas (Receita, computador do mantenedor)</h2>
 <figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/17-coletores-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/17-coletores-2.svg" alt="Fluxograma 2 de 17 · Coletores: as regras que decidem o que entra no score" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/17-coletores-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
-    U([&quot;Raízes das contratadas do Diário e do SIGA [COL-24]&quot;]) --&gt; K[&quot;Chaves de cada raiz, de todos os estabelecimentos [COL-21]:&lt;br/&gt;sócio (nome + CPF mascarado; PJ pela raiz)&lt;br/&gt;endereço = logradouro + número + complemento + CEP (sem número não conta)&lt;br/&gt;telefone = DDD + número (10+ dígitos, não todos iguais)&lt;br/&gt;e-mail&quot;]
+    U([&quot;Raízes das contratadas do Diário e do SIGA, dos participantes&lt;br/&gt;de licitação e das empresas com benefício [COL-24]&quot;]) --&gt; K[&quot;Chaves de cada raiz, de todos os estabelecimentos [COL-21]:&lt;br/&gt;sócio (nome + CPF mascarado; PJ pela raiz)&lt;br/&gt;endereço = logradouro + número + complemento + CEP (sem número não conta)&lt;br/&gt;telefone = DDD + número (10+ dígitos, não todos iguais)&lt;br/&gt;e-mail&quot;]
     K --&gt; F{&quot;Endereço, telefone ou e-mail presente em&lt;br/&gt;mais de 10 raízes na base inteira da Receita? [COL-22]&quot;}
     F -- sim --&gt; X[&quot;Não conta (contabilidade, coworking)&quot;]
     F -- não --&gt; P[&quot;Par entre duas raízes DIFERENTES&lt;br/&gt;que compartilham a chave&quot;]
@@ -44,6 +44,7 @@ Cada <code>[COL-nn]</code> está no <a href="/painel/auditoria/regras.json">cat�
     S -- sim --&gt; SO[&quot;Vínculo &#x27;sociedade&#x27;&quot;]
     P &amp; SO --&gt; DB[&quot;empresa_vinculo (só o tipo; o detalhe&lt;br/&gt;fica numa tabela da área restrita)&quot;]
     DB --&gt; USO[&quot;Usado em EMP-14..17 (score), FIC-12 (ficha), MAP-05 (mapa)&quot;]</code></pre></details></figure>
+<p>A partir de 15/12/2026 a lista inclui as raízes com benefício fiscal da SEFAZ-RJ e as linhas ligadas da CPPDE (19-beneficios). Elas entram no cadastro e no quadro societário; a ficha de uma empresa de benefício pode mostrar vínculos com contratadas. O score das contratadas e as regras de casamento não mudam pela simples inclusão na lista.</p>
 <h2 id="173-vigencia-do-contrato">17.3 Vigência do contrato</h2>
 <figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/17-coletores-3.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/17-coletores-3.svg" alt="Fluxograma 3 de 17 · Coletores: as regras que decidem o que entra no score" loading="lazy"></a><figcaption>Fluxograma 3. <a href="/painel/auditoria/desenho/17-coletores-3.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
     E([&quot;Campos do extrato&quot;]) --&gt; O{&quot;O OBJETO fala de prorrogação,&lt;br/&gt;vigência ou prazo de execução? [COL-06]&quot;}

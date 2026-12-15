@@ -46,6 +46,13 @@ flowchart TD
 
 As duas cargas são idempotentes e preservam histórico. Rodar a mesma consulta ou a mesma planilha de novo não duplica linhas. A coluna `cnpj_origem` diz qual caminho foi usado; o valor original dos campos que não são número fica em `*_texto`.
 
+A lista de CNPJs que alimenta a carga local da Receita (`tools/doerj_vinculos.py --exportar`) passou a somar as raízes
+com benefício presente na SEFAZ-RJ e as linhas ligadas da CPPDE às contratadas e aos participantes de licitação do SIGA
+[BEN-06]. É por essa lista que a próxima carga local de `receita_socios.py` e `receita_vinculos.py` traz o cadastro e os
+sócios das empresas que só aparecem nas bases de benefícios. O exportador continua funcionando em instalação sem a
+migração 064; a consulta só inclui as tabelas quando elas existem. A inclusão não altera o score nem os vínculos já
+calculados para as contratadas.
+
 ## 19.3 Na ficha e no grafo
 
 ```mermaid
@@ -61,4 +68,3 @@ flowchart TD
 ```
 
 O selo "só nas bases de benefícios" aparece quando não há ficha do Diário, fila do score nem contrato no SIGA. Nesse caso a ficha pode não ter sócio, contrato ou sanção: o quadro societário e os contratos são carregados das contratadas, não de toda empresa que recebe benefício.
-

@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from banco_teste import criar as criar_banco_teste
 from tools import codin_cppde as cc
+from tools import doerj_vinculos
 from tools import sefaz_beneficios as sb
 
 
@@ -144,6 +145,14 @@ class CargaTest(TestCase):
         self.assertEqual(ignoradas, 0)
         return sb.carregar(self.c, linhas, quando)
 
+    def _criar_contratacao(self) -> None:
+        with self.c.cursor() as cur:
+            cur.execute("CREATE TABLE contratacao_empresa (cnpj CHAR(14), nome_normalizado VARCHAR(300))")
+            cur.execute("CREATE TABLE siga_contrato (cnpj CHAR(14))")
+            cur.execute("INSERT INTO contratacao_empresa (cnpj, nome_normalizado) VALUES ('11111111000100','CONTRATADA FICTICIA LTDA')")
+            cur.execute("INSERT INTO siga_contrato (cnpj) VALUES ('22222222000100')")
+        self.c.commit()
+
     def test_carga_befis_e_cppde_liga_por_processo_nome_e_receita_e_preserva_histórico(self):
         registros = [
             _befis("EMPRESA FICTÍCIA ALFA LTDA", "11.222.333/0001-81", "SEI-1/0001/2026"),
@@ -193,6 +202,38 @@ class CargaTest(TestCase):
             self.assertEqual(cur.fetchone(), (4, 3))
             cur.execute("SELECT COUNT(*), SUM(presente) FROM beneficio_cppde")
             self.assertEqual(cur.fetchone(), (5, 5))
+
+    def test_exportacao_para_a_receita_inclui_os_beneficios_presentes(self):
+        self._criar_contratacao()
+        self._recarregar([
+            _befis("EMPRESA FICTÍCIA COM BENEFÍCIO LTDA", "33.333.333/0001-00", "SEI-5/0005/2026"),
+            _befis("EMPRESA FICTÍCIA COM BENEFÍCIO LTDA", "33.333.333/0001-00", "SEI-6/0006/2026"),
+            _befis("EMPRESA FICTÍCIA HISTÓRICA LTDA", "44.444.444/0001-00", "SEI-7/0007/2026"),
+        ])
+        self._recarregar([
+            _befis("EMPRESA FICTÍCIA COM BENEFÍCIO LTDA", "33.333.333/0001-00", "SEI-5/0005/2026"),
+            _befis("EMPRESA FICTÍCIA COM BENEFÍCIO LTDA", "33.333.333/0001-00", "SEI-6/0006/2026"),
+        ])
+        with self.c.cursor() as cur:
+            chave_cppde = cc.chave_empresa("EMPRESA FICTÍCIA CPPDE LTDA")
+            chave_hist = cc.chave_empresa("EMPRESA FICTÍCIA HISTÓRICA LTDA")
+            cur.execute(
+                "INSERT INTO beneficio_cppde (chave,planilha,linha,empresa,empresa_chave,cnpj,raiz,norma,resultado,presente,coletado_em,atualizado_em) VALUES "
+                "('c-exp-1','Outras',2,'EMPRESA FICTÍCIA CPPDE LTDA',%s,'55555555000100','55555555','Lei X','Deferido',1,'2026-12-14 23:00:00','2026-12-14 23:00:00'),"
+                "('c-exp-2','Outras',3,'EMPRESA FICTÍCIA HISTÓRICA LTDA',%s,'66666666000100','66666666','Lei X','Indeferido',0,'2026-12-14 23:00:00','2026-12-14 23:00:00')",
+                (chave_cppde, chave_hist),
+            )
+        self.c.commit()
+        self.assertEqual(doerj_vinculos.cnpjs(self.c),
+                         ['11111111000100', '22222222000100', '33333333000100', '55555555000100'])
+
+    def test_exportacao_funciona_sem_as_tabelas_de_beneficios(self):
+        self._criar_contratacao()
+        with self.c.cursor() as cur:
+            cur.execute("DROP TABLE beneficio_cppde")
+            cur.execute("DROP TABLE beneficio_fiscal")
+        self.c.commit()
+        self.assertEqual(doerj_vinculos.cnpjs(self.c), ['11111111000100', '22222222000100'])
 
 
 if __name__ == "__main__":

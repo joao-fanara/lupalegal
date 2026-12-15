@@ -2403,8 +2403,8 @@
   "titulo": "Universo dos vínculos",
   "arquivo": "tools/receita_vinculos.py",
   "simbolo": null,
-  "ancora": "CNPJS.tsv: um CNPJ de 14 dígitos por linha, do Diário e do SIGA",
-  "regra": "Raízes das contratadas do Diário e do SIGA; pares sempre entre raízes diferentes.",
+  "ancora": "CNPJS.tsv: um CNPJ de 14 dígitos por linha, do Diário, do SIGA e das bases de benefícios",
+  "regra": "Raízes das contratadas do Diário e do SIGA, dos participantes de licitação e das empresas com benefício fiscal; pares sempre entre raízes diferentes.",
   "efeito": "Roda no computador do mantenedor; nenhum dado pessoal vai ao servidor nesse arquivo.",
   "linha": 6
  },
@@ -2770,5 +2770,16 @@
   "regra": "Cada carga marca tudo como ausente, faz upsert pelo hash do conteúdo e marca presente = 1 no que veio; não apaga o que sumiu. A planilha da CODIN usa a mesma regra.",
   "efeito": "Rodar de novo não duplica; o histórico de retiradas fica no banco, fora da tela por padrão.",
   "linha": 177
+ },
+ {
+  "id": "BEN-06",
+  "area": "beneficios",
+  "titulo": "A lista da Receita inclui as empresas com benefício",
+  "arquivo": "tools/doerj_vinculos.py",
+  "simbolo": "cnpjs",
+  "ancora": "UNION SELECT cnpj FROM beneficio_fiscal WHERE presente = 1 AND cnpj REGEXP '^[0-9]{14}$'",
+  "regra": "O arquivo de CNPJs para a busca local soma contratadas do Diário e do SIGA, participantes de licitação e raízes com benefício presente na SEFAZ-RJ ou ligadas à CPPDE; só CNPJ de 14 dígitos, sem repetir.",
+  "efeito": "A próxima carga local da Receita traz cadastro e sócios dessas empresas; a lista antiga continua válida e o exportador segue funcionando sem a migração 064.",
+  "linha": 80
  }
 ]

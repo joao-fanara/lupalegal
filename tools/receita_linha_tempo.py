@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Linha do tempo societária e cadastral das contratadas, comparando edições mensais da base aberta da Receita.
+"""Linha do tempo societária e cadastral das contratadas e das empresas com benefício fiscal, comparando edições mensais da base aberta da Receita.
 
     python tools/receita_linha_tempo.py PASTA_EDICOES CNPJS.tsv SAIDA.csv
 

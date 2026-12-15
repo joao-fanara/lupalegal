@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.46**, de 14/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.47**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -3331,7 +3331,7 @@ Um benefício fiscal pode ser normal e legítimo: a empresa investe, gera empreg
 1. **Cruzamentos → Benefícios fiscais** (`/painel/beneficios`): a base consultável. A aba **Benefícios fiscais de ICMS (SEFAZ-RJ)** mostra a situação publicada pela SEFAZ; a aba **Pedidos e decisões de incentivo (CODIN/CPPDE)** mostra as deliberações. A busca aceita empresa, CNPJ, norma ou processo. Cada linha da CODIN informa como foi ligada à raiz do CNPJ.
 2. **Ficha da empresa, etapa 03:** a seção **Benefícios fiscais e incentivos** traz duas tabelas: a situação na SEFAZ e os pedidos da CPPDE, com norma, resultado, publicação, renúncia estimada, investimento, empregos e processo. Para a SEFAZ, mostra ainda os tipos de desoneração, o início e o fim da fruição e o estabelecimento. A seção diz a data da última carga.
 3. **Ficha da empresa, grafo:** cada benefício da SEFAZ vira um nó em retângulo verde no anel externo de cima. Se a CPPDE tiver decisão deferida no mesmo processo, os valores dela aparecem no título do nó. Um pedido deferido sem benefício correspondente na SEFAZ vira um nó próprio. Pedido indeferido ou baixado em diligência fica na tabela da ficha e não vira nó de incentivo.
-4. **Ficha sem contrato:** uma empresa que só está nas bases de benefícios abre a ficha, marcada com **só nas bases de benefícios**. Como a base de contratos e o quadro societário do painel são carregados para as contratadas, essa ficha pode ter só a identidade, os benefícios, o grafo com os nós de benefício e os blocos vazios do restante.
+4. **Ficha sem contrato:** uma empresa que só está nas bases de benefícios abre a ficha, marcada com **só nas bases de benefícios**. O cadastro e os sócios vêm da carga local da Receita, cuja lista de CNPJs já inclui as raízes de benefício (28.6); até essa carga, a ficha pode ter só a identidade, os benefícios, o grafo com os nós de benefício e os blocos vazios do restante. Contratos e sanções continuam os das contratadas.
 5. **Fora do score:** a tela e a ficha dizem isso; nenhum peso, fator ou limiar foi alterado (Apêndice A.3).
 
 ![Lista pública da SEFAZ e da CODIN ligada à ficha da Empresa Alfa e ao nó do benefício no grafo](/assets/manual/cap28-beneficios.svg)
@@ -3402,8 +3402,16 @@ Valores que a planilha escreve como texto, como "CRÉDITO ICMS, EM TESE, NULA", 
 - **A planilha da CODIN não tem CNPJ.** Nome homônimo, mudança de nome ou processo ambíguo podem deixar uma linha sem ligação. O painel prefere não mostrar a mostrar na empresa errada. A linha continua consultável na aba da CODIN.
 - **Fotografia, não tempo real.** A tela não acompanha a fruição dia a dia. Uma decisão publicada depois da última carga, ou um benefício que saiu da consulta, pode não aparecer. Confira a data de carga e a fonte primária.
 - **Histórico curto.** O banco guarda o que existia na primeira carga e o que aparecer nas próximas; não reconstrói benefícios que já tinham saído antes de a base começar. A coluna `presente` separa o que consta da última fotografia.
-- **Empresa só com benefício.** A ficha abre, mas o painel só tem o quadro societário e os contratos das contratadas que já estavam na base. Nesse caso, o grafo mostra a empresa e os nós de benefício; sócio, sanção e contrato podem não aparecer. Carregar a base societária das empresas com benefício é uma etapa posterior.
+- **Empresa só com benefício.** A ficha abre, mas o cadastro e os sócios vêm da carga local da Receita; a lista dessa carga já inclui as raízes de benefício (28.6). Até a próxima carga, ou se a raiz ainda não foi processada, a ficha pode ter só a identidade e os benefícios. Contratos e sanções continuam restritos às contratadas; o grafo mostra a empresa, os nós de benefício e, quando houver carga, os sócios e vínculos.
 - **Benefício não é irregularidade.** A conferência é documental: leia o processo no SEI, a norma, o parecer da CODIN, as contrapartidas prometidas e a situação fiscal na SEFAZ. O que a ficha entrega é o caminho e a data; a conclusão não vem do incentivo sozinho.
+
+### 28.6 A lista de CNPJs para a carga da Receita
+
+A base de sócios e o cadastro da Receita não cabem no servidor: a carga é feita no computador local, com os arquivos de cerca de 7 GB, e o resultado é enviado ao servidor. Desde 15/12/2026, a lista de CNPJs que essa carga local usa (`tools/doerj_vinculos.py --exportar`) soma as raízes com benefício presente na SEFAZ-RJ e as linhas ligadas da CPPDE às contratadas e aos participantes de licitação do SIGA. A próxima carga local, portanto, traz `empresa_receita`, `empresa_socio` e os vínculos também para as empresas que só apareciam nos benefícios.
+
+A lista funciona mesmo antes de a migração 064 ser aplicada, porque a consulta confere a existência das tabelas. Ela não muda o score das contratadas: as empresas de benefício entram na base cadastral e societária e podem aparecer nas fichas e nos vínculos; a pontuação continua a das regras do Capítulo 13.
+
+**Medição de 15/12/2026.** A lista usada na carga local tinha 21.987 CNPJs e 21.250 raízes. A união com as 1.706 raízes da SEFAZ e com as raízes ligadas da CPPDE chega a 23.889 CNPJs e 22.766 raízes, das quais 1.516 são novas. É uma conta de conjunto sobre as listas existentes; a carga em si depende do próximo processamento local e do envio ao servidor.
 
 ## Apêndice A. Tabela-resumo dos pesos
 

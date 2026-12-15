@@ -38,14 +38,24 @@ para a ficha pela raiz. O item "Benefícios fiscais" entra em **Cruzamentos**, d
 entrada lista a nova tela. O pedido indeferido aparece na tabela da CODIN, marcado pelo resultado original, sem
 virar nó.
 
-**AD-BEN-5. Documentação e provas no mesmo commit.** `docs/fluxos/19-beneficios.md` e as regras BEN-01 a BEN-05
+**AD-BEN-5. Documentação e provas no mesmo commit.** `docs/fluxos/19-beneficios.md` e as regras BEN-01 a BEN-06
 cobrem a base, a carga, a ligação, a ficha e o grafo; `cobertura.json` classifica as chamadas novas de
-`BeneficiosFiscais`. O manual sobe para 1.46 com o capítulo 28, a tabela de telas, a periodicidade das fontes,
+`BeneficiosFiscais`. O manual sobe para 1.47 com o capítulo 28, a tabela de telas, a periodicidade das fontes,
 o Apêndice A.3 e o glossário. Provas: `tests/test_beneficios_fiscais.py` (parser e MySQL descartável),
 `tests/provar_painel_http.php` (ficha só de benefícios, grafo, JSON/GraphML, lista e 403), `tests/provar_menu_painel.php`,
 `tests/test_fluxos.py`, `tests/test_manual_painel.py`, `tools/auditoria_painel.py --verificar` e
-`tools/archify_painel.py --verificar`. Ficam fora do escopo desta etapa: carregar sócios da Receita só para as
-empresas de benefício e agendar as cargas no cron.
+`tools/archify_painel.py --verificar`. Agendar as cargas no cron fica para depois.
+
+**AD-BEN-6. A carga local da Receita passa a incluir as empresas com benefício.** `tools/doerj_vinculos.cnpjs()`
+soma à lista exportada as raízes com `presente = 1` em `beneficio_fiscal` e as linhas de `beneficio_cppde` com
+CNPJ de 14 dígitos, além das contratadas e dos participantes de licitação do SIGA. As consultas às tabelas novas
+só são acrescentadas quando `SHOW TABLES` confirma que a migração 064 foi aplicada; `UNION` tira repetições. O
+arquivo continua sendo produzido no computador local (`doerj_vinculos.py --exportar`) e alimenta `receita_socios.py`,
+`receita_vinculos.py` e `receita_linha_tempo.py`, que rodam contra a base de 7 GB fora do repositório. A próxima
+carga local traz o cadastro e os sócios das empresas que só apareciam nos benefícios; a ficha delas passa a mostrar
+esse quadro sem mudar o score das contratadas. Prova: `test_exportacao_para_a_receita_inclui_os_beneficios_presentes`
+em `tests/test_beneficios_fiscais.py`. A carga em si e a publicação dos dados no servidor continuam operacionais,
+fora deste checkout.
 
 ## Tabela em cartões no celular — 13/12/2026
 

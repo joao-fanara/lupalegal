@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sócios pessoa física das contratadas, na base aberta da Receita (para o cruzamento com servidores, área interna).
+"""Sócios pessoa física das contratadas e das empresas com benefício fiscal, na base aberta da Receita (para o cruzamento com servidores, área interna).
 
     python tools/receita_socios.py PASTA_ZIPS CNPJS.tsv SAIDA.csv
 
