@@ -1,5 +1,15 @@
 # Registro de mudanças
 
+## Piloto juscraper/TJRJ — decisões por empresa (15/12/2026)
+
+**Executado e decidido.** Amostra de 20 empresas (10 do topo da fila e 10 aleatórias com contrato 2020–2026):
+107 decisões/processos; 35 partes confirmadas em 5 empresas; 9 processos sem comunicação; 43 sem confirmação; 20
+de nome genérico; 0 erros; 11 empresas sem documento. O caminho é `TJRJ cjsg → número do processo → ComunicaCNJ`;
+a ementa não é prova. Resultados e decisão em
+[docs/indicios/juscraper-tjrj-resultados.md](docs/indicios/juscraper-tjrj-resultados.md). Aprovado para a fase 2
+como contexto da ficha, **fora do score**, sem tela pública e sem ranking de magistrado; a implementação da fase 2
+fica para a próxima etapa.
+
 ## Benefícios fiscais — lista de CNPJs para a carga da Receita (15/12/2026)
 
 **A funcionalidade de benefícios foi publicada em produção em 15/12/2026; a carga local da Receita com a lista ampliada fica para o próximo passo.** `tools/doerj_vinculos.cnpjs()`
@@ -258,3 +268,7 @@ Levantamento de ferramentas de storytelling avaliado e registrado em `ARCHITECTU
 Primeira versão pública: o código do LupaLegal.rio e do Portal de Normas do
 DOERJ, sem o histórico do repositório privado, sem dados de infraestrutura e
 sem contatos pessoais. Licença AGPL-3.0.
+
+## Receita e benefícios — 15/12/2026
+
+P1 em andamento — validar lista expandida, extrair sócios e vínculos, comparar com produção, conferir ficha e registrar resultados. Verificar competência da linha do tempo e preparar agendamento dos benefícios.
