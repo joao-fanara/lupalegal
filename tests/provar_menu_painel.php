@@ -73,6 +73,20 @@ $checa('ativo: Benefícios fiscais',
 $checa('ativo: Auditoria', str_contains(render('/painel/auditoria'), '<a href="/painel/auditoria" aria-current="page">Auditoria</a>'));
 $checa('ativo: nenhum item aceso fora do menu', !str_contains(render('/painel/consulta-ia'), 'aria-current="page"'));
 
+$css = (string) file_get_contents(__DIR__ . '/../public/assets/css/painel.css');
+$regraCss = static function (string $css, string $seletor): string {
+    return preg_match('~' . preg_quote($seletor, '~') . '\s*\{([^}]*)\}~', $css, $m) === 1 ? $m[1] : '';
+};
+$nav = $regraCss($css, '.cab__nav');
+$navA = $regraCss($css, '.cab__nav a');
+$compacto = preg_match('~@media \(min-width: 1480px\) and \(max-width: 1599px\) \{(.*?)\n\}~s', $css, $m) === 1 ? $m[1] : '';
+$checa('menu: barra do desktop quebra por grupo em vez de abrir rolagem horizontal',
+    str_contains($nav, 'flex-wrap: wrap') && str_contains($nav, 'gap: .4rem')
+    && str_contains($regraCss($css, '.cab__nav ul'), 'gap: 0')
+    && str_contains($navA, 'padding: .45rem .26rem') && str_contains($navA, 'gap: .18em'));
+$checa('menu: faixa compacta não reintroduz o padding que vazava em 1480 px',
+    str_contains($compacto, 'padding: .55rem .26rem') && !str_contains($compacto, 'padding-left: .9rem'));
+
 if ($falhas > 0) {
     fwrite(STDERR, $falhas . " falha(s)\n");
     exit(1);

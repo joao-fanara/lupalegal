@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.47**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.48**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -276,7 +276,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Busca | `/painel/busca` | Não é tela: decide se o termo digitado na Visão geral é CNPJ, número de processo ou nome e leva à busca de Empresas. O termo não vai para o log de páginas vistas |
 | Tema | `/painel/tema` | Não é tela: o link "Usar tema claro" ou "Usar tema escuro" do cabeçalho grava a escolha num cookie do painel e volta à página em que a pessoa estava. O escuro é o padrão; a impressão sai em branco nos dois |
 
-**Menu.** As telas se agrupam em quatro blocos, na ordem da triagem: **Triagem** (Visão geral, Empresas, Contratos), **Cruzamentos** (Fluxos, Sanções, Benefícios fiscais, Prazos críticos, Tomada de contas, PNCP), **Recortes** (Órgãos, Mapa) e **Ajuda** (Como funciona, Manual, Auditoria). Em telas estreitas, o menu vira um botão "Menu" com os mesmos grupos; o grupo não muda a pergunta de cada tela.
+**Menu.** As telas se agrupam em quatro blocos, na ordem da triagem: **Triagem** (Visão geral, Empresas, Contratos), **Cruzamentos** (Fluxos, Sanções, Benefícios fiscais, Prazos críticos, Tomada de contas, PNCP), **Recortes** (Órgãos, Mapa) e **Ajuda** (Como funciona, Manual, Auditoria). Em telas estreitas, o menu vira um botão "Menu" com os mesmos grupos; o grupo não muda a pergunta de cada tela. Na barra larga, os espaços se ajustam para os destinos caberem em uma linha; se um destino novo não couber, os grupos passam inteiros para a linha seguinte, sem esconder destinos nem criar rolagem horizontal.
 
 O manual vive no repositório (`docs/manual-painel.md`) e a tela "Manual" o mostra. Um teste automático falha quando o painel ganha uma tela ou um fator que o manual não cita, e as regras do projeto mandam atualizá-lo junto com qualquer mudança no painel.
 

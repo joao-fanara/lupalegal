@@ -280,3 +280,6 @@ linguagem que o painel já usa.
 
 
 
+## 14. Ajuste de largura (15/12/2026)
+
+Com Benefícios fiscais e Auditoria, o menu passou a 14 destinos e o limiar de 1480 px ficou baixo: em 1536 px a barra media 1577 px contra 1472 px úteis, com rolagem horizontal e os itens das pontas cortados. A barra agora usa espaçamento compacto e quebra por grupo inteiro (`flex-wrap: wrap`) se um destino novo não couber; o botão "Menu" continua abaixo de 1480 px. Medido no Chromium: 1413 px de conteúdo mínimo, sem rolagem horizontal de 360 a 1920 px, uma linha a partir de 1480 px e rótulos dos grupos visíveis a partir de 1600 px. O contrato de CSS está em `tests/provar_menu_painel.php`; o manual 1.48 registra a regra. A publicação está pendente.
