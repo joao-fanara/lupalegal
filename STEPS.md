@@ -20,9 +20,15 @@ desenhos); manual 1.49 com o capítulo 29 e a ilustração. A página foi confer
 árvore de acessibilidade do navegador e operação do controle "Próximo" pelo teclado. O bloco continua fora do
 score e sem dado pessoal novo.
 
-**Pendente.** Regenerar o archify depois do commit, rodar a suíte completa e o pipeline, portar a implementação
-para a branch de produção, publicar pelo workflow `Publicar`, aplicar a migração 065 em produção e verificar
-`/painel/caminhos`, os cartões da ficha e os retornos com uma sessão de teste.
+**Suíte e archify.** A suíte Python completa passou com 594 testes (3 ignorados); `provar_menu_painel.php` passou
+com 21 checagens e `provar_auditoria_painel.php` com 115. O archify foi regenerado depois do commit e conferiu
+em dia com o código; a auditoria foi sincronizada de novo (27 arquivos, 80 desenhos). Commits públicos da
+feature: `df39184` (implementação, documentação, manual, fluxos, instalador, testes e auditoria) e `d534204`
+(archify regenerado).
+
+**Pendente.** Portar a implementação para a branch de produção preservando o trabalho das outras sessões,
+publicar pelo workflow `Publicar`, aplicar a migração 065 em produção e verificar `/painel/caminhos`, os cartões
+da ficha e os retornos com uma sessão de teste.
 
 ## Piloto juscraper/TJRJ — decisões por empresa (15/12/2026)
 
