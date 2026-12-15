@@ -38,7 +38,7 @@ class ConfirmarCnpjTest(unittest.TestCase):
             cur.execute('CREATE TABLE ato_corpo (ato_id VARCHAR(191) PRIMARY KEY, texto TEXT) ENGINE=InnoDB')
             cur.execute('CREATE TABLE ato_natureza (ato_id VARCHAR(191), natureza VARCHAR(30)) ENGINE=InnoDB')
             for migracao in ('024-contratacoes.sql', '035-contratacao-empresa.sql', '036-empresa-cnpj-razao.sql',
-                             '037-empresa-vinculo.sql', '038-siga.sql', '049-cnpj-confirmada.sql'):
+                             '037-empresa-vinculo.sql', '038-siga.sql', '049-cnpj-confirmada.sql', '066-preco-unidade.sql'):
                 cur.execute((BASE / migracao).read_text(encoding='utf8'))
                 while cur.nextset():
                     pass
