@@ -2956,7 +2956,7 @@
   "ancora": "if (file_put_contents($tmp, $json . \"\\n\", LOCK_EX) === false || !rename($tmp, $destino))",
   "regra": "O relatório é escrito num arquivo temporário e renomeado; a falha da execução fica em falhas.json e o próximo relatório a mostra.",
   "efeito": "Página Relatórios do painel.",
-  "linha": 843
+  "linha": 846
  },
  {
   "id": "LEI-06",
@@ -2967,7 +2967,7 @@
   "ancora": "$univ = array_filter($un, static fn (array $x): bool => $x['total'] >= self::ORG_MINIMO);",
   "regra": "Só contratos do SIGA com fornecedor privado (a mesma regra da leitura por empresa: sem ente público, estatal nem serviço regulado), por unidade (sigla antes do ' - '), nos 24 meses móveis até a data do cálculo; entram no universo as unidades com R$ 10 milhões ou mais.",
   "efeito": "Define as unidades lidas e o M da raridade (N de M unidades).",
-  "linha": 1035
+  "linha": 1038
  },
  {
   "id": "LEI-07",
@@ -2978,7 +2978,7 @@
   "ancora": "return $valores ? (float)$valores[max(1, intdiv(count($valores) + 9, 10)) - 1] : 0.0;",
   "regra": "Concentração (4 maiores fornecedores), contratação direta, série de inexigibilidade (fornecedor com 3 ou mais em 365 dias) e fornecedores em padrão são pista quando o valor da unidade é maior que zero e chega ao corte: o valor na posição de 10% do universo, arredondada para cima. O corte é recalculado a cada execução e gravado.",
   "efeito": "Pista conta uma família; o corte medido vai para o histórico e para o relatório semanal.",
-  "linha": 957
+  "linha": 960
  },
  {
   "id": "LEI-08",
@@ -2989,7 +2989,7 @@
   "ancora": "if ($p >= self::ORG_FINALIDADE_PARTE && $p >= self::ORG_FINALIDADE_RAZAO * $e)",
   "regra": "Uma categoria de objeto é atípica para a unidade quando soma 20% ou mais do gasto da unidade e 10 vezes ou mais a parte dela no gasto do Estado; é sempre pista, e a raridade é mostrada.",
   "efeito": "Família finalidade.",
-  "linha": 1047
+  "linha": 1050
  },
  {
   "id": "LEI-09",
@@ -3000,7 +3000,7 @@
   "ancora": "'grau' => count($familias) >= 3 ? 'padrao' :",
   "regra": "Padrão do órgão: pistas de 3 ou mais das quatro famílias (concentração, modalidade, fornecedores, finalidade) na janela de 24 meses; sinais da mesma família não somam.",
   "efeito": "Entra na lista Órgãos com padrão, no relatório semanal, na seção Leitura do órgão de /painel/orgao e na minuta de LAI do órgão.",
-  "linha": 1084
+  "linha": 1087
  },
  {
   "id": "LEI-10",
@@ -3011,6 +3011,6 @@
   "ancora": "$padrao[$s] ??= $dia;",
   "regra": "O histórico é reconstruído avaliando o fim de cada trimestre desde 03/2021, com os fornecedores que já eram padrão naquela data; padrao_desde é o primeiro trimestre em padrão e o cron diário mantém essa data.",
   "efeito": "Relatório mensal: apurações por órgão contra o padrao_desde.",
-  "linha": 1217
+  "linha": 1220
  }
 ]
