@@ -125,16 +125,16 @@ final class Leitura
 
     /**
      * A primeira data em que 3 famílias passaram a ter pista dentro de 24 meses, ou null. Puro.
-     * @param list<array{0:string,1:string}> $eventos [data AAAA-MM-DD, família] de cada pista
+     * @param list<array{0:string,1:string,2?:string}> $eventos [desde, família, ate] de cada pista; sem `ate`, vale só no dia (e 24 meses depois)
      */
     public static function padraoDesde(array $eventos): ?string
     {
         usort($eventos, static fn ($a, $b) => strcmp($a[0], $b[0]));
         foreach ($eventos as [$t]) {
-            $de = (new DateTimeImmutable($t))->modify('-' . self::JANELA_MESES . ' months')->format('Y-m-d');
             $familias = [];
-            foreach ($eventos as [$d, $f]) {
-                if ($d >= $de && $d <= $t) { $familias[$f] = true; }
+            foreach ($eventos as $e) {
+                // vale na data t: o achado já valia (desde <= t) e a última evidência ainda está a 24 meses ou menos (t <= ate + 24 meses)
+                if ($e[0] <= $t && $t <= (new DateTimeImmutable($e[2] ?? $e[0]))->modify('+' . self::JANELA_MESES . ' months')->format('Y-m-d')) { $familias[$e[1]] = true; }
             }
             if (count($familias) >= 3) { return $t; }
         }
@@ -144,20 +144,24 @@ final class Leitura
     /**
      * Grau do caso, a partir dos achados já com grau (cada um: id, familia, desde, grau, roteiro). Puro.
      * Achado sem `desde` usa a primeira vez do histórico ($primeiras: id => data) e, sem histórico, $hoje.
-     * @return array{grau:string,familias:list<string>,padrao_desde:?string,documentos:list<string>}
+     * `ate` é a data da última evidência; sem data na fonte, o estado é atual e vale hoje. `padrao_sem_data`: o padrão depende de achado sem data na fonte.
+     * @return array{grau:string,familias:list<string>,padrao_desde:?string,padrao_sem_data:bool,documentos:list<string>}
      */
     public static function avaliar(array $achados, array $primeiras, string $hoje): array
     {
-        $eventos = []; $familias = []; $docs = [];
+        $eventos = []; $familias = []; $docs = []; $semData = [];
         foreach ($achados as $a) {
             if ($a['grau'] !== 'pista') { continue; }
-            $eventos[] = [(string)($a['desde'] ?? $primeiras[$a['id']] ?? $hoje), $a['familia']];
+            $sem = $a['desde'] === null;
+            $desde = (string)($a['desde'] ?? $primeiras[$a['id']] ?? $hoje);
+            $eventos[] = [$desde, $a['familia'], $sem ? $hoje : (string)($a['ate'] ?? $desde)];
+            if ($sem) { $semData[$desde] = true; }
             $familias[$a['familia']] = true;
             $docs[$a['roteiro'][1]] = true;
         }
         $padrao = self::padraoDesde($eventos);
         return ['grau' => $padrao !== null ? 'padrao' : ($eventos ? 'pista' : ($achados ? 'anotacao' : 'nenhum')),
-            'familias' => array_keys($familias), 'padrao_desde' => $padrao, 'documentos' => array_keys($docs)];
+            'familias' => array_keys($familias), 'padrao_desde' => $padrao, 'padrao_sem_data' => $padrao !== null && isset($semData[$padrao]), 'documentos' => array_keys($docs)];
     }
 
     /** Roteiro [explicação, o que resolve, onde] de um achado: o do fator ou o do alerta. */
@@ -177,11 +181,15 @@ final class Leitura
         return $saida;
     }
 
-    /** Divergência de valor: mais de 1% e mais de R$ 10 mil (RF-MET-3). Puro. */
+    /** Divergência de valor: mais de 1% e mais de R$ 10 mil, sem valor zero e sem razão próxima de um inteiro de 2 a 60 (RF-MET-3, calibragem de 15/12/2026). Puro. */
     public static function divergente(float $referencia, float $outro): bool
     {
+        if ($referencia <= 0.0 || $outro <= 0.0) { return false; }   // valor zerado: o campo não foi preenchido
         $d = abs($referencia - $outro);
-        return $d > 10000.0 && $d > 0.01 * $referencia;
+        if (!($d > 10000.0 && $d > 0.01 * $referencia)) { return false; }
+        $razao = max($referencia, $outro) / min($referencia, $outro);   // unidade de período: valor mensal contra o global (2 a 60 vezes, com folga de 2%)
+        for ($k = 2; $k <= 60; $k++) { if (abs($razao / $k - 1) < 0.02) { return false; } }
+        return true;
     }
 
     /** O primeiro "R$ ..." de um texto, em número, ou null. Puro. */
@@ -258,8 +266,8 @@ final class Leitura
     public static function montar(array $f): array
     {
         $out = [];
-        $add = static function (string $raiz, string $id, string $titulo, string $fato, ?string $link, ?string $desde) use (&$out): void {
-            $out[$raiz][] = ['id' => $id, 'familia' => self::FAMILIAS[$id], 'titulo' => $titulo, 'fato' => $fato, 'link' => $link, 'desde' => $desde];
+        $add = static function (string $raiz, string $id, string $titulo, string $fato, ?string $link, ?string $desde, ?string $ate = null) use (&$out): void {
+            $out[$raiz][] = ['id' => $id, 'familia' => self::FAMILIAS[$id], 'titulo' => $titulo, 'fato' => $fato, 'link' => $link, 'desde' => $desde, 'ate' => $desde === null ? null : ($ate ?? $desde)];
         };
         foreach ($f['riscos'] ?? [] as $item) {
             foreach ($item['fatores'] as $k => $detalhe) {
@@ -271,7 +279,7 @@ final class Leitura
             $s = $i['serie'];
             $add((string)$i['raiz'], 'serie_inexigibilidade', self::TITULOS_ALERTAS['serie_inexigibilidade'],
                 $s['unidades'] . ' unidades do Estado contrataram a empresa por inexigibilidade entre ' . self::br($s['de']) . ' e ' . self::br($s['ate']) . ' (SIGA): '
-                . $s['contratos'] . ' contratos, ' . self::brl((float)$s['valor']) . '.' . ($i['reforcos'] ? ' Reforços: ' . implode('; ', $i['reforcos']) . '.' : ''), null, (string)$s['ate']);
+                . $s['contratos'] . ' contratos, ' . self::brl((float)$s['valor']) . '.' . ($i['reforcos'] ? ' Reforços: ' . implode('; ', $i['reforcos']) . '.' : ''), null, (string)$s['ate'], (string)$s['ate']);
         }
         $fora = [];
         foreach ($f['fora'] ?? [] as $x) { $fora[(string)$x['raiz']][] = $x; }
@@ -281,7 +289,7 @@ final class Leitura
             $add((string)$raiz, 'fora_do_ramo', self::TITULOS_ALERTAS['fora_do_ramo'],
                 self::brl((float)$c['valor']) . ' em ' . $c['contratos'] . ' contrato(s) de ' . $c['categoria'] . ' desde 2021 (SIGA; modalidades: ' . implode(', ', $mod)
                 . '), com o CNAE principal ' . ($c['principal'] ?? 'não informado') . ' e o ramo só no CNAE secundário ' . $c['secundario'] . ' (Receita).'
-                . (count($ls) > 1 ? ' Mais ' . (count($ls) - 1) . ' categoria(s) nas mesmas condições.' : ''), null, $de ? min($de) : null);
+                . (count($ls) > 1 ? ' Mais ' . (count($ls) - 1) . ' categoria(s) nas mesmas condições.' : ''), null, $de ? min($de) : null, ($ate = array_filter(array_column($ls, 'ate'))) ? max($ate) : null);
         }
         $saltos = [];
         foreach ($f['preco']['saltos'] ?? [] as $s) { $saltos[(string)$s['raiz']][] = $s; }   // já por excesso decrescente
@@ -293,7 +301,7 @@ final class Leitura
                 number_format((int)$s['quantidade'], 0, ',', '.') . ' ' . $unid . ' a ' . self::brl((float)$s['preco']) . ' em ' . self::br($s['data']) . ' (' . $fonte . '); o menor preço anterior da mesma empresa, no mesmo item, foi '
                 . self::brl((float)$s['anterior']) . ' em ' . self::br($s['anterior_data']) . ': ' . number_format((float)$s['vezes'], 2, ',', '.') . ' vezes, excesso de ' . self::brl((float)$s['excesso']) . '.'
                 . (count($ls) > 1 ? ' Mais ' . (count($ls) - 1) . ' salto(s) da mesma empresa.' : ''),
-                ($s['fonte'] ?? '') === 'siga' ? null : '/ato/' . rawurlencode((string)$s['ato_id']), min(array_column($ls, 'data')));
+                ($s['fonte'] ?? '') === 'siga' ? null : '/ato/' . rawurlencode((string)$s['ato_id']), min(array_column($ls, 'data')), max(array_column($ls, 'data')));
         }
         $iguais = [];
         foreach ($f['preco']['iguais'] ?? [] as $g) {
@@ -312,7 +320,7 @@ final class Leitura
                 number_format((int)$l['quantidade'], 0, ',', '.') . ' unidades a ' . self::brl((float)$l['preco']) . ' em ' . self::br($l['data'])
                 . ', ao centavo o mesmo preço por unidade de ' . implode('; ', array_values($outros)) . ' (' . (($l['fonte'] ?? '') === 'siga' ? 'mesmo item ' . ($l['id_item'] ?? '') . ' no SIGA' : 'mesma unidade no Diário') . ').'
                 . (count($gs) > 1 ? ' Mais ' . (count($gs) - 1) . ' grupo(s) de preço igual.' : ''),
-                ($l['fonte'] ?? '') === 'siga' ? null : '/ato/' . rawurlencode((string)$l['ato_id']), $datas[1] ?? $datas[0]);
+                ($l['fonte'] ?? '') === 'siga' ? null : '/ato/' . rawurlencode((string)$l['ato_id']), $datas[1] ?? $datas[0], end($datas));
         }
         $acima = [];
         foreach ($f['preco']['acima_mediana'] ?? [] as $x) { $acima[(string)$x['raiz']][] = $x; }
@@ -321,13 +329,13 @@ final class Leitura
             $add((string)$raiz, 'preco_acima_mediana', self::TITULOS_ALERTAS['preco_acima_mediana'],
                 'Item ' . $x['id_item'] . ' (' . mb_substr((string)$x['descricao'], 0, 80) . '), ' . number_format((float)$x['quantidade'], 0, ',', '.') . ' unidades a ' . self::brl((float)$x['preco'])
                 . ' em ' . self::br($x['data']) . ', ' . number_format((float)$x['razao'], 1, ',', '.') . ' vezes a mediana do Estado (' . self::brl((float)$x['mediana']) . ', ' . $x['n_compras']
-                . ' compras no ano); excesso de ' . self::brl((float)$x['excesso']) . ' (SIGA).', null, min(array_column($ls, 'data')));
+                . ' compras no ano); excesso de ' . self::brl((float)$x['excesso']) . ' (SIGA).', null, min(array_column($ls, 'data')), max(array_column($ls, 'data')));
         }
         foreach ($f['porte'] ?? [] as $raiz => [$codigo, $cap]) {
             if (!str_starts_with((string)($cap['avisos'][0] ?? ''), 'Declarada')) { continue; }
             $add((string)$raiz, 'porte_contratado', self::TITULOS_ALERTAS['porte_contratado'],
                 'Declarada ' . ($codigo === '01' ? 'microempresa' : 'empresa de pequeno porte') . ' na Receita, com ' . self::brl((float)$cap['valor_ano']) . ' contratados no SIGA em ' . $cap['ano']
-                . ', acima do teto de receita bruta anual de R$ 4.800.000,00 da EPP (LC 123, art. 3º). Valor de contrato não é faturamento.', null, $cap['ano'] . '-01-01');
+                . ', acima do teto de receita bruta anual de R$ 4.800.000,00 da EPP (LC 123, art. 3º). Valor de contrato não é faturamento.', null, $cap['ano'] . '-01-01', $cap['ano'] . '-12-31');
         }
         $primeiro = static function (array $ls): array { usort($ls, static fn ($a, $b) => strcmp($a['data'], $b['data'])); return $ls; };
         $porRaiz = static function (array $l): array { $m = []; foreach ($l as $x) { $m[(string)$x['raiz']][] = $x; } return $m; };
@@ -336,14 +344,14 @@ final class Leitura
             $add((string)$raiz, 'divergencia_siga_pncp', self::TITULOS_ALERTAS['divergencia_siga_pncp'],
                 'Contratação ' . $x['contratacao'] . ', assinada em ' . self::br($x['data']) . ': o valor original dos itens no SIGA é ' . self::brl($x['siga']) . ' e o PNCP registra '
                 . self::brl($x['outro']) . ' no termo inicial do mesmo processo (diferença de ' . self::brl(abs($x['siga'] - $x['outro'])) . ').'
-                . (count($ls) > 1 ? ' Mais ' . (count($ls) - 1) . ' contrato(s) com diferença.' : ''), null, $x['data']);
+                . (count($ls) > 1 ? ' Mais ' . (count($ls) - 1) . ' contrato(s) com diferença.' : ''), null, $x['data'], max(array_column($ls, 'data')));
         }
         foreach ($porRaiz($f['diario_siga'] ?? []) as $raiz => $ls) {
             $x = $primeiro($ls)[0];
             $add((string)$raiz, 'divergencia_diario_siga', self::TITULOS_ALERTAS['divergencia_diario_siga'],
                 'Contratação ' . $x['contratacao'] . ': o extrato publicado em ' . self::br($x['data']) . ' traz o valor ' . self::brl($x['outro']) . ' e o valor original dos itens no SIGA é '
                 . self::brl($x['siga']) . ' (diferença de ' . self::brl(abs($x['siga'] - $x['outro'])) . ').'
-                . (count($ls) > 1 ? ' Mais ' . (count($ls) - 1) . ' extrato(s) com diferença.' : ''), '/ato/' . rawurlencode($x['ato_id']), $x['data']);
+                . (count($ls) > 1 ? ' Mais ' . (count($ls) - 1) . ' extrato(s) com diferença.' : ''), '/ato/' . rawurlencode($x['ato_id']), $x['data'], max(array_column($ls, 'data')));
         }
         foreach ($f['socio'] ?? [] as $x) {
             $add((string)$x['raiz'], 'socio_perto_contrato', self::TITULOS_ALERTAS['socio_perto_contrato'],
@@ -379,8 +387,11 @@ final class Leitura
     public static function fontes(): array
     {
         $universo = [];
-        foreach (Banco::todos("SELECT DISTINCT LEFT(s.cnpj, 8) AS raiz FROM siga_contrato s JOIN empresa_receita r ON r.raiz = LEFT(s.cnpj, 8) WHERE r.natureza LIKE '2%'"
-            . " AND s.data_contratacao >= '2019-01-01' AND " . Empresas::sigaValido('s.')) as $x) { $universo[(string)$x['raiz']] = true; }
+        // ente público e estatal (natureza 1xxx, 2011, 2038) e serviço regulado (CNAE principal 35-38, 53, 61, 64-66, 84) ficam fora, como na inexigibilidade em série
+        foreach (Banco::todos("SELECT DISTINCT LEFT(s.cnpj, 8) AS raiz, r.natureza, r.cnae FROM siga_contrato s JOIN empresa_receita r ON r.raiz = LEFT(s.cnpj, 8) WHERE r.natureza LIKE '2%'"
+            . " AND s.data_contratacao >= '2019-01-01' AND " . Empresas::sigaValido('s.')) as $x) {
+            if (!Empresas::rotinaInexigibilidade($x['natureza'] !== null ? (string)$x['natureza'] : null, $x['cnae'] !== null ? (string)$x['cnae'] : null)) { $universo[(string)$x['raiz']] = true; }
+        }
         $porte = [];
         $cadastro = [];
         foreach (Banco::todos("SELECT r.raiz, r.porte, r.capital_social, YEAR(s.data_contratacao) AS ano, SUM(s.valor_total) AS v FROM empresa_receita r JOIN siga_contrato s ON LEFT(s.cnpj, 8) = r.raiz"
@@ -416,11 +427,24 @@ final class Leitura
             'diario_siga' => self::cruzarDiarioSiga($siga, $diario), 'socio' => array_values($socio)];
     }
 
+    /** Raízes (as dadas) de ente público, estatal ou serviço regulado: sem achado na leitura. @return array<string,true> */
+    private static function deRotina(array $raizes): array
+    {
+        $fora = [];
+        foreach (array_chunk($raizes, 1000) as $lote) {
+            foreach (Banco::todos('SELECT raiz, natureza, cnae FROM empresa_receita WHERE raiz IN (' . implode(',', array_fill(0, count($lote), '?')) . ')', $lote) as $x) {
+                if (Empresas::rotinaInexigibilidade($x['natureza'] !== null ? (string)$x['natureza'] : null, $x['cnae'] !== null ? (string)$x['cnae'] : null)) { $fora[(string)$x['raiz']] = true; }
+            }
+        }
+        return $fora;
+    }
+
     /** Calcula tudo numa passada: achados por raiz (só as do universo e as demais com achado), taxas de base e tamanho do universo. */
     public static function calcular(): array
     {
         $f = self::fontes();
         $achados = self::montar($f);
+        foreach (self::deRotina(array_map('strval', array_keys($achados))) as $raiz => $_) { unset($achados[$raiz]); }
         $taxas = [];
         $noUniverso = [];
         foreach ($achados as $raiz => $ls) {
@@ -472,7 +496,7 @@ final class Leitura
         $achados = self::achados($raiz);
         $a = self::avaliar($achados, $primeiras ?? self::primeiras($raiz), $hoje ?? date('Y-m-d'));
         return ['raiz' => $raiz, 'achados' => $achados, 'grau' => $a['grau'], 'familias' => $a['familias'], 'padrao_desde' => $a['padrao_desde'],
-            'documentos' => $a['documentos'], 'versao' => self::versao()];
+            'padrao_sem_data' => $a['padrao_sem_data'], 'documentos' => $a['documentos'], 'versao' => self::versao()];
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -525,12 +549,16 @@ final class Leitura
 
     /**
      * Reconstrução única: onde ainda não há linha, grava o histórico a partir de `desde` (primeira = desde, reconstruído = 1) e o padrão pela regra.
-     * Achado sem `desde` fica para a execução diária. @return array{casos:int,achados:int}
+     * Achado sem `desde` fica para a execução diária. $refazer apaga antes as linhas reconstruídas. @return array{casos:int,achados:int}
      */
-    public static function reconstruir(string $hoje): array
+    public static function reconstruir(string $hoje, bool $refazer = false): array
     {
         $b = self::base();
         $pdo = Banco::pdo();
+        if ($refazer) {   // apaga só o que a reconstrução gravou antes (reconstruido = 1); o que o diário gravou fica
+            $pdo->exec('DELETE FROM achado_historico WHERE reconstruido = 1');
+            $pdo->exec('DELETE FROM caso_historico WHERE reconstruido = 1');
+        }
         $tem = [];
         foreach (Banco::todos('SELECT raiz, achado FROM achado_historico') as $x) { $tem[$x['raiz'] . '|' . $x['achado']] = true; }
         $temCaso = array_flip(array_column(Banco::todos('SELECT raiz FROM caso_historico'), 'raiz'));
@@ -600,7 +628,7 @@ final class Leitura
         $saida = [];
         foreach ($por as $raiz => $ls) {
             $ev = [];
-            foreach ($ls as $l) { if ($l['grau'] === 'pista') { $ev[] = [(string)$l['primeira'], (string)$l['familia']]; } }
+            foreach ($ls as $l) { if ($l['grau'] === 'pista') { $ev[] = [(string)$l['primeira'], (string)$l['familia'], (string)($l['ultima'] ?? $l['primeira'])]; } }
             $saida[$raiz] = ['observada' => self::padraoDesde($ev), 'linhas' => $ls];
         }
         return $saida;

@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.52**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.53**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -3540,11 +3540,11 @@ Especificado em `docs/indicios/metodo.md` e executado por `app/Leitura.php` (RF-
 
 ### 30.2 Raridade, grau e padrão
 
-A taxa de base é calculada numa passada sobre todos os fornecedores privados (natureza jurídica 2xxx) com contrato no SIGA desde 2019, e guardada em cache pela versão das regras (hash do código de leitura, do catálogo e do score). **Pista:** raridade de 10% ou menos e achado que não é anotação por natureza. **Padrão:** pistas de 3 ou mais famílias dentro de 24 meses, contadas pela data em que cada fato passou a valer (`desde`: data do contrato ou do despacho; sem data, a primeira vez no histórico). Não foram medidas taxas em produção na data deste texto: elas saem da primeira execução e aparecem no relatório mensal.
+A taxa de base é calculada numa passada sobre todos os fornecedores privados (natureza jurídica 2xxx) com contrato no SIGA desde 2019, e guardada em cache pela versão das regras (hash do código de leitura, do catálogo e do score). **Pista:** raridade de 10% ou menos e achado que não é anotação por natureza. **Padrão:** pistas de 3 ou mais famílias, cada uma valendo da data em que o fato passou a valer (`desde`: data do contrato ou do despacho) até 24 meses depois da última evidência que o sustenta (`ate`: último contrato ou despacho; fator sem data na fonte vale até hoje e usa a primeira observação no histórico como `desde`, e a ficha avisa isso). Ficam fora do universo e dos achados o ente público e estatal (natureza 1xxx, 2011, 2038) e o serviço regulado (CNAE principal 35, 36, 37, 38, 53, 61, 64, 65, 66, 84), a mesma regra da inexigibilidade em série. Não foram medidas taxas em produção na data deste texto: elas saem da primeira execução e aparecem no relatório mensal.
 
 ### 30.3 Contradições novas
 
-**Porte contra valor contratado:** ME ou EPP com mais do que o teto de R$ 4,8 milhões contratados num ano (o valor do SIGA não é faturamento; contrato plurianual aparece inteiro no ano). **SIGA contra PNCP:** valor original do SIGA (soma de quantidade vezes valor unitário dos itens) contra o valor inicial do contrato no PNCP, no mesmo processo e raiz; diverge com diferença de mais de 1% e de R$ 10 mil (a comparação é com o valor original porque o valor total do SIGA inclui aditivos). **Diário contra SIGA:** o primeiro valor em reais do extrato contra o valor original do SIGA, mesma regra. Casamento ambíguo (mais de um contrato no mesmo processo e raiz) fica de fora. **Sócio perto do contrato:** sócio que entra a 30 dias ou menos de um contrato de R$ 1 milhão ou mais, fora da data de abertura; sempre anotação, e o texto não traz o nome da pessoa.
+**Porte contra valor contratado:** ME ou EPP com mais do que o teto de R$ 4,8 milhões contratados num ano (o valor do SIGA não é faturamento; contrato plurianual aparece inteiro no ano). **SIGA contra PNCP:** valor original do SIGA (soma de quantidade vezes valor unitário dos itens) contra o valor inicial do contrato no PNCP, no mesmo processo e raiz; diverge com diferença de mais de 1% e de R$ 10 mil, desde que nenhum dos valores seja zero e a razão entre eles não fique a menos de 2% de um inteiro de 2 a 60 (é o valor mensal contra o global, e não divergência) (a comparação é com o valor original porque o valor total do SIGA inclui aditivos). **Diário contra SIGA:** o primeiro valor em reais do extrato contra o valor original do SIGA, mesma regra. Casamento ambíguo (mais de um contrato no mesmo processo e raiz) fica de fora. **Sócio perto do contrato:** sócio que entra a 30 dias ou menos de um contrato de R$ 1 milhão ou mais, fora da data de abertura; sempre anotação, e o texto não traz o nome da pessoa.
 
 ### 30.4 Histórico e relatórios
 

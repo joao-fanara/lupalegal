@@ -2645,6 +2645,7 @@ final class Empresas
             $por[$cat]['valor'] = ($por[$cat]['valor'] ?? 0.0) + (float)$l['valor'];
             $por[$cat]['contratos'] = ($por[$cat]['contratos'] ?? 0) + (int)$l['n'];
             if (!empty($l['de']) && (!isset($por[$cat]['de']) || $l['de'] < $por[$cat]['de'])) { $por[$cat]['de'] = (string)$l['de']; }
+            if (!empty($l['ate']) && (!isset($por[$cat]['ate']) || $l['ate'] > $por[$cat]['ate'])) { $por[$cat]['ate'] = (string)$l['ate']; }
             $t = (string)($l['tipo'] ?? '');
             $por[$cat]['modalidades'][$t] = ($por[$cat]['modalidades'][$t] ?? 0) + (int)$l['n'];
         }
@@ -2654,7 +2655,7 @@ final class Empresas
             $sec = self::ramoForaDoPrincipal($cat, $principal, $cnaes);
             if ($sec === null) { continue; }
             arsort($p['modalidades']);
-            $saida[] = ['categoria' => $cat, 'valor' => round($p['valor'], 2), 'contratos' => $p['contratos'], 'principal' => $principal, 'secundario' => $sec, 'modalidades' => $p['modalidades'], 'de' => $p['de'] ?? null];
+            $saida[] = ['categoria' => $cat, 'valor' => round($p['valor'], 2), 'contratos' => $p['contratos'], 'principal' => $principal, 'secundario' => $sec, 'modalidades' => $p['modalidades'], 'de' => $p['de'] ?? null, 'ate' => $p['ate'] ?? null];
         }
         usort($saida, static fn ($a, $b) => $b['valor'] <=> $a['valor']);
         return $saida;
@@ -2681,7 +2682,7 @@ final class Empresas
         if (!$rec || !str_starts_with((string)$rec['natureza'], '2')) { return null; }
         $cnaes = self::cnaesPorRaiz($raiz)[$raiz] ?? [];
         if (!$cnaes) { return null; }
-        $linhas = Banco::todos("SELECT objeto, tipo_aquisicao AS tipo, SUM(valor_total) AS valor, COUNT(*) AS n, MIN(data_contratacao) AS de FROM siga_contrato WHERE LEFT(cnpj, 8) = ? AND data_contratacao >= '2021-01-01' AND objeto IS NOT NULL AND "
+        $linhas = Banco::todos("SELECT objeto, tipo_aquisicao AS tipo, SUM(valor_total) AS valor, COUNT(*) AS n, MIN(data_contratacao) AS de, MAX(data_contratacao) AS ate FROM siga_contrato WHERE LEFT(cnpj, 8) = ? AND data_contratacao >= '2021-01-01' AND objeto IS NOT NULL AND "
             . self::sigaValido() . ' GROUP BY objeto, tipo_aquisicao', [$raiz]);
         return self::categoriasForaDoRamo($linhas, $rec['cnae'] !== null ? (string)$rec['cnae'] : null, $cnaes) ?: null;
     }
@@ -2698,7 +2699,7 @@ final class Empresas
             if (!$cnaes) { return []; }
             $linhas = [];
             // ponytail: agrupa por objeto e modalidade no SQL para poupar memória; um objeto repetido vira uma linha só.
-            foreach (Banco::todos("SELECT LEFT(s.cnpj, 8) AS raiz, MAX(s.fornecedor) AS fornecedor, r.cnae AS principal, s.objeto, s.tipo_aquisicao AS tipo, SUM(s.valor_total) AS valor, COUNT(*) AS n, MIN(s.data_contratacao) AS de"
+            foreach (Banco::todos("SELECT LEFT(s.cnpj, 8) AS raiz, MAX(s.fornecedor) AS fornecedor, r.cnae AS principal, s.objeto, s.tipo_aquisicao AS tipo, SUM(s.valor_total) AS valor, COUNT(*) AS n, MIN(s.data_contratacao) AS de, MAX(s.data_contratacao) AS ate"
                 . ' FROM siga_contrato s JOIN empresa_receita r ON r.raiz = LEFT(s.cnpj, 8)'
                 . " WHERE r.natureza LIKE '2%' AND s.data_contratacao >= '2021-01-01' AND s.objeto IS NOT NULL AND " . self::sigaValido('s.')
                 . ' GROUP BY LEFT(s.cnpj, 8), r.cnae, s.objeto, s.tipo_aquisicao') as $l) {
@@ -2716,7 +2717,7 @@ final class Empresas
             return $lista;
         };
         if (self::$corte !== null) { return $calcular(); }
-        return Interno::emCache('foraramo-' . substr(sha1(self::versaoRiscos() . '|inex-serie-2|de'), 0, 12), $calcular, $forcar, 'foraramo');
+        return Interno::emCache('foraramo-' . substr(sha1(self::versaoRiscos() . '|inex-serie-2|de-ate'), 0, 12), $calcular, $forcar, 'foraramo');
     }
 
     /**

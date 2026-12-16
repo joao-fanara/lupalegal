@@ -792,6 +792,14 @@ não é publicado; um teste confere.
 RF-MET-2 (P1) — famílias e graus conforme as seções 2 e 3 do método: anotação (raridade acima de 10% ou coincidência isolada de
 datas), pista (10% ou menos), padrão (pistas de 3 ou mais famílias no mesmo fornecedor em 24 meses), com a data em que virou padrão.
 Um teste confere que todo fator e todo alerta têm família.
+Calibragem de 15/12/2026 (primeira execução em produção: 86 padrões, Empresa A em 27/02/2026 e Empresa B em 30/12/2024): (1) o universo e os achados
+excluem ente público e estatal (natureza 1xxx, 2011, 2038) e serviço regulado (CNAE principal nas divisões 35, 36, 37, 38, 53, 61, 64,
+65, 66, 84), pela mesma regra da inexigibilidade em série (`Empresas::rotinaInexigibilidade`); tirou 12 dos 86 (Correios, CEDAE, CEG,
+Light, Oi); (2) a janela de 24 meses passa a usar também `ate`, a data da última evidência do achado (último contrato ou despacho da
+categoria, do salto, da série; fator sem data vale até hoje): o fornecedor é padrão na data d se 3 ou mais famílias têm pista com
+`desde` <= d <= `ate` + 24 meses, e padrao_desde é a menor d; sem isso a Empresa C (sinais desde 11/2021, contratos até 2024) nunca
+virava padrão; achado sem `desde` usa a primeira observação no histórico, e a ficha avisa "data da primeira observação (o fator não
+tem data na fonte)"; `--reconstruir --refazer` apaga as linhas reconstruídas antes de reconstruir.
 
 RF-MET-3 (P1) — família "contradição": (a) porte declarado contra valor contratado, a partir de `Empresas::capacidadeEconomica`
 (medido em 15/12/2026: 365 dos 8.327 fornecedores privados com contrato desde 2019 têm, num ano, contratos de 3 vezes ou mais o teto
@@ -799,6 +807,10 @@ do porte; Empresa B, Empresa D e Empresa G estão entre eles); (b) valor inicial
 original dos itens) contra o valor inicial no PNCP, para o mesmo processo e a mesma raiz (medido em 15/12/2026 com o valor total do
 SIGA: 387 de 7.990 divergem mais de 1% e R$ 10 mil, a maioria por aditivo; por isso a comparação é com o valor original dos itens);
 (c) valor do extrato no Diário contra o valor original no SIGA. O grau de (b) e (c) sai da raridade medida na primeira execução.
+Calibragem de 15/12/2026: (b) e (c) eram quase todas unidade de período (valor mensal contra global): SIGA R$ 6.916,66 x PNCP
+R$ 82.999,92 (12 vezes), R$ 1.592,26 x R$ 95.535,60 (60 vezes), R$ 43.702 x R$ 524.424 (12 vezes), ou PNCP R$ 0,00; antes da regra
+havia 346 fornecedores com divergencia_siga_pncp e 179 com divergencia_diario_siga. Agora não diverge quando um dos valores é zero nem
+quando a razão maior/menor está a menos de 2% de um inteiro entre 2 e 60; R$ 157.497.113,93 x R$ 99.671.672,10 continua divergindo.
 
 RF-MET-4 (P1) — ficha de caso na página da empresa, no início da etapa 07: grau, famílias, achados em quatro partes, data em que virou
 padrão, documentos a pedir (união do "documento que decide" dos achados). A minuta de LAI que já existe (`Empresas::minutas`) passa a

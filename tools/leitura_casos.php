@@ -3,7 +3,7 @@
  * Executor do método de leitura de casos (RF-MET-5 e RF-MET-6; docs/indicios/metodo.md, seção 6).
  *
  *     php tools/leitura_casos.php --diario [--bloco N/M]   recalcula os casos e grava o histórico (cron diário, depois dos aquecimentos)
- *     php tools/leitura_casos.php --reconstruir            preenche o histórico pela data dos fatos, só onde não há linha (uma vez)
+ *     php tools/leitura_casos.php --reconstruir [--refazer]  preenche o histórico pela data dos fatos, só onde não há linha (uma vez); --refazer apaga antes as linhas reconstruídas
  *     php tools/leitura_casos.php --semanal [AAAA-Www]     relatório semanal em app/dados/relatorios (sem argumento: a semana anterior)
  *     php tools/leitura_casos.php --mensal [AAAA-MM]       relatório mensal (sem argumento: o mês anterior)
  *
@@ -32,7 +32,7 @@ try {
             echo 'diário: ', $r['casos'], ' casos, ', $r['achados'], ' achados, ', $r['padroes'], ' padrões', PHP_EOL;
             break;
         case '--reconstruir':
-            $r = Leitura::reconstruir($hoje);
+            $r = Leitura::reconstruir($hoje, in_array('--refazer', $argv, true));
             echo 'reconstruído: ', $r['casos'], ' casos, ', $r['achados'], ' achados', PHP_EOL;
             break;
         case '--semanal':
@@ -44,7 +44,7 @@ try {
             echo 'gravado ', Leitura::gravarRelatorio($dir, 'mensal-' . $p, Leitura::relatorioMensal($p, $hoje, $dir)), PHP_EOL;
             break;
         default:
-            fwrite(STDERR, "uso: php tools/leitura_casos.php --diario [--bloco N/M] | --reconstruir | --semanal [AAAA-Www] | --mensal [AAAA-MM]\n");
+            fwrite(STDERR, "uso: php tools/leitura_casos.php --diario [--bloco N/M] | --reconstruir [--refazer] | --semanal [AAAA-Www] | --mensal [AAAA-MM]\n");
             exit(2);
     }
 } catch (Throwable $e) {

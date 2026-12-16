@@ -49,6 +49,18 @@ $checa('fator de peso 0 (contexto) é sempre anotação', Leitura::grau('valor_a
 $semData = [$pista('fora_do_ramo', 'cadastro', '2026-01-01'), $pista('serie_inexigibilidade', 'modalidade', '2026-01-02'), $pista('escalada', 'tempo', null)];
 $checa('achado sem desde usa a primeira vez do histórico; sem histórico, hoje', [Leitura::avaliar($semData, ['escalada' => '2026-03-05'], '2026-12-15')['padrao_desde'], Leitura::avaliar($semData, [], '2026-12-15')['padrao_desde']] === ['2026-03-05', '2026-12-15']);
 
+// 3b. Janela pela última evidência (calibragem de 15/12/2026): `ate` sustenta o achado por mais 24 meses.
+$comAte = static fn (array $a, ?string $ate): array => $a + ['ate' => $ate];
+$empresa_c = [$comAte($pista('fora_do_ramo', 'cadastro', '2021-11-10'), '2024-06-30'), $comAte($pista('preco_salto', 'preço', '2021-11-20'), '2024-06-15'), $comAte($pista('sancao_vigente', 'rede', null), null)];
+$cv = Leitura::avaliar($empresa_c, ['sancao_vigente' => '2025-01-15'], '2026-03-01');
+$checa('Empresa C sintética: cadastro e preço desde 2021-11 com evidência até 2024-06, rede sem data (primeira observação 2025-01-15) vira padrão em 2025-01-15, e a data é sinalada como sem data na fonte',
+    [$cv['grau'], $cv['padrao_desde'], $cv['padrao_sem_data']] === ['padrao', '2025-01-15', true]);
+$checa('sem a última evidência (só desde) a mesma Empresa C não vira padrão: a janela de 24 meses já passou', Leitura::avaliar([$pista('fora_do_ramo', 'cadastro', '2021-11-10'), $pista('preco_salto', 'preço', '2021-11-20'), $pista('sancao_vigente', 'rede', null)], ['sancao_vigente' => '2025-01-15'], '2026-03-01')['padrao_desde'] === null);
+$nuncaCruzam = [$comAte($pista('fora_do_ramo', 'cadastro', '2020-01-01'), '2020-06-01'), $comAte($pista('serie_inexigibilidade', 'modalidade', '2022-09-01'), '2022-10-01'), $comAte($pista('preco_salto', 'preço', '2025-01-01'), '2025-02-01')];
+$checa('três famílias cujas evidências nunca se cruzam em 24 meses não são padrão', Leitura::avaliar($nuncaCruzam, [], '2026-12-15')['padrao_desde'] === null);
+$checa('padrão com datas na fonte não é sinalado como sem data', Leitura::avaliar($ach, [], '2026-12-15')['padrao_sem_data'] === false);
+$checa('o achado da série e o do salto trazem `ate` (último contrato) na montagem', (static function () use ($base) { $m = array_column($base['11111111'], 'ate', 'id'); return [$m['serie_inexigibilidade'], $m['preco_salto']]; })() === ['2026-02-24', '2026-02-27']);
+
 // 4. Raridade.
 $checa('raridade: achado com mais de 10% dos fornecedores vira anotação; 10% exato ainda é pista', [Leitura::grau('preco_salto', 10.01), Leitura::grau('preco_salto', 10.0)] === ['anotacao', 'pista']);
 $checa('raridade: N de M e percentual', Leitura::raridade(16, 8327) === [16, 8327, 0.19]);
@@ -62,6 +74,10 @@ $checa('fato do salto tem números, data e fonte', str_contains($ach[array_searc
 
 // 6. Contradições novas (puras).
 $checa('divergência: mais de 1% e mais de R$ 10 mil', [Leitura::divergente(1000000, 1005000), Leitura::divergente(1000000, 1020000), Leitura::divergente(100000, 105000)] === [false, true, false]);
+$checa('divergência: período mensal contra global (12 e 60 vezes) e valor zero não divergem; a divergência real diverge',
+    [Leitura::divergente(6916.66, 82999.92), Leitura::divergente(82999.92, 6916.66), Leitura::divergente(1592.26, 95535.60), Leitura::divergente(43702.0, 524424.0), Leitura::divergente(1000000.0, 0.0), Leitura::divergente(0.0, 90000.0),
+        Leitura::divergente(157497113.93, 99671672.10)] === [false, false, false, false, false, false, true]);
+$checa('divergência: razão de 2,5 vezes com diferença grande diverge; razão a 3% de um inteiro diverge', [Leitura::divergente(100000.0, 250000.0), Leitura::divergente(100000.0, 1050000.0)] === [true, true]);
 $checa('primeiro valor do extrato em R$', [Leitura::primeiroValor('Valor: R$ 1.234.567,89 (um milhão)'), Leitura::primeiroValor('sem valor')] === [1234567.89, null]);
 $siga = [['raiz' => '22222222', 'pd' => '2600010001', 'valor' => 2000000.0, 'data' => '2026-01-10', 'contratacao' => 'C1'], ['raiz' => '33333333', 'pd' => '2600010002', 'valor' => 500000.0, 'data' => '2026-01-10', 'contratacao' => 'C2']];
 $pncp = [['raiz' => '22222222', 'pd' => '2600010001', 'valor' => 2500000.0, 'assinatura' => '2026-01-12'], ['raiz' => '33333333', 'pd' => '2600010002', 'valor' => 500500.0, 'assinatura' => '2026-01-12']];

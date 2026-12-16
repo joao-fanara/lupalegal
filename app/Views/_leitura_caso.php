@@ -27,7 +27,7 @@ $achado = static function (array $a): string {
 <p class="aviso" role="note"><?= e(Leitura::AVISO) ?></p>
 <p><strong>Grau do caso:</strong> <?= e($graus[$leitura['grau']] ?? $leitura['grau']) ?>.
 <?php if ($leitura['familias']): ?> <strong>Famílias com pista:</strong> <?= e(implode(', ', $leitura['familias'])) ?>.<?php endif; ?>
-<?php if ($leitura['padrao_desde']): ?> <strong>Virou padrão em</strong> <?= e(data_br($leitura['padrao_desde'])) ?> (pistas de três ou mais famílias dentro de 24 meses).<?php endif; ?></p>
+<?php if ($leitura['padrao_desde']): ?> <strong>Virou padrão em</strong> <?= e(data_br($leitura['padrao_desde'])) ?> (pistas de três ou mais famílias, cada uma valendo até 24 meses depois da última evidência)<?= !empty($leitura['padrao_sem_data']) ? '; data da primeira observação (o fator não tem data na fonte)' : '' ?>.<?php endif; ?></p>
 <?php if (!$leitura['achados']): ?>
   <p>Nenhum achado nas bases públicas consultadas. Isso não significa que está tudo certo: veja o que esta ficha não mostra.</p>
 <?php else: ?>

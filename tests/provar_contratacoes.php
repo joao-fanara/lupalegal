@@ -2364,6 +2364,18 @@ $fat = array_values(array_intersect(array_column($bl['achados']['78000001'] ?? [
 checa('leitura: os fatores do score (capital irrisório, concentração, valor) também viram achado da 78000001', $fat, ['capital_irrisorio', 'concentracao', 'valor_medio']);
 checa('leitura: a 78000001 tem os quatro achados novos; as outras dez nenhum', [$ids, count(array_filter(array_keys($bl['achados']), static fn ($r) => str_starts_with((string)$r, '7800') && (string)$r !== '78000001'))],
     [['divergencia_diario_siga', 'divergencia_siga_pncp', 'porte_contratado', 'socio_perto_contrato'], 0]);
+// Calibragem de 15/12/2026: estatal (2011) e serviço regulado (CNAE 35) com o mesmo porte contratado ficam fora do universo e dos achados.
+foreach ([['78000012', '2062', '3511501'], ['78000013', '2011', null], ['78000014', '2062', '8599604']] as [$rx, $nat, $cn]) {
+    $M->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,razao_social,porte,capital_social,cnae) VALUES (?,'2010-01-01','Ativa','RJ','2026-10',?,?,'01',10000,?)")->execute([$rx, $nat, 'LEITURA ' . $rx, $cn]);
+    $M->prepare("INSERT INTO siga_contrato (codigo,contratacao,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total,tipo_aquisicao) VALUES (?,?,?,'SEGOV',?,?,?,'Ativo','2025-02-20',6000000,'Pregão')")
+        ->execute([98800 + (int) substr($rx, -2), 'LX' . $rx, '92' . substr($rx, -6), 'LEITURA ' . $rx, 'leitura ' . $rx, $rx . '000100']);
+}
+$bx = Leitura::base(true);
+checa('leitura: estatal (2011) e CNAE 35 ficam fora do universo e dos achados; a privada comum com o mesmo porte entra',
+    [isset($bx['achados']['78000012']), isset($bx['achados']['78000013']), isset($bx['achados']['78000014']), isset(Leitura::fontes()['universo']['78000012']), isset(Leitura::fontes()['universo']['78000013']), isset(Leitura::fontes()['universo']['78000014'])],
+    [false, false, true, false, false, true]);
+$M->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '78000012%' OR cnpj LIKE '78000013%' OR cnpj LIKE '78000014%'"); $M->exec("DELETE FROM empresa_receita WHERE raiz IN ('78000012', '78000013', '78000014')");
+Leitura::base(true);
 $c1 = Leitura::caso('78000001', [], '2026-12-15');
 $comDesde = array_column($c1['achados'], 'desde', 'id');
 checa('leitura: desde = 1º de janeiro (porte), assinatura (PNCP), data do extrato (Diário) e entrada do sócio; a anotação por natureza não conta família',
@@ -2372,7 +2384,10 @@ checa('leitura: desde = 1º de janeiro (porte), assinatura (PNCP), data do extra
 checa('leitura: raridade N de M do porte no universo (1 de pelo menos 11)', [$c1['achados'][array_search('porte_contratado', array_column($c1['achados'], 'id'))]['raridade'][0], $bl['universo'] >= 11], [1, true]);
 // Histórico: o diário grava, mantém a primeira e atualiza a última; o reconstruído só preenche onde não há linha.
 $M->exec("DELETE FROM achado_historico WHERE raiz LIKE '7800%'"); $M->exec("DELETE FROM caso_historico WHERE raiz LIKE '7800%'");
-$d1 = Leitura::reconstruir('2026-12-14');
+$d0 = Leitura::reconstruir('2026-12-14');
+$M->exec("UPDATE achado_historico SET primeira = '2000-01-01' WHERE raiz = '78000001' AND reconstruido = 1 LIMIT 1");
+$d1 = Leitura::reconstruir('2026-12-14', true);
+checa('histórico: --refazer apaga as linhas reconstruídas e as regrava (a data adulterada volta)', [$d0 === $d1, Banco::valor("SELECT COUNT(*) FROM achado_historico WHERE raiz = '78000001' AND primeira = '2000-01-01'")], [true, 0]);
 $h = array_column(Banco::todos("SELECT achado, primeira, reconstruido FROM achado_historico WHERE raiz = '78000001'"), null, 'achado');
 checa('histórico: a reconstrução grava os achados com data com primeira = desde e reconstruído = 1', [count($h), $h['porte_contratado']['primeira'], (int) $h['porte_contratado']['reconstruido']], [4, '2025-01-01', 1]);
 $d2 = Leitura::diario('2026-12-15');
