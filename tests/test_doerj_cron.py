@@ -161,6 +161,7 @@ class PipelineTest(TestCase):
                 "aquecer_alertas.php",
                 "aquecer_alertas.php",
                 "aquecer_alertas.php",
+                "aquecer_alertas.php",
                 "leitura_casos.php",
             ],
         )
@@ -194,7 +195,7 @@ class PipelineTest(TestCase):
         self.assertEqual(comandos["doerj_tcerj_dispositivo.py"], ["--ler", "--lote", "80", "--max-chamadas", "50", "--minutos", "20",
                                                                   "--chave-arquivo", str(contexto.trabalho / "anthropic.env")])
         # Listas pesadas do painel e base do método de leitura, cada uma num processo; 24/09/2026 é quinta-feira: só o diário.
-        self.assertEqual(comandos["aquecer_alertas.php"], ["leitura"])
+        self.assertEqual(comandos["aquecer_alertas.php"], ["orgaos"])  # o último dos cinco: a leitura por órgão (RF-ORG), depois da base de empresas
         self.assertEqual(comandos["leitura_casos.php"], ["--diario"])
         self.assertEqual(comandos["doerj_pncp.py"], ["--carregar"])
         self.assertEqual(comandos["doerj_pncp_contratos.py"], ["--carregar"])

@@ -42,6 +42,21 @@ $d = static fn (?string $iso): string => $iso ? data_br($iso) : '—';
   <?php $tabela('Padrões que ganharam uma família de pista na semana', ['Família nova', 'Famílias com pista'], $rel['padroes_que_ganharam_familia'], static fn ($x) => [$x['familia_nova'], implode(', ', $x['familias'])]); ?>
   <h3>Achados novos dos padrões antigos (<?= count($rel['achados_novos_de_padroes_antigos']) ?>)</h3>
   <?php $tabela('Achados que apareceram na semana em padrões já existentes', ['Achado', 'Família', 'Grau', 'Primeira vez'], $rel['achados_novos_de_padroes_antigos'], static fn ($x) => [$x['achado'], $x['familia'], $x['grau'], $d($x['primeira'])]); ?>
+  <?php $og = $rel['orgaos'] ?? null; if ($og): $linhaOrgao = static function (string $legenda, array $cols, array $linhas, callable $celulas): void {
+      if (!$linhas) { echo '<p>Nenhum registro.</p>'; return; }
+      echo '<div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela"><caption>' . e($legenda) . '</caption><thead><tr><th scope="col">Unidade</th>';
+      foreach ($cols as $c) { echo '<th scope="col">' . e($c) . '</th>'; }
+      echo '</tr></thead><tbody>';
+      foreach ($linhas as $x) { echo '<tr><th scope="row"><a href="/painel/orgao/' . e(rawurlencode(strtolower((string) $x['sigla']))) . '">' . e((string) $x['sigla'] . (($x['nome'] ?? '') !== '' ? ' - ' . $x['nome'] : '')) . '</a></th>'; foreach ($celulas($x) as $c) { echo '<td>' . e((string) $c) . '</td>'; } echo '</tr>'; }
+      echo '</tbody></table></div>';
+  }; ?>
+  <h3>Órgãos</h3>
+  <p><?= (int) $og['total_de_padroes'] ?> órgãos em padrão no histórico atual.<?php if (!empty($og['medida'])): $m = $og['medida']; ?> Última medida (<?= e($d($m['fim'] ?? null)) ?>): universo de <?= (int) $m['universo'] ?> unidades; cortes das 10% mais altas: concentração <?= e(number_format(100 * (float) $m['cortes']['concentracao'], 1, ',', '.')) ?>%, contratação direta <?= e(number_format(100 * (float) $m['cortes']['direta'], 1, ',', '.')) ?>%, série de inexigibilidade <?= (int) $m['cortes']['serie'] ?>, fornecedores em padrão <?= e(number_format(100 * (float) $m['cortes']['fornecedores'], 1, ',', '.')) ?>%; <?= (int) $m['em_padrao'] ?> em padrão.<?php endif; ?></p>
+  <h4>Órgãos que viraram padrão na semana (<?= count($og['padroes_novos']) ?>)</h4>
+  <?php $linhaOrgao('Órgãos que viraram padrão na semana', ['Famílias com pista', 'Padrão desde'], $og['padroes_novos'], static fn ($x) => [implode(', ', $x['familias']), $d($x['padrao_desde'])]); ?>
+  <h4>Órgãos em padrão que ganharam família (<?= count($og['ganharam_familia']) ?>)</h4>
+  <?php $linhaOrgao('Órgãos em padrão que ganharam uma família de pista na semana', ['Família nova', 'Famílias com pista'], $og['ganharam_familia'], static fn ($x) => [$x['familia_nova'], implode(', ', $x['familias'])]); ?>
+  <?php endif; ?>
   <?php $ia = $rel['ia'] ?? ['disponivel' => false]; ?>
   <h3>IA redatora e contraditora</h3>
   <?php if (empty($ia['disponivel'])): ?>
@@ -73,6 +88,19 @@ $d = static fn (?string $iso): string => $iso ? data_br($iso) : '—';
   <p class="apoio">Fornecedores com achados e tomada de contas no Diário, mas sem padrão: <?= (int) $rel['tomadas_de_contas_fora_de_padroes'] ?>.</p>
   <h3>Padrões marcados como falso positivo no painel (<?= count($rel['padroes_marcados_como_falso_positivo']) ?>)</h3>
   <?php $tabela('Padrões com fator marcado como falso positivo', ['Fatores marcados', 'Padrão desde'], $rel['padroes_marcados_como_falso_positivo'], static fn ($x) => [implode(', ', $x['fatores']), $d($x['padrao_desde'])]); ?>
+  <?php $og = $rel['orgaos'] ?? null; if ($og): ?>
+  <h3>Órgãos: apurações contra a data do padrão</h3>
+  <p><?= (int) $og['total_de_padroes'] ?> órgãos com padrão até o fim do mês; <?= count($og['padroes_com_apuracao_depois']) ?> com tomada de contas publicada depois de virarem padrão; <?= count($og['padroes_so_com_apuracao_antes']) ?> só com apuração anterior ao padrão; <?= (int) $og['unidades_com_apuracao_sem_padrao'] ?> unidades com apuração e sem padrão; <?= (int) $og['apuracoes_sem_vinculo_com_unidade'] ?> matérias sem vínculo com uma unidade do SIGA.</p>
+  <p class="apoio"><strong>Limitação.</strong> <?= e((string) $og['limitacao']) ?></p>
+  <?php if ($og['padroes_com_apuracao_depois']): ?>
+  <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela"><caption>Órgãos em padrão com tomada de contas publicada depois do padrão</caption>
+    <thead><tr><th scope="col">Unidade</th><th scope="col">Padrão desde</th><th scope="col">Apuração</th><th scope="col">Antecedência (dias)</th></tr></thead><tbody>
+<?php foreach ($og['padroes_com_apuracao_depois'] as $x): ?>
+    <tr><th scope="row"><a href="/painel/orgao/<?= e(rawurlencode(strtolower((string) $x['sigla']))) ?>"><?= e((string) $x['sigla']) ?></a></th><td><?= e($d($x['padrao_desde'])) ?></td><td><?= e($d($x['apuracao_depois_do_padrao'])) ?></td><td><?= (int) $x['antecedencia_dias'] ?></td></tr>
+<?php endforeach; ?>
+  </tbody></table></div>
+  <?php endif; ?>
+  <?php endif; ?>
   <h3>Taxas de base</h3>
   <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela"><caption>Raridade de cada achado, neste mês e no mês anterior</caption>
     <thead><tr><th scope="col">Achado</th><th scope="col">Fornecedores</th><th scope="col">Base</th><th scope="col">%</th><th scope="col">% no mês anterior</th><th scope="col">Variação (pontos)</th></tr></thead><tbody>

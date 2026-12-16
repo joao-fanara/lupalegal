@@ -12,6 +12,7 @@ $lista = Empresas::inexigibilidadesEmSerie($atualizar);
 $fora = Empresas::foraDoRamoLista($atualizar);
 $pu = Empresas::precosUnidadeLista($atualizar);
 $casos = Leitura::casosComPadrao();
+$orgaos = Leitura::orgaosComPadrao();
 $brl = static fn (float $v): string => 'R$ ' . number_format($v, 2, ',', '.');
 $qtd = static fn (array $l, bool $plural = true): string => number_format((int) $l['quantidade'], 0, ',', '.') . ' ' . ($l['fonte'] === 'siga' ? $l['unidade'] . ' (item ' . $l['id_item'] . ')' : Empresas::rotuloUnidade($l['unidade'], $plural));
 $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contratação ' . e((string) $l['processo'])
@@ -21,7 +22,7 @@ $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contrata�
 <div class="aviso" role="note"><p><strong>Indício para verificação, não prova.</strong> Nada aqui entra no score. Inexigibilidade é legal quando a
   competição é inviável, e uma empresa pode ter mais de uma atividade; confira o processo e a justificativa antes de qualquer conclusão.
   Fonte: Portal de Compras (SIGA), Receita e Diário Oficial.</p></div>
-<nav aria-label="Nesta página"><ul><li><a href="#casos">Casos com padrão (<?= count($casos) ?>)</a></li><li><a href="#serie">Inexigibilidade em série (<?= count($lista) ?>)</a></li><li><a href="#fora-do-ramo">Contrato fora do ramo principal (<?= count($fora) ?>)</a></li><li><a href="#preco-unidade">Preço por unidade (<?= count($pu['saltos']) ?> saltos, <?= count($pu['iguais']) ?> preços iguais, <?= count($pu['acima_mediana'] ?? []) ?> acima da mediana)</a></li></ul></nav>
+<nav aria-label="Nesta página"><ul><li><a href="#casos">Casos com padrão (<?= count($casos) ?>)</a></li><li><a href="#orgaos">Órgãos com padrão (<?= count($orgaos) ?>)</a></li><li><a href="#serie">Inexigibilidade em série (<?= count($lista) ?>)</a></li><li><a href="#fora-do-ramo">Contrato fora do ramo principal (<?= count($fora) ?>)</a></li><li><a href="#preco-unidade">Preço por unidade (<?= count($pu['saltos']) ?> saltos, <?= count($pu['iguais']) ?> preços iguais, <?= count($pu['acima_mediana'] ?? []) ?> acima da mediana)</a></li></ul></nav>
 <section class="painel" aria-labelledby="casos">
 <h2 id="casos">Casos com padrão <span class="apoio">(<?= count($casos) ?>)</span></h2>
 <p class="prosa">Fornecedores com pistas raras (10% ou menos dos fornecedores privados com contrato desde 2019) de três ou mais famílias (preço, modalidade, cadastro, rede, tempo e contradição) dentro de
@@ -37,6 +38,25 @@ $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contrata�
 <?php foreach ($casos as $c): ?>
       <tr><th scope="row"><a href="/painel/empresa/<?= e(rawurlencode($c['raiz'])) ?>"><?= e($c['nome'] !== '' ? $c['nome'] : $c['raiz']) ?></a></th>
         <td><?= e($c['raiz']) ?></td><td><?= e(implode(', ', $c['familias'])) ?></td><td><?= e(data_br($c['padrao_desde'])) ?></td></tr>
+<?php endforeach; ?>
+    </tbody>
+  </table></div>
+<?php endif; ?>
+</section>
+<section class="painel" aria-labelledby="orgaos">
+<h2 id="orgaos">Órgãos com padrão <span class="apoio">(<?= count($orgaos) ?>)</span></h2>
+<p class="prosa">Unidades do SIGA com R$ 10 milhões ou mais em contratos com fornecedor privado nos últimos 24 meses e pistas de três ou mais famílias (concentração do valor, modalidade, fornecedores em padrão
+  e categoria de objeto atípica), pelo método de leitura por órgão. <strong>Indício para verificação, não acusação:</strong> a página do órgão mostra cada fato, o quanto ele é raro entre as unidades e o documento que decide.</p>
+<?php if (!$orgaos): ?>
+  <p>Nenhum órgão com padrão no histórico gravado.</p>
+<?php else: ?>
+  <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela">
+    <caption>Órgãos com padrão, do que virou padrão há menos tempo para o mais antigo</caption>
+    <thead><tr><th scope="col">Unidade</th><th scope="col">Famílias com pista</th><th scope="col">Padrão desde</th></tr></thead>
+    <tbody>
+<?php foreach ($orgaos as $o): ?>
+      <tr><th scope="row"><a href="/painel/orgao/<?= e(rawurlencode(strtolower($o['sigla']))) ?>"><?= e($o['sigla'] . ($o['nome'] !== '' ? ' - ' . $o['nome'] : '')) ?></a></th>
+        <td><?= e(implode(', ', $o['familias'])) ?></td><td><?= e(data_br($o['padrao_desde'])) ?></td></tr>
 <?php endforeach; ?>
     </tbody>
   </table></div>

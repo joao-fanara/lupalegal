@@ -372,6 +372,23 @@
     "LEI-03"
    ]
   },
+  "Leitura::orgaoCaso": {
+   "regras": [
+    "LEI-06",
+    "LEI-07",
+    "LEI-08",
+    "LEI-09"
+   ]
+  },
+  "Leitura::orgaoPorChave": {
+   "apresentacao": "acha a unidade pela sigla em minúsculas da URL; não decide pista nem padrão"
+  },
+  "Leitura::orgaosComPadrao": {
+   "regras": [
+    "LEI-09",
+    "LEI-10"
+   ]
+  },
   "Leitura::lerRelatorio": {
    "regras": [
     "LEI-05"

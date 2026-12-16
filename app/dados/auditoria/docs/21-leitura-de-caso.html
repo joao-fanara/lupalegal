@@ -7,7 +7,12 @@
 <li><strong>Raridade e grau.</strong> A taxa de base é "N de M" fornecedores privados com contrato desde 2019; 10% ou menos e fora das anotações por natureza é pista, o resto é anotação [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-02">LEI-02</a>].</li>
 <li><strong>Caso.</strong> Pistas de 3 ou mais famílias em 24 meses, pela data do fato, formam o padrão; a primeira data em que isso ocorreu é o <code>padrao_desde</code> [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-03">LEI-03</a>].</li>
 <li><strong>Contradições.</strong> Valor original do SIGA contra PNCP e contra o extrato do Diário: mais de 1% e de R$ 10 mil [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-04">LEI-04</a>].</li>
-<li><strong>Histórico e relatórios.</strong> O diário grava a primeira e a última vez de cada achado; o semanal e o mensal saem do histórico e a falha de uma execução aparece no relatório seguinte [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-05">LEI-05</a>].</li>
+<li>
+<p><strong>Histórico e relatórios.</strong> O diário grava a primeira e a última vez de cada achado; o semanal e o mensal saem do histórico e a falha de uma execução aparece no relatório seguinte [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-05">LEI-05</a>].</p>
+</li>
+<li>
+<p><strong>Leitura por órgão.</strong> A mesma passada sobre as unidades do SIGA: universo de R$ 10 milhões em contratos com fornecedor privado nos últimos 24 meses [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-06">LEI-06</a>], pista pelos 10% de unidades mais altas [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-07">LEI-07</a>], finalidade pela categoria de objeto atípica [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-08">LEI-08</a>], padrão em 3 das 4 famílias [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-09">LEI-09</a>] e <code>padrao_desde</code> pela reconstrução trimestral desde 2021 [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-10">LEI-10</a>]. Código: <code>Leitura::orgaoAvaliar</code>, <code>orgaoDiario</code>, <code>orgaoReconstruir</code>; tela: seção "Leitura do órgão" de <code>/painel/orgao/&lt;chave&gt;</code> e "Órgãos com padrão" dos alertas.</p>
+</li>
 </ol>
 <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
 <thead>
@@ -20,13 +25,13 @@
 <tbody>
 <tr>
 <td>depois do <code>aquecer_interno.php</code>, cada um num processo</td>
-<td><code>php tools/aquecer_alertas.php inexigibilidade</code>, <code>fora-do-ramo</code>, <code>preco-unidade</code>, <code>leitura</code></td>
+<td><code>php tools/aquecer_alertas.php inexigibilidade</code>, <code>fora-do-ramo</code>, <code>preco-unidade</code>, <code>leitura</code>, <code>orgaos</code></td>
 <td>caches das listas e da base da leitura</td>
 </tr>
 <tr>
 <td>diário</td>
 <td><code>php tools/leitura_casos.php --diario</code></td>
-<td>tabelas <code>achado_historico</code> e <code>caso_historico</code></td>
+<td>tabelas <code>achado_historico</code> e <code>caso_historico</code> (e, em processo próprio depois delas, <code>orgao_historico</code>)</td>
 </tr>
 <tr>
 <td>segunda-feira</td>

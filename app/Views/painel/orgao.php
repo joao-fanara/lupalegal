@@ -9,12 +9,27 @@ declare(strict_types=1);
 require_once __DIR__ . '/_pecas.php';
 require_once __DIR__ . '/_orgaos.php';
 $d = Empresas::riscosContratosEmCache();
-if (!isset($d['por_orgao'][$chave])) {
+// Leitura por órgão (RF-ORG-4): a unidade do SIGA da pasta (sigla pelo nome por extenso) ou, sem pasta com esta chave, a sigla da própria unidade em minúsculas.
+$orgao = null;
+try { $orgao = isset($d['por_orgao'][$chave]) ? Leitura::orgaoCaso(Empresas::siglaOficial($chave)) : Leitura::orgaoPorChave($chave); } catch (Throwable $e) { error_log((string) $e); }
+if (!isset($d['por_orgao'][$chave]) && $orgao === null) {
     http_response_code(404);
     ver('painel/erro', ['acesso' => $acesso, 'caminho' => $caminho ?? '', 'mensagem' => 'Página não encontrada.']);
     return;
 }
 ob_start();
+if (!isset($d['por_orgao'][$chave])) {   // só a leitura por órgão: a unidade do SIGA não tem pasta com contratos avaliados no score
+    $idOrgao = 'c-orgao';
+?>
+<p class="trilha"><a href="/painel/orgaos">Órgãos</a></p>
+<h1 class="titulo"><?= e($orgao['sigla'] . ($orgao['nome'] !== '' ? ' - ' . $orgao['nome'] : '')) ?></h1>
+<?php require dirname(__DIR__) . '/_leitura_orgao.php'; ?>
+<?php
+    $conteudo = ob_get_clean();
+    $titulo = $orgao['sigla'];
+    require __DIR__ . '/_layout.php';
+    return;
+}
 $o = $d['por_orgao'][$chave];
 $periodos = Empresas::periodosOrgao($d['por_orgao']);
 $periodo = pn_periodo($periodos);
@@ -87,6 +102,7 @@ $sancionados = array_values(array_filter($d['itens'], static fn ($c) => isset($c
   </table></div>
 </section>
 <?php endif; ?>
+<?php if ($orgao): $idOrgao = 'c-orgao'; require dirname(__DIR__) . '/_leitura_orgao.php'; endif; ?>
 <div class="corpo">
   <div class="corpo__principal">
     <section class="painel" aria-labelledby="o-forn"><h2 id="o-forn">Fornecedores mais frequentes</h2>

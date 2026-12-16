@@ -383,15 +383,25 @@ final class Leitura
             . " WHERE i.qtde > 0 AND i.vl_unit > 0 AND c.pd IS NOT NULL AND c.pd <> '' GROUP BY c.contratacao, c.raiz, c.pd, c.d HAVING valor > 0");
     }
 
-    /** Lê todas as fontes do banco (listas em cache do Empresas e consultas em lote). Pesado: roda no aquecimento do cron. */
-    public static function fontes(): array
+    /**
+     * Fornecedores privados com contrato no SIGA desde 2019 (raiz => true): o universo da leitura por empresa e a regra de "fornecedor privado" da leitura por órgão.
+     * Ente público e estatal (natureza 1xxx, 2011, 2038) e serviço regulado (CNAE principal 35-38, 53, 61, 64-66, 84) ficam fora, como na inexigibilidade em série.
+     * @return array<string,true>
+     */
+    public static function raizesPrivadas(): array
     {
         $universo = [];
-        // ente público e estatal (natureza 1xxx, 2011, 2038) e serviço regulado (CNAE principal 35-38, 53, 61, 64-66, 84) ficam fora, como na inexigibilidade em série
         foreach (Banco::todos("SELECT DISTINCT LEFT(s.cnpj, 8) AS raiz, r.natureza, r.cnae FROM siga_contrato s JOIN empresa_receita r ON r.raiz = LEFT(s.cnpj, 8) WHERE r.natureza LIKE '2%'"
             . " AND s.data_contratacao >= '2019-01-01' AND " . Empresas::sigaValido('s.')) as $x) {
             if (!Empresas::rotinaInexigibilidade($x['natureza'] !== null ? (string)$x['natureza'] : null, $x['cnae'] !== null ? (string)$x['cnae'] : null)) { $universo[(string)$x['raiz']] = true; }
         }
+        return $universo;
+    }
+
+    /** Lê todas as fontes do banco (listas em cache do Empresas e consultas em lote). Pesado: roda no aquecimento do cron. */
+    public static function fontes(): array
+    {
+        $universo = self::raizesPrivadas();
         $porte = [];
         $cadastro = [];
         foreach (Banco::todos("SELECT r.raiz, r.porte, r.capital_social, YEAR(s.data_contratacao) AS ano, SUM(s.valor_total) AS v FROM empresa_receita r JOIN siga_contrato s ON LEFT(s.cnpj, 8) = r.raiz"
@@ -764,7 +774,7 @@ final class Leitura
         $linhas = self::linhasAtuais();
         $nomes = self::nomes(array_unique(array_column($linhas, 'raiz')));
         return ['tipo' => 'semanal', 'periodo' => $periodo, 'de' => $de, 'ate' => $ate, 'gerado_em' => $hoje, 'versao' => self::versao(), 'aviso' => self::AVISO]
-            + self::montarSemanal($linhas, $de, $ate, $nomes) + ['ia' => self::relatorioIA($periodo, $de)];
+            + self::montarSemanal($linhas, $de, $ate, $nomes) + ['ia' => self::relatorioIA($periodo, $de), 'orgaos' => self::montarSemanalOrgaos(self::orgaosAtuais(), $de, $ate)];
     }
 
     /**
@@ -818,7 +828,7 @@ final class Leitura
         if (is_file($arq)) { $ant = (json_decode((string)file_get_contents($arq), true) ?: [])['taxas_de_base'] ?? null; $ant = $ant ? array_map(static fn ($t) => [$t['n'], $t['base'], $t['pct']], $ant) : null; }
         $nomes = self::nomes(array_unique(array_merge(array_keys($padroes), array_keys($tomadas), array_column($rotulos, 'raiz'))));
         return ['tipo' => 'mensal', 'periodo' => $periodo, 'de' => $de, 'ate' => $ate, 'gerado_em' => $hoje, 'versao' => self::versao(), 'aviso' => self::AVISO]
-            + self::montarMensal($rotulos, $padroes, $tomadas, $falsos, self::taxas(), $ant, $nomes);
+            + self::montarMensal($rotulos, $padroes, $tomadas, $falsos, self::taxas(), $ant, $nomes) + ['orgaos' => self::mensalOrgaos($ate)];
     }
 
     /** Grava o relatório sem sobrescrever o anterior se algo falhar no meio: escreve num temporário e renomeia. Junta as falhas pendentes e as limpa. */
@@ -880,5 +890,448 @@ final class Leitura
         } catch (PDOException $e) { return []; }
         return array_map(static fn ($x) => ['raiz' => (string)$x['raiz'], 'nome' => (string)($x['nome'] ?? ''), 'familias' => array_filter(explode(',', (string)$x['familias'])),
             'padrao_desde' => (string)$x['padrao_desde']], $l);
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Leitura por órgão (RF-ORG-1 a RF-ORG-5, AD-ORG-1; metodo.md, seção 8)
+    // ---------------------------------------------------------------------------------------------------------------
+
+    /** Valor mínimo, em contratos com fornecedor privado na janela, para a unidade entrar no universo. */
+    public const ORG_MINIMO = 10_000_000.0;
+    /** Finalidade: parte mínima da categoria no gasto da unidade e razão mínima contra a parte dela no Estado. */
+    public const ORG_FINALIDADE_PARTE = 0.20;
+    public const ORG_FINALIDADE_RAZAO = 10.0;
+    /** Primeiro fim de trimestre da reconstrução do histórico. */
+    public const ORG_PRIMEIRO_TRIMESTRE = '2021-03-31';
+    /** Famílias do órgão (metodo.md, seção 8). Padrão = pistas de 3 ou mais delas. */
+    public const ORG_FAMILIAS = ['concentração', 'modalidade', 'fornecedores', 'finalidade'];
+
+    /** Achados do órgão: id => [família, título]. Modalidade tem dois sinais (contratação direta e série de inexigibilidade). */
+    public const ORG_ACHADOS = [
+        'org_concentracao' => ['concentração', 'Valor concentrado em poucos fornecedores'],
+        'org_direta' => ['modalidade', 'Parte do valor em dispensa e inexigibilidade'],
+        'org_serie' => ['modalidade', 'Série de inexigibilidades com o mesmo fornecedor'],
+        'org_fornecedores' => ['fornecedores', 'Valor contratado com fornecedores em padrão'],
+        'org_finalidade' => ['finalidade', 'Categoria de objeto atípica para a unidade'],
+    ];
+
+    /** Roteiro dos achados do órgão (RF-ORG-3), no formato de Empresas::ROTEIRO: [explicação legítima provável, o que resolve, onde]. */
+    public const ROTEIRO_ORGAO = [
+        'org_concentracao' => ['Central de compras ou órgão-meio que compra para outros órgãos; unidade pequena com um único serviço essencial, que tem poucos fornecedores; ou programa de governo com fornecedor definido em lei ou convênio',
+            'Plano anual de contratações, regimento e finalidade legal da unidade, ato que delega a compra e processos (SEI) dos maiores contratos com cada um dos quatro maiores fornecedores',
+            'Diário Oficial (regimento e delegação), plano anual de contratações no portal do órgão, processos SEI e SIGA'],
+        'org_direta' => ['Contratação direta prevista em lei para o objeto (dispensa por valor ou por emergência, inexigibilidade por fornecedor exclusivo, Lei 14.133, arts. 74 e 75); unidade que compra serviço essencial único; ou programa de governo com fornecedor definido em lei ou convênio',
+            'Plano anual de contratações, justificativa de cada dispensa ou inexigibilidade, regimento e finalidade legal da unidade e processos (SEI) dos maiores contratos',
+            'Processos SEI, plano anual de contratações no portal do órgão e SIGA (tipo de aquisição)'],
+        'org_serie' => ['Fornecedor único ou de notória especialização que a unidade precisa várias vezes no ano, ou serviço essencial renovado por etapas',
+            'Justificativa de inexigibilidade de cada contrato, pesquisa de preços, plano anual de contratações e se o objeto cabia numa só contratação',
+            'Processos SEI de cada contratação e SIGA'],
+        'org_fornecedores' => ['Central de compras ou órgão-meio que contrata fornecedores grandes e regulares, que também atendem outras unidades; o padrão do fornecedor é pista para verificação, não conclusão',
+            'Ficha de cada fornecedor em padrão (os fatos e os documentos que decidem cada pista) e os processos (SEI) dos maiores contratos da unidade com eles',
+            'Ficha do fornecedor no painel, processos SEI e SIGA'],
+        'org_finalidade' => ['A categoria pode ser a finalidade legal da unidade (escola de governo que compra cursos, unidade de saúde que compra serviço clínico) ou programa de governo com fornecedor definido em lei ou convênio',
+            'Regimento e finalidade legal da unidade, ato que delega a compra, plano anual de contratações e processos (SEI) dos maiores contratos da categoria',
+            'Diário Oficial (regimento e delegação), plano anual de contratações no portal do órgão, processos SEI e SIGA (objeto)'],
+    ];
+
+    /** Parte, em %, com uma casa decimal. */
+    private static function pct1(float $x): string
+    {
+        return number_format(100 * $x, 1, ',', '.') . '%';
+    }
+
+    /** Há 3 ou mais datas (AAAA-MM-DD) dentro de 365 dias, contando a partir de qualquer uma delas. Puro. */
+    public static function temSerie(array $datas): bool
+    {
+        sort($datas);
+        for ($i = 0, $k = count($datas) - 2; $i < $k; $i++) {
+            if (strtotime($datas[$i + 2] . ' UTC') - strtotime($datas[$i] . ' UTC') <= 365 * 86400) { return true; }
+        }
+        return false;
+    }
+
+    /** Valor do k-ésimo maior, com k = 10% das unidades arredondado para cima (as 10% mais altas). Puro. */
+    public static function corteTop(array $valores): float
+    {
+        rsort($valores);
+        return $valores ? (float)$valores[max(1, intdiv(count($valores) + 9, 10)) - 1] : 0.0;
+    }
+
+    /**
+     * Contratos do SIGA com fornecedor privado, agrupados por unidade, fornecedor, dia, modalidade e categoria de objeto, desde 2019 (a primeira janela de
+     * 24 meses termina em março de 2021). Linhas [sigla, raiz, data, valor, modalidade (0 outra, 1 dispensa, 2 inexigibilidade), categoria ('' sem), contratos];
+     * `nomes`: sigla => nome por extenso. Pesado (uma leitura do siga_contrato): em cache, aquecido por `tools/aquecer_alertas.php orgaos`.
+     * @return array{linhas:list<array>,nomes:array<string,string>}
+     */
+    public static function orgaoFonte(bool $forcar = false): array
+    {
+        return Interno::emCache('orgaos-linhas-' . self::versao(), static fn () => self::orgaoFonteCalcular(), $forcar, 'orgaos-linhas');
+    }
+
+    private static function orgaoFonteCalcular(): array
+    {
+        $privadas = self::raizesPrivadas();
+        $pdo = Banco::pdo();
+        $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
+        $agg = []; $nomes = []; $cat = [];
+        try {
+            $q = $pdo->query("SELECT SUBSTRING_INDEX(unidade, ' - ', 1) AS un, unidade, LEFT(cnpj, 8) AS raiz, data_contratacao AS d, valor_total AS v, tipo_aquisicao AS tipo, objeto"
+                . ' FROM siga_contrato WHERE ' . Empresas::sigaValido() . " AND data_contratacao >= '2019-01-01' AND valor_total > 0 AND CHAR_LENGTH(cnpj) = 14");
+            foreach ($q as $r) {
+                $raiz = (string)$r['raiz'];
+                $un = trim((string)$r['un']);
+                if ($un === '' || !isset($privadas[$raiz])) { continue; }
+                if (!isset($nomes[$un]) && ($p = strpos((string)$r['unidade'], ' - ')) !== false) { $nomes[$un] = trim(substr((string)$r['unidade'], $p + 3)); }
+                $t = (string)$r['tipo'];
+                $mod = stripos($t, 'nexigib') !== false ? 2 : (stripos($t, 'ispensa') !== false ? 1 : 0);
+                $o = (string)$r['objeto'];
+                if (isset($cat[$o])) { $c = $cat[$o]; } else { $c = Empresas::categoriaRamoObjeto($o) ?? ''; if (count($cat) < 50000) { $cat[$o] = $c; } }
+                $k = $un . "\t" . $raiz . "\t" . $r['d'] . "\t" . $mod . "\t" . $c;
+                if (isset($agg[$k])) { $agg[$k][0] += (float)$r['v']; $agg[$k][1]++; } else { $agg[$k] = [(float)$r['v'], 1]; }
+            }
+            $q->closeCursor();
+        } finally {
+            $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, true);
+        }
+        $linhas = [];
+        foreach ($agg as $k => [$v, $n]) {
+            [$un, $raiz, $d, $mod, $c] = explode("\t", (string)$k);
+            $linhas[] = [$un, $raiz, $d, round($v, 2), (int)$mod, $c, $n];
+        }
+        return ['linhas' => $linhas, 'nomes' => $nomes];
+    }
+
+    /** Fornecedores em padrão na leitura por empresa: raiz => padrao_desde (caso_historico). Sem a tabela: []. @return array<string,string> */
+    public static function orgaoPadroes(): array
+    {
+        try { return array_column(Banco::todos("SELECT raiz, padrao_desde FROM caso_historico WHERE grau = 'padrao' AND padrao_desde IS NOT NULL"), 'padrao_desde', 'raiz'); }
+        catch (PDOException $e) { return []; }
+    }
+
+    /**
+     * A leitura por órgão numa data: sinais, cortes dos 10% mais altos, pistas, achados com as quatro partes e grau de cada unidade do universo
+     * (R$ 10 milhões ou mais em contratos com fornecedor privado nos 24 meses até `$fim`). Puro.
+     * @param list<array> $linhas saída de orgaoFonte()['linhas']; $padroes: raiz => padrao_desde (fornecedores em padrão; só valem os já em padrão em `$fim`);
+     *        $nomes: sigla => nome por extenso
+     * @return array{fim:string,de:string,universo:int,cortes:array<string,float>,taxas:array<string,int>,unidades:array<string,array>}
+     */
+    public static function orgaoAvaliar(array $linhas, array $padroes, string $fim, array $nomes = []): array
+    {
+        $de = (new DateTimeImmutable($fim))->modify('-' . self::JANELA_MESES . ' months')->format('Y-m-d');
+        $un = []; $estado = 0.0; $estadoCat = [];
+        foreach ($linhas as [$u, $raiz, $d, $v, $mod, $c, $n]) {
+            if ($d <= $de || $d > $fim) { continue; }
+            if (!isset($un[$u])) { $un[$u] = ['total' => 0.0, 'direta' => 0.0, 'padrao' => 0.0, 'raiz' => [], 'padrao_raiz' => [], 'cat' => [], 'inex' => []]; }
+            $x = &$un[$u];
+            $x['total'] += $v;
+            $x['raiz'][$raiz] = ($x['raiz'][$raiz] ?? 0.0) + $v;
+            if ($mod > 0) { $x['direta'] += $v; }
+            if ($mod === 2) { for ($i = 0; $i < min($n, 50); $i++) { $x['inex'][$raiz][] = $d; } }
+            if (isset($padroes[$raiz]) && $padroes[$raiz] <= $fim) { $x['padrao'] += $v; $x['padrao_raiz'][$raiz] = ($x['padrao_raiz'][$raiz] ?? 0.0) + $v; }
+            if ($c !== '') { $x['cat'][$c] = ($x['cat'][$c] ?? 0.0) + $v; $estadoCat[$c] = ($estadoCat[$c] ?? 0.0) + $v; }
+            unset($x);
+            $estado += $v;
+        }
+        $univ = array_filter($un, static fn (array $x): bool => $x['total'] >= self::ORG_MINIMO);
+        ksort($univ);
+        $M = count($univ);
+        $sin = [];
+        foreach ($univ as $u => $x) {
+            arsort($x['raiz']);
+            $maiores = array_slice($x['raiz'], 0, 4, true);
+            $serie = [];
+            foreach ($x['inex'] as $raiz => $datas) { if (self::temSerie($datas)) { $serie[] = (string)$raiz; } }
+            $fin = [];
+            foreach ($x['cat'] as $c => $v) {
+                $p = $v / $x['total']; $e = $estado > 0 ? ($estadoCat[$c] ?? 0.0) / $estado : 0.0;
+                if ($p >= self::ORG_FINALIDADE_PARTE && $p >= self::ORG_FINALIDADE_RAZAO * $e) { $fin[] = ['categoria' => (string)$c, 'parte' => $p, 'parte_estado' => $e, 'valor' => $v]; }
+            }
+            usort($fin, static fn ($a, $b) => $b['parte'] <=> $a['parte']);
+            arsort($x['padrao_raiz']);
+            $sin[$u] = ['concentracao' => array_sum($maiores) / $x['total'], 'direta' => $x['direta'] / $x['total'], 'serie' => count($serie), 'fornecedores' => $x['padrao'] / $x['total'],
+                'finalidade' => $fin, 'maiores' => $maiores, 'valor_direta' => $x['direta'], 'valor_padrao' => $x['padrao'], 'padrao_raiz' => $x['padrao_raiz'], 'serie_raizes' => $serie, 'total' => $x['total']];
+        }
+        $cortes = [];
+        foreach (['concentracao', 'direta', 'serie', 'fornecedores'] as $k) { $cortes[$k] = self::corteTop(array_column($sin, $k)); }
+        $pista = [];
+        foreach ($sin as $u => $s) {
+            $pista[$u] = ['org_concentracao' => $s['concentracao'] > 0 && $s['concentracao'] >= $cortes['concentracao'], 'org_direta' => $s['direta'] > 0 && $s['direta'] >= $cortes['direta'],
+                'org_serie' => $s['serie'] > 0 && $s['serie'] >= $cortes['serie'], 'org_fornecedores' => $s['fornecedores'] > 0 && $s['fornecedores'] >= $cortes['fornecedores'],
+                'org_finalidade' => $s['finalidade'] !== []];
+        }
+        $taxas = [];
+        foreach (array_keys(self::ORG_ACHADOS) as $id) { $taxas[$id] = count(array_filter($pista, static fn (array $p): bool => $p[$id])); }
+        $out = [];
+        foreach ($sin as $u => $s) {
+            $ach = [];
+            $add = static function (string $id, string $fato) use (&$ach, $taxas, $M, $pista, $u): void {
+                $ach[] = ['id' => $id, 'familia' => self::ORG_ACHADOS[$id][0], 'titulo' => self::ORG_ACHADOS[$id][1], 'fato' => $fato, 'link' => null, 'desde' => null, 'ate' => null,
+                    'raridade' => self::raridade($taxas[$id], $M), 'roteiro' => self::ROTEIRO_ORGAO[$id], 'grau' => $pista[$u][$id] ? 'pista' : 'anotacao'];
+            };
+            $janela = 'nos 24 meses até ' . self::br($fim) . ' (SIGA, contratos com fornecedor privado)';
+            $add('org_concentracao', 'Os 4 maiores fornecedores receberam ' . self::pct1($s['concentracao']) . ' dos ' . self::brl($s['total']) . ' contratados pela unidade ' . $janela . '; o corte das 10% de unidades mais altas é ' . self::pct1($cortes['concentracao']) . '.');
+            if ($s['direta'] > 0) { $add('org_direta', self::pct1($s['direta']) . ' do valor (' . self::brl($s['valor_direta']) . ' de ' . self::brl($s['total']) . ') foi contratado por dispensa ou inexigibilidade ' . $janela . '; o corte das 10% de unidades mais altas é ' . self::pct1($cortes['direta']) . '.'); }
+            if ($s['serie'] > 0) { $add('org_serie', $s['serie'] . ' fornecedor(es) com 3 ou mais contratos por inexigibilidade em 365 dias nesta unidade ' . $janela . '; o corte das 10% de unidades mais altas é ' . (int)$cortes['serie'] . '.'); }
+            if ($s['fornecedores'] > 0) { $add('org_fornecedores', self::pct1($s['fornecedores']) . ' do valor (' . self::brl($s['valor_padrao']) . ') foi contratado com ' . count($s['padrao_raiz']) . ' fornecedor(es) que a leitura por empresa já classifica como padrão ' . $janela . '; o corte das 10% de unidades mais altas é ' . self::pct1($cortes['fornecedores']) . '.'); }
+            if ($s['finalidade']) {
+                $f = $s['finalidade'][0];
+                $add('org_finalidade', 'Contratos de ' . $f['categoria'] . ' somam ' . self::pct1($f['parte']) . ' do gasto da unidade (' . self::brl($f['valor']) . ') ' . $janela . ', ' . number_format($f['parte_estado'] > 0 ? $f['parte'] / $f['parte_estado'] : 0, 1, ',', '.')
+                    . ' vezes a parte dessa categoria no gasto do Estado (' . self::pct1($f['parte_estado']) . ').' . (count($s['finalidade']) > 1 ? ' Mais ' . (count($s['finalidade']) - 1) . ' categoria(s) nas mesmas condições.' : ''));
+            }
+            $pistas = array_values(array_filter($ach, static fn (array $a): bool => $a['grau'] === 'pista'));
+            $familias = array_values(array_unique(array_column($pistas, 'familia')));
+            $out[$u] = ['sigla' => (string)$u, 'nome' => (string)($nomes[$u] ?? ''), 'total' => round($s['total'], 2), 'achados' => $ach, 'familias' => $familias,
+                'grau' => count($familias) >= 3 ? 'padrao' : ($pistas ? 'pista' : ($ach ? 'anotacao' : 'nenhum')),
+                'documentos' => array_keys(array_flip(array_column(array_column($pistas, 'roteiro'), 1))),
+                'maiores' => array_map(static fn ($raiz, $v) => [(string)$raiz, round($v, 2)], array_keys($s['maiores']), array_values($s['maiores'])),
+                'forn_padrao' => array_map(static fn ($raiz, $v) => [(string)$raiz, round($v, 2)], array_keys(array_slice($s['padrao_raiz'], 0, 20, true)), array_values(array_slice($s['padrao_raiz'], 0, 20, true))),
+                'n_forn_padrao' => count($s['padrao_raiz'])];
+        }
+        return ['fim' => $fim, 'de' => $de, 'universo' => $M, 'estado_total' => round($estado, 2), 'cortes' => $cortes, 'taxas' => $taxas, 'unidades' => $out];
+    }
+
+    /** A leitura por órgão de hoje, calculada sobre a fonte em cache e os padrões atuais. */
+    public static function orgaoCalcular(?string $hoje = null): array
+    {
+        $f = self::orgaoFonte();
+        return self::orgaoAvaliar($f['linhas'], self::orgaoPadroes(), $hoje ?? date('Y-m-d'), $f['nomes']) + ['versao' => self::versao()];
+    }
+
+    /** Base da leitura por órgão em cache da versão das regras (cada processo lê uma vez). O cron diário a recalcula depois dos padrões de empresa. */
+    public static function orgaoBase(bool $forcar = false, ?string $hoje = null): array
+    {
+        return Interno::emCache('orgaos-' . self::versao(), static fn () => self::orgaoCalcular($hoje), $forcar, 'orgaos');
+    }
+
+    /** O caso de uma unidade (sigla do SIGA): a leitura de hoje mais o que o histórico guarda (padrão desde). null se a unidade não está no universo. */
+    public static function orgaoCaso(string $sigla): ?array
+    {
+        $b = self::orgaoBase();
+        $u = $b['unidades'][$sigla] ?? null;
+        if ($u === null) { return null; }
+        try { $h = Banco::um('SELECT padrao_desde FROM orgao_historico WHERE sigla = ?', [$sigla]) ?: []; } catch (PDOException $e) { $h = []; }
+        return $u + ['padrao_desde' => $h['padrao_desde'] ?? null, 'fim' => $b['fim'], 'de' => $b['de'], 'universo' => $b['universo'], 'cortes' => $b['cortes'], 'taxas' => $b['taxas'], 'versao' => $b['versao']];
+    }
+
+    /** O caso de uma unidade pela chave da URL (a sigla em minúsculas), ou null. */
+    public static function orgaoPorChave(string $chave): ?array
+    {
+        foreach (array_keys(self::orgaoBase()['unidades']) as $sigla) {
+            if (strtolower((string)$sigla) === $chave) { return self::orgaoCaso((string)$sigla); }
+        }
+        return null;
+    }
+
+    /** Minuta de LAI do órgão com os documentos das pistas (RF-ORG-4). Sem nome de fornecedor nem de pessoa. Puro. @param array $caso saída de orgaoCaso */
+    public static function orgaoMinutaLai(array $caso): string
+    {
+        $pistas = array_values(array_filter($caso['achados'], static fn (array $a): bool => $a['grau'] === 'pista'));
+        $l = ['Minuta para revisão humana. Indício para verificação, não acusação.', '', 'Identificação',
+            '- Unidade: ' . $caso['sigla'] . ($caso['nome'] !== '' ? ' - ' . $caso['nome'] : '') . ' (SIGA)',
+            '- Janela: de ' . self::br($caso['de']) . ' a ' . self::br($caso['fim']) . ' (24 meses)', '', 'Fatos observados'];
+        foreach ($pistas as $a) { $l[] = '- ' . $a['titulo'] . ' (família: ' . $a['familia'] . '): ' . $a['fato']; }
+        if (!$pistas) { $l[] = '- Nenhum.'; }
+        $l[] = ''; $l[] = 'Pedido (Lei 12.527/2011, Lei de Acesso à Informação)';
+        foreach ($caso['documentos'] as $d) { $l[] = '- ' . $d . '.'; }
+        if (!$caso['documentos']) { $l[] = '- Plano anual de contratações, regimento e finalidade legal da unidade, ato de delegação da compra e processos (SEI) dos maiores contratos.'; }
+        $l[] = ''; $l[] = 'Solicito cópia ou acesso aos documentos acima, no prazo da lei.';
+        return implode("\n", $l) . "\n";
+    }
+
+    /** Nomes dos fornecedores (raiz => razão social), para a página do órgão. */
+    public static function orgaoNomes(array $raizes): array
+    {
+        return self::nomes($raizes);
+    }
+
+    /** Linhas gravadas por orgaoDiario/orgaoReconstruir: sigla => [padrao_desde, familias_desde (família => data), primeira]. */
+    private static function orgaoExistentes(): array
+    {
+        $m = [];
+        foreach (Banco::todos('SELECT sigla, padrao_desde, familias_desde, primeira FROM orgao_historico') as $x) {
+            $m[(string)$x['sigla']] = ['padrao_desde' => $x['padrao_desde'], 'familias_desde' => json_decode((string)$x['familias_desde'], true) ?: [], 'primeira' => (string)$x['primeira']];
+        }
+        return $m;
+    }
+
+    /** Resumo medido de uma avaliação (universo, cortes e quantas unidades em cada grau), gravado em `cortes` e mostrado no relatório. */
+    public static function orgaoMedida(array $b): array
+    {
+        $graus = array_count_values(array_column($b['unidades'], 'grau'));
+        return ['fim' => $b['fim'], 'universo' => $b['universo'], 'cortes' => $b['cortes'], 'taxas' => $b['taxas'], 'em_padrao' => $graus['padrao'] ?? 0, 'com_pista' => $graus['pista'] ?? 0];
+    }
+
+    private static function orgaoGravar(array $linhas, bool $reconstruido, bool $ignorar): void
+    {
+        $pdo = Banco::pdo();
+        $sql = 'INSERT' . ($ignorar ? ' IGNORE' : '') . ' INTO orgao_historico (sigla, nome, grau, familias, padrao_desde, familias_desde, primeira, ultima, reconstruido, versao_regras, cortes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            . ($ignorar ? '' : ' ON DUPLICATE KEY UPDATE nome = VALUES(nome), grau = VALUES(grau), familias = VALUES(familias), padrao_desde = VALUES(padrao_desde), familias_desde = VALUES(familias_desde),'
+                . ' ultima = VALUES(ultima), versao_regras = VALUES(versao_regras), cortes = VALUES(cortes)');
+        $st = $pdo->prepare($sql);
+        $proprio = !$pdo->inTransaction();
+        if ($proprio) { $pdo->beginTransaction(); }
+        foreach ($linhas as $l) {
+            $st->execute([$l['sigla'], $l['nome'] !== '' ? $l['nome'] : null, $l['grau'], implode(',', $l['familias']), $l['padrao_desde'], json_encode($l['familias_desde'], JSON_UNESCAPED_UNICODE),
+                $l['primeira'], $l['ultima'], $reconstruido ? 1 : 0, self::versao(), json_encode($l['medida'], JSON_UNESCAPED_UNICODE)]);
+        }
+        if ($proprio) { $pdo->commit(); }
+    }
+
+    /**
+     * Execução diária do órgão: recalcula a base (com os padrões de empresa já gravados), grava o histórico (a primeira vez, o padrão desde e a primeira data de cada
+     * família se mantêm; a última vira hoje). @return array{unidades:int,padroes:int,universo:int,cortes:array<string,float>}
+     */
+    public static function orgaoDiario(string $hoje): array
+    {
+        $b = self::orgaoBase(true, $hoje);
+        $ex = self::orgaoExistentes();
+        $medida = self::orgaoMedida($b);
+        $linhas = [];
+        foreach ($b['unidades'] as $sigla => $u) {
+            $e = $ex[$sigla] ?? null;
+            $fd = $e['familias_desde'] ?? [];
+            foreach ($u['familias'] as $f) { $fd[$f] ??= $hoje; }
+            $linhas[] = ['sigla' => (string)$sigla, 'nome' => $u['nome'], 'grau' => $u['grau'], 'familias' => $u['familias'], 'familias_desde' => $fd, 'primeira' => $e['primeira'] ?? $hoje, 'ultima' => $hoje,
+                'padrao_desde' => $e['padrao_desde'] ?? ($u['grau'] === 'padrao' ? $hoje : null), 'medida' => $medida];
+        }
+        self::orgaoGravar($linhas, false, false);
+        return ['unidades' => count($linhas), 'padroes' => $medida['em_padrao'], 'universo' => $b['universo'], 'cortes' => $b['cortes']];
+    }
+
+    /**
+     * Reconstrução única: avalia a janela de 24 meses no fim de cada trimestre desde 2021 (com os padrões de empresa que já valiam naquela data) e grava, onde ainda
+     * não há linha, o primeiro trimestre em padrão (`padrao_desde`), em que cada família teve pista e o primeiro em que a unidade esteve no universo; grau, famílias e
+     * cortes são os de hoje. $refazer apaga antes as linhas reconstruídas. @return array{unidades:int,trimestres:int,padroes:int}
+     */
+    public static function orgaoReconstruir(string $hoje, bool $refazer = false): array
+    {
+        $f = self::orgaoFonte();
+        $padroes = self::orgaoPadroes();
+        $primeira = $padrao = $fam = [];
+        $n = 0;
+        for ($m = new DateTimeImmutable(substr(self::ORG_PRIMEIRO_TRIMESTRE, 0, 8) . '01'); ($dia = $m->modify('last day of this month')->format('Y-m-d')) <= $hoje; $m = $m->modify('+3 months')) {
+            $a = self::orgaoAvaliar($f['linhas'], $padroes, $dia, $f['nomes']);
+            $n++;
+            foreach ($a['unidades'] as $s => $u) {
+                $primeira[$s] ??= $dia;
+                if ($u['grau'] === 'padrao') { $padrao[$s] ??= $dia; }
+                foreach ($u['familias'] as $fa) { $fam[$s][$fa] ??= $dia; }
+            }
+        }
+        $b = self::orgaoAvaliar($f['linhas'], $padroes, $hoje, $f['nomes']);
+        $medida = self::orgaoMedida($b);
+        if ($refazer) { Banco::pdo()->exec('DELETE FROM orgao_historico WHERE reconstruido = 1'); }
+        $linhas = [];
+        foreach ($primeira as $s => $p) {
+            $u = $b['unidades'][$s] ?? null;
+            $fd = $fam[$s] ?? [];
+            if ($u) { foreach ($u['familias'] as $fa) { $fd[$fa] ??= $hoje; } }
+            $linhas[] = ['sigla' => (string)$s, 'nome' => $u['nome'] ?? (string)($f['nomes'][$s] ?? ''), 'grau' => $u['grau'] ?? 'fora_do_universo', 'familias' => $u['familias'] ?? [], 'familias_desde' => $fd, 'primeira' => $p, 'ultima' => $hoje,
+                'padrao_desde' => $padrao[$s] ?? (($u['grau'] ?? '') === 'padrao' ? $hoje : null), 'medida' => $medida];
+        }
+        foreach ($b['unidades'] as $s => $u) {
+            if (isset($primeira[$s])) { continue; }
+            $linhas[] = ['sigla' => (string)$s, 'nome' => $u['nome'], 'grau' => $u['grau'], 'familias' => $u['familias'], 'familias_desde' => array_fill_keys($u['familias'], $hoje), 'primeira' => $hoje, 'ultima' => $hoje,
+                'padrao_desde' => $u['grau'] === 'padrao' ? $hoje : null, 'medida' => $medida];
+        }
+        self::orgaoGravar($linhas, true, true);
+        return ['unidades' => count($linhas), 'trimestres' => $n, 'padroes' => $medida['em_padrao']];
+    }
+
+    /** Linhas da última execução do histórico de órgão, com `familias_desde` e `cortes` já em array. Sem a tabela: []. */
+    private static function orgaosAtuais(): array
+    {
+        try {
+            $l = Banco::todos('SELECT sigla, nome, grau, familias, padrao_desde, familias_desde, primeira, ultima, cortes FROM orgao_historico WHERE ultima = (SELECT MAX(ultima) FROM orgao_historico) ORDER BY sigla');
+        } catch (PDOException $e) { return []; }
+        return array_map(static fn (array $x) => ['familias_desde' => json_decode((string)$x['familias_desde'], true) ?: [], 'cortes' => json_decode((string)$x['cortes'], true) ?: []] + $x, $l);
+    }
+
+    /** Mês dos órgãos a partir do banco: padrões do histórico até `$ate` e as apurações de tomada de contas do Diário. */
+    private static function mensalOrgaos(string $ate): array
+    {
+        try { $padroes = array_column(Banco::todos('SELECT sigla, padrao_desde FROM orgao_historico WHERE padrao_desde IS NOT NULL AND padrao_desde <= ?', [$ate]), 'padrao_desde', 'sigla'); }
+        catch (PDOException $e) { $padroes = []; }
+        return self::montarMensalOrgaos($padroes, self::apuracoesPorOrgao($ate));
+    }
+
+    /** Órgãos em padrão, do mais recente ao mais antigo, para a página de alertas: sigla, nome, famílias, padrao_desde. Sem a tabela: []. */
+    public static function orgaosComPadrao(): array
+    {
+        return array_map(static fn (array $x) => ['sigla' => (string)$x['sigla'], 'nome' => (string)($x['nome'] ?? ''), 'familias' => array_filter(explode(',', (string)$x['familias'])), 'padrao_desde' => (string)$x['padrao_desde']],
+            array_values(array_filter(self::orgaosAtuais(), static fn (array $x): bool => $x['grau'] === 'padrao' && $x['padrao_desde'] !== null)));
+    }
+
+    /**
+     * Relatório semanal dos órgãos (RF-ORG-5): quem virou padrão na semana, quem ganhou uma família de pista e a medida da execução (universo, cortes, quantos em padrão). Puro.
+     * @param list<array> $linhas saída de orgaosAtuais()
+     * @return array{padroes_novos:list<array>,ganharam_familia:list<array>,total_de_padroes:int,medida:?array}
+     */
+    public static function montarSemanalOrgaos(array $linhas, string $de, string $ate): array
+    {
+        $novos = $ganharam = [];
+        $total = 0;
+        foreach ($linhas as $l) {
+            if ($l['grau'] !== 'padrao' || $l['padrao_desde'] === null) { continue; }
+            $total++;
+            $fam = array_values(array_filter(explode(',', (string)$l['familias'])));
+            $base = ['sigla' => (string)$l['sigla'], 'nome' => (string)($l['nome'] ?? ''), 'familias' => $fam];
+            if ($l['padrao_desde'] > $ate) { continue; }
+            if ($l['padrao_desde'] >= $de) { $novos[] = $base + ['padrao_desde' => (string)$l['padrao_desde']]; continue; }
+            foreach ($fam as $f) {
+                $d = $l['familias_desde'][$f] ?? null;
+                if ($d !== null && $d >= $de && $d <= $ate) { $ganharam[] = $base + ['familia_nova' => $f, 'desde' => (string)$d, 'padrao_desde' => (string)$l['padrao_desde']]; }
+            }
+        }
+        return ['padroes_novos' => $novos, 'ganharam_familia' => $ganharam, 'total_de_padroes' => $total, 'medida' => $linhas[0]['cortes'] ?? null];
+    }
+
+    /**
+     * Apurações de tomada de contas (especial e instauração) publicadas no Diário até `$ate`, por unidade do SIGA. O vínculo é o nome do órgão que publicou a matéria,
+     * casado com a sigla do SIGA pelo nome por extenso (Empresas::siglasSiga): só o que casa entra em `por_sigla`; o resto é contado em `sem_vinculo`.
+     * @return array{por_sigla:array<string,list<string>>,sem_vinculo:int}
+     */
+    public static function apuracoesPorOrgao(string $ate): array
+    {
+        $por = []; $sem = 0;
+        try {
+            $mapa = Empresas::siglasSiga();
+            foreach (['especial', 'instauracao'] as $cat) {
+                $p = 1;
+                do {
+                    $r = TomadasContas::materias(['ano' => '', 'orgao' => '', 'categoria' => $cat, 'pagina' => $p]);
+                    foreach ($r['itens'] as $i) {
+                        if ((string)$i['data_pub'] > $ate) { continue; }
+                        $s = $mapa[Empresas::chavePasta((string)$i['orgao'])] ?? null;
+                        if ($s === null) { $sem++; } else { $por[$s][] = (string)$i['data_pub']; }
+                    }
+                } while (++$p <= $r['paginas']);
+            }
+        } catch (Throwable $e) { error_log((string)$e); }
+        foreach ($por as &$d) { sort($d); }
+        unset($d);
+        return ['por_sigla' => $por, 'sem_vinculo' => $sem];
+    }
+
+    /**
+     * Mês dos órgãos (RF-ORG-5): as apurações de tomada de contas por unidade contra a data em que a unidade virou padrão. Puro.
+     * @param array<string,string> $padroes sigla => padrao_desde (órgãos em padrão até o fim do mês); $apuracoes: saída de apuracoesPorOrgao
+     */
+    public static function montarMensalOrgaos(array $padroes, array $apuracoes): array
+    {
+        $com = $antes = [];
+        foreach ($padroes as $sigla => $pd) {
+            $datas = $apuracoes['por_sigla'][$sigla] ?? [];
+            if (!$datas) { continue; }
+            $apos = array_values(array_filter($datas, static fn ($d) => $d >= $pd));
+            $linha = ['sigla' => (string)$sigla, 'padrao_desde' => $pd, 'apuracoes' => count($datas), 'primeira_apuracao' => $datas[0]];
+            if ($apos) { $com[] = $linha + ['apuracao_depois_do_padrao' => $apos[0], 'antecedencia_dias' => (int)((strtotime($apos[0]) - strtotime($pd)) / 86400)]; }
+            else { $antes[] = $linha; }
+        }
+        $semPadrao = array_diff(array_keys($apuracoes['por_sigla']), array_keys($padroes));
+        return ['total_de_padroes' => count($padroes), 'padroes_com_apuracao_depois' => $com, 'padroes_so_com_apuracao_antes' => $antes, 'unidades_com_apuracao_sem_padrao' => count($semPadrao),
+            'apuracoes_sem_vinculo_com_unidade' => (int)$apuracoes['sem_vinculo'],
+            'limitacao' => 'O vínculo é o nome do órgão que publicou a matéria de tomada de contas no Diário, casado com a sigla do SIGA pelo nome por extenso; pode não ser a unidade apurada. '
+                . 'Sindicâncias e decisões do TCE-RJ não têm vínculo por unidade nos dados e ficam de fora.'];
     }
 }

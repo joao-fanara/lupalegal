@@ -550,7 +550,7 @@ def rodar_pipeline(
     executar(["php", ferramentas / "aquecer_interno.php"], cwd=contexto.raiz, env=ambiente)
     # Alertas de contratação e método de leitura de casos (15/12/2026): cada lista pesada num processo PHP próprio (120 s de CPU por processo),
     # depois o histórico diário; relatório semanal na segunda-feira e mensal no dia 1, do período que acabou de fechar.
-    for lista in ("inexigibilidade", "fora-do-ramo", "preco-unidade", "leitura"):
+    for lista in ("inexigibilidade", "fora-do-ramo", "preco-unidade", "leitura", "orgaos"):
         executar(["php", ferramentas / "aquecer_alertas.php", lista], cwd=contexto.raiz, env=ambiente)
     for extra in passos_da_leitura(contexto.fim):
         if extra[0] == "--semanal":

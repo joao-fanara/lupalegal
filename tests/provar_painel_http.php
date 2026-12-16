@@ -642,16 +642,40 @@ try {
     $limparCache();
     $iaTravada = $req('/painel/empresa/29962016', null, $cookie)['corpo'];
     $pdo->exec("DELETE FROM ia_leitura WHERE raiz = '29962016'");
+    // Leitura por órgão (RF-ORG-4): 12 unidades ZT01..ZT12 com datas relativas a hoje (a janela é de 24 meses móveis). ZT01 tem os quatro sinais extremos; ZT02 só concentração.
+    $zn = 0;
+    $zt = static function (string $unid, string $raiz, int $dias, float $valor, string $tipo, string $obj) use ($pdo, &$zn): void {
+        $pdo->prepare("INSERT INTO siga_contrato (codigo,contratacao,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total,tipo_aquisicao,objeto) VALUES (?,?,?,?,?,?,?,'Ativo',?,?,?,?)")
+            ->execute([98000 + ++$zn, 'ZP' . $zn, '94' . str_pad((string)$zn, 6, '0', STR_PAD_LEFT), $unid . ' - Unidade de teste ' . $unid, 'FORNECEDOR ' . $raiz, 'fornecedor ' . $raiz, $raiz . '000100', date('Y-m-d', strtotime("-$dias days")), $valor, $tipo, $obj]);
+    };
+    foreach (array_merge(range(1, 5), range(11, 12), range(21, 25), range(31, 32)) as $zi) {
+        $pdo->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,razao_social,porte,capital_social) VALUES (?,'2010-01-01','Ativa','RJ','2026-10','2062',?,'05',10000)")->execute(['78' . str_pad((string)$zi, 6, '0', STR_PAD_LEFT), 'FORNECEDOR DE ORGAO ' . $zi]);
+    }
+    $zc = 'Curso de capacitação de servidores';
+    $zt('ZT01', '78000001', 100, 4000000, 'Dispensa - Especial', $zc); foreach ([100, 90, 80] as $zd) { $zt('ZT01', '78000002', $zd, 1000000, 'Inexigibilidade', $zc); }
+    $zt('ZT01', '78000003', 95, 2000000, 'Dispensa - Especial', $zc); $zt('ZT01', '78000004', 94, 1500000, 'Inexigibilidade', 'Serviço técnico'); $zt('ZT01', '78000005', 93, 500000, 'Pregão', 'Serviço técnico');
+    $zt('ZT02', '78000011', 70, 6000000, 'Pregão', 'Material de consumo'); $zt('ZT02', '78000012', 70, 5000000, 'Pregão', 'Material de consumo');
+    for ($zu = 3; $zu <= 12; $zu++) { foreach ($zu === 4 ? [31, 32, 21, 22, 23] : range(21, 25) as $zk) { $zt(sprintf('ZT%02d', $zu), '78' . str_pad((string)$zk, 6, '0', STR_PAD_LEFT), 60, 2200000, $zu === 3 && $zk === 21 ? 'Dispensa - Especial' : 'Pregão', 'Material de consumo'); } }
+    $pdo->exec("INSERT INTO caso_historico (raiz,grau,familias,padrao_desde,primeira,ultima,versao) VALUES ('78000001','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2999-01-01','x'),('78000003','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2999-01-01','x'),"
+        . "('78000031','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2999-01-01','x'),('78000032','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2999-01-01','x')");
+    $limparCache();
+    $ogDia = Leitura::orgaoDiario(date('Y-m-d'));
+    $ogPg = $req('/painel/orgao/zt01', null, $cookie);
+    $ogPg2 = $req('/painel/orgao/zt02', null, $cookie);
+    $ogNada = $req('/painel/orgao/zt99', null, $cookie);
+    $ogSem = $req('/painel/orgao/zt01');
     $lcAlertas = $req('/painel/inexigibilidade-em-serie', null, $cookie);
     $dirRel = Leitura::pastaRelatorios();
     Leitura::gravarRelatorio($dirRel, 'semanal-2026-W09', ['tipo' => 'semanal', 'periodo' => '2026-W09', 'de' => '2026-02-23', 'ate' => '2026-03-01', 'gerado_em' => '2026-03-02', 'versao' => 'abc']
         + Leitura::montarSemanal([['raiz' => '29962016', 'achado' => 'preco_salto', 'familia' => 'preço', 'grau' => 'pista', 'primeira' => '2026-02-27', 'ultima' => '2026-03-01'],
             ['raiz' => '29962016', 'achado' => 'fora_do_ramo', 'familia' => 'cadastro', 'grau' => 'pista', 'primeira' => '2026-02-25', 'ultima' => '2026-03-01'],
             ['raiz' => '29962016', 'achado' => 'serie_inexigibilidade', 'familia' => 'modalidade', 'grau' => 'pista', 'primeira' => '2026-02-24', 'ultima' => '2026-03-01']], '2026-02-23', '2026-03-01', ['29962016' => 'ALFA SERIE'])
+        + ['orgaos' => Leitura::montarSemanalOrgaos([['sigla' => 'ZT01', 'nome' => 'Unidade de teste ZT01', 'grau' => 'padrao', 'familias' => 'concentração,modalidade,fornecedores', 'padrao_desde' => '2026-02-27', 'familias_desde' => [], 'cortes' => ['fim' => '2026-03-01', 'universo' => 12, 'em_padrao' => 1, 'cortes' => ['concentracao' => 0.95, 'direta' => 0.5, 'serie' => 0.0, 'fornecedores' => 0.4]]]], '2026-02-23', '2026-03-01')]
         + ['ia' => ['disponivel' => true, 'desde' => '2026-02-23', 'gerados_desde' => 2, 'tokens_in' => 1500, 'tokens_out' => 300, 'publicados_desde' => 1, 'contagem' => [['papel' => 'redatora', 'status' => 'ok', 'n' => 1]],
             'amostra_para_revisao' => [['raiz' => '29962016', 'nome' => 'ALFA SERIE', 'gerado' => '2026-03-01 05:00:00', 'modelo' => 'm', 'achados_conferiveis' => true, 'frases' => [['texto' => 'Frase da amostra.', 'achados' => ['A1'], 'citados' => ['A1: Titulo. Fato.']]]]]]]);
     Leitura::gravarRelatorio($dirRel, 'mensal-2026-02', ['tipo' => 'mensal', 'periodo' => '2026-02', 'de' => '2026-02-01', 'ate' => '2026-02-28', 'gerado_em' => '2026-03-01', 'versao' => 'abc']
-        + Leitura::montarMensal([['raiz' => '29962016', 'caso' => 'ALFA', 'data' => '2026-08-31', 'fonte' => 'teste', 'conferida' => true]], ['29962016' => '2026-02-27'], [], [], ['preco_salto' => [1, 100, 1.0]], null));
+        + Leitura::montarMensal([['raiz' => '29962016', 'caso' => 'ALFA', 'data' => '2026-08-31', 'fonte' => 'teste', 'conferida' => true]], ['29962016' => '2026-02-27'], [], [], ['preco_salto' => [1, 100, 1.0]], null)
+        + ['orgaos' => Leitura::montarMensalOrgaos(['ZT01' => '2026-02-27'], ['por_sigla' => ['ZT01' => ['2026-04-10']], 'sem_vinculo' => 2])]);
     $lrLista = $req('/painel/relatorios', null, $cookie);
     $lrSem = $req('/painel/relatorios?r=semanal-2026-W09', null, $cookie);
     $lrMen = $req('/painel/relatorios?r=mensal-2026-02', null, $cookie);
@@ -659,6 +683,8 @@ try {
     $lrRuim = $req('/painel/relatorios?r=..%2Fconfig', null, $cookie);
     $lrSemSessao = $req('/painel/relatorios');
     $pdo->exec("DELETE FROM caso_historico WHERE raiz = '29962016'");
+    $pdo->exec("DELETE FROM caso_historico WHERE raiz LIKE '7800%'"); $pdo->exec("DELETE FROM orgao_historico"); $pdo->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '78%' AND unidade LIKE 'ZT%'"); $pdo->exec("DELETE FROM empresa_receita WHERE raiz LIKE '78%' AND razao_social LIKE 'FORNECEDOR DE ORGAO%'");
+    $limparCache();
     array_map('unlink', glob($dirRel . '/*.json') ?: []);
     $htmls[] = $lcFicha; $htmls[] = $lcAlertas['corpo']; $htmls[] = $lrLista['corpo']; $htmls[] = $lrSem['corpo']; $htmls[] = $lrMen['corpo'];
     $checa('leitura do caso: a ficha traz a seção no início da etapa 07 (antes das minutas), o aviso fixo e o grau da empresa',
@@ -684,6 +710,20 @@ try {
     $checa('leitura do caso: alertas de contratação ganham a seção #casos no topo, com a tabela (caption, th scope), o link da ficha e a data do padrão',
         $lcAlertas['status'] === 200 && strpos($lcAlertas['corpo'], '<h2 id="casos">') < strpos($lcAlertas['corpo'], '<h2 id="serie">') && str_contains($lcAlertas['corpo'], '<caption>Casos com padrão')
         && str_contains($lcAlertas['corpo'], 'href="/painel/empresa/29962016"') && str_contains($lcAlertas['corpo'], '27/02/2026') && str_contains($lcAlertas['corpo'], 'preço, cadastro, modalidade'));
+    $htmls[] = $ogPg['corpo']; $htmls[] = $ogPg2['corpo'];
+    $checa('leitura do órgão: /painel/orgao/zt01 (sigla da unidade do SIGA) abre a seção com o grau padrão, as quatro famílias, a raridade em unidades, o roteiro e os documentos a pedir; sem sessão 403; unidade fora do universo 404',
+        $ogPg['status'] === 200 && substr_count($ogPg['corpo'], '<h1') === 1 && str_contains($ogPg['corpo'], 'Leitura do órgão') && str_contains($ogPg['corpo'], '<strong>Grau do órgão:</strong> padrão')
+        && str_contains($ogPg['corpo'], 'Famílias com pista:') && str_contains($ogPg['corpo'], 'unidades (') && str_contains($ogPg['corpo'], '<strong>Explicação legítima provável.</strong>')
+        && str_contains($ogPg['corpo'], 'Plano anual de contratações') && str_contains($ogPg['corpo'], 'Documentos a pedir') && str_contains($ogPg['corpo'], 'ZT01 - Unidade de teste ZT01') && $ogSem['status'] === 403 && $ogNada['status'] === 404);
+    $checa('leitura do órgão: os fornecedores da unidade em padrão têm link para a ficha, a minuta de LAI vem em textarea somente leitura com label, e a unidade comum mostra só a pista de concentração (grau pista)',
+        str_contains($ogPg['corpo'], 'href="/painel/empresa/78000001"') && str_contains($ogPg['corpo'], 'href="/painel/empresa/78000003"') && preg_match('~<label for="c-orgao-minuta">Texto da minuta de LAI: ZT01</label>\s*<textarea id="c-orgao-minuta"[^>]*readonly>~', $ogPg['corpo']) === 1
+        && str_contains($ogPg['corpo'], 'Lei 12.527/2011') && str_contains($ogPg2['corpo'], '<strong>Grau do órgão:</strong> pista') && !str_contains($ogPg2['corpo'], 'Virou padrão em')
+        && !preg_match('/\sstyle\s*=/i', $ogPg['corpo']) && !preg_match('~<script(?![^>]*\ssrc=)~i', $ogPg['corpo']));
+    $checa('leitura do órgão: a página de alertas traz "Órgãos com padrão" com a tabela (caption, th scope), o link da unidade e a data do padrão; o semanal e o mensal trazem as tabelas de órgãos',
+        str_contains($lcAlertas['corpo'], '<h2 id="orgaos">') && str_contains($lcAlertas['corpo'], '<caption>Órgãos com padrão') && str_contains($lcAlertas['corpo'], 'href="/painel/orgao/zt01"') && str_contains($lcAlertas['corpo'], 'ZT01 - Unidade de teste ZT01')
+        && !str_contains($lcAlertas['corpo'], 'href="/painel/orgao/zt02"') && str_contains($lcAlertas['corpo'], 'href="#orgaos"') && ($ogDia['padroes'] ?? 0) === 1
+        && str_contains($lrSem['corpo'], 'Órgãos que viraram padrão na semana (1)') && str_contains($lrSem['corpo'], 'href="/painel/orgao/zt01"') && str_contains($lrSem['corpo'], 'universo')
+        && str_contains($lrMen['corpo'], 'Órgãos: apurações contra a data do padrão') && str_contains($lrMen['corpo'], '<td>42</td>') && str_contains($lrMen['corpo'], 'Limitação.'));
     $checa('relatórios: lista os dois períodos com link de leitura e JSON; um h1, caption e th scope; menu ativo; sem sessão 403',
         $lrLista['status'] === 200 && substr_count($lrLista['corpo'], '<h1') === 1 && str_contains($lrLista['corpo'], 'r=semanal-2026-W09') && str_contains($lrLista['corpo'], 'r=mensal-2026-02')
         && str_contains($lrLista['corpo'], '<caption>Relatórios do método de leitura de casos') && str_contains($lrLista['corpo'], '<th scope="col">Período</th>')

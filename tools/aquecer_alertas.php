@@ -3,7 +3,7 @@
  * Aquece, num processo PHP por lista (o limite é de 120 s de CPU por processo), os caches das listas pesadas do painel
  * "Alertas de contratação" e a base do método de leitura de casos. Roda no cron depois de aquecer_interno.php e antes de leitura_casos.php.
  *
- *     php tools/aquecer_alertas.php inexigibilidade|fora-do-ramo|preco-unidade|leitura
+ *     php tools/aquecer_alertas.php inexigibilidade|fora-do-ramo|preco-unidade|leitura|orgaos
  */
 declare(strict_types=1);
 $_SERVER['REQUEST_URI'] = '/';
@@ -23,6 +23,11 @@ switch ($lista) {
         $b = Leitura::base(true);
         $n = count($b['achados']) . ' raízes com achado, universo de ' . $b['universo'] . '; taxas: ' . json_encode($b['taxas'], JSON_UNESCAPED_UNICODE);
         break;
-    default: fwrite(STDERR, "uso: php tools/aquecer_alertas.php inexigibilidade|fora-do-ramo|preco-unidade|leitura\n"); exit(2);
+    case 'orgaos':   // leitura por órgão (RF-ORG): a fonte (uma leitura do siga_contrato) e a base de hoje; é o que mais gasta CPU, por isso um processo só para ele
+        Leitura::orgaoFonte(true);
+        $b = Leitura::orgaoBase(true);
+        $n = $b['universo'] . ' unidades no universo; cortes: ' . json_encode($b['cortes']) . '; pistas por sinal: ' . json_encode($b['taxas']);
+        break;
+    default: fwrite(STDERR, "uso: php tools/aquecer_alertas.php inexigibilidade|fora-do-ramo|preco-unidade|leitura|orgaos\n"); exit(2);
 }
 echo $lista, ': ', $n, '; ', round(microtime(true) - $inicio, 1), ' s; pico ', round(memory_get_peak_usage(true) / 1048576), ' MB', PHP_EOL;

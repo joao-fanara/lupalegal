@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.54**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.55**, de 16/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -3553,6 +3553,32 @@ O executor `tools/leitura_casos.php` grava, por fornecedor e achado, a primeira 
 ### 30.5 IA redatora e contraditora
 
 Na ficha, quando existe, a **Leitura do caso** mostra também um **Resumo** de três a seis frases e **Outras explicações possíveis**, ambos marcados como gerados por IA. O resumo diz "gerado por IA, conferido automaticamente" e cada frase traz os ids dos achados de onde veio (A1, A2...), ligados ao achado da lista logo abaixo; as outras explicações são sugestões da IA "contraditora", não verificadas, cada uma com o documento que decidiria entre a explicação inocente e o problema. Nada disso é gerado na hora em que a página abre: o cron roda `tools/leitura_ia.py` uma vez por semana (segunda-feira, depois da leitura diária), só para os padrões novos ou cujos achados mudaram, com modelo `claude-opus-5-5`, no máximo 60 chamadas por execução e chave fora do git (RF-MET-7, AD-MET-2; a tabela é `ia_leitura`, migração 068). Antes de publicar, travas automáticas descartam a frase sem achado citado, com número que não está nos achados citados ou com palavra proibida (fraude, desvio, esquema etc.); se sobrar menos da metade das frases, o resumo inteiro não aparece. O texto só aparece se os achados de hoje são os mesmos que a IA leu (a "assinatura" bate); se mudaram, o resumo some até o cron gerar de novo. As travas conferem número e vocabulário, não o sentido: por isso o **relatório semanal** traz a seção "IA redatora e contraditora" com a contagem por status, os tokens e uma amostra de três resumos sorteados para revisão humana, cada frase com o achado citado. A IA recebe só os achados (sem nome de pessoa física) e afirma o fato e a raridade, nunca irregularidade; achado de grau anotação só é citado com a ressalva de que, sozinho, não é indício.
+
+### 30.6 Leitura por órgão
+
+#### Em palavras simples: a leitura do órgão
+
+Pense num bairro em vez de uma casa. A leitura do caso olha cada fornecedor, como o médico olha um paciente. A leitura do órgão olha **o conjunto dos contratos de uma unidade do Estado**, como o inspetor olha o quarteirão: uma loja que só vende para três fregueses pode ser normal; o quarteirão inteiro assim, comprando quase tudo sem concorrência, de fornecedores que já chamaram atenção, e comprando o que não é da sua atividade, é outra conversa. **O sistema continua não dizendo "houve irregularidade": diz que documento pedir ao órgão, e por quê.**
+
+*Os nomes e números abaixo são fictícios.* A Unidade Ômega tem R$ 40 milhões em contratos com fornecedores privados nos últimos 24 meses: os 4 maiores fornecedores recebem 94% do valor, 85% foi dispensa ou inexigibilidade e 90% é curso e capacitação, categoria que no Estado inteiro é 3% do gasto. São três famílias com pista, ou seja, um **padrão do órgão**. Cada fornecedor isolado poderia ter a sua explicação; o órgão explica o resto.
+
+![Três das quatro famílias com pista na janela de 24 meses viram um padrão do órgão; o resultado é a lista de documentos a pedir](/assets/manual/cap30-leitura-de-orgao.svg)
+
+| Palavra | O que quer dizer |
+| --- | --- |
+| Unidade | A sigla antes do " - " no campo unidade do SIGA (SEGOV, SERGB, DRM...) |
+| Universo | Unidades com R$ 10 milhões ou mais em contratos com fornecedor privado nos últimos 24 meses |
+| Concentração | Parte do valor que vai para os 4 maiores fornecedores da unidade |
+| Modalidade | Parte do valor em dispensa e inexigibilidade, e fornecedores com 3 ou mais inexigibilidades em 365 dias na unidade |
+| Fornecedores | Parte do valor contratado com fornecedores que a leitura por empresa já classifica como padrão |
+| Finalidade | Categoria de objeto (curso, evento, obra...) que pesa na unidade 10 vezes ou mais o que pesa no Estado e soma 20% ou mais do gasto da unidade |
+| Corte | O valor a partir do qual a unidade está entre as 10% mais altas; é recalculado a cada execução e gravado |
+
+**Roteiro em 4 passos.** (1) Em **Alertas de contratação**, abra **Órgãos com padrão**. (2) Na página do órgão, leia a **Leitura do órgão**: para cada pista, o fato com o número, a raridade ("N de M unidades"), a explicação inocente mais provável e o documento que decide. (3) Confira os fornecedores da unidade em padrão, com o link da ficha de cada um. (4) Use a **minuta de LAI do órgão** para pedir os documentos, e olhe o relatório do mês para ver se o órgão virou apuração pública.
+
+**Regras exatas (RF-ORG-1 a RF-ORG-5, AD-ORG-1; `docs/indicios/metodo.md`, seção 8; `Leitura::orgaoAvaliar`).** Só entram contratos do SIGA com fornecedor privado, a mesma regra da leitura por empresa (fora o ente público, o estatal e o serviço regulado), na janela de 24 meses móveis até a data do cálculo. Uma unidade é **pista** em concentração, contratação direta e fornecedores em padrão quando o sinal dela está entre os 10% mais altos do universo (o corte é o valor da unidade na posição de 10% do universo, arredondado para cima; quem tem zero nunca é pista); na série de inexigibilidade, quando há fornecedor com 3 ou mais contratos em 365 dias e o número está entre os 10% mais altos; finalidade é pista quando a regra própria vale. As famílias são concentração, modalidade (contratação direta ou série), fornecedores e finalidade, e **padrão são pistas de 3 ou mais famílias**. A raridade é mostrada como "N de M unidades (X%)": quantas unidades do universo têm pista naquele sinal. O fornecedor em padrão vale pela data em que o caso dele virou padrão (`caso_historico`). Cada achado traz o roteiro do método (central de compras ou órgão-meio; unidade pequena com um único serviço essencial; programa de governo com fornecedor definido em lei ou convênio; documentos: plano anual de contratações, regimento e finalidade legal, ato de delegação da compra e processos SEI dos maiores contratos), e o vocabulário proibido do método é varrido por teste.
+
+**Histórico e relatórios.** A tabela `orgao_historico` (migração 069) guarda, por unidade, o grau, as famílias com pista, a data em que virou padrão, a primeira data de cada família, a versão das regras e os cortes medidos na última execução. A reconstrução (`tools/leitura_casos.php --reconstruir`, que faz empresa e depois órgão) avalia a janela no fim de cada trimestre desde março de 2021, com os fornecedores que já eram padrão naquela data; o "padrão desde" da unidade é o primeiro trimestre em padrão, e depois disso o cron diário (`--diario`) atualiza a última data sem mudar a primeira. A leitura por órgão roda em processo próprio, depois da leitura por empresa, por causa do limite de 120 segundos de CPU; a fonte (uma leitura do `siga_contrato`) fica em cache e é aquecida por `tools/aquecer_alertas.php orgaos`. O relatório semanal ganhou a seção **Órgãos** (quem virou padrão na semana, quem ganhou uma família e a medida da execução: universo, cortes e quantos em padrão); o mensal, a seção **Órgãos: apurações contra a data do padrão**, com as tomadas de contas especiais e instaurações publicadas no Diário. **Limitação:** o vínculo da apuração com a unidade é o nome do órgão que publicou a matéria, casado com a sigla do SIGA pelo nome por extenso, e pode não ser a unidade apurada; sindicâncias e decisões do TCE-RJ não têm vínculo por unidade nos dados e ficam de fora. Medida em produção: ainda não feita na data deste texto; a primeira execução registra o número de órgãos em padrão e os cortes no relatório semanal, e a medida de 15/12/2026 (85 unidades; SERGB e DRM com as quatro famílias) está em `metodo.md`.
 
 ## Apêndice A. Tabela-resumo dos pesos
 

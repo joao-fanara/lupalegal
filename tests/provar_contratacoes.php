@@ -2422,6 +2422,73 @@ $M->exec("DELETE FROM caso_historico WHERE raiz LIKE '7800%'"); $M->exec("DELETE
 $M->exec("DELETE FROM pncp_contrato WHERE numero_controle = 'lm-1'"); $M->exec("DELETE FROM siga_item WHERE contratacao = 'LM1'"); $M->exec("DELETE FROM empresa_socio WHERE raiz = '78000001'");
 $M->exec("DELETE FROM atos WHERE id = 'lm-ato'"); $M->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7800%'"); $M->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7800%'");
 Leitura::base(true);
+// Leitura por órgão (RF-ORG-1 a RF-ORG-5, metodo.md seção 8): unidades ZT01 a ZT12 (fornecedores 7900xxxx). ZT01 tem os quatro sinais extremos (concentração, contratação direta com série
+// de inexigibilidade, fornecedores em padrão e curso e capacitação atípico) e um ente público como fornecedor de R$ 50 milhões, que não entra na conta; ZT02 só tem concentração alta;
+// ZT03 a ZT12 são comuns (cinco fornecedores de R$ 2,2 milhões cada, em pregão), com um pouco de dispensa em ZT03 e dois fornecedores em padrão em ZT04.
+$ZN = 0;
+$zt = static function (string $unid, string $raiz, string $data, float $valor, string $tipo, string $obj) use ($M, &$ZN): void {
+    $M->prepare("INSERT INTO siga_contrato (codigo,contratacao,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total,tipo_aquisicao,objeto) VALUES (?,?,?,?,?,?,?,'Ativo',?,?,?,?)")
+        ->execute([99000 + ++$ZN, 'ZT' . $ZN, '93' . str_pad((string)$ZN, 6, '0', STR_PAD_LEFT), $unid . ' - Unidade de teste ' . $unid, 'FORNECEDOR ' . $raiz, 'fornecedor ' . $raiz, $raiz . '000100', $data, $valor, $tipo, $obj]);
+};
+foreach (array_merge(range(1, 5), range(11, 12), range(21, 25), range(31, 32), [90]) as $i) {
+    $r = '79' . str_pad((string)$i, 6, '0', STR_PAD_LEFT);
+    $M->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,razao_social,porte,capital_social) VALUES (?,'2010-01-01','Ativa','RJ','2026-10',?,?,'05',10000)")->execute([$r, $i === 90 ? '1015' : '2062', 'ORGAO TESTE ' . $i]);
+}
+$curso = 'Curso de capacitação de servidores';
+$zt('ZT01', '79000001', '2026-02-10', 4000000, 'Dispensa - Especial', $curso);
+foreach (['2026-02-10', '2026-02-20', '2026-03-01'] as $d) { $zt('ZT01', '79000002', $d, 1000000, 'Inexigibilidade', $curso); }
+$zt('ZT01', '79000003', '2026-02-12', 2000000, 'Dispensa - Especial', $curso);
+$zt('ZT01', '79000004', '2026-02-15', 1500000, 'Inexigibilidade', 'Serviço técnico especializado');
+$zt('ZT01', '79000005', '2026-02-16', 500000, 'Pregão', 'Serviço técnico especializado');
+$zt('ZT01', '79000090', '2026-02-16', 50000000, 'Pregão', 'Serviço público');
+$zt('ZT02', '79000011', '2026-03-05', 6000000, 'Pregão', 'Material de consumo'); $zt('ZT02', '79000012', '2026-03-05', 5000000, 'Pregão', 'Material de consumo');
+for ($u = 3; $u <= 12; $u++) {
+    $un = 'ZT' . str_pad((string)$u, 2, '0', STR_PAD_LEFT);
+    foreach ($u === 4 ? [31, 32, 21, 22, 23] : range(21, 25) as $k) { $zt($un, '79' . str_pad((string)$k, 6, '0', STR_PAD_LEFT), '2026-03-05', 2200000, $u === 3 && $k === 21 ? 'Dispensa - Especial' : 'Pregão', 'Material de consumo'); }
+}
+$M->exec("DELETE FROM orgao_historico"); $M->exec("DELETE FROM caso_historico WHERE raiz LIKE '7900%'");
+$M->exec("INSERT INTO caso_historico (raiz,grau,familias,padrao_desde,primeira,ultima,versao) VALUES ('79000001','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2026-12-15','x'),('79000003','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2026-12-15','x'),"
+    . "('79000031','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2026-12-15','x'),('79000032','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2026-12-15','x')");
+$of = Leitura::orgaoFonte(true);
+$ofZ = array_values(array_filter($of['linhas'], static fn ($l) => str_starts_with((string)$l[0], 'ZT')));
+checa('órgão: a fonte lê a sigla antes do " - " e deixa de fora o ente público (natureza 1015), com o nome por extenso', [count(array_filter($ofZ, static fn ($l) => $l[1] === '79000090')), count($ofZ), $of['nomes']['ZT01'] ?? null], [0, 59, 'Unidade de teste ZT01']);
+$pz = Leitura::orgaoPadroes();
+$ev = Leitura::orgaoAvaliar($ofZ, $pz, '2026-12-15', $of['nomes']);
+$z1 = $ev['unidades']['ZT01']; $z2 = $ev['unidades']['ZT02'];
+sort($z1['familias']);
+checa('órgão: universo de 12 unidades; o ente público de R$ 50 milhões não entra no total de ZT01 (R$ 11 milhões) nem entre os maiores', [$ev['universo'], $z1['total'], in_array('79000090', array_column($z1['maiores'], 0), true)], [12, 11000000.0, false]);
+checa('órgão: ZT01 (os quatro sinais extremos) vira padrão com as quatro famílias', [$z1['grau'], $z1['familias']], ['padrao', ['concentração', 'finalidade', 'fornecedores', 'modalidade']]);
+checa('órgão: ZT02, com concentração alta e comum nos outros sinais, não vira padrão (uma família)', [$z2['grau'], $z2['familias']], ['pista', ['concentração']]);
+checa('órgão: unidades comuns sem pista e a raridade "N de M unidades" (concentração em 2 de 12)', [$ev['unidades']['ZT05']['grau'], $ev['unidades']['ZT05']['familias'], array_column($z1['achados'], 'raridade', 'id')['org_concentracao']], ['anotacao', [], [2, 12, 16.67]]);
+$cz = $ev['cortes'];
+$zt('ZT13', '79000011', '2026-03-05', 11000000, 'Pregão', 'Material de consumo');
+$ofX = array_values(array_filter(Leitura::orgaoFonte(true)['linhas'], static fn ($l) => str_starts_with((string)$l[0], 'ZT')));
+$ev2 = Leitura::orgaoAvaliar($ofX, $pz, '2026-12-15');
+checa('órgão: o corte dos 10% é recalculado com os dados (uma unidade nova com 100% de concentração sobe o corte e tira a pista de ZT01)', [$ev2['universo'], $ev2['cortes']['concentracao'] > $cz['concentracao'], in_array('concentração', $ev2['unidades']['ZT01']['familias'], true), $ev2['unidades']['ZT01']['grau']], [13, true, false, 'padrao']);
+$M->exec("DELETE FROM siga_contrato WHERE unidade LIKE 'ZT13 %'");
+// Histórico: a reconstrução avalia o fim de cada trimestre (os contratos são de fevereiro e março de 2026, os padrões de empresa valem desde janeiro); o diário mantém a primeira e o padrão desde.
+$r0 = Leitura::orgaoReconstruir('2026-12-15');
+$h = Banco::um("SELECT * FROM orgao_historico WHERE sigla = 'ZT01'");
+checa('órgão: a reconstrução grava ZT01 em padrão desde o primeiro fim de trimestre com os contratos (31/03/2026), marcada como reconstruída, com os cortes em JSON',
+    [$h['grau'], $h['padrao_desde'], (int)$h['reconstruido'], $h['primeira'], json_decode((string)$h['cortes'], true)['universo'] >= 12, $h['versao_regras'] === Leitura::versao(), $r0['trimestres']], ['padrao', '2026-03-31', 1, '2026-03-31', true, true, 23]);
+$M->exec("UPDATE orgao_historico SET primeira = '2000-01-01' WHERE sigla = 'ZT01'");
+Leitura::orgaoReconstruir('2026-12-15', true);
+checa('órgão: --refazer apaga as linhas reconstruídas e as regrava (a data adulterada volta)', Banco::valor("SELECT primeira FROM orgao_historico WHERE sigla = 'ZT01'"), '2026-03-31');
+$M->exec("UPDATE orgao_historico SET padrao_desde = '2026-03-31' WHERE sigla = 'ZT02'");
+$d1 = Leitura::orgaoDiario('2026-12-16');
+$h = Banco::um("SELECT * FROM orgao_historico WHERE sigla = 'ZT01'");
+$fd = json_decode((string)$h['familias_desde'], true);
+checa('órgão: o diário mantém o padrão desde e a primeira família, a última vira a data da execução e o universo vem na medida', [$h['padrao_desde'], $h['ultima'], $fd['finalidade'], $d1['universo'] >= 12, $d1['padroes'] >= 1], ['2026-03-31', '2026-12-16', '2026-03-31', true, true]);
+$cs = Leitura::orgaoCaso('ZT01');
+checa('órgão: o caso traz a leitura de hoje e a data do padrão do histórico; unidade fora do universo não tem caso', [$cs['grau'], $cs['padrao_desde'], $cs['sigla'], Leitura::orgaoCaso('ZT99'), Leitura::orgaoPorChave('zt01')['sigla']], ['padrao', '2026-03-31', 'ZT01', null, 'ZT01']);
+checa('órgão: a lista de alertas traz ZT01 em padrão com o nome; ZT02 (uma família) fica fora', [in_array('ZT01', array_column(Leitura::orgaosComPadrao(), 'sigla'), true), in_array('ZT02', array_column(Leitura::orgaosComPadrao(), 'sigla'), true), array_column(Leitura::orgaosComPadrao(), 'nome', 'sigla')['ZT01'] ?? null], [true, false, 'Unidade de teste ZT01']);
+$linhasOrg = array_map(static fn ($x) => ['familias_desde' => json_decode((string)$x['familias_desde'], true), 'cortes' => json_decode((string)$x['cortes'], true)] + $x,
+    Banco::todos('SELECT sigla, nome, grau, familias, padrao_desde, familias_desde, cortes FROM orgao_historico WHERE ultima = (SELECT MAX(ultima) FROM orgao_historico)'));
+$sOrg = Leitura::montarSemanalOrgaos($linhasOrg, '2026-03-30', '2026-04-05');
+checa('órgão: o semanal de 30/03 a 05/04/2026 lista ZT01 como padrão novo e traz a medida (universo e cortes)', [in_array('ZT01', array_column($sOrg['padroes_novos'], 'sigla'), true), $sOrg['medida']['universo'] >= 12, isset($sOrg['medida']['cortes']['concentracao'])], [true, true, true]);
+$M->exec("DELETE FROM orgao_historico"); $M->exec("DELETE FROM caso_historico WHERE raiz LIKE '7900%'");
+$M->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7900%'"); $M->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7900%'");
+Leitura::orgaoFonte(true); Leitura::orgaoBase(true);
 // As fixtures das calibragens (ids 'cb-*', raízes 7200xxxx) saem do banco, que provar_painel_http.php e provar_contratacoes_http.php reaproveitam:
 // os contratos delas ficam na Saúde (atoPasta) e tiravam a pasta da "amostra pequena" do painel (achado em 27/11/2026).
 foreach (['contratacao_empresa', 'contratacao_instrumento', 'ato_corpo'] as $tb) { Banco::pdo()->exec("DELETE FROM $tb WHERE ato_id LIKE 'cb-%'"); }

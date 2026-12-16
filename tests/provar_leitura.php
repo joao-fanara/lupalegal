@@ -128,5 +128,53 @@ $checa('falha: o próximo relatório mostra a falha anterior e a limpa', [count(
 $checa('lista e leitura: só nomes válidos, do mais novo para o mais antigo', [array_keys(Leitura::listarRelatorios($dir)), Leitura::lerRelatorio('../x', $dir)] === [['semanal-2026-W10', 'semanal-2026-W09'], null]);
 array_map('unlink', glob($dir . '/*')); rmdir($dir);
 
+// 10. Leitura por órgão (RF-ORG, metodo.md seção 8), pura: 12 unidades. ZT01 tem os quatro sinais extremos; ZT02 só concentração; as outras são comuns.
+$L = [];
+$lin = static function (string $u, string $raiz, string $d, float $v, int $mod = 0, string $c = '', int $n = 1) use (&$L): void { $L[] = [$u, $raiz, $d, $v, $mod, $c, $n]; };
+$cur = 'curso/capacitação';
+$lin('ZT01', 'f1', '2026-03-10', 4e6, 1, $cur); foreach (['2026-02-10', '2026-02-20', '2026-03-01'] as $d) { $lin('ZT01', 'f2', $d, 1e6, 2, $cur); }
+$lin('ZT01', 'f3', '2026-03-12', 2e6, 1, $cur); $lin('ZT01', 'f4', '2026-03-15', 1.5e6, 2); $lin('ZT01', 'f5', '2026-03-16', 0.5e6);
+$lin('ZT02', 'g1', '2026-03-05', 6e6); $lin('ZT02', 'g2', '2026-03-05', 5e6);
+for ($u = 3; $u <= 12; $u++) { foreach ($u === 4 ? ['h1', 'h2', 'p1', 'p2', 'p3'] : ['p1', 'p2', 'p3', 'p4', 'p5'] as $k) { $lin(sprintf('ZT%02d', $u), $k, '2026-03-05', 2.2e6, $u === 3 && $k === 'p1' ? 1 : 0); } }
+$pad = ['f1' => '2026-01-01', 'f3' => '2026-01-01', 'h1' => '2026-01-01', 'h2' => '2026-01-01'];
+$o = Leitura::orgaoAvaliar($L, $pad, '2026-12-15', ['ZT01' => 'Unidade de teste']);
+$z1 = $o['unidades']['ZT01']; sort($z1['familias']);
+$checa('órgão: universo de 12 unidades (R$ 10 milhões ou mais) e o corte dos 10% pega as 2 mais altas', $o['universo'] === 12 && abs($o['cortes']['concentracao'] - 10.5 / 11) < 1e-9 && abs($o['cortes']['fornecedores'] - 0.4) < 1e-9);
+$checa('órgão: unidade com os quatro sinais extremos vira padrão com as quatro famílias', $z1['grau'] === 'padrao' && $z1['familias'] === ['concentração', 'finalidade', 'fornecedores', 'modalidade']);
+$checa('órgão: concentração alta e comum nos outros sinais não é padrão', $o['unidades']['ZT02']['grau'] === 'pista' && $o['unidades']['ZT02']['familias'] === ['concentração']);
+$checa('órgão: unidade comum fica sem pista; contratação direta de 20% e fornecedores em padrão de 40% são pistas de uma família só', [$o['unidades']['ZT05']['grau'], $o['unidades']['ZT03']['familias'], $o['unidades']['ZT04']['familias']] === ['anotacao', ['modalidade'], ['fornecedores']]);
+$checa('órgão: série de inexigibilidade só em ZT01 (3 contratos em 365 dias do mesmo fornecedor); o corte 0 não torna pista quem tem 0', [$o['taxas']['org_serie'], $o['cortes']['serie'], isset(array_column($o['unidades']['ZT05']['achados'], null, 'id')['org_serie'])] === [1, 0.0, false]);
+$checa('órgão: finalidade pede 10 vezes a parte do Estado e 20% do gasto (curso: 81,8% da unidade contra 6,8% do Estado)', [$o['taxas']['org_finalidade'], array_column($z1['achados'], 'grau', 'id')['org_finalidade']] === [1, 'pista']);
+$ra = array_column($z1['achados'], 'raridade', 'id');
+$checa('órgão: raridade em "N de M unidades" por sinal (concentração 2 de 12, série 1 de 12)', $ra['org_concentracao'] === [2, 12, 16.67] && $ra['org_serie'] === [1, 12, 8.33]);
+$checa('órgão: fornecedor em padrão só vale a partir da data em que o caso virou padrão (em 31/05/2026 vale; padrão de 01/06/2026 ainda não)',
+    [Leitura::orgaoAvaliar($L, ['f1' => '2026-06-01', 'f3' => '2026-01-01'], '2026-05-31')['unidades']['ZT01']['n_forn_padrao'], Leitura::orgaoAvaliar($L, $pad, '2026-05-31')['unidades']['ZT01']['n_forn_padrao']] === [1, 2]);
+$checa('órgão: a janela é de 24 meses móveis (sem contrato antes dela nem depois da data)', [Leitura::orgaoAvaliar($L, $pad, '2026-01-31')['universo'], Leitura::orgaoAvaliar($L, $pad, '2028-02-09')['universo'], Leitura::orgaoAvaliar($L, $pad, '2028-03-30')['universo']] === [0, 12, 0]);
+$L2 = $L; $lin('ZT13', 'g1', '2026-03-05', 11e6);
+$o2 = Leitura::orgaoAvaliar($L, $pad, '2026-12-15');
+$checa('órgão: o corte é recalculado com os dados (outra unidade com 100% de concentração tira a pista de ZT01 e ele segue padrão com três famílias)',
+    [$o2['universo'], $o2['cortes']['concentracao'], in_array('concentração', $o2['unidades']['ZT01']['familias'], true), $o2['unidades']['ZT01']['grau']] === [13, 1.0, false, 'padrao']);
+$checa('órgão: o ente público não entra na conta porque a fonte só traz fornecedor privado (a linha de outra raiz muda o total, e o total é só o das linhas)', $z1['total'] === 11e6);
+$roteiroOrg = true;
+foreach (array_keys(Leitura::ORG_ACHADOS) as $id) { $r = Leitura::ROTEIRO_ORGAO[$id] ?? []; $roteiroOrg = $roteiroOrg && count($r) === 3 && !in_array('', $r, true) && in_array(Leitura::ORG_ACHADOS[$id][0], Leitura::ORG_FAMILIAS, true); }
+$checa('órgão: todo achado tem família do órgão e roteiro de três partes', $roteiroOrg);
+$achouO = [];
+$textosO = [json_encode(Leitura::ORG_ACHADOS, JSON_UNESCAPED_UNICODE), json_encode(Leitura::ROTEIRO_ORGAO, JSON_UNESCAPED_UNICODE), json_encode($o['unidades'], JSON_UNESCAPED_UNICODE),
+    Leitura::orgaoMinutaLai($z1 + ['de' => $o['de'], 'fim' => $o['fim']]), json_encode(Leitura::montarSemanalOrgaos([], '2026-12-07', '2026-12-13'), JSON_UNESCAPED_UNICODE), json_encode(Leitura::montarMensalOrgaos([], ['por_sigla' => [], 'sem_vinculo' => 0]), JSON_UNESCAPED_UNICODE)];
+foreach ($textosO as $t) { foreach (Leitura::VOCABULARIO_PROIBIDO as $p) { if (stripos($t, $p) !== false) { $achouO[$p] = true; } } }
+$checa('órgão: nenhuma palavra proibida nos achados, roteiros, minuta e relatórios (' . implode(',', array_keys($achouO)) . ')', $achouO === []);
+$mi = Leitura::orgaoMinutaLai($z1 + ['de' => $o['de'], 'fim' => $o['fim']]);
+$checa('órgão: a minuta de LAI traz os documentos (plano anual, regimento, delegação, processos SEI) e nenhum nome de fornecedor', str_contains($mi, 'Lei 12.527/2011') && str_contains($mi, 'Plano anual de contratações') && str_contains($mi, 'processos (SEI)') && !str_contains($mi, 'f1'));
+$linhasO = [['sigla' => 'ZT01', 'nome' => 'Um', 'grau' => 'padrao', 'familias' => 'concentração,modalidade,fornecedores', 'padrao_desde' => '2026-03-31', 'familias_desde' => ['concentração' => '2026-03-31', 'modalidade' => '2026-03-31', 'fornecedores' => '2026-03-31'], 'cortes' => ['universo' => 12]],
+    ['sigla' => 'ZT02', 'nome' => 'Dois', 'grau' => 'padrao', 'familias' => 'concentração,modalidade,fornecedores,finalidade', 'padrao_desde' => '2026-01-31', 'familias_desde' => ['concentração' => '2026-01-31', 'modalidade' => '2026-01-31', 'fornecedores' => '2026-01-31', 'finalidade' => '2026-04-02'], 'cortes' => ['universo' => 12]],
+    ['sigla' => 'ZT03', 'nome' => '', 'grau' => 'pista', 'familias' => 'concentração', 'padrao_desde' => null, 'familias_desde' => ['concentração' => '2026-04-01'], 'cortes' => ['universo' => 12]]];
+$so = Leitura::montarSemanalOrgaos($linhasO, '2026-03-30', '2026-04-05');
+$checa('órgão semanal: ZT01 virou padrão na semana, ZT02 ganhou a família finalidade, ZT03 (pista) não aparece, total de 2 padrões e a medida da execução',
+    [array_column($so['padroes_novos'], 'sigla'), array_column($so['ganharam_familia'], 'familia_nova', 'sigla'), $so['total_de_padroes'], $so['medida']] === [['ZT01'], ['ZT02' => 'finalidade'], 2, ['universo' => 12]]);
+$mo = Leitura::montarMensalOrgaos(['ZT01' => '2026-03-31', 'ZT02' => '2026-05-01'], ['por_sigla' => ['ZT01' => ['2026-02-01', '2026-06-10'], 'ZT02' => ['2026-04-01'], 'XX' => ['2026-01-01']], 'sem_vinculo' => 3]);
+$checa('órgão mensal: apuração depois do padrão com a antecedência em dias; só antes do padrão; unidade com apuração sem padrão; matérias sem vínculo e a limitação registrada',
+    [$mo['padroes_com_apuracao_depois'][0]['antecedencia_dias'], array_column($mo['padroes_so_com_apuracao_antes'], 'sigla'), $mo['unidades_com_apuracao_sem_padrao'], $mo['apuracoes_sem_vinculo_com_unidade'], str_contains($mo['limitacao'], 'Sindicâncias')] === [71, ['ZT02'], 1, 3, true]);
+$checa('órgão: série de 365 dias (3 datas) e corte do k-ésimo maior', [Leitura::temSerie(['2026-01-01', '2026-06-01', '2026-12-31']), Leitura::temSerie(['2026-01-01', '2026-06-01', '2027-01-02']), Leitura::corteTop([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), Leitura::corteTop([5, 1])] === [true, false, 10.0, 5.0]);
+
 if ($falhas > 0) { fwrite(STDERR, $falhas . " falha(s)\n"); exit(1); }
 echo "provar_leitura: tudo certo\n";

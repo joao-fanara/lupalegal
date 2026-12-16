@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Leitura do órgão: quatro famílias de sinal no conjunto dos contratos de uma unidade</title>
+  <desc id="d">Exemplo fictício: a Unidade Ômega tem pista em concentração (os 4 maiores fornecedores recebem 94% do valor), em modalidade (85% do valor em dispensa e inexigibilidade) e em finalidade (curso e capacitação são 90% do gasto). Três famílias com pista na janela de 24 meses são um padrão do órgão. O resultado é uma lista de documentos a pedir, não uma conclusão.</desc>
+  <rect width="1200" height="560" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Leitura do órgão</text>
+  <text x="40" y="86" font-size="20" fill="#4a646d">Exemplo fictício: a Unidade Ômega, vista no conjunto dos contratos dos últimos 24 meses.</text>
+  <rect x="60" y="130" width="250" height="190" rx="12" fill="#ffffff" stroke="#b4532a" stroke-width="3"/>
+  <text x="185" y="172" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">concentração</text>
+  <text x="185" y="214" font-size="34" font-weight="700" fill="#b4532a" text-anchor="middle">94%</text>
+  <text x="185" y="248" font-size="18" fill="#4a646d" text-anchor="middle">do valor nos 4 maiores</text>
+  <text x="185" y="272" font-size="18" fill="#4a646d" text-anchor="middle">fornecedores · pista</text>
+  <rect x="340" y="130" width="250" height="190" rx="12" fill="#ffffff" stroke="#b4532a" stroke-width="3"/>
+  <text x="465" y="172" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">modalidade</text>
+  <text x="465" y="214" font-size="34" font-weight="700" fill="#b4532a" text-anchor="middle">85%</text>
+  <text x="465" y="248" font-size="18" fill="#4a646d" text-anchor="middle">do valor em dispensa e</text>
+  <text x="465" y="272" font-size="18" fill="#4a646d" text-anchor="middle">inexigibilidade · pista</text>
+  <rect x="620" y="130" width="250" height="190" rx="12" fill="#ffffff" stroke="#4a646d" stroke-width="2"/>
+  <text x="745" y="172" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">fornecedores</text>
+  <text x="745" y="214" font-size="34" font-weight="700" fill="#4a646d" text-anchor="middle">12%</text>
+  <text x="745" y="248" font-size="18" fill="#4a646d" text-anchor="middle">do valor com fornecedores</text>
+  <text x="745" y="272" font-size="18" fill="#4a646d" text-anchor="middle">em padrão · anotação</text>
+  <rect x="900" y="130" width="250" height="190" rx="12" fill="#ffffff" stroke="#b4532a" stroke-width="3"/>
+  <text x="1025" y="172" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">finalidade</text>
+  <text x="1025" y="214" font-size="34" font-weight="700" fill="#b4532a" text-anchor="middle">90%</text>
+  <text x="1025" y="248" font-size="18" fill="#4a646d" text-anchor="middle">em curso e capacitação,</text>
+  <text x="1025" y="272" font-size="18" fill="#4a646d" text-anchor="middle">categoria atípica · pista</text>
+  <rect x="60" y="370" width="1090" height="150" rx="12" fill="#ffffff" stroke="#b4532a" stroke-width="2"/>
+  <text x="84" y="410" font-size="22" font-weight="700" fill="#b4532a">Pistas de três famílias na janela de 24 meses: padrão do órgão</text>
+  <text x="84" y="446" font-size="20" fill="#17323a">O sistema afirma o fato e o quanto ele é raro entre as unidades. Não afirma irregularidade:</text>
+  <text x="84" y="474" font-size="20" fill="#17323a">o resultado é a lista de documentos a pedir (plano anual de contratações, regimento, ato de delegação</text>
+  <text x="84" y="502" font-size="20" fill="#17323a">e processos dos maiores contratos).</text>
+</svg>

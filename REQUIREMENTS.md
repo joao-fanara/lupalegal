@@ -868,5 +868,7 @@ do padrão.
 RF-ORG-6 (P2) — IA redatora e contraditora para órgão em padrão, com os prompts validados adaptados (o objeto é o órgão; os achados
 incluem o resumo de cada fornecedor em padrão), validação em SERGB, DRM e duas unidades sem padrão antes de ligar no cron semanal.
 
+Implementado em 16/12/2026 (RF-ORG-1 a RF-ORG-5; `app/Leitura.php`, migração 069, `/painel/orgao`, alertas e relatórios); RF-ORG-6 segue pendente. A unidade que não tem pasta de contratos avaliados abre em `/painel/orgao/<sigla em minúsculas>`.
+
 Aceite: SERGB padrão com as quatro famílias; SEGOV e SETRAB sem padrão; a primeira execução registra o número de órgãos em padrão e os
 cortes medidos; nenhuma unidade de ente público como fornecedor entra na conta (fornecedor privado).

@@ -11,9 +11,11 @@ Sem diagrama próprio: o fluxo é uma sequência.
 4. **Contradições.** Valor original do SIGA contra PNCP e contra o extrato do Diário: mais de 1% e de R$ 10 mil [LEI-04].
 5. **Histórico e relatórios.** O diário grava a primeira e a última vez de cada achado; o semanal e o mensal saem do histórico e a falha de uma execução aparece no relatório seguinte [LEI-05].
 
+6. **Leitura por órgão.** A mesma passada sobre as unidades do SIGA: universo de R$ 10 milhões em contratos com fornecedor privado nos últimos 24 meses [LEI-06], pista pelos 10% de unidades mais altas [LEI-07], finalidade pela categoria de objeto atípica [LEI-08], padrão em 3 das 4 famílias [LEI-09] e `padrao_desde` pela reconstrução trimestral desde 2021 [LEI-10]. Código: `Leitura::orgaoAvaliar`, `orgaoDiario`, `orgaoReconstruir`; tela: seção "Leitura do órgão" de `/painel/orgao/<chave>` e "Órgãos com padrão" dos alertas.
+
 | Quando | Comando | Saída |
 |---|---|---|
-| depois do `aquecer_interno.php`, cada um num processo | `php tools/aquecer_alertas.php inexigibilidade`, `fora-do-ramo`, `preco-unidade`, `leitura` | caches das listas e da base da leitura |
-| diário | `php tools/leitura_casos.php --diario` | tabelas `achado_historico` e `caso_historico` |
+| depois do `aquecer_interno.php`, cada um num processo | `php tools/aquecer_alertas.php inexigibilidade`, `fora-do-ramo`, `preco-unidade`, `leitura`, `orgaos` | caches das listas e da base da leitura |
+| diário | `php tools/leitura_casos.php --diario` | tabelas `achado_historico` e `caso_historico` (e, em processo próprio depois delas, `orgao_historico`) |
 | segunda-feira | `php tools/leitura_casos.php --semanal AAAA-Www` | `app/dados/relatorios/semanal-AAAA-Www.json` |
 | dia 1 | `php tools/leitura_casos.php --mensal AAAA-MM` | `app/dados/relatorios/mensal-AAAA-MM.json` |

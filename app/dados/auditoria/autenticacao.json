@@ -27,7 +27,7 @@
  "publicados": {
   "archify/painel-funcoes.html": "81e80b6aa8c517e0d8043739bbc95250df63934eb84f171dd6dadfe58e48bcab",
   "archify/painel-visao-geral.html": "4b3b8791bd65c524132b02b0188c33c76c8dbea592f6c8fdadfe2ff6458cdbc5",
-  "cobertura.json": "47553c74b67ee2174f3434c32f78908065fcd6cadff7ddc1a12ea928dfceafaa",
+  "cobertura.json": "3f728c1a2509cc39d5d5b96506caa2ea89e1c52793f279f210f78a9e185a806d",
   "desenhos.json": "eeba611185f85b4e2f4e27530a32ddc833f8f2a12464d90b67874c12f9ea6bf9",
   "docs/01-acesso.html": "80bef7aa93a9973eb9d4c8922c0c99b67c88dca85fe891e6998eb95712356c11",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
@@ -49,9 +49,9 @@
   "docs/18-medicoes.html": "b26647e1fe197c3f75e8fa499209299dfe13c05fc8f8121c3837ff2847d67896",
   "docs/19-beneficios.html": "0d28b365dd403ad9f2a8897ba6002a868d08afcfa98f6d93aca5a37ea7fa096f",
   "docs/20-inexigibilidade-serie.html": "72e6a50311c8d20d652407526a7b50f525c1d1c6ebe50ee952bb511cefab63c1",
-  "docs/21-leitura-de-caso.html": "e628b54d5f107c73bfbe8dbe325f906fc7c2bca37bf2ade9b547807e028abb68",
-  "docs/leia-me.html": "71706efe1cf09178fbe968339452d6a4d87ace774c458db6a7d63d03969bf45b",
+  "docs/21-leitura-de-caso.html": "266476a288dd421f926ae9394ced581e619df499f3ae83551cfb1c77ee4fb058",
+  "docs/leia-me.html": "253463e976ea7acc6a6e1ae32a84058f6ebc91b7842fa47bea980050e7037118",
   "indice.json": "a01138beac75f2e0006a219716187d99acf5207442f66db9b61511bc721ca8b1",
-  "regras.json": "58f06afd4b77861d09b8bc1d7bc7063d8f5bc93fba0024dc83ab311b98f0621d"
+  "regras.json": "8a528ceeac4a4d2924afe114d8759ce48c1539e4a01f77f9fd4037dd58290a3d"
  }
 }

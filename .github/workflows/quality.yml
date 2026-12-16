@@ -116,7 +116,7 @@ jobs:
           php -l app/PrecoMedicamento.php && php -l app/Views/painel/_preco_medicamento.php && php -l tests/provar_preco_medicamento.php
           php tests/provar_preco_medicamento.php
           php tests/provar_tomadas.php
-          php -l app/Leitura.php && php -l app/Views/_leitura_caso.php && php -l app/Views/painel/relatorios.php && php -l tools/leitura_casos.php && php -l tools/leitura_exportar.php && php -l tools/aquecer_alertas.php && php -l tests/provar_leitura.php
+          php -l app/Leitura.php && php -l app/Views/_leitura_caso.php && php -l app/Views/_leitura_orgao.php && php -l app/Views/painel/relatorios.php && php -l tools/leitura_casos.php && php -l tools/leitura_exportar.php && php -l tools/aquecer_alertas.php && php -l tests/provar_leitura.php
           php tests/provar_leitura.php
           php -l app/Acordos.php && php -l app/Views/acordos.php
           php tests/provar_acordos.php
