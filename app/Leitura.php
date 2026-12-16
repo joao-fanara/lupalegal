@@ -386,12 +386,15 @@ final class Leitura
     /**
      * Fornecedores privados com contrato no SIGA desde 2019 (raiz => true): o universo da leitura por empresa e a regra de "fornecedor privado" da leitura por órgão.
      * Ente público e estatal (natureza 1xxx, 2011, 2038) e serviço regulado (CNAE principal 35-38, 53, 61, 64-66, 84) ficam fora, como na inexigibilidade em série.
+     * Com $semFinsLucrativos (leitura por órgão, decisão de 16/12/2026), entram também fundação privada (3069) e associação privada (3999);
+     * Sistema S (3077), sindicato, condomínio e organização religiosa continuam fora.
      * @return array<string,true>
      */
-    public static function raizesPrivadas(): array
+    public static function raizesPrivadas(bool $semFinsLucrativos = false): array
     {
         $universo = [];
-        foreach (Banco::todos("SELECT DISTINCT LEFT(s.cnpj, 8) AS raiz, r.natureza, r.cnae FROM siga_contrato s JOIN empresa_receita r ON r.raiz = LEFT(s.cnpj, 8) WHERE r.natureza LIKE '2%'"
+        $natureza = $semFinsLucrativos ? "(r.natureza LIKE '2%' OR r.natureza IN ('3069', '3999'))" : "r.natureza LIKE '2%'";
+        foreach (Banco::todos("SELECT DISTINCT LEFT(s.cnpj, 8) AS raiz, r.natureza, r.cnae FROM siga_contrato s JOIN empresa_receita r ON r.raiz = LEFT(s.cnpj, 8) WHERE " . $natureza
             . " AND s.data_contratacao >= '2019-01-01' AND " . Empresas::sigaValido('s.')) as $x) {
             if (!Empresas::rotinaInexigibilidade($x['natureza'] !== null ? (string)$x['natureza'] : null, $x['cnae'] !== null ? (string)$x['cnae'] : null)) { $universo[(string)$x['raiz']] = true; }
         }
@@ -970,7 +973,7 @@ final class Leitura
 
     private static function orgaoFonteCalcular(): array
     {
-        $privadas = self::raizesPrivadas();
+        $privadas = self::raizesPrivadas(true);
         $pdo = Banco::pdo();
         $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
         $agg = []; $nomes = []; $cat = [];

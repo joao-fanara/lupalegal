@@ -2434,7 +2434,10 @@ foreach (array_merge(range(1, 5), range(11, 12), range(21, 25), range(31, 32), [
     $r = '79' . str_pad((string)$i, 6, '0', STR_PAD_LEFT);
     $M->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,razao_social,porte,capital_social) VALUES (?,'2010-01-01','Ativa','RJ','2026-10',?,?,'05',10000)")->execute([$r, $i === 90 ? '1015' : '2062', 'ORGAO TESTE ' . $i]);
 }
+// 16/12/2026: fundação privada (3069) entra na leitura por órgão; Sistema S (3077) não. Unidade ZX01, fora das contas das ZT.
+foreach (['79000013' => '3069', '79000014' => '3077'] as $r => $n) { $M->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,razao_social,porte,capital_social) VALUES (?,'2010-01-01','Ativa','RJ','2026-10',?,?,'05',0)")->execute([$r, $n, 'ORGAO TESTE ' . $r]); }
 $curso = 'Curso de capacitação de servidores';
+$zt('ZX01', '79000013', '2026-02-10', 300000, 'Inexigibilidade', 'Evento'); $zt('ZX01', '79000014', '2026-02-10', 300000, 'Inexigibilidade', 'Curso');
 $zt('ZT01', '79000001', '2026-02-10', 4000000, 'Dispensa - Especial', $curso);
 foreach (['2026-02-10', '2026-02-20', '2026-03-01'] as $d) { $zt('ZT01', '79000002', $d, 1000000, 'Inexigibilidade', $curso); }
 $zt('ZT01', '79000003', '2026-02-12', 2000000, 'Dispensa - Especial', $curso);
@@ -2452,6 +2455,8 @@ $M->exec("INSERT INTO caso_historico (raiz,grau,familias,padrao_desde,primeira,u
 $of = Leitura::orgaoFonte(true);
 $ofZ = array_values(array_filter($of['linhas'], static fn ($l) => str_starts_with((string)$l[0], 'ZT')));
 checa('órgão: a fonte lê a sigla antes do " - " e deixa de fora o ente público (natureza 1015), com o nome por extenso', [count(array_filter($ofZ, static fn ($l) => $l[1] === '79000090')), count($ofZ), $of['nomes']['ZT01'] ?? null], [0, 59, 'Unidade de teste ZT01']);
+checa('órgão: fundação privada (3069) entra na fonte; Sistema S (3077) fica fora; a leitura por empresa continua só com 2xxx',
+    [count(array_filter($of['linhas'], static fn ($l) => $l[1] === '79000013')), count(array_filter($of['linhas'], static fn ($l) => $l[1] === '79000014')), isset(Leitura::raizesPrivadas()['79000013'])], [1, 0, false]);
 $pz = Leitura::orgaoPadroes();
 $ev = Leitura::orgaoAvaliar($ofZ, $pz, '2026-12-15', $of['nomes']);
 $z1 = $ev['unidades']['ZT01']; $z2 = $ev['unidades']['ZT02'];
