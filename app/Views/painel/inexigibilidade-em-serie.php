@@ -25,9 +25,9 @@ $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contrata�
 <nav aria-label="Nesta página"><ul><li><a href="#casos">Casos com padrão (<?= count($casos) ?>)</a></li><li><a href="#orgaos">Órgãos com padrão (<?= count($orgaos) ?>)</a></li><li><a href="#serie">Inexigibilidade em série (<?= count($lista) ?>)</a></li><li><a href="#fora-do-ramo">Contrato fora do ramo principal (<?= count($fora) ?>)</a></li><li><a href="#preco-unidade">Preço por unidade (<?= count($pu['saltos']) ?> saltos, <?= count($pu['iguais']) ?> preços iguais, <?= count($pu['acima_mediana'] ?? []) ?> acima da mediana)</a></li></ul></nav>
 <section class="painel" aria-labelledby="casos">
 <h2 id="casos">Casos com padrão <span class="apoio">(<?= count($casos) ?>)</span></h2>
-<p class="prosa">Fornecedores com pistas raras (10% ou menos dos fornecedores privados com contrato desde 2019) de três ou mais famílias (preço, modalidade, cadastro, rede, tempo e contradição) dentro de
-  24 meses, pelo método de leitura de casos. Do mais recente para o mais antigo. <strong>Indício para verificação, não acusação:</strong> a ficha da empresa mostra cada fato, o quanto ele é raro e o documento que decide.
+<p class="prosa"><?= e(Leitura::PADRAO_EMPRESA) ?> Do mais recente para o mais antigo. <strong>Indício para verificação, não acusação:</strong> a ficha da empresa mostra cada fato, o quanto ele é raro e o documento que decide.
   Os relatórios semanal e mensal estão em <a href="/painel/relatorios">Relatórios</a>.</p>
+<p class="apoio">Pela regra: pistas raras (10% ou menos dos fornecedores privados com contrato desde 2019) de três ou mais famílias (preço, modalidade, cadastro, rede, tempo e contradição), cada uma valendo até 24 meses depois da última evidência.</p>
 <?php if (!$casos): ?>
   <p>Nenhum caso com padrão no histórico gravado.</p>
 <?php else: ?>
@@ -45,8 +45,8 @@ $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contrata�
 </section>
 <section class="painel" aria-labelledby="orgaos">
 <h2 id="orgaos">Órgãos com padrão <span class="apoio">(<?= count($orgaos) ?>)</span></h2>
-<p class="prosa">Unidades do SIGA com R$ 10 milhões ou mais em contratos com fornecedor privado nos últimos 24 meses e pistas de três ou mais famílias (concentração do valor, modalidade, fornecedores em padrão
-  e categoria de objeto atípica), pelo método de leitura por órgão. <strong>Indício para verificação, não acusação:</strong> a página do órgão mostra cada fato, o quanto ele é raro entre as unidades e o documento que decide.</p>
+<p class="prosa"><?= e(Leitura::PADRAO_ORGAO) ?> <strong>Indício para verificação, não acusação:</strong> a página do órgão mostra cada fato, o quanto ele é raro entre as unidades e o documento que decide.</p>
+<p class="apoio">Pela regra: unidades do SIGA com R$ 10 milhões ou mais em contratos com fornecedor privado nos últimos 24 meses e pistas de três ou mais famílias (concentração do valor, modalidade, fornecedores em padrão e categoria de objeto atípica), cada pista entre as 10% de unidades mais altas.</p>
 <?php if (!$orgaos): ?>
   <p>Nenhum órgão com padrão no histórico gravado.</p>
 <?php else: ?>

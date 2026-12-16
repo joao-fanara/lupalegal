@@ -104,6 +104,9 @@ final class Leitura
 
     /** Aviso fixo da ficha de caso. */
     public const AVISO = 'Indício para verificação, não acusação. O sistema afirma o fato e o quanto ele é raro; não afirma irregularidade.';
+    /** "Padrão" em palavras simples, para as telas (16/12/2026: o termo do método não se explica sozinho). */
+    public const PADRAO_EMPRESA = 'Em palavras simples: cada sinal sozinho (um preço fora da curva, contratações seguidas sem licitação, um cadastro que não combina com o contrato) costuma ter explicação comum e fica como pista. Padrão é quando sinais de três tipos diferentes aparecem na mesma empresa em até 24 meses um do outro, o que acontece com poucas empresas e por isso merece conferência. Anotação é um fato registrado que não é raro.';
+    public const PADRAO_ORGAO = 'Em palavras simples: cada sinal sozinho (gasto concentrado em poucos fornecedores, muita compra sem licitação, fornecedores já em padrão, compra fora do comum para a unidade) costuma ter explicação e fica como pista. Padrão é quando sinais de três tipos diferentes aparecem na mesma unidade nos últimos 24 meses, o que acontece com poucas unidades e por isso merece conferência.';
 
     /** Pasta dos relatórios em JSON. */
     public static function pastaRelatorios(): string

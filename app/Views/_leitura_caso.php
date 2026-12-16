@@ -40,6 +40,7 @@ $rotuloIA = static fn (array $x): string => 'gerado por IA, conferido automatica
 <p><strong>Grau do caso:</strong> <?= e($graus[$leitura['grau']] ?? $leitura['grau']) ?>.
 <?php if ($leitura['familias']): ?> <strong>Famílias com pista:</strong> <?= e(implode(', ', $leitura['familias'])) ?>.<?php endif; ?>
 <?php if ($leitura['padrao_desde']): ?> <strong>Virou padrão em</strong> <?= e(data_br($leitura['padrao_desde'])) ?> (pistas de três ou mais famílias, cada uma valendo até 24 meses depois da última evidência)<?= !empty($leitura['padrao_sem_data']) ? '; data da primeira observação (o fator não tem data na fonte)' : '' ?>.<?php endif; ?></p>
+<p class="prosa"><?= e(Leitura::PADRAO_EMPRESA) ?></p>
 <?php if (!empty($iaTexto['redatora']['conteudo']['frases'])): $r = $iaTexto['redatora']; ?>
   <h3>Resumo <span class="apoio">(<?= $rotuloIA($r) ?>)</span></h3>
   <ul class="lista"><?php foreach ($r['conteudo']['frases'] as $f): ?><li><?= e((string) $f['texto']) ?> <span class="apoio">(achados <?= $citados((array) $f['achados']) ?>)</span></li><?php endforeach; ?></ul>
