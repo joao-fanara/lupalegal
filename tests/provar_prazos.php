@@ -159,11 +159,15 @@ checa('URL do atualizar', Prazos::url($base, ['atualizar' => 1]), '/painel/prazo
 checa('URL da busca', Prazos::url($base, ['q' => 'limpeza']), '/painel/prazos?q=limpeza');
 
 // Cache do dia: o mesmo cálculo, e o `?atualizar=1` não quebra.
+// dados() usa o dia real (o cache é do dia): a prova compara com o cálculo do mesmo dia, e não com contagens que vencem
+// com o calendário (em 16/12/2026 o a8, que vence em 15/12, saiu da janela e a contagem fixa quebrou o CI).
+$diaReal = new DateTimeImmutable('today', new DateTimeZone('America/Sao_Paulo'));
 $dc = Prazos::dados('sistema', true);
-checa('dados: sistema tem dois vencimentos em 30 dias', $dc['resumo']['ate30'], 2);
+checa('dados: sistema igual ao cálculo do dia', $dc['resumo']['ate30'], Prazos::calcular('sistema', $diaReal)['resumo']['ate30']);
 checa('dados: calculado preenchido', preg_match('/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/', $dc['calculado']), 1);
 $dt = Prazos::dados('', true);
-checa('dados: todas as pastas tem três vencimentos em 30 dias', $dt['resumo']['ate30'], 3);
+checa('dados: todas as pastas igual ao cálculo do dia', $dt['resumo']['ate30'], Prazos::calcular('', $diaReal)['resumo']['ate30']);
+checa('dados: todas as pastas tem ao menos as do sistema', $dt['resumo']['ate30'] >= $dc['resumo']['ate30'], true);
 
 // Relatório de auditoria de 07/12/2026.
 // a9: contrato com fim em 20 dias e aditivo publicado depois que prorroga para 180 dias: não vence, sai da tela.
