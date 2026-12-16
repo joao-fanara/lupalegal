@@ -91,6 +91,10 @@ $checa('menu: barra do desktop quebra os itens em linhas dentro de cada grupo',
 $checa('menu: faixa compacta não reintroduz o padding que vazava em 1480 px nem trava a quebra',
     str_contains($compacto, 'padding: .55rem .26rem') && !str_contains($compacto, 'padding-left: .9rem')
     && !str_contains($compacto, 'flex-wrap: nowrap'));
+$sprite = (string) file_get_contents(__DIR__ . '/../public/assets/painel/icones.svg');
+$checa('menu: Benefícios fiscais usa o presente no sprite',
+    str_contains($regraCss($css, '[data-icone="beneficios"]'), '--glifo: 21')
+    && str_contains($sprite, 'id="presente"') && str_contains($sprite, 'viewBox="0 0 528 24"'));
 
 if ($falhas > 0) {
     fwrite(STDERR, $falhas . " falha(s)\n");
