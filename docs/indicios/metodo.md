@@ -123,6 +123,14 @@ curso e capacitação) e o Departamento de Recursos Minerais (DRM), ambas com as
 meio: a SEGOV só é alta em curso (20%) e em fornecedores em padrão (38%). A janela de 24 meses e a categoria atípica geral (em vez do
 "curso" usado na medida) podem mudar esse resultado: a primeira execução mede de novo e o número entra no relatório.
 
+Primeira execução (16/12/2026, 24 meses): com fornecedor de natureza empresa (2xxx), 68 unidades e três em padrão (SERGB, FAPERJ e
+PESAGRO-RIO). Decisão do mesmo dia: o fornecedor privado do órgão inclui fundação privada (3069) e associação privada (3999), que
+recebiam R$ 2,8 bilhões nos 24 meses e escondiam parte das compras de eventos (`casos/faperj-pesagro.md`). Sistema S (3077),
+sindicato, condomínio e organização religiosa continuam fora. A leitura por empresa não muda. Remedida: 72 unidades, só a SERGB em
+padrão. FAPERJ e PESAGRO voltam a pista (contratação direta e finalidade): a parte paga a fornecedor em padrão caiu para 36% e 30%,
+abaixo do corte de 53%. **Assimetria conhecida:** fundação e associação entram no denominador do sinal "fornecedores", mas nunca
+no numerador, porque a leitura por empresa não as avalia. Estendê-la a elas é uma decisão em aberto.
+
 O que muda para o órgão: as explicações legítimas são de natureza diferente (unidade pequena com um único serviço essencial;
 órgão-meio que compra para outros, como centrais de compra; programa de governo com fornecedor único por lei) e o documento que
 decide é do órgão (plano anual de contratações, regimento e finalidade legal, ato que delega a compra). A IA redatora e a
