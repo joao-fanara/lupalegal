@@ -141,7 +141,6 @@ class PipelineTest(TestCase):
                 "doerj_siga_licitacoes.py",
                 "doerj_siga_lances.py",
                 "doerj_confirmar_cnpj.py",
-                "doerj_beneficios.py",
                 "doerj_cgu.py",
                 "doerj_responsabilizacao.py",
                 "doerj_tcerj.py",
@@ -202,7 +201,6 @@ class PipelineTest(TestCase):
         # A confirmação de CNPJ grava (--aplicar) e vem logo depois do SIGA, que ela consulta.
         self.assertEqual(comandos["doerj_confirmar_cnpj.py"], ["--aplicar"])
         # Benefícios fiscais: baixa e carga das duas fontes, depois da confirmação de CNPJ.
-        self.assertEqual(comandos["doerj_beneficios.py"], ["--trabalho", str(contexto.trabalho / "beneficios")])
         # A capa de cada PDF da janela, gravando quem comandava cada pasta.
         self.assertEqual(comandos["doerj_titulares.py"][-1], "--gravar")
         # A entidade dos cargos (filtro "SECTI" da busca) também só da janela.

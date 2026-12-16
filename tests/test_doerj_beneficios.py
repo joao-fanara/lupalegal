@@ -1,57 +1,40 @@
 import io
-import subprocess
 import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from tools import doerj_beneficios as b
+from tools import doerj_beneficios as beneficios
 
 
 class BeneficiosCronTest(unittest.TestCase):
-    def test_baixa_e_carrega_as_duas_fontes(self):
-        with TemporaryDirectory() as tmp:
-            chamadas = []
+    def test_rejeita_fotografias_vazias_conflitantes_ou_truncadas(self):
+        anteriores = {str(n) for n in range(10)}
+        casos = ([], [{"chave": "0", "nome": "A"}, {"chave": "0", "nome": "B"}], [{"chave": str(n)} for n in range(8)])
+        for linhas in casos:
+            with self.subTest(linhas=linhas), self.assertRaises(ValueError):
+                beneficios.conferir_fotografia(linhas, anteriores)
 
-            def run(cmd, check):
-                chamadas.append(cmd)
+    def test_consolida_repeticoes_identicas(self):
+        linha = {"chave": "0", "nome": "A"}
+        self.assertEqual(beneficios.conferir_fotografia([linha, linha.copy()], {"0"}), [linha])
 
-            with patch.object(b.subprocess, "run", side_effect=run):
-                self.assertEqual(b.main(["--trabalho", tmp]), 0)
+    def test_permite_alteracao_de_dez_por_cento(self):
+        anteriores = {str(n) for n in range(10)}
+        beneficios.conferir_fotografia([{"chave": str(n)} for n in range(1, 11)], anteriores)
 
-            nomes = [Path(c[1]).name for c in chamadas]
-            self.assertEqual(nomes, [
-                "sefaz_beneficios.py", "sefaz_beneficios.py",
-                "codin_cppde.py", "codin_cppde.py",
-            ])
-            self.assertEqual([c[2] for c in chamadas], ["--baixar", "--carregar", "--baixar", "--carregar"])
-            self.assertEqual([Path(c[3]).name for c in chamadas],
-                             ["sefaz-beneficios.json", "sefaz-beneficios.json", "cppde.xlsx", "cppde.xlsx"])
+    def test_processa_outra_fonte_e_sinaliza_falha(self):
+        with TemporaryDirectory() as pasta:
+            with patch.object(beneficios, "atualizar", side_effect=[ValueError("teste"), None]) as atualizar:
+                with redirect_stderr(io.StringIO()) as erro:
+                    self.assertEqual(beneficios.main(["--trabalho", pasta, "--verificar"]), 1)
+                self.assertIn("Dados anteriores preservados", erro.getvalue())
+                self.assertEqual([chamada.args for chamada in atualizar.call_args_list],
+                                 [("sefaz", Path(pasta), True, None), ("codin", Path(pasta), True, None)])
 
-    def test_falha_em_uma_fonte_nao_impede_a_outra(self):
-        with TemporaryDirectory() as tmp:
-            chamadas = []
-
-            def run(cmd, check):
-                if Path(cmd[1]).name == "sefaz_beneficios.py":
-                    raise subprocess.CalledProcessError(1, cmd)
-                chamadas.append(cmd)
-
-            erro = io.StringIO()
-            with patch.object(b.subprocess, "run", side_effect=run), redirect_stderr(erro):
-                self.assertEqual(b.main(["--trabalho", tmp]), 0)
-
-            self.assertEqual([Path(c[1]).name for c in chamadas], ["codin_cppde.py", "codin_cppde.py"])
-            self.assertIn("sefaz_beneficios.py falhou", erro.getvalue())
-
-    def test_cria_a_pasta_de_trabalho(self):
-        with TemporaryDirectory() as tmp:
-            destino = Path(tmp) / "beneficios"
-            with patch.object(b.subprocess, "run", side_effect=lambda cmd, check: None):
-                self.assertEqual(b.main(["--trabalho", str(destino)]), 0)
-            self.assertTrue(destino.is_dir())
-
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_executa_so_a_fonte_escolhida(self):
+        with TemporaryDirectory() as pasta:
+            with patch.object(beneficios, "atualizar") as atualizar:
+                self.assertEqual(beneficios.main(["--trabalho", pasta, "--fonte", "codin"]), 0)
+                atualizar.assert_called_once_with("codin", Path(pasta), False, None)

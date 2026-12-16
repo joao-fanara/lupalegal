@@ -490,8 +490,6 @@ def rodar_pipeline(
         # texto e dá ao nome sem CNPJ o CNPJ escrito no Diário em outra publicação do mesmo nome (raiz única). Sem isto, as
         # publicações novas voltavam a separar a mesma empresa em duas fichas, como os Correios.
         ("doerj_confirmar_cnpj.py", ["--aplicar"]),
-        # Benefícios fiscais (SEFAZ-RJ e CODIN): baixa e carga diária; falha de uma fonte mantém os dados anteriores.
-        ("doerj_beneficios.py", ["--trabalho", str(contexto.trabalho / "beneficios")]),
         # CGU: sanções federais (CEIS e CNEP) da lista mais recente. Mesma regra: se falhar, ficam as anteriores.
         ("doerj_cgu.py", ["--carregar", "--trabalho", contexto.trabalho / "cgu"]),
         # Responsabilização de empresas (Lei 12.846), rótulo de fraude do teste retroativo (09/12/2026): atos do Diário todo dia.

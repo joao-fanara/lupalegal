@@ -872,3 +872,7 @@ Implementado em 16/12/2026 (RF-ORG-1 a RF-ORG-5; `app/Leitura.php`, migração 0
 
 Aceite: SERGB padrão com as quatro famílias; SEGOV e SETRAB sem padrão; a primeira execução registra o número de órgãos em padrão e os
 cortes medidos; nenhuma unidade de ente público como fornecedor entra na conta (fornecedor privado).
+
+## Atualização semanal dos benefícios — 16/12/2026
+
+RF-BEN-8 (P1, em execução). Atualização semanal com validação de cada fonte e preservação da base em caso de coleta incompleta.
