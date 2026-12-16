@@ -204,19 +204,6 @@ def destino_de(raiz: Path, quando: date, nome: str, ja_vistos: dict[str, int]) -
     return pasta / f"{quando:%Y-%m-%d}-{base}.pdf"
 
 
-def unicos(disponiveis: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    # A listagem do IOERJ já trouxe o mesmo caderno duas vezes, com o mesmo GUID
-    # (14/12/2026, lida em 15/12). Edição extra de verdade tem GUID próprio; o
-    # mesmo GUID repetido não é edição nova e não pode virar "-2".
-    vistos: set[str] = set()
-    saida = []
-    for nome, guid in disponiveis:
-        if guid not in vistos:
-            vistos.add(guid)
-            saida.append((nome, guid))
-    return saida
-
-
 def ja_baixado(caminho: Path) -> bool:
     """Idempotência: o cron repete, e vai repetir."""
     if not caminho.exists() or caminho.stat().st_size < TAMANHO_MINIMO:
@@ -245,7 +232,7 @@ def baixar(
             continue
 
         ja_vistos: dict[str, int] = {}
-        for nome, guid in unicos(disponiveis):
+        for nome, guid in disponiveis:
             # O contador corre por todos os cadernos do dia, e não só pelos
             # escolhidos: assim o sufixo de edição extra não muda conforme o
             # filtro, e --todos e o padrão gravam a Parte I com o mesmo nome.
@@ -332,11 +319,6 @@ def autoteste() -> int:
     assert um.name == "2024-01-15-parte-i-poder-executivo.pdf", um.name
     assert dois.name == "2024-01-15-parte-i-poder-executivo-2.pdf", dois.name
     assert um.parent == raiz / "2024" / "01"
-
-    g1, g2 = "2A225FB1-431C-4E6F-8B85-6A419B3CF443", "814F66B4-8EC7-4498-AD53-C1EA14ACD1A4"
-    parte_i = "Parte I (Poder Executivo)"
-    assert unicos([(parte_i, g1), (parte_i, g1)]) == [(parte_i, g1)]           # o mesmo GUID repetido não vira "-2"
-    assert unicos([(parte_i, g1), (parte_i, g2)]) == [(parte_i, g1), (parte_i, g2)]   # edição extra (GUID próprio) continua
 
     assert len(list(dias(date(2026, 9, 21), date(2026, 9, 23)))) == 3
 
