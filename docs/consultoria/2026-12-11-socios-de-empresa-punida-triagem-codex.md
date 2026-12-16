@@ -87,6 +87,24 @@ São 15 atos distintos, porque um impedimento também está como "Outros", de 12
 
 **Divergência de CNPJ, conferida: erro do Diário, não do SIGA.** A multa de 2024 da fornecedora de alimentos (SIGA 42364) traz na decisão publicada o CNPJ 09.060.537/0001-11. Na Receita, esse CNPJ é de **outra fornecedora da Polícia Militar** (terceirização, em recuperação judicial), punida pela mesma secretaria em março e abril de 2024 (SIGA 41606, 42347 e outros). Mas a portaria que abriu esse processo (06/09/2023) e a própria decisão nomeiam a fornecedora de alimentos e o contrato dela (096/2022). O CNPJ foi trocado no despacho publicado, e o SIGA atribuiu à empresa certa. As outras duas decisões dela na janela (SIGA 41666 e 41903, 15/04/2024) trazem o CNPJ correto, 01.920.177/0001-79. **Nada muda na contagem.**
 
+## Os 16 processos inconclusivos, fechados (16/12/2026)
+
+A classificação por processo deixou 16 processos inconclusivos. Uma primeira leitura no SEI público e no SIGA (feita pelo Dot) e depois o texto integral do DOERJ (baixado com `tools/doerj_download.py`), o Diário da Defensoria nº 094/2023 e a CSV de sanções do SIGA de 16/12/2026 resolveram a pergunta de extensão e reduziram a dúvida de deduplicação. O relatório por processo fica fora do repositório (`Documents/Codex/2026-12-11/.../outputs/auditoria-r3-16-processos.md`).
+
+- **Extensão: 0 de 16.** Todos são conduta própria. Nenhum ato fala em sócio, sucessão ou desconsideração. Com isso, os 45 processos dos atos de A passam a 45 de conduta própria.
+- **Episódios: entre 14 e 17.** São 11 individualizados e 3 pares em que ainda não se sabe se os atos tratam de um fato ou de dois:
+  - Telefonia na Polícia Penal: a mesma multa aparece em processos diferentes porque é o teto de 5% do contrato, aplicado por processo. Um terceiro processo, fora dos 16, foi decidido no mesmo despacho e com o mesmo valor. Recurso e republicação estão descartados.
+  - Telefonia na Casa Civil: o contrato tem duas decisões de aplicação, de 2024 e 2025, e a segunda não faz remissão à primeira.
+  - Facilities no DEGASE: os dois processos tiveram recursos próprios. A CSV os registra em contratos diferentes, mas o texto das duas fichas cita o mesmo contrato.
+- **Resolvidos nesta rodada:**
+  - A decisão da Defensoria de 25/05/2023 julgou o recurso: manteve a advertência e reduziu a multa para 2%. É um episódio.
+  - Os dois processos da fornecedora de alimentos da Polícia Penal são de contratos diferentes.
+  - A multa da operadora na Casa Civil foi publicada com o número do processo de contratação.
+  - O extrato de 15/12/2022, que cita um processo da Milano, é outra sanção, contra outra empresa e sobre contrato dela. O número saiu errado; não houve extensão.
+- **Erros de fonte achados:** a ficha do SIGA indica a página errada para a multa de 2025 da Casa Civil (25; o ato está na 21), e um despacho publicado traz CNPJ trocado, como já registrado acima. Nenhum muda a contagem.
+
+Para R2, o resultado reforça a leitura anterior. O sinal é de empresas com execução ruim e reincidente, não de punida voltando por outro CNPJ.
+
 ## Proposta: frase de contexto na ficha interna (rascunho, 11/12/2026)
 
 Vale só para a área restrita e não dá pontos (ponto 1). A decisão de usar fica com o usuário, depois do resultado das variantes. O tom segue o dos achados da linha do tempo (`Empresas.php`, "coincidência de datas, a verificar"): só o fato registral, com datas e fonte. Nunca "sucessora", "burla", "herdou" ou "ligada a empresa punida".
