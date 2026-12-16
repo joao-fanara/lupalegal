@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Baixa o quadro de sócios de edições antigas da Receita, já filtrado pelas raízes contratadas.
 
-    python tools/receita_baixar_socios.py PASTA_EDICOES CNPJS.tsv [--cadastro] 2023-05 2023-08 ...
+    python tools/receita_baixar_socios.py PASTA_EDICOES CNPJS.tsv [--cadastro] [--completa] 2023-05 2023-08 ...
     python tools/receita_baixar_socios.py --ultima
 
 `--cadastro` baixa também Estabelecimentos*.zip e Empresas*.zip, filtrados do mesmo jeito (o 1º campo é a raiz nos três).
@@ -53,7 +53,7 @@ def filtrar(zip_path: Path, raizes: set[str], saida) -> int:
     return n
 
 
-def edicao(pasta: Path, ed: str, raizes: set[str], cadastro: bool = False) -> bool:
+def edicao(pasta: Path, ed: str, raizes: set[str], cadastro: bool = False, completa: bool = False) -> bool:
     """False se a edição está quebrada na origem (algum zip inválido): a parte quebrada é descartada inteira, porque uma
     edição parcial faria todo sócio da parte que falta parecer ter saído. Com `cadastro`, baixa também Estabelecimentos e
     Empresas filtrados (abertura, situação, sede, natureza, razão), com Municipios.zip e Naturezas.zip."""
@@ -63,11 +63,13 @@ def edicao(pasta: Path, ed: str, raizes: set[str], cadastro: bool = False) -> bo
         partes.append(('Estabelecimentos', ['Municipios.zip'], '.estabelecimentos-ok'))
         partes.append(('Empresas', ['Naturezas.zip'], '.empresas-ok'))
     for prefixo, tabelas, marca in partes:
+        if completa:
+            marca += '.completa'
         if (destino / marca).exists():
             print(ed, prefixo, 'já baixado', file=sys.stderr)
             continue
         try:
-            _parte(destino, pasta, ed, raizes, prefixo, tabelas, marca)
+            _parte(destino, pasta, ed, raizes, prefixo, tabelas, marca, completa)
         except zipfile.BadZipFile:
             for p in destino.glob(prefixo + '*.zip'):
                 p.unlink()
@@ -78,7 +80,7 @@ def edicao(pasta: Path, ed: str, raizes: set[str], cadastro: bool = False) -> bo
     return True
 
 
-def _parte(destino: Path, pasta: Path, ed: str, raizes: set[str], prefixo: str, tabelas: list[str], marca: str) -> None:
+def _parte(destino: Path, pasta: Path, ed: str, raizes: set[str], prefixo: str, tabelas: list[str], marca: str, completa: bool = False) -> None:
     destino.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix='receita-', dir=pasta))
     try:
@@ -87,8 +89,8 @@ def _parte(destino: Path, pasta: Path, ed: str, raizes: set[str], prefixo: str, 
             for i in range(10):
                 zp = tmp / f'baixado{i}.zip'
                 if not baixar(f'{BASE}{ed}/{prefixo}{i}.zip', zp):
-                    if i == 0:
-                        raise SystemExit(f'{ed}: {prefixo}0.zip não existe')
+                    if i == 0 or completa:
+                        raise SystemExit(f'{ed}: {prefixo}{i}.zip não existe')
                     break
                 n = filtrar(zp, raizes, saida)
                 total += n
@@ -96,6 +98,8 @@ def _parte(destino: Path, pasta: Path, ed: str, raizes: set[str], prefixo: str, 
                 print(f'{ed} {prefixo}{i}: {n} linhas', file=sys.stderr)
         for t in tabelas:
             if not baixar(f'{BASE}{ed}/{t}', tmp / t):
+                if completa:
+                    raise SystemExit(f'{ed}: {t} não existe')
                 print(ed, 'sem', t, file=sys.stderr)
         for p in tmp.glob('*.zip'):
             p.replace(destino / p.name)
@@ -117,15 +121,16 @@ def main() -> int:
     if sys.argv[1:] == ['--ultima']:
         print(ultima())
         return 0
-    args = [a for a in sys.argv[1:] if a != '--cadastro']
-    cadastro = len(args) != len(sys.argv) - 1
+    args = [a for a in sys.argv[1:] if a not in ('--cadastro', '--completa')]
+    cadastro = '--cadastro' in sys.argv[1:]
+    completa = '--completa' in sys.argv[1:]
     if len(args) < 3:
         sys.exit(__doc__)
     pasta, tsv, eds = Path(args[0]), Path(args[1]), args[2:]
     if not all(re.fullmatch(r'\d{4}-\d{2}', e) for e in eds):
         sys.exit('edições no formato AAAA-MM')
     raizes = {l[:8] for l in tsv.read_text(encoding='utf-8').splitlines() if re.match(r'\d{8}', l)}
-    quebradas = [ed for ed in eds if not edicao(pasta, ed, raizes, cadastro)]
+    quebradas = [ed for ed in eds if not edicao(pasta, ed, raizes, cadastro, completa)]
     if quebradas:
         print('quebradas:', ' '.join(quebradas), file=sys.stderr)
     return 1 if quebradas else 0

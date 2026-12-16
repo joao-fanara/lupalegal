@@ -626,3 +626,5 @@ Implementação (16/12/2026): `Leitura::orgaoFonte` lê uma vez o `siga_contrato
 ## Atualização semanal dos benefícios — 16/12/2026
 
 AD-BEN-8 (P1, implementado). A CODIN roda aos domingos às 6h10 no servidor. A SEFAZ roda às 6h40 no Agendador do Windows, envia o JSON por SSH e usa o mesmo bloqueio no servidor. A validação consolida repetições idênticas e rejeita conflitos de chave. O fluxo diário da coleta do Diário ficou independente.
+
+A rotina semanal da linha do tempo só substitui o histórico após baixar todos os lotes e tabelas auxiliares da competência. A confirmação local da carga só é gravada depois do retorno bem-sucedido do servidor.

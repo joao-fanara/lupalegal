@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'tools'))
@@ -22,6 +23,26 @@ class Filtrar(unittest.TestCase):
             self.assertEqual(b.filtrar(zp, {'12345678'}, saida), 2)
             self.assertEqual(saida.getvalue(), (linhas[0] + linhas[2]).encode('latin-1'))
 
+
+    def test_edicao_completa_nao_aceita_lote_ausente_nem_marcador_antigo(self):
+        with tempfile.TemporaryDirectory() as d:
+            raiz = Path(d)
+            destino = raiz / '2026-12'
+            destino.mkdir()
+            (destino / '.socios-ok').write_text('1', encoding='ascii')
+
+            def baixar(url, arquivo):
+                if url.endswith('/Socios0.zip'):
+                    with zipfile.ZipFile(arquivo, 'w') as z:
+                        z.writestr('socios.csv', b'"12345678";"1"\n')
+                    return True
+                return False
+
+            with patch.object(b, 'baixar', side_effect=baixar):
+                with self.assertRaisesRegex(SystemExit, 'Socios1.zip'):
+                    b.edicao(raiz, '2026-12', {'12345678'}, completa=True)
+            self.assertFalse((destino / '.socios-ok.completa').exists())
+            self.assertFalse((destino / 'Socios0.zip').exists())
 
 if __name__ == '__main__':
     unittest.main()
