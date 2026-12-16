@@ -83,6 +83,31 @@ comparam também com 3xxx, então a taxa de base desses dois sinais muda um pouc
 
 A data em que o fornecedor virou padrão fica registrada. É ela que mede a antecedência em relação à apuração.
 
+**Achado datado pelo fato; sem data só vínculo estrutural** (16/12/2026). Cada achado vale de `desde` a `ate`, tirados do próprio fato, e
+sai da conta 24 meses depois de `ate`. Sem isso, um fato antigo sem data valia "hoje" e fechava padrão com sinais de outra época
+(medido em produção: Angel's, falida, com concentração de 2012; Construir Facilities e CNS, com dispensas de 2015 e 2016; Hydra, aberta em
+2008; Engesan, com escalada de 2018 e 2019). De onde vem a data:
+
+| Achado | desde | ate | Fonte da data |
+|---|---|---|---|
+| concentracao | 01/01 do ano citado | 31/12 do ano citado | ano da unidade (SIGA) |
+| dispensa_em_serie | primeira dispensa da série | última dispensa | SIGA, `data_contratacao` |
+| fracionamento | primeira dispensa do grupo | última | SIGA |
+| escalada | contrato menor | contrato maior | SIGA |
+| recem_aberta | abertura | primeira publicação ou contrato citado | Receita e Diário/SIGA |
+| capital_irrisorio | data do maior contrato | a mesma | SIGA |
+| heterogeneo | primeiro contrato contado | último contrato contado | SIGA e Diário (`data_pub`) |
+| sancao_vigente, sancao_outro_ente, sancao_anterior, condenada_lei_12846 | início (ou publicação) da sanção | "hoje" enquanto vigente (conta enquanto durar); senão o fim, senão o início | CGU e SIGA |
+| socio_sancionado | início (ou publicação) da sanção | fim da sanção, senão o início | CGU |
+| situacao | `data_situacao` | "hoje" (vale enquanto durar) | Receita |
+| fora_do_ramo, serie_inexigibilidade, preço, contradições | como já eram (contratos, despachos, extratos) | idem | SIGA, Diário, PNCP |
+
+Ficam **sem data**, por serem vínculo estrutural sem data na fonte: `socio_mesmo_orgao`, `contato_mesmo_orgao`, `concorrente_ligado_dono`,
+`concorrente_ligado_contato`, `servidor_mesmo`, `servidor`, `ex_servidor` (foto atual da Receita e do Diário de pessoal), `sucessao` e
+`sucede_sancionada` (sem data do evento), `cnpj_divergente` (a data da publicação não é carregada) e os de materialidade (`valor_alto`,
+`valor_medio`, contexto que não conta família). Esses valem hoje e a ficha avisa que a data é a da primeira observação. O código
+guarda a data em `Empresas::riscos` (chave `datas` de cada item, que não entra no score) e `Leitura::montar` a leva ao achado.
+
 Vocabulário: o sistema não escreve "fraude", "superfaturamento", "direcionamento", "desvio", "propina", "conluio" nem "esquema"
 afirmando um fato. Escreve "acima de", "raro", "igual a", "não encontrado". Um teste varre os textos gerados.
 

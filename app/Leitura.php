@@ -164,7 +164,7 @@ final class Leitura
             if ($a['grau'] !== 'pista') { continue; }
             $sem = $a['desde'] === null;
             $desde = (string)($a['desde'] ?? $primeiras[$a['id']] ?? $hoje);
-            $eventos[] = [$desde, $a['familia'], $sem ? $hoje : (string)($a['ate'] ?? $desde)];
+            $eventos[] = [$desde, $a['familia'], $sem || (array_key_exists('ate', $a) && $a['ate'] === null) ? $hoje : (string)($a['ate'] ?? $desde)];   // desde sem ate: vale enquanto durar (sanção vigente, situação)
             if ($sem) { $semData[$desde] = true; }
             $familias[$a['familia']] = true;
             $docs[$a['roteiro'][1]] = true;
@@ -284,13 +284,14 @@ final class Leitura
         $add = static function (string $raiz, string $id, string $titulo, string $fato, ?string $link, ?string $desde, ?string $ate = null) use (&$out, $semFins): void {
             $sf = isset($semFins[$raiz]);
             if ($sf && (in_array($id, self::SEM_FINS_NAO_VALE, true) || ($semFins[$raiz] && in_array($id, ['fora_do_ramo', 'heterogeneo'], true)))) { return; }
-            $out[$raiz][] = ['id' => $id, 'familia' => self::FAMILIAS[$id], 'titulo' => $titulo, 'fato' => $fato, 'link' => $link, 'desde' => $desde, 'ate' => $desde === null ? null : ($ate ?? $desde)]
+            $out[$raiz][] = ['id' => $id, 'familia' => self::FAMILIAS[$id], 'titulo' => $titulo, 'fato' => $fato, 'link' => $link, 'desde' => $desde, 'ate' => $desde === null || $ate === 'hoje' ? null : ($ate ?? $desde)]
                 + ($sf ? ['sem_fins' => true] : []);
         };
         foreach ($f['riscos'] ?? [] as $item) {
             foreach ($item['fatores'] as $k => $detalhe) {
                 if (!isset(self::FAMILIAS[$k], Empresas::PESOS[$k])) { continue; }
-                $add((string)$item['raiz'], $k, Empresas::PESOS[$k][1], rtrim((string)$detalhe, '. ') . ' (fonte: ' . Empresas::PESOS[$k][2] . ').', null, null);
+                $dt = $item['datas'][$k] ?? null;   // [desde, ate] do próprio fato (Empresas::riscos); sem data só o vínculo estrutural (metodo.md, seção 3)
+                $add((string)$item['raiz'], $k, Empresas::PESOS[$k][1], rtrim((string)$detalhe, '. ') . ' (fonte: ' . Empresas::PESOS[$k][2] . ').', null, $dt[0] ?? null, $dt[1] ?? null);
             }
         }
         foreach ($f['serie'] ?? [] as $i) {

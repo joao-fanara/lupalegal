@@ -2392,6 +2392,8 @@ checa('leitura: associação (3999) e fundação (3069) entram no universo da le
 checa('leitura: a associação (CNAE da divisão 94), aberta um mês antes do contrato, tem o achado recem_aberta e o contexto de valor, mas não capital_irrisorio, porte_contratado nem socio_perto_contrato',
     [in_array('recem_aberta', $idsA, true) && in_array('valor_medio', $idsA, true), array_intersect($idsA, ['capital_irrisorio', 'porte_contratado', 'socio_perto_contrato', 'fora_do_ramo', 'heterogeneo'])], [true, []]);
 checa('leitura: a fundação e a associação contam na base das taxas (universo cresce em dois) e a associação está em no_universo', [in_array('78000015', $bs['no_universo'], true), $bs['universo'] === count($fs['universo'])], [true, true]);
+$ra = array_column($bs['achados']['78000015'] ?? [], null, 'id')['recem_aberta'] ?? [];
+checa('leitura: recem_aberta vem datado pelo fato (abertura em 15/01/2025 até a primeira contratação em 20/02/2025)', [$ra['desde'] ?? null, $ra['ate'] ?? null], ['2025-01-15', '2025-02-20']);
 $d = Leitura::diario('2026-12-16');
 checa('leitura: a associação com achados vira caso no histórico (caso_historico) com a versão das regras de hoje', [Banco::valor("SELECT versao FROM caso_historico WHERE raiz = '78000015'"), $d['casos'] >= 1], [Leitura::versao(), true]);
 $M->exec("DELETE FROM achado_historico WHERE raiz LIKE '7800%'"); $M->exec("DELETE FROM caso_historico WHERE raiz LIKE '7800%'");
@@ -2411,7 +2413,7 @@ $M->exec("UPDATE achado_historico SET primeira = '2000-01-01' WHERE raiz = '7800
 $d1 = Leitura::reconstruir('2026-12-14', true);
 checa('histórico: --refazer apaga as linhas reconstruídas e as regrava (a data adulterada volta)', [$d0 === $d1, Banco::valor("SELECT COUNT(*) FROM achado_historico WHERE raiz = '78000001' AND primeira = '2000-01-01'")], [true, 0]);
 $h = array_column(Banco::todos("SELECT achado, primeira, reconstruido FROM achado_historico WHERE raiz = '78000001'"), null, 'achado');
-checa('histórico: a reconstrução grava os achados com data com primeira = desde e reconstruído = 1', [count($h), $h['porte_contratado']['primeira'], (int) $h['porte_contratado']['reconstruido']], [4, '2025-01-01', 1]);
+checa('histórico: a reconstrução grava os achados com data (agora seis) com primeira = desde e reconstruído = 1', [count($h), $h['porte_contratado']['primeira'], (int) $h['porte_contratado']['reconstruido']], [6, '2025-01-01', 1]);   // seis com data: os quatro da leitura mais capital_irrisorio e concentracao, datados pelo fato (16/12/2026)
 $d2 = Leitura::diario('2026-12-15');
 $d3 = Leitura::diario('2026-12-16');
 $h = array_column(Banco::todos("SELECT achado, primeira, ultima, reconstruido FROM achado_historico WHERE raiz = '78000001'"), null, 'achado');

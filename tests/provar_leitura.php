@@ -206,5 +206,30 @@ $vocSf = true;
 foreach (Leitura::ROTEIRO_SEM_FINS as $t) { foreach (Leitura::VOCABULARIO_PROIBIDO as $p) { $vocSf = $vocSf && stripos($t, $p) === false; } }
 $checa('sem fins: o texto novo não usa o vocabulário proibido', $vocSf);
 
+// 10. Achado datado pelo fato (16/12/2026): o fato antigo sai da janela de 24 meses; só o vínculo estrutural fica sem data e vale hoje.
+$taxasD = ['concentracao' => 5, 'dispensa_em_serie' => 5, 'socio_mesmo_orgao' => 5, 'servidor_mesmo' => 5, 'sancao_vigente' => 5, 'sancao_anterior' => 5, 'recem_aberta' => 5, 'escalada' => 5, 'situacao' => 5];
+$grauD = static function (array $fatores, array $datas) use ($taxasD): string {
+    $b = Leitura::montar(['riscos' => [['raiz' => '94000001', 'fatores' => $fatores, 'datas' => $datas]]]);
+    return Leitura::avaliar(Leitura::completar($b['94000001'], $taxasD, 1000), [], '2026-12-15')['grau'];
+};
+$vinculos = ['socio_mesmo_orgao' => 'com X', 'servidor_mesmo' => 'nome igual'];
+$checa('datado: concentração de 2012, com dois vínculos sem data e uma dispensa em série de 2026, não forma padrão em 2026 (são 2 famílias vigentes)',
+    $grauD(['concentracao' => '96% em 2012'] + $vinculos + ['dispensa_em_serie' => 'x'], ['concentracao' => ['2012-01-01', '2012-12-31'], 'dispensa_em_serie' => ['2026-02-01', '2026-06-01']]) === 'pista');
+$checa('datado: a mesma concentração em 2026 forma padrão (3 famílias)',
+    $grauD(['concentracao' => '96% em 2026'] + $vinculos + ['dispensa_em_serie' => 'x'], ['concentracao' => ['2026-01-01', '2026-12-31'], 'dispensa_em_serie' => ['2026-02-01', '2026-06-01']]) === 'padrao');
+$checa('datado: dispensa em série de 2015 a 2016 não conta em 2026; a de 2026 conta',
+    [$grauD(['dispensa_em_serie' => 'x', 'concentracao' => 'y'] + $vinculos, ['dispensa_em_serie' => ['2015-03-01', '2016-02-01'], 'concentracao' => ['2026-01-01', '2026-12-31']]),
+     $grauD(['dispensa_em_serie' => 'x', 'concentracao' => 'y'] + $vinculos, ['dispensa_em_serie' => ['2026-03-01', '2026-09-01'], 'concentracao' => ['2026-01-01', '2026-12-31']])] === ['pista', 'padrao']);
+$checa('datado: sanção vigente (ate "hoje") conta em 2026; a anterior, encerrada em 2021, não',
+    [$grauD(['sancao_vigente' => 'x', 'concentracao' => 'y', 'dispensa_em_serie' => 'z'], ['sancao_vigente' => ['2020-01-01', 'hoje'], 'concentracao' => ['2026-01-01', '2026-12-31'], 'dispensa_em_serie' => ['2026-03-01', '2026-09-01']]),
+     $grauD(['sancao_anterior' => 'x', 'concentracao' => 'y', 'dispensa_em_serie' => 'z'], ['sancao_anterior' => ['2020-01-01', '2021-06-30'], 'concentracao' => ['2026-01-01', '2026-12-31'], 'dispensa_em_serie' => ['2026-03-01', '2026-09-01']])] === ['padrao', 'pista']);
+$checa('datado: recém-aberta de 2008 não conta em 2026; a de 2026 conta',
+    [$grauD(['recem_aberta' => 'x', 'concentracao' => 'y', 'dispensa_em_serie' => 'z'], ['recem_aberta' => ['2008-01-10', '2008-06-01'], 'concentracao' => ['2026-01-01', '2026-12-31'], 'dispensa_em_serie' => ['2026-03-01', '2026-09-01']]),
+     $grauD(['recem_aberta' => 'x', 'concentracao' => 'y', 'dispensa_em_serie' => 'z'], ['recem_aberta' => ['2026-01-10', '2026-06-01'], 'concentracao' => ['2026-01-01', '2026-12-31'], 'dispensa_em_serie' => ['2026-03-01', '2026-09-01']])] === ['pista', 'padrao']);
+$bD = Leitura::montar(['riscos' => [['raiz' => '94000001', 'fatores' => ['concentracao' => 'a', 'sancao_vigente' => 'b', 'socio_mesmo_orgao' => 'c'], 'datas' => ['concentracao' => ['2012-01-01', '2012-12-31'], 'sancao_vigente' => ['2020-01-01', 'hoje']]]]])['94000001'];
+$mD = array_column($bD, null, 'id');
+$checa('datado: o achado leva desde e ate do fato; sanção vigente fica com ate nulo (enquanto durar); vínculo sem data fica sem desde',
+    [[$mD['concentracao']['desde'], $mD['concentracao']['ate']], [$mD['sancao_vigente']['desde'], $mD['sancao_vigente']['ate']], [$mD['socio_mesmo_orgao']['desde'], $mD['socio_mesmo_orgao']['ate']]] === [['2012-01-01', '2012-12-31'], ['2020-01-01', null], [null, null]]);
+
 if ($falhas > 0) { fwrite(STDERR, $falhas . " falha(s)\n"); exit(1); }
 echo "provar_leitura: tudo certo\n";
