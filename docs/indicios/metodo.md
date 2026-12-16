@@ -98,3 +98,32 @@ apaga o relatório anterior e aparece como falha no relatório seguinte.
 - Não substitui a pessoa que confere: o relatório é a fila de leitura dela.
 - Não aprende sozinho a partir de quatro casos: as regras são escritas, medidas e versionadas; o que muda o método é a medida
   prospectiva da seção 4.
+
+## 8. Leitura por órgão (especificada em 15/12/2026)
+
+A leitura por empresa não vê o que só aparece no conjunto de um órgão: uma unidade que concentra o gasto em poucos fornecedores,
+compra quase tudo sem licitação, paga sobretudo a fornecedores já em padrão e compra o que não é da sua finalidade. O caso da
+Secretaria Extraordinária de Representação do Governo em Brasília (SERGB, `casos/sergb.md`) é o exemplo: cada fornecedor isolado
+explica uma parte; o órgão explica o resto.
+
+A unidade é a unidade do SIGA (sigla antes do " - "). Universo: unidades com R$ 10 milhões ou mais em contratos com fornecedor
+privado na janela. Janela: 24 meses móveis até a data do cálculo. Mesmo princípio da empresa: fato, raridade entre as unidades,
+explicação legítima e documento que decide, família; padrão = pistas de 3 ou mais famílias.
+
+| Família | Sinal | Pista quando |
+|---|---|---|
+| concentração | parte do valor dos 4 maiores fornecedores | entre os 10% de unidades mais altas |
+| modalidade | parte do valor em dispensa e inexigibilidade; série de inexigibilidade com o mesmo fornecedor (3 ou mais em 365 dias) | entre os 10% mais altos em qualquer dos dois |
+| fornecedores | parte do valor paga a fornecedores com grau padrão na leitura por empresa | entre os 10% mais altos |
+| finalidade | categoria de objeto atípica: a parte da categoria no gasto da unidade é 10 vezes ou mais a parte dela no Estado, e soma 20% ou mais do gasto da unidade | sempre pista (a raridade é medida e mostrada) |
+
+Medida de 15/12/2026, desde 2021 (85 unidades no universo; cortes dos 10% mais altos: concentração 83%, contratação direta 59%,
+fornecedores em padrão 58%, curso e capacitação 20%): só duas unidades têm 3 ou mais famílias, a SERGB (94%, 85%, 84% e 90% de
+curso e capacitação) e o Departamento de Recursos Minerais (DRM), ambas com as quatro. SEGOV e SETRAB, os órgãos da Empresa A, ficam no
+meio: a SEGOV só é alta em curso (20%) e em fornecedores em padrão (38%). A janela de 24 meses e a categoria atípica geral (em vez do
+"curso" usado na medida) podem mudar esse resultado: a primeira execução mede de novo e o número entra no relatório.
+
+O que muda para o órgão: as explicações legítimas são de natureza diferente (unidade pequena com um único serviço essencial;
+órgão-meio que compra para outros, como centrais de compra; programa de governo com fornecedor único por lei) e o documento que
+decide é do órgão (plano anual de contratações, regimento e finalidade legal, ato que delega a compra). A IA redatora e a
+contraditora (seção 5) valem igual, com os achados do órgão e os casos dos fornecedores dele.

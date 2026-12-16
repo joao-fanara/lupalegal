@@ -838,3 +838,35 @@ que justifique; validação de 20 casos rotulados, 18 acertos no mínimo.
 
 Aceite do conjunto: Empresa A vira padrão em 27/02/2026 (preço, modalidade, cadastro); Empresa B vira padrão (modalidade, cadastro,
 preço ou contradição); o relatório mensal, rodado sobre o histórico reconstruído, mostra a antecedência dos casos conhecidos.
+
+### Leitura por órgão (docs/indicios/metodo.md, seção 8) — especificada em 15/12/2026
+
+Medida que a motivou: entre 85 unidades com R$ 10 milhões ou mais em contratos privados desde 2021, só a SERGB e o DRM ficam entre os
+10% mais extremos em quatro sinais ao mesmo tempo (concentração, contratação direta, valor a fornecedores em padrão, categoria
+atípica). Nenhum sinal de empresa mostra isso.
+
+RF-ORG-1 (P1) — achados de órgão nas quatro famílias da seção 8 do método (concentração, modalidade, fornecedores, finalidade), na
+janela de 24 meses móveis, com as quatro partes do RF-MET-1. Raridade entre as unidades do universo (R$ 10 milhões ou mais em
+contratos com fornecedor privado na janela), mostrada como "N de M unidades (X%)". Fornecedor privado como na leitura por empresa.
+
+RF-ORG-2 (P1) — grau do órgão: pista quando o sinal está entre os 10% de unidades mais altas (finalidade: a regra própria da seção
+8); padrão com pistas de 3 ou mais famílias; data em que virou padrão, avaliando a janela no fim de cada trimestre desde 2021
+(histórico reconstruído) e todo dia daí em diante.
+
+RF-ORG-3 (P1) — roteiro de explicações legítimas e documentos por sinal de órgão: central de compras ou órgão-meio que compra para
+outros; unidade pequena com um único serviço essencial; programa de governo com fornecedor definido em lei ou convênio; documentos:
+plano anual de contratações, regimento e finalidade legal da unidade, ato de delegação da compra, processos SEI dos maiores contratos.
+
+RF-ORG-4 (P1) — página do órgão no painel (`/painel/orgao`, que já existe): seção "Leitura do órgão" com grau, famílias, achados, os
+fornecedores dele em padrão com link para a ficha de cada um, e documentos a pedir; minuta de LAI do órgão com esses documentos.
+Página de alertas: lista "Órgãos com padrão".
+
+RF-ORG-5 (P1) — histórico (`orgao_historico`, como o caso_historico) e relatórios: o semanal lista órgãos que viraram padrão ou
+ganharam família; o mensal mede as apurações por órgão (tomadas de contas, sindicâncias e decisões do TCE com a unidade) contra a data
+do padrão.
+
+RF-ORG-6 (P2) — IA redatora e contraditora para órgão em padrão, com os prompts validados adaptados (o objeto é o órgão; os achados
+incluem o resumo de cada fornecedor em padrão), validação em SERGB, DRM e duas unidades sem padrão antes de ligar no cron semanal.
+
+Aceite: SERGB padrão com as quatro famílias; SEGOV e SETRAB sem padrão; a primeira execução registra o número de órgãos em padrão e os
+cortes medidos; nenhuma unidade de ente público como fornecedor entra na conta (fornecedor privado).

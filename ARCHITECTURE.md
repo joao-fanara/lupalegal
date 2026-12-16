@@ -615,3 +615,9 @@ Implementação (15/12/2026): `Leitura::fontes` lê as listas em cache do `Empre
 AD-MET-2 — a IA do método roda no cron, nunca na consulta, pelo mesmo caminho da leitura do TCE (AD-TCE-8: SDK oficial, chave fora do
 git, teto de chamadas). O que a IA produz fica numa tabela própria, com modelo, versão do prompt e resultado das travas; o painel
 mostra só o que passou nas travas, marcado como gerado por IA. Modelo: decidido na validação do RF-MET-7, como foi no TCE.
+
+AD-ORG-1 — a leitura por órgão é uma segunda passada da mesma classe (`Leitura`), sobre os contratos do SIGA agrupados pela sigla da
+unidade, reaproveitando o universo de fornecedor privado, o caso_historico (fornecedores em padrão) e a categorização de objeto da
+inexigibilidade (`Empresas::categoriaRamoObjeto`). Os cortes de 10% são recalculados a cada execução e gravados com a versão das
+regras, para o relatório mostrar quando um corte mudou. Tabela própria de histórico (orgao_historico), migração nova. A página do
+órgão já existe (`/painel/orgao`) e recebe a seção; não há página nova.
