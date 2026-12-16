@@ -590,10 +590,16 @@ if (!function_exists('pn_nivel')) {
         $fat = $t['n_fatores'] ? $pl($t['n_fatores'], 'fator', 'fatores') : 'nenhum fator';
         $vin = $t['n_vinc'] ? $pl($t['n_vinc'], 'vínculo', 'vínculos') . ' com outras contratadas' : 'nenhum vínculo com outras contratadas';
         $ver = $t['links'] ? ' (ver)' : '';   // "(ver)" só onde há para onde ir
+        $leit = $t['leitura'] ?? null;   // a leitura do caso (etapa 07) vê o que o score não vê: sem ela, "nenhum fator" contradiz um padrão
+        $lt = $leit && in_array($leit['grau'], ['padrao', 'pista'], true)
+            ? 'leitura do caso: ' . ($leit['grau'] === 'padrao' ? 'padrão' : 'pista') . ($leit['familias'] ? ' (' . implode(', ', $leit['familias']) . ')' : '') . ', ver etapa 07' : '';
+        if ($lt !== '' && !$t['n_fatores']) { $fat = 'nenhum fator do score'; }
         $indHtml = ($t['n_fatores'] ? $lk($fat . $ver, '#c-fat') : e($fat)) . '; ' . ($t['n_vinc'] ? $lk($vin . $ver, '#c-vin') : e($vin));
+        $indTxt = $fat . '; ' . $vin;
+        if ($lt !== '') { $indTxt .= '; ' . $lt; $indHtml .= '; ' . ($t['links'] ? '<a href="#c-leitura">' . e($lt) . '</a>' : e($lt)); }
         [$tceTxt, $tceHtml] = pn_tcerj_linha($t);
         return [['Situação na Receita', $rec, e($rec)], ['Sanções', $sanTxt, $sanHtml], ['TCE-RJ', $tceTxt, $tceHtml], ['Órgãos contratantes', $orgTxt, $orgH],
-            ['Valor contratado no Estado', $val, e($val)], ['Indícios', $fat . '; ' . $vin, $indHtml]];
+            ['Valor contratado no Estado', $val, e($val)], ['Indícios', $indTxt, $indHtml]];
     }
 
     /** Medidas dos votos do TCE-RJ na ordem de exibição (a classificação é automática, pelo trecho do voto). */
@@ -632,7 +638,7 @@ if (!function_exists('pn_nivel')) {
         [$n, $k] = pn_tcerj_contar($tc['votos']);
         $falhou = $c && $c['status'] === 'erro' ? '; última consulta falhou em ' . data_br($c['consultado_em']) . ', dados podem estar desatualizados' : '';
         $parcial = $c && $c['status'] === 'parcial' ? '; consulta parcial em ' . data_br($c['consultado_em']) . ', pode haver mais documentos' : '';
-        if (!$c) { $txt = 'ainda não consultado'; }
+        if (!$c) { $txt = 'ainda não pesquisado no TCE-RJ (a busca é feita aos poucos; não significa que não haja processo)'; }
         elseif ($n > 0) {
             $procs = array_values(array_unique(array_map(static fn ($v) => (string) $v['processo'], array_filter($tc['votos'], static fn ($v) => in_array($v['medida'], pn_tcerj_com_medida(), true)))));
             $lista = implode(', ', array_slice($procs, 0, 5)) . (count($procs) > 5 ? ' e mais ' . (count($procs) - 5) : '');
@@ -673,7 +679,10 @@ if (!function_exists('pn_nivel')) {
         $quando = $c ? data_br($c['consultado_em']) : '';
         $h = '<section class="painel" aria-labelledby="c-tce"><h2 id="c-tce">Decisões do TCE-RJ' . ($c ? ' <span class="apoio">(' . count($votos) . ')</span>' : '') . '</h2>';
         if (!$c) {
-            return $h . '<p class="apoio">Ainda não consultado no TCE-RJ.</p></section>';
+            [$feitas, $univ] = $tc['progresso'] ?? [null, null];
+            return $h . '<p class="apoio">O painel procura o CNPJ nos votos e decisões publicados pelo TCE-RJ, uma empresa por vez, num lote diário. Esta empresa ainda não foi pesquisada'
+                . ($univ ? '; até agora ' . number_format($feitas, 0, ',', '.') . ' de ' . number_format($univ, 0, ',', '.') . ' empresas foram pesquisadas' : '')
+                . '. Isso não significa que não haja processo. Enquanto isso, a consulta pode ser feita à mão no <a href="https://www.tcerj.tc.br">site do TCE-RJ</a> (pesquisa de processos).</p></section>';
         }
         if ($c['status'] === 'parcial') {
             $h .= '<p class="aviso" role="note">Consulta ao TCE-RJ incompleta em ' . e($quando) . ': pode haver mais documentos.</p>';

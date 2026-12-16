@@ -61,6 +61,7 @@ foreach (['servidor_mesmo', 'servidor', 'ex_servidor'] as $k) {
 }
 $sancoes = $ficha['sancoes'] ?? Empresas::sancoesDe($raiz);
 $tcerj = $ficha['tcerj'] ?? Empresas::votosTcerj($raiz);   // votos do TCE-RJ que citam o CNPJ: contexto, fora do score
+if (!$tcerj['consulta']) { $tcerj['progresso'] = Empresas::progressoTcerj(); }   // [pesquisadas, universo], para explicar o "ainda não pesquisado"
 $orgao = pn_orgao_citado();   // ?orgao=SIGLA: o órgão da denúncia; vem primeiro nos contratos e marca a sigla no bloco da triagem
 $orgaosGrafo = array_count_values(array_column($ficha['contratos'] ?? [], 'entidade'));
 $dc = Empresas::doacoes($raiz, true, $cad['natureza'] ?? null, $ficha['contratos'] ?? [], $nome);
@@ -99,8 +100,10 @@ if (!$risco || $valorSiga === null) {   // fora da fila (ou fila sem o total): s
     $vs = Banco::todos('SELECT SUM(valor_total) AS v, COUNT(*) AS n FROM siga_contrato WHERE cnpj LIKE ? AND CHAR_LENGTH(cnpj) = 14', [$raiz . '%'])[0] ?? [];
     $valorSiga = isset($vs['v']) ? (float) $vs['v'] : null; $nSiga = (int) ($vs['n'] ?? 0);
 }
+$caso = null;   // leitura do caso (etapa 07): também alimenta a linha "Indícios" do bloco da triagem
+try { $caso = Leitura::caso($raiz); } catch (Throwable $e) { error_log((string) $e); }
 $triagem = ['cad' => $cad, 'sancoes' => $sancoes, 'tcerj' => $tcerj, 'orgaos' => $orgaosResumo, 'orgao' => $orgao, 'chave' => $chave, 'valor' => $valorSiga, 'n_siga' => $nSiga,
-    'n_fatores' => count($risco['fatores'] ?? []), 'n_vinc' => count($vinculos), 'links' => !$modoResumo];
+    'n_fatores' => count($risco['fatores'] ?? []), 'n_vinc' => count($vinculos), 'leitura' => $caso ? ['grau' => $caso['grau'], 'familias' => $caso['familias']] : null, 'links' => !$modoResumo];
 $contratosDiario = $ficha['contratos'] ?? [];
 if ($orgao !== '') {   // os do órgão citado primeiro (usort é estável: os demais ficam na ordem de antes); nada some da lista
     usort($contratosDiario, static fn ($a, $b) => pn_orgao_casa(pn_sigla_diario((string) $b['entidade']), $orgao) <=> pn_orgao_casa(pn_sigla_diario((string) $a['entidade']), $orgao));
@@ -535,7 +538,7 @@ $edicoesLt = Empresas::edicoesComparadas();
       <p class="apoio">A ficha aponta caminhos para a conferência documental e deixa claros os limites das bases.</p>
     </div>
   </div>
-  <?php try { $leitura = Leitura::caso($raiz); $idLeitura = 'c-leitura'; require dirname(__DIR__) . '/_leitura_caso.php'; } catch (Throwable $e) { error_log((string) $e); } ?>
+  <?php try { $leitura = $caso ?? Leitura::caso($raiz); $idLeitura = 'c-leitura'; require dirname(__DIR__) . '/_leitura_caso.php'; } catch (Throwable $e) { error_log((string) $e); } ?>
   <?php if ($risco) { echo '<p class="apoio">Use este roteiro para transformar o sinal em uma solicitação de documentos. O roteiro não substitui a análise dos autos.</p>' . pn_minutas('empresa', $raiz, true); } ?>
   <section class="painel" aria-labelledby="c-nao"><h2 id="c-nao">O que esta ficha não mostra</h2>
   <ul class="lista">

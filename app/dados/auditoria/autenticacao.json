@@ -27,7 +27,7 @@
  "publicados": {
   "archify/painel-funcoes.html": "3ec2ab8eb7c86cddb1d43d1fb572859825c4960a738cd159759b327853dbdb96",
   "archify/painel-visao-geral.html": "cebe00c6efcbdd45ebaa4138e9f4d924a7c3bdd82d95dff23bdb1cd3dd4ab4fb",
-  "cobertura.json": "0ba3ff2b961c42a9b0e2498820f40034cad6e5180dac7732480713ab2495b75c",
+  "cobertura.json": "47553c74b67ee2174f3434c32f78908065fcd6cadff7ddc1a12ea928dfceafaa",
   "desenhos.json": "eeba611185f85b4e2f4e27530a32ddc833f8f2a12464d90b67874c12f9ea6bf9",
   "docs/01-acesso.html": "80bef7aa93a9973eb9d4c8922c0c99b67c88dca85fe891e6998eb95712356c11",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
@@ -52,6 +52,6 @@
   "docs/21-leitura-de-caso.html": "e628b54d5f107c73bfbe8dbe325f906fc7c2bca37bf2ade9b547807e028abb68",
   "docs/leia-me.html": "71706efe1cf09178fbe968339452d6a4d87ace774c458db6a7d63d03969bf45b",
   "indice.json": "a01138beac75f2e0006a219716187d99acf5207442f66db9b61511bc721ca8b1",
-  "regras.json": "59b91a7533137eedf133507578e6a30e596e2d91cfd125cf309e0778b1882662"
+  "regras.json": "58f06afd4b77861d09b8bc1d7bc7063d8f5bc93fba0024dc83ab311b98f0621d"
  }
 }

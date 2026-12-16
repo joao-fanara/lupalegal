@@ -230,3 +230,45 @@ class TcerjTest(TestCase):
         for coluna in ('ultima_ok_em', 'documentos', 'descartados'):
             self.assertNotIn(coluna, q)
         self.assertFalse(any('tcerj_voto' in x[0] for x in con.sqls))
+
+
+class FilaTest(TestCase):
+    """A fila das raízes põe na frente os casos 'padrao' e 'pista' de caso_historico; sem a tabela (1146), segue a ordem antiga."""
+
+    class Cur:
+        def __init__(self, sem_tabela):
+            self.sem, self.sqls = sem_tabela, []
+
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+        def execute(self, sql, args=None):
+            self.sqls.append(sql)
+            if self.sem and 'caso_historico' in sql:
+                raise Exception(1146, "Table 'caso_historico' doesn't exist")
+
+        def fetchall(self): return [('12345678',), ('x',)]
+
+    class Con:
+        def __init__(self, sem_tabela): self.cur = FilaTest.Cur(sem_tabela)
+        def cursor(self): return self.cur
+
+    def test_padrao_depois_pista_antes_da_ordem_antiga(self):
+        con = self.Con(False)
+        self.assertEqual(t.raizes(con, 10), ['12345678'])
+        sql = con.cur.sqls[0]
+        self.assertLess(sql.index("= 'padrao' DESC"), sql.index("= 'pista' DESC"))
+        self.assertLess(sql.index("= 'pista' DESC"), sql.index('c.raiz IS NOT NULL'))
+
+    def test_sem_caso_historico_segue_a_ordem_antiga(self):
+        con = self.Con(True)
+        self.assertEqual(t.raizes(con, 10), ['12345678'])
+        self.assertEqual(len(con.cur.sqls), 2)
+        self.assertNotIn('caso_historico', con.cur.sqls[1])
+        self.assertIn('c.raiz IS NOT NULL', con.cur.sqls[1])
+
+    def test_outro_erro_do_banco_nao_e_engolido(self):
+        class Ruim(self.Cur):
+            def execute(self, sql, args=None): raise Exception(2013, 'caiu')
+        con = self.Con(False); con.cur = Ruim(False)
+        with self.assertRaises(Exception): t.raizes(con, 10)

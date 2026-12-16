@@ -76,6 +76,9 @@
   "Empresas::coberturaTcerj": {
    "apresentacao": "leitura pura para a página de cobertura da coleta do TCE-RJ: contagens por status, idade da última consulta válida e descartes; não pontua, não filtra e não entra no score"
   },
+  "Empresas::progressoTcerj": {
+   "apresentacao": "leitura pura: quantas empresas já foram pesquisadas no TCE-RJ e quantas há na fila, para explicar \"ainda não pesquisado\" na ficha; não pontua"
+  },
   "Empresas::coincidenciasTempo": {
    "regras": [
     "FIC-16"

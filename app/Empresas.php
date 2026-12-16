@@ -4121,6 +4121,25 @@ final class Empresas
     }
 
     /**
+     * [pesquisadas, universo] da coleta do TCE-RJ, para a ficha explicar "ainda não pesquisado": linhas de tcerj_consulta e raízes da fila
+     * (as mesmas de `raizes()` em tools/doerj_tcerj.py). Em cache até entrar edição nova; sem a tabela, [0, 0] (a ficha omite a contagem).
+     * @return array{0:int,1:int}
+     */
+    public static function progressoTcerj(): array
+    {
+        return Interno::emCache('tcerj-progresso', static function (): array {
+            try {
+                $u = (int) Banco::valor("SELECT COUNT(*) FROM (SELECT LEFT(cnpj, 8) AS raiz FROM contratacao_empresa WHERE cnpj <> '' AND CHAR_LENGTH(cnpj) = 14"
+                    . ' UNION SELECT LEFT(cnpj, 8) FROM siga_contrato WHERE CHAR_LENGTH(cnpj) = 14) r');
+                return [(int) Banco::valor('SELECT COUNT(*) FROM tcerj_consulta'), $u];
+            } catch (PDOException $e) {
+                if ($e->getCode() !== '42S02') { throw $e; }
+                return [0, 0];
+            }
+        });
+    }
+
+    /**
      * Cobertura da coleta do TCE-RJ (RF-TCE-4), leitura pura. Raízes elegíveis: as mesmas de `raizes()` em tools/doerj_tcerj.py (contratacao_empresa
      * e siga_contrato, CNPJ de 14 caracteres, por LEFT(cnpj, 8)); as que não têm 8 dígitos (CNPJ alfanumérico) ficam fora da fila e só são contadas.
      * Sem a migração 055 (tabela inexistente) volta null; sem a 056, volta o núcleo com migracao_056 = false.

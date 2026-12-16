@@ -228,7 +228,7 @@
   "ancora": "str_starts_with((string)$s['abrangencia'], 'Todas as Esferas')",
   "regra": "Alcança o Estado do RJ: inidoneidade, OU abrangência 'Todas as Esferas', OU sancionada pelo próprio RJ (UF RJ e esfera estadual).",
   "efeito": "Lei 14.133, art. 156, §§ 4º e 5º.",
-  "linha": 4183
+  "linha": 4202
  },
  {
   "id": "EMP-06",
@@ -239,7 +239,7 @@
   "ancora": "if (!empty($s['fim'])) { return $s['fim'] >= ($em ?? date('Y-m-d')); }",
   "regra": "Com fim: vigente se fim ≥ hoje. Sem fim: vigente só se a categoria é impedimento, proibição, inidoneidade ou suspensão.",
   "efeito": "",
-  "linha": 4190
+  "linha": 4209
  },
  {
   "id": "EMP-07",
@@ -1526,7 +1526,7 @@
   "ancora": "if (!$risco || $valorSiga === null) {",
   "regra": "Valor e contagem vêm da fila; fora da fila, soma de todos os contratos do SIGA da raiz com CNPJ de 14 dígitos.",
   "efeito": "",
-  "linha": 98
+  "linha": 99
  },
  {
   "id": "FIC-05",
@@ -1592,7 +1592,7 @@
   "ancora": "$mostrados = array_slice($escolhidos, 0, 10);",
   "regra": "?resumo=1: até 10 contratos (só os do órgão citado, ou os mais recentes; Diário e SIGA juntos) e todas as sanções.",
   "efeito": "O texto copiável leva só a instituição de quem consultou, nunca o nome da pessoa.",
-  "linha": 129
+  "linha": 132
  },
  {
   "id": "FIC-11",
@@ -1603,7 +1603,7 @@
   "ancora": "(em recuperacao judicial|em liquidacao(?: extrajudicial)?|massa falida|falida)",
   "regra": "A razão social na Receita contém recuperação judicial, liquidação ou falência.",
   "efeito": "Aviso no topo; não é fator.",
-  "linha": 246
+  "linha": 249
  },
  {
   "id": "FIC-12",
@@ -1636,7 +1636,7 @@
   "ancora": "usort($itens, static fn($x, $y) => [$x['data'] === null",
   "regra": "Eventos da Receita entre edições mensais (abertura, situação, sede, natureza, razão social, entrada e saída de sócio), contratos, licitações e sanções.",
   "efeito": "Ordem por data; sem data por último.",
-  "linha": 4506
+  "linha": 4525
  },
  {
   "id": "FIC-15",
@@ -1647,7 +1647,7 @@
   "ancora": "return (($c['vigencia']['inicio'] ?? null) ?: ",
   "regra": "Início da vigência; senão início, assinatura ou publicação do primeiro instrumento.",
   "efeito": "Usada na linha do tempo e nas doações.",
-  "linha": 4515
+  "linha": 4534
  },
  {
   "id": "FIC-16",
@@ -1658,7 +1658,7 @@
   "ancora": "if ($i['tipo'] === 'socio_entrada' && $d >= 0 && $d <= 180) {",
   "regra": "Sócio entrou até 180 dias antes do 1º contrato; abertura ou situação Ativa até 365 dias antes; entrada ou saída de sócio até 180 dias depois do início de uma sanção. Ente público: nenhuma.",
   "efeito": "Fora do score; 'coincidência, a verificar'.",
-  "linha": 4724
+  "linha": 4743
  },
  {
   "id": "FIC-17",
@@ -1669,7 +1669,7 @@
   "ancora": "$de = ($l['ano'] + 1) . '-02-01';",
   "regra": "Deputado estadual ou federal (4 anos) ou senador (8) eleito que já era sócio, e contrato iniciado de 1º/fev do ano seguinte até 31/jan do fim do mandato. Ente público e consórcio: sem indício.",
   "efeito": "Fora do score.",
-  "linha": 4569
+  "linha": 4588
  },
  {
   "id": "FIC-18",
@@ -1680,7 +1680,7 @@
   "ancora": "if (count($pessoas) < 2) { continue; }",
   "regra": "2 ou mais sócios distintos (nome + CPF mascarado), que já eram sócios, doando ao mesmo candidato na mesma eleição.",
   "efeito": "Mesmo sobrenome: avisa 'pode ser família'.",
-  "linha": 4593
+  "linha": 4612
  },
  {
   "id": "FIC-19",
@@ -1691,7 +1691,7 @@
   "ancora": "$primeiro = !array_filter($cts, static fn($o) => $o[1]['entidade'] === $c['entidade'] && $o[0] < $dataDoacao);",
   "regra": "Doação da empresa ou de sócio a candidato ELEITO + contrato iniciado no mandato (governador e vice: qualquer órgão; parlamentar: só a pasta que chefiou) que seja o primeiro com o órgão depois da doação OU direta/emergencial no SIGA.",
   "efeito": "Fora do score.",
-  "linha": 4681
+  "linha": 4700
  },
  {
   "id": "FIC-20",
@@ -1702,7 +1702,7 @@
   "ancora": "$de = $eleicao >= 2026 ? ($eleicao + 1) . '-01-06' : ($eleicao + 1) . '-01-01';",
   "regra": "Eleitos até 2018: 1º/jan a 31/dez do 4º ano. Eleitos em 2022: até 05/01/2027. De 2026 em diante: 06/01 a 05/01 (EC 111/2021).",
   "efeito": "",
-  "linha": 4525
+  "linha": 4544
  },
  {
   "id": "FIC-21",
@@ -1713,7 +1713,7 @@
   "ancora": "$dataDoacao = $g['data'] ?? ($g['ano'] . '-10-01');",
   "regra": "Sem data na prestação de contas, vale 1º de outubro do ano da eleição.",
   "efeito": "",
-  "linha": 4676
+  "linha": 4695
  },
  {
   "id": "FIC-22",
@@ -1790,7 +1790,7 @@
   "ancora": "if (self::ehAdministracaoPublica(isset($receita[$rb]['natureza']) ? (string)$receita[$rb]['natureza'] : null)) { continue; }",
   "regra": "Pessoa (nome normalizado e CPF mascarado, os dois presentes) sócia desta raiz, na foto atual ou em evento de entrada, e de outra raiz que não seja administração pública e tenha sanção do SIGA ou do CEIS/CNEP, de qualquer data. Ordem: sanção de referência mais grave (inidoneidade, impedimento ou suspensão, multa, advertência), depois a mais recente. A frase compara a entrada e a saída da pessoa em B com a data da sanção de referência.",
   "efeito": "Contexto fora do score, só na ficha do painel com sessão: nada entra na pontuação, na fila nem em página pública.",
-  "linha": 4292
+  "linha": 4311
  },
  {
   "id": "BUS-01",
@@ -1834,7 +1834,7 @@
   "ancora": "if (!$porCnpj && mb_strlen($q) < 3) { return []; }",
   "regra": "Nome com 3 caracteres ou mais, ou 8 dígitos ou mais; Diário (CNPJ escrito ou pela razão, sem o aproximado) até 30 e SIGA (CNPJ de 14 dígitos) até 30, sem repetir a fila.",
   "efeito": "Ente público marcado.",
-  "linha": 732
+  "linha": 741
  },
  {
   "id": "BUS-05",
@@ -1845,7 +1845,7 @@
   "ancora": "usort($linhas, static fn ($x, $y) => [(int) $y['vigente'], (string) $y['inicio']]",
   "regra": "Só pessoa jurídica (CNPJ de 14 dígitos) do CEIS, CNEP e SIGA, cuja raiz não está na fila nem no acervo listado.",
   "efeito": "Vigentes primeiro, depois as mais recentes; até 30.",
-  "linha": 815
+  "linha": 824
  },
  {
   "id": "BUS-06",
@@ -1856,7 +1856,7 @@
   "ancora": "if ($d <= 2 && ($melhor === null || $d < $melhor)) { $melhor = $d; }",
   "regra": "Só quando nada foi achado: cada palavra contida no nome ou, com 5 letras ou mais, a até 2 letras de diferença; ao menos uma aproximada.",
   "efeito": "Até 5 sugestões, uma por raiz.",
-  "linha": 864
+  "linha": 873
  },
  {
   "id": "BUS-07",
@@ -1878,7 +1878,7 @@
   "ancora": "sem indício na fila</span>';",
   "regra": "Cada empresa achada mostra o nível da fila, ou 'sem indício na fila'.",
   "efeito": "",
-  "linha": 916
+  "linha": 925
  },
  {
   "id": "BUS-09",

@@ -279,12 +279,23 @@ def consultar(raiz: str) -> tuple[str, list[dict], int, Counter] | tuple[str, st
     return ('ok' if vistos >= total else 'parcial'), sem_repeticao(list(docs.values())), total, descartes
 
 
+_FILA = ('SELECT r.raiz FROM (SELECT LEFT(cnpj, 8) AS raiz FROM contratacao_empresa WHERE cnpj <> %s AND CHAR_LENGTH(cnpj) = 14'
+         ' UNION SELECT LEFT(cnpj, 8) FROM siga_contrato WHERE CHAR_LENGTH(cnpj) = 14) r'
+         ' LEFT JOIN tcerj_consulta c ON c.raiz = r.raiz{junta}'
+         ' ORDER BY {grau}c.raiz IS NOT NULL, c.status = \'erro\' DESC, c.consultado_em, r.raiz LIMIT %s')
+
+
 def raizes(conexao, lote: int) -> list[str]:
-    """Raízes de CNPJ dos contratos (Diário e SIGA): nunca consultadas, depois as com erro, depois a consulta mais antiga."""
+    """Raízes de CNPJ dos contratos (Diário e SIGA): primeiro as com caso 'padrao' em caso_historico, depois 'pista', depois o resto; em cada grupo,
+    nunca consultadas, depois as com erro, depois a consulta mais antiga. Sem a tabela caso_historico (migração 067), vale só a segunda ordem."""
     with conexao.cursor() as cur:
-        cur.execute('SELECT r.raiz FROM (SELECT LEFT(cnpj, 8) AS raiz FROM contratacao_empresa WHERE cnpj <> %s AND CHAR_LENGTH(cnpj) = 14'
-                    ' UNION SELECT LEFT(cnpj, 8) FROM siga_contrato WHERE CHAR_LENGTH(cnpj) = 14) r'
-                    ' LEFT JOIN tcerj_consulta c ON c.raiz = r.raiz ORDER BY c.raiz IS NOT NULL, c.status = \'erro\' DESC, c.consultado_em, r.raiz LIMIT %s', ('', lote))
+        try:
+            cur.execute(_FILA.format(junta=' LEFT JOIN caso_historico h ON h.raiz = r.raiz',
+                                     grau="COALESCE(h.grau, '') = 'padrao' DESC, COALESCE(h.grau, '') = 'pista' DESC, "), ('', lote))
+        except Exception as e:   # 1146 = tabela inexistente; qualquer outro erro continua aparecendo
+            if not (e.args and e.args[0] == 1146):
+                raise
+            cur.execute(_FILA.format(junta='', grau=''), ('', lote))
         return [r[0] for r in cur.fetchall() if re.fullmatch(r'\d{8}', r[0] or '')]
 
 

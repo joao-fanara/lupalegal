@@ -664,6 +664,11 @@ try {
     $checa('leitura do caso: a ficha traz a seção no início da etapa 07 (antes das minutas), o aviso fixo e o grau da empresa',
         strpos($lcFicha, 'id="ficha-etapa-07"') !== false && strpos($lcFicha, 'Leitura do caso') > strpos($lcFicha, 'id="ficha-etapa-07"')
         && str_contains($lcFicha, 'Indício para verificação, não acusação. O sistema afirma o fato e o quanto ele é raro; não afirma irregularidade.') && str_contains($lcFicha, '<strong>Grau do caso:</strong>'));
+    $lcCaso = Leitura::caso('29962016');
+    preg_match('~<dt>Indícios</dt><dd>(.*?)</dd>~s', $lcFicha, $lcInd);
+    $checa('leitura do caso (' . $lcCaso['grau'] . '): a linha Indícios da triagem não diz só "nenhum fator": traz a leitura e o link para a etapa 07',
+        in_array($lcCaso['grau'], ['padrao', 'pista'], true) && str_contains($lcInd[1] ?? '', 'leitura do caso: ' . ($lcCaso['grau'] === 'padrao' ? 'padrão' : 'pista'))
+        && str_contains($lcInd[1] ?? '', '<a href="#c-leitura">') && str_contains($lcInd[1] ?? '', 'ver etapa 07') && str_contains($lcFicha, 'id="c-leitura"'));
     $checa('IA: a ficha tem achados para a IA (' . count($iaEx['achados']) . ') e sem ia_leitura não mostra resumo nem explicações geradas',
         count($iaEx['achados']) > 0 && !str_contains($lcFicha, 'gerado por IA') && !str_contains($lcFicha, 'Outras explicações possíveis'));
     $checa('IA: com ia_leitura ok e assinatura igual, mostra o resumo (gerado por IA, conferido automaticamente; modelo e data) com os ids ligados ao achado e as outras explicações (não verificadas)',
@@ -1264,8 +1269,9 @@ try {
     $checa('TCE-RJ: o resumo de triagem mostra só a medida de pagamento (sem menção nem autora), o rodapé e a linha no texto copiável',
         str_contains($secTceR, '(1)') && str_contains($secTceR, 'Possível suspensão ou retenção de pagamento') && !str_contains($secTceR, 'Empresa autora') && !str_contains($secTceR, 'Mencionada no documento')
         && str_contains($secTceR, 'Fora do score.') && str_contains($rTceR['corpo'], 'TCE-RJ: 3 documentos do TCE-RJ mencionam o CNPJ; em 1 a leitura automática indica possível medida (processos 112728-7/2024), a conferir no documento'));
-    $checa('TCE-RJ: empresa sem consulta diz "Ainda não consultado" (nunca "nenhum voto") e a linha do bloco também',
-        ($rSem = $req('/painel/empresa/46100300', null, $cookie)) && str_contains($rSem['corpo'], 'Ainda não consultado no TCE-RJ.') && str_contains($bloco($rSem['corpo']), '<dt>TCE-RJ</dt><dd><a href="#c-tce">ainda não consultado</a></dd>')
+    $checa('TCE-RJ: empresa sem consulta explica que ainda não foi pesquisada, com a contagem (nunca "nenhum voto") e a linha do bloco também',
+        ($rSem = $req('/painel/empresa/46100300', null, $cookie)) && str_contains($rSem['corpo'], 'Esta empresa ainda não foi pesquisada; até agora ') && preg_match('~até agora \d+ de \d+ empresas foram pesquisadas~', $rSem['corpo']) && str_contains($rSem['corpo'], 'href="https://www.tcerj.tc.br"')
+        && str_contains($bloco($rSem['corpo']), '<dt>TCE-RJ</dt><dd><a href="#c-tce">ainda não pesquisado no TCE-RJ (a busca é feita aos poucos; não significa que não haja processo)</a></dd>')
         && !str_contains($rSem['corpo'], 'Nenhum documento do TCE-RJ'));
     // Mais de 5: a ficha recolhe o resto; a completa mostra tudo.
     $pdo->exec($semVoto . implode(',', array_map(static fn (int $i) => "('29962016','29962016000167','1000$i-1/2020',1000$i,1,2020,'X','ORG','2022-0$i-01','S',NULL,NULL,'6{$i}b0283a-95d5-43fa-b774-164adbb3de35','VOTO','mencao','CNPJ 29.962.016/0001-67')", range(1, 4))));
