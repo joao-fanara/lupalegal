@@ -204,6 +204,31 @@ def destino_de(raiz: Path, quando: date, nome: str, ja_vistos: dict[str, int]) -
     return pasta / f"{quando:%Y-%m-%d}-{base}.pdf"
 
 
+def destino_por_guid(raiz: Path, quando: date, nome: str, guid: str, reservados: set[Path]) -> Path:
+    # O nome do arquivo segue o GUID, não a ordem da listagem. Em 15/12/2026 o
+    # IOERJ passou a listar uma segunda Parte I de 14/12 (GUID novo) ANTES da
+    # original: pela ordem, a nova herdou o nome do arquivo já em disco e foi
+    # pulada, e a original foi baixada de novo como "-2". Agora: se um arquivo
+    # do dia já tem este GUID na ficha .json, é ele; senão, o primeiro nome
+    # livre (sem sufixo, -2, -3...), sem renomear nada do que está em disco.
+    base = apelido(nome)
+    pasta = raiz / f"{quando:%Y}" / f"{quando:%m}"
+    candidatos = [pasta / f"{quando:%Y-%m-%d}-{base}{'' if n == 1 else f'-{n}'}.pdf" for n in range(1, 10)]
+    for c in candidatos:
+        ficha = c.with_suffix(".json")
+        if ficha.exists():
+            try:
+                if json.loads(ficha.read_text(encoding="utf-8")).get("guid") == guid:
+                    return c
+            except ValueError:
+                pass
+    for c in candidatos:
+        if c not in reservados and not c.exists() and not c.with_suffix(".json").exists():
+            reservados.add(c)
+            return c
+    raise RuntimeError(f"{quando} {base}: mais de 9 edições com o mesmo caderno")
+
+
 def ja_baixado(caminho: Path) -> bool:
     """Idempotência: o cron repete, e vai repetir."""
     if not caminho.exists() or caminho.stat().st_size < TAMANHO_MINIMO:
@@ -231,16 +256,15 @@ def baixar(
             print(f"{quando}  sem edição")
             continue
 
-        ja_vistos: dict[str, int] = {}
+        reservados: set[Path] = set()
         for nome, guid in disponiveis:
-            # O contador corre por todos os cadernos do dia, e não só pelos
-            # escolhidos: assim o sufixo de edição extra não muda conforme o
-            # filtro, e --todos e o padrão gravam a Parte I com o mesmo nome.
-            caminho = destino_de(raiz, quando, nome, ja_vistos)
             if not todos and not apelido(nome).startswith(PADRAO):
                 continue
             if caderno and not (apelido(nome) == caderno or apelido(nome).startswith(caderno + '-')):
                 continue
+            # O nome segue o GUID (destino_por_guid): a ordem da listagem muda
+            # quando o IOERJ publica uma edição extra depois da original.
+            caminho = destino_por_guid(raiz, quando, nome, guid, reservados)
 
             if ja_baixado(caminho):
                 print(f"{quando}  já tenho  {caminho.name}")
@@ -319,6 +343,23 @@ def autoteste() -> int:
     assert um.name == "2024-01-15-parte-i-poder-executivo.pdf", um.name
     assert dois.name == "2024-01-15-parte-i-poder-executivo-2.pdf", dois.name
     assert um.parent == raiz / "2024" / "01"
+
+    # O caso de 15/12/2026: a original de 14/12 já está em disco; a listagem
+    # passa a trazer uma Parte I nova (outro GUID) antes dela.
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        r, d14 = Path(tmp), date(2026, 12, 14)
+        velho, novo = "2A225FB1-431C-4E6F-8B85-6A419B3CF443", "253E2087-77D8-41A2-81F9-E32CB89EAA52"
+        orig = r / "2026" / "12" / "2026-12-14-parte-i-poder-executivo.pdf"
+        orig.parent.mkdir(parents=True)
+        orig.write_bytes(b"%PDF" + b"0" * TAMANHO_MINIMO)
+        orig.with_suffix(".json").write_text(json.dumps({"guid": velho}), encoding="utf-8")
+        res: set[Path] = set()
+        a = destino_por_guid(r, d14, "Parte I (Poder Executivo)", novo, res)
+        b = destino_por_guid(r, d14, "Parte I (Poder Executivo)", velho, res)
+        assert a.name == "2026-12-14-parte-i-poder-executivo-2.pdf", a.name   # a nova ganha o primeiro nome livre
+        assert b == orig, b                                                     # a original continua sendo o arquivo em disco
+        assert ja_baixado(b) and not ja_baixado(a)
 
     assert len(list(dias(date(2026, 9, 21), date(2026, 9, 23)))) == 3
 
