@@ -829,6 +829,8 @@ RF-MET-7 (P2) — IA redatora e contraditora (seção 5 do método), em lote sem
 automáticas (citação por frase, números conferidos contra os achados, vocabulário proibido, descarte do resumo se sobrar menos da
 metade), teto de chamadas por execução, chave em arquivo fora do git, pessoas físicas pseudonimizadas. Antes de ligar: validação nos
 casos conhecidos (Empresa A, Empresa B, Empresa C, Empresa E) e em seis padrões sem apuração, com revisão humana registrada.
+Validação feita em 15/12/2026 (docs/indicios/ia/validacao-2026-12-15.md): 10 casos, 0 descarte nas travas, revisão humana sem erro de
+fato; ajuste: anotação só citada com a ressalva de que, sozinha, não é indício. Modelo claude-opus-5-5, esforço medium.
 
 RF-MET-8 (P3) — IA leitora e comparadora (seção 5 do método): só quando houver fonte em que a regra de texto se abstém em volume
 que justifique; validação de 20 casos rotulados, 18 acertos no mínimo.
