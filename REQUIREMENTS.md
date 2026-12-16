@@ -875,4 +875,4 @@ cortes medidos; nenhuma unidade de ente público como fornecedor entra na conta 
 
 ## Atualização semanal dos benefícios — 16/12/2026
 
-RF-BEN-8 (P1, em execução). Atualização semanal com validação de cada fonte e preservação da base em caso de coleta incompleta.
+RF-BEN-8 (P1, implementado). As duas fontes têm execução semanal e mantêm a base anterior se a coleta falha ou perde mais de 10% das chaves ativas. A SEFAZ depende de sessão Windows ativa para iniciar o navegador.

@@ -337,4 +337,4 @@ recebeu o ajuste, a regeneração de archify/auditoria e as correções de migra
 
 ## Atualização semanal dos benefícios — 16/12/2026
 
-P1 em execução. Conferir a carga registrada, validar a competência da linha do tempo e trocar a coleta diária por uma execução semanal. Provar a rejeição de respostas incompletas e validar as fontes em produção.
+Em 16/12/2026, a execução pelo agendador da SEFAZ gravou 2.266 benefícios e retornou 0. A CODIN gravou 1.260 linhas pelo mesmo comando do cron, com 724 ligações. Verificação antes dessas cargas: 22.811 cadastros, 49.868 sócios, 6.977 vínculos, 11.551 detalhes e 1.706 de 1.706 raízes da SEFAZ com cadastro. A consulta listou a edição 2026-12 da Receita. Carga da linha do tempo em preparação com uma união de 24.006 CNPJs.

@@ -625,4 +625,4 @@ Implementação (16/12/2026): `Leitura::orgaoFonte` lê uma vez o `siga_contrato
 
 ## Atualização semanal dos benefícios — 16/12/2026
 
-AD-BEN-8 (P1). A rotina semanal normaliza em memória e compara as chaves com os registros presentes antes da carga transacional. Perdas superiores a 10% exigem revisão da fonte. Os coletores manuais continuam disponíveis.
+AD-BEN-8 (P1, implementado). A CODIN roda aos domingos às 6h10 no servidor. A SEFAZ roda às 6h40 no Agendador do Windows, envia o JSON por SSH e usa o mesmo bloqueio no servidor. A validação consolida repetições idênticas e rejeita conflitos de chave. O fluxo diário da coleta do Diário ficou independente.

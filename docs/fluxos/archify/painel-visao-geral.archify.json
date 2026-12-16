@@ -9,7 +9,7 @@
   "repository": {
    "url": "https://github.com/joao-fanara/lupalegal.git",
    "provider": "github",
-   "revision": "efb870ff8bcdf160a707402448927ab8a7e9dc87"
+   "revision": "771671861dd5bd8caa1521d073bc2c81c080ffad"
   }
  },
  "layout": {
@@ -200,7 +200,7 @@
     {
      "path": "tools/doerj_cron.py",
      "line": 400,
-     "end_line": 574,
+     "end_line": 572,
      "label": "rodar_pipeline"
     }
    ],
