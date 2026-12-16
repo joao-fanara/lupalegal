@@ -706,6 +706,7 @@ html[data-tema="claro"] {
 [data-icone="mapa"] { --glifo: 8; }
 [data-icone="como-funciona"] { --glifo: 9; }
 [data-icone="manual"] { --glifo: 10; }
+[data-icone="beneficios"] { --glifo: 21; }
 [data-icone="auditoria"] { --glifo: 19; }
 [data-icone="busca"] { --glifo: 11; }
 [data-icone="fontes"] { --glifo: 12; }
