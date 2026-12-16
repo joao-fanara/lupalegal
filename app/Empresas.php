@@ -2692,16 +2692,16 @@ final class Empresas
      * e modalidades. Uma consulta aos contratos e uma a empresa_cnae; em cache da mesma versão da lista de inexigibilidade em série.
      * @return list<array>
      */
-    public static function foraDoRamoLista(bool $forcar = false): array
+    public static function foraDoRamoLista(bool $forcar = false, bool $semFins = false): array
     {
-        $calcular = static function (): array {
+        $calcular = static function () use ($semFins): array {
             $cnaes = self::cnaesPorRaiz();
             if (!$cnaes) { return []; }
             $linhas = [];
             // ponytail: agrupa por objeto e modalidade no SQL para poupar memória; um objeto repetido vira uma linha só.
             foreach (Banco::todos("SELECT LEFT(s.cnpj, 8) AS raiz, MAX(s.fornecedor) AS fornecedor, r.cnae AS principal, s.objeto, s.tipo_aquisicao AS tipo, SUM(s.valor_total) AS valor, COUNT(*) AS n, MIN(s.data_contratacao) AS de, MAX(s.data_contratacao) AS ate"
                 . ' FROM siga_contrato s JOIN empresa_receita r ON r.raiz = LEFT(s.cnpj, 8)'
-                . " WHERE r.natureza LIKE '2%' AND s.data_contratacao >= '2021-01-01' AND s.objeto IS NOT NULL AND " . self::sigaValido('s.')
+                . ' WHERE ' . ($semFins ? "(r.natureza LIKE '2%' OR r.natureza IN ('3069', '3999'))" : "r.natureza LIKE '2%'") . " AND s.data_contratacao >= '2021-01-01' AND s.objeto IS NOT NULL AND " . self::sigaValido('s.')
                 . ' GROUP BY LEFT(s.cnpj, 8), r.cnae, s.objeto, s.tipo_aquisicao') as $l) {
                 $linhas[$l['raiz']][] = $l;
             }
@@ -2717,7 +2717,8 @@ final class Empresas
             return $lista;
         };
         if (self::$corte !== null) { return $calcular(); }
-        return Interno::emCache('foraramo-' . substr(sha1(self::versaoRiscos() . '|inex-serie-2|de-ate'), 0, 12), $calcular, $forcar, 'foraramo');
+        // $semFins (leitura por empresa, 16/12/2026): inclui fundação (3069) e associação (3999) privadas; cache e família próprios (a família apaga os irmãos). A lista do painel não muda.
+        return Interno::emCache('foraramo' . ($semFins ? 'sfl' : '') . '-' . substr(sha1(self::versaoRiscos() . '|inex-serie-2|de-ate'), 0, 12), $calcular, $forcar, 'foraramo' . ($semFins ? 'sfl' : ''));
     }
 
     /**
@@ -2798,11 +2799,12 @@ final class Empresas
      * uma vez: despacho ou extrato é descartado quando a mesma raiz tem item do SIGA de contrato com o mesmo processo (só dígitos) ou o mesmo valor total
      * (diferença menor que R$ 1,00) em até 30 dias; o extrato também cai quando o despacho tem o mesmo processo. $raiz null: todas. Migração 066; sem as colunas: [].
      */
-    private static function linhasPrecoUnidade(?string $raiz): array
+    private static function linhasPrecoUnidade(?string $raiz, bool $semFins = false): array
     {
         $filtro = $raiz === null ? '' : ' AND e.cnpj LIKE ?'; $p = $raiz === null ? [] : [$raiz . '%'];
         // Só fornecedor privado entra na lista de todas as raízes (poda no SQL, para caber no tempo do cron); numa ficha entram todas e 'privada' marca a linha.
-        $priv = static fn (string $col): string => $raiz === null ? ' JOIN empresa_receita rp ON rp.raiz = ' . $col . " AND rp.natureza LIKE '2%' AND rp.natureza NOT IN ('2011', '2038')" : '';
+        $priv = static fn (string $col): string => $raiz === null ? ' JOIN empresa_receita rp ON rp.raiz = ' . $col . ($semFins ? " AND ((rp.natureza LIKE '2%' AND rp.natureza NOT IN ('2011', '2038')) OR rp.natureza IN ('3069', '3999'))"
+            : " AND rp.natureza LIKE '2%' AND rp.natureza NOT IN ('2011', '2038')") : '';
         try {
             $despachos = Banco::todos('SELECT LEFT(e.cnpj, 8) AS raiz, MIN(e.nome) AS nome, l.ato_id, a.data_pub AS data, a.orgao, l.fase, l.quantidade, l.unidade, l.valor, l.processo, \'despacho\' AS fonte'
                 . " FROM licitacao_publicacao l JOIN contratacao_empresa e ON e.ato_id = l.ato_id AND e.fonte = 'licitacao' AND e.papel = 'favorecida' AND e.cnpj IS NOT NULL"
@@ -2871,10 +2873,10 @@ final class Empresas
     }
 
     /** Alertas de preço por unidade de todas as raízes (saltos, preços iguais, maiores preços), em cache da mesma edição das listas de inexigibilidade. */
-    public static function precosUnidadeLista(bool $forcar = false): array
+    public static function precosUnidadeLista(bool $forcar = false, bool $semFins = false): array
     {
-        $calcular = static function (): array {
-            $r = self::alertasPrecoUnidade(self::linhasPrecoUnidade(null));
+        $calcular = static function () use ($semFins): array {
+            $r = self::alertasPrecoUnidade(self::linhasPrecoUnidade(null, $semFins));
             try {   // itens de catálogo do SIGA com 5 ou mais compras no ano, 3 vezes a mediana ou mais e excesso de R$ 1 milhão ou mais (siga_item_preco, sem suspeita de unidade)
                 $r['acima_mediana'] = Banco::todos('SELECT c.raiz, c.fornecedor AS nome, c.u AS orgao, c.d AS data, i.descricao, i.id_item, i.qtde AS quantidade, p.vl_unit AS preco, p.mediana, p.n_compras, p.razao, p.excesso'
                     . ' FROM siga_item_preco p JOIN siga_item i ON i.id = p.item_id JOIN (SELECT contratacao, MIN(LEFT(cnpj, 8)) AS raiz, MIN(fornecedor) AS fornecedor, MIN(unidade) AS u, MIN(data_contratacao) AS d FROM siga_contrato GROUP BY contratacao) c ON c.contratacao = p.contratacao'
@@ -2883,7 +2885,7 @@ final class Empresas
             return $r;
         };
         if (self::$corte !== null) { return $calcular(); }
-        return Interno::emCache('precounid-' . substr(sha1(self::versaoRiscos() . '|preco-unidade-3'), 0, 12), $calcular, $forcar, 'precounid');
+        return Interno::emCache('precounid' . ($semFins ? 'sfl' : '') . '-' . substr(sha1(self::versaoRiscos() . '|preco-unidade-3'), 0, 12), $calcular, $forcar, 'precounid' . ($semFins ? 'sfl' : ''));
     }
 
     /**

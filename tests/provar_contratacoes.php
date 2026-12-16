@@ -2375,6 +2375,28 @@ checa('leitura: estatal (2011) e CNAE 35 ficam fora do universo e dos achados; a
     [isset($bx['achados']['78000012']), isset($bx['achados']['78000013']), isset($bx['achados']['78000014']), isset(Leitura::fontes()['universo']['78000012']), isset(Leitura::fontes()['universo']['78000013']), isset(Leitura::fontes()['universo']['78000014'])],
     [false, false, true, false, false, true]);
 $M->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '78000012%' OR cnpj LIKE '78000013%' OR cnpj LIKE '78000014%'"); $M->exec("DELETE FROM empresa_receita WHERE raiz IN ('78000012', '78000013', '78000014')");
+// 16/12/2026: associação privada (3999, CNAE 9499500, capital zero) com R$ 6 milhões e o porte declarado ME entra no universo da leitura por empresa e vira caso no histórico,
+// sem os sinais que não valem para ela (capital irrisório, porte contratado, sócio perto do contrato); a fundação (3069) e o Sistema S (3077) com a mesma situação: só a fundação entra.
+foreach ([['78000015', '3999', '9499500'], ['78000016', '3069', '8599604'], ['78000017', '3077', '9499500']] as [$rx, $nat, $cn]) {
+    $M->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,razao_social,porte,capital_social,cnae) VALUES (?,'2025-01-15','Ativa','RJ','2026-10',?,?,'01',0,?)")->execute([$rx, $nat, 'LEITURA ' . $rx, $cn]);
+    $M->prepare("INSERT INTO siga_contrato (codigo,contratacao,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total,tipo_aquisicao) VALUES (?,?,?,'SEGOV',?,?,?,'Ativo','2025-02-20',6000000,'Pregão')")
+        ->execute([98900 + (int) substr($rx, -2), 'LS' . $rx, '94' . substr($rx, -6), 'LEITURA ' . $rx, 'leitura ' . $rx, $rx . '000100']);
+}
+$M->exec("INSERT INTO empresa_socio (raiz,nome,nome_normalizado,entrada,edicao) VALUES ('78000015','DIRETOR FICTICIO','diretor ficticio','2025-02-10','2026-10')");
+Empresas::riscosEmCache(true);   // o cache do score é anterior às raízes novas
+$bs = Leitura::base(true);
+$fs = Leitura::fontes();
+$idsA = array_column($bs['achados']['78000015'] ?? [], 'id');
+checa('leitura: associação (3999) e fundação (3069) entram no universo da leitura por empresa; Sistema S (3077) não; a lista restrita a 2xxx não as inclui',
+    [isset($fs['universo']['78000015']), isset($fs['universo']['78000016']), isset($fs['universo']['78000017']), isset(Leitura::raizesPrivadas()['78000015'])], [true, true, false, false]);
+checa('leitura: a associação (CNAE da divisão 94), aberta um mês antes do contrato, tem o achado recem_aberta e o contexto de valor, mas não capital_irrisorio, porte_contratado nem socio_perto_contrato',
+    [in_array('recem_aberta', $idsA, true) && in_array('valor_medio', $idsA, true), array_intersect($idsA, ['capital_irrisorio', 'porte_contratado', 'socio_perto_contrato', 'fora_do_ramo', 'heterogeneo'])], [true, []]);
+checa('leitura: a fundação e a associação contam na base das taxas (universo cresce em dois) e a associação está em no_universo', [in_array('78000015', $bs['no_universo'], true), $bs['universo'] === count($fs['universo'])], [true, true]);
+$d = Leitura::diario('2026-12-16');
+checa('leitura: a associação com achados vira caso no histórico (caso_historico) com a versão das regras de hoje', [Banco::valor("SELECT versao FROM caso_historico WHERE raiz = '78000015'"), $d['casos'] >= 1], [Leitura::versao(), true]);
+$M->exec("DELETE FROM achado_historico WHERE raiz LIKE '7800%'"); $M->exec("DELETE FROM caso_historico WHERE raiz LIKE '7800%'");
+$M->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '78000015%' OR cnpj LIKE '78000016%' OR cnpj LIKE '78000017%'"); $M->exec("DELETE FROM empresa_receita WHERE raiz IN ('78000015', '78000016', '78000017')");
+$M->exec("DELETE FROM empresa_socio WHERE raiz = '78000015'");
 Leitura::base(true);
 $c1 = Leitura::caso('78000001', [], '2026-12-15');
 $comDesde = array_column($c1['achados'], 'desde', 'id');
@@ -2435,9 +2457,10 @@ foreach (array_merge(range(1, 5), range(11, 12), range(21, 25), range(31, 32), [
     $M->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,razao_social,porte,capital_social) VALUES (?,'2010-01-01','Ativa','RJ','2026-10',?,?,'05',10000)")->execute([$r, $i === 90 ? '1015' : '2062', 'ORGAO TESTE ' . $i]);
 }
 // 16/12/2026: fundação privada (3069) entra na leitura por órgão; Sistema S (3077) não. Unidade ZX01, fora das contas das ZT.
-foreach (['79000013' => '3069', '79000014' => '3077'] as $r => $n) { $M->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,razao_social,porte,capital_social) VALUES (?,'2010-01-01','Ativa','RJ','2026-10',?,?,'05',0)")->execute([$r, $n, 'ORGAO TESTE ' . $r]); }
+foreach (['79000013' => '3069', '79000014' => '3077', '79000015' => '3069'] as $r => $n) { $M->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,razao_social,porte,capital_social) VALUES (?,'2010-01-01','Ativa','RJ','2026-10',?,?,'05',0)")->execute([$r, $n, 'ORGAO TESTE ' . $r]); }
 $curso = 'Curso de capacitação de servidores';
 $zt('ZX01', '79000013', '2026-02-10', 300000, 'Inexigibilidade', 'Evento'); $zt('ZX01', '79000014', '2026-02-10', 300000, 'Inexigibilidade', 'Curso');
+$zt('ZY01', '79000015', '2026-02-10', 12000000, 'Pregão', 'Material de consumo');
 $zt('ZT01', '79000001', '2026-02-10', 4000000, 'Dispensa - Especial', $curso);
 foreach (['2026-02-10', '2026-02-20', '2026-03-01'] as $d) { $zt('ZT01', '79000002', $d, 1000000, 'Inexigibilidade', $curso); }
 $zt('ZT01', '79000003', '2026-02-12', 2000000, 'Dispensa - Especial', $curso);
@@ -2451,13 +2474,16 @@ for ($u = 3; $u <= 12; $u++) {
 }
 $M->exec("DELETE FROM orgao_historico"); $M->exec("DELETE FROM caso_historico WHERE raiz LIKE '7900%'");
 $M->exec("INSERT INTO caso_historico (raiz,grau,familias,padrao_desde,primeira,ultima,versao) VALUES ('79000001','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2026-12-15','x'),('79000003','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2026-12-15','x'),"
-    . "('79000031','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2026-12-15','x'),('79000032','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2026-12-15','x')");
+    . "('79000031','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2026-12-15','x'),('79000032','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2026-12-15','x'),"
+    . "('79000015','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2026-12-15','x')");   // 79000015: fundação (3069) em padrão, agora possível pela leitura por empresa
 $of = Leitura::orgaoFonte(true);
 $ofZ = array_values(array_filter($of['linhas'], static fn ($l) => str_starts_with((string)$l[0], 'ZT')));
 checa('órgão: a fonte lê a sigla antes do " - " e deixa de fora o ente público (natureza 1015), com o nome por extenso', [count(array_filter($ofZ, static fn ($l) => $l[1] === '79000090')), count($ofZ), $of['nomes']['ZT01'] ?? null], [0, 59, 'Unidade de teste ZT01']);
-checa('órgão: fundação privada (3069) entra na fonte; Sistema S (3077) fica fora; a leitura por empresa continua só com 2xxx',
-    [count(array_filter($of['linhas'], static fn ($l) => $l[1] === '79000013')), count(array_filter($of['linhas'], static fn ($l) => $l[1] === '79000014')), isset(Leitura::raizesPrivadas()['79000013'])], [1, 0, false]);
+checa('órgão: fundação privada (3069) entra na fonte; Sistema S (3077) fica fora; raizesPrivadas() sem o parâmetro segue só com 2xxx e a leitura por empresa (fontes) inclui a fundação',
+    [count(array_filter($of['linhas'], static fn ($l) => $l[1] === '79000013')), count(array_filter($of['linhas'], static fn ($l) => $l[1] === '79000014')), isset(Leitura::raizesPrivadas()['79000013']), isset(Leitura::fontes()['universo']['79000013']), isset(Leitura::fontes()['universo']['79000014'])], [1, 0, false, true, false]);
 $pz = Leitura::orgaoPadroes();
+$evX1 = Leitura::orgaoAvaliar(array_values(array_filter($of['linhas'], static fn ($l) => str_starts_with((string)$l[0], 'ZY'))), $pz, '2026-12-15');
+checa('órgão: o fornecedor 3xxx em padrão (fundação 79000015) entra no sinal "fornecedores" da unidade ZY01: 1 fornecedor e 100% do valor', [$evX1['unidades']['ZY01']['n_forn_padrao'], $evX1['unidades']['ZY01']['forn_padrao'], in_array('org_fornecedores', array_column($evX1['unidades']['ZY01']['achados'], 'id'), true)], [1, [['79000015', 12000000.0]], true]);
 $ev = Leitura::orgaoAvaliar($ofZ, $pz, '2026-12-15', $of['nomes']);
 $z1 = $ev['unidades']['ZT01']; $z2 = $ev['unidades']['ZT02'];
 sort($z1['familias']);

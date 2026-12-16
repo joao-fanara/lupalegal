@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.55**, de 16/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.56**, de 16/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -3540,7 +3540,7 @@ Especificado em `docs/indicios/metodo.md` e executado por `app/Leitura.php` (RF-
 
 ### 30.2 Raridade, grau e padrão
 
-A taxa de base é calculada numa passada sobre todos os fornecedores privados (natureza jurídica 2xxx) com contrato no SIGA desde 2019, e guardada em cache pela versão das regras (hash do código de leitura, do catálogo e do score). **Pista:** raridade de 10% ou menos e achado que não é anotação por natureza. **Padrão:** pistas de 3 ou mais famílias, cada uma valendo da data em que o fato passou a valer (`desde`: data do contrato ou do despacho) até 24 meses depois da última evidência que o sustenta (`ate`: último contrato ou despacho; fator sem data na fonte vale até hoje e usa a primeira observação no histórico como `desde`, e a ficha avisa isso). Ficam fora do universo e dos achados o ente público e estatal (natureza 1xxx, 2011, 2038) e o serviço regulado (CNAE principal 35, 36, 37, 38, 53, 61, 64, 65, 66, 84), a mesma regra da inexigibilidade em série. Não foram medidas taxas em produção na data deste texto: elas saem da primeira execução e aparecem no relatório mensal.
+A taxa de base é calculada numa passada sobre todos os fornecedores privados (natureza jurídica 2xxx, e desde 16/12/2026 também fundação privada 3069 e associação privada 3999, para as quais não valem capital irrisório, porte declarado contra contratado e sócio perto do contrato, nem fora do ramo e fornecedor heterogêneo quando o CNAE é da divisão 94) com contrato no SIGA desde 2019, e guardada em cache pela versão das regras (hash do código de leitura, do catálogo e do score). **Pista:** raridade de 10% ou menos e achado que não é anotação por natureza. **Padrão:** pistas de 3 ou mais famílias, cada uma valendo da data em que o fato passou a valer (`desde`: data do contrato ou do despacho) até 24 meses depois da última evidência que o sustenta (`ate`: último contrato ou despacho; fator sem data na fonte vale até hoje e usa a primeira observação no histórico como `desde`, e a ficha avisa isso). Ficam fora do universo e dos achados o ente público e estatal (natureza 1xxx, 2011, 2038) e o serviço regulado (CNAE principal 35, 36, 37, 38, 53, 61, 64, 65, 66, 84), a mesma regra da inexigibilidade em série. Não foram medidas taxas em produção na data deste texto: elas saem da primeira execução e aparecem no relatório mensal.
 
 ### 30.3 Contradições novas
 

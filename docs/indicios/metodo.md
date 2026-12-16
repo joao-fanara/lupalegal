@@ -36,6 +36,42 @@ Sinais da mesma família não se somam: dois sinais de preço continuam sendo um
 A tabela que liga cada fator e alerta a uma família está no código (`Leitura::FAMILIAS`), e um teste confere que todo fator e todo
 alerta têm família.
 
+### Universo da leitura por empresa (estendido em 16/12/2026)
+
+Avalia-se o fornecedor privado com contrato no SIGA desde 2019: sociedade empresária (2xxx), **fundação privada (3069) e associação
+privada (3999)**. Ente público, estatal e serviço regulado ficam fora, e também o Sistema S (3077), o sindicato, o condomínio e a
+organização religiosa. Para fundação e associação (3xxx):
+
+- **Não valem** `capital_irrisorio` (capital zero é normal em entidade sem fins lucrativos), `porte_contratado` e `socio_perto_contrato`
+  (o quadro de sócios da associação é a diretoria, que muda a cada mandato). Os três continuam só para 2xxx.
+- `fora_do_ramo` e `heterogeneo` **não valem** quando o CNAE principal é da divisão 94 (organizações associativas: o CNAE não descreve
+  a atividade) e valem quando o CNAE é específico (por exemplo, fundação com CNAE de rádio executando evento).
+- Todos os outros sinais valem (recém-aberta, séries de modalidade, preço, rede, tempo, contradição).
+- Nos achados de modalidade (inexigibilidade em série, dispensa em série, fracionamento) a explicação legítima ganha a alternativa
+  "fundação de apoio contratada por dispensa para pesquisa, ensino ou desenvolvimento institucional (art. 75, XV, da Lei 14.133;
+  art. 29, VII, da Lei 13.303), ou parceria com organização da sociedade civil (Lei 13.019) ou contrato de gestão com organização
+  social", e o documento que decide passa a incluir estatuto, registro ou credenciamento como fundação de apoio, plano de trabalho e
+  prestação de contas. O texto aparece só para 3xxx (`Leitura::ROTEIRO_SEM_FINS`).
+
+O score de risco da empresa (`Empresas::PESOS`) e as listas do painel não mudaram. Cobertura dos fatores do score para 3xxx, conferida
+no código de `Empresas::riscos` em 16/12/2026:
+
+| Fator | Cobre 3xxx |
+|---|---|
+| sancao_vigente, condenada_lei_12846, sancao_outro_ente, sancao_anterior, socio_sancionado, sucede_sancionada, sucessao | sim |
+| servidor_mesmo, servidor, ex_servidor, socio_mesmo_orgao, contato_mesmo_orgao | sim |
+| concorrente_ligado_dono, concorrente_ligado_contato | sim |
+| recem_aberta, situacao, cnpj_divergente | sim |
+| fracionamento, concentracao, escalada, heterogeneo, dispensa_em_serie | sim (heterogeneo fica de fora na leitura quando o CNAE é da divisão 94) |
+| valor_alto, valor_medio (contexto, peso 0) | sim |
+| capital_irrisorio | **não** (o score só olha 2xxx; também não vale na leitura, ver acima) |
+
+Limitações: (1) `capital_irrisorio` não cobre 3xxx, por escolha; (2) os reforços da inexigibilidade em série "capital abaixo de 5% do
+maior contrato" e "ramo do contrato só em CNAE secundário" só existem para 2xxx; (3) a ficha de fora do ramo e as listas do painel
+(`foraDoRamoLista`, `precosUnidadeLista`) seguem só com 2xxx: a leitura usa uma variante com cache próprio que inclui 3069 e 3999;
+(4) fornecedor 3xxx que só aparece no Diário, sem contrato no SIGA desde 2019, não entra no universo; (5) o salto e o preço igual
+comparam também com 3xxx, então a taxa de base desses dois sinais muda um pouco.
+
 ## 3. Graus
 
 | Grau | Regra | O que o sistema faz |
@@ -126,10 +162,12 @@ meio: a SEGOV só é alta em curso (20%) e em fornecedores em padrão (38%). A j
 Primeira execução (16/12/2026, 24 meses): com fornecedor de natureza empresa (2xxx), 68 unidades e três em padrão (SERGB, FAPERJ e
 PESAGRO-RIO). Decisão do mesmo dia: o fornecedor privado do órgão inclui fundação privada (3069) e associação privada (3999), que
 recebiam R$ 2,8 bilhões nos 24 meses e escondiam parte das compras de eventos (`casos/faperj-pesagro.md`). Sistema S (3077),
-sindicato, condomínio e organização religiosa continuam fora. A leitura por empresa não muda. Remedida: 72 unidades, só a SERGB em
+sindicato, condomínio e organização religiosa continuam fora. A leitura por empresa não mudou nesse momento (ver a seção 2). Remedida: 72 unidades, só a SERGB em
 padrão. FAPERJ e PESAGRO voltam a pista (contratação direta e finalidade): a parte paga a fornecedor em padrão caiu para 36% e 30%,
-abaixo do corte de 53%. **Assimetria conhecida:** fundação e associação entram no denominador do sinal "fornecedores", mas nunca
-no numerador, porque a leitura por empresa não as avalia. Estendê-la a elas é uma decisão em aberto.
+abaixo do corte de 53%. **Assimetria resolvida em 16/12/2026:** fundação e associação entravam no denominador do sinal
+"fornecedores", mas nunca no numerador, porque a leitura por empresa não as avaliava. Por decisão do usuário, a leitura por empresa
+passou a avaliá-las (seção 2, "Universo da leitura por empresa"), com as limitações ali listadas: agora podem ficar em padrão e
+entrar no numerador. A leitura por órgão não mudou; a medida dos cortes e das unidades em padrão será refeita na próxima execução.
 
 O que muda para o órgão: as explicações legítimas são de natureza diferente (unidade pequena com um único serviço essencial;
 órgão-meio que compra para outros, como centrais de compra; programa de governo com fornecedor único por lei) e o documento que

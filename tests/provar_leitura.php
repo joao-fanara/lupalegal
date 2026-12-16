@@ -176,5 +176,35 @@ $checa('órgão mensal: apuração depois do padrão com a antecedência em dias
     [$mo['padroes_com_apuracao_depois'][0]['antecedencia_dias'], array_column($mo['padroes_so_com_apuracao_antes'], 'sigla'), $mo['unidades_com_apuracao_sem_padrao'], $mo['apuracoes_sem_vinculo_com_unidade'], str_contains($mo['limitacao'], 'Sindicâncias')] === [71, ['ZT02'], 1, 3, true]);
 $checa('órgão: série de 365 dias (3 datas) e corte do k-ésimo maior', [Leitura::temSerie(['2026-01-01', '2026-06-01', '2026-12-31']), Leitura::temSerie(['2026-01-01', '2026-06-01', '2027-01-02']), Leitura::corteTop([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), Leitura::corteTop([5, 1])] === [true, false, 10.0, 5.0]);
 
+// 9. Fundação (3069) e associação (3999) na leitura por empresa (16/12/2026): quais sinais valem e a explicação de fundação de apoio.
+$fatoresSf = ['heterogeneo' => 'objetos muito diferentes', 'capital_irrisorio' => 'capital de R$ 0,00', 'recem_aberta' => 'aberta há 3 meses', 'dispensa_em_serie' => '3 dispensas seguidas'];
+$foraSf = static fn (string $raiz): array => ['raiz' => $raiz, 'nome' => 'X', 'categoria' => 'eventos', 'valor' => 2000000.0, 'contratos' => 2, 'principal' => '9499500', 'secundario' => '8230001', 'modalidades' => ['Dispensa' => 2], 'de' => '2026-01-10'];
+$socioSf = static fn (string $raiz): array => ['raiz' => $raiz, 'entrada' => '2026-03-01', 'dias' => 5, 'codigo' => 'C1', 'valor' => 2000000.0, 'data' => '2026-03-06'];
+$porteSf = static fn (): array => ['01', ['avisos' => ['Declarada microempresa'], 'valor_ano' => 9000000.0, 'ano' => 2026]];
+$sf = Leitura::montar(['riscos' => [['raiz' => '93000001', 'fatores' => $fatoresSf], ['raiz' => '93000002', 'fatores' => $fatoresSf], ['raiz' => '93000003', 'fatores' => $fatoresSf]],
+    'sem_fins' => ['93000001' => true, '93000002' => false],
+    'fora' => [$foraSf('93000001'), $foraSf('93000002'), $foraSf('93000003')], 'socio' => [$socioSf('93000001'), $socioSf('93000002'), $socioSf('93000003')],
+    'porte' => ['93000001' => $porteSf(), '93000002' => $porteSf(), '93000003' => $porteSf()]]);
+$idsSf = static fn (string $raiz): array => array_values(array_unique(array_column($sf[$raiz] ?? [], 'id')));
+$idsSf1 = $idsSf('93000001'); sort($idsSf1);
+$idsSf2 = $idsSf('93000002'); sort($idsSf2);
+$idsSf3 = $idsSf('93000003'); sort($idsSf3);
+$checa('sem fins: associação 3999 com CNAE da divisão 94 não recebe fora_do_ramo, heterogeneo, capital_irrisorio, porte_contratado nem socio_perto_contrato; recebe recem_aberta e dispensa_em_serie',
+    $idsSf1 === ['dispensa_em_serie', 'recem_aberta']);
+$checa('sem fins: fundação 3069 com CNAE específico recebe fora_do_ramo e heterogeneo, mas não capital_irrisorio, porte_contratado nem socio_perto_contrato',
+    $idsSf2 === ['dispensa_em_serie', 'fora_do_ramo', 'heterogeneo', 'recem_aberta']);
+$checa('sem fins: a sociedade empresária (2xxx) segue com todos os sinais', $idsSf3 === ['capital_irrisorio', 'dispensa_em_serie', 'fora_do_ramo', 'heterogeneo', 'porte_contratado', 'recem_aberta', 'socio_perto_contrato']);
+$taxasSf = ['dispensa_em_serie' => 5, 'recem_aberta' => 5];
+$cSf = array_column(Leitura::completar($sf['93000001'], $taxasSf, 1000), null, 'id');
+$c2 = array_column(Leitura::completar($sf['93000003'], $taxasSf, 1000), null, 'id');
+$checa('sem fins: associação recém-aberta com série de dispensa recebe os dois achados, de famílias cadastro e modalidade, como pistas',
+    [$cSf['recem_aberta']['familia'], $cSf['dispensa_em_serie']['familia'], $cSf['recem_aberta']['grau'], $cSf['dispensa_em_serie']['grau']] === ['cadastro', 'modalidade', 'pista', 'pista']);
+$checa('sem fins: a explicação de fundação de apoio (e o documento) aparece só no achado de modalidade de 3xxx',
+    str_contains($cSf['dispensa_em_serie']['roteiro'][0], 'fundação de apoio') && str_contains($cSf['dispensa_em_serie']['roteiro'][0], 'Lei 13.019') && str_contains($cSf['dispensa_em_serie']['roteiro'][1], 'estatuto, registro ou credenciamento')
+    && !str_contains($cSf['recem_aberta']['roteiro'][0], 'fundação de apoio') && !str_contains($c2['dispensa_em_serie']['roteiro'][0], 'fundação de apoio') && !str_contains($c2['dispensa_em_serie']['roteiro'][1], 'estatuto, registro'));
+$vocSf = true;
+foreach (Leitura::ROTEIRO_SEM_FINS as $t) { foreach (Leitura::VOCABULARIO_PROIBIDO as $p) { $vocSf = $vocSf && stripos($t, $p) === false; } }
+$checa('sem fins: o texto novo não usa o vocabulário proibido', $vocSf);
+
 if ($falhas > 0) { fwrite(STDERR, $falhas . " falha(s)\n"); exit(1); }
 echo "provar_leitura: tudo certo\n";

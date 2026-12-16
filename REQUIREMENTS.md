@@ -800,6 +800,7 @@ categoria, do salto, da série; fator sem data vale até hoje): o fornecedor é 
 `desde` <= d <= `ate` + 24 meses, e padrao_desde é a menor d; sem isso a Empresa C (sinais desde 11/2021, contratos até 2024) nunca
 virava padrão; achado sem `desde` usa a primeira observação no histórico, e a ficha avisa "data da primeira observação (o fator não
 tem data na fonte)"; `--reconstruir --refazer` apaga as linhas reconstruídas antes de reconstruir.
+Extensão de 16/12/2026 (decisão do usuário): a leitura por empresa passa a avaliar também fundação privada (3069) e associação privada (3999), que a leitura por órgão já contava no total e nunca no numerador do sinal "fornecedores". Para elas não valem `capital_irrisorio`, `porte_contratado` e `socio_perto_contrato`, e `fora_do_ramo` e `heterogeneo` só valem com CNAE fora da divisão 94; os achados de modalidade ganham a explicação de fundação de apoio, parceria com OSC e contrato de gestão. O score por empresa e as listas do painel não mudam; a cobertura dos fatores e as limitações estão no método (seção 2).
 
 RF-MET-3 (P1) — família "contradição": (a) porte declarado contra valor contratado, a partir de `Empresas::capacidadeEconomica`
 (medido em 15/12/2026: 365 dos 8.327 fornecedores privados com contrato desde 2019 têm, num ano, contratos de 3 vezes ou mais o teto

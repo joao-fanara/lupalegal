@@ -92,6 +92,16 @@ final class Leitura
             'Junta Comercial e Receita (quadro de sócios)'],
     ];
 
+    /** Natureza da empresa avaliada na leitura por empresa e na por órgão: sociedade empresária (2xxx), fundação privada (3069) e associação privada (3999); decisão de 16/12/2026. */
+    private const NATUREZA_AVALIADA = "(r.natureza LIKE '2%' OR r.natureza IN ('3069', '3999'))";
+
+    /** Sinais que não valem para fundação e associação (ruído próprio de entidade sem fins lucrativos): capital zero é normal, o QSA de associação é a diretoria de cada mandato. */
+    public const SEM_FINS_NAO_VALE = ['capital_irrisorio', 'porte_contratado', 'socio_perto_contrato'];
+
+    /** Acrescentado às explicações e ao documento dos achados de modalidade de fundação e associação (natureza 3xxx). */
+    public const ROTEIRO_SEM_FINS = ['fundação de apoio contratada por dispensa para pesquisa, ensino ou desenvolvimento institucional (art. 75, XV, da Lei 14.133; art. 29, VII, da Lei 13.303), ou parceria com organização da sociedade civil (Lei 13.019) ou contrato de gestão com organização social',
+        'estatuto, registro ou credenciamento como fundação de apoio, plano de trabalho e prestação de contas'];
+
     /** Aviso fixo da ficha de caso. */
     public const AVISO = 'Indício para verificação, não acusação. O sistema afirma o fato e o quanto ele é raro; não afirma irregularidade.';
 
@@ -165,9 +175,11 @@ final class Leitura
     }
 
     /** Roteiro [explicação, o que resolve, onde] de um achado: o do fator ou o do alerta. */
-    public static function roteiro(string $id): array
+    public static function roteiro(string $id, bool $semFins = false): array
     {
-        return Empresas::ROTEIRO['empresa'][$id] ?? self::ROTEIRO_ALERTAS[$id];
+        $r = Empresas::ROTEIRO['empresa'][$id] ?? self::ROTEIRO_ALERTAS[$id];
+        if ($semFins && (self::FAMILIAS[$id] ?? '') === 'modalidade') { $r[0] .= '; ou ' . self::ROTEIRO_SEM_FINS[0]; $r[1] .= '; ' . self::ROTEIRO_SEM_FINS[1]; }
+        return $r;
     }
 
     /** Completa os achados de uma raiz com raridade, roteiro e grau. @param list<array> $base achados sem raridade; $taxas: id => n */
@@ -176,7 +188,7 @@ final class Leitura
         $saida = [];
         foreach ($base as $a) {
             $r = self::raridade((int)($taxas[$a['id']] ?? 0), $universo);
-            $saida[] = $a + ['raridade' => $r, 'roteiro' => self::roteiro($a['id']), 'grau' => self::grau($a['id'], $r[2])];
+            $saida[] = $a + ['raridade' => $r, 'roteiro' => self::roteiro($a['id'], !empty($a['sem_fins'])), 'grau' => self::grau($a['id'], $r[2])];
         }
         return $saida;
     }
@@ -261,13 +273,19 @@ final class Leitura
     /**
      * Traduz as fontes em achados por raiz, sem raridade nem grau. Puro: $f traz 'riscos' (itens de Empresas::riscos), 'serie', 'fora', 'preco'
      * (Empresas::precosUnidadeLista), 'porte' (raiz => [porte, capacidadeEconomica]), 'siga_pncp', 'diario_siga' (saídas de cruzar*) e 'socio'.
+     * 'sem_fins' (raiz => true se o CNAE principal é da divisão 94): fundação (3069) e associação (3999). Para elas não valem SEM_FINS_NAO_VALE, nem fora_do_ramo e
+     * heterogeneo quando o CNAE é da divisão 94 (organizações associativas: o CNAE não descreve a atividade); o achado leva `sem_fins` e o roteiro de modalidade ganha a fundação de apoio.
      * @return array<string,list<array>> raiz => achados (id, familia, titulo, fato, link, desde)
      */
     public static function montar(array $f): array
     {
         $out = [];
-        $add = static function (string $raiz, string $id, string $titulo, string $fato, ?string $link, ?string $desde, ?string $ate = null) use (&$out): void {
-            $out[$raiz][] = ['id' => $id, 'familia' => self::FAMILIAS[$id], 'titulo' => $titulo, 'fato' => $fato, 'link' => $link, 'desde' => $desde, 'ate' => $desde === null ? null : ($ate ?? $desde)];
+        $semFins = $f['sem_fins'] ?? [];
+        $add = static function (string $raiz, string $id, string $titulo, string $fato, ?string $link, ?string $desde, ?string $ate = null) use (&$out, $semFins): void {
+            $sf = isset($semFins[$raiz]);
+            if ($sf && (in_array($id, self::SEM_FINS_NAO_VALE, true) || ($semFins[$raiz] && in_array($id, ['fora_do_ramo', 'heterogeneo'], true)))) { return; }
+            $out[$raiz][] = ['id' => $id, 'familia' => self::FAMILIAS[$id], 'titulo' => $titulo, 'fato' => $fato, 'link' => $link, 'desde' => $desde, 'ate' => $desde === null ? null : ($ate ?? $desde)]
+                + ($sf ? ['sem_fins' => true] : []);
         };
         foreach ($f['riscos'] ?? [] as $item) {
             foreach ($item['fatores'] as $k => $detalhe) {
@@ -379,21 +397,21 @@ final class Leitura
         return Banco::todos('SELECT c.raiz, c.pd, c.d AS data, c.contratacao, SUM(i.qtde * i.vl_unit) AS valor'
             . ' FROM siga_item i JOIN (SELECT contratacao, MIN(LEFT(cnpj, 8)) AS raiz, MIN(processo_digitos) AS pd, MIN(data_contratacao) AS d FROM siga_contrato'
             . ' WHERE contratacao IS NOT NULL AND ' . Empresas::sigaValido() . ' GROUP BY contratacao) c ON c.contratacao = i.contratacao'
-            . " JOIN empresa_receita r ON r.raiz = c.raiz AND r.natureza LIKE '2%'"
+            . ' JOIN empresa_receita r ON r.raiz = c.raiz AND ' . self::NATUREZA_AVALIADA
             . " WHERE i.qtde > 0 AND i.vl_unit > 0 AND c.pd IS NOT NULL AND c.pd <> '' GROUP BY c.contratacao, c.raiz, c.pd, c.d HAVING valor > 0");
     }
 
     /**
      * Fornecedores privados com contrato no SIGA desde 2019 (raiz => true): o universo da leitura por empresa e a regra de "fornecedor privado" da leitura por órgão.
      * Ente público e estatal (natureza 1xxx, 2011, 2038) e serviço regulado (CNAE principal 35-38, 53, 61, 64-66, 84) ficam fora, como na inexigibilidade em série.
-     * Com $semFinsLucrativos (leitura por órgão, decisão de 16/12/2026), entram também fundação privada (3069) e associação privada (3999);
+     * Com $semFinsLucrativos (leitura por órgão e, desde a extensão de 16/12/2026, a leitura por empresa), entram também fundação privada (3069) e associação privada (3999);
      * Sistema S (3077), sindicato, condomínio e organização religiosa continuam fora.
      * @return array<string,true>
      */
     public static function raizesPrivadas(bool $semFinsLucrativos = false): array
     {
         $universo = [];
-        $natureza = $semFinsLucrativos ? "(r.natureza LIKE '2%' OR r.natureza IN ('3069', '3999'))" : "r.natureza LIKE '2%'";
+        $natureza = $semFinsLucrativos ? self::NATUREZA_AVALIADA : "r.natureza LIKE '2%'";
         foreach (Banco::todos("SELECT DISTINCT LEFT(s.cnpj, 8) AS raiz, r.natureza, r.cnae FROM siga_contrato s JOIN empresa_receita r ON r.raiz = LEFT(s.cnpj, 8) WHERE " . $natureza
             . " AND s.data_contratacao >= '2019-01-01' AND " . Empresas::sigaValido('s.')) as $x) {
             if (!Empresas::rotinaInexigibilidade($x['natureza'] !== null ? (string)$x['natureza'] : null, $x['cnae'] !== null ? (string)$x['cnae'] : null)) { $universo[(string)$x['raiz']] = true; }
@@ -404,7 +422,9 @@ final class Leitura
     /** Lê todas as fontes do banco (listas em cache do Empresas e consultas em lote). Pesado: roda no aquecimento do cron. */
     public static function fontes(): array
     {
-        $universo = self::raizesPrivadas();
+        $universo = self::raizesPrivadas(true);
+        $semFins = [];
+        foreach (Banco::todos("SELECT raiz, cnae FROM empresa_receita WHERE natureza IN ('3069', '3999')") as $x) { $semFins[(string)$x['raiz']] = str_starts_with((string)preg_replace('/\D/', '', (string)$x['cnae']), '94'); }
         $porte = [];
         $cadastro = [];
         foreach (Banco::todos("SELECT r.raiz, r.porte, r.capital_social, YEAR(s.data_contratacao) AS ano, SUM(s.valor_total) AS v FROM empresa_receita r JOIN siga_contrato s ON LEFT(s.cnpj, 8) = r.raiz"
@@ -425,7 +445,7 @@ final class Leitura
         try {
             $diario = Banco::todos('SELECT LEFT(e.cnpj, 8) AS raiz, i.ato_id, i.valor, i.processo, COALESCE(i.assinatura, a.data_pub) AS data FROM contratacao_instrumento i'
                 . " JOIN contratacao_empresa e ON e.ato_id = i.ato_id AND e.fonte = 'instrumento' AND e.ordem = i.ordem AND e.papel = 'contratada' AND e.cnpj IS NOT NULL"
-                . " JOIN atos a ON a.id = i.ato_id JOIN empresa_receita r ON r.raiz = LEFT(e.cnpj, 8) AND r.natureza LIKE '2%'"
+                . ' JOIN atos a ON a.id = i.ato_id JOIN empresa_receita r ON r.raiz = LEFT(e.cnpj, 8) AND ' . self::NATUREZA_AVALIADA
                 . " WHERE i.tipo = 'contrato' AND i.rescisao = 0 AND i.valor LIKE '%R\$%' AND i.processo IS NOT NULL AND i.instrumento NOT LIKE '%ditiv%' AND i.instrumento NOT LIKE '%postil%'");
         } catch (PDOException $e) { $diario = []; }
         $socio = [];
@@ -435,8 +455,8 @@ final class Leitura
             . " WHERE r.natureza LIKE '2%' AND s.entrada IS NOT NULL AND (r.abertura IS NULL OR s.entrada <> r.abertura) AND " . Empresas::sigaValido('c.') . ' ORDER BY s.entrada, c.codigo') as $x) {
             $socio[(string)$x['raiz']] ??= $x;
         }
-        return ['universo' => $universo, 'riscos' => Empresas::riscosEmCache()['itens'], 'serie' => Empresas::inexigibilidadesEmSerie(), 'fora' => Empresas::foraDoRamoLista(),
-            'preco' => Empresas::precosUnidadeLista(), 'porte' => $porte, 'siga_pncp' => self::cruzarSigaPncp($siga, $pncp),
+        return ['universo' => $universo, 'riscos' => Empresas::riscosEmCache()['itens'], 'serie' => Empresas::inexigibilidadesEmSerie(), 'fora' => Empresas::foraDoRamoLista(false, true),
+            'preco' => Empresas::precosUnidadeLista(false, true), 'sem_fins' => $semFins, 'porte' => $porte, 'siga_pncp' => self::cruzarSigaPncp($siga, $pncp),
             'diario_siga' => self::cruzarDiarioSiga($siga, $diario), 'socio' => array_values($socio)];
     }
 

@@ -17,8 +17,8 @@ $lista = $argv[1] ?? '';
 $inicio = microtime(true);
 switch ($lista) {
     case 'inexigibilidade': $n = count(Empresas::inexigibilidadesEmSerie(true)); break;
-    case 'fora-do-ramo': $n = count(Empresas::foraDoRamoLista(true)); break;
-    case 'preco-unidade': $p = Empresas::precosUnidadeLista(true); $n = count($p['saltos']) . ' saltos, ' . count($p['iguais']) . ' preços iguais, ' . count($p['acima_mediana'] ?? []) . ' acima da mediana'; break;
+    case 'fora-do-ramo': $n = count(Empresas::foraDoRamoLista(true)) . ' (com fundação e associação: ' . count(Empresas::foraDoRamoLista(true, true)) . ')'; break;   // a segunda lista é a da leitura por empresa
+    case 'preco-unidade': Empresas::precosUnidadeLista(true, true); $p = Empresas::precosUnidadeLista(true); $n = count($p['saltos']) . ' saltos, ' . count($p['iguais']) . ' preços iguais, ' . count($p['acima_mediana'] ?? []) . ' acima da mediana'; break;
     case 'leitura':
         $b = Leitura::base(true);
         $n = count($b['achados']) . ' raízes com achado, universo de ' . $b['universo'] . '; taxas: ' . json_encode($b['taxas'], JSON_UNESCAPED_UNICODE);
