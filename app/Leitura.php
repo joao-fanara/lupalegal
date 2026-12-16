@@ -500,6 +500,86 @@ final class Leitura
     }
 
     // ---------------------------------------------------------------------------------------------------------------
+    // IA redatora e contraditora (RF-MET-7, AD-MET-2)
+    // ---------------------------------------------------------------------------------------------------------------
+
+    /**
+     * Os achados de um caso no formato que vai ao modelo (ids A1, A2... pela ordem da lista), sem nome de pessoa física: o fato do sócio sancionado
+     * perde o nome. `refs` liga cada id ao id do achado (A1 => preco_salto), para a ficha apontar a lista; não vai ao modelo.
+     * `assinatura` é o sha1 do JSON dos achados enviados: se algo muda, o resumo gerado fica desatualizado. Puro.
+     * @param array{achados:list<array>} $caso saída de Leitura::caso
+     * @return array{achados:list<array<string,string>>,refs:array<string,string>,assinatura:string}
+     */
+    public static function paraIA(array $caso): array
+    {
+        $achados = $refs = [];
+        foreach ($caso['achados'] as $i => $a) {
+            $id = 'A' . ($i + 1);
+            [$n, $m, $pct] = $a['raridade'];
+            $fato = $a['id'] === 'socio_sancionado' ? (string)preg_replace('/^.*? \(/u', 'Sócio pessoa física (', $a['fato'], 1) : $a['fato'];
+            $achados[] = ['id' => $id, 'familia' => $a['familia'], 'grau' => $a['grau'], 'titulo' => $a['titulo'], 'fato' => $fato,
+                'raridade' => number_format($n, 0, ',', '.') . ' de ' . number_format($m, 0, ',', '.') . ' fornecedores (' . number_format($pct, 2, ',', '') . '%)',
+                'explicacao_legitima' => $a['roteiro'][0], 'documento' => $a['roteiro'][1], 'onde' => $a['roteiro'][2]];
+            $refs[$id] = $a['id'];
+        }
+        return ['achados' => $achados, 'refs' => $refs, 'assinatura' => sha1(json_encode($achados, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR))];
+    }
+
+    /** O caso de uma raiz como o executor da IA o lê: nome (empresário individual sem nome), grau, padrão, versão das regras e paraIA. */
+    public static function exportarIA(string $raiz): array
+    {
+        $caso = self::caso($raiz);
+        $r = Banco::um('SELECT razao_social, natureza FROM empresa_receita WHERE raiz = ?', [$raiz]) ?: [];
+        $nome = (string)($r['natureza'] ?? '') === '2135' || ($r['razao_social'] ?? '') === '' ? 'Empresário individual (nome omitido)' : (string)$r['razao_social'];
+        return ['raiz' => $raiz, 'nome' => $nome, 'grau' => $caso['grau'], 'padrao_desde' => $caso['padrao_desde'], 'versao' => $caso['versao']] + self::paraIA($caso);
+    }
+
+    /**
+     * O que a IA gerou para a raiz e ainda vale: linhas `ok` cuja assinatura é a dos achados de hoje. Sem a tabela ou sem linha: [].
+     * @return array<string,array{gerado:string,modelo:string,conteudo:array}> papel => linha
+     */
+    public static function iaDoCaso(string $raiz, string $assinatura): array
+    {
+        try { $linhas = Banco::todos("SELECT papel, gerado, modelo, conteudo FROM ia_leitura WHERE raiz = ? AND assinatura = ? AND status = 'ok' AND conteudo IS NOT NULL", [$raiz, $assinatura]); }
+        catch (PDOException $e) { return []; }
+        $m = [];
+        foreach ($linhas as $x) { $m[(string)$x['papel']] = ['gerado' => (string)$x['gerado'], 'modelo' => (string)$x['modelo'], 'conteudo' => json_decode((string)$x['conteudo'], true) ?: []]; }
+        return $m;
+    }
+
+    /**
+     * Seção "IA" do relatório semanal: linhas por papel e status, tokens do que foi gerado desde `$de` e uma amostra de $n resumos publicados
+     * (gerados desde `$de`), sorteada com semente fixa (o período), para revisão humana. Cada frase vem com os achados que cita, se a assinatura ainda bate.
+     * @return array<string,mixed>
+     */
+    public static function relatorioIA(string $periodo, string $de, int $n = 3): array
+    {
+        try {
+            $contagem = Banco::todos('SELECT papel, status, COUNT(*) AS n FROM ia_leitura GROUP BY papel, status ORDER BY papel, status');
+            $t = Banco::um('SELECT COUNT(*) AS n, COALESCE(SUM(tokens_in), 0) AS tin, COALESCE(SUM(tokens_out), 0) AS tout FROM ia_leitura WHERE gerado >= ?', [$de]) ?: [];
+            $pub = Banco::todos("SELECT raiz, assinatura, gerado, modelo, conteudo FROM ia_leitura WHERE papel = 'redatora' AND status = 'ok' AND conteudo IS NOT NULL AND gerado >= ? ORDER BY raiz", [$de]);
+        } catch (PDOException $e) { return ['disponivel' => false]; }
+        mt_srand(crc32($periodo));
+        $ordem = array_keys($pub);
+        for ($i = count($ordem) - 1; $i > 0; $i--) { $j = mt_rand(0, $i); [$ordem[$i], $ordem[$j]] = [$ordem[$j], $ordem[$i]]; }   // Fisher-Yates com semente: shuffle() não é estável entre versões
+        $amostra = [];
+        foreach (array_slice($ordem, 0, $n) as $k) {
+            $x = $pub[$k];
+            $e = null;
+            try { $e = self::exportarIA((string)$x['raiz']); } catch (Throwable $ex) { error_log((string)$ex); }
+            $vale = $e !== null && $e['assinatura'] === (string)$x['assinatura'];
+            $porId = $vale ? array_column($e['achados'], null, 'id') : [];
+            $frases = [];
+            foreach ((json_decode((string)$x['conteudo'], true) ?: [])['frases'] ?? [] as $f) {
+                $frases[] = ['texto' => $f['texto'], 'achados' => $f['achados'], 'citados' => array_map(static fn ($i) => isset($porId[$i]) ? $i . ': ' . $porId[$i]['titulo'] . '. ' . $porId[$i]['fato'] : $i, $f['achados'])];
+            }
+            $amostra[] = ['raiz' => (string)$x['raiz'], 'nome' => $e['nome'] ?? '', 'gerado' => (string)$x['gerado'], 'modelo' => (string)$x['modelo'], 'achados_conferiveis' => $vale, 'frases' => $frases];
+        }
+        return ['disponivel' => true, 'contagem' => $contagem, 'desde' => $de, 'gerados_desde' => (int)($t['n'] ?? 0), 'tokens_in' => (int)($t['tin'] ?? 0), 'tokens_out' => (int)($t['tout'] ?? 0),
+            'publicados_desde' => count($pub), 'amostra_para_revisao' => $amostra];
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
     // Histórico (RF-MET-5)
     // ---------------------------------------------------------------------------------------------------------------
 
@@ -684,7 +764,7 @@ final class Leitura
         $linhas = self::linhasAtuais();
         $nomes = self::nomes(array_unique(array_column($linhas, 'raiz')));
         return ['tipo' => 'semanal', 'periodo' => $periodo, 'de' => $de, 'ate' => $ate, 'gerado_em' => $hoje, 'versao' => self::versao(), 'aviso' => self::AVISO]
-            + self::montarSemanal($linhas, $de, $ate, $nomes);
+            + self::montarSemanal($linhas, $de, $ate, $nomes) + ['ia' => self::relatorioIA($periodo, $de)];
     }
 
     /**

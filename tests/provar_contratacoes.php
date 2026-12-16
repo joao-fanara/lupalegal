@@ -2397,6 +2397,27 @@ checa('histórico: o diário mantém a primeira e o reconstruído, e a última v
 checa('histórico: caso gravado com a versão das regras e um caso por raiz com achado', [Banco::valor("SELECT versao FROM caso_historico WHERE raiz = '78000001'"), $d3['casos'] >= 1], [Leitura::versao(), true]);
 $M->exec("INSERT INTO caso_historico (raiz,grau,familias,padrao_desde,primeira,ultima,versao) VALUES ('78000002','padrao','preço,cadastro,rede','2026-02-27','2026-02-27','2999-01-01','x'),('78000003','padrao','preço,cadastro,rede','2026-03-05','2026-03-05','2999-01-01','x'),('78000004','pista','preço','2026-03-06','2026-03-05','2999-01-01','x')");
 checa('painel: casos com padrão do mais recente para o mais antigo, só os de grau padrão', array_column(Leitura::casosComPadrao(), 'raiz'), ['78000003', '78000002']);
+// IA redatora e contraditora (RF-MET-7): exportação com ids A1.., assinatura do JSON; relatório semanal com contagem, tokens e amostra de 3 sorteada pela semana.
+$ex = Leitura::exportarIA('78000001');
+checa('IA: a exportação traz os achados do caso com ids A1.., sem o id real, e a assinatura é o sha1 do JSON', [count($ex['achados']) >= 4, $ex['achados'][0]['id'], isset($ex['achados'][0]['achado']), $ex['assinatura'] === sha1(json_encode($ex['achados'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)), $ex['grau']], [true, 'A1', false, true, Leitura::caso('78000001')['grau']]);
+checa('IA: raridade no formato "N de M fornecedores (X%)" e roteiro (explicação, documento, onde)', [preg_match('/^\d+ de [\d.]+ fornecedores \(\d+,\d{2}%\)$/', $ex['achados'][0]['raridade']), $ex['achados'][0]['documento'] !== '', $ex['achados'][0]['onde'] !== ''], [1, true, true]);
+checa('IA: achados iguais dão a mesma assinatura e achado alterado dá outra', [Leitura::paraIA(Leitura::caso('78000001'))['assinatura'] === $ex['assinatura'], Leitura::paraIA(['achados' => array_map(static fn ($a) => ['fato' => $a['fato'] . ' x'] + $a, Leitura::caso('78000001')['achados'])])['assinatura'] !== $ex['assinatura']], [true, true]);
+$socio = ['id' => 'socio_sancionado', 'familia' => 'rede', 'grau' => 'pista', 'titulo' => 't', 'fato' => 'FULANO DE TAL (Sócio-Administrador): Inidoneidade (CGU CEIS, X)', 'raridade' => [1, 100, 1.0], 'roteiro' => ['e', 'd', 'o']];
+checa('IA: o fato do sócio sancionado perde o nome da pessoa física', [str_contains(json_encode(Leitura::paraIA(['achados' => [$socio]])['achados']), 'FULANO'), Leitura::paraIA(['achados' => [$socio]])['achados'][0]['fato']], [false, 'Sócio pessoa física (Sócio-Administrador): Inidoneidade (CGU CEIS, X)']);
+$M->exec("DELETE FROM ia_leitura WHERE raiz LIKE '7800%'");
+$M->exec("INSERT INTO ia_leitura (raiz,papel,versao_regras,assinatura,modelo,versao_prompt,gerado,status,conteudo,tokens_in,tokens_out) VALUES"
+    . " ('78000001','redatora','v','" . $ex['assinatura'] . "','m','red-2','2026-12-14 05:00:00','ok','{\"frases\":[{\"texto\":\"Frase.\",\"achados\":[\"A1\"]}]}',1000,200),"
+    . " ('78000001','contraditora','v','" . $ex['assinatura'] . "','m','con-1','2026-12-14 05:01:00','ok','{\"explicacoes\":[]}',500,100),"
+    . " ('78000002','redatora','v','x','m','red-2','2026-12-14 05:02:00','ok','{\"frases\":[{\"texto\":\"Outra.\",\"achados\":[\"A1\"]}]}',1000,200),"
+    . " ('78000003','redatora','v','x','m','red-2','2026-12-14 05:03:00','travado',NULL,1000,200),"
+    . " ('78000004','redatora','v','x','m','red-2','2026-12-01 05:03:00','ok','{\"frases\":[]}',1000,200),"
+    . " ('78000005','redatora','v','x','m','red-2','2026-12-14 05:04:00','ok','{\"frases\":[{\"texto\":\"Mais uma.\",\"achados\":[\"A1\"]}]}',1000,200)");
+$ria = Leitura::relatorioIA('2026-W50', '2026-12-07');
+$statusIA = array_column($ria['contagem'], 'n', 'papel');
+checa('IA: relatório semanal conta por papel e status e soma os tokens desde o início da semana', [$ria['disponivel'], $ria['gerados_desde'], $ria['tokens_in'], $ria['tokens_out'], $ria['publicados_desde'], count($ria['contagem'])], [true, 5, 4500, 900, 3, 3]);
+checa('IA: a amostra tem até 3 resumos publicados da semana, é a mesma para a mesma semana e traz o achado citado quando a assinatura bate', [count($ria['amostra_para_revisao']), Leitura::relatorioIA('2026-W50', '2026-12-07')['amostra_para_revisao'] === $ria['amostra_para_revisao'],
+    array_column($ria['amostra_para_revisao'], 'achados_conferiveis', 'raiz')['78000001'] ?? null, array_column($ria['amostra_para_revisao'], 'raiz') === array_unique(array_column($ria['amostra_para_revisao'], 'raiz'))], [3, true, true, true]);
+$M->exec("DELETE FROM ia_leitura WHERE raiz LIKE '7800%'");
 $M->exec("DELETE FROM caso_historico WHERE raiz LIKE '7800%'"); $M->exec("DELETE FROM achado_historico WHERE raiz LIKE '7800%'");
 $M->exec("DELETE FROM pncp_contrato WHERE numero_controle = 'lm-1'"); $M->exec("DELETE FROM siga_item WHERE contratacao = 'LM1'"); $M->exec("DELETE FROM empresa_socio WHERE raiz = '78000001'");
 $M->exec("DELETE FROM atos WHERE id = 'lm-ato'"); $M->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7800%'"); $M->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7800%'");

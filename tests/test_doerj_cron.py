@@ -208,6 +208,32 @@ class PipelineTest(TestCase):
         self.assertEqual(comandos["doerj_entidade_cargo.py"],
                          ["--carregar", "--desde", contexto.inicio.isoformat()])
 
+    def test_segunda_feira_roda_a_ia_depois_do_diario_e_antes_do_semanal(self):
+        chamadas, comandos = [], {}
+
+        def executar(comando, **_):
+            nome = Path(comando[1]).name
+            chamadas.append((nome, [str(x) for x in comando[2:]]))
+            comandos[nome] = [str(x) for x in comando[2:]]
+            if nome == "doerj_download.py":
+                pdf = contexto.dados / "2026" / "12" / "2026-12-14-parte-i-poder-executivo.pdf"
+                pdf.parent.mkdir(parents=True, exist_ok=True)
+                pdf.write_bytes(b"%PDF-1.7" + b"x" * 11000)
+            if nome == "doerj_extrair.py":
+                contexto.extraido.mkdir(parents=True, exist_ok=True)
+                (contexto.extraido / "2026-12-14-parte-i-poder-executivo.jsonl").write_text('{"id_ioerj":"1"}\n', encoding="utf-8")
+
+        with TemporaryDirectory() as tmp:
+            contexto = Contexto(raiz=Path(tmp), trabalho=Path(tmp) / "trabalho", inicio=date(2026, 12, 14), fim=date(2026, 12, 14), python="python", ambiente={})
+            rodar_pipeline(contexto, executar=executar, backup=lambda _: None, contagens=lambda _: {"atos": 1, "edicoes": 1})
+
+        leitura = [(n, a) for n, a in chamadas if n in ("leitura_casos.php", "leitura_ia.py")]
+        self.assertEqual(leitura, [
+            ("leitura_casos.php", ["--diario"]),
+            ("leitura_ia.py", ["--lote", "30", "--max-chamadas", "60", "--chave-arquivo", str(contexto.trabalho / "anthropic.env")]),
+            ("leitura_casos.php", ["--semanal", "2026-W50"]),
+        ])
+
     def test_passos_da_leitura_por_data(self):
         self.assertEqual(passos_da_leitura(date(2026, 9, 24)), [["--diario"]])
         # Segunda-feira 14/12/2026: semana ISO anterior (07 a 13/12) é a 2026-W50.

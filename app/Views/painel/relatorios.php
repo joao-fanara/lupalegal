@@ -42,6 +42,25 @@ $d = static fn (?string $iso): string => $iso ? data_br($iso) : '—';
   <?php $tabela('Padrões que ganharam uma família de pista na semana', ['Família nova', 'Famílias com pista'], $rel['padroes_que_ganharam_familia'], static fn ($x) => [$x['familia_nova'], implode(', ', $x['familias'])]); ?>
   <h3>Achados novos dos padrões antigos (<?= count($rel['achados_novos_de_padroes_antigos']) ?>)</h3>
   <?php $tabela('Achados que apareceram na semana em padrões já existentes', ['Achado', 'Família', 'Grau', 'Primeira vez'], $rel['achados_novos_de_padroes_antigos'], static fn ($x) => [$x['achado'], $x['familia'], $x['grau'], $d($x['primeira'])]); ?>
+  <?php $ia = $rel['ia'] ?? ['disponivel' => false]; ?>
+  <h3>IA redatora e contraditora</h3>
+  <?php if (empty($ia['disponivel'])): ?>
+    <p>Sem dados da IA neste relatório.</p>
+  <?php else: ?>
+    <p class="apoio">Gerado por IA, conferido automaticamente pelas travas (citação, números, vocabulário). Desde <?= e($d($ia['desde'])) ?>: <?= (int) $ia['gerados_desde'] ?> leituras, <?= number_format((int) $ia['tokens_in'], 0, ',', '.') ?> tokens de entrada e <?= number_format((int) $ia['tokens_out'], 0, ',', '.') ?> de saída; <?= (int) $ia['publicados_desde'] ?> resumos publicados.</p>
+    <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela"><caption>Leituras da IA por papel e status (todas as gravadas)</caption>
+      <thead><tr><th scope="col">Papel</th><th scope="col">Status</th><th scope="col">Casos</th></tr></thead><tbody>
+<?php foreach ($ia['contagem'] as $c): ?>
+      <tr><th scope="row"><?= e((string) $c['papel']) ?></th><td><?= e((string) $c['status']) ?></td><td><?= (int) $c['n'] ?></td></tr>
+<?php endforeach; ?>
+    </tbody></table></div>
+    <h4>Amostra para revisão humana (<?= count($ia['amostra_para_revisao']) ?> resumos sorteados)</h4>
+    <p class="apoio">Confira cada frase contra os achados que ela cita. A trava confere números e vocabulário, não o sentido.</p>
+<?php foreach ($ia['amostra_para_revisao'] as $a): ?>
+    <section aria-label="Resumo de <?= e((string) ($a['nome'] ?: $a['raiz'])) ?>"><p><strong><a href="/painel/empresa/<?= e(rawurlencode((string) $a['raiz'])) ?>"><?= e((string) ($a['nome'] ?: $a['raiz'])) ?></a></strong> <span class="apoio">(<?= e($d(substr((string) $a['gerado'], 0, 10))) ?>, <?= e((string) $a['modelo']) ?><?= $a['achados_conferiveis'] ? '' : '; achados mudaram depois, citações sem texto' ?>)</span></p>
+      <ol><?php foreach ($a['frases'] as $f): ?><li><?= e((string) $f['texto']) ?><ul><?php foreach ($f['citados'] as $ct): ?><li class="apoio"><?= e((string) $ct) ?></li><?php endforeach; ?></ul></li><?php endforeach; ?></ol></section>
+<?php endforeach; ?>
+  <?php endif; ?>
 <?php else: ?>
   <h3>Padrões que viraram apuração (<?= count($rel['padroes_que_viraram_apuracao']) ?>)</h3>
   <p class="apoio">Casos com apuração pública conhecida (docs/indicios/casos/rotulos.json) que já eram padrão antes da apuração, com a antecedência em dias.</p>

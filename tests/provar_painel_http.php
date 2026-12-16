@@ -625,12 +625,31 @@ try {
     $pdo->exec("INSERT INTO caso_historico (raiz,grau,familias,padrao_desde,primeira,ultima,versao) VALUES ('29962016','padrao','preço,cadastro,modalidade','2026-02-27','2026-02-27','2999-01-01','x')");
     $limparCache();
     $lcFicha = $req('/painel/empresa/29962016', null, $cookie)['corpo'];
+    // IA redatora e contraditora (RF-MET-7): a ficha mostra o resumo e as outras explicações só com status ok e assinatura igual à dos achados de hoje.
+    foreach (['Interno', 'Contratacoes', 'Empresas', 'TomadasContas'] as $iaClasse) { require_once $alvo . '/app/' . $iaClasse . '.php'; }
+    $iaEx = Leitura::exportarIA('29962016');
+    $iaFrases = json_encode(['frases' => [['texto' => 'Resumo de prova da redatora.', 'achados' => ['A1']], ['texto' => 'Frase com id que não existe.', 'achados' => ['A99']]]], JSON_UNESCAPED_UNICODE);
+    $iaExpl = json_encode(['explicacoes' => [['achado' => 'A1', 'explicacao' => 'Explicação de prova da contraditora.', 'documento' => 'Documento de prova']]], JSON_UNESCAPED_UNICODE);
+    $iaIns = $pdo->prepare("INSERT INTO ia_leitura (raiz,papel,versao_regras,assinatura,modelo,versao_prompt,gerado,status,conteudo) VALUES ('29962016',?,'v',?,'claude-prova','x','2026-12-15 05:00:00',?,?)");
+    $iaIns->execute(['redatora', $iaEx['assinatura'], 'ok', $iaFrases]);
+    $iaIns->execute(['contraditora', $iaEx['assinatura'], 'ok', $iaExpl]);
+    $limparCache();
+    $iaFicha = $req('/painel/empresa/29962016', null, $cookie)['corpo'];
+    $pdo->exec("UPDATE ia_leitura SET assinatura = '" . str_repeat('0', 40) . "' WHERE raiz = '29962016'");
+    $limparCache();
+    $iaVelha = $req('/painel/empresa/29962016', null, $cookie)['corpo'];
+    $pdo->exec("UPDATE ia_leitura SET assinatura = '" . $iaEx['assinatura'] . "', status = 'travado' WHERE raiz = '29962016'");
+    $limparCache();
+    $iaTravada = $req('/painel/empresa/29962016', null, $cookie)['corpo'];
+    $pdo->exec("DELETE FROM ia_leitura WHERE raiz = '29962016'");
     $lcAlertas = $req('/painel/inexigibilidade-em-serie', null, $cookie);
     $dirRel = Leitura::pastaRelatorios();
     Leitura::gravarRelatorio($dirRel, 'semanal-2026-W09', ['tipo' => 'semanal', 'periodo' => '2026-W09', 'de' => '2026-02-23', 'ate' => '2026-03-01', 'gerado_em' => '2026-03-02', 'versao' => 'abc']
         + Leitura::montarSemanal([['raiz' => '29962016', 'achado' => 'preco_salto', 'familia' => 'preço', 'grau' => 'pista', 'primeira' => '2026-02-27', 'ultima' => '2026-03-01'],
             ['raiz' => '29962016', 'achado' => 'fora_do_ramo', 'familia' => 'cadastro', 'grau' => 'pista', 'primeira' => '2026-02-25', 'ultima' => '2026-03-01'],
-            ['raiz' => '29962016', 'achado' => 'serie_inexigibilidade', 'familia' => 'modalidade', 'grau' => 'pista', 'primeira' => '2026-02-24', 'ultima' => '2026-03-01']], '2026-02-23', '2026-03-01', ['29962016' => 'ALFA SERIE']));
+            ['raiz' => '29962016', 'achado' => 'serie_inexigibilidade', 'familia' => 'modalidade', 'grau' => 'pista', 'primeira' => '2026-02-24', 'ultima' => '2026-03-01']], '2026-02-23', '2026-03-01', ['29962016' => 'ALFA SERIE'])
+        + ['ia' => ['disponivel' => true, 'desde' => '2026-02-23', 'gerados_desde' => 2, 'tokens_in' => 1500, 'tokens_out' => 300, 'publicados_desde' => 1, 'contagem' => [['papel' => 'redatora', 'status' => 'ok', 'n' => 1]],
+            'amostra_para_revisao' => [['raiz' => '29962016', 'nome' => 'ALFA SERIE', 'gerado' => '2026-03-01 05:00:00', 'modelo' => 'm', 'achados_conferiveis' => true, 'frases' => [['texto' => 'Frase da amostra.', 'achados' => ['A1'], 'citados' => ['A1: Titulo. Fato.']]]]]]]);
     Leitura::gravarRelatorio($dirRel, 'mensal-2026-02', ['tipo' => 'mensal', 'periodo' => '2026-02', 'de' => '2026-02-01', 'ate' => '2026-02-28', 'gerado_em' => '2026-03-01', 'versao' => 'abc']
         + Leitura::montarMensal([['raiz' => '29962016', 'caso' => 'ALFA', 'data' => '2026-08-31', 'fonte' => 'teste', 'conferida' => true]], ['29962016' => '2026-02-27'], [], [], ['preco_salto' => [1, 100, 1.0]], null));
     $lrLista = $req('/painel/relatorios', null, $cookie);
@@ -645,6 +664,18 @@ try {
     $checa('leitura do caso: a ficha traz a seção no início da etapa 07 (antes das minutas), o aviso fixo e o grau da empresa',
         strpos($lcFicha, 'id="ficha-etapa-07"') !== false && strpos($lcFicha, 'Leitura do caso') > strpos($lcFicha, 'id="ficha-etapa-07"')
         && str_contains($lcFicha, 'Indício para verificação, não acusação. O sistema afirma o fato e o quanto ele é raro; não afirma irregularidade.') && str_contains($lcFicha, '<strong>Grau do caso:</strong>'));
+    $checa('IA: a ficha tem achados para a IA (' . count($iaEx['achados']) . ') e sem ia_leitura não mostra resumo nem explicações geradas',
+        count($iaEx['achados']) > 0 && !str_contains($lcFicha, 'gerado por IA') && !str_contains($lcFicha, 'Outras explicações possíveis'));
+    $checa('IA: com ia_leitura ok e assinatura igual, mostra o resumo (gerado por IA, conferido automaticamente; modelo e data) com os ids ligados ao achado e as outras explicações (não verificadas)',
+        str_contains($iaFicha, '<h3>Resumo <span class="apoio">(gerado por IA, conferido automaticamente; modelo claude-prova, 15/12/2026)</span></h3>') && str_contains($iaFicha, 'Resumo de prova da redatora.')
+        && str_contains($iaFicha, '<a href="#c-leitura-' . $iaEx['refs']['A1'] . '">A1</a>') && str_contains($iaFicha, 'id="c-leitura-' . $iaEx['refs']['A1'] . '"') && str_contains($iaFicha, 'A99')
+        && !str_contains($iaFicha, 'href="#c-leitura-A99"') && str_contains($iaFicha, '<h3>Outras explicações possíveis <span class="apoio">(geradas por IA, não verificadas;')
+        && str_contains($iaFicha, 'Explicação de prova da contraditora.') && str_contains($iaFicha, 'Documento de prova'));
+    $checa('IA: com a assinatura desatualizada ou o resumo travado, a ficha não mostra o texto gerado',
+        !str_contains($iaVelha, 'Resumo de prova da redatora.') && !str_contains($iaVelha, 'Explicação de prova') && !str_contains($iaVelha, 'gerado por IA')
+        && !str_contains($iaTravada, 'Resumo de prova da redatora.') && !str_contains($iaTravada, 'Explicação de prova'));
+    $checa('IA: o envio ao modelo tem ids A1.., a assinatura é o sha1 dos achados e o id real do achado não vai', 
+        $iaEx['assinatura'] === sha1(json_encode($iaEx['achados'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) && $iaEx['achados'][0]['id'] === 'A1' && !isset($iaEx['achados'][0]['achado']));
     $checa('leitura do caso: alertas de contratação ganham a seção #casos no topo, com a tabela (caption, th scope), o link da ficha e a data do padrão',
         $lcAlertas['status'] === 200 && strpos($lcAlertas['corpo'], '<h2 id="casos">') < strpos($lcAlertas['corpo'], '<h2 id="serie">') && str_contains($lcAlertas['corpo'], '<caption>Casos com padrão')
         && str_contains($lcAlertas['corpo'], 'href="/painel/empresa/29962016"') && str_contains($lcAlertas['corpo'], '27/02/2026') && str_contains($lcAlertas['corpo'], 'preço, cadastro, modalidade'));
@@ -652,6 +683,9 @@ try {
         $lrLista['status'] === 200 && substr_count($lrLista['corpo'], '<h1') === 1 && str_contains($lrLista['corpo'], 'r=semanal-2026-W09') && str_contains($lrLista['corpo'], 'r=mensal-2026-02')
         && str_contains($lrLista['corpo'], '<caption>Relatórios do método de leitura de casos') && str_contains($lrLista['corpo'], '<th scope="col">Período</th>')
         && str_contains($lrLista['corpo'], '<a href="/painel/relatorios" aria-current="page">Relatórios</a>') && $lrSemSessao['status'] === 403);
+    $checa('relatórios: o semanal traz a seção da IA (tokens, contagem por status e a amostra para revisão com o achado citado)',
+        str_contains($lrSem['corpo'], 'IA redatora e contraditora') && str_contains($lrSem['corpo'], '1.500 tokens de entrada') && str_contains($lrSem['corpo'], '<caption>Leituras da IA por papel e status')
+        && str_contains($lrSem['corpo'], 'Amostra para revisão humana (1 resumos sorteados)') && str_contains($lrSem['corpo'], 'Frase da amostra.') && str_contains($lrSem['corpo'], 'A1: Titulo. Fato.'));
     $checa('relatórios: o semanal mostra o padrão novo (ALFA SERIE, 27/02/2026) e o mensal a antecedência de 185 dias e a tabela de taxas; JSON com tipo application/json; nome inválido 404',
         $lrSem['status'] === 200 && str_contains($lrSem['corpo'], 'Padrões novos na semana (1)') && str_contains($lrSem['corpo'], 'ALFA SERIE')
         && str_contains($lrMen['corpo'], '<td>185</td>') && str_contains($lrMen['corpo'], '<caption>Raridade de cada achado') && str_contains($lrMen['corpo'], '<th scope="row">preco_salto</th>')

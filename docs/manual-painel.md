@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.53**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.54**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -3549,6 +3549,10 @@ A taxa de base é calculada numa passada sobre todos os fornecedores privados (n
 ### 30.4 Histórico e relatórios
 
 O executor `tools/leitura_casos.php` grava, por fornecedor e achado, a primeira e a última vez em que apareceu (tabelas `achado_historico` e `caso_historico`, migração 067). `--reconstruir` preenche o passado pela data dos fatos, uma vez, marcado como reconstruído; os rótulos de casos com apuração pública conhecida estão em `docs/indicios/casos/rotulos.json`. O relatório semanal traz os padrões novos, os que ganharam família e os achados novos dos padrões antigos; o mensal, os padrões que viraram apuração (com a antecedência em dias), as apurações sem padrão anterior, os padrões marcados como falso positivo no painel e a variação das taxas de base. Relatório que falha não apaga o anterior: a falha fica registrada e aparece no seguinte. A antecedência medida só sobre casos que o método conhecia ao desenhar as regras é o melhor cenário, não uma taxa de acerto.
+
+### 30.5 IA redatora e contraditora
+
+Na ficha, quando existe, a **Leitura do caso** mostra também um **Resumo** de três a seis frases e **Outras explicações possíveis**, ambos marcados como gerados por IA. O resumo diz "gerado por IA, conferido automaticamente" e cada frase traz os ids dos achados de onde veio (A1, A2...), ligados ao achado da lista logo abaixo; as outras explicações são sugestões da IA "contraditora", não verificadas, cada uma com o documento que decidiria entre a explicação inocente e o problema. Nada disso é gerado na hora em que a página abre: o cron roda `tools/leitura_ia.py` uma vez por semana (segunda-feira, depois da leitura diária), só para os padrões novos ou cujos achados mudaram, com modelo `claude-opus-5-5`, no máximo 60 chamadas por execução e chave fora do git (RF-MET-7, AD-MET-2; a tabela é `ia_leitura`, migração 068). Antes de publicar, travas automáticas descartam a frase sem achado citado, com número que não está nos achados citados ou com palavra proibida (fraude, desvio, esquema etc.); se sobrar menos da metade das frases, o resumo inteiro não aparece. O texto só aparece se os achados de hoje são os mesmos que a IA leu (a "assinatura" bate); se mudaram, o resumo some até o cron gerar de novo. As travas conferem número e vocabulário, não o sentido: por isso o **relatório semanal** traz a seção "IA redatora e contraditora" com a contagem por status, os tokens e uma amostra de três resumos sorteados para revisão humana, cada frase com o achado citado. A IA recebe só os achados (sem nome de pessoa física) e afirma o fato e a raridade, nunca irregularidade; achado de grau anotação só é citado com a ressalva de que, sozinho, não é indício.
 
 ## Apêndice A. Tabela-resumo dos pesos
 

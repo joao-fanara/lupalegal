@@ -553,6 +553,16 @@ def rodar_pipeline(
     for lista in ("inexigibilidade", "fora-do-ramo", "preco-unidade", "leitura"):
         executar(["php", ferramentas / "aquecer_alertas.php", lista], cwd=contexto.raiz, env=ambiente)
     for extra in passos_da_leitura(contexto.fim):
+        if extra[0] == "--semanal":
+            # IA redatora e contraditora (RF-MET-7, AD-MET-2): só nos padrões novos ou com achados alterados, no máximo 60 chamadas (~US$ 2,30),
+            # depois do diário (que atualiza os padrões) e antes do semanal (que traz a amostra para revisão). Chave em <trabalho>/anthropic.env;
+            # sem ela, ou se falhar, o passo avisa e segue.
+            executar(
+                [contexto.python, ferramentas / "leitura_ia.py", "--lote", "30", "--max-chamadas", "60",
+                 "--chave-arquivo", contexto.trabalho / "anthropic.env"],
+                cwd=contexto.raiz,
+                env=ambiente,
+            )
         executar(["php", ferramentas / "leitura_casos.php", *extra], cwd=contexto.raiz, env=ambiente)
     numeros = contagens(contexto)
     return Resultado(

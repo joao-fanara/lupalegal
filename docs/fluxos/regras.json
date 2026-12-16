@@ -2956,6 +2956,6 @@
   "ancora": "if (file_put_contents($tmp, $json . \"\\n\", LOCK_EX) === false || !rename($tmp, $destino))",
   "regra": "O relatório é escrito num arquivo temporário e renomeado; a falha da execução fica em falhas.json e o próximo relatório a mostra.",
   "efeito": "Página Relatórios do painel.",
-  "linha": 753
+  "linha": 833
  }
 ]
