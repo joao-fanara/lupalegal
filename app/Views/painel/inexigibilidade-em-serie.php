@@ -11,6 +11,7 @@ $atualizar = isset($_GET['atualizar']);
 $lista = Empresas::inexigibilidadesEmSerie($atualizar);
 $fora = Empresas::foraDoRamoLista($atualizar);
 $pu = Empresas::precosUnidadeLista($atualizar);
+$casos = Leitura::casosComPadrao();
 $brl = static fn (float $v): string => 'R$ ' . number_format($v, 2, ',', '.');
 $qtd = static fn (array $l, bool $plural = true): string => number_format((int) $l['quantidade'], 0, ',', '.') . ' ' . ($l['fonte'] === 'siga' ? $l['unidade'] . ' (item ' . $l['id_item'] . ')' : Empresas::rotuloUnidade($l['unidade'], $plural));
 $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contratação ' . e((string) $l['processo'])
@@ -20,7 +21,27 @@ $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contrata�
 <div class="aviso" role="note"><p><strong>Indício para verificação, não prova.</strong> Nada aqui entra no score. Inexigibilidade é legal quando a
   competição é inviável, e uma empresa pode ter mais de uma atividade; confira o processo e a justificativa antes de qualquer conclusão.
   Fonte: Portal de Compras (SIGA), Receita e Diário Oficial.</p></div>
-<nav aria-label="Nesta página"><ul><li><a href="#serie">Inexigibilidade em série (<?= count($lista) ?>)</a></li><li><a href="#fora-do-ramo">Contrato fora do ramo principal (<?= count($fora) ?>)</a></li><li><a href="#preco-unidade">Preço por unidade (<?= count($pu['saltos']) ?> saltos, <?= count($pu['iguais']) ?> preços iguais, <?= count($pu['acima_mediana'] ?? []) ?> acima da mediana)</a></li></ul></nav>
+<nav aria-label="Nesta página"><ul><li><a href="#casos">Casos com padrão (<?= count($casos) ?>)</a></li><li><a href="#serie">Inexigibilidade em série (<?= count($lista) ?>)</a></li><li><a href="#fora-do-ramo">Contrato fora do ramo principal (<?= count($fora) ?>)</a></li><li><a href="#preco-unidade">Preço por unidade (<?= count($pu['saltos']) ?> saltos, <?= count($pu['iguais']) ?> preços iguais, <?= count($pu['acima_mediana'] ?? []) ?> acima da mediana)</a></li></ul></nav>
+<section class="painel" aria-labelledby="casos">
+<h2 id="casos">Casos com padrão <span class="apoio">(<?= count($casos) ?>)</span></h2>
+<p class="prosa">Fornecedores com pistas raras (10% ou menos dos fornecedores privados com contrato desde 2019) de três ou mais famílias (preço, modalidade, cadastro, rede, tempo e contradição) dentro de
+  24 meses, pelo método de leitura de casos. Do mais recente para o mais antigo. <strong>Indício para verificação, não acusação:</strong> a ficha da empresa mostra cada fato, o quanto ele é raro e o documento que decide.
+  Os relatórios semanal e mensal estão em <a href="/painel/relatorios">Relatórios</a>.</p>
+<?php if (!$casos): ?>
+  <p>Nenhum caso com padrão no histórico gravado.</p>
+<?php else: ?>
+  <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela">
+    <caption>Casos com padrão, do que virou padrão há menos tempo para o mais antigo</caption>
+    <thead><tr><th scope="col">Empresa</th><th scope="col">Raiz do CNPJ</th><th scope="col">Famílias com pista</th><th scope="col">Padrão desde</th></tr></thead>
+    <tbody>
+<?php foreach ($casos as $c): ?>
+      <tr><th scope="row"><a href="/painel/empresa/<?= e(rawurlencode($c['raiz'])) ?>"><?= e($c['nome'] !== '' ? $c['nome'] : $c['raiz']) ?></a></th>
+        <td><?= e($c['raiz']) ?></td><td><?= e(implode(', ', $c['familias'])) ?></td><td><?= e(data_br($c['padrao_desde'])) ?></td></tr>
+<?php endforeach; ?>
+    </tbody>
+  </table></div>
+<?php endif; ?>
+</section>
 <section class="painel" aria-labelledby="serie">
 <h2 id="serie">Inexigibilidade em série <span class="apoio">(<?= count($lista) ?>)</span></h2>
 <p class="prosa">Empresas contratadas por inexigibilidade (SIGA) por duas ou mais unidades do Estado em uma janela de até 180 dias,
@@ -75,12 +96,12 @@ $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contrata�
   Confira o despacho antes de qualquer conclusão. A fonte principal são os itens dos contratos do SIGA (quantidade e valor unitário do contrato, com o código do
   item do catálogo); o Diário entra para o que não está no SIGA, e o mesmo contrato conta uma vez.</p>
 <h3>Salto de preço do mesmo fornecedor</h3>
-<p class="prosa">Compra de R$ 1 milhão ou mais com preço por unidade 2 vezes ou mais o menor preço anterior da mesma empresa, no mesmo item do SIGA (ou, no Diário, na mesma unidade), em até 365 dias.</p>
+<p class="prosa">Compra de R$ 1 milhão ou mais, de 100 unidades ou mais, com preço por unidade 2 vezes ou mais o menor preço anterior da mesma empresa, no mesmo item do SIGA (ou, no Diário, na mesma unidade), em até 365 dias. Só fornecedor privado (natureza jurídica 2xxx, sem empresa pública nem economia mista). Ordem: excesso, a diferença para o preço anterior vezes a quantidade.</p>
 <?php if (!$pu['saltos']): ?>
   <p>Nenhum salto nos dados carregados.</p>
 <?php else: ?>
   <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela">
-    <caption>Saltos de preço por unidade, do maior para o menor</caption>
+    <caption>Saltos de preço por unidade, do maior excesso para o menor</caption>
     <thead><tr><th scope="col">Empresa</th><th scope="col">Data</th><th scope="col">Órgão</th><th scope="col">Quantidade</th><th scope="col">Valor</th><th scope="col">Preço anterior</th><th scope="col">Preço por unidade</th><th scope="col">Vezes</th><th scope="col">Publicação</th></tr></thead>
     <tbody>
 <?php foreach ($pu['saltos'] as $l): ?>
@@ -95,7 +116,7 @@ $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contrata�
   </table></div>
 <?php endif; ?>
 <h3>Mesmo preço em fornecedores diferentes</h3>
-<p class="prosa">Duas ou mais empresas (raízes de CNPJ diferentes) com o mesmo preço por unidade, ao centavo, em compras de 100 unidades ou mais (mesmo item do SIGA, ou mesma unidade no Diário).</p>
+<p class="prosa">Duas ou mais empresas (raízes de CNPJ diferentes) com o mesmo preço por unidade, ao centavo, em compras de 100 unidades ou mais (mesmo item do SIGA, ou mesma unidade no Diário), só fornecedores privados, pelo maior valor do grupo.</p>
 <?php if (!$pu['iguais']): ?>
   <p>Nenhum preço igual nos dados carregados.</p>
 <?php else: ?>

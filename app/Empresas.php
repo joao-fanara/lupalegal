@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/Leitura.php';
+
 /**
  * Empresas nomeadas nos contratos e nas licitações (tabela `contratacao_empresa`, migração 035).
  *
@@ -1535,7 +1537,7 @@ final class Empresas
     }
 
     /** Linhas do SIGA que contam em fracionamento, concentração e escalada: com data e unidade, sem contratação cancelada ou rejeitada (e, no corte, até T). */
-    private static function sigaValido(string $a = ''): string
+    public static function sigaValido(string $a = ''): string
     {
         return "({$a}data_contratacao IS NOT NULL AND {$a}unidade IS NOT NULL AND ({$a}status IS NULL OR {$a}status NOT IN ('Cancelado', 'Rejeitado'))"
             . (self::$corte === null ? '' : ' AND ' . self::ate("{$a}data_contratacao")) . ')';
@@ -2250,6 +2252,7 @@ final class Empresas
         if (!isset(self::REVISAO_FATORES[$alvo])) { throw new InvalidArgumentException('Alvo inválido.'); }
         $chave = trim($chave);
         $pesos = self::REVISAO_FATORES[$alvo];
+        $porCache = $riscos === null;
         $riscos ??= $alvo === 'empresa' ? self::riscosEmCache() : self::riscosContratosEmCache();
         $caso = null;
         foreach ($riscos['itens'] as $i) {
@@ -2272,8 +2275,14 @@ final class Empresas
         $r = static fn(string $k, int $i): string => self::ROTEIRO[$alvo][$k][$i];
         $fim = "\n";
 
+        // Método de leitura (RF-MET-4): documentos que decidem as pistas do caso, sem repetir. Só no caminho do cache (com $riscos dado, o score é de teste).
+        $docs = [];
+        if ($alvo === 'empresa' && $porCache) {
+            try { $docs = Leitura::caso((string)$caso['raiz'])['documentos']; } catch (Throwable $e) { $docs = []; }
+        }
         $lai = $base . $ctx . $bloco('Pedido (Lei 12.527/2011, Lei de Acesso à Informação)',
             array_map(static fn($k) => '- Sobre "' . $pesos[$k][1] . '": ' . $r($k, 1) . ' (onde: ' . $r($k, 2) . ').', array_keys($fatos)))
+            . ($docs ? $bloco('Documentos indicados pela leitura do caso (pistas raras no acervo)', array_map(static fn($d) => '- ' . $d . '.', $docs)) : '')
             . "\n\nSolicito cópia ou acesso aos documentos acima, no prazo da lei." . $fim;
         $tce = $base . $ctx . $bloco('Explicações legítimas ainda não afastadas', array_map(static fn($k) => '- ' . $pesos[$k][1] . ': ' . $r($k, 0), array_keys($fatos)))
             . "\n\nPedido\nSolicito a apuração dos fatos acima, com a verificação das explicações legítimas listadas."
@@ -2635,6 +2644,7 @@ final class Empresas
             if ($cat === null) { continue; }
             $por[$cat]['valor'] = ($por[$cat]['valor'] ?? 0.0) + (float)$l['valor'];
             $por[$cat]['contratos'] = ($por[$cat]['contratos'] ?? 0) + (int)$l['n'];
+            if (!empty($l['de']) && (!isset($por[$cat]['de']) || $l['de'] < $por[$cat]['de'])) { $por[$cat]['de'] = (string)$l['de']; }
             $t = (string)($l['tipo'] ?? '');
             $por[$cat]['modalidades'][$t] = ($por[$cat]['modalidades'][$t] ?? 0) + (int)$l['n'];
         }
@@ -2644,7 +2654,7 @@ final class Empresas
             $sec = self::ramoForaDoPrincipal($cat, $principal, $cnaes);
             if ($sec === null) { continue; }
             arsort($p['modalidades']);
-            $saida[] = ['categoria' => $cat, 'valor' => round($p['valor'], 2), 'contratos' => $p['contratos'], 'principal' => $principal, 'secundario' => $sec, 'modalidades' => $p['modalidades']];
+            $saida[] = ['categoria' => $cat, 'valor' => round($p['valor'], 2), 'contratos' => $p['contratos'], 'principal' => $principal, 'secundario' => $sec, 'modalidades' => $p['modalidades'], 'de' => $p['de'] ?? null];
         }
         usort($saida, static fn ($a, $b) => $b['valor'] <=> $a['valor']);
         return $saida;
@@ -2671,7 +2681,7 @@ final class Empresas
         if (!$rec || !str_starts_with((string)$rec['natureza'], '2')) { return null; }
         $cnaes = self::cnaesPorRaiz($raiz)[$raiz] ?? [];
         if (!$cnaes) { return null; }
-        $linhas = Banco::todos("SELECT objeto, tipo_aquisicao AS tipo, SUM(valor_total) AS valor, COUNT(*) AS n FROM siga_contrato WHERE LEFT(cnpj, 8) = ? AND data_contratacao >= '2021-01-01' AND objeto IS NOT NULL AND "
+        $linhas = Banco::todos("SELECT objeto, tipo_aquisicao AS tipo, SUM(valor_total) AS valor, COUNT(*) AS n, MIN(data_contratacao) AS de FROM siga_contrato WHERE LEFT(cnpj, 8) = ? AND data_contratacao >= '2021-01-01' AND objeto IS NOT NULL AND "
             . self::sigaValido() . ' GROUP BY objeto, tipo_aquisicao', [$raiz]);
         return self::categoriasForaDoRamo($linhas, $rec['cnae'] !== null ? (string)$rec['cnae'] : null, $cnaes) ?: null;
     }
@@ -2688,7 +2698,7 @@ final class Empresas
             if (!$cnaes) { return []; }
             $linhas = [];
             // ponytail: agrupa por objeto e modalidade no SQL para poupar memória; um objeto repetido vira uma linha só.
-            foreach (Banco::todos("SELECT LEFT(s.cnpj, 8) AS raiz, MAX(s.fornecedor) AS fornecedor, r.cnae AS principal, s.objeto, s.tipo_aquisicao AS tipo, SUM(s.valor_total) AS valor, COUNT(*) AS n"
+            foreach (Banco::todos("SELECT LEFT(s.cnpj, 8) AS raiz, MAX(s.fornecedor) AS fornecedor, r.cnae AS principal, s.objeto, s.tipo_aquisicao AS tipo, SUM(s.valor_total) AS valor, COUNT(*) AS n, MIN(s.data_contratacao) AS de"
                 . ' FROM siga_contrato s JOIN empresa_receita r ON r.raiz = LEFT(s.cnpj, 8)'
                 . " WHERE r.natureza LIKE '2%' AND s.data_contratacao >= '2021-01-01' AND s.objeto IS NOT NULL AND " . self::sigaValido('s.')
                 . ' GROUP BY LEFT(s.cnpj, 8), r.cnae, s.objeto, s.tipo_aquisicao') as $l) {
@@ -2706,13 +2716,14 @@ final class Empresas
             return $lista;
         };
         if (self::$corte !== null) { return $calcular(); }
-        return Interno::emCache('foraramo-' . substr(sha1(self::versaoRiscos() . '|inex-serie-2'), 0, 12), $calcular, $forcar, 'foraramo');
+        return Interno::emCache('foraramo-' . substr(sha1(self::versaoRiscos() . '|inex-serie-2|de'), 0, 12), $calcular, $forcar, 'foraramo');
     }
 
     /**
      * Preço por unidade dos despachos de contratação direta (RF-PU-1..3, contexto fora do score). Puro: recebe as linhas (raiz, nome, data, ato_id, quantidade,
      * unidade, valor) e devolve 'saltos', 'iguais' e 'maiores' (por unidade, com mediana). Salto: mesma raiz e unidade, valor de R$ 1 milhão ou mais e preço
-     * por unidade 2 vezes ou mais o menor de um despacho anterior em até 365 dias. Iguais: mesmo preço ao centavo em 2 raízes e 2 despachos, 100 unidades ou mais.
+     * por unidade 2 vezes ou mais o menor de um despacho anterior em até 365 dias, com 100 unidades ou mais na linha atual e fornecedor privado ('privada' true na linha,
+     * como em linhasPrecoUnidade), por excesso decrescente. Iguais: mesmo preço ao centavo em 2 raízes privadas e 2 despachos, 100 unidades ou mais, pelo maior valor.
      * @param list<array<string,mixed>> $linhas
      * @return array{saltos:list<array>,iguais:list<array>,maiores:array<string,array{mediana:float,n:int,linhas:list<array>}>}
      */
@@ -2723,17 +2734,18 @@ final class Empresas
         $saltos = []; $porPreco = []; $porUnidade = [];
         foreach ($linhas as $i => $l) {
             $menor = null;
-            if ($l['valor'] >= 1_000_000) {
+            if ($l['valor'] >= 1_000_000 && $l['quantidade'] >= 100 && !empty($l['privada'])) {   // calibragem de 15/12/2026 (RF-PU-2): item de quantidade 1 e ente público fazem ruído
                 $de = date('Y-m-d', strtotime($l['data'] . ' -365 days'));
                 foreach ($linhas as $j => $o) {
                     if ($j < $i && $o['raiz'] === $l['raiz'] && self::chavePreco($o) === self::chavePreco($l) && $o['data'] >= $de && $o['data'] < $l['data'] && ($menor === null || $o['preco'] < $menor['preco'])) { $menor = $o; }
                 }
             }
             if ($menor !== null && $menor['preco'] > 0 && $l['preco'] >= 2 * $menor['preco']) {
-                $saltos[] = $l + ['anterior' => $menor['preco'], 'anterior_data' => $menor['data'], 'vezes' => round($l['preco'] / $menor['preco'], 2)];
+                $saltos[] = $l + ['anterior' => $menor['preco'], 'anterior_data' => $menor['data'], 'vezes' => round($l['preco'] / $menor['preco'], 2),
+                    'excesso' => round(($l['preco'] - $menor['preco']) * $l['quantidade'], 2)];
             }
             if ($l['quantidade'] >= 100) {
-                $porPreco[self::chavePreco($l) . '|' . number_format($l['preco'], 2, '.', '')][] = $l;
+                if (!empty($l['privada'])) { $porPreco[self::chavePreco($l) . '|' . number_format($l['preco'], 2, '.', '')][] = $l; }
                 if ($l['fonte'] !== 'siga') { $porUnidade[$l['unidade']][] = $l; }   // item do SIGA tem a lista própria, acima da mediana.
             }
         }
@@ -2741,7 +2753,8 @@ final class Empresas
         foreach ($porPreco as $grupo) {
             if (count(array_unique(array_column($grupo, 'raiz'))) >= 2 && count(array_unique(array_column($grupo, 'ato_id'))) >= 2) { $iguais[] = $grupo; }
         }
-        usort($iguais, static fn ($a, $b) => $b[0]['preco'] <=> $a[0]['preco']);
+        $maior = static fn (array $g): float => max(array_column($g, 'valor'));
+        usort($iguais, static fn ($a, $b) => $maior($b) <=> $maior($a));
         $maiores = [];
         foreach ($porUnidade as $un => $ls) {
             usort($ls, static fn ($a, $b) => $b['preco'] <=> $a['preco'] ?: strcmp($a['ato_id'], $b['ato_id']));
@@ -2749,7 +2762,7 @@ final class Empresas
             $maiores[$un] = ['mediana' => $n % 2 ? $p[intdiv($n, 2)] : round(($p[$n / 2 - 1] + $p[$n / 2]) / 2, 2), 'n' => $n, 'linhas' => array_slice($ls, 0, 30)];
         }
         ksort($maiores);
-        usort($saltos, static fn ($a, $b) => $b['vezes'] <=> $a['vezes']);
+        usort($saltos, static fn ($a, $b) => $b['excesso'] <=> $a['excesso'] ?: strcmp($a['ato_id'], $b['ato_id']));
         return ['saltos' => $saltos, 'iguais' => $iguais, 'maiores' => $maiores];
     }
 
@@ -2787,14 +2800,16 @@ final class Empresas
     private static function linhasPrecoUnidade(?string $raiz): array
     {
         $filtro = $raiz === null ? '' : ' AND e.cnpj LIKE ?'; $p = $raiz === null ? [] : [$raiz . '%'];
+        // Só fornecedor privado entra na lista de todas as raízes (poda no SQL, para caber no tempo do cron); numa ficha entram todas e 'privada' marca a linha.
+        $priv = static fn (string $col): string => $raiz === null ? ' JOIN empresa_receita rp ON rp.raiz = ' . $col . " AND rp.natureza LIKE '2%' AND rp.natureza NOT IN ('2011', '2038')" : '';
         try {
             $despachos = Banco::todos('SELECT LEFT(e.cnpj, 8) AS raiz, MIN(e.nome) AS nome, l.ato_id, a.data_pub AS data, a.orgao, l.fase, l.quantidade, l.unidade, l.valor, l.processo, \'despacho\' AS fonte'
                 . " FROM licitacao_publicacao l JOIN contratacao_empresa e ON e.ato_id = l.ato_id AND e.fonte = 'licitacao' AND e.papel = 'favorecida' AND e.cnpj IS NOT NULL"
-                . ' JOIN atos a ON a.id = l.ato_id WHERE l.quantidade IS NOT NULL AND l.unidade IS NOT NULL AND l.valor IS NOT NULL' . $filtro
+                . $priv('LEFT(e.cnpj, 8)') . ' JOIN atos a ON a.id = l.ato_id WHERE l.quantidade IS NOT NULL AND l.unidade IS NOT NULL AND l.valor IS NOT NULL' . $filtro
                 . ' GROUP BY LEFT(e.cnpj, 8), l.ato_id, a.data_pub, a.orgao, l.fase, l.quantidade, l.unidade, l.valor, l.processo', $p);
             $extratos = Banco::todos('SELECT LEFT(e.cnpj, 8) AS raiz, MIN(e.nome) AS nome, i.ato_id, a.data_pub AS data, a.orgao, \'extrato\' AS fase, i.quantidade, i.unidade, i.valor_num AS valor, i.processo, \'extrato\' AS fonte'
                 . " FROM contratacao_instrumento i JOIN contratacao_empresa e ON e.ato_id = i.ato_id AND e.fonte = 'instrumento' AND e.ordem = i.ordem AND e.papel = 'contratada' AND e.cnpj IS NOT NULL"
-                . ' JOIN atos a ON a.id = i.ato_id WHERE i.quantidade IS NOT NULL AND i.unidade IS NOT NULL AND i.valor_num IS NOT NULL' . $filtro
+                . $priv('LEFT(e.cnpj, 8)') . ' JOIN atos a ON a.id = i.ato_id WHERE i.quantidade IS NOT NULL AND i.unidade IS NOT NULL AND i.valor_num IS NOT NULL' . $filtro
                 . ' GROUP BY LEFT(e.cnpj, 8), i.ato_id, a.data_pub, a.orgao, i.quantidade, i.unidade, i.valor_num, i.processo', $p);
         } catch (PDOException $e) { return []; }
         try {
@@ -2802,7 +2817,7 @@ final class Empresas
                 . ' i.qtde * i.vl_unit AS valor, i.vl_unit AS preco, c.contratacao AS processo, c.pd, c.v AS contrato_valor'
                 . ' FROM siga_item i JOIN (SELECT contratacao, MIN(LEFT(cnpj, 8)) AS raiz, MIN(fornecedor) AS fornecedor, MIN(unidade) AS u, MIN(data_contratacao) AS d, MIN(processo_digitos) AS pd, MAX(valor_total) AS v'
                 . ' FROM siga_contrato' . ($raiz === null ? '' : ' WHERE LEFT(cnpj, 8) = ?') . ' GROUP BY contratacao) c ON c.contratacao = i.contratacao'
-                . ' WHERE i.qtde > 0 AND i.vl_unit > 0 AND i.qtde * i.vl_unit >= 100000 AND c.d IS NOT NULL', $raiz === null ? [] : [$raiz]);
+                . $priv('c.raiz') . ' WHERE i.qtde > 0 AND i.vl_unit > 0 AND i.qtde * i.vl_unit >= 100000 AND c.d IS NOT NULL', $raiz === null ? [] : [$raiz]);
         } catch (PDOException $e) { $siga = []; }
         foreach ($siga as &$x) {
             $x['fonte'] = 'siga'; $x['chave'] = 'item:' . $x['id_item'];
@@ -2822,7 +2837,21 @@ final class Empresas
         foreach ($despachos as $d) { if ($dig($d['processo']) !== '') { $tem[$d['raiz'] . '|' . $dig($d['processo'])] = true; } }
         $despachos = array_values(array_filter($despachos, static fn ($l) => !$mesmo($l)));
         $extratos = array_values(array_filter($extratos, static fn ($l) => !$mesmo($l) && ($dig($l['processo']) === '' || !isset($tem[$l['raiz'] . '|' . $dig($l['processo'])]))));
-        return array_merge($siga, $despachos, $extratos);
+        $todas = array_merge($siga, $despachos, $extratos);
+        $privada = true;
+        if ($raiz !== null) {
+            $n = Banco::valor('SELECT natureza FROM empresa_receita WHERE raiz = ?', [$raiz]);
+            $privada = $n !== null && $n !== false && self::ehPrivada((string)$n);
+        }
+        foreach ($todas as &$l) { $l['privada'] = $privada; }
+        unset($l);
+        return $todas;
+    }
+
+    /** Fornecedor privado para o preço por unidade: natureza 2xxx, exceto empresa pública (2011) e sociedade de economia mista (2038). Puro. */
+    public static function ehPrivada(?string $natureza): bool
+    {
+        return $natureza !== null && str_starts_with($natureza, '2') && !in_array($natureza, ['2011', '2038'], true);
     }
 
     /** Para a ficha: despachos da raiz com preço por unidade (do mais antigo ao mais novo) e os saltos (RF-PU-2, RF-PU-4). null se não houver nenhum. */
@@ -2853,7 +2882,7 @@ final class Empresas
             return $r;
         };
         if (self::$corte !== null) { return $calcular(); }
-        return Interno::emCache('precounid-' . substr(sha1(self::versaoRiscos() . '|preco-unidade-2'), 0, 12), $calcular, $forcar, 'precounid');
+        return Interno::emCache('precounid-' . substr(sha1(self::versaoRiscos() . '|preco-unidade-3'), 0, 12), $calcular, $forcar, 'precounid');
     }
 
     /**

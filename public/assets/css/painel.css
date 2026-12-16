@@ -116,7 +116,7 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 
 /* Cabeçalho em três faixas: marca e acesso no topo, o aviso permanente no meio e a navegação embaixo, depois de
    um filete. Largo (>= 1600): rótulo em cima de cada grupo. De 1480 a 1599: sem rótulo visível, mesma ordem.
-   Abaixo de 1480 (15 destinos em 15/12/2026, com Alertas de contratação): botão "Menu" com os mesmos grupos, sem
+   Abaixo de 1480 (16 destinos em 15/12/2026, com Alertas de contratação e Relatórios): botão "Menu" com os mesmos grupos, sem
    JavaScript (details/summary). A barra acima de 1480 usa espaçamento enxuto e quebra os itens em linhas dentro
    de cada grupo (ul com flex-wrap), sem abrir rolagem horizontal na página. */
 .cab { position: relative; z-index: 10; padding: .85rem max(1.25rem, calc((100% - 92rem) / 2)) 0; background: var(--vidro-opaco); border-bottom: 1px solid var(--vidro-borda); box-shadow: var(--sombra-cab); }
@@ -712,7 +712,7 @@ html[data-tema="claro"] {
 [data-icone="relogio"] { --glifo: 13; }
 [data-icone="alto"] { --glifo: 14; }
 [data-icone="medio"] { --glifo: 15; }
-[data-icone="fluxos"], [data-icone="inexigibilidade-em-serie"], [data-icone="barras"] { --glifo: 16; }
+[data-icone="fluxos"], [data-icone="inexigibilidade-em-serie"], [data-icone="relatorios"], [data-icone="barras"] { --glifo: 16; }
 [data-icone="sol"] { --glifo: 17; }
 [data-icone="lua"] { --glifo: 18; }
 [data-icone="escudo"] { --glifo: 19; }

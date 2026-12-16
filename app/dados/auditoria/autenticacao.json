@@ -27,9 +27,9 @@
  "publicados": {
   "archify/painel-funcoes.html": "8ade5bfe5ef6b09aaf874f5720a91ff1bcc8bdb5ffcf8f6dfb2163801b369d9e",
   "archify/painel-visao-geral.html": "9606a2fa0d6c8edea940c01af746f6419b5c75ea55487009f86d72890c942973",
-  "cobertura.json": "907ebb72bd806ecf4c4fb7d790bd3a9dfd535b8a0d0f89009d94899a444d89ae",
+  "cobertura.json": "0ba3ff2b961c42a9b0e2498820f40034cad6e5180dac7732480713ab2495b75c",
   "desenhos.json": "eeba611185f85b4e2f4e27530a32ddc833f8f2a12464d90b67874c12f9ea6bf9",
-  "docs/01-acesso.html": "811a4dcf90d939fab5b5f5ecb83538e8ff381f5330a6c19dd7d9dd43fb7357fe",
+  "docs/01-acesso.html": "80bef7aa93a9973eb9d4c8922c0c99b67c88dca85fe891e6998eb95712356c11",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
   "docs/03-fatores-empresa.html": "26dd53ee62d45184234c20fffcae40458733b28544351eb9024ad63794ccc8c3",
   "docs/04-score-contrato.html": "dbb7c86dfa097742ee3363006dd48bb5cd101b47033f400f0952096bf62c7916",
@@ -49,8 +49,9 @@
   "docs/18-medicoes.html": "b26647e1fe197c3f75e8fa499209299dfe13c05fc8f8121c3837ff2847d67896",
   "docs/19-beneficios.html": "0d28b365dd403ad9f2a8897ba6002a868d08afcfa98f6d93aca5a37ea7fa096f",
   "docs/20-inexigibilidade-serie.html": "72e6a50311c8d20d652407526a7b50f525c1d1c6ebe50ee952bb511cefab63c1",
-  "docs/leia-me.html": "c6d1feea66494c8e96d10434224f7e0a73b97e93dc6a38df06a159164626e8da",
-  "indice.json": "2edc5526822bfad9cd663520b4ac9d80ada86dcf707544b427629ad400669c55",
-  "regras.json": "a12be702a975a0a9352caf4a9ff1183c687bc1fe75716eef59e71e276d7eac42"
+  "docs/21-leitura-de-caso.html": "e628b54d5f107c73bfbe8dbe325f906fc7c2bca37bf2ade9b547807e028abb68",
+  "docs/leia-me.html": "71706efe1cf09178fbe968339452d6a4d87ace774c458db6a7d63d03969bf45b",
+  "indice.json": "a01138beac75f2e0006a219716187d99acf5207442f66db9b61511bc721ca8b1",
+  "regras.json": "a89299e674360595cfd74304b7253bfb7ce0d089543734480479dab896f76f31"
  }
 }

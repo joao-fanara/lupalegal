@@ -357,6 +357,28 @@
     "EMP-37"
    ]
   },
+  "Leitura::caso": {
+   "regras": [
+    "LEI-01",
+    "LEI-02",
+    "LEI-03"
+   ]
+  },
+  "Leitura::casosComPadrao": {
+   "regras": [
+    "LEI-03"
+   ]
+  },
+  "Leitura::lerRelatorio": {
+   "regras": [
+    "LEI-05"
+   ]
+  },
+  "Leitura::listarRelatorios": {
+   "regras": [
+    "LEI-05"
+   ]
+  },
   "Mapa::camadaValida": {
    "apresentacao": "valida a camada pedida na URL"
   },

@@ -1,0 +1,28 @@
+<?php
+/**
+ * Aquece, num processo PHP por lista (o limite é de 120 s de CPU por processo), os caches das listas pesadas do painel
+ * "Alertas de contratação" e a base do método de leitura de casos. Roda no cron depois de aquecer_interno.php e antes de leitura_casos.php.
+ *
+ *     php tools/aquecer_alertas.php inexigibilidade|fora-do-ramo|preco-unidade|leitura
+ */
+declare(strict_types=1);
+$_SERVER['REQUEST_URI'] = '/';
+$_SERVER['HTTP_HOST'] = 'localhost';
+require dirname(__DIR__) . '/app/bootstrap.php';
+require RAIZ . '/app/Interno.php';
+require RAIZ . '/app/Contratacoes.php';
+require RAIZ . '/app/Empresas.php';
+require RAIZ . '/app/TomadasContas.php';
+$lista = $argv[1] ?? '';
+$inicio = microtime(true);
+switch ($lista) {
+    case 'inexigibilidade': $n = count(Empresas::inexigibilidadesEmSerie(true)); break;
+    case 'fora-do-ramo': $n = count(Empresas::foraDoRamoLista(true)); break;
+    case 'preco-unidade': $p = Empresas::precosUnidadeLista(true); $n = count($p['saltos']) . ' saltos, ' . count($p['iguais']) . ' preços iguais, ' . count($p['acima_mediana'] ?? []) . ' acima da mediana'; break;
+    case 'leitura':
+        $b = Leitura::base(true);
+        $n = count($b['achados']) . ' raízes com achado, universo de ' . $b['universo'] . '; taxas: ' . json_encode($b['taxas'], JSON_UNESCAPED_UNICODE);
+        break;
+    default: fwrite(STDERR, "uso: php tools/aquecer_alertas.php inexigibilidade|fora-do-ramo|preco-unidade|leitura\n"); exit(2);
+}
+echo $lista, ': ', $n, '; ', round(microtime(true) - $inicio, 1), ' s; pico ', round(memory_get_peak_usage(true) / 1048576), ' MB', PHP_EOL;

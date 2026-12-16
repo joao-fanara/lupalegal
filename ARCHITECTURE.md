@@ -610,6 +610,7 @@ e os traduz em achados (quatro partes, família, grau). As taxas de base são ca
 ficam em cache. O histórico é uma tabela (`achado_historico`, migração nova) gravada por um executor de linha de comando no cron diário;
 os relatórios são gerados do histórico, guardados como JSON em `app/dados/relatorios/` e mostrados no painel. O histórico inicial é
 reconstruído uma vez, avaliando as regras a cada data de contrato (como o teste retroativo), marcado como reconstruído.
+Implementação (15/12/2026): `Leitura::fontes` lê as listas em cache do `Empresas` e consultas em lote; `Leitura::montar` é pura; a base inteira fica em `Interno::emCache('leitura-<versão>')`, aquecida por `tools/aquecer_alertas.php leitura` (um processo por lista pesada, por causa dos 120 s de CPU) antes de `tools/leitura_casos.php --diario`. A reconstrução usa `desde` (data do fato); achado sem `desde` entra na primeira execução diária e usa a primeira vez do histórico.
 
 AD-MET-2 — a IA do método roda no cron, nunca na consulta, pelo mesmo caminho da leitura do TCE (AD-TCE-8: SDK oficial, chave fora do
 git, teto de chamadas). O que a IA produz fica numa tabela própria, com modelo, versão do prompt e resultado das travas; o painel

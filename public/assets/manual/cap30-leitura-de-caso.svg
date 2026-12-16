@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Leitura do caso: três famílias de pista dentro de 24 meses</title>
+  <desc id="d">Linha do tempo fictícia: a Empresa Alfa tem uma pista de cadastro em 09/12/2025, uma de modalidade em 24/02/2026 e uma de preço em 27/02/2026. As três famílias cabem em 24 meses, então o caso vira padrão em 27/02/2026. Uma anotação sem raridade não conta. O resultado é uma lista de documentos a pedir, não uma conclusão.</desc>
+  <rect width="1200" height="560" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Leitura do caso</text>
+  <text x="40" y="86" font-size="20" fill="#4a646d">Exemplo fictício. Pistas raras de famílias diferentes, uma depois da outra.</text>
+  <line x1="100" y1="250" x2="1100" y2="250" stroke="#4a646d" stroke-width="3"/>
+  <text x="1140" y="230" font-size="20" fill="#4a646d" text-anchor="end">tempo →</text>
+  <circle cx="200" cy="250" r="12" fill="#b4532a"/>
+  <text x="200" y="316" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">cadastro</text>
+  <text x="200" y="344" font-size="20" fill="#4a646d" text-anchor="middle">09/12/2025 · fora do ramo</text>
+  <circle cx="620" cy="250" r="12" fill="#b4532a"/>
+  <text x="620" y="316" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">modalidade</text>
+  <text x="620" y="344" font-size="20" fill="#4a646d" text-anchor="middle">24/02/2026 · inexigibilidade em série</text>
+  <circle cx="900" cy="250" r="12" fill="#b4532a"/>
+  <text x="900" y="316" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">preço</text>
+  <text x="900" y="344" font-size="20" fill="#4a646d" text-anchor="middle">27/02/2026 · salto de preço</text>
+  <rect x="80" y="400" width="1040" height="120" rx="12" fill="#ffffff" stroke="#b4532a" stroke-width="2"/>
+  <text x="104" y="438" font-size="22" font-weight="700" fill="#b4532a">Três famílias com pista em até 24 meses: padrão em 27/02/2026</text>
+  <text x="104" y="472" font-size="20" fill="#17323a">O sistema afirma o fato e o quanto ele é raro. Não afirma irregularidade:</text>
+  <text x="104" y="500" font-size="20" fill="#17323a">o resultado é a lista de documentos a pedir.</text>
+</svg>

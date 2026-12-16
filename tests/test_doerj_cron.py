@@ -25,6 +25,7 @@ from tools.doerj_cron import (
     fazer_backup,
     gravar_estado,
     janela_padrao,
+    passos_da_leitura,
     jsonls_dos_pdfs,
     ler_banco,
     limpar_antigos,
@@ -156,6 +157,11 @@ class PipelineTest(TestCase):
                 "doerj_pessoal.py",
                 "doerj_conferir_auto.py",
                 "aquecer_interno.php",
+                "aquecer_alertas.php",
+                "aquecer_alertas.php",
+                "aquecer_alertas.php",
+                "aquecer_alertas.php",
+                "leitura_casos.php",
             ],
         )
         # Pessoal: um PDF por processo, gravando no banco; a conferência automática vem depois.
@@ -187,6 +193,9 @@ class PipelineTest(TestCase):
         # Leitura do dispositivo: teto de 50 chamadas ao modelo por execução; chave em arquivo fora do git, na pasta de trabalho.
         self.assertEqual(comandos["doerj_tcerj_dispositivo.py"], ["--ler", "--lote", "80", "--max-chamadas", "50", "--minutos", "20",
                                                                   "--chave-arquivo", str(contexto.trabalho / "anthropic.env")])
+        # Listas pesadas do painel e base do método de leitura, cada uma num processo; 24/09/2026 é quinta-feira: só o diário.
+        self.assertEqual(comandos["aquecer_alertas.php"], ["leitura"])
+        self.assertEqual(comandos["leitura_casos.php"], ["--diario"])
         self.assertEqual(comandos["doerj_pncp.py"], ["--carregar"])
         self.assertEqual(comandos["doerj_pncp_contratos.py"], ["--carregar"])
         # A confirmação de CNPJ grava (--aplicar) e vem logo depois do SIGA, que ela consulta.
@@ -198,6 +207,16 @@ class PipelineTest(TestCase):
         # A entidade dos cargos (filtro "SECTI" da busca) também só da janela.
         self.assertEqual(comandos["doerj_entidade_cargo.py"],
                          ["--carregar", "--desde", contexto.inicio.isoformat()])
+
+    def test_passos_da_leitura_por_data(self):
+        self.assertEqual(passos_da_leitura(date(2026, 9, 24)), [["--diario"]])
+        # Segunda-feira 14/12/2026: semana ISO anterior (07 a 13/12) é a 2026-W50.
+        self.assertEqual(passos_da_leitura(date(2026, 12, 14)), [["--diario"], ["--semanal", "2026-W50"]])
+        # Dia 1 (quarta, 01/12/2026): mensal de novembro.
+        self.assertEqual(passos_da_leitura(date(2026, 12, 1)), [["--diario"], ["--mensal", "2026-11"]])
+        # Segunda-feira e dia 1 ao mesmo tempo (01/02/2027) e virada de ano (04/01/2027, segunda: semana 2026-W53).
+        self.assertEqual(passos_da_leitura(date(2027, 2, 1)), [["--diario"], ["--semanal", "2027-W04"], ["--mensal", "2027-01"]])
+        self.assertEqual(passos_da_leitura(date(2027, 1, 4)), [["--diario"], ["--semanal", "2026-W53"]])
 
     def test_sem_edicao_termina_sem_backup_ou_escrita_no_banco(self):
         chamadas = []

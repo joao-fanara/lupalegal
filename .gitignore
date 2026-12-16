@@ -54,3 +54,6 @@ id_ed25519*
 
 # Relatorios executivos gerados (PPTX + planilha de fontes): derivados do painel, com data.
 /relatorios/
+
+# Relatórios do método de leitura de casos (gerados no cron; ficam no servidor).
+/app/dados/relatorios/

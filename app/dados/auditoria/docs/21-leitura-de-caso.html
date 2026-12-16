@@ -1,0 +1,42 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>app/Leitura.php</code> (<code>montar</code>, <code>completar</code>, <code>grau</code>, <code>padraoDesde</code>, <code>avaliar</code>, <code>caso</code>, <code>casosComPadrao</code>, <code>diario</code>, <code>reconstruir</code>, <code>gravarRelatorio</code>), <code>tools/leitura_casos.php</code>, <code>tools/aquecer_alertas.php</code>. Telas: a "Leitura do caso" da ficha (etapa 07), a seção "Casos com padrão" de <code>/painel/inexigibilidade-em-serie</code> e <code>/painel/relatorios</code>. Método: <code>docs/indicios/metodo.md</code>.
+É <strong>contexto para verificação, fora do score</strong>: não pontua, não afirma irregularidade e nunca vai à ficha pública. Cada <code>[LEI-nn]</code> está no <a href="/painel/auditoria/regras.json">catálogo</a>.</p>
+<p>Sem diagrama próprio: o fluxo é uma sequência.</p>
+<ol>
+<li><strong>Achados.</strong> Cada fator do score e cada alerta de contexto (série, fora do ramo, três de preço, porte, duas divergências de valor, sócio perto do contrato) vira um achado com fato, raridade, roteiro e família [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-01">LEI-01</a>].</li>
+<li><strong>Raridade e grau.</strong> A taxa de base é "N de M" fornecedores privados com contrato desde 2019; 10% ou menos e fora das anotações por natureza é pista, o resto é anotação [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-02">LEI-02</a>].</li>
+<li><strong>Caso.</strong> Pistas de 3 ou mais famílias em 24 meses, pela data do fato, formam o padrão; a primeira data em que isso ocorreu é o <code>padrao_desde</code> [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-03">LEI-03</a>].</li>
+<li><strong>Contradições.</strong> Valor original do SIGA contra PNCP e contra o extrato do Diário: mais de 1% e de R$ 10 mil [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-04">LEI-04</a>].</li>
+<li><strong>Histórico e relatórios.</strong> O diário grava a primeira e a última vez de cada achado; o semanal e o mensal saem do histórico e a falha de uma execução aparece no relatório seguinte [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-05">LEI-05</a>].</li>
+</ol>
+<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
+<thead>
+<tr>
+<th>Quando</th>
+<th>Comando</th>
+<th>Saída</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>depois do <code>aquecer_interno.php</code>, cada um num processo</td>
+<td><code>php tools/aquecer_alertas.php inexigibilidade</code>, <code>fora-do-ramo</code>, <code>preco-unidade</code>, <code>leitura</code></td>
+<td>caches das listas e da base da leitura</td>
+</tr>
+<tr>
+<td>diário</td>
+<td><code>php tools/leitura_casos.php --diario</code></td>
+<td>tabelas <code>achado_historico</code> e <code>caso_historico</code></td>
+</tr>
+<tr>
+<td>segunda-feira</td>
+<td><code>php tools/leitura_casos.php --semanal AAAA-Www</code></td>
+<td><code>app/dados/relatorios/semanal-AAAA-Www.json</code></td>
+</tr>
+<tr>
+<td>dia 1</td>
+<td><code>php tools/leitura_casos.php --mensal AAAA-MM</code></td>
+<td><code>app/dados/relatorios/mensal-AAAA-MM.json</code></td>
+</tr>
+</tbody>
+</table></div>

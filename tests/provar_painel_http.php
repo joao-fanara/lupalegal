@@ -594,6 +594,9 @@ try {
         substr_count($serPg['corpo'], '<h1') === 1 && str_contains($serPg['corpo'], '<h2 id="serie">') && str_contains($serPg['corpo'], '<h2 id="fora-do-ramo">') && substr_count($serPg['corpo'], '<caption>') === 2
         && str_contains($serPg['corpo'], 'ramo do contrato só em CNAE secundário') && substr_count($serPg['corpo'], 'href="/painel/empresa/29962016"') === 2 && str_contains($serPg['corpo'], '<th scope="col">CNAE secundário que cobre</th>'));
     // Preço por unidade (RF-PU-4): dois despachos fictícios da ALFA (2.115 e 9.265,32 por vaga) mostram a tabela e o aviso de salto na ficha do painel; nunca na pública.
+    // Salto só de fornecedor privado (calibragem de 15/12/2026): a ALFA vira 2062 enquanto dura o bloco.
+    $alfaPu = $pdo->query("SELECT natureza FROM empresa_receita WHERE raiz = '29962016'")->fetchColumn();
+    $pdo->exec("UPDATE empresa_receita SET natureza = '2062' WHERE raiz = '29962016'");
     foreach ([['pu-http-1', '2025-12-11', 6000, 12690000.00], ['pu-http-2', '2026-02-26', 2158, 19994560.00]] as [$pid, $pdt, $pq, $pv]) {
         $pdo->exec("INSERT INTO atos (id,data_pub,entidade_sistema,orgao) VALUES ('$pid','$pdt','secti','SEGOV')");
         $pdo->exec("INSERT INTO licitacao_publicacao (ato_id,fase,trecho,quantidade,unidade,valor) VALUES ('$pid','inexigibilidade','x',$pq,'vaga',$pv)");
@@ -604,6 +607,7 @@ try {
     $puEmp = $req('/painel/empresa/29962016', null, $cookie)['corpo'];
     $puPub = $req('/empresas/29962016000167')['corpo'];
     $puPg = $req('/painel/inexigibilidade-em-serie?atualizar=1', null, $cookie)['corpo'];
+    $pdo->exec("UPDATE empresa_receita SET natureza = " . ($alfaPu === false || $alfaPu === null ? 'NULL' : $pdo->quote((string) $alfaPu)) . " WHERE raiz = '29962016'");
     $pdo->exec("DELETE FROM atos WHERE id LIKE 'pu-http-%'");
     $pdo->exec("DELETE FROM siga_item WHERE contratacao = '2026009999'"); $pdo->exec('DELETE FROM siga_contrato WHERE codigo = 98031');
     $htmls[] = $puEmp; $htmls[] = $puPg;
@@ -617,6 +621,41 @@ try {
         && str_contains($serPg['corpo'], 'href="/painel/empresa/29962016"') && str_contains($serPg['corpo'], 'R$ 10.000.000,00') && str_contains($serPg['corpo'], 'Indício para verificação, não prova')
         && preg_match('~<a href="/painel/inexigibilidade-em-serie" aria-current="page">Alertas de contratação~', $serPg['corpo']) === 1
         && !preg_match('/\sstyle\s*=/i', $serPg['corpo']) && !preg_match('~<script(?![^>]*\ssrc=)~i', $serPg['corpo']) && $serSem['status'] === 403);
+    // Método de leitura de casos (RF-MET-4, RF-MET-6): ficha com "Leitura do caso" no início da etapa 07, seção #casos nos alertas e página de relatórios.
+    $pdo->exec("INSERT INTO caso_historico (raiz,grau,familias,padrao_desde,primeira,ultima,versao) VALUES ('29962016','padrao','preço,cadastro,modalidade','2026-02-27','2026-02-27','2999-01-01','x')");
+    $limparCache();
+    $lcFicha = $req('/painel/empresa/29962016', null, $cookie)['corpo'];
+    $lcAlertas = $req('/painel/inexigibilidade-em-serie', null, $cookie);
+    $dirRel = Leitura::pastaRelatorios();
+    Leitura::gravarRelatorio($dirRel, 'semanal-2026-W09', ['tipo' => 'semanal', 'periodo' => '2026-W09', 'de' => '2026-02-23', 'ate' => '2026-03-01', 'gerado_em' => '2026-03-02', 'versao' => 'abc']
+        + Leitura::montarSemanal([['raiz' => '29962016', 'achado' => 'preco_salto', 'familia' => 'preço', 'grau' => 'pista', 'primeira' => '2026-02-27', 'ultima' => '2026-03-01'],
+            ['raiz' => '29962016', 'achado' => 'fora_do_ramo', 'familia' => 'cadastro', 'grau' => 'pista', 'primeira' => '2026-02-25', 'ultima' => '2026-03-01'],
+            ['raiz' => '29962016', 'achado' => 'serie_inexigibilidade', 'familia' => 'modalidade', 'grau' => 'pista', 'primeira' => '2026-02-24', 'ultima' => '2026-03-01']], '2026-02-23', '2026-03-01', ['29962016' => 'ALFA SERIE']));
+    Leitura::gravarRelatorio($dirRel, 'mensal-2026-02', ['tipo' => 'mensal', 'periodo' => '2026-02', 'de' => '2026-02-01', 'ate' => '2026-02-28', 'gerado_em' => '2026-03-01', 'versao' => 'abc']
+        + Leitura::montarMensal([['raiz' => '29962016', 'caso' => 'ALFA', 'data' => '2026-08-31', 'fonte' => 'teste', 'conferida' => true]], ['29962016' => '2026-02-27'], [], [], ['preco_salto' => [1, 100, 1.0]], null));
+    $lrLista = $req('/painel/relatorios', null, $cookie);
+    $lrSem = $req('/painel/relatorios?r=semanal-2026-W09', null, $cookie);
+    $lrMen = $req('/painel/relatorios?r=mensal-2026-02', null, $cookie);
+    $lrJson = $req('/painel/relatorios?r=mensal-2026-02&json=1', null, $cookie);
+    $lrRuim = $req('/painel/relatorios?r=..%2Fconfig', null, $cookie);
+    $lrSemSessao = $req('/painel/relatorios');
+    $pdo->exec("DELETE FROM caso_historico WHERE raiz = '29962016'");
+    array_map('unlink', glob($dirRel . '/*.json') ?: []);
+    $htmls[] = $lcFicha; $htmls[] = $lcAlertas['corpo']; $htmls[] = $lrLista['corpo']; $htmls[] = $lrSem['corpo']; $htmls[] = $lrMen['corpo'];
+    $checa('leitura do caso: a ficha traz a seção no início da etapa 07 (antes das minutas), o aviso fixo e o grau da empresa',
+        strpos($lcFicha, 'id="ficha-etapa-07"') !== false && strpos($lcFicha, 'Leitura do caso') > strpos($lcFicha, 'id="ficha-etapa-07"')
+        && str_contains($lcFicha, 'Indício para verificação, não acusação. O sistema afirma o fato e o quanto ele é raro; não afirma irregularidade.') && str_contains($lcFicha, '<strong>Grau do caso:</strong>'));
+    $checa('leitura do caso: alertas de contratação ganham a seção #casos no topo, com a tabela (caption, th scope), o link da ficha e a data do padrão',
+        $lcAlertas['status'] === 200 && strpos($lcAlertas['corpo'], '<h2 id="casos">') < strpos($lcAlertas['corpo'], '<h2 id="serie">') && str_contains($lcAlertas['corpo'], '<caption>Casos com padrão')
+        && str_contains($lcAlertas['corpo'], 'href="/painel/empresa/29962016"') && str_contains($lcAlertas['corpo'], '27/02/2026') && str_contains($lcAlertas['corpo'], 'preço, cadastro, modalidade'));
+    $checa('relatórios: lista os dois períodos com link de leitura e JSON; um h1, caption e th scope; menu ativo; sem sessão 403',
+        $lrLista['status'] === 200 && substr_count($lrLista['corpo'], '<h1') === 1 && str_contains($lrLista['corpo'], 'r=semanal-2026-W09') && str_contains($lrLista['corpo'], 'r=mensal-2026-02')
+        && str_contains($lrLista['corpo'], '<caption>Relatórios do método de leitura de casos') && str_contains($lrLista['corpo'], '<th scope="col">Período</th>')
+        && str_contains($lrLista['corpo'], '<a href="/painel/relatorios" aria-current="page">Relatórios</a>') && $lrSemSessao['status'] === 403);
+    $checa('relatórios: o semanal mostra o padrão novo (ALFA SERIE, 27/02/2026) e o mensal a antecedência de 185 dias e a tabela de taxas; JSON com tipo application/json; nome inválido 404',
+        $lrSem['status'] === 200 && str_contains($lrSem['corpo'], 'Padrões novos na semana (1)') && str_contains($lrSem['corpo'], 'ALFA SERIE')
+        && str_contains($lrMen['corpo'], '<td>185</td>') && str_contains($lrMen['corpo'], '<caption>Raridade de cada achado') && str_contains($lrMen['corpo'], '<th scope="row">preco_salto</th>')
+        && $lrJson['status'] === 200 && str_contains($lrJson['cab'], 'application/json') && (json_decode($lrJson['corpo'], true)['tipo'] ?? '') === 'mensal' && $lrRuim['status'] === 404);
     $checa('empresa: "N de 100 pontos" com o corte do nível, botão data-imprimir oculto e, se a empresa tem contrato, "Publicação no Diário" ligada a /ato/', preg_match('~<strong>\d+ de 100 pontos</strong> <span class="nivel nivel--(alto|medio|baixo)">.*?\((a partir de 50|de 25 a 49|abaixo de 25|pontuação na faixa alta, sem dois tipos de sinal)\)~s', $emp['corpo']) === 1
         && (str_contains($emp['corpo'], '<button type="button" class="botao" data-imprimir hidden>Imprimir esta ficha</button>') || str_contains($emp['corpo'], '?completa=1">Imprimir esta ficha</a>'))   // I5: o botão vira link quando alguma lista recolhe
         && (!str_contains($emp['corpo'], 'Contrato nº') && !preg_match('~<strong>Contrato ~', $emp['corpo']) || preg_match('~href="/ato/[^"]+">Publicação no Diário</a>~', $emp['corpo']) === 1));

@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.51**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.52**, de 15/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -270,6 +270,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Benefícios fiscais e incentivos | `/painel/beneficios` | Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. Sem sessão, não abre (Capítulo 28) |
 | Tomada de contas | `/painel/tomada-de-contas` | O que o Diário publicou sobre tomadas de contas (instauração, especial, comissão, revogação, avisos), com classificação automática, trecho da menção e link para a publicação |
 | Alertas de contratação | `/painel/inexigibilidade-em-serie` | Listas de contexto, fora do score: quais empresas várias unidades contrataram por inexigibilidade em até 180 dias, somando R$ 5 milhões ou mais, e quais têm R$ 1 milhão ou mais em contratos de uma atividade que só consta entre os CNAEs secundários, além do preço por unidade (Capítulo 29) |
+| Relatórios | `/painel/relatorios` | Os relatórios semanal e mensal do método de leitura de casos, um por período, com o JSON de cada um; a ficha da empresa traz a "Leitura do caso" e a página de Alertas de contratação lista os casos com padrão (Capítulo 30) |
 | Consulta à IA | `/painel/consulta-ia` | O pacote de evidência pseudonimizado para pedir apoio a uma ferramenta de IA (Capítulo 16) |
 | Como funciona | `/painel/como-funciona` | Os pesos, os cortes de risco e o glossário, lidos do próprio código |
 | Manual | `/painel/manual` | Este manual: os conceitos, as fontes e as regras por trás de cada número |
@@ -832,6 +833,7 @@ A ordem importa: cada passo usa o que o anterior gravou (`tools/doerj_cron.py`).
 7. **PNCP.** Compras (prazo de propostas) e contratos (prazo de publicação).
 8. **Outras cargas do portal** (acordos, créditos, pessoal), fora do escopo do painel.
 9. **Recálculo dos caches.** Refaz os scores e as telas pesadas para que o painel abra rápido com o dado do dia.
+10. **Alertas e leitura de casos.** Cada lista pesada dos Alertas de contratação e a base da leitura de casos (Capítulo 30) são recalculadas num processo próprio, por causa do limite de CPU; depois o histórico diário. O relatório semanal sai na segunda-feira e o mensal no dia 1.
 
 ![Fluxo de uma coleta no cron diário, com a conferência de conteúdo](/assets/manual/fluxo-da-coleta.png)
 
@@ -3484,6 +3486,69 @@ Os reforços são rótulos de contexto (`Empresas::reforcosInexigibilidade`) e n
 **A regra.** Há quatro listas. **Salto de preço do mesmo fornecedor:** compra de R$ 1 milhão ou mais com preço por unidade 2 vezes ou mais o menor preço anterior da mesma empresa, no mesmo item (ou na mesma unidade, no Diário), em até 365 dias. **Mesmo preço em fornecedores diferentes:** duas ou mais empresas com o mesmo preço por unidade, ao centavo, em compras de 100 unidades ou mais. **Acima da mediana do Estado:** item do catálogo com 5 ou mais compras no ano, preço 3 vezes ou mais a mediana e excesso de R$ 1 milhão ou mais (fora o que parece caixa contra unidade). **Maiores preços por unidade:** os 30 maiores por unidade no Diário, com a mediana como referência. A ficha da empresa mostra a tabela das compras com a fonte de cada uma e o aviso de salto.
 
 **Limites.** Indício, não acusação: o preço sai de padrões de texto e de itens de catálogo, e objetos diferentes (curso presencial, pacote, ferramenta) custam diferente. Despacho com quebra de página no meio do objeto não é lido.
+
+## 30. Leitura de casos
+
+### Em palavras simples: o que é a leitura de casos
+
+Pense num médico que, na triagem, não se assusta com uma febre isolada: muita gente tem febre. Ele se preocupa quando aparecem, juntos e em pouco tempo, sinais **raros** de naturezas diferentes: febre, uma mancha na pele e um exame alterado. A **leitura de casos** faz isso com um fornecedor do Estado: junta os sinais que o painel já calcula, mede **quão raro** cada um é entre os fornecedores e só chama atenção quando sinais raros de três naturezas diferentes aparecem em até dois anos. **O que o sistema responde não é "houve irregularidade", e sim: que documento pedir, e por quê?**
+
+#### Por que isso importa
+
+Cada sinal sozinho tem explicação inocente: uma empresa pode ter mais de uma atividade, um curso pode custar mais porque tem mais horas, um sócio pode entrar por sucessão familiar. O que muda a conversa é a convergência: o caso da Empresa A tinha, em dezembro de 2025, o contrato fora do ramo; em fevereiro de 2026, a série de inexigibilidades e o salto de preço. Cada sinal estava nos dados e nenhum alarmava; os três juntos apontam o processo que vale a pena abrir. A tela não diz qual explicação é a verdadeira; mostra onde começar a procurar.
+
+#### O que a tela não é
+
+Não é acusação, não entra no score e não fica na ficha pública: só no painel. O sistema afirma o fato (com número, data e fonte) e o quanto ele é raro; não afirma irregularidade. Não lê os autos do SEI, a execução do contrato nem pagamentos, que não são públicos em lote: por isso o resultado é o pedido de documentos (a minuta de LAI já traz a lista).
+
+#### As palavras que aparecem na tela
+
+| Palavra | O que quer dizer |
+| --- | --- |
+| Achado | Um fato do fornecedor com quatro partes: o fato (com fonte), a raridade, as explicações legítimas com o documento que decide, e a família |
+| Raridade | "N de M fornecedores (X%)": quantos fornecedores privados com contrato no SIGA desde 2019 têm o mesmo achado. Exemplo: 16 de 8.327 é 0,2% |
+| Família | A natureza do sinal: preço, modalidade, cadastro, rede, tempo ou contradição. Dois sinais de preço continuam sendo uma família só |
+| Anotação | Achado comum (mais de 10% dos fornecedores) ou coincidência isolada de datas. Fica recolhido e não conta |
+| Pista | Achado raro (10% ou menos). Conta uma família |
+| Padrão | Pistas de três ou mais famílias no mesmo fornecedor, dentro de 24 meses. Entra na lista de casos e gera o pedido de documentos |
+| Padrão desde | A primeira data em que três famílias tinham pista dentro de 24 meses |
+
+#### Como a tela está organizada
+
+1. **Leitura do caso**, no início da etapa 07 da ficha da empresa: o grau do caso, as famílias com pista, o "padrão desde", as pistas (cada uma com o fato e o link, a raridade, as explicações legítimas com o documento que decide, a família e o grau), as anotações recolhidas e os **documentos a pedir**.
+2. **Casos com padrão**, no topo da página Alertas de contratação: empresa, famílias e "padrão desde", do mais recente para o mais antigo.
+3. **Relatórios**: a lista dos relatórios semanais e mensais e cada um por extenso, com o JSON.
+
+![Três pistas de famílias diferentes em menos de 24 meses viram um padrão; o resultado é a lista de documentos a pedir](/assets/manual/cap30-leitura-de-caso.svg)
+
+#### Exemplo: a armadilha do sinal que parece raro
+
+*Os nomes e valores abaixo são fictícios, só para ilustrar.* A Empresa Beta tem um sócio que entrou 20 dias antes de um contrato de R$ 3 milhões. Parece coincidência grave, mas 111 dos fornecedores têm algo parecido: é uma **anotação**, não conta, por mais tentadora que seja. Já a Empresa Alfa tem três pistas raras (0,5%, 0,2% e 0,2% dos fornecedores) de cadastro, modalidade e preço em três meses: é um **padrão**. Próximo passo: abrir a ficha da Alfa, ler o documento que decide cada pista (Termo de Referência, justificativa de inexigibilidade, pesquisa de preços) e pedi-los pela minuta de LAI.
+
+#### Um roteiro em 4 passos
+
+1. Abra **Alertas de contratação** e veja os **Casos com padrão**, do mais recente para o mais antigo.
+2. Abra a ficha e leia a **Leitura do caso**: para cada pista, o fato, a raridade e a explicação inocente mais provável.
+3. Confira os **documentos a pedir** e a minuta de LAI na mesma etapa.
+4. No mês seguinte, olhe o **Relatório** mensal: ele diz se os padrões viraram apuração pública e com quantos dias de antecedência.
+
+As seções a seguir dão as regras exatas, para quem precisa conferir os números.
+
+### 30.1 O método
+
+Especificado em `docs/indicios/metodo.md` e executado por `app/Leitura.php` (RF-MET-1 a RF-MET-6, AD-MET-1). A classe não recalcula sinais: lê os fatores de `Empresas::riscos`, os alertas de contexto (série de inexigibilidade, fora do ramo, preço por unidade) e quatro contradições novas, e os traduz em achados. A família de cada achado está em `Leitura::FAMILIAS`, e um teste confere que todo fator do score e todo alerta tem família. Fator de peso zero (contexto) e "sócio perto de contrato" são anotação por natureza. O vocabulário dos textos gerados é varrido por teste: o sistema não escreve "fraude", "superfaturamento", "direcionamento", "desvio", "propina", "conluio" nem "esquema".
+
+### 30.2 Raridade, grau e padrão
+
+A taxa de base é calculada numa passada sobre todos os fornecedores privados (natureza jurídica 2xxx) com contrato no SIGA desde 2019, e guardada em cache pela versão das regras (hash do código de leitura, do catálogo e do score). **Pista:** raridade de 10% ou menos e achado que não é anotação por natureza. **Padrão:** pistas de 3 ou mais famílias dentro de 24 meses, contadas pela data em que cada fato passou a valer (`desde`: data do contrato ou do despacho; sem data, a primeira vez no histórico). Não foram medidas taxas em produção na data deste texto: elas saem da primeira execução e aparecem no relatório mensal.
+
+### 30.3 Contradições novas
+
+**Porte contra valor contratado:** ME ou EPP com mais do que o teto de R$ 4,8 milhões contratados num ano (o valor do SIGA não é faturamento; contrato plurianual aparece inteiro no ano). **SIGA contra PNCP:** valor original do SIGA (soma de quantidade vezes valor unitário dos itens) contra o valor inicial do contrato no PNCP, no mesmo processo e raiz; diverge com diferença de mais de 1% e de R$ 10 mil (a comparação é com o valor original porque o valor total do SIGA inclui aditivos). **Diário contra SIGA:** o primeiro valor em reais do extrato contra o valor original do SIGA, mesma regra. Casamento ambíguo (mais de um contrato no mesmo processo e raiz) fica de fora. **Sócio perto do contrato:** sócio que entra a 30 dias ou menos de um contrato de R$ 1 milhão ou mais, fora da data de abertura; sempre anotação, e o texto não traz o nome da pessoa.
+
+### 30.4 Histórico e relatórios
+
+O executor `tools/leitura_casos.php` grava, por fornecedor e achado, a primeira e a última vez em que apareceu (tabelas `achado_historico` e `caso_historico`, migração 067). `--reconstruir` preenche o passado pela data dos fatos, uma vez, marcado como reconstruído; os rótulos de casos com apuração pública conhecida estão em `docs/indicios/casos/rotulos.json`. O relatório semanal traz os padrões novos, os que ganharam família e os achados novos dos padrões antigos; o mensal, os padrões que viraram apuração (com a antecedência em dias), as apurações sem padrão anterior, os padrões marcados como falso positivo no painel e a variação das taxas de base. Relatório que falha não apaga o anterior: a falha fica registrada e aparece no seguinte. A antecedência medida só sobre casos que o método conhecia ao desenhar as regras é o melhor cenário, não uma taxa de acerto.
 
 ## Apêndice A. Tabela-resumo dos pesos
 

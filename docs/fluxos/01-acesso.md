@@ -96,6 +96,7 @@ flowchart TD
 | `/painel/fluxos` | `fluxos.php` | carteiras por unidade, ano contra ano ([10](10-fluxos.md)) |
 | `/painel/tomada-de-contas` | `tomada-de-contas.php` | matérias de tomada de contas ([11](11-tomada-de-contas.md)) |
 | `/painel/inexigibilidade-em-serie` | `inexigibilidade-em-serie.php` | alertas de contratação: inexigibilidade em série e contrato fora do ramo ([20](20-inexigibilidade-serie.md)) |
+| `/painel/relatorios` | `relatorios.php` | relatórios semanal e mensal da leitura de casos ([21](21-leitura-de-caso.md)) |
 | `/painel/mapa` | `mapa.php` | cinco camadas por município ([12](12-mapa.md)) |
 | `/painel/consulta-ia` | `consulta-ia.php` | pacote de consulta à IA ([05](05-revisao.md)) |
 | `/painel/como-funciona` | `como-funciona.php` | pesos, grupos e níveis ([02](02-score-empresa.md)) |

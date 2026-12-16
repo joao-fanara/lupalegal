@@ -299,6 +299,13 @@ try {
         ver('painel/tomada-de-contas', $dados);
     } elseif ($caminho === '/painel/inexigibilidade-em-serie') {
         ver('painel/inexigibilidade-em-serie', $dados);
+    } elseif ($caminho === '/painel/relatorios') {
+        $jsonRel = ($_GET['json'] ?? '') === '1' && is_string($_GET['r'] ?? null) ? Leitura::lerRelatorio((string) $_GET['r']) : null;
+        if ($jsonRel !== null) {
+            header('Content-Type: application/json; charset=utf-8');
+            exit(json_encode($jsonRel, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
+        }
+        ver('painel/relatorios', $dados);
     } elseif ($caminho === '/painel/tcerj') {
         ver('painel/tcerj', $dados);
     } elseif ($caminho === '/painel/beneficios') {

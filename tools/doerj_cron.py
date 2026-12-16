@@ -385,6 +385,18 @@ def executar(comando, *, cwd: Path, env: dict[str, str]) -> None:
     subprocess.run(comando, cwd=cwd, env=env, check=True)
 
 
+def passos_da_leitura(hoje: date) -> list[list[str]]:
+    """Argumentos de tools/leitura_casos.php do dia: o diário sempre; o semanal na segunda-feira (semana ISO anterior); o mensal no dia 1 (mês anterior)."""
+    passos = [["--diario"]]
+    if hoje.weekday() == 0:
+        ano, semana, _ = (hoje - timedelta(days=7)).isocalendar()
+        passos.append(["--semanal", f"{ano}-W{semana:02d}"])
+    if hoje.day == 1:
+        anterior = hoje - timedelta(days=1)
+        passos.append(["--mensal", f"{anterior.year}-{anterior.month:02d}"])
+    return passos
+
+
 def rodar_pipeline(
     contexto: Contexto,
     *,
@@ -536,6 +548,12 @@ def rodar_pipeline(
     # Cache da área interna: as buscas de texto do 100 Dias e do Regimento levavam 34 s e 67 s por visita (25/11/2026).
     # Recalculadas aqui, com a edição nova já carregada, ficam prontas para o primeiro visitante.
     executar(["php", ferramentas / "aquecer_interno.php"], cwd=contexto.raiz, env=ambiente)
+    # Alertas de contratação e método de leitura de casos (15/12/2026): cada lista pesada num processo PHP próprio (120 s de CPU por processo),
+    # depois o histórico diário; relatório semanal na segunda-feira e mensal no dia 1, do período que acabou de fechar.
+    for lista in ("inexigibilidade", "fora-do-ramo", "preco-unidade", "leitura"):
+        executar(["php", ferramentas / "aquecer_alertas.php", lista], cwd=contexto.raiz, env=ambiente)
+    for extra in passos_da_leitura(contexto.fim):
+        executar(["php", ferramentas / "leitura_casos.php", *extra], cwd=contexto.raiz, env=ambiente)
     numeros = contagens(contexto)
     return Resultado(
         contexto.inicio.isoformat(),

@@ -746,6 +746,12 @@ Empresa B/SERGB mai/2024 = 800 vagas.
 RF-PU-2 (P1) — alerta "salto de preço por unidade", fora do score: o mesmo fornecedor, na mesma unidade de medida, recebe em até 365
 dias um despacho de R$ 1 milhão ou mais com preço por unidade 2 vezes ou mais o menor preço anterior dele. Aceite: Empresa A em 26/02/2026
 (R$ 2.115 para R$ 9.265 por vaga, 4,4 vezes).
+Calibragem de 15/12/2026 (medida em produção, itens do SIGA carregados): a regra sem filtro marcava 2.337 saltos e a Empresa A ficava em 1.776º,
+por ruído de item de quantidade 1 (contrato global "1 serviço") e de ente público (Correios). Agora o salto só conta quando a linha atual
+tem 100 unidades ou mais e o fornecedor é privado (natureza 2xxx, exceto 2011 e 2038, como em inexigibilidade em série), e a lista sai por
+excesso, (preço - preço anterior) x quantidade, decrescente. Medido: 35 linhas em 16 raízes, a Empresa A em 8º, com Empresa C, Empresa I e
+Empresa H no topo. O mesmo filtro de fornecedor privado vale para o preço igual (RF-PU-3: 177 grupos com 2 raízes privadas), ordenado pelo
+maior valor do grupo. Cache `preco-unidade-3`.
 
 RF-PU-3 (P2) — alerta "mesmo preço em fornecedores diferentes", fora do score: dois ou mais fornecedores (raízes diferentes) com o
 mesmo preço por unidade, ao centavo, em despachos de 100 unidades ou mais.

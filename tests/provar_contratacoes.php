@@ -1793,7 +1793,7 @@ checa('lista: só a Empresa A fictícia, com nome e modalidades', [array_column(
 checa('reforço da série: a lista de inexigibilidades marca "ramo do contrato só em CNAE secundário" na Empresa A fictícia', in_array('ramo do contrato só em CNAE secundário', Empresas::inexigibilidades('74100001')['reforcos'] ?? [], true), true);
 checa('reforço da série: a lista em cache também', in_array('ramo do contrato só em CNAE secundário', array_values(array_filter(Empresas::inexigibilidadesEmSerie(true), static fn ($x) => $x['raiz'] === '74100001'))[0]['reforcos'] ?? [], true), true);
 // Preço por unidade (RF-PU-1..4): linhas sintéticas (Empresa A: 6.000 vagas por R$ 12.690.000 em 2025-12-11 e 2.158 por R$ 19.994.560 em 2026-02-26; dois fornecedores com 7.200 inscrições por R$ 6.120.000).
-$pl = static fn (string $raiz, string $ato, string $data, int $q, string $un, float $v) => ['raiz' => $raiz, 'nome' => 'N' . $raiz, 'ato_id' => $ato, 'data' => $data, 'orgao' => 'SEGOV', 'fase' => 'inexigibilidade', 'quantidade' => $q, 'unidade' => $un, 'valor' => $v];
+$pl = static fn (string $raiz, string $ato, string $data, int $q, string $un, float $v) => ['raiz' => $raiz, 'nome' => 'N' . $raiz, 'ato_id' => $ato, 'data' => $data, 'orgao' => 'SEGOV', 'fase' => 'inexigibilidade', 'quantidade' => $q, 'unidade' => $un, 'valor' => $v, 'privada' => true];
 $pu = Empresas::alertasPrecoUnidade([$pl('74300001', 'pu-b', '2026-02-26', 2158, 'vaga', 19994560.0), $pl('74300001', 'pu-a', '2025-12-11', 6000, 'vaga', 12690000.0),
     $pl('74300002', 'pu-c', '2026-03-01', 7200, 'inscricao', 6120000.0), $pl('74300003', 'pu-d', '2026-03-02', 7200, 'inscricao', 6120000.0), $pl('74300004', 'pu-e', '2026-03-03', 50, 'vaga', 1500000.0)]);
 checa('preço por unidade: salto da Empresa A (2.115 para 9.265,32, 4,38 vezes) e só ele', [count($pu['saltos']), $pu['saltos'][0]['ato_id'] ?? null, $pu['saltos'][0]['anterior'] ?? null, $pu['saltos'][0]['preco'] ?? null, $pu['saltos'][0]['vezes'] ?? null], [1, 'pu-b', 2115.0, 9265.32, 4.38]);
@@ -1804,7 +1804,20 @@ checa('preço por unidade: salto só na mesma unidade, com 365 dias e valor de R
      count(Empresas::alertasPrecoUnidade([$pl('7', 'a', '2024-01-01', 100, 'vaga', 100000.0), $pl('7', 'b', '2025-06-01', 100, 'vaga', 5000000.0)])['saltos']),
      count(Empresas::alertasPrecoUnidade([$pl('7', 'a', '2025-01-01', 100, 'vaga', 100000.0), $pl('7', 'b', '2025-06-01', 100, 'vaga', 900000.0)])['saltos']),
      count(Empresas::alertasPrecoUnidade([$pl('7', 'a', '2025-01-01', 100, 'vaga', 100000.0), $pl('7', 'b', '2025-06-01', 100, 'vaga', 5000000.0)])['saltos'])], [0, 0, 0, 1]);
-Banco::pdo()->exec("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,razao_social) VALUES ('74300001','2000-01-01','Ativa','SP','2026-10','2054','Empresa A PU TESTE')");
+// Calibragem de 15/12/2026 (RF-PU-2): quantidade 1 não salta, ente público (Correios, natureza 1xxx) não salta nem iguala, e os saltos saem por excesso.
+$semPriv = static fn (array $l): array => ['privada' => false] + $l;
+checa('preço por unidade: quantidade 1 (contrato global) não salta, nem o ente público; 100 unidades privadas saltam',
+    [count(Empresas::alertasPrecoUnidade([$pl('7', 'a', '2025-01-01', 1, 'servico', 100000.0), $pl('7', 'b', '2025-06-01', 1, 'servico', 5000000.0)])['saltos']),
+     count(Empresas::alertasPrecoUnidade([$semPriv($pl('7', 'a', '2025-01-01', 100, 'vaga', 100000.0)), $semPriv($pl('7', 'b', '2025-06-01', 100, 'vaga', 5000000.0))])['saltos']),
+     count(Empresas::alertasPrecoUnidade([$pl('7', 'a', '2025-01-01', 100, 'vaga', 100000.0), $pl('7', 'b', '2025-06-01', 100, 'vaga', 5000000.0)])['saltos'])], [0, 0, 1]);
+checa('preço por unidade: preço igual só entre privadas',
+    [count(Empresas::alertasPrecoUnidade([$semPriv($pl('71', 'x', '2025-01-01', 200, 'vaga', 20000.0)), $pl('72', 'y', '2025-01-02', 200, 'vaga', 20000.0)])['iguais']),
+     count(Empresas::alertasPrecoUnidade([$pl('71', 'x', '2025-01-01', 200, 'vaga', 20000.0), $pl('72', 'y', '2025-01-02', 200, 'vaga', 20000.0)])['iguais'])], [0, 1]);
+$ex = Empresas::alertasPrecoUnidade([$pl('81', 'a1', '2025-01-01', 100, 'vaga', 100000.0), $pl('81', 'a2', '2025-06-01', 100, 'vaga', 2000000.0),
+    $pl('82', 'b1', '2025-01-01', 1000, 'vaga', 1000000.0), $pl('82', 'b2', '2025-06-01', 1000, 'vaga', 3000000.0)]);
+checa('preço por unidade: saltos por excesso decrescente ((preço - anterior) x quantidade), não por vezes (19 vezes de 81 fica atrás de 3 vezes de 82)',
+    [array_column($ex['saltos'], 'raiz'), array_column($ex['saltos'], 'excesso')], [['82', '81'], [2000000.0, 1900000.0]]);
+Banco::pdo()->exec("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,razao_social) VALUES ('74300001','2000-01-01','Ativa','SP','2026-10','2054','Empresa A PU TESTE'),('74310001','2000-01-01','Ativa','SP','2026-10','2054','Empresa A SIGA'),('74320001','2000-01-01','Ativa','SP','2026-10','2062','Empresa B SIGA'),('74330001','2000-01-01','Ativa','SP','2026-10','2062','OG SIGA')");
 foreach ([['pu-1', '2025-12-11', 6000, 12690000.00, 'dispensa'], ['pu-2', '2026-02-26', 2158, 19994560.00, 'inexigibilidade']] as [$id, $dt, $q, $v, $fase]) {
     ato($id, $dt);
     Banco::pdo()->prepare('INSERT INTO licitacao_publicacao (ato_id,fase,trecho,quantidade,unidade,valor) VALUES (?,?,?,?,?,?)')->execute([$id, $fase, 'Trecho fictício', $q, 'vaga', $v]);
@@ -1852,6 +1865,7 @@ Banco::pdo()->exec("DELETE FROM siga_item_preco WHERE id_item = 92401");
 Banco::pdo()->exec("DELETE FROM siga_item WHERE id_item IN (73478, 92401)");
 Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '743%'");
 Banco::pdo()->exec("DELETE FROM atos WHERE id LIKE 'pu2-%'");
+Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '743%'");
 Banco::pdo()->exec("DELETE FROM empresa_cnae WHERE raiz LIKE '7410%'");
 Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7410%'");
 Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7410%'");
@@ -2321,6 +2335,57 @@ Banco::pdo()->exec('DELETE FROM siga_licitacao WHERE id >= 770000');
 Banco::pdo()->exec("DELETE FROM empresa_vinculo WHERE raiz_a LIKE '7700%'"); Banco::pdo()->exec("DELETE FROM empresa_vinculo_detalhe WHERE raiz_a LIKE '7700%'");
 Banco::pdo()->exec("DELETE FROM siga_sancao WHERE cnpj LIKE '7700%'"); Banco::pdo()->exec("DELETE FROM sancao_federal WHERE cnpj LIKE '7700%'");
 Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7700%'"); Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7700%'");
+// Método de leitura de casos (RF-MET-3 a RF-MET-6, AD-MET-1): raízes 7800xxxx. A 78000001 é ME com R$ 6 milhões em 2025, contrato com valor diferente no SIGA, no PNCP e no Diário,
+// e um sócio que entra 10 dias antes do contrato; as outras dez só dão base ao universo.
+$M = Banco::pdo();
+foreach (range(1, 11) as $i) {
+    $r = '7800' . str_pad((string)$i, 4, '0', STR_PAD_LEFT);
+    $M->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,razao_social,porte,capital_social) VALUES (?,'2010-01-01','Ativa','RJ','2026-10','2062',?,?,10000)")->execute([$r, 'LEITURA ' . $i, $i === 1 ? '01' : '05']);
+    $M->prepare("INSERT INTO siga_contrato (codigo,contratacao,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total,tipo_aquisicao) VALUES (?,?,?,'SEGOV',?,?,?,'Ativo','2025-02-20',?,'Pregão')")
+        ->execute([98700 + $i, 'LM' . $i, '91000' . $i, 'LEITURA ' . $i, 'leitura ' . $i, $r . '000100', $i === 1 ? 6000000 : 5000]);
+}
+$M->exec("INSERT INTO siga_item (contratacao,id_item,descricao,qtde,vl_unit) VALUES ('LM1',500,'ITEM',100,20000)");
+$M->exec("INSERT INTO pncp_contrato (numero_controle,tipo,processo_digitos,fornecedor_ni,valor_inicial,assinatura,coletado) VALUES ('lm-1','Contrato (termo inicial)','910001','78000001000100',2500000,'2025-02-22',NOW())");
+ato('lm-ato', '2025-03-01');
+$M->exec("INSERT INTO contratacao_instrumento (ato_id,ordem,tipo,numero,instrumento,valor,processo,assinatura,como,rescisao) VALUES ('lm-ato',0,'contrato','1/2025','Contrato nº 1/2025','R$ 3.000.000,00 (três milhões)','SEI-910001','2025-02-21','x',0)");
+$M->exec("INSERT INTO contratacao_empresa (ato_id,fonte,ordem,papel,nome,nome_normalizado,cnpj) VALUES ('lm-ato','instrumento',0,'contratada','LEITURA 1','leitura 1','78000001000100')");
+$M->exec("INSERT INTO empresa_socio (raiz,nome,nome_normalizado,entrada,edicao) VALUES ('78000001','SOCIO FICTICIO','socio ficticio','2025-02-10','2026-10')");
+$M->exec("UPDATE siga_contrato SET valor_total = 6000000 WHERE codigo = 98701");
+$fl = Leitura::fontes();
+checa('leitura: universo com as 11 raízes privadas com contrato desde 2019', count(array_filter(array_keys($fl['universo']), static fn ($r) => str_starts_with((string)$r, '7800'))), 11);
+checa('leitura: porte (ME com R$ 6 milhões em 2025, ano 2025) só na 78000001', [array_map('strval', array_keys(array_filter($fl['porte'], static fn ($p, $r) => str_starts_with((string)$r, '7800'), ARRAY_FILTER_USE_BOTH))), $fl['porte']['78000001'][1]['ano']], [['78000001'], 2025]);
+checa('leitura: SIGA contra PNCP diverge (R$ 2.000.000,00 contra R$ 2.500.000,00) e Diário contra SIGA também (R$ 3.000.000,00)',
+    [array_column($fl['siga_pncp'], 'siga', 'raiz')['78000001'] ?? null, array_column($fl['diario_siga'], 'outro', 'raiz')['78000001'] ?? null], [2000000.0, 3000000.0]);
+checa('leitura: sócio a 10 dias do contrato de R$ 6 milhões', [array_column($fl['socio'], 'dias', 'raiz')['78000001'] ?? null, (float) (array_column($fl['socio'], 'valor', 'raiz')['78000001'] ?? 0)], [10, 6000000.0]);
+$bl = Leitura::base(true);
+$ids = array_values(array_intersect(array_column($bl['achados']['78000001'] ?? [], 'id'), ['porte_contratado', 'divergencia_siga_pncp', 'divergencia_diario_siga', 'socio_perto_contrato']));
+sort($ids);
+$fat = array_values(array_intersect(array_column($bl['achados']['78000001'] ?? [], 'id'), ['capital_irrisorio', 'concentracao', 'valor_medio'])); sort($fat);
+checa('leitura: os fatores do score (capital irrisório, concentração, valor) também viram achado da 78000001', $fat, ['capital_irrisorio', 'concentracao', 'valor_medio']);
+checa('leitura: a 78000001 tem os quatro achados novos; as outras dez nenhum', [$ids, count(array_filter(array_keys($bl['achados']), static fn ($r) => str_starts_with((string)$r, '7800') && (string)$r !== '78000001'))],
+    [['divergencia_diario_siga', 'divergencia_siga_pncp', 'porte_contratado', 'socio_perto_contrato'], 0]);
+$c1 = Leitura::caso('78000001', [], '2026-12-15');
+$comDesde = array_column($c1['achados'], 'desde', 'id');
+checa('leitura: desde = 1º de janeiro (porte), assinatura (PNCP), data do extrato (Diário) e entrada do sócio; a anotação por natureza não conta família',
+    [$comDesde['porte_contratado'], $comDesde['divergencia_siga_pncp'], $comDesde['divergencia_diario_siga'], $comDesde['socio_perto_contrato'], array_column($c1['achados'], 'grau', 'id')['socio_perto_contrato']],
+    ['2025-01-01', '2025-02-22', '2025-02-21', '2025-02-10', 'anotacao']);
+checa('leitura: raridade N de M do porte no universo (1 de pelo menos 11)', [$c1['achados'][array_search('porte_contratado', array_column($c1['achados'], 'id'))]['raridade'][0], $bl['universo'] >= 11], [1, true]);
+// Histórico: o diário grava, mantém a primeira e atualiza a última; o reconstruído só preenche onde não há linha.
+$M->exec("DELETE FROM achado_historico WHERE raiz LIKE '7800%'"); $M->exec("DELETE FROM caso_historico WHERE raiz LIKE '7800%'");
+$d1 = Leitura::reconstruir('2026-12-14');
+$h = array_column(Banco::todos("SELECT achado, primeira, reconstruido FROM achado_historico WHERE raiz = '78000001'"), null, 'achado');
+checa('histórico: a reconstrução grava os achados com data com primeira = desde e reconstruído = 1', [count($h), $h['porte_contratado']['primeira'], (int) $h['porte_contratado']['reconstruido']], [4, '2025-01-01', 1]);
+$d2 = Leitura::diario('2026-12-15');
+$d3 = Leitura::diario('2026-12-16');
+$h = array_column(Banco::todos("SELECT achado, primeira, ultima, reconstruido FROM achado_historico WHERE raiz = '78000001'"), null, 'achado');
+checa('histórico: o diário mantém a primeira e o reconstruído, e a última vira a data da execução', [count($h) >= 4, $h['porte_contratado']['primeira'], $h['porte_contratado']['ultima'], (int) $h['porte_contratado']['reconstruido']], [true, '2025-01-01', '2026-12-16', 1]);
+checa('histórico: caso gravado com a versão das regras e um caso por raiz com achado', [Banco::valor("SELECT versao FROM caso_historico WHERE raiz = '78000001'"), $d3['casos'] >= 1], [Leitura::versao(), true]);
+$M->exec("INSERT INTO caso_historico (raiz,grau,familias,padrao_desde,primeira,ultima,versao) VALUES ('78000002','padrao','preço,cadastro,rede','2026-02-27','2026-02-27','2999-01-01','x'),('78000003','padrao','preço,cadastro,rede','2026-03-05','2026-03-05','2999-01-01','x'),('78000004','pista','preço','2026-03-06','2026-03-05','2999-01-01','x')");
+checa('painel: casos com padrão do mais recente para o mais antigo, só os de grau padrão', array_column(Leitura::casosComPadrao(), 'raiz'), ['78000003', '78000002']);
+$M->exec("DELETE FROM caso_historico WHERE raiz LIKE '7800%'"); $M->exec("DELETE FROM achado_historico WHERE raiz LIKE '7800%'");
+$M->exec("DELETE FROM pncp_contrato WHERE numero_controle = 'lm-1'"); $M->exec("DELETE FROM siga_item WHERE contratacao = 'LM1'"); $M->exec("DELETE FROM empresa_socio WHERE raiz = '78000001'");
+$M->exec("DELETE FROM atos WHERE id = 'lm-ato'"); $M->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7800%'"); $M->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7800%'");
+Leitura::base(true);
 // As fixtures das calibragens (ids 'cb-*', raízes 7200xxxx) saem do banco, que provar_painel_http.php e provar_contratacoes_http.php reaproveitam:
 // os contratos delas ficam na Saúde (atoPasta) e tiravam a pasta da "amostra pequena" do painel (achado em 27/11/2026).
 foreach (['contratacao_empresa', 'contratacao_instrumento', 'ato_corpo'] as $tb) { Banco::pdo()->exec("DELETE FROM $tb WHERE ato_id LIKE 'cb-%'"); }
