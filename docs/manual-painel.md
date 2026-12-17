@@ -3632,7 +3632,7 @@ Um detalhe importante: **quem diz qual é o evento é uma pessoa**. O sistema s�
 
 ### 30.8 Dossiês
 
-Os **dossiês** (`/painel/dossies` e `/painel/dossies/{slug}`) são estudos de caso escritos com IA a partir dos dados do Lupa e **ainda não revisados por pessoa**, guardados no servidor **fora do repositório público** (diretório configurado em `dossies_dir`; um arquivo `.md` por dossiê). Podem conter erro: o topo de cada página diz isso e mostra a data dos dados em que o texto se apoia (a linha "Dados de produção ... em dd/mm/aaaa" do próprio dossiê, ou, sem ela, a data do arquivo). Os trechos "raiz NNNNNNNN" viram link para a ficha da empresa, e os links do texto para órgão e evento levam às páginas do painel. Sem diretório ou sem arquivos, a página diz que não há dossiê, sem erro.
+Os **dossiês** (`/painel/dossies` e `/painel/dossies/{slug}`) são estudos de caso escritos com IA a partir dos dados do Lupa e **ainda não revisados por pessoa**, guardados no servidor **fora do repositório público** (diretório configurado em `dossies_dir`; um arquivo `.md` por dossiê). Podem conter erro: o topo de cada página diz isso e mostra a data dos dados em que o texto se apoia (a linha "Dados de produção ... em dd/mm/aaaa" do próprio dossiê, ou, sem ela, a data do arquivo). Os trechos "raiz NNNNNNNN" viram link para a ficha da empresa, e os links do texto para órgão e evento levam às páginas do painel. Na lista, a coluna Revisão traz a etiqueta "não revisado" até alguém revisar o texto; quem revisa põe na primeira linha do arquivo o comentário `<!-- revisado em dd/mm/aaaa -->`, e a coluna passa a mostrar essa data. Sem diretório ou sem arquivos, a página diz que não há dossiê, sem erro.
 
 ## 31. Caminhos de verificação: o que conferir depois de um benefício
 

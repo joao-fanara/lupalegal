@@ -36,20 +36,26 @@ final class Dossies
         return preg_match('/Dados de produção[^\n]*?\bem (\d{2})\/(\d{2})\/(\d{4})/u', $texto, $m) ? $m[3] . '-' . $m[2] . '-' . $m[1] : date('Y-m-d', $mtime);
     }
 
+    /** Data da revisão humana (comentário inicial "<!-- revisado em dd/mm/aaaa -->"), ou null se ninguém revisou. Puro. */
+    public static function revisado(string $texto): ?string
+    {
+        return preg_match('/\A\s*<!--[^>]*?\brevisado em (\d{2})\/(\d{2})\/(\d{4})/u', $texto, $m) ? $m[3] . '-' . $m[2] . '-' . $m[1] : null;
+    }
+
     /** Título (primeiro "# ") do texto, ou o slug. Puro. */
     public static function titulo(string $texto, string $slug): string
     {
         return preg_match('/^#\s+(.+?)\s*$/mu', $texto, $m) ? trim($m[1]) : $slug;
     }
 
-    /** @return list<array{slug:string,titulo:string,data:string}> do mais recente para o mais antigo */
+    /** @return list<array{slug:string,titulo:string,data:string,revisado:?string}> do mais recente para o mais antigo */
     public static function listar(?string $dir = null): array
     {
         $dir ??= self::dir();
         $l = [];
         foreach (self::slugs($dir) as $s) {
             $t = str_replace("\r\n", "\n", (string)file_get_contents($dir . '/' . $s . '.md'));
-            $l[] = ['slug' => $s, 'titulo' => self::titulo($t, $s), 'data' => self::data($t, (int)filemtime($dir . '/' . $s . '.md'))];
+            $l[] = ['slug' => $s, 'titulo' => self::titulo($t, $s), 'data' => self::data($t, (int)filemtime($dir . '/' . $s . '.md')), 'revisado' => self::revisado($t)];
         }
         usort($l, static fn (array $a, array $b) => [$b['data'], $a['slug']] <=> [$a['data'], $b['slug']]);
         return $l;

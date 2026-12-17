@@ -38,10 +38,10 @@ else:
 <?php else: ?>
 <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Dossiês, tabela com rolagem horizontal"><table class="tabela">
   <caption>Dossiês disponíveis, do mais recente para o mais antigo</caption>
-  <thead><tr><th scope="col">Dossiê</th><th scope="col">Data</th></tr></thead>
+  <thead><tr><th scope="col">Dossiê</th><th scope="col">Data</th><th scope="col">Revisão</th></tr></thead>
   <tbody>
 <?php foreach ($lista as $x): ?>
-    <tr><th scope="row"><a href="/painel/dossies/<?= e($x['slug']) ?>"><?= e($x['titulo']) ?></a></th><td><?= e(data_br($x['data'])) ?></td></tr>
+    <tr><th scope="row"><a href="/painel/dossies/<?= e($x['slug']) ?>"><?= e($x['titulo']) ?></a></th><td><?= e(data_br($x['data'])) ?></td><td><?= $x['revisado'] === null ? '<span class="selo">não revisado</span>' : 'revisado em ' . e(data_br($x['revisado'])) ?></td></tr>
 <?php endforeach; ?>
   </tbody>
 </table></div>
