@@ -1735,6 +1735,7 @@ final class Empresas
     /** O que, se mudar, invalida o score por empresa (e o por contrato, que parte dele). */
     public static function versaoRiscos(): string
     {
+        // chave-contrato-1 (17/12/2026): o item do contrato leva a chave qualificada pela raiz (A9) e chave_contrato; só identidade, pontos e níveis iguais.
         // 'em_duvida-1': o formato do item mudou com a migração 045; sem isto, o cache antigo (sem a chave) seria servido depois da publicação.
         // 'regras-fp-2': fracionamento de obras, aditivo sem número e casamento do prazo curto (A2, A3, A6) mudam o resultado sem mudar os dados.
         // narrativa-1 (12/12/2026): item do contrato leva sancao_assinatura (RF-NAR-1); só apresentação, pontos e níveis iguais.
@@ -1759,7 +1760,7 @@ final class Empresas
         // 'regras-fp-4' (26/11/2026): emergencial recontratado só pelo mesmo objeto e com prazo total acima do legal (ADI 6890).
         // 'regras-fp-3' (26/11/2026): calibragens 1 a 5 (situação com data de referência, vigência por regime, emergencial irregular, heterogêneo com
         // mínimo de 20, sócio sancionado só administrador) mudam o resultado sem mudar os dados. O score por contrato usa esta mesma versão.
-        return implode('|', ['em_duvida-1', 'natureza-1', 'datas-1', self::VERSAO_REGRAS, 'narrativa-1', 'orgaos-2',Banco::valor('SELECT MAX(edicao) FROM empresa_receita'), Banco::valor('SELECT MAX(data_extracao) FROM siga_extracao'),
+        return implode('|', ['em_duvida-1', 'natureza-1', 'datas-1', self::VERSAO_REGRAS, 'chave-contrato-1', 'narrativa-1', 'orgaos-2',Banco::valor('SELECT MAX(edicao) FROM empresa_receita'), Banco::valor('SELECT MAX(data_extracao) FROM siga_extracao'),
             Banco::valor("SELECT MAX(carregado_em) FROM siga_extracao WHERE arquivo = 'LICITACOES'"),
             Banco::valor('SELECT COUNT(*) FROM empresa_vinculo'), Banco::valor('SELECT COUNT(*) FROM empresa_socio'), sha1(json_encode(self::PESOS)),
             // Marcar ou desfazer um falso positivo vale na hora, sem esperar o cron.
@@ -2312,20 +2313,44 @@ final class Empresas
         return $nomes;
     }
 
-    /** O histórico de instrumentos do contrato (mais antigo primeiro): [data, título]. Consulta pontual; o painel não guarda isso. */
-    public static function historicoContrato(string $chave): array
+    /**
+     * Os instrumentos do contrato do painel, do mais recente para o mais antigo (as linhas de Contratacoes::agruparContratos). A chave é a do painel
+     * (base#raiz) ou a antiga (só a base). Com raiz, ficam os instrumentos cujo fornecedor identificado tem aquela raiz; o instrumento SEM fornecedor
+     * identificado fica (o aditivo costuma não repetir o CNPJ), então numa ata com vários fornecedores um aditivo anônimo aparece em todos. Consulta pontual.
+     */
+    public static function instrumentosDoContrato(string $chave): array
     {
-        $p = explode('|', $chave);
-        $base = 'SELECT i.*, a.data_pub, a.entidade_sistema, a.orgao_slug FROM contratacao_instrumento i JOIN atos a ON a.id = i.ato_id WHERE ';
-        if (count($p) === 4) { $linhas = Banco::todos($base . 'i.tipo = ? AND i.numero = ?', [$p[2], $p[3]]); }
-        elseif (preg_match('/^ato:(.+):(\d+)$/D', $p[1] ?? '', $m)) { $linhas = Banco::todos($base . 'i.ato_id = ? AND i.ordem = ?', [$m[1], (int)$m[2]]); }
+        $base = self::chaveBaseContrato($chave);
+        $raiz = self::raizDaChaveContrato($chave);
+        $p = explode('|', $base);
+        $sql = 'SELECT i.*, a.data_pub, a.entidade_sistema, a.orgao_slug FROM contratacao_instrumento i JOIN atos a ON a.id = i.ato_id WHERE ';
+        if (count($p) === 4) { $linhas = Banco::todos($sql . 'i.tipo = ? AND i.numero = ?', [$p[2], $p[3]]); }
+        elseif (preg_match('/^ato:(.+):(\d+)$/D', $p[1] ?? '', $m)) { $linhas = Banco::todos($sql . 'i.ato_id = ? AND i.ordem = ?', [$m[1], (int)$m[2]]); }
         else { return []; }
+        if ($raiz !== null && $linhas) {
+            $atos = array_values(array_unique(array_column($linhas, 'ato_id')));
+            $forn = [];   // ato_id|ordem => raízes identificadas do instrumento
+            foreach (array_chunk($atos, 500) as $lote) {
+                foreach (Banco::todos('SELECT e.ato_id, e.ordem, LEFT(COALESCE(e.cnpj, r.cnpj), 8) AS raiz FROM contratacao_empresa e'
+                    . ' LEFT JOIN empresa_cnpj_razao r ON r.nome_normalizado = e.nome_normalizado AND e.cnpj IS NULL'
+                    . " WHERE e.fonte = 'instrumento' AND e.ato_id IN (" . implode(',', array_fill(0, count($lote), '?')) . ')', $lote) as $e) {
+                    if ($e['raiz'] !== null) { $forn[$e['ato_id'] . '|' . $e['ordem']][$e['raiz']] = true; }
+                }
+            }
+            $linhas = array_values(array_filter($linhas, static fn($l) => !isset($forn[$l['ato_id'] . '|' . $l['ordem']]) || isset($forn[$l['ato_id'] . '|' . $l['ordem']][$raiz])));
+        }
         foreach ($linhas as &$l) { $l['entidade_sistema'] ??= isset($l['orgao_slug']) ? self::canonico($l['orgao_slug']) : '?'; }
         unset($l);
         foreach (Contratacoes::agruparContratos($linhas, new DateTimeImmutable('today')) as $g) {
-            if ($g['chave'] === $chave) { return array_reverse(array_map(static fn($h) => self::dataBr($h['data_pub']) . ': ' . ($h['instrumento'] ?: 'instrumento sem título'), $g['historico'])); }
+            if ($g['chave'] === $base) { return $g['historico']; }
         }
         return [];
+    }
+
+    /** O histórico de instrumentos do contrato (mais antigo primeiro): [data, título]. Consulta pontual; o painel não guarda isso. */
+    public static function historicoContrato(string $chave): array
+    {
+        return array_reverse(array_map(static fn($h) => self::dataBr($h['data_pub']) . ': ' . ($h['instrumento'] ?: 'instrumento sem título'), self::instrumentosDoContrato($chave)));
     }
 
     /** O cadastro da Receita de uma raiz, em linhas de rótulo => valor. */
@@ -2372,6 +2397,12 @@ final class Empresas
         $caso = null;
         foreach ($riscos['itens'] as $i) {
             if (($alvo === 'empresa' ? (string)$i['raiz'] : $i['chave']) === $chave) { $caso = $i; break; }
+        }
+        // Link antigo, sem a raiz (A9): vale só se a chave do contrato tiver um único fornecedor; com vários, é ambíguo e não abre.
+        if (!$caso && $alvo === 'contrato' && !str_contains($chave, '#')) {
+            $iguais = array_values(array_filter($riscos['itens'], static fn($i) => ($i['chave_contrato'] ?? null) === $chave));
+            if (count($iguais) > 1) { throw new InvalidArgumentException('Esta chave tem mais de um fornecedor; abra a consulta pela ficha do contrato.'); }
+            $caso = $iguais[0] ?? null;
         }
         if (!$caso) { throw new InvalidArgumentException('Caso não encontrado no score.'); }
         $todos = $caso['fatores'] + array_map(static fn($d) => $d['detalhe'], $caso['descartados']);
@@ -3668,6 +3699,30 @@ final class Empresas
         return min(100, array_sum(array_map(static fn($k) => self::PESOS_CONTRATO[$k][0], array_keys(self::soOMaisGrave($fatores, self::GRUPOS_CONTRATO)))));
     }
 
+    /**
+     * Chave do contrato no painel (A9, 17/12/2026): a chave do agrupamento (órgão|processo|tipo|número, sem o fornecedor) mais '#' e a raiz do
+     * fornecedor. A ata de registro de preço com vários fornecedores gera um item por raiz; sem a raiz, a ficha, a revisão e o contexto se confundiam.
+     * A base é cortada para o total caber em 191 caracteres (risco_revisao.chave). Pura.
+     */
+    public static function chaveContratoPainel(string $base, string $raiz): string
+    {
+        return mb_substr($base, 0, 190 - strlen($raiz)) . '#' . $raiz;
+    }
+
+    /** A chave do agrupamento (sem '#raiz') de uma chave do painel; a chave antiga, sem '#', volta igual. Pura. */
+    public static function chaveBaseContrato(string $chave): string
+    {
+        $p = strrpos($chave, '#');
+        return $p === false ? $chave : substr($chave, 0, $p);
+    }
+
+    /** A raiz de uma chave qualificada do painel, ou null se a chave é a antiga (sem '#'). Pura. */
+    public static function raizDaChaveContrato(string $chave): ?string
+    {
+        $p = strrpos($chave, '#');
+        return $p === false ? null : substr($chave, $p + 1);
+    }
+
     /** O score de contratos em cache: refeito quando muda a versão do score por empresa ou os pesos de contrato. */
     public static function riscosContratosEmCache(bool $forcar = false): array
     {
@@ -4042,7 +4097,8 @@ final class Empresas
                 if ($sg && (float)$sg['valor_total'] >= 1e6) {
                     $fatores[(float)$sg['valor_total'] >= 1e7 ? 'valor_alto' : 'valor_medio'] = 'R$ ' . number_format((float)$sg['valor_total'], 2, ',', '.') . ' (SIGA ' . $sg['codigo'] . ')';
                 }
-                [$descartados, $duvidas, $conferidos] = self::descartar($fatores, $rev['contrato'][$c['chave']] ?? []);
+                $chaveQ = self::chaveContratoPainel((string)$c['chave'], $raiz);   // A9: a chave do agrupamento não tem o fornecedor; a ata com vários fornecedores repetia a chave
+                [$descartados, $duvidas, $conferidos] = self::descartar($fatores, $rev['contrato'][$chaveQ] ?? []);
                 if (!$fatores && !$descartados) { continue; }
                 $fatores = self::soOMaisGrave($fatores, self::GRUPOS_CONTRATO);
                 $pontos = self::pontuarContrato($fatores);
@@ -4054,14 +4110,14 @@ final class Empresas
                         if (in_array($nivel, ['alto', 'medio'], true)) { $po[$org][$b]['com_indicio']++; }
                     }
                 }
-                $item = ['chave' => $c['chave'], 'numero' => $c['numero'], 'tipo' => $c['tipo'], 'orgao' => $c['entidade'], 'orgao_nome' => self::rotuloOrgao($c['entidade']),
+                $item = ['chave' => $chaveQ, 'chave_contrato' => $c['chave'], 'numero' => $c['numero'], 'tipo' => $c['tipo'], 'orgao' => $c['entidade'], 'orgao_nome' => self::rotuloOrgao($c['entidade']),
                     'processo' => $c['processo'], 'empresa' => $ultimo['nome'], 'cnpj' => $ultimo['cnpj'], 'raiz' => $raiz, 'objeto' => $c['objeto'],
                     'primeira' => $original['data_pub'], 'ultima' => $ultimo['data_pub'], 'fim' => $c['fim'], 'situacao' => $c['situacao'],
                     'instrumentos' => count($h), 'siga' => $sg['codigo'] ?? null, 'valor' => $sg ? (float)$sg['valor_total'] : null,
                     'fatores' => $fatores, 'descartados' => $descartados, 'em_duvida' => $duvidas, 'conferidos' => $conferidos, 'pontos' => $pontos, 'nivel' => $nivel,
                     'perguntas' => self::letrasPerguntas($fatores, 'contrato')];
                 if ($sancaoAssinatura !== null) { $item['sancao_assinatura'] = $sancaoAssinatura; }
-                if ($semFila) { $contexto[$c['chave']] = $item; } else { $itens[] = $item; }
+                if ($semFila) { $contexto[$chaveQ] = $item; } else { $itens[] = $item; }
             }
             unset($porRaiz[$r]);
         }
@@ -4141,7 +4197,8 @@ final class Empresas
                 $fatores[$g['valor'] >= 1e7 ? 'valor_alto' : 'valor_medio'] = 'R$ ' . number_format($g['valor'], 2, ',', '.') . ' (SIGA ' . $s['codigo'] . ')';
             }
             if (!array_intersect(['sancionada_na_assinatura', 'emergencial_irregular', 'dispensa_em_serie'], array_keys($fatores))) { continue; }
-            $chave = 'siga:' . $k;
+            $chaveBase = 'siga:' . $k;
+            $chave = self::chaveContratoPainel($chaveBase, $raiz);
             $avaliados++;
             $org = 'siga:' . $s['unidade'];
             self::$nomesOrgao[$org] = (string)$s['unidade'];
@@ -4166,7 +4223,7 @@ final class Empresas
             }
             $fim = $s['fim'] ?: null;
             $situacao = $fim === null ? 'sem_prazo' : ($fim < $hoje->format('Y-m-d') ? 'vencido' : ($fim <= $hoje->modify('+90 days')->format('Y-m-d') ? 'ate90' : 'futuro'));
-            $item = ['chave' => $chave, 'numero' => 'SIGA ' . $s['codigo'], 'tipo' => 'contrato', 'orgao' => $org, 'orgao_nome' => (string)$s['unidade'],
+            $item = ['chave' => $chave, 'chave_contrato' => $chaveBase, 'numero' => 'SIGA ' . $s['codigo'], 'tipo' => 'contrato', 'orgao' => $org, 'orgao_nome' => (string)$s['unidade'],
                 'processo' => (string)($s['processo'] ?: $s['p']), 'empresa' => $s['fornecedor'], 'cnpj' => $s['cnpj'], 'raiz' => $raiz, 'objeto' => $s['objeto'],
                 'primeira' => $s['d'], 'ultima' => $s['d'], 'fim' => $fim, 'situacao' => $situacao,
                 'instrumentos' => 0, 'siga' => (string)$s['codigo'], 'valor' => (float)$s['valor_total'],

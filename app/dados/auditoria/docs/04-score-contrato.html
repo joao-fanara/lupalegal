@@ -224,13 +224,14 @@ Cada <code>[CON-nn]</code> está no <a href="/painel/auditoria/regras.json">cat�
     LC -- sim --&gt; LP{&quot;Licitação competitiva (não dispensa) em que todo item&lt;br/&gt;vencido teve uma só raiz participando? [CON-35]&quot;}
     LP -- sim --&gt; F19[&quot;proposta_unica +5&quot;]
 
-    F1 &amp; F2 &amp; F3 &amp; F4 &amp; F5 &amp; F6 &amp; F7 &amp; F8 &amp; F9 &amp; F10 &amp; F11 &amp; F12 &amp; F13 &amp; F14 &amp; F15 &amp; F16 &amp; F17 &amp; F18 &amp; F19 --&gt; REV[&quot;Revisões dos analistas para a chave do contrato [EMP-31]&quot;]
+    F1 &amp; F2 &amp; F3 &amp; F4 &amp; F5 &amp; F6 &amp; F7 &amp; F8 &amp; F9 &amp; F10 &amp; F11 &amp; F12 &amp; F13 &amp; F14 &amp; F15 &amp; F16 &amp; F17 &amp; F18 &amp; F19 --&gt; REV[&quot;Revisões dos analistas para a chave do contrato,&lt;br/&gt;qualificada pela raiz do fornecedor [CON-37] [EMP-31]&quot;]
     REV --&gt; Z{&quot;Sobrou fator ou há descartado?&quot;}
     Z -- não --&gt; FORA[&quot;Não entra na fila&quot;]
     Z -- sim --&gt; GR[&quot;Só o mais grave de cada grupo [CON-24]&lt;br/&gt;Pontos (teto 100) e nível com convergência [CON-25]&quot;]
     GR --&gt; Z0{&quot;Zero pontos, sem descartado nem dúvida? [CON-27]&quot;}
     Z0 -- sim --&gt; CTX[&quot;Fora da fila: contexto&lt;br/&gt;(a ficha abre e mostra o valor)&quot;]
     Z0 -- não --&gt; ORD[&quot;Fila: pontos, depois valor do SIGA,&lt;br/&gt;depois última publicação [CON-26]&quot;]</code></pre></details></figure>
+<p>Chave do contrato [<a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-37">CON-37</a>] (A9, 17/12/2026): <code>chave</code> = chave do agrupamento + <code>#</code> + raiz do fornecedor, e <code>chave_contrato</code> = a chave do agrupamento. A ata com vários fornecedores gera um item por raiz; a chave antiga, sem <code>#</code>, abre a ficha se só um item a tem e, senão, mostra a página de escolha. A página pública <code>/contratos</code> não muda.</p>
 <p>Contrato que só existe no SIGA [<a class="regra-id" href="/painel/auditoria?doc=catalogo#CON-30">CON-30</a>] (<code>regras-fp-12</code>): processo e raiz do SIGA sem par em nenhum contrato do Diário entram na fila, com chave <code>siga:</code> e etiqueta "só no SIGA", só se tiverem <code>sancionada_na_assinatura</code> (data = data da contratação), <code>emergencial_irregular</code> ou <code>dispensa_em_serie</code>; os acompanhantes vêm junto (emergencial, contratacao_direta, valor, empresa_alto e empresa_medio) e nada que dependa do Diário (aditivo, pago, vigência, rescisão, prazo curto).</p>
 <h2 id="44-emergencial-irregular-calibragem-3">4.4 Emergencial irregular (calibragem 3)</h2>
 <figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/04-score-contrato-3.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/04-score-contrato-3.svg" alt="Fluxograma 3 de 04 · Score por contrato" loading="lazy"></a><figcaption>Fluxograma 3. <a href="/painel/auditoria/desenho/04-score-contrato-3.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD

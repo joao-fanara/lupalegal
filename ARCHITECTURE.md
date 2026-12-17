@@ -18,6 +18,7 @@ O coletor `doerj_cgu.py` valida e substitui CEIS/CNEP por cadastro. A última mi
   veto a ambiguidades e proteção adicional do nome completo no TSE. Separar hipótese, evidência datada e pontuação.
 - **AD-CGE-3 · média.** Contexto com proveniência e cobertura, restrição de acesso aos cruzamentos individuais,
   consulta histórica sem retroagir a foto atual. Adiar pesos até revisão da fila. Sem Neo4j ou nova etapa de IA.
+- **AD-CHV-1 · alta (17/12/2026, achado A9).** A chave de contrato do painel é a do agrupamento (`Contratacoes::chaveGrupo`: órgão|processo|tipo|número, sem fornecedor) mais `#` e a raiz do fornecedor, montada em `Empresas::chaveContratoPainel` dentro de `riscosContratos`, que roda por raiz; a base fica em `chave_contrato`, cortada para o total caber em 191 caracteres (`risco_revisao.chave`). A chave do agrupamento e a página pública `/contratos` não mudam (o agrupamento público ainda mistura fornecedores da mesma ata: pendência à parte). Compatibilidade: `/painel/contrato` busca a chave exata e, sem `#`, procura por `chave_contrato` (um item abre; vários mostram a página de escolha, sem abrir nenhum). Migração dos dados gravados em `tools/migrar_chave_contrato.php`, por plano e `--aplicar`, que não adivinha: a chave ambígua vai para o fornecedor que a ficha antiga abria e fica listada para conferência. Limite: `caminho_feedback.chave` tem 120 caracteres, então um retorno de caminho com chave qualificada maior que isso é recusado como "longa demais".
 
 ## Caminhos de verificação de benefícios fiscais — 15/12/2026
 

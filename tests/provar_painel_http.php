@@ -1935,6 +1935,47 @@ try {
         && str_contains($cf['corpo'], 'Deu retorno?') && !str_contains($cf['corpo'], 'Warning'));
     $pdo->exec('DELETE FROM caminho_feedback');
 
+    // A9 (17/12/2026): ata com dois fornecedores no mesmo número e processo. Cada ficha abre pela chave qualificada (#raiz) e mostra o seu fornecedor; a chave
+    // antiga (sem #) mostra a página de escolha com os dois, sem abrir nenhum; a revisão de um fornecedor não aparece na ficha do outro.
+    $procAta = 'SEI-745100/000001/2026';
+    foreach ([['a', 'EMPRESA A ATA HTTP', '74510001000100', 9601, 'S', 'Dispensa - Especial'], ['b', 'EMPRESA B ATA HTTP', '74510002000100', 9602, 'N', 'Dispensa - Especial']] as [$k, $nmAta, $cnAta, $codAta, $emAta, $tpAta]) {
+        $pdo->prepare("INSERT INTO atos (id,data_pub,entidade_sistema,orgao,orgao_slug) VALUES (?,?,NULL,'SECRETARIA DE ESTADO DE SAÚDE','secretaria-de-estado-de-saude')")->execute(['ata9h-' . $k, '2026-05-10']);
+        $pdo->prepare('INSERT INTO ato_corpo (ato_id,texto) VALUES (?,?)')->execute(['ata9h-' . $k, 'Texto fictício']);
+        $pdo->prepare('INSERT INTO contratacao_instrumento (ato_id,ordem,tipo,numero,instrumento,partes,objeto,valor,processo,assinatura,inicio,fim,como,rescisao) VALUES (?,0,?,?,?,?,?,?,?,?,?,?,?,0)')
+            ->execute(['ata9h-' . $k, 'contrato', 'ATAHTTP9/2026', 'Ata de Registro de Preços nº ATAHTTP9/2026', 'Estado e Empresa Fictícia', 'Objeto fictício da ata', 'R$ 10,00', $procAta, '2026-05-10', '2026-05-10', '2027-05-10', 'datas explícitas']);
+        $pdo->prepare('INSERT INTO contratacao_empresa (ato_id,fonte,ordem,papel,nome,nome_normalizado,cnpj) VALUES (?,?,0,?,?,?,?)')->execute(['ata9h-' . $k, 'instrumento', 'contratada', $nmAta, strtolower($nmAta), $cnAta]);
+        $pdo->prepare('INSERT INTO siga_contrato (codigo,processo,processo_digitos,fornecedor,nome_normalizado,cnpj,valor_total,valor_pago,tipo_aquisicao,emergencial) VALUES (?,?,?,?,?,?,?,?,?,?)')
+            ->execute([$codAta, $procAta, preg_replace('/\D/', '', $procAta), $nmAta, strtolower($nmAta), $cnAta, 100000, 0, $tpAta, $emAta]);
+    }
+    $limparCache();
+    $lAta = $req('/painel/contratos', null, $cookie);
+    preg_match_all('~href="(/painel/contrato\?chave=([^"&]+))~', $lAta['corpo'], $mAta);
+    $chavesAta = array_values(array_filter(array_unique(array_map('urldecode', $mAta[2])), static fn ($c) => str_contains($c, 'ATAHTTP9')));   // a fila toda vem na lista
+    sort($chavesAta);
+    $baseAta = $chavesAta ? Empresas::chaveBaseContrato($chavesAta[0]) : '';
+    $fA = $chavesAta ? $req('/painel/contrato?chave=' . rawurlencode($chavesAta[0]), null, $cookie) : ['status' => 0, 'corpo' => ''];
+    $fB = count($chavesAta) > 1 ? $req('/painel/contrato?chave=' . rawurlencode($chavesAta[1]), null, $cookie) : ['status' => 0, 'corpo' => ''];
+    $checa('A9: a fila traz dois links de ficha para a ata, com chaves qualificadas distintas (#74510001 e #74510002) e a mesma base',
+        count($chavesAta) === 2 && str_ends_with($chavesAta[0], '#74510001') && str_ends_with($chavesAta[1], '#74510002') && Empresas::chaveBaseContrato($chavesAta[1]) === $baseAta && !str_contains($baseAta, '#'));
+    $checa('A9: cada ficha mostra o seu fornecedor e não o do outro',
+        $fA['status'] === 200 && $fB['status'] === 200 && str_contains($fA['corpo'], 'EMPRESA A ATA HTTP') && !str_contains($fA['corpo'], 'EMPRESA B ATA HTTP')
+        && str_contains($fB['corpo'], 'EMPRESA B ATA HTTP') && !str_contains($fB['corpo'], 'EMPRESA A ATA HTTP'));
+    $cAnt = $req('/painel/contrato?chave=' . rawurlencode($baseAta), null, $cookie);
+    $checa('A9: a chave antiga (sem #) não abre ficha: mostra "2 fornecedores" com a empresa, a raiz e um link para cada ficha qualificada',
+        $cAnt['status'] === 200 && str_contains($cAnt['corpo'], 'Esta chave tem 2 fornecedores') && str_contains($cAnt['corpo'], 'EMPRESA A ATA HTTP') && str_contains($cAnt['corpo'], 'EMPRESA B ATA HTTP')
+        && str_contains($cAnt['corpo'], '74510001') && str_contains($cAnt['corpo'], '74510002') && str_contains($cAnt['corpo'], 'chave=' . rawurlencode($chavesAta[0])) && str_contains($cAnt['corpo'], 'chave=' . rawurlencode($chavesAta[1]))
+        && !str_contains($cAnt['corpo'], 'Etapa 01') && !preg_match('/\sstyle\s*=|\sonclick\s*=|<script(?![^>]*\ssrc=)/i', $cAnt['corpo']));
+    $pdo->prepare("INSERT INTO risco_revisao (alvo,chave,fator,decisao,motivo,autor,criado) VALUES ('contrato',?,'emergencial','falso_positivo','Motivo-A9-so-do-fornecedor-A, conferido.','ana',NOW())")->execute([$chavesAta[0]]);
+    $limparCache();
+    $fA2 = $req('/painel/contrato?chave=' . rawurlencode($chavesAta[0]), null, $cookie);
+    $fB2 = $req('/painel/contrato?chave=' . rawurlencode($chavesAta[1]), null, $cookie);
+    $checa('A9: a revisão marcada no fornecedor A aparece na ficha de A e não na de B',
+        str_contains($fA2['corpo'], 'Motivo-A9-so-do-fornecedor-A') && !str_contains($fB2['corpo'], 'Motivo-A9-so-do-fornecedor-A') && $fB2['status'] === 200);
+    $pdo->exec("DELETE FROM risco_revisao WHERE motivo LIKE 'Motivo-A9-%'");
+    $pdo->exec("DELETE FROM contratacao_empresa WHERE ato_id LIKE 'ata9h-%'"); $pdo->exec("DELETE FROM contratacao_instrumento WHERE ato_id LIKE 'ata9h-%'");
+    $pdo->exec("DELETE FROM ato_corpo WHERE ato_id LIKE 'ata9h-%'"); $pdo->exec("DELETE FROM atos WHERE id LIKE 'ata9h-%'"); $pdo->exec("DELETE FROM siga_contrato WHERE codigo IN (9601, 9602)");
+    $limparCache();
+
     // A lista e a lista de acessos no serviço.
     $lista = array_column(PainelAcesso::lista(), 'situacao', 'nome');
     $checa('serviço: lista traz situação ativo, expirado e revogado, sem o hash', ($lista['Maria Teste'] ?? '') === 'ativo' && ($lista['Pedro Expirado'] ?? '') === 'expirado' && ($lista['Rita Revogada'] ?? '') === 'revogado'

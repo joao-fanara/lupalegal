@@ -263,7 +263,7 @@ final class Mapa
     /** As cinco camadas em cache, na versão dos riscos (sem isso, a visão geral calcularia tudo a cada pedido). */
     public static function dados(bool $forcar = false): array
     {
-        return Interno::emCache('mapa-' . substr(sha1(Empresas::versaoRiscos() . '|' . json_encode(Empresas::PESOS_CONTRATO) . '|mapa-1'), 0, 12), static fn () => self::calcular(), $forcar, 'mapa');
+        return Interno::emCache('mapa-' . substr(sha1(Empresas::versaoRiscos() . '|' . json_encode(Empresas::PESOS_CONTRATO) . '|mapa-2'), 0, 12), static fn () => self::calcular(), $forcar, 'mapa');
     }
 
     /** Camada pedida na URL, validada. */

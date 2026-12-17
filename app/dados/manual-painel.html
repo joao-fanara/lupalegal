@@ -340,7 +340,7 @@
 <tr>
 <td>Ficha do contrato</td>
 <td><code>/painel/contrato</code></td>
-<td>Por que este contrato está na fila. Abre pela identidade e segue seis etapas na ordem do HTML: (1) identidade (empresa, órgão, objeto e processo); (2) por que está na fila, com a pergunta e as datas antes da pontuação quando há sanção na assinatura, os fatores e as três perguntas; (3) o que já foi encontrado nas fontes (publicação, instrumentos, vigência e PNCP); (4) quanto custou e como se compara (valor do SIGA e, quando houver, preço de medicamento); (5) o que mudou ao longo do tempo (histórico de publicações); (6) o que conferir agora (minutas, o que a ficha não mostra e o aviso final). Os IDs <code>k-fat</code>, <code>k-dados</code>, <code>k-preco-med</code> e <code>k-his</code> continuam nas âncoras</td>
+<td>Por que este contrato está na fila. Cada ficha é de um contrato e de um fornecedor (numa ata com vários, uma ficha por fornecedor; link antigo sem a raiz mostra a escolha). Abre pela identidade e segue seis etapas na ordem do HTML: (1) identidade (empresa, órgão, objeto e processo); (2) por que está na fila, com a pergunta e as datas antes da pontuação quando há sanção na assinatura, os fatores e as três perguntas; (3) o que já foi encontrado nas fontes (publicação, instrumentos, vigência e PNCP); (4) quanto custou e como se compara (valor do SIGA e, quando houver, preço de medicamento); (5) o que mudou ao longo do tempo (histórico de publicações); (6) o que conferir agora (minutas, o que a ficha não mostra e o aviso final). Os IDs <code>k-fat</code>, <code>k-dados</code>, <code>k-preco-med</code> e <code>k-his</code> continuam nas âncoras</td>
 </tr>
 <tr>
 <td>Órgãos</td>
@@ -2460,7 +2460,7 @@
 <h4 id="onde-isto-aparece-no-painel_13">Onde isto aparece no painel</h4>
 <ol>
 <li><strong>Fila de contratos.</strong> O total de pontos e o nível de cada contrato.</li>
-<li><strong>Ficha do contrato.</strong> Os fatores que contaram, com os pontos e o motivo. Nos grupos (risco da empresa, contratação direta, valor), só o mais grave conta.</li>
+<li><strong>Ficha do contrato.</strong> Os fatores que contaram, com os pontos e o motivo. Nos grupos (risco da empresa, contratação direta, valor), só o mais grave conta. Cada ficha é de um contrato e de um fornecedor: numa ata de registro de preço com vários fornecedores, cada um tem a sua ficha, a sua revisão e o seu resumo, e marcar um falso positivo num não vale para os outros (chave do contrato com <code>#</code> e a raiz do CNPJ, corrigido em 17/12/2026). Um link antigo, sem a raiz, abre a ficha se só um fornecedor tem aquele contrato; se há vários, mostra a página "Esta chave tem N fornecedores" com a lista, e a pessoa escolhe.</li>
 </ol>
 <p><img loading="lazy" alt="Dois contratos emergenciais da mesma empresa: com o mesmo objeto e 18 meses no total, dispara com 25 pontos; com objetos diferentes, só 15 pontos" src="/assets/manual/cap15-emergencial.svg" /></p>
 <h4 id="como-ler-os-fatores-em-quatro-familias_1">Como ler os fatores, em quatro famílias</h4>
