@@ -3537,7 +3537,7 @@ As seções a seguir dão as regras exatas, para quem precisa conferir os númer
 
 ### 30.1 O método
 
-Especificado em `docs/indicios/metodo.md` e executado por `app/Leitura.php` (RF-MET-1 a RF-MET-6, AD-MET-1). A classe não recalcula sinais: lê os fatores de `Empresas::riscos`, os alertas de contexto (série de inexigibilidade, fora do ramo, preço por unidade) e quatro contradições novas, e os traduz em achados. A família de cada achado está em `Leitura::FAMILIAS`, e um teste confere que todo fator do score e todo alerta tem família. Fator de peso zero (contexto) e "sócio perto de contrato" são anotação por natureza. O vocabulário dos textos gerados é varrido por teste: o sistema não escreve "fraude", "superfaturamento", "direcionamento", "desvio", "propina", "conluio" nem "esquema".
+Especificado em `docs/indicios/metodo.md` e executado por `app/Leitura.php` (RF-MET-1 a RF-MET-6, AD-MET-1). A classe não recalcula sinais: lê os fatores de `Empresas::riscos`, os alertas de contexto (série de inexigibilidade, emergência repetida na mesma unidade, fora do ramo, preço por unidade) e quatro contradições novas, e os traduz em achados. A família de cada achado está em `Leitura::FAMILIAS`, e um teste confere que todo fator do score e todo alerta tem família. Fator de peso zero (contexto) e "sócio perto de contrato" são anotação por natureza. O vocabulário dos textos gerados é varrido por teste: o sistema não escreve "fraude", "superfaturamento", "direcionamento", "desvio", "propina", "conluio" nem "esquema".
 
 ### 30.2 Raridade, grau e padrão
 

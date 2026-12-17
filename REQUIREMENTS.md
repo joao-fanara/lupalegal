@@ -838,6 +838,11 @@ Implementado em 15/12/2026: `tools/leitura_ia.py`, tabela `ia_leitura` (migraç�
 RF-MET-8 (P3) — IA leitora e comparadora (seção 5 do método): só quando houver fonte em que a regra de texto se abstém em volume
 que justifique; validação de 20 casos rotulados, 18 acertos no mínimo.
 
+RF-MET-9 (P1) — achado `emergencia_repetida` (família modalidade, 17/12/2026): rodadas de contratação emergencial da mesma empresa na mesma unidade,
+com rodada nova quando a data está a mais de 30 dias do início da rodada anterior, máximo numa janela de 24 meses e corte relativo à unidade (`max(3, p90 + 1)`
+com 10 pares ou mais; 3 com menos), conforme a seção 3 do método. Fato, explicação legítima e documento que decide como nos demais achados de modalidade; um
+achado por raiz, com "Mais N unidade(s)". Cálculo em função pura (`Leitura::emergenciaRepetida`), provada em `tests/provar_leitura.php`.
+
 Aceite do conjunto: Empresa A vira padrão em 27/02/2026 (preço, modalidade, cadastro); Empresa B vira padrão (modalidade, cadastro,
 preço ou contradição); o relatório mensal, rodado sobre o histórico reconstruído, mostra a antecedência dos casos conhecidos.
 

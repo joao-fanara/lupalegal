@@ -32,7 +32,7 @@ final class Leitura
         // preço
         'preco_salto' => 'preço', 'preco_igual' => 'preço', 'preco_acima_mediana' => 'preço',
         // modalidade
-        'serie_inexigibilidade' => 'modalidade', 'dispensa_em_serie' => 'modalidade', 'fracionamento' => 'modalidade',
+        'serie_inexigibilidade' => 'modalidade', 'dispensa_em_serie' => 'modalidade', 'fracionamento' => 'modalidade', 'emergencia_repetida' => 'modalidade',
         // cadastro
         'fora_do_ramo' => 'cadastro', 'heterogeneo' => 'cadastro', 'recem_aberta' => 'cadastro', 'situacao' => 'cadastro',
         'capital_irrisorio' => 'cadastro', 'cnpj_divergente' => 'cadastro',
@@ -55,7 +55,7 @@ final class Leitura
         'preco_salto' => 'Salto de preço por unidade', 'preco_igual' => 'Mesmo preço por unidade em fornecedores diferentes',
         'preco_acima_mediana' => 'Preço por unidade acima da mediana do Estado', 'porte_contratado' => 'Porte declarado contra valor contratado',
         'divergencia_siga_pncp' => 'Valor do contrato diferente entre o SIGA e o PNCP', 'divergencia_diario_siga' => 'Valor do extrato do Diário diferente do SIGA',
-        'socio_perto_contrato' => 'Sócio que entra perto de um contrato grande',
+        'socio_perto_contrato' => 'Sócio que entra perto de um contrato grande', 'emergencia_repetida' => 'Emergência repetida na mesma unidade',
     ];
 
     /**
@@ -90,6 +90,9 @@ final class Leitura
         'socio_perto_contrato' => ['Coincidência: sucessão familiar, entrada de investidor ou reorganização societária sem relação com o contrato',
             'Alteração contratual na Junta Comercial, com a data e o motivo da entrada, e a data da habilitação no processo',
             'Junta Comercial e Receita (quadro de sócios)'],
+        'emergencia_repetida' => ['Licitação regular atrasada ou deserta, que obriga a contratar de novo em caráter emergencial, ou emergências distintas, cada uma por uma situação diferente',
+            'Termo de referência e justificativa da emergência de cada rodada: a Lei 14.133, art. 75, VIII, limita a contratação a um ano e veda recontratar a mesma empresa pelo mesmo inciso na mesma situação',
+            'Processo de cada contratação (SEI), justificativa da emergência e SIGA'],
     ];
 
     /** Natureza da empresa avaliada na leitura por empresa e na por órgão: sociedade empresária (2xxx), fundação privada (3069) e associação privada (3999); decisão de 16/12/2026. */
@@ -302,8 +305,50 @@ final class Leitura
     }
 
     /**
+     * Emergência repetida na mesma unidade (família modalidade). $linhas: raiz, unidade, data (AAAA-MM-DD), valor, uma por contrato emergencial.
+     * Por par (raiz, unidade): rodada nova quando a data está a mais de 30 dias do início da rodada anterior; o máximo de rodadas numa janela de 730 dias
+     * (do início da primeira ao início da última); desde/ate = primeira e última rodada da janela de máximo (a mais recente, em empate).
+     * Corte relativo à unidade: com 10 pares ou mais, max(3, p90 + 1), p90 no índice floor(0.9 * (n - 1)) dos máximos ordenados; com menos, 3. Achado: máximo >= corte. Puro.
+     * @return list<array{raiz:string,unidade:string,rodadas:int,desde:string,ate:string,contratos:int,valor:float,corte:int,pares_unidade:int}>
+     */
+    public static function emergenciaRepetida(array $linhas): array
+    {
+        $pares = [];
+        foreach ($linhas as $l) { $pares[(string)$l['raiz'] . '|' . (string)$l['unidade']][] = [substr((string)$l['data'], 0, 10), (float)$l['valor']]; }
+        $dia = static fn (string $d): int => intdiv((int)strtotime($d . ' 00:00:00 UTC'), 86400);
+        $res = [];
+        foreach ($pares as $chave => $cs) {
+            usort($cs, static fn ($a, $b) => strcmp($a[0], $b[0]));
+            $rod = [];   // [início, contratos, valor]
+            foreach ($cs as [$d, $v]) {
+                if ($rod === [] || $dia($d) - $dia(end($rod)[0]) > 30) { $rod[] = [$d, 0, 0.0]; }
+                $k = array_key_last($rod); $rod[$k][1]++; $rod[$k][2] += $v;
+            }
+            $melhor = null;
+            foreach ($rod as $i => $r) {
+                $j = $i;
+                while (isset($rod[$j + 1]) && $dia($rod[$j + 1][0]) - $dia($r[0]) <= 730) { $j++; }
+                if ($melhor === null || $j - $i + 1 >= $melhor[0]) { $melhor = [$j - $i + 1, $i, $j]; }
+            }
+            [$n, $i, $j] = $melhor;
+            $fatia = array_slice($rod, $i, $n);
+            [$raiz, $un] = explode('|', $chave, 2);
+            $res[] = ['raiz' => $raiz, 'unidade' => $un, 'rodadas' => $n, 'desde' => $rod[$i][0], 'ate' => $rod[$j][0], 'contratos' => array_sum(array_column($fatia, 1)), 'valor' => array_sum(array_column($fatia, 2))];
+        }
+        $porUnidade = [];
+        foreach ($res as $r) { $porUnidade[$r['unidade']][] = $r['rodadas']; }
+        $saida = [];
+        foreach ($res as $r) {
+            $m = $porUnidade[$r['unidade']]; sort($m);
+            $corte = count($m) >= 10 ? max(3, $m[(int)floor(0.9 * (count($m) - 1))] + 1) : 3;
+            if ($r['rodadas'] >= $corte) { $saida[] = $r + ['corte' => $corte, 'pares_unidade' => count($m)]; }
+        }
+        return $saida;
+    }
+
+    /**
      * Traduz as fontes em achados por raiz, sem raridade nem grau. Puro: $f traz 'riscos' (itens de Empresas::riscos), 'serie', 'fora', 'preco'
-     * (Empresas::precosUnidadeLista), 'porte' (raiz => [porte, capacidadeEconomica]), 'siga_pncp', 'diario_siga' (saídas de cruzar*) e 'socio'.
+     * (Empresas::precosUnidadeLista), 'emergencia' (saída de emergenciaRepetida), 'porte' (raiz => [porte, capacidadeEconomica]), 'siga_pncp', 'diario_siga' (saídas de cruzar*) e 'socio'.
      * 'sem_fins' (raiz => true se o CNAE principal é da divisão 94): fundação (3069) e associação (3999). Para elas não valem SEM_FINS_NAO_VALE, nem fora_do_ramo e
      * heterogeneo quando o CNAE é da divisão 94 (organizações associativas: o CNAE não descreve a atividade); o achado leva `sem_fins` e o roteiro de modalidade ganha a fundação de apoio.
      * @return array<string,list<array>> raiz => achados (id, familia, titulo, fato, link, desde)
@@ -330,6 +375,19 @@ final class Leitura
             $add((string)$i['raiz'], 'serie_inexigibilidade', self::TITULOS_ALERTAS['serie_inexigibilidade'],
                 $s['unidades'] . ' unidades do Estado contrataram a empresa por inexigibilidade entre ' . self::br($s['de']) . ' e ' . self::br($s['ate']) . ' (SIGA): '
                 . $s['contratos'] . ' contratos, ' . self::brl((float)$s['valor']) . '.' . ($i['reforcos'] ? ' Reforços: ' . implode('; ', $i['reforcos']) . '.' : ''), null, (string)$s['ate'], (string)$s['ate']);
+        }
+        $emerg = [];
+        foreach ($f['emergencia'] ?? [] as $x) { $emerg[(string)$x['raiz']][] = $x; }
+        foreach ($emerg as $raiz => $ls) {
+            usort($ls, static fn ($a, $b) => $b['rodadas'] <=> $a['rodadas'] ?: $b['valor'] <=> $a['valor'] ?: strcmp($a['unidade'], $b['unidade']));
+            $e = $ls[0];
+            $corte = $e['pares_unidade'] >= 10
+                ? 'o corte é ' . $e['corte'] . ' rodadas em 24 meses (acima de 90% dos ' . $e['pares_unidade'] . ' pares empresa–unidade com emergência)'
+                : 'o corte é ' . $e['corte'] . ' rodadas em 24 meses (a unidade tem só ' . $e['pares_unidade'] . ' pares empresa–unidade com emergência, poucos para um corte próprio)';
+            $add((string)$raiz, 'emergencia_repetida', self::TITULOS_ALERTAS['emergencia_repetida'],
+                $e['rodadas'] . ' rodadas de contratação emergencial na ' . $e['unidade'] . ' entre ' . self::br($e['desde']) . ' e ' . self::br($e['ate']) . ' (SIGA): '
+                . $e['contratos'] . ' contratos, ' . self::brl((float)$e['valor']) . '. Na unidade, ' . $corte . '.'
+                . (count($ls) > 1 ? ' Mais ' . (count($ls) - 1) . ' unidade(s) nas mesmas condições.' : ''), null, $e['desde'], $e['ate']);
         }
         $fora = [];
         foreach ($f['fora'] ?? [] as $x) { $fora[(string)$x['raiz']][] = $x; }
@@ -480,6 +538,9 @@ final class Leitura
                 . ' JOIN atos a ON a.id = i.ato_id JOIN empresa_receita r ON r.raiz = LEFT(e.cnpj, 8) AND ' . self::NATUREZA_AVALIADA
                 . " WHERE i.tipo = 'contrato' AND i.rescisao = 0 AND i.valor LIKE '%R\$%' AND i.processo IS NOT NULL AND i.instrumento NOT LIKE '%ditiv%' AND i.instrumento NOT LIKE '%postil%'");
         } catch (PDOException $e) { $diario = []; }
+        $emergencia = self::emergenciaRepetida(Banco::todos('SELECT LEFT(s.cnpj, 8) AS raiz, s.unidade, s.data_contratacao AS data, s.valor_total AS valor FROM siga_contrato s'
+            . " JOIN empresa_receita r ON r.raiz = LEFT(s.cnpj, 8) AND r.natureza LIKE '2%' WHERE " . Empresas::sigaValido('s.') . " AND s.data_contratacao >= '2021-01-01'"
+            . " AND (s.emergencial = 'S' OR s.objeto LIKE '%emergenc%')"));
         $socio = [];
         foreach (Banco::todos("SELECT s.raiz, s.entrada, c.data_contratacao AS data, c.valor_total AS valor, c.codigo, ABS(DATEDIFF(c.data_contratacao, s.entrada)) AS dias"
             . ' FROM empresa_socio s JOIN empresa_receita r ON r.raiz = s.raiz'
@@ -489,7 +550,7 @@ final class Leitura
         }
         return ['universo' => $universo, 'riscos' => Empresas::riscosEmCache()['itens'], 'serie' => Empresas::inexigibilidadesEmSerie(), 'fora' => Empresas::foraDoRamoLista(false, true),
             'preco' => Empresas::precosUnidadeLista(false, true), 'sem_fins' => $semFins, 'porte' => $porte, 'siga_pncp' => self::cruzarSigaPncp($siga, $pncp),
-            'diario_siga' => self::cruzarDiarioSiga($siga, $diario), 'socio' => array_values($socio)];
+            'diario_siga' => self::cruzarDiarioSiga($siga, $diario), 'socio' => array_values($socio), 'emergencia' => $emergencia];
     }
 
     /** Raízes (as dadas) de ente público, estatal ou serviço regulado: sem achado na leitura. @return array<string,true> */

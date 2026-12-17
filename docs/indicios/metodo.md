@@ -27,7 +27,7 @@ Sinais da mesma família não se somam: dois sinais de preço continuam sendo um
 | Família | Sinais (fatores do score e alertas de contexto) |
 |---|---|
 | preço | salto de preço por unidade, preço igual entre fornecedores, acima da mediana do Estado, preço de medicamento |
-| modalidade | inexigibilidade em série, dispensa em série, emergencial irregular, fracionamento, proposta única, prazo curto |
+| modalidade | inexigibilidade em série, dispensa em série, emergência repetida na mesma unidade, emergencial irregular, fracionamento, proposta única, prazo curto |
 | cadastro | fora do ramo principal, CNAE incompatível, empresa recém-aberta, situação irregular, capital baixo |
 | rede | sócio em comum entre contratadas, sucessão, sócio com nome de servidor, sócio de sancionada, sanção |
 | tempo | escalada (compra-teste e contrato maior), contratos em sequência no mesmo órgão |
@@ -103,6 +103,15 @@ sai da conta 24 meses depois de `ate`. Sem isso, um fato antigo sem data valia "
 | socio_sancionado | início (ou publicação) da sanção | fim da sanção, senão o início | CGU |
 | situacao | `data_situacao` | "hoje" (vale enquanto durar) | Receita |
 | fora_do_ramo, serie_inexigibilidade, preço, contradições | como já eram (contratos, despachos, extratos) | idem | SIGA, Diário, PNCP |
+| emergencia_repetida | início da primeira rodada da janela de máximo | início da última rodada da janela (a mais recente, em empate) | SIGA, `data_contratacao` |
+
+**Emergência repetida na mesma unidade** (`emergencia_repetida`, família modalidade, 17/12/2026). Base: contratos do SIGA válidos, de 01/01/2021 em diante, marcados
+como emergenciais ou com "emergenc" no objeto, de fornecedor privado (natureza 2xxx). Par = (raiz, unidade). Rodada = contratos a até 30 dias do início da rodada;
+a data a mais de 30 dias do início da rodada anterior abre outra. Mede-se o máximo de rodadas numa janela de 730 dias (do início da primeira ao início da última).
+O corte é relativo à unidade: com 10 pares ou mais, `max(3, p90 + 1)`, em que p90 é o valor no índice `floor(0,9 * (n - 1))` dos máximos ordenados dos pares da unidade;
+com menos de 10 pares, 3. Achado quando o máximo atinge o corte. Em produção deram 36 pares. A raiz com achado em mais de uma unidade tem um só (o da unidade com mais
+rodadas) e o texto cita "Mais N unidade(s)". Explicação legítima: licitação regular atrasada ou deserta, ou emergências distintas. Documento que decide: o termo de
+referência e a justificativa da emergência de cada rodada (Lei 14.133, art. 75, VIII: limite de um ano e vedação de recontratar a mesma empresa pelo mesmo inciso na mesma situação).
 
 Ficam **sem data**, por serem vínculo estrutural sem data na fonte: `socio_mesmo_orgao`, `contato_mesmo_orgao`, `concorrente_ligado_dono`,
 `concorrente_ligado_contato`, `servidor_mesmo`, `servidor`, `ex_servidor` (foto atual da Receita e do Diário de pessoal), `sucessao` e

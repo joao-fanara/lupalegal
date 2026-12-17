@@ -13,8 +13,8 @@ $checa = static function (string $nome, bool $ok) use (&$falhas): void { if (!$o
 // 1. Toda chave de PESOS (empresa) e todo alerta tem família; todo achado tem roteiro de três partes.
 $semFamilia = array_diff(array_keys(Empresas::PESOS), array_keys(Leitura::FAMILIAS));
 $checa('família: toda chave de Empresas::PESOS tem família (' . implode(',', $semFamilia) . ')', $semFamilia === []);
-$alertas = ['serie_inexigibilidade', 'fora_do_ramo', 'preco_salto', 'preco_igual', 'preco_acima_mediana', 'porte_contratado', 'divergencia_siga_pncp', 'divergencia_diario_siga', 'socio_perto_contrato'];
-$checa('família: os nove alertas de contexto têm família, título e roteiro próprio', array_filter($alertas, static fn ($a) => !isset(Leitura::FAMILIAS[$a], Leitura::TITULOS_ALERTAS[$a], Leitura::ROTEIRO_ALERTAS[$a])) === []);
+$alertas = ['serie_inexigibilidade', 'fora_do_ramo', 'preco_salto', 'preco_igual', 'preco_acima_mediana', 'porte_contratado', 'divergencia_siga_pncp', 'divergencia_diario_siga', 'socio_perto_contrato', 'emergencia_repetida'];
+$checa('família: os dez alertas de contexto têm família, título e roteiro próprio', array_filter($alertas, static fn ($a) => !isset(Leitura::FAMILIAS[$a], Leitura::TITULOS_ALERTAS[$a], Leitura::ROTEIRO_ALERTAS[$a])) === []);
 $checa('família: só as sete famílias conhecidas', array_diff(array_unique(Leitura::FAMILIAS), Leitura::NOMES_FAMILIA) === []);
 $roteiroOk = true;
 foreach (array_keys(Leitura::FAMILIAS) as $id) { $r = Leitura::roteiro($id); $roteiroOk = $roteiroOk && count($r) === 3 && !in_array('', $r, true); }
@@ -111,8 +111,43 @@ $cont = Leitura::montar(['porte' => ['44444444' => ['01', Empresas::capacidadeEc
 $checa('porte: ME com R$ 9 milhões no ano vira achado (desde 1º de janeiro); demais não', [array_map('strval', array_keys($cont)), $cont['44444444'][0]['id'], $cont['44444444'][0]['desde']] === [['44444444', '22222222', '66666666'], 'porte_contratado', '2025-01-01']);
 $checa('sócio perto do contrato: sem nome da pessoa, sempre anotação', !str_contains(json_encode($cont['66666666']), 'nome') && Leitura::anotacaoPorNatureza('socio_perto_contrato'));
 
+// 6b. Emergência repetida na mesma unidade (família modalidade): rodadas a 30 dias, janela de 24 meses, corte relativo à unidade.
+$em = static fn (string $raiz, string $un, string $d, float $v = 1000.0): array => ['raiz' => $raiz, 'unidade' => $un, 'data' => $d, 'valor' => $v];
+$achEm = static function (array $l): array { $m = []; foreach (Leitura::emergenciaRepetida($l) as $x) { $m[$x['raiz'] . '|' . $x['unidade']] = $x; } return $m; };
+// Unidade pequena (corte 3): A tem 3 rodadas (dia 1 e dia 31 são a mesma rodada: 30 dias do início; dia 32 já é outra); B só 2.
+$peq = $achEm([$em('A', 'U1', '2024-01-01'), $em('A', 'U1', '2024-01-31', 500.0), $em('A', 'U1', '2024-03-05'), $em('A', 'U1', '2024-06-01'),
+    $em('B', 'U1', '2024-01-01'), $em('B', 'U1', '2024-01-02'), $em('B', 'U1', '2024-08-01')]);
+$checa('emergência: 30 dias do início da rodada é a mesma rodada, 31 abre outra; unidade pequena tem corte 3', array_keys($peq) === ['A|U1'] && [$peq['A|U1']['rodadas'], $peq['A|U1']['contratos'], $peq['A|U1']['valor'], $peq['A|U1']['corte'], $peq['A|U1']['pares_unidade']] === [3, 4, 3500.0, 3, 2]);
+$checa('emergência: desde e ate são a primeira e a última rodada da janela', [$peq['A|U1']['desde'], $peq['A|U1']['ate']] === ['2024-01-01', '2024-06-01']);
+// Janela de 24 meses (730 dias entre o início da primeira e o da última rodada): quatro rodadas espaçadas por 300 dias dão 3 na janela (0, 300, 600), a 4ª (900) sai.
+$jan = $achEm([$em('J', 'U1', '2020-01-01'), $em('J', 'U1', '2020-10-27'), $em('J', 'U1', '2021-08-23'), $em('J', 'U1', '2022-06-19')]);
+$checa('emergência: janela de 730 dias: 4 rodadas a cada 300 dias valem 3 na janela, a mais recente em empate (2020-10-27 a 2022-06-19)', [$jan['J|U1']['rodadas'] ?? 0, $jan['J|U1']['desde'] ?? '', $jan['J|U1']['ate'] ?? ''] === [3, '2020-10-27', '2022-06-19']);
+$checa('emergência: exatamente 730 dias entre a primeira e a última cabe na janela; 731 não', [isset($achEm([$em('K', 'U1', '2022-01-01'), $em('K', 'U1', '2022-06-01'), $em('K', 'U1', '2024-01-01')])['K|U1']), isset($achEm([$em('K', 'U1', '2022-01-01'), $em('K', 'U1', '2022-06-01'), $em('K', 'U1', '2024-01-02')])['K|U1'])] === [true, false]);
+// Unidade grande (10 pares): 9 pares com 1 rodada e 1 com 4: o p90 (índice floor(0.9*9)=8) é 1, corte max(3, 2) = 3. Com 5 pares de 4 rodadas e 5 de 1: p90 = 4, corte 5.
+$gr = [];
+for ($i = 1; $i <= 9; $i++) { $gr[] = $em("G$i", 'U2', '2024-01-01'); }
+foreach (['2024-01-01', '2024-03-01', '2024-05-01', '2024-07-01'] as $d) { $gr[] = $em('G10', 'U2', $d); }
+$g1 = $achEm($gr);
+$checa('emergência: unidade com 10 pares e p90 baixo fica no piso 3', array_keys($g1) === ['G10|U2'] && [$g1['G10|U2']['corte'], $g1['G10|U2']['pares_unidade']] === [3, 10]);
+$gr = [];
+for ($i = 1; $i <= 5; $i++) { $gr[] = $em("H$i", 'U3', '2024-01-01'); foreach (['2024-03-01', '2024-05-01', '2024-07-01'] as $d) { $gr[] = $em("M$i", 'U3', $d); } $gr[] = $em("M$i", 'U3', '2024-01-01'); }
+$g2 = $achEm($gr);
+$checa('emergência: unidade com 10 pares e p90 = 4 sobe o corte a 5, e quem tem 4 rodadas não é achado', $g2 === []);
+$gr = [];
+for ($i = 1; $i <= 9; $i++) { foreach (['2024-01-01', '2024-03-01', '2024-05-01', '2024-07-01'] as $d) { $gr[] = $em("P$i", 'U4', $d); } }
+foreach (['2024-01-01', '2024-03-01', '2024-05-01', '2024-07-01', '2024-09-01'] as $d) { $gr[] = $em('Q', 'U4', $d); }
+$g3 = $achEm($gr);
+$checa('emergência: 10 pares, p90 = 4 (índice 8), corte 5: só o par de 5 rodadas é achado; a mesma raiz em unidade pequena fica no corte 3',
+    array_keys($g3) === ['Q|U4'] && $g3['Q|U4']['corte'] === 5 && isset($achEm([$em('P1', 'U5', '2024-01-01'), $em('P1', 'U5', '2024-03-01'), $em('P1', 'U5', '2024-05-01')])['P1|U5']));
+$mEm = Leitura::montar(['emergencia' => array_merge(array_values($peq), [['raiz' => 'A', 'unidade' => 'U9', 'rodadas' => 3, 'desde' => '2023-01-01', 'ate' => '2023-05-01', 'contratos' => 3, 'valor' => 10.0, 'corte' => 3, 'pares_unidade' => 4]])])['A'][0];
+$checa('emergência: um achado por raiz, da unidade com mais rodadas, com "Mais 1 unidade(s)", família modalidade, desde e ate',
+    [$mEm['id'], $mEm['familia'], $mEm['desde'], $mEm['ate'], str_contains($mEm['fato'], '3 rodadas de contratação emergencial na U1 entre 01/01/2024 e 01/06/2024 (SIGA): 4 contratos, R$ 3.500,00.'), str_contains($mEm['fato'], 'Mais 1 unidade(s)')]
+    === ['emergencia_repetida', 'modalidade', '2024-01-01', '2024-06-01', true, true]);
+$mEm2 = Leitura::montar(['emergencia' => $g3 ? array_values($g3) : []])['Q'][0];
+$checa('emergência: unidade com 10 pares ou mais traz "acima de 90% dos 10 pares"', str_contains($mEm2['fato'], 'o corte é 5 rodadas em 24 meses (acima de 90% dos 10 pares empresa–unidade com emergência)'));
+
 // 7. Vocabulário: nenhum texto gerado traz as palavras proibidas.
-$textos = [];
+$textos = [$mEm['titulo'] . ' ' . $mEm['fato'], $mEm2['fato']];
 foreach (array_merge($base['11111111'], ...array_values($cont)) as $a) { $textos[] = $a['titulo'] . ' ' . $a['fato']; }
 foreach (array_keys(Leitura::FAMILIAS) as $id) { $textos[] = implode(' ', Leitura::roteiro($id)); $textos[] = Leitura::TITULOS_ALERTAS[$id] ?? (Empresas::PESOS[$id][1] ?? ''); }
 $textos[] = Leitura::AVISO;
