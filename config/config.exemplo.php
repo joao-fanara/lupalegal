@@ -35,4 +35,11 @@ return [
      * órgão, e quem chega tem direito de saber onde está.
      */
     'homologacao' => true,
+
+    /*
+     * Pasta dos dossiês do painel (/painel/dossies): arquivos .md fora do
+     * repositório, porque os estudos de caso nominais não vão para o git.
+     * Sem a chave, usa $HOME/doerj-var/dossies.
+     */
+    // 'dossies_dir' => '/caminho/fora/do/codigo/dossies',
 ];

@@ -9,7 +9,7 @@
   "repository": {
    "url": "https://github.com/joao-fanara/lupalegal.git",
    "provider": "github",
-   "revision": "34c1c772c1a7b3574fcda3164741971e8b35a036"
+   "revision": "00243b9e86356b4c11884ceaa8d834beb4681f35"
   },
   "parentHref": "painel-visao-geral.html"
  },
@@ -25,20 +25,20 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 3170,
-     "end_line": 3367,
+     "line": 3171,
+     "end_line": 3368,
      "label": "riscos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1147,
-     "end_line": 1184,
+     "line": 1148,
+     "end_line": 1185,
      "label": "PESOS"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1595,
-     "end_line": 1725,
+     "line": 1596,
+     "end_line": 1726,
      "label": "fatoresSiga"
     }
    ],
@@ -52,14 +52,14 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 3651,
-     "end_line": 4031,
+     "line": 3652,
+     "end_line": 4032,
      "label": "riscosContratos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 3373,
-     "end_line": 3401,
+     "line": 3374,
+     "end_line": 3402,
      "label": "PESOS_CONTRATO"
     }
    ],
@@ -73,14 +73,14 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 4034,
-     "end_line": 4040,
+     "line": 4035,
+     "end_line": 4041,
      "label": "EIXOS_ORGAO"
     },
     {
      "path": "app/Empresas.php",
-     "line": 4050,
-     "end_line": 4084,
+     "line": 4051,
+     "end_line": 4085,
      "label": "exposicaoOrgaos"
     }
    ],
@@ -115,20 +115,20 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 2187,
-     "end_line": 2261,
+     "line": 2188,
+     "end_line": 2262,
      "label": "pacoteIa"
     },
     {
      "path": "app/Empresas.php",
-     "line": 2110,
-     "end_line": 2115,
+     "line": 2111,
+     "end_line": 2116,
      "label": "pseudonimizar"
     },
     {
      "path": "app/Empresas.php",
-     "line": 2043,
-     "end_line": 2050,
+     "line": 2044,
+     "end_line": 2051,
      "label": "CAUTELAS_IA"
     }
    ],
@@ -149,14 +149,14 @@
     },
     {
      "path": "app/Empresas.php",
-     "line": 1858,
-     "end_line": 1869,
+     "line": 1859,
+     "end_line": 1870,
      "label": "marcarDuvida"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1901,
-     "end_line": 1914,
+     "line": 1902,
+     "end_line": 1915,
      "label": "guardarParecer"
     }
    ]
@@ -170,20 +170,20 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 1841,
-     "end_line": 1851,
+     "line": 1842,
+     "end_line": 1852,
      "label": "marcarFalsoPositivo"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1876,
-     "end_line": 1894,
+     "line": 1877,
+     "end_line": 1895,
      "label": "decidirDuvida"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1954,
-     "end_line": 1966,
+     "line": 1955,
+     "end_line": 1967,
      "label": "descartar"
     }
    ]
