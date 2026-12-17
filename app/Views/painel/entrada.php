@@ -36,6 +36,20 @@ $fontes = [
     ['IBGE', 'Instituto Brasileiro de Geografia e Estatística', 'Malha dos municípios do Estado, para o mapa.',
         'M228.92,49.69a8,8,0,0,0-6.86-1.45L160.93,63.52,99.58,32.84a8,8,0,0,0-5.52-.6l-64,16A8,8,0,0,0,24,56V200a8,8,0,0,0,9.94,7.76l61.13-15.28,61.35,30.68A8.15,8.15,0,0,0,160,224a8,8,0,0,0,1.94-.24l64-16A8,8,0,0,0,232,200V56A8,8,0,0,0,228.92,49.69ZM104,52.94l48,24V203.06l-48-24ZM40,62.25l48-12v127.5l-48,12Zm176,131.5-48,12V78.25l48-12Z'],
 ];
+// Google Analytics só nesta página (pedido do responsável, 17/12/2026), e só com `ga_id` na config. A CSP desta resposta
+// abre os domínios do Google; o painel restrito continua com a CSP sem terceiros de cabecalhos_de_seguranca().
+$gaId = (string) config_valor('ga_id', '');
+if (!preg_match('/^G-[A-Z0-9]{4,20}$/D', $gaId)) {
+    $gaId = '';
+}
+if ($gaId !== '') {
+    $g = 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com';
+    header(
+        "Content-Security-Policy: default-src 'self'; img-src 'self' data: $g; "
+        . "style-src 'self'; script-src 'self' https://www.googletagmanager.com; connect-src 'self' $g; "
+        . "base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
+    );
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -51,6 +65,10 @@ $fontes = [
 <script src="<?= e(ativo('/assets/js/lupa.js')) ?>" defer></script>
 <script src="<?= e(ativo('/assets/js/cena-rj.js')) ?>" defer></script>
 <script src="<?= e(ativo('/assets/js/fontes.js')) ?>" defer></script>
+<?php if ($gaId !== ''): ?>
+<script src="https://www.googletagmanager.com/gtag/js?id=<?= e($gaId) ?>" async></script>
+<script src="<?= e(ativo('/assets/js/ga.js')) ?>" data-ga="<?= e($gaId) ?>"></script>
+<?php endif; ?>
 </head>
 <body>
 <header class="topo">

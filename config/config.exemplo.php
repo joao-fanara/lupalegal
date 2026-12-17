@@ -17,6 +17,7 @@ return [
     // Endereço do portal público, usado nos links do painel quando ele roda no domínio próprio (função portal()). Padrão: https://doerj.rio.
     'portal_url' => 'https://doerj.rio',
     'debug'    => true,              // sempre false em produção
+    'ga_id'    => '',                // ID de medição do GA4 (G-...), só na home do lupalegal.rio; vazio = sem Analytics
 
     'banco' => [
         'host'    => '127.0.0.1',
