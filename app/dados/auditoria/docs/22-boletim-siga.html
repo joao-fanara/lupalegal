@@ -1,0 +1,21 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>registrar_visto</code> (<code>tools/doerj_siga.py</code>), <code>Boletim::avaliar</code> e <code>Boletim::gerar</code> (<code>app/Boletim.php</code>), <code>tools/boletim_siga.php</code>. Tela: <code>/painel/boletim?dia=AAAA-MM-DD</code>.
+<strong>Leitura pura</strong>: não cria fator nem muda score ou fila. Só regras fixas, sem IA e sem e-mail. Sinal é pista para verificação, nunca acusação.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/22-boletim-siga-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/22-boletim-siga-1.svg" alt="Fluxograma 1 de 22 · Boletim diário do SIGA" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/22-boletim-siga-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    C([&quot;Carga do SIGA: siga_contrato regravada inteira&quot;]) --&gt; V{&quot;siga_contrato_visto está vazia? [BOL-01]&quot;}
+    V -- sim --&gt; SE[&quot;Semeia todos com primeira_carga NULL:&lt;br/&gt;já existiam, nunca são novos&quot;]
+    V -- não --&gt; K{&quot;Código já visto? [BOL-02]&quot;}
+    K -- nunca visto --&gt; NO[&quot;NOVO: primeira_carga = hoje&quot;]
+    K -- visto na carga anterior --&gt; RC[&quot;recarga: só atualiza ultima_carga&quot;]
+    K -- visto antes, ausente na carga anterior --&gt; RE[&quot;reaparição: reapareceu_em = hoje&lt;br/&gt;(lista à parte, sem sinais)&quot;]
+    NO --&gt; B[&quot;boletim_siga.php: lê novos, preços e reaparições do dia&quot;]
+    B --&gt; R1{&quot;5 ou mais novos e um fornecedor com 50% ou mais&lt;br/&gt;do valor e pelo menos R$ 1 milhão? [BOL-03]&quot;}
+    B --&gt; R2{&quot;Mesma raiz, unidade e data com 3 ou mais novos? [BOL-04]&quot;}
+    R2 -- 2 ou mais processos --&gt; S2[&quot;sinal de repetição&quot;]
+    R2 -- um processo --&gt; L2[&quot;só listado: provável certame com vários itens&quot;]
+    B --&gt; R3{&quot;Item do contrato novo no critério do alerta&lt;br/&gt;acima da mediana do Estado? [BOL-05]&quot;}
+    R1 -- sim --&gt; S1[&quot;sinal de concentração&quot;]
+    R3 -- sim --&gt; S3[&quot;sinal de preço: confira a unidade de fornecimento&quot;]
+    S1 &amp; S2 &amp; L2 &amp; S3 --&gt; G[&quot;Grava com REPLACE só depois de calcular tudo [BOL-06]&quot;]
+    G --&gt; T[&quot;/painel/boletim&quot;]</code></pre></details></figure>
+<p>O critério de preço é o mesmo texto do alerta de Alertas de contratação (<code>Empresas::SIGA_ACIMA_MEDIANA</code>): não há dois conjuntos de números. Contrato novo cujos itens ainda não foram carregados é dito como tal, sem concluir nada. Dia com carga e sem contratos novos grava o boletim "nenhum contrato novo"; dia sem carga não grava nada; falha deixa o boletim anterior intacto.</p>

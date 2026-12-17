@@ -21,6 +21,7 @@ require RAIZ . '/app/Interno.php';
 require RAIZ . '/app/Contratacoes.php';
 require RAIZ . '/app/Empresas.php';
 require RAIZ . '/app/BeneficiosFiscais.php';
+require RAIZ . '/app/Boletim.php';
 require RAIZ . '/app/CaminhosBeneficios.php';
 require RAIZ . '/app/Mapa.php';
 require RAIZ . '/app/PainelAcesso.php';
@@ -290,6 +291,8 @@ try {
         ver('painel/dossies', $dados + ['slug' => $m[1]]);
     } elseif ($caminho === '/painel/contratos') {
         ver('painel/contratos', $dados);
+    } elseif ($caminho === '/painel/boletim') {
+        ver('painel/boletim', $dados);
     } elseif ($caminho === '/painel/prazos') {
         ver('painel/prazos', $dados);
     } elseif (preg_match('~^/painel/empresa/(\d{8}|\d{14})$~D', $caminho, $m)) {

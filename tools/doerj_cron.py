@@ -564,6 +564,9 @@ def rodar_pipeline(
                 env=ambiente,
             )
         executar(["php", ferramentas / "leitura_casos.php", *extra], cwd=contexto.raiz, env=ambiente)
+    # Boletim diário dos contratos SIGA novos (RF-CGE-5, 17/12/2026): por último, depois da carga do SIGA e dos itens. Se falhar, o
+    # boletim anterior fica intacto e o cron termina com erro visível, sem ter perdido nenhum passo acima.
+    executar(["php", ferramentas / "boletim_siga.php"], cwd=contexto.raiz, env=ambiente)
     numeros = contagens(contexto)
     return Resultado(
         contexto.inicio.isoformat(),

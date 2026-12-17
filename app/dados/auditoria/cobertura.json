@@ -594,6 +594,28 @@
   },
   "Dossies::listar": {
    "apresentacao": "lista os dossiês do diretório do servidor com título e data; não decide nada"
+  },
+  "Boletim::contarSinais": {
+   "regras": [
+    "BOL-03",
+    "BOL-04",
+    "BOL-05"
+   ]
+  },
+  "Boletim::diaEscolhido": {
+   "regras": [
+    "BOL-06"
+   ]
+  },
+  "Boletim::historico": {
+   "regras": [
+    "BOL-06"
+   ]
+  },
+  "Boletim::ler": {
+   "regras": [
+    "BOL-06"
+   ]
   }
  },
  "funcoes_das_telas": {

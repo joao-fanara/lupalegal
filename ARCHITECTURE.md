@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Boletim diário do SIGA — 17/12/2026
+
+Fluxo: `tools/doerj_siga.py` regrava `siga_contrato` e, na mesma transação, `registrar_visto` atualiza `siga_contrato_visto` (código, primeira carga, última carga, reaparição; migração 073). `tools/boletim_siga.php` (último passo de `tools/doerj_cron.py`) lê os contratos cuja primeira carga é o dia, as reaparições e os itens do critério `Empresas::SIGA_ACIMA_MEDIANA`, chama `Boletim::avaliar` (pura, sem banco) e grava `siga_boletim` com REPLACE só depois de calcular. A tela `/painel/boletim` só lê `siga_boletim`. Fora do score e da fila; sem IA e sem e-mail.
+
 ## Fontes da CGE-RJ — 16/12/2026
 
 **Estado atual.** A migração 040 alimenta o cruzamento nominal de `Empresas::servidoresEmpresas()` usado no score.

@@ -2040,6 +2040,10 @@ final class Empresas
 
     public const PERGUNTA_IA = 'Este fator se sustenta para este caso, ou é falso positivo? Explique com base só nos dados abaixo e diga o que o analista deveria conferir nos autos. Você ajuda; a decisão é do analista.';
 
+    /** Critério único do alerta "acima da mediana do Estado" (siga_item_preco p, siga_item i): 5 ou mais compras no ano, 3 vezes a mediana ou mais, excesso de R$ 1 milhão ou mais,
+     *  sem suspeita de unidade (caixa x unidade) e quantidade maior que 1. A lista de Alertas de contratação e o boletim diário (Boletim) usam este mesmo texto. */
+    public const SIGA_ACIMA_MEDIANA = 'p.n_compras >= 5 AND p.razao >= 3 AND p.excesso >= 1000000 AND p.suspeita_unidade = 0 AND i.qtde > 1';
+
     /** Erros que o portal já cometeu (docs/falsos-positivos.md); vão em todo pacote para a IA não repeti-los. */
     public const CAUTELAS_IA = [
         'Nome igual não é a mesma pessoa: homônimos existem.',
@@ -2905,7 +2909,7 @@ final class Empresas
             try {   // itens de catálogo do SIGA com 5 ou mais compras no ano, 3 vezes a mediana ou mais e excesso de R$ 1 milhão ou mais (siga_item_preco, sem suspeita de unidade)
                 $r['acima_mediana'] = Banco::todos('SELECT c.raiz, c.fornecedor AS nome, c.u AS orgao, c.d AS data, i.descricao, i.id_item, i.qtde AS quantidade, p.vl_unit AS preco, p.mediana, p.n_compras, p.razao, p.excesso'
                     . ' FROM siga_item_preco p JOIN siga_item i ON i.id = p.item_id JOIN (SELECT contratacao, MIN(LEFT(cnpj, 8)) AS raiz, MIN(fornecedor) AS fornecedor, MIN(unidade) AS u, MIN(data_contratacao) AS d FROM siga_contrato GROUP BY contratacao) c ON c.contratacao = p.contratacao'
-                    . ' WHERE p.n_compras >= 5 AND p.razao >= 3 AND p.excesso >= 1000000 AND p.suspeita_unidade = 0 AND i.qtde > 1 ORDER BY p.excesso DESC LIMIT 50');
+                    . ' WHERE ' . self::SIGA_ACIMA_MEDIANA . ' ORDER BY p.excesso DESC LIMIT 50');
             } catch (PDOException $e) { $r['acima_mediana'] = []; }
             return $r;
         };

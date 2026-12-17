@@ -278,6 +278,42 @@ try {
         && $req('/painel/prazos?atualizar=1', null, $cookie)['status'] === 200
         && $req('/painel/prazos')['status'] === 403);
 
+    // Boletim diário do SIGA (RF-CGE-5): dois boletins de fixture; o mais recente é o padrão, ?dia= inválido cai nele, sem sessão é 403.
+    $bol = static fn (string $dia, array $d) => $pdo->prepare('REPLACE INTO siga_boletim (dia,gerado_em,regras,dados) VALUES (?,?,?,?)')->execute([$dia, $dia . ' 22:00:00', 'boletim-1', json_encode($d, JSON_UNESCAPED_UNICODE)]);
+    $pdo->exec('DELETE FROM siga_boletim');
+    $bolVazio = $req('/painel/boletim', null, $cookie);
+    $htmls[] = $bolVazio['corpo'];
+    $bol('2026-12-09', ['dia' => '2026-12-09', 'regras' => 'boletim-1', 'novos' => 0, 'valor_novo' => 0, 'concentracao' => [], 'repeticao' => ['sinais' => [], 'mesmo_processo' => []], 'precos' => [], 'sem_itens' => [], 'reaparicoes' => []]);
+    $bol('2026-12-10', ['dia' => '2026-12-10', 'regras' => 'boletim-1', 'novos' => 5, 'valor_novo' => 10000000.0,
+        'concentracao' => [['raiz' => '11111111', 'fornecedor' => 'ALFA SINTETICA LTDA', 'contratos' => 1, 'valor' => 6000000.0, 'parte' => 60.0, 'total_dia' => 10000000.0, 'contratos_dia' => 5]],
+        'repeticao' => ['sinais' => [['raiz' => '22222222', 'fornecedor' => 'BETA SINTETICA LTDA', 'unidade' => 'SECRETARIA A', 'data' => '2026-12-10', 'contratos' => 3, 'processos' => 2, 'valor' => 30.0, 'codigos' => [1, 2, 3]]],
+            'mesmo_processo' => [['raiz' => '33333333', 'fornecedor' => 'GAMA SINTETICA LTDA', 'unidade' => 'SECRETARIA B', 'data' => '2026-12-10', 'contratos' => 3, 'processos' => 1, 'valor' => 30.0, 'codigos' => [4, 5, 6]]]],
+        'precos' => [['codigo' => 1, 'contratacao' => 'K1', 'raiz' => '11111111', 'fornecedor' => 'ALFA SINTETICA LTDA', 'unidade' => 'SECRETARIA A', 'id_item' => 1, 'descricao' => 'LUVA DE TESTE', 'qtde' => 100.0, 'vl_unit' => 50.0, 'mediana' => 10.0, 'razao' => 5.0, 'n_compras' => 8, 'excesso' => 4000000.0]],
+        'sem_itens' => ['K2'], 'reaparicoes' => [['codigo' => 7, 'contratacao' => 'K7', 'unidade' => 'SECRETARIA A', 'fornecedor' => 'ALFA SINTETICA LTDA', 'raiz' => '11111111', 'valor' => 5.0]]]);
+    $bo = $req('/painel/boletim', null, $cookie);
+    $boAnt = $req('/painel/boletim?dia=2026-12-09', null, $cookie);
+    $boRuim = $req('/painel/boletim?dia=' . rawurlencode("2026-12-10' OR 1=1"), null, $cookie);
+    $boInex = $req('/painel/boletim?dia=2020-01-01', null, $cookie);
+    $htmls[] = $bo['corpo']; $htmls[] = $boAnt['corpo'];
+    $checa('boletim: sem boletim gerado a página abre com a explicação, sem erro', $bolVazio['status'] === 200 && str_contains($bolVazio['corpo'], 'Ainda não há boletim') && !str_contains($bolVazio['corpo'], 'Warning'));
+    $checa('boletim: 200, um h1, aviso de pista e não irregularidade, os três blocos, a reaparição e o histórico',
+        $bo['status'] === 200 && substr_count($bo['corpo'], '<h1') === 1 && str_contains($bo['corpo'], 'Boletim diário do SIGA')
+        && str_contains($bo['corpo'], 'pistas para verificação, não irregularidade') && str_contains($bo['corpo'], 'Boletim de 10/12/2026')
+        && str_contains($bo['corpo'], 'Concentração do dia') && str_contains($bo['corpo'], '60,0%') && str_contains($bo['corpo'], 'Repetição no mesmo dia')
+        && str_contains($bo['corpo'], 'mesmo processo, provável itens de um único certame') && str_contains($bo['corpo'], 'Preço acima da mediana do Estado')
+        && str_contains($bo['corpo'], 'LUVA DE TESTE') && str_contains($bo['corpo'], 'confira a unidade de fornecimento antes de comparar')
+        && str_contains($bo['corpo'], 'itens ainda não carregados') && str_contains($bo['corpo'], 'Reaparições') && str_contains($bo['corpo'], 'Últimos boletins')
+        && str_contains($bo['corpo'], 'href="/painel/boletim?dia=2026-12-09"') && str_contains($bo['corpo'], 'href="/painel/empresa/11111111"'));
+    $checa('boletim: tabelas com caption e th scope, menu aceso, sem style inline, sem script inline, sem CPF',
+        substr_count($bo['corpo'], '<caption') >= 4 && substr_count($bo['corpo'], '<table') === substr_count($bo['corpo'], '<caption') && str_contains($bo['corpo'], '<th scope="col">')
+        && str_contains($bo['corpo'], '<a href="/painel/boletim" aria-current="page">Boletim SIGA</a>')
+        && !preg_match('/\sstyle\s*=/i', $bo['corpo']) && !preg_match('~<script(?![^>]*\ssrc=)~i', $bo['corpo']) && !preg_match('/\d{3}\.\d{3}\.\d{3}-\d{2}/', $bo['corpo']));
+    $checa('boletim: ?dia= antigo mostra aquele dia ("nenhum contrato novo"); inválido ou inexistente cai no mais recente sem erro',
+        $boAnt['status'] === 200 && str_contains($boAnt['corpo'], 'Boletim de 09/12/2026') && str_contains($boAnt['corpo'], 'Nenhum contrato novo nesta carga')
+        && $boRuim['status'] === 200 && str_contains($boRuim['corpo'], 'Boletim de 10/12/2026') && $boInex['status'] === 200 && str_contains($boInex['corpo'], 'Boletim de 10/12/2026'));
+    $checa('boletim: sem sessão é 403 e não vaza o fornecedor', $req('/painel/boletim')['status'] === 403 && !str_contains($req('/painel/boletim')['corpo'], 'ALFA SINTETICA'));
+    $pdo->exec('DELETE FROM siga_boletim');
+
     // Cobertura do SIGA: empresa só no SIGA aparece na fila com a etiqueta e a ficha abre com os contratos do SIGA e a sanção.
     $fs = $req('/painel/empresas?q=73000001', null, $cookie);
     $ff = $req('/painel/empresa/73000001', null, $cookie);

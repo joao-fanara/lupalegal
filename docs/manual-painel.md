@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.60**, de 17/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.61**, de 17/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -259,6 +259,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Visão geral | `/painel/` | Oferece três tarefas e quatro perguntas para investigar. Apresenta busca, mapa de sedes por município, datas das fontes e três cartões com contagem, proporção e base. Abre com a busca por empresa, CNPJ ou número de processo. Mostra quantas empresas e contratos têm indício, quais são os primeiros da fila e quais fatores aparecem mais |
 | Empresas | `/painel/empresas` | Fila com retorno ao item pela ficha. Quais empresas têm mais indícios (score por empresa, Capítulo 14). Abre com a mesma busca da Visão geral (empresa, CNPJ ou número do processo) e, abaixo, "Filtrar a fila de risco" (nível, órgão e fator), recolhido e aberto só quando um desses filtros está ativo |
 | Contratos | `/painel/contratos` | Fila com retorno ao item pela ficha. Quais contratos têm mais indícios (score por contrato, Capítulo 15) |
+| Boletim SIGA | `/painel/boletim` | Quais contratos apareceram pela primeira vez na carga do SIGA de hoje e o que merece uma conferência rápida: concentração do valor do dia em um fornecedor, repetição no mesmo dia e preço acima da mediana do Estado, só com regras fixas, sem IA e sem e-mail. Reaparição e recarga ficam fora dos sinais. Um boletim por dia, com histórico (Capítulo 32) |
 | Prazos críticos | `/painel/prazos` | O que vence, o que venceu, o que não tem vigência lida e o que está inconsistente na origem, em todas as pastas do Estado ou em uma pasta escolhida (Capítulo 25) |
 | Ficha da empresa | `/painel/empresa/{CNPJ ou raiz}` | Por que esta empresa está na fila. Abre pela identidade e segue sete etapas na ordem do HTML: (1) identidade; (2) por que a empresa está na fila, com o bloco "Para a triagem" (situação na Receita, sanções, órgãos contratantes com número de contratos, valor no SIGA, quantidade de fatores e de vínculos), fatores ativos, as três perguntas e as ações de resumo e impressão; (3) o que já foi encontrado nas fontes (Receita, sanções, benefícios fiscais e incentivos, TCE-RJ, capacidade econômica e preço de medicamento); (4) relações (grafo, vínculos, servidores com nome igual e sócio em comum com empresa sancionada); (5) composição societária (sócios, linha do tempo e doações); (6) contratações (Diário, SIGA e inexigibilidades); (7) o que conferir (minutas, o que a ficha não mostra e o aviso final). Só fatos com fonte, sem pontos nem cor de nível. `?orgao=SIGLA` (clicando na sigla do bloco) põe primeiro, com o selo "órgão citado", os contratos daquele órgão no Diário e no SIGA, sem tirar nenhum da lista; `?resumo=1` mostra o resumo de triagem de uma página (quem consultou, as bases e suas datas, o bloco, as sanções e os contratos do órgão citado ou os 10 mais recentes), sem sócios, CPF, nomes de pessoas físicas, grafo, linha do tempo nem doações, com o botão "Copiar resumo" (texto puro para o ofício ou a planilha) e a impressão em uma página. Contratos do Diário, do SIGA e a linha do tempo mostram os 10 primeiros (ou todos os do órgão citado, se forem mais) e recolhem o resto em "Ver os outros N"; a busca da página (Ctrl+F) acha o que está recolhido. "Imprimir esta ficha" leva à versão `?completa=1`, sem nada recolhido. O grafo oferece JSON e GraphML para outros programas (18.5). Uma empresa que só aparece nas bases de benefícios, sem contrato nem sanção no acervo, também tem ficha, marcada com o selo "só nas bases de benefícios" (Capítulo 28) |
 | Ficha do contrato | `/painel/contrato` | Por que este contrato está na fila. Abre pela identidade e segue seis etapas na ordem do HTML: (1) identidade (empresa, órgão, objeto e processo); (2) por que está na fila, com a pergunta e as datas antes da pontuação quando há sanção na assinatura, os fatores e as três perguntas; (3) o que já foi encontrado nas fontes (publicação, instrumentos, vigência e PNCP); (4) quanto custou e como se compara (valor do SIGA e, quando houver, preço de medicamento); (5) o que mudou ao longo do tempo (histórico de publicações); (6) o que conferir agora (minutas, o que a ficha não mostra e o aviso final). Os IDs `k-fat`, `k-dados`, `k-preco-med` e `k-his` continuam nas âncoras |
@@ -3740,6 +3741,84 @@ Cada cartão traz o formulário **Deu retorno?** com três botões: **Ajudou**, 
 - O Diário costuma publicar apenas a vencedora da licitação; a cobertura de participantes é parcial.
 - Um cartão que não aparece não é atestado: as bases têm cobertura limitada, e a ausência de cruzamento não prova nada.
 
+## 32. Boletim diário do SIGA
+
+### Em palavras simples: o que é o Boletim diário do SIGA
+
+Pense na caixa de correio de um prédio. Todo dia chega correspondência, e a maior parte é conta de sempre. O porteiro não abre nada: ele só separa o que **chegou hoje pela primeira vez** do que já estava lá, e coloca num cesto à parte as cartas que sumiram uma tarde e voltaram. O Boletim diário do SIGA faz isso com os contratos do Portal de Compras do Estado. Toda manhã ele separa os contratos **novos** da carga do dia e olha neles com três regras fixas e simples. Pergunta que a tela responde: **o que apareceu hoje no SIGA que vale uma conferência rápida?**
+
+#### Por que isso importa
+
+O SIGA é recarregado inteiro todo dia, então "o que mudou" não se vê a olho nu. Sem a separação, o analista ou olha tudo (e se cansa) ou olha nada. O boletim reduz o dia a uma lista curta de pistas, cada uma com o fato, o número e a explicação inocente mais comum ao lado. Fadiga de alerta é um risco real: por isso a mesma lista traz **separados** o fato novo, a reaparição e a simples recarga, e só o primeiro gera sinal.
+
+#### O que a tela não é
+
+Não é acusação e **não muda o score nem a fila**. Não usa inteligência artificial e não envia e-mail: é uma página, lida por quem tem o link do painel. Os dados são os do SIGA na data da carga; o PDF e o registro oficial é que valem. Sinal não é irregularidade: é pista para verificação.
+
+#### As palavras que aparecem na tela
+
+| Palavra | O que quer dizer |
+| --- | --- |
+| Contrato novo | Código de contrato que apareceu **pela primeira vez** na carga do dia. Não é a data de contratação: um contrato de meses atrás pode ser "novo" se só agora entrou no SIGA |
+| Recarga | O contrato já estava na carga anterior e continua. Não aparece no boletim |
+| Reaparição | O contrato já tinha sido visto, faltou em uma carga e voltou. Fica numa lista à parte e **não gera sinal**; costuma ser instabilidade da fonte |
+| Concentração do dia | Um único fornecedor soma metade ou mais do valor dos contratos novos do dia (regra abaixo) |
+| Repetição no mesmo dia | O mesmo fornecedor, na mesma unidade, com três ou mais contratos novos na mesma data de contratação |
+| Mesmo processo | Contratos repetidos que vêm todos do mesmo processo: provável certame com vários itens. Fica listado, mas **não conta como sinal** |
+| Preço acima da mediana | Item de contrato novo que atende ao mesmo critério do alerta de Alertas de contratação |
+| Itens ainda não carregados | O arquivo de itens do SIGA ainda não trouxe os itens daquele contrato: não há comparação de preço, e isso não significa que o preço esteja normal |
+
+#### Como a tela está organizada
+
+1. **Abertura e aviso.** O título, o aviso de que os sinais são pistas e o lembrete de que "novo" é primeira aparição, não data de contratação. O primeiro dia só marca a base: nenhum contrato que já existia entra como novo.
+2. **Quatro números.** Contratos novos, valor dos contratos novos, sinais para verificar e reaparições.
+3. **Concentração do dia.** Só olha dias com cinco ou mais contratos novos. Mostra o fornecedor que soma **50% ou mais** do valor novo do dia **e pelo menos R$ 1 milhão**, com a parcela, o valor e o total do dia.
+4. **Repetição no mesmo dia.** Mesmo fornecedor (raiz do CNPJ), mesma unidade e mesma data de contratação, com **três ou mais** contratos novos. Com dois ou mais processos distintos é sinal. Com um só processo é apenas listado, como "mesmo processo, provável itens de um único certame".
+5. **Preço acima da mediana do Estado.** Os itens dos contratos novos que atendem exatamente ao critério do alerta existente: cinco ou mais compras no ano, três vezes a mediana ou mais, excesso de R$ 1 milhão ou mais, sem suspeita de unidade e quantidade maior que 1. Cada linha traz descrição, quantidade, valor unitário, mediana, razão e número de compras, e a frase **confira a unidade de fornecimento antes de comparar**.
+6. **Reaparições.** A lista dos contratos que voltaram, sem sinais.
+7. **Últimos boletins.** Os 30 boletins mais recentes, cada um com link; `?dia=AAAA-MM-DD` abre um dia específico, e um dia inválido abre o mais recente.
+
+![O boletim separa o contrato novo da recarga e da reaparição; só o novo passa pelas três regras](/assets/manual/cap32-boletim.svg)
+
+#### Exemplo 1: a concentração que é uma ata grande
+
+*Os nomes e valores abaixo são fictícios.* Num dia com seis contratos novos que somam R$ 10 milhões, a Empresa Alfa aparece com R$ 6 milhões, 60% do dia. A tela mostra a parcela, o valor e o total. Isso não diz que há problema: um órgão pode ter fechado uma compra grande num único contrato naquele dia. **Próximo passo:** abra a ficha da empresa pelo link e confira o objeto e a modalidade do contrato.
+
+#### Exemplo 2: a repetição que é um certame só
+
+*Fictício.* A Empresa Beta tem quatro contratos novos na Secretaria X na mesma data. Todos são do mesmo processo. A tela os lista em "mesmo processo, provável itens de um único certame" e **não conta como sinal**: é o que acontece quando um pregão tem vários lotes. Se os quatro viessem de três processos diferentes, aí sim seria um sinal, com a explicação legítima ao lado (compras independentes no mesmo dia). **Próximo passo:** nos dois casos, o que decide é o objeto de cada processo.
+
+#### Exemplo 3: o preço que é caixa contra unidade
+
+*Fictício.* Um item aparece com valor unitário cinco vezes a mediana. Antes de concluir qualquer coisa, a frase da tela manda conferir a unidade de fornecimento: se o item foi comprado por caixa e a mediana é por unidade, a diferença é só de embalagem. **Próximo passo:** abra o contrato e leia a unidade no próprio registro.
+
+#### Um roteiro em quatro passos
+
+1. Abra o boletim do dia e leia os quatro números.
+2. Para cada sinal, leia o fato, o número e a explicação ao lado.
+3. Abra a ficha da empresa ou o contrato e confira a explicação inocente primeiro.
+4. Só o que a conferência não explicar segue para a análise de quem decide; o boletim não decide nada.
+
+### 32.1 Como "novo" é decidido
+
+A carga do SIGA apaga e regrava a tabela de contratos todos os dias, então a data de contratação não diz quando o contrato entrou. O painel guarda, para cada código de contrato, o dia da primeira carga em que ele apareceu, o dia da última e, se houver, o dia em que reapareceu. O **primeiro dia** do boletim só semeia essa base: todos os contratos que já existiam ficam marcados como "já existia" e nunca são listados como novos. Depois disso: código nunca visto é novo; código visto na carga anterior é recarga; código visto antes, mas ausente na carga anterior, é reaparição. Rodar a carga duas vezes no mesmo dia não muda nada.
+
+### 32.2 As três regras e a versão
+
+As regras são fixas e têm versão (`boletim-1`); mudar um limite sobe a versão. Os limites são: concentração com **cinco ou mais** contratos novos no dia, parcela de **50%** ou mais e pelo menos **R$ 1 milhão**; repetição com **três ou mais** contratos novos de mesma raiz, unidade e data, sendo sinal só com **dois ou mais processos**; preço pelo critério único do alerta de Alertas de contratação (capítulo 29). Cada sinal sai com o fato, o número e a explicação legítima possível, na mesma linguagem do painel: pista, nunca acusação.
+
+### 32.3 Geração e falha
+
+Um boletim por dia de carga, gravado por `tools/boletim_siga.php` no fim da rotina diária. O cálculo termina antes de qualquer gravação: se algo falhar, o script sai com erro e o boletim anterior continua como estava. Dia com carga e sem contratos novos grava um boletim "nenhum contrato novo"; dia sem carga não grava nada. Não há envio por e-mail (decisão de 16/12/2026).
+
+### 32.4 Limites e o que conferir
+
+- Os primeiros boletins ainda não foram conferidos em produção (17/12/2026); os limites vêm do desenho e não foram calibrados com casos apurados.
+- "Novo" é primeira aparição na carga: um contrato antigo que só agora entrou no SIGA aparece como novo.
+- Itens ainda não carregados escondem o preço: a ausência de sinal de preço não é atestado.
+- A raiz do CNPJ agrupa matriz e filiais; fornecedores do mesmo grupo econômico com raízes diferentes não se somam.
+- A origem é o SIGA, que o IOERJ marca como sem valor legal; vale o PDF e o registro oficial.
+
 # Apêndices
 
 ## Apêndice A. Tabela-resumo dos pesos
@@ -3819,6 +3898,7 @@ Conferida contra `Empresas::PESOS`, `PESOS_CONTRATO`, `fatoresQueContam`, `GRUPO
 | Prazos críticos (vencimentos, vigência não lida e inconsistências, por pasta) | Painel, aba Prazos críticos | 25 |
 | Preço de medicamento (mediana nacional do BPS e menor preço do Estado no ano) | Ficha do contrato e ficha da empresa | 9 |
 | Benefícios fiscais e incentivos (SEFAZ-RJ/BEFIS e CODIN/CPPDE) | Tela Benefícios fiscais, ficha da empresa e grafo | 28 |
+| Boletim diário do SIGA (contratos novos, três regras fixas, sem score) | Painel, aba Boletim SIGA | 32 |
 | Caminhos de verificação (método e fontes; não decide) | Biblioteca de caminhos, ficha da empresa, ficha do contrato e base de benefícios | 31 |
 
 ### A.4 Limiares numéricos

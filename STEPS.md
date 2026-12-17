@@ -1,5 +1,16 @@
 # Registro de mudanças
 
+## Boletim diário do SIGA (RF-CGE-5) — 17/12/2026
+
+**Implementado, a conferir em produção.** Pesquisa e desenho: seção 5.3 do artigo e [docs/fontes-cge-rj.md](docs/fontes-cge-rj.md), §1 ("Evitar fadiga"); decisão do usuário de 16/12 (só regras fixas, sem IA, sem e-mail). Nenhum projeto externo foi copiado: o boletim reaproveita o critério do alerta "acima da mediana do Estado" que já existia.
+
+- Migração **073** (`backend/db/073-siga-boletim.sql`, espelhada em `instalar.sql`): `siga_contrato_visto` (primeira carga, última carga, reaparição) e `siga_boletim` (um por dia). "Novo" é primeira aparição na carga, não data de contratação, porque `siga_contrato` é regravada inteira.
+- Carga (`tools/doerj_siga.py`, `registrar_visto`, mesma transação): a primeira execução semeia (nada vira "novo"); depois novo, recarga e reaparição; idempotente no mesmo dia.
+- `app/Boletim.php`: `avaliar` pura (concentração do dia, repetição no mesmo dia com cautela de processo único, preço acima da mediana pelo critério único `Empresas::SIGA_ACIMA_MEDIANA`), `gerar` grava com REPLACE só depois de calcular. `tools/boletim_siga.php` roda por último no `tools/doerj_cron.py`.
+- Tela `/painel/boletim` (menu Cruzamentos, "Boletim SIGA"), manual 1.61 (cap. 32), fluxograma 22 com BOL-01..06.
+- Provas: `tests/provar_boletim.php`, `tests/provar_siga_boletim.py`, rotas em `tests/provar_painel_http.php`, menu em `tests/provar_menu_painel.php`, cron em `tests/test_doerj_cron.py`.
+- **Falta:** rodar a carga e o gerador em produção e conferir os primeiros boletins (o primeiro dia só semeia; "novos" aparecem a partir da segunda carga) antes de dar por pronto; os limites (5 contratos, 50%, R$ 1 milhão, 3 contratos) vêm do desenho e não foram calibrados. Se o cron só existir no servidor, a linha é `php tools/boletim_siga.php`, depois da carga do SIGA e dos itens.
+
 ## Desenvolvimentos posteriores da CGE-RJ — 17/12/2026 · somente especificação
 
 Leitura da seção 5.3 de Moraes e Cavalcante (Revista da CGU 18(34)), decidida pelo usuário em 17/12. Sem código nesta
@@ -8,8 +19,8 @@ entrega.
 1. **Alta, complexidade média, pendente.** RF-CGE-4: revisão com três estados (confirmado, rejeitado, inconclusivo) e
    versão da regra, migração nova sem alterar as linhas de `risco_revisao`; amostra com semente fixa; precisão por
    fator no painel. Pré-requisito do item 4 de "Fontes da CGE-RJ" (pesos).
-2. **Média, complexidade média, pendente.** RF-CGE-5: boletim diário dos contratos SIGA novos no painel, três regras
-   fixas, unidade de fornecimento conferida antes do preço, sem e-mail.
+2. **Média, complexidade média, implementado em 17/12 (ver "Boletim diário do SIGA", acima).** RF-CGE-5: boletim diário
+   dos contratos SIGA novos no painel, três regras fixas, unidade de fornecimento conferida antes do preço, sem e-mail.
 3. **Fora do código.** Ler o original da IN AGE nº 57/2026 antes de citá-la; levar à troca com os autores a leitura por
    órgão (RF-ORG) como formato possível para as UCI em 2027 e o RF-MET-6 (alertas que viraram apuração).
 

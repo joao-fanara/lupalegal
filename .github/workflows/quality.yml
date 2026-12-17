@@ -114,6 +114,9 @@ jobs:
         run: |
           for f in app/Contratacoes.php app/Prazos.php app/Empresas.php app/Views/empresa*.php app/Views/interno/*.php app/Views/contratos.php app/Views/licitacoes.php app/Views/_contratacoes*.php app/Views/painel/prazos.php tests/provar_contratacoes*.php tests/provar_prazos.php app/PainelAcesso.php app/PncpPublicacao.php app/Mapa.php app/TomadasContas.php app/Views/painel/*.php public/painel/index.php public/interno/index.php tests/provar_painel_http.php tests/provar_pncp_publicacao.php tests/provar_tomadas.php; do php -l "$f"; done
           python tests/provar_contratacoes_carga.py
+          python tests/provar_siga_boletim.py
+          php -l app/Boletim.php && php -l app/Views/painel/boletim.php && php -l tools/boletim_siga.php && php -l tests/provar_boletim.php
+          php tests/provar_boletim.php
           python tests/provar_confirmar_cnpj.py
           python tests/provar_cnpj_razao.py
           php tests/provar_contratacoes.php

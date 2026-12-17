@@ -17,7 +17,7 @@ Contrato e critérios por fonte em [Fontes da CGE-RJ](docs/fontes-cge-rj.md). De
   versão da regra que vigorava. Amostra aleatória com semente fixa, independente da ordem da fila, para a conferência.
   O painel mostra a precisão por fator e por versão, com n e intervalo. Precisão medida é condição para rever pesos
   (RNF-CGE); a marcação de falso positivo continua tirando o fator do score daquele alvo, e nada é apagado.
-- **RF-CGE-5 · média, pendente (17/12, a partir da seção 5.3 do artigo).** Boletim diário dos contratos SIGA novos, no
+- **RF-CGE-5 · média, implementado em 17/12 (conferir os primeiros boletins em produção antes de dar por pronto), a partir da seção 5.3 do artigo.** Boletim diário dos contratos SIGA novos, no
   painel, só com regras fixas e sem IA: concentração do valor do dia em um único fornecedor; mesmo fornecedor e mesmo
   órgão várias vezes no mesmo dia; preço acima da mediana do Estado só depois de conferir a unidade de fornecimento
   (falso positivo relatado pela CGE). Um boletim por dia, com histórico; execução que falha não apaga o anterior.

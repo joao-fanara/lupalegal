@@ -1,0 +1,190 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Boletim diário dos contratos SIGA novos (RF-CGE-5, 17/12/2026). Só regras fixas, sem IA e sem e-mail.
+ *
+ * "Novo" é a primeira carga em que o código do contrato apareceu (siga_contrato_visto, migração 073), não a data de contratação:
+ * a carga regrava siga_contrato inteira todo dia. Reaparição (sumiu de uma carga e voltou) fica separada e não gera sinal.
+ * Sinal é pista para verificação, nunca acusação: cada um traz o fato, o número e a explicação legítima possível.
+ *
+ * `avaliar` é pura (sem banco). `gerar` lê o banco, avalia e só então grava com REPLACE em siga_boletim.
+ */
+final class Boletim
+{
+    /** Versão das regras; muda quando uma regra ou um limite mudar. Vai em siga_boletim.regras. */
+    public const REGRAS = 'boletim-1';
+
+    /** Concentração do dia: só vale com este número de contratos novos ou mais (poucos contratos concentram por acaso)... */
+    public const CONCENTRACAO_MIN_CONTRATOS = 5;
+    /** ...quando um fornecedor (raiz do CNPJ) soma esta parte do valor novo do dia ou mais... */
+    public const CONCENTRACAO_PARTE = 0.5;
+    /** ...e pelo menos este valor em reais (uma parcela alta de um dia pequeno não é sinal). */
+    public const CONCENTRACAO_VALOR_MIN = 1000000.0;
+
+    /** Repetição no mesmo dia: mesma raiz, mesma unidade e mesma data de contratação com este número de contratos novos ou mais. */
+    public const REPETICAO_MIN_CONTRATOS = 3;
+
+    /** Quantos boletins a tela lista no histórico. */
+    public const HISTORICO = 30;
+
+    public const EXPLICA_CONCENTRACAO = 'Pode ser um órgão que concentra a compra do dia num contrato grande ou numa ata com vários itens; confira o objeto e a modalidade antes de concluir qualquer coisa.';
+    public const EXPLICA_REPETICAO = 'Vários itens, lotes ou unidades de um mesmo certame podem gerar contratos separados no mesmo dia; com mais de um processo, confira se são compras independentes.';
+    public const EXPLICA_MESMO_PROCESSO = 'mesmo processo, provável itens de um único certame';
+    public const EXPLICA_PRECO = 'Confira a unidade de fornecimento antes de comparar: caixa contra unidade, ou embalagem diferente, explica muita diferença de preço.';
+
+    /**
+     * @param list<array<string,mixed>> $novos       contratos novos do dia: codigo, contratacao, processo, unidade, fornecedor, cnpj, data_contratacao, valor_total
+     *                                                (e, opcional, itens: 0 quando os itens do contrato ainda não foram carregados)
+     * @param list<array<string,mixed>> $precos      linhas de preço já filtradas pelo critério Empresas::SIGA_ACIMA_MEDIANA: contratacao, id_item, descricao, qtde, vl_unit, mediana, razao, n_compras, excesso
+     * @param list<array<string,mixed>> $reaparicoes contratos que voltaram depois de faltar em uma carga (listados à parte, sem sinais)
+     * @return array<string,mixed>
+     */
+    public static function avaliar(array $novos, array $precos, array $reaparicoes = []): array
+    {
+        $total = 0.0;
+        $porRaiz = [];
+        $porGrupo = [];
+        $porContratacao = [];
+        $semItens = [];
+        foreach ($novos as $c) {
+            $valor = (float) ($c['valor_total'] ?? 0);
+            $total += $valor;
+            $raiz = self::raiz((string) ($c['cnpj'] ?? ''));
+            if ($raiz !== '') {
+                $porRaiz[$raiz]['nome'] ??= (string) ($c['fornecedor'] ?? '');
+                $porRaiz[$raiz]['n'] = ($porRaiz[$raiz]['n'] ?? 0) + 1;
+                $porRaiz[$raiz]['valor'] = ($porRaiz[$raiz]['valor'] ?? 0.0) + $valor;
+                $g = $raiz . '|' . (string) ($c['unidade'] ?? '') . '|' . (string) ($c['data_contratacao'] ?? '');
+                $porGrupo[$g]['raiz'] = $raiz;
+                $porGrupo[$g]['nome'] ??= (string) ($c['fornecedor'] ?? '');
+                $porGrupo[$g]['unidade'] = (string) ($c['unidade'] ?? '');
+                $porGrupo[$g]['data'] = (string) ($c['data_contratacao'] ?? '');
+                $porGrupo[$g]['valor'] = ($porGrupo[$g]['valor'] ?? 0.0) + $valor;
+                $porGrupo[$g]['codigos'][] = (int) $c['codigo'];
+                $proc = trim((string) ($c['processo'] ?? ''));
+                if ($proc !== '') { $porGrupo[$g]['processos'][$proc] = true; }
+            }
+            $porContratacao[(string) ($c['contratacao'] ?? '')] ??= $c;
+            if (array_key_exists('itens', $c) && (int) $c['itens'] === 0) { $semItens[] = (string) ($c['contratacao'] ?? $c['codigo']); }
+        }
+
+        $concentracao = [];
+        if (count($novos) >= self::CONCENTRACAO_MIN_CONTRATOS && $total > 0) {
+            foreach ($porRaiz as $raiz => $r) {
+                if ($r['valor'] >= self::CONCENTRACAO_PARTE * $total && $r['valor'] >= self::CONCENTRACAO_VALOR_MIN) {
+                    $concentracao[] = ['raiz' => (string) $raiz, 'fornecedor' => $r['nome'], 'contratos' => $r['n'], 'valor' => $r['valor'],
+                        'parte' => round($r['valor'] / $total * 100, 1), 'total_dia' => $total, 'contratos_dia' => count($novos)];
+                }
+            }
+            usort($concentracao, static fn (array $a, array $b): int => $b['valor'] <=> $a['valor']);
+        }
+
+        $sinais = [];
+        $mesmoProcesso = [];
+        foreach ($porGrupo as $g) {
+            $n = count($g['codigos']);
+            if ($n < self::REPETICAO_MIN_CONTRATOS) { continue; }
+            $processos = count($g['processos'] ?? []);
+            $linha = ['raiz' => $g['raiz'], 'fornecedor' => $g['nome'], 'unidade' => $g['unidade'], 'data' => $g['data'],
+                'contratos' => $n, 'processos' => $processos, 'valor' => $g['valor'], 'codigos' => $g['codigos']];
+            if ($processos >= 2) { $sinais[] = $linha; } else { $mesmoProcesso[] = $linha; }   // 0 ou 1 processo: não separa certames, só lista
+        }
+        usort($sinais, static fn (array $a, array $b): int => $b['contratos'] <=> $a['contratos']);
+
+        $acima = [];
+        foreach ($precos as $p) {
+            $c = $porContratacao[(string) ($p['contratacao'] ?? '')] ?? null;
+            if ($c === null) { continue; }
+            $acima[] = ['codigo' => (int) $c['codigo'], 'contratacao' => (string) $p['contratacao'], 'raiz' => self::raiz((string) ($c['cnpj'] ?? '')),
+                'fornecedor' => (string) ($c['fornecedor'] ?? ''), 'unidade' => (string) ($c['unidade'] ?? ''), 'id_item' => (int) ($p['id_item'] ?? 0),
+                'descricao' => (string) ($p['descricao'] ?? ''), 'qtde' => (float) ($p['qtde'] ?? 0), 'vl_unit' => (float) ($p['vl_unit'] ?? 0),
+                'mediana' => (float) ($p['mediana'] ?? 0), 'razao' => (float) ($p['razao'] ?? 0), 'n_compras' => (int) ($p['n_compras'] ?? 0),
+                'excesso' => (float) ($p['excesso'] ?? 0)];
+        }
+        usort($acima, static fn (array $a, array $b): int => $b['excesso'] <=> $a['excesso']);
+
+        $reap = [];
+        foreach ($reaparicoes as $c) {
+            $reap[] = ['codigo' => (int) $c['codigo'], 'contratacao' => (string) ($c['contratacao'] ?? ''), 'unidade' => (string) ($c['unidade'] ?? ''),
+                'fornecedor' => (string) ($c['fornecedor'] ?? ''), 'raiz' => self::raiz((string) ($c['cnpj'] ?? '')), 'valor' => (float) ($c['valor_total'] ?? 0)];
+        }
+
+        return ['regras' => self::REGRAS, 'novos' => count($novos), 'valor_novo' => $total, 'concentracao' => $concentracao,
+            'repeticao' => ['sinais' => $sinais, 'mesmo_processo' => $mesmoProcesso], 'precos' => $acima,
+            'sem_itens' => array_values(array_unique($semItens)), 'reaparicoes' => $reap];
+    }
+
+    /** Raiz do CNPJ (8 dígitos); vazio se o número não tem 8 dígitos. */
+    private static function raiz(string $cnpj): string
+    {
+        $d = (string) preg_replace('/\D/', '', $cnpj);
+        return strlen($d) >= 8 ? substr($d, 0, 8) : '';
+    }
+
+    /** Dia da última carga do SIGA registrada (siga_contrato_visto), ou null se nunca houve carga com o boletim. */
+    public static function diaPadrao(): ?string
+    {
+        $d = Banco::valor('SELECT MAX(ultima_carga) FROM siga_contrato_visto');
+        return $d ? (string) $d : null;
+    }
+
+    /**
+     * Calcula o boletim do dia e grava em siga_boletim. Tudo é lido e avaliado antes do REPLACE: se algo falhar, a exceção sobe e o
+     * boletim anterior do dia fica como estava. Dia sem contratos novos grava o boletim "nenhum contrato novo".
+     * @return array<string,mixed> os dados gravados
+     */
+    public static function gerar(string $dia): array
+    {
+        $colunas = 'c.codigo, c.contratacao, c.processo, c.unidade, c.fornecedor, c.cnpj, c.data_contratacao, c.valor_total';
+        $novos = Banco::todos("SELECT $colunas, EXISTS(SELECT 1 FROM siga_item i WHERE i.contratacao = c.contratacao) AS itens"
+            . ' FROM siga_contrato c JOIN siga_contrato_visto v ON v.codigo = c.codigo WHERE v.primeira_carga = ? ORDER BY c.codigo', [$dia]);
+        $reaparicoes = Banco::todos("SELECT $colunas FROM siga_contrato c JOIN siga_contrato_visto v ON v.codigo = c.codigo WHERE v.reapareceu_em = ? ORDER BY c.codigo", [$dia]);
+        // O mesmo critério do alerta "acima da mediana do Estado" (Empresas::SIGA_ACIMA_MEDIANA), restrito aos contratos novos do dia.
+        $precos = $novos ? Banco::todos('SELECT p.contratacao, i.id_item, i.descricao, i.qtde, p.vl_unit, p.mediana, p.n_compras, p.razao, p.excesso'
+            . ' FROM siga_item_preco p JOIN siga_item i ON i.id = p.item_id'
+            . ' WHERE p.contratacao IN (SELECT c.contratacao FROM siga_contrato c JOIN siga_contrato_visto v ON v.codigo = c.codigo WHERE v.primeira_carga = ?)'
+            . ' AND ' . Empresas::SIGA_ACIMA_MEDIANA, [$dia]) : [];
+        $dados = self::avaliar($novos, $precos, $reaparicoes);
+        $dados['dia'] = $dia;
+        $json = json_encode($dados, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE);
+        Banco::pdo()->prepare('REPLACE INTO siga_boletim (dia, gerado_em, regras, dados) VALUES (?, ?, ?, ?)')
+            ->execute([$dia, date('Y-m-d H:i:s'), self::REGRAS, $json]);
+        return $dados;
+    }
+
+    /** @return array{dia:string,gerado_em:string,regras:string,dados:array<string,mixed>}|null */
+    public static function ler(string $dia): ?array
+    {
+        $l = Banco::um('SELECT dia, gerado_em, regras, dados FROM siga_boletim WHERE dia = ?', [$dia]);
+        if ($l === null) { return null; }
+        $dados = json_decode((string) $l['dados'], true);
+        return is_array($dados) ? ['dia' => (string) $l['dia'], 'gerado_em' => (string) $l['gerado_em'], 'regras' => (string) $l['regras'], 'dados' => $dados] : null;
+    }
+
+    /** Dia pedido (AAAA-MM-DD, real e existente em siga_boletim) ou o boletim mais recente; null se não há nenhum. */
+    public static function diaEscolhido(?string $pedido): ?string
+    {
+        if ($pedido !== null && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $pedido) === 1 && Banco::valor('SELECT 1 FROM siga_boletim WHERE dia = ?', [$pedido])) { return $pedido; }
+        $d = Banco::valor('SELECT MAX(dia) FROM siga_boletim');
+        return $d ? (string) $d : null;
+    }
+
+    /** @return list<array{dia:string,novos:int,sinais:int}> os últimos boletins, do mais recente ao mais antigo */
+    public static function historico(int $n = self::HISTORICO): array
+    {
+        $saida = [];
+        foreach (Banco::todos('SELECT dia, dados FROM siga_boletim ORDER BY dia DESC LIMIT ' . max(1, $n)) as $l) {
+            $d = json_decode((string) $l['dados'], true) ?: [];
+            $saida[] = ['dia' => (string) $l['dia'], 'novos' => (int) ($d['novos'] ?? 0), 'sinais' => self::contarSinais($d)];
+        }
+        return $saida;
+    }
+
+    /** Quantos sinais o boletim traz (concentração, repetição com 2 ou mais processos e preço); o que só é listado não conta. */
+    public static function contarSinais(array $d): int
+    {
+        return count($d['concentracao'] ?? []) + count($d['repeticao']['sinais'] ?? []) + count($d['precos'] ?? []);
+    }
+}

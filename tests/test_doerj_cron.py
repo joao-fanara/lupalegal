@@ -163,6 +163,7 @@ class PipelineTest(TestCase):
                 "aquecer_alertas.php",
                 "aquecer_alertas.php",
                 "leitura_casos.php",
+                "boletim_siga.php",
             ],
         )
         # Pessoal: um PDF por processo, gravando no banco; a conferência automática vem depois.
@@ -197,6 +198,8 @@ class PipelineTest(TestCase):
         # Listas pesadas do painel e base do método de leitura, cada uma num processo; 24/09/2026 é quinta-feira: só o diário.
         self.assertEqual(comandos["aquecer_alertas.php"], ["eventos"])  # o último dos seis: a leitura por evento (RF-EVT), depois da por órgão (RF-ORG)
         self.assertEqual(comandos["leitura_casos.php"], ["--diario"])
+        # Boletim diário do SIGA (RF-CGE-5): sem argumento (usa o dia da última carga) e por último, para uma falha dele não cortar nenhum passo.
+        self.assertEqual(comandos["boletim_siga.php"], [])
         self.assertEqual(comandos["doerj_pncp.py"], ["--carregar"])
         self.assertEqual(comandos["doerj_pncp_contratos.py"], ["--carregar"])
         # A confirmação de CNPJ grava (--aplicar) e vem logo depois do SIGA, que ela consulta.

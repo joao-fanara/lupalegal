@@ -202,6 +202,34 @@ def baixar(pasta: Path) -> dict[str, Path]:
     return caminhos
 
 
+def registrar_visto(cur, codigos: list[int], hoje: str) -> dict:
+    """Boletim diário (RF-CGE-5, migração 073): marca em siga_contrato_visto o que apareceu nesta carga. Na mesma transação da regravação.
+
+    Tabela vazia: semeia tudo com primeira_carga NULL (o primeiro dia não vira avalanche de "novos"). Depois: código nunca visto é novo
+    (primeira_carga = hoje); visto na carga anterior é só recarga (atualiza ultima_carga); visto antes da carga anterior e ausente nela
+    é reaparição (reapareceu_em = hoje). "Carga anterior" = a maior ultima_carga menor que hoje, lida antes de mexer. Idempotente no dia."""
+    if cur.execute('SELECT 1 FROM siga_contrato_visto LIMIT 1') == 0:
+        for i in range(0, len(codigos), 5000):
+            cur.executemany('INSERT IGNORE INTO siga_contrato_visto (codigo, primeira_carga, ultima_carga) VALUES (%s, NULL, %s)',
+                            [(c, hoje) for c in codigos[i:i + 5000]])
+        return {'semeados': len(codigos), 'novos': 0, 'reaparecidos': 0}
+    cur.execute('SELECT MAX(ultima_carga) FROM siga_contrato_visto WHERE ultima_carga < %s', (hoje,))
+    anterior = cur.fetchone()[0]
+    cur.execute('CREATE TEMPORARY TABLE IF NOT EXISTS tmp_siga_codigos (codigo INT UNSIGNED NOT NULL PRIMARY KEY)')
+    cur.execute('DELETE FROM tmp_siga_codigos')
+    for i in range(0, len(codigos), 5000):
+        cur.executemany('INSERT IGNORE INTO tmp_siga_codigos (codigo) VALUES (%s)', [(c,) for c in codigos[i:i + 5000]])
+    novos = cur.execute('INSERT INTO siga_contrato_visto (codigo, primeira_carga, ultima_carga)'
+                        ' SELECT t.codigo, %s, %s FROM tmp_siga_codigos t LEFT JOIN siga_contrato_visto v ON v.codigo = t.codigo WHERE v.codigo IS NULL', (hoje, hoje))
+    reaparecidos = 0
+    if anterior is not None:
+        reaparecidos = cur.execute('UPDATE siga_contrato_visto v JOIN tmp_siga_codigos t ON t.codigo = v.codigo'
+                                   ' SET v.reapareceu_em = %s, v.ultima_carga = %s WHERE v.ultima_carga < %s', (hoje, hoje, anterior))
+    cur.execute('UPDATE siga_contrato_visto v JOIN tmp_siga_codigos t ON t.codigo = v.codigo SET v.ultima_carga = %s WHERE v.ultima_carga < %s', (hoje, hoje))
+    cur.execute('DROP TEMPORARY TABLE tmp_siga_codigos')
+    return {'semeados': 0, 'novos': novos, 'reaparecidos': reaparecidos}
+
+
 def carregar(conexao, zips: dict[str, Path]) -> dict:
     lidos = {}
     for chave, zp in zips.items():
@@ -221,6 +249,7 @@ def carregar(conexao, zips: dict[str, Path]) -> dict:
                 extracao = data((lidos['CONTRATOS'][0].get('data_extracao') or '').strip()) or date.today().isoformat()
                 cur.execute('REPLACE INTO siga_extracao VALUES (%s,%s,%s,%s)', ('CONTRATOS', extracao, len(linhas), hoje))
                 totais['contratos'] = len(linhas)
+                totais['boletim'] = registrar_visto(cur, [int(l[0]) for l in linhas], date.today().isoformat())
             if 'SANCOES' in lidos:
                 linhas = sancoes(lidos['SANCOES'])
                 cur.execute('DELETE FROM siga_sancao')
