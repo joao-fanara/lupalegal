@@ -40,6 +40,11 @@ alerta têm família.
 
 Calibragem de 17/12/2026 (`regras-fp-22`): consórcio ligado à consorciada por sociedade não é rede (o par sai dos fatores de vínculo e de concorrente ligado; a ficha segue mostrando); a categoria de ramo evento não inclui eventos climáticos, desassoreamento e drenagem; `preco_acima_mediana` ignora item de quantidade 1 (lote); `divergencia_siga_pncp` só ocorre quando nenhum valor do SIGA (soma dos itens, total do contrato) nem o extrato do Diário bate com o PNCP, e o texto cita os dois valores do SIGA. Explicação legítima acrescentada ao roteiro: o SIGA registrar o valor estimado e o PNCP o contratado, com o desconto da disputa.
 
+Medido em produção depois da calibragem (17/12/2026), sem virar regra:
+
+- **Vínculo só por contato.** Dos 36 padrões vigentes, 6 têm achado de rede só por endereço, telefone ou e-mail, sem sócio nem sociedade em comum. Sem esse achado, só 1 deixa de ser padrão vigente. A regra "contato sozinho não fecha padrão" mudaria pouco hoje; fica medida e não implementada.
+- **Recuperação judicial.** A Receita traz "em recuperação judicial" na razão social de 137 raízes; 25 delas têm contrato no SIGA desde 2021 (312 contratos, R$ 1,63 bi), e uma só responde por 62% do valor. A razão social é foto atual, sem a data de entrada na recuperação; a data está nos atos do Diário (61 atos desde 2021 citam recuperação judicial). Contratar empresa em recuperação judicial é permitido quando ela comprova capacidade de cumprir o contrato, então o fato é contexto de execução, não indício: se entrar, entra como anotação na ficha, com a data tirada do Diário.
+
 ### Universo da leitura por empresa (estendido em 16/12/2026)
 
 Avalia-se o fornecedor privado com contrato no SIGA desde 2019: sociedade empresária (2xxx), **fundação privada (3069) e associação
