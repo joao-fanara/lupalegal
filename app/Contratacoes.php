@@ -150,6 +150,37 @@ final class Contratacoes
         return $saida;
     }
 
+    /** Junta dois resumos de grupo (ids, último instrumento, vigência, busca); null é o neutro. Pura. */
+    private static function juntarResumos(?array $a, ?array $b): array
+    {
+        if ($a === null || $b === null) { return $a ?? $b; }
+        $g = $a;
+        $g['ids'] = array_merge($a['ids'], $b['ids']);
+        if ($b['ut'] > $a['ut']) { foreach (['ut','numero','tipo','rescisao'] as $k) { $g[$k] = $b[$k]; } }
+        if ($b['vt'] !== null && ($a['vt'] === null || $b['vt'] > $a['vt'])) { $g['vt'] = $b['vt']; $g['fim'] = $b['fim']; }
+        $g['q'] = $a['q'] || $b['q'];
+        return $g;
+    }
+
+    /**
+     * Fornecedor de cada instrumento dos atos (A9, a mesma regra de Empresas::instrumentosDoContrato): a raiz do CNPJ da empresa
+     * com fonte 'instrumento', pelo CNPJ do texto ou, sem ele, pelo da razão social. Em pedaços de 500 atos.
+     *
+     * @return array<string,string> ato_id|ordem => raiz (só os identificados)
+     */
+    private static function fornecedoresDosInstrumentos(array $atos): array
+    {
+        $forn = [];
+        foreach (array_chunk($atos, 500) as $parte) {
+            foreach (Banco::todos('SELECT e.ato_id, e.ordem, LEFT(COALESCE(e.cnpj, r.cnpj), 8) AS raiz FROM contratacao_empresa e'
+                . ' LEFT JOIN empresa_cnpj_razao r ON r.nome_normalizado = e.nome_normalizado AND e.cnpj IS NULL'
+                . " WHERE e.fonte = 'instrumento' AND e.ato_id IN (" . implode(',', array_fill(0, count($parte), '?')) . ')', $parte) as $e) {
+                if ($e['raiz'] !== null) { $forn[$e['ato_id'] . '|' . $e['ordem']] = $e['raiz']; }
+            }
+        }
+        return $forn;
+    }
+
     /**
      * Os contratos e atas do recorte, um por contrato (órgão, processo, tipo e número), com o resumo e o gráfico do ano.
      *
@@ -158,7 +189,10 @@ final class Contratacoes
      * agrupamento (o texto só quando há busca); (2) guarda por contrato um resumo pequeno (ids, último instrumento, vigência lida);
      * (3) filtra, ordena e pagina o resumo; (4) só a página (20 contratos) volta ao banco para trazer o histórico completo.
      * A leitura passa por toda a tabela do recorte, porque a situação de cada contrato depende do conjunto de seus aditivos; o que
-     * não cresce é a memória (um resumo por contrato, sem os textos). O resultado é o mesmo de `agruparContratos`.
+     * não cresce é a memória (um resumo por contrato, sem os textos).
+     * Ata com vários fornecedores (A9, 17/12/2026): a chave do agrupamento se repete entre eles, então, com 2+ raízes de CNPJ na
+     * mesma chave, sai um contrato por fornecedor (chave 'base#raiz'); o instrumento sem fornecedor identificado (aditivo) entra em todos,
+     * como no painel. Com 0 ou 1 fornecedor o resultado é o mesmo de `agruparContratos`; só vale quando a chave não é compartilhada.
      */
     public static function contratos(array $f, DateTimeImmutable $hoje): array
     {
@@ -168,15 +202,16 @@ final class Contratacoes
             . ($f['q'] !== '' ? ',i.instrumento,i.partes,i.objeto,i.valor' : '')
             . ' FROM contratacao_instrumento i JOIN atos a ON a.id=i.ato_id WHERE i.id > :ult AND ' . $onde
             . ' AND a.data_pub <= :hoje ORDER BY i.id LIMIT ' . self::$lote;
-        $grupos = [];
+        $grupos = [];   // chaveGrupo => raiz do fornecedor ('' = sem fornecedor identificado) => resumo
         $ult = 0;
         do {
             $lote = Banco::todos($consulta, $p + ['ult'=>$ult]);
+            $forn = self::fornecedoresDosInstrumentos(array_values(array_unique(array_column($lote,'ato_id'))));
             foreach ($lote as $l) {
                 $ult = (int)$l['id'];
                 $l = self::comOrgao($l);
                 $t = [$l['data_pub'],$l['ato_id'],(int)$l['ordem']];
-                $g = &$grupos[self::chaveGrupo($l)];
+                $g = &$grupos[self::chaveGrupo($l)][$forn[$l['ato_id'] . '|' . $l['ordem']] ?? ''];
                 $g ??= ['ids'=>[],'ut'=>null,'numero'=>null,'tipo'=>'','rescisao'=>false,'vt'=>null,'fim'=>null,'q'=>false];
                 $g['ids'][] = $ult;
                 if ($g['ut'] === null || $t > $g['ut']) { $g['ut'] = $t; $g['numero'] = $l['numero']; $g['tipo'] = $l['tipo']; $g['rescisao'] = !empty($l['rescisao']); }
@@ -185,6 +220,16 @@ final class Contratacoes
                 unset($g);
             }
         } while (count($lote) === self::$lote);
+        // 0 ou 1 fornecedor: um grupo só (como agruparContratos). 2+: um grupo por raiz, e o instrumento sem fornecedor ('') entra em todos.
+        $porRaiz = $grupos;
+        $grupos = [];
+        foreach ($porRaiz as $chaveGrupo => $raizes) {
+            $anonimo = $raizes[''] ?? null;
+            unset($raizes['']);
+            if (count($raizes) < 2) { $grupos[$chaveGrupo] = self::juntarResumos(array_values($raizes)[0] ?? null, $anonimo); continue; }
+            foreach ($raizes as $raiz => $g) { $grupos[Empresas::chaveContratoPainel($chaveGrupo,(string)$raiz)] = self::juntarResumos($g, $anonimo); }
+        }
+        unset($porRaiz);
         $ate90 = $hoje->modify('+90 days')->format('Y-m-d');
         $ordemSituacao = ['futuro'=>0,'sem_prazo'=>1,'vencido'=>2,'rescindido'=>3];
         $resumo = ['futuro'=>0,'ate90'=>0,'vencido'=>0,'sem_prazo'=>0,'rescindido'=>0];
@@ -204,13 +249,18 @@ final class Contratacoes
         usort($itens, static fn($x,$y) => $x['ordem'] <=> $y['ordem']);
         $pagina = self::paginar($itens,$f);
         $ids = array_merge(...array_column($pagina['itens'],'ids') ?: [[]]);
-        $porChave = [];
+        $porId = [];
         if ($ids) {
             $linhas = Banco::todos('SELECT i.*,a.data_pub,a.entidade_sistema,a.orgao_slug FROM contratacao_instrumento i'
                 . ' JOIN atos a ON a.id=i.ato_id WHERE i.id IN (' . implode(',',array_fill(0,count($ids),'?')) . ')', $ids);
-            foreach ($linhas as $l) { $l = self::comOrgao($l); $porChave[self::chaveGrupo($l)][] = $l; }
+            foreach ($linhas as $l) { $porId[(int)$l['id']] = self::comOrgao($l); }
         }
-        $pagina['itens'] = array_map(static fn($i) => self::agruparContratos($porChave[$i['chave']],$hoje)[0], $pagina['itens']);
+        // cada item monta o histórico pelos seus ids (o aditivo anônimo pode estar em mais de um item)
+        $pagina['itens'] = array_map(static function($i) use ($porId,$hoje) {
+            $c = self::agruparContratos(array_map(static fn($id) => $porId[$id], $i['ids']),$hoje)[0];
+            $c['chave'] = mb_substr($i['chave'],0,191);
+            return $c;
+        }, $pagina['itens']);
         return $pagina + ['resumo'=>$resumo,'meses'=>$meses];
     }
 

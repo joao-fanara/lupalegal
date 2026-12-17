@@ -147,6 +147,40 @@ Contratacoes::$lote = 2;
 $emLotes = Contratacoes::contratos(Contratacoes::filtros(['recorte'=>'governo','ano'=>'2027']),$hoje);
 Contratacoes::$lote = 5000;
 checa('contratos: ler em lotes de 2 linhas não muda o resultado', [$resumoDe($emLotes['itens']), $emLotes['resumo'], $emLotes['meses']], [$resumoDe($gov['itens']), $gov['resumo'], $gov['meses']]);
+// A9 (17/12/2026): ata de registro de preço com vários fornecedores na mesma chave = um contrato por fornecedor.
+$ataIns = static function (string $id, string $num, ?string $fim, string $nome, ?string $cnpj, string $pub): void {
+    Banco::pdo()->prepare("INSERT INTO atos (id,data_pub,entidade_sistema,orgao,orgao_slug) VALUES (?,?,NULL,'PASTA DE TESTE','pasta-teste-ata')")->execute([$id,$pub]);
+    Banco::pdo()->prepare('INSERT INTO ato_corpo (ato_id,texto) VALUES (?,?)')->execute([$id,'Texto fictício']);
+    inst($id,$num,'SEI-990001/000001/2026',$fim,'Instrumento ' . $id);
+    if ($nome !== '') { empresa($id,'instrumento',$nome,strtolower($nome),$cnpj); }
+};
+$ataIns('ata-a','7/2026','2027-02-01','Empresa A','11111111000191','2026-01-01');
+$ataIns('ata-b','7/2026','2027-06-01','Empresa B','22222222000191','2026-01-02');
+$ataIns('ata-adit','7/2026','2027-09-01','','','2026-03-01');   // aditivo sem fornecedor: entra nos dois
+$ataIns('uni-a','8/2026','2027-02-01','Empresa A','11111111000191','2026-01-03');
+$ataIns('uni-adit','8/2026','2027-09-01','','','2026-03-02');
+$ataIns('uni-b','9/2026',null,'Empresa B','22222222000191','2026-01-04');
+$ataIns('uni-b-adit','9/2026',null,'Empresa B','22222222000191','2026-02-04');   // dois instrumentos do mesmo fornecedor: um contrato só
+$fAta = Contratacoes::filtros(['recorte'=>'pasta:pasta-teste-ata','ano'=>'2027']);
+$ataDe = static fn(array $r): array => array_map(static fn($i) => [$i['numero'], $i['chave'] !== '' && str_contains($i['chave'],'#') ? substr($i['chave'],strrpos($i['chave'],'#')) : '-', array_column($i['historico'],'ato_id')], $r['itens']);
+$ata = Contratacoes::contratos($fAta,$hoje);
+$esperado = [['7/2026','#11111111',['ata-adit','ata-a']],['7/2026','#22222222',['ata-adit','ata-b']],['8/2026','-',['uni-adit','uni-a']],['9/2026','-',['uni-b-adit','uni-b']]];
+$ordenar = static function (array $x): array { usort($x, static fn($a,$b) => [$a[0],$a[1]] <=> [$b[0],$b[1]]); return $x; };
+checa('contratos A9: ata com 2 fornecedores = 2 itens, aditivo anônimo nos dois; 1 fornecedor + aditivo anônimo = 1 item', $ordenar($ataDe($ata)), $esperado);
+checa('contratos A9: o total e o resumo contam um por fornecedor', [$ata['total'], array_sum($ata['resumo'])], [4, 4]);
+$partes = static function (array $r): array { $o = []; foreach ($r['itens'] as $i) { foreach ($i['historico'] as $h) { if ($h['ato_id'] === 'ata-a' || $h['ato_id'] === 'ata-b') { $o[$i['numero'] . $h['ato_id']] = $i['ultimo']['ato_id'] . '/' . $i['fim']; } } } ksort($o); return $o; };
+checa('contratos A9: vigência pelo maior ato do grupo (o aditivo anônimo, nos dois)', $partes($ata), ['7/2026ata-a' => 'ata-adit/2027-09-01', '7/2026ata-b' => 'ata-adit/2027-09-01']);
+Contratacoes::$lote = 2;
+$ataLotes = Contratacoes::contratos($fAta,$hoje);
+Contratacoes::$lote = 1;
+$ataLote1 = Contratacoes::contratos($fAta,$hoje);
+Contratacoes::$lote = 5000;
+checa('contratos A9: lotes de 2 e de 1 linha dão o mesmo resultado', [$ordenar($ataDe($ataLotes)), $ataLotes['resumo']], [$esperado, $ata['resumo']]);
+checa('contratos A9: lote de 1 linha idem', [$ordenar($ataDe($ataLote1)), $ataLote1['resumo']], [$esperado, $ata['resumo']]);
+Banco::pdo()->exec("DELETE FROM contratacao_empresa WHERE ato_id LIKE 'ata-%' OR ato_id LIKE 'uni-%'");
+Banco::pdo()->exec("DELETE FROM contratacao_instrumento WHERE ato_id LIKE 'ata-%' OR ato_id LIKE 'uni-%'");
+Banco::pdo()->exec("DELETE FROM ato_corpo WHERE ato_id LIKE 'ata-%' OR ato_id LIKE 'uni-%'");
+Banco::pdo()->exec("DELETE FROM atos WHERE id LIKE 'ata-%' OR id LIKE 'uni-%'");
 checa('opções de órgão: genérico tem governo e a pasta; a seção SECTI só o sistema', [array_keys(Contratacoes::opcoesRecorte(false)['Outras pastas do governo']), array_keys(Contratacoes::opcoesRecorte(true)), isset(Contratacoes::opcoesRecorte(true)['SECTI e vinculadas']['governo'])], [['pasta:secretaria-de-estado-de-saude'], ['SECTI e vinculadas'], false]);
 checa('licitações: o governo mostra o nome da pasta (órgão fora da SECTI)', Contratacoes::licitacoes(Contratacoes::filtros(['recorte'=>'governo','ano'=>2026]))['total'] >= Contratacoes::licitacoes(Contratacoes::filtros(['recorte'=>'sistema','ano'=>2026]))['total'], true);
 // Fase 5: cadastro na Receita e vínculo entre ALFA (29962016) e GAMA (39726824), que contratam com órgãos diferentes.
