@@ -36,6 +36,10 @@ Sinais da mesma família não se somam: dois sinais de preço continuam sendo um
 A tabela que liga cada fator e alerta a uma família está no código (`Leitura::FAMILIAS`), e um teste confere que todo fator e todo
 alerta têm família.
 
+### Calibragem de 17/12/2026 (`regras-fp-22`)
+
+Calibragem de 17/12/2026 (`regras-fp-22`): consórcio ligado à consorciada por sociedade não é rede (o par sai dos fatores de vínculo e de concorrente ligado; a ficha segue mostrando); a categoria de ramo evento não inclui eventos climáticos, desassoreamento e drenagem; `preco_acima_mediana` ignora item de quantidade 1 (lote); `divergencia_siga_pncp` só ocorre quando nenhum valor do SIGA (soma dos itens, total do contrato) nem o extrato do Diário bate com o PNCP, e o texto cita os dois valores do SIGA. Explicação legítima acrescentada ao roteiro: o SIGA registrar o valor estimado e o PNCP o contratado, com o desconto da disputa.
+
 ### Universo da leitura por empresa (estendido em 16/12/2026)
 
 Avalia-se o fornecedor privado com contrato no SIGA desde 2019: sociedade empresária (2xxx), **fundação privada (3069) e associação

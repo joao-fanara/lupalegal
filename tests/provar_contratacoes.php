@@ -1695,8 +1695,8 @@ Banco::pdo()->exec("DELETE FROM siga_sancao WHERE cnpj LIKE '7500%'");
 Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7500%'");
 // Cache: o score por empresa e o por contrato têm a mesma versão, com a versão das regras (muda a cada calibragem) e o hash dos pesos.
 $vr = (new ReflectionMethod(Empresas::class, 'versaoRiscos'))->invoke(null);
-checa('calibragens: a versão do cache do score tem a marca das regras (regras-fp-21, 09/12/2026; o do contrato parte dela e do hash dos pesos de contrato)',
-    [str_contains($vr, 'regras-fp-21'), sha1(json_encode(Empresas::PESOS_CONTRATO)) !== sha1(json_encode(array_diff_key(Empresas::PESOS_CONTRATO, ['emergencial_irregular' => 1])))], [true, true]);
+checa('calibragens: a versão do cache do score tem a marca das regras (regras-fp-22, 17/12/2026; o do contrato parte dela e do hash dos pesos de contrato)',
+    [str_contains($vr, 'regras-fp-22'), sha1(json_encode(Empresas::PESOS_CONTRATO)) !== sha1(json_encode(array_diff_key(Empresas::PESOS_CONTRATO, ['emergencial_irregular' => 1])))], [true, true]);
 checa('regras-fp-13: frase-padrão do SIGA não é mesmo objeto ("conforme contrato em anexo" x "conforme documento em anexo"); objeto real continua casando',
     [Empresas::mesmoObjeto('CONFORME CONTRATO EM ANEXO', 'CONFORME DOCUMENTO EM ANEXO'), Empresas::mesmoObjeto('CONFORME ANEXO', 'Conforme Anexo'),
      Empresas::mesmoObjeto('Conforme Processo em comento', 'Conforme processo em comento (SEI-080001/002641/2022)'), Empresas::mesmoObjeto('Vigilância patrimonial armada', 'Serviço de vigilância patrimonial armada')],
@@ -1777,6 +1777,9 @@ $lista = array_values(array_filter(Empresas::inexigibilidadesEmSerie(true), stat
 checa('lista: só a Empresa A (a de rotina fica de fora), com série, reforços e 0 apurações (sem tomada de contas citando)', [array_column($lista, 'raiz'), $lista[0]['serie']['unidades'] ?? null, $lista[0]['apuracoes'] ?? null, $lista[0]['nome'] ?? null], [['74100001'], 2, 0, 'Empresa A TESTE']);
 // Contrato fora do ramo principal (RF-INX-4): categorias de objeto, ramo só no secundário e a lista (raízes 7420xxxx; a Empresa A fictícia 74100001 continua acima).
 checa('ramo: "Aquisição de vagas em cursos" é curso; treinamento acessório de equipamento não é categoria', [Empresas::categoriaRamoObjeto('Aquisição de vagas em cursos'), Empresas::categoriaRamoObjeto('fornecimento de equipamento com treinamento')], ['curso/capacitação', null]);
+checa('ramo (regras-fp-22): "eventos climáticos", desassoreamento e drenagem não são evento; evento de verdade segue',
+    [Empresas::categoriaRamoObjeto('prevenção de eventos climáticos extremos'), Empresas::categoriaRamoObjeto('desassoreamento de rios'), Empresas::categoriaRamoObjeto('organização de evento cultural'), Empresas::categoriaRamoObjeto('mitigação de eventos de chuva')],
+    [null, null, 'evento', null]);
 checa('ramo: desobstrução de estradas não é limpeza; castração é castração; "mão de obra" não é obra; refeições é refeição; vale-refeição não é refeição',
     [Empresas::categoriaRamoObjeto('locação de máquinas para desobstrução de estradas'), Empresas::categoriaRamoObjeto('serviços de castração de cães e gatos'), Empresas::categoriaRamoObjeto('contratação de mão de obra'),
      Empresas::categoriaRamoObjeto('fornecimento de refeições'), Empresas::categoriaRamoObjeto('vale-refeição')], [null, 'castração/veterinária', null, 'refeição preparada', null]);
@@ -1860,6 +1863,11 @@ checa('siga: Empresa B e Empresa D têm o preço igual 850,00 no item 92401, ra�
 Banco::pdo()->exec("INSERT INTO siga_item_preco (item_id,contratacao,id_item,ano,vl_unit,mediana,n_compras,razao,excesso,suspeita_unidade) SELECT id,contratacao,id_item,2025,vl_unit,100,6,4.00,2000000,0 FROM siga_item WHERE contratacao = '2025004505'");
 Banco::pdo()->exec("INSERT INTO siga_item_preco (item_id,contratacao,id_item,ano,vl_unit,mediana,n_compras,razao,excesso,suspeita_unidade) SELECT id,contratacao,id_item,2024,vl_unit,85,6,10.00,2000000,1 FROM siga_item WHERE contratacao = '2024006295'");
 $lp = Empresas::precosUnidadeLista(true);
+Banco::pdo()->exec("UPDATE siga_item SET qtde = 1 WHERE contratacao = '2025004505'");
+$lp1 = Empresas::precosUnidadeLista(true);
+checa('siga (regras-fp-22): item de quantidade 1 (lote) não entra em "acima da mediana"', array_column($lp1['acima_mediana'] ?? [], 'razao'), []);
+Banco::pdo()->exec("UPDATE siga_item SET qtde = 7200 WHERE contratacao = '2025004505'");
+$lp = Empresas::precosUnidadeLista(true);
 checa('siga: "acima da mediana" lista só o de razão 4 sem suspeita de unidade (o de razão 10 é caixa x unidade)', array_column($lp['acima_mediana'] ?? [], 'razao'), ['4.00']);
 Banco::pdo()->exec("DELETE FROM siga_item_preco WHERE id_item = 92401");
 Banco::pdo()->exec("DELETE FROM siga_item WHERE id_item IN (73478, 92401)");
@@ -1880,13 +1888,13 @@ function lgPart(int $lic, int $item, int $raiz, int $venceu): void {
     Banco::pdo()->prepare('INSERT INTO siga_participante (id_licitacao,id_item,raiz,cnpj,vencedor) VALUES (?,?,?,?,?)')->execute([$lic, $item, (string)$raiz, $raiz . '000100', $venceu]);
 }
 $PEL = 'Pregão Eletrônico - 14.133/2021'; $DISPL = 'Processo Eletrônico de Dispensa - Lei 14.133/21';
-foreach ([76000001, 76000002, 76000003, 76000004, 76000005, 76000006, 76000007, 76000008, 76000009, 76000010, 76000011, 76000012, 76000020, 76000021, 76000022, 76000023, 76000029, 76000050, 76000051, 76000052, 76000053, 76000056, 76000057, 76000058, 76000059] as $rzL) {
+foreach ([76000001, 76000002, 76000003, 76000004, 76000005, 76000006, 76000007, 76000008, 76000009, 76000010, 76000011, 76000012, 76000020, 76000021, 76000022, 76000023, 76000029, 76000050, 76000051, 76000052, 76000053, 76000056, 76000057, 76000058, 76000059, 76000060, 76000061] as $rzL) {
     fxSiga((string)$rzL, 'SECRETARIA DE TESTE DO SIGA', '2026-06-01', 1500000.0, 'Pregão', $L14);
-    Banco::pdo()->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,capital_social) VALUES (?,'2000-01-01','Ativa','RJ','2026-10',?,?)")->execute([(string)$rzL, $rzL === 76000050 ? '2054' : ($rzL === 76000052 ? '2011' : '2062'), $rzL === 76000057 ? 150000000 : 5000]);
+    Banco::pdo()->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,capital_social) VALUES (?,'2000-01-01','Ativa','RJ','2026-10',?,?)")->execute([(string)$rzL, $rzL === 76000050 ? '2054' : ($rzL === 76000052 ? '2011' : ($rzL === 76000060 ? '2151' : '2062')), $rzL === 76000057 ? 150000000 : 5000]);
 }
 // Vínculos: 01-02 sócio dono nas duas; 03-04 só telefone; 05-06 dono; 07-08 sociedade; 09-10 sócio sem ser dono (diretor); 11-12 dono.
 Banco::pdo()->exec("INSERT INTO empresa_vinculo (raiz_a,raiz_b,tipo,edicao) VALUES ('76000001','76000002','socio','2026-10'),('76000003','76000004','telefone','2026-10'),('76000005','76000006','socio','2026-10'),"
-    . "('76000007','76000008','sociedade','2026-10'),('76000009','76000010','socio','2026-10'),('76000011','76000012','socio','2026-10'),('76000030','76000031','endereco','2026-10'),('76000050','76000051','telefone','2026-10'),('76000052','76000053','endereco','2026-10'),('76000056','76000057','telefone','2026-10'),('76000058','76000059','socio','2026-10'),('76000058','76000059','telefone','2026-10')");
+    . "('76000007','76000008','sociedade','2026-10'),('76000009','76000010','socio','2026-10'),('76000011','76000012','socio','2026-10'),('76000030','76000031','endereco','2026-10'),('76000050','76000051','telefone','2026-10'),('76000052','76000053','endereco','2026-10'),('76000056','76000057','telefone','2026-10'),('76000058','76000059','socio','2026-10'),('76000058','76000059','telefone','2026-10'),('76000060','76000061','sociedade','2026-10')");
 Banco::pdo()->exec("INSERT INTO empresa_vinculo_detalhe (raiz_a,raiz_b,tipo,detalhe) VALUES ('76000001','76000002','socio','FULANO DE TAL (CPF ***111111**): Sócio em 76000001; Sócio-Administrador em 76000002'),"
     . "('76000005','76000006','socio','FULANO DE TAL (CPF ***111111**): Sócio em 76000005; Sócio em 76000006'),('76000009','76000010','socio','BELTRANO (CPF ***222222**): Diretor em 76000009; Diretor em 76000010'),"
     . "('76000011','76000012','socio','FULANO DE TAL (CPF ***111111**): Sócio em 76000011; Sócio em 76000012')");
@@ -1902,6 +1910,8 @@ lgLic(760009, 'PE 009/26', $PEL, 'Homologado', '2026-03-26'); lgPart(760009, 1, 
 // (i) 57 tem capital de R$ 150 mi e vence contra 56 (só telefone); 59 vence contra 58 (sócio não dono E telefone: é contato pelo telefone).
 lgLic(760013, 'PE 013/26', $PEL, 'Homologado', '2026-03-27'); lgPart(760013, 1, 76000057, 1); lgPart(760013, 1, 76000056, 0);
 lgLic(760014, 'PE 014/26', $PEL, 'Homologado', '2026-03-28'); lgPart(760014, 1, 76000059, 1); lgPart(760014, 1, 76000058, 0);
+// (j) regras-fp-22: 61 vence contra 60, consórcio (natureza 2151) ligado a ela por sociedade: mesma parte do lado da contratada, não marca.
+lgLic(760015, 'PE 015/26', $PEL, 'Homologado', '2026-03-29'); lgPart(760015, 1, 76000061, 1); lgPart(760015, 1, 76000060, 0);
 // (c) 05 e 06 (ligadas por dono) na mesma licitação, em itens diferentes; 29 é só o terceiro que tira a proposta única.
 lgLic(760004, 'PE 003/26', $PEL, 'Homologado', '2026-03-20', 'SEI-760003/000001/2026');
 lgPart(760004, 1, 76000005, 1); lgPart(760004, 1, 76000029, 0); lgPart(760004, 2, 76000006, 1); lgPart(760004, 2, 76000029, 0);
@@ -1941,6 +1951,9 @@ checa('concorrente ligado: par só de contato com S.A. fechada (2054) ou empresa
 checa('concorrente ligado (i): par de contato com capital de R$ 150 mi numa das raízes não marca; sócio não dono junto com telefone é contato só pelo telefone',
     [isset($eLg['76000057']['fatores']['concorrente_ligado_contato']), isset($eLg['76000056']['fatores']['concorrente_ligado_contato']), $eLg['76000059']['fatores']['concorrente_ligado_contato'] ?? null],
     [false, false, 'disputou 1 item em 1 licitação do SIGA com empresa ligada (telefone) e venceu 1; a mais recente: PE 014/26, UNID LIC, 28/03/2026; empresa ligada: 76.000.058/0001-00']);
+checa('concorrente ligado (j, regras-fp-22): consórcio e consorciada ligados por sociedade não marcam; a sociedade entre duas empresas comuns (07 vence 08) segue marcando; parConsorcio',
+    [isset($eLg['76000061']['fatores']['concorrente_ligado_dono']), Empresas::parConsorcio(['sociedade'], '2151', '2062'), Empresas::parConsorcio(['sociedade'], '2151', '2151'), Empresas::parConsorcio(['telefone'], '2151', '2062')],
+    [false, true, false, false]);
 checa('concorrente ligado: contato_mesmo_orgao e concorrente_ligado_contato são o mesmo vínculo e contam só o maior (10); com dono, o dono conta e o contato some',
     [array_keys(Empresas::fatoresQueContam(['contato_mesmo_orgao' => 'x', 'concorrente_ligado_contato' => 'y'])), Empresas::pontuar(['contato_mesmo_orgao' => 'x', 'concorrente_ligado_contato' => 'y']),
      array_keys(Empresas::fatoresQueContam(['concorrente_ligado_dono' => 'x', 'concorrente_ligado_contato' => 'y', 'contato_mesmo_orgao' => 'z']))],

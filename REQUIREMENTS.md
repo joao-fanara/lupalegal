@@ -812,6 +812,7 @@ Calibragem de 15/12/2026: (b) e (c) eram quase todas unidade de período (valor 
 R$ 82.999,92 (12 vezes), R$ 1.592,26 x R$ 95.535,60 (60 vezes), R$ 43.702 x R$ 524.424 (12 vezes), ou PNCP R$ 0,00; antes da regra
 havia 346 fornecedores com divergencia_siga_pncp e 179 com divergencia_diario_siga. Agora não diverge quando um dos valores é zero nem
 quando a razão maior/menor está a menos de 2% de um inteiro entre 2 e 60; R$ 157.497.113,93 x R$ 99.671.672,10 continua divergindo.
+Calibragem de 17/12/2026 (`regras-fp-22`): consórcio ligado à consorciada por sociedade não é rede (o par sai dos fatores de vínculo e de concorrente ligado; a ficha segue mostrando); a categoria de ramo evento não inclui eventos climáticos, desassoreamento e drenagem; `preco_acima_mediana` ignora item de quantidade 1 (lote); `divergencia_siga_pncp` só ocorre quando nenhum valor do SIGA (soma dos itens, total do contrato) nem o extrato do Diário bate com o PNCP, e o texto cita os dois valores do SIGA. Explicação legítima acrescentada ao roteiro: o SIGA registrar o valor estimado e o PNCP o contratado, com o desconto da disputa.
 
 RF-MET-4 (P1) — ficha de caso na página da empresa, no início da etapa 07: grau, famílias, achados em quatro partes, data em que virou
 padrão, documentos a pedir (união do "documento que decide" dos achados). A minuta de LAI que já existe (`Empresas::minutas`) passa a

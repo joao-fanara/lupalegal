@@ -740,7 +740,7 @@ final class Empresas
             'pagina' => max(1, min(100000, (int)$texto('pagina')))];
         $f['sucessao'] = $texto('sucessao') === '1';
         $receita = [];
-        foreach (Banco::todos('SELECT raiz, abertura, situacao, data_situacao, cnae, razao_social FROM empresa_receita') as $x) { $receita[$x['raiz']] = $x; }
+        foreach (Banco::todos('SELECT raiz, abertura, situacao, data_situacao, cnae, razao_social, natureza FROM empresa_receita') as $x) { $receita[$x['raiz']] = $x; }
         $sancionadas = [];
         foreach (Banco::todos("SELECT LEFT(cnpj, 8) AS raiz, CONCAT('(', categoria, ')') AS enquadramento, COALESCE(publicacao, inicio) AS quando,"
             . " CONCAT('CGU ', cadastro, ': ', orgao) AS orgao FROM sancao_federal WHERE tipo_pessoa = 'J'") as $s) {
@@ -1738,6 +1738,7 @@ final class Empresas
         // 'regras-fp-2': fracionamento de obras, aditivo sem número e casamento do prazo curto (A2, A3, A6) mudam o resultado sem mudar os dados.
         // narrativa-1 (12/12/2026): item do contrato leva sancao_assinatura (RF-NAR-1); só apresentação, pontos e níveis iguais.
         // regras-fp-16 (08/12/2026): termo de rescisão sozinho não é assinatura (sancionada_na_assinatura).
+        // regras-fp-22 (17/12/2026): consórcio não é rede (par por sociedade com consórcio sai dos fatores de vínculo), evento climático não é ramo evento, quantidade 1 fora do acima_mediana, SIGA x PNCP com o total do SIGA e o Diário.
         // regras-fp-21 (09/12/2026): concorrente_ligado_contato passa de 0 a 10, sem par com S.A., estatal, ente público ou capital de R$ 100 mi ou mais, sem sócio não dono, e no grupo de contato_mesmo_orgao (decisão do usuário).
         // regras-fp-20 (08/12/2026): fatores concorrente_ligado_dono (25), concorrente_ligado_contato (contexto) e proposta_unica (contrato 5), dos participantes do SIGA, decisão do usuário.
         // regras-fp-19 (08/12/2026): fator capital_irrisorio (empresa 10), decisão do usuário.
@@ -1757,7 +1758,7 @@ final class Empresas
         // 'regras-fp-4' (26/11/2026): emergencial recontratado só pelo mesmo objeto e com prazo total acima do legal (ADI 6890).
         // 'regras-fp-3' (26/11/2026): calibragens 1 a 5 (situação com data de referência, vigência por regime, emergencial irregular, heterogêneo com
         // mínimo de 20, sócio sancionado só administrador) mudam o resultado sem mudar os dados. O score por contrato usa esta mesma versão.
-        return implode('|', ['em_duvida-1', 'natureza-1', 'datas-1', 'regras-fp-21', 'narrativa-1', 'orgaos-2',Banco::valor('SELECT MAX(edicao) FROM empresa_receita'), Banco::valor('SELECT MAX(data_extracao) FROM siga_extracao'),
+        return implode('|', ['em_duvida-1', 'natureza-1', 'datas-1', 'regras-fp-22', 'narrativa-1', 'orgaos-2',Banco::valor('SELECT MAX(edicao) FROM empresa_receita'), Banco::valor('SELECT MAX(data_extracao) FROM siga_extracao'),
             Banco::valor("SELECT MAX(carregado_em) FROM siga_extracao WHERE arquivo = 'LICITACOES'"),
             Banco::valor('SELECT COUNT(*) FROM empresa_vinculo'), Banco::valor('SELECT COUNT(*) FROM empresa_socio'), sha1(json_encode(self::PESOS)),
             // Marcar ou desfazer um falso positivo vale na hora, sem esperar o cron.
@@ -2617,6 +2618,7 @@ final class Empresas
     private const EXCLUI_RAMO = [
         'refeição preparada' => '~vale|cart[aã]o|benef[ií]cio|t[ií]quete|ticket~u',
         'limpeza/conservação' => '~material de limpeza|produtos? de limpeza|desobstru|estradas|vicina|\bvias\b|canais|\brios?\b|loca[cç][aã]o de m[aá]quinas~u',
+        'evento' => '~eventos? (?:clim|hidrol|meteor|extrem|pluvi|de chuva|adversos|naturais|cr[ií]ticos)|desassoreamento|drenagem|corpos h[ií]dricos~u',
         'curso/capacitação' => '~hardware|software|equipament|manuten[cç]|suporte t[eé]cnico|engenharia|instala[cç]|loca[cç][aã]o|solu[cç][aã]o de|sala|aquisi[cç][aã]o de (?!vagas|cursos?)~u',
     ];
     /** Divisões CNAE (2 dígitos) compatíveis com cada categoria; basta uma, no principal ou em qualquer secundário. */
@@ -2898,15 +2900,16 @@ final class Empresas
     {
         $calcular = static function () use ($semFins): array {
             $r = self::alertasPrecoUnidade(self::linhasPrecoUnidade(null, $semFins));
+            // ponytail: quantidade 1 é serviço ou obra global (lote); o preço "por unidade" não compara com a mediana do código. Bem único caro de verdade também sai; se fizer falta, separar bens de serviços pelo catálogo.
             try {   // itens de catálogo do SIGA com 5 ou mais compras no ano, 3 vezes a mediana ou mais e excesso de R$ 1 milhão ou mais (siga_item_preco, sem suspeita de unidade)
                 $r['acima_mediana'] = Banco::todos('SELECT c.raiz, c.fornecedor AS nome, c.u AS orgao, c.d AS data, i.descricao, i.id_item, i.qtde AS quantidade, p.vl_unit AS preco, p.mediana, p.n_compras, p.razao, p.excesso'
                     . ' FROM siga_item_preco p JOIN siga_item i ON i.id = p.item_id JOIN (SELECT contratacao, MIN(LEFT(cnpj, 8)) AS raiz, MIN(fornecedor) AS fornecedor, MIN(unidade) AS u, MIN(data_contratacao) AS d FROM siga_contrato GROUP BY contratacao) c ON c.contratacao = p.contratacao'
-                    . ' WHERE p.n_compras >= 5 AND p.razao >= 3 AND p.excesso >= 1000000 AND p.suspeita_unidade = 0 ORDER BY p.excesso DESC LIMIT 50');
+                    . ' WHERE p.n_compras >= 5 AND p.razao >= 3 AND p.excesso >= 1000000 AND p.suspeita_unidade = 0 AND i.qtde > 1 ORDER BY p.excesso DESC LIMIT 50');
             } catch (PDOException $e) { $r['acima_mediana'] = []; }
             return $r;
         };
         if (self::$corte !== null) { return $calcular(); }
-        return Interno::emCache('precounid' . ($semFins ? 'sfl' : '') . '-' . substr(sha1(self::versaoRiscos() . '|preco-unidade-3'), 0, 12), $calcular, $forcar, 'precounid' . ($semFins ? 'sfl' : ''));
+        return Interno::emCache('precounid' . ($semFins ? 'sfl' : '') . '-' . substr(sha1(self::versaoRiscos() . '|preco-unidade-4'), 0, 12), $calcular, $forcar, 'precounid' . ($semFins ? 'sfl' : ''));
     }
 
     /**
@@ -2955,6 +2958,12 @@ final class Empresas
      * Consórcio: natureza 2151 (de Sociedades), 1210 ou 1228 (Públicos), ou, para quem não tem natureza, o nome que começa por
      * "Consórcio". Atenção: 2160 é "Grupo de Sociedades", não consórcio. Puro.
      */
+    /** regras-fp-22: par ligado por sociedade em que exatamente uma das raízes é consórcio (natureza 2151): é a mesma parte do lado da contratada, não rede. */
+    public static function parConsorcio(array $tipos, ?string $natA, ?string $natB): bool
+    {
+        return in_array('sociedade', $tipos, true) && (($natA === '2151') xor ($natB === '2151'));
+    }
+
     public static function ehConsorcio(?string $natureza, string $nome): bool
     {
         return in_array($natureza, ['2151', '1210', '1228'], true) || preg_match('/^cons[óo]rcio/iu', $nome) === 1;
@@ -2976,6 +2985,8 @@ final class Empresas
      */
     private static function paresLigados(): array
     {
+        $consorcio = [];
+        foreach (Banco::todos("SELECT raiz FROM empresa_receita WHERE natureza = '2151'") as $n) { $consorcio[$n['raiz']] = true; }
         $dono = [];
         foreach (Banco::todos("SELECT raiz_a, raiz_b, detalhe FROM empresa_vinculo_detalhe WHERE tipo = 'socio'") as $d) {
             if (self::donoNasDuas((string)$d['detalhe'])) { $dono[$d['raiz_a'] . '|' . $d['raiz_b']] = true; }
@@ -2987,6 +2998,7 @@ final class Empresas
         foreach (Banco::todos('SELECT raiz_a, raiz_b, GROUP_CONCAT(tipo ORDER BY tipo) AS tipos FROM empresa_vinculo GROUP BY raiz_a, raiz_b') as $p) {
             $k = $p['raiz_a'] . '|' . $p['raiz_b'];
             $tipos = explode(',', (string)$p['tipos']);
+            if (self::parConsorcio($tipos, isset($consorcio[$p['raiz_a']]) ? '2151' : null, isset($consorcio[$p['raiz_b']]) ? '2151' : null)) { continue; }
             $rot = [];
             if (isset($dono[$k])) { $rot[] = 'sócio dono nas duas'; }
             if (in_array('sociedade', $tipos, true)) { $rot[] = 'sociedade'; }
@@ -3271,7 +3283,8 @@ final class Empresas
         }
         foreach ($vinc['todos'] as $v) {
             [$a, $b] = [$v['a']['raiz'], $v['b']['raiz']];
-            if ($v['comuns']) {
+            // regras-fp-22: consórcio e consorciada são a mesma parte do lado da contratada; o par por sociedade com consórcio não vira fator (a ficha segue mostrando o vínculo).
+            if ($v['comuns'] && !self::parConsorcio($v['tipos'], $v['a']['natureza'] ?? null, $v['b']['natureza'] ?? null)) {
                 $orgs = implode(', ', array_map([self::class, 'sigla'], $v['comuns']));
                 // Dono em comum pesa como sócio; só diretor/conselheiro em comum, sociedade (grupo declarado) ou contato, como contato.
                 if (!$v['dono'] && !array_intersect($v['tipos'], ['sociedade', 'endereco', 'telefone', 'email'])) { continue; }

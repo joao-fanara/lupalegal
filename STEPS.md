@@ -350,3 +350,5 @@ Em 16/12/2026, a execução pelo agendador da SEFAZ gravou 2.266 benefícios e r
 A rotina semanal da linha do tempo só substitui o histórico após baixar todos os lotes e tabelas auxiliares da competência. A confirmação local da carga só é gravada depois do retorno bem-sucedido do servidor.
 
 Linha do tempo 2026-12 pendente. O catálogo da Receita listou os 30 ZIPs. A primeira tentativa parou na transferência do primeiro lote. A execução seguinte pelo Agendador parou no SSH do exportador. Uma nova tentativa local usa a lista validada de 24.006 CNPJs. O histórico em produção segue na edição carregada anteriormente e o próximo disparo regular está marcado para 20/12 às 3h.
+
+Calibragem de sinais (`regras-fp-22`, 17/12/2026): consorcio nao e rede, eventos climaticos nao e evento, quantidade 1 fora da mediana, SIGA x PNCP com o total e o Diario; falta recalcular os caches em producao.

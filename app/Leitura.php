@@ -81,7 +81,7 @@ final class Leitura
         'porte_contratado' => ['Cadastro de porte desatualizado na Receita (a empresa cresceu e não foi reenquadrada), ou contrato plurianual ou de registro de preços cujo valor global cai inteiro no ano da contratação sem ser receita do ano',
             'DEFIS ou ECF do ano e a declaração de enquadramento como ME ou EPP apresentada na habilitação',
             'Processo de contratação (SEI) e Receita (porte)'],
-        'divergencia_siga_pncp' => ['Aditivo ou reajuste lançado só em um dos sistemas, valor estimado publicado no lugar do contratado, ou item cadastrado depois',
+        'divergencia_siga_pncp' => ['Aditivo ou reajuste lançado só em um dos sistemas, valor estimado publicado no lugar do contratado, o SIGA registrar o valor estimado e o PNCP o contratado, com o desconto da disputa, ou item cadastrado depois',
             'Contrato assinado (termo inicial) com o valor original e os termos aditivos, para dizer qual cadastro está certo',
             'Processo (SEI), SIGA e PNCP'],
         'divergencia_diario_siga' => ['Extrato com valor global ou estimado, ou de termo aditivo, contra o valor original dos itens no SIGA; erro de digitação no extrato',
@@ -261,21 +261,28 @@ final class Leitura
     }
 
     /**
-     * SIGA contra PNCP (RF-MET-3b). $siga: raiz, pd (processo em dígitos), valor (original dos itens), data, contratacao. $pncp: raiz, pd, valor, assinatura.
+     * SIGA contra PNCP (RF-MET-3b). $siga: raiz, pd (processo em dígitos), valor (original dos itens), total (valor total do contrato no SIGA), data, contratacao. $pncp: raiz, pd, valor, assinatura.
      * Só compara quando o processo e a raiz têm uma contratação no SIGA e um contrato no PNCP (casamento ambíguo fica de fora). Puro.
-     * @return list<array{raiz:string,pd:string,siga:float,outro:float,data:string,contratacao:string}>
+     * regras-fp-22: é divergência só se NENHUM valor bate com o PNCP: nem a soma dos itens, nem o total do SIGA (ausente ou zero conta como divergente), nem o extrato do Diário ($diario: raiz, processo, valor) da mesma raiz e processo.
+     * @return list<array{raiz:string,pd:string,siga:float,total:float,outro:float,data:string,contratacao:string}>
      */
-    public static function cruzarSigaPncp(array $siga, array $pncp): array
+    public static function cruzarSigaPncp(array $siga, array $pncp, array $diario = []): array
     {
+        $dg = [];
+        foreach ($diario as $d) {
+            $v = self::primeiroValor((string)$d['valor']);
+            if ($v !== null && $v > 0.0) { $dg[$d['raiz'] . '|' . self::dig($d['processo'])][] = $v; }
+        }
         $s = []; $p = [];
         foreach ($siga as $x) { $s[$x['raiz'] . '|' . $x['pd']][] = $x; }
         foreach ($pncp as $x) { $p[$x['raiz'] . '|' . $x['pd']][] = $x; }
         $saida = [];
         foreach ($s as $k => $ls) {
             if (count($ls) !== 1 || count($p[$k] ?? []) !== 1) { continue; }
-            $a = (float)$ls[0]['valor']; $b = (float)$p[$k][0]['valor'];
-            if (self::divergente($a, $b)) {
-                $saida[] = ['raiz' => (string)$ls[0]['raiz'], 'pd' => (string)$ls[0]['pd'], 'siga' => $a, 'outro' => $b,
+            $a = (float)$ls[0]['valor']; $b = (float)$p[$k][0]['valor']; $t = (float)($ls[0]['total'] ?? 0);
+            if (self::divergente($a, $b) && ($t <= 0.0 || self::divergente($t, $b))
+                && !array_filter($dg[$k] ?? [], static fn (float $v): bool => !self::divergente($v, $b))) {
+                $saida[] = ['raiz' => (string)$ls[0]['raiz'], 'pd' => (string)$ls[0]['pd'], 'siga' => $a, 'total' => $t, 'outro' => $b,
                     'data' => (string)($p[$k][0]['assinatura'] ?: $ls[0]['data']), 'contratacao' => (string)$ls[0]['contratacao']];
             }
         }
@@ -450,8 +457,9 @@ final class Leitura
         foreach ($porRaiz($f['siga_pncp'] ?? []) as $raiz => $ls) {
             $x = $primeiro($ls)[0];
             $add((string)$raiz, 'divergencia_siga_pncp', self::TITULOS_ALERTAS['divergencia_siga_pncp'],
-                'Contratação ' . $x['contratacao'] . ', assinada em ' . self::br($x['data']) . ': o valor original dos itens no SIGA é ' . self::brl($x['siga']) . ' e o PNCP registra '
-                . self::brl($x['outro']) . ' no termo inicial do mesmo processo (diferença de ' . self::brl(abs($x['siga'] - $x['outro'])) . ').'
+                'Contratação ' . $x['contratacao'] . ', assinada em ' . self::br($x['data']) . ': o valor original dos itens no SIGA é ' . self::brl($x['siga']) . ' e o valor total do contrato no SIGA é '
+                . ($x['total'] > 0 ? self::brl($x['total']) : 'zero ou ausente') . '; o PNCP registra ' . self::brl($x['outro']) . ' no termo inicial do mesmo processo (diferença de '
+                . self::brl(min(abs($x['siga'] - $x['outro']), $x['total'] > 0 ? abs($x['total'] - $x['outro']) : INF)) . ').'
                 . (count($ls) > 1 ? ' Mais ' . (count($ls) - 1) . ' contrato(s) com diferença.' : ''), null, $x['data'], max(array_column($ls, 'data')));
         }
         foreach ($porRaiz($f['diario_siga'] ?? []) as $raiz => $ls) {
@@ -484,11 +492,11 @@ final class Leitura
     /** SIGA: valor original (soma de quantidade x valor unitário dos itens) por contratação privada com processo. */
     private static function sigaOriginais(): array
     {
-        return Banco::todos('SELECT c.raiz, c.pd, c.d AS data, c.contratacao, SUM(i.qtde * i.vl_unit) AS valor'
-            . ' FROM siga_item i JOIN (SELECT contratacao, MIN(LEFT(cnpj, 8)) AS raiz, MIN(processo_digitos) AS pd, MIN(data_contratacao) AS d FROM siga_contrato'
+        return Banco::todos('SELECT c.raiz, c.pd, c.d AS data, c.contratacao, c.total, SUM(i.qtde * i.vl_unit) AS valor'
+            . ' FROM siga_item i JOIN (SELECT contratacao, MIN(LEFT(cnpj, 8)) AS raiz, MIN(processo_digitos) AS pd, MIN(data_contratacao) AS d, SUM(valor_total) AS total FROM siga_contrato'
             . ' WHERE contratacao IS NOT NULL AND ' . Empresas::sigaValido() . ' GROUP BY contratacao) c ON c.contratacao = i.contratacao'
             . ' JOIN empresa_receita r ON r.raiz = c.raiz AND ' . self::NATUREZA_AVALIADA
-            . " WHERE i.qtde > 0 AND i.vl_unit > 0 AND c.pd IS NOT NULL AND c.pd <> '' GROUP BY c.contratacao, c.raiz, c.pd, c.d HAVING valor > 0");
+            . " WHERE i.qtde > 0 AND i.vl_unit > 0 AND c.pd IS NOT NULL AND c.pd <> '' GROUP BY c.contratacao, c.raiz, c.pd, c.d, c.total HAVING valor > 0");
     }
 
     /**
@@ -549,7 +557,7 @@ final class Leitura
             $socio[(string)$x['raiz']] ??= $x;
         }
         return ['universo' => $universo, 'riscos' => Empresas::riscosEmCache()['itens'], 'serie' => Empresas::inexigibilidadesEmSerie(), 'fora' => Empresas::foraDoRamoLista(false, true),
-            'preco' => Empresas::precosUnidadeLista(false, true), 'sem_fins' => $semFins, 'porte' => $porte, 'siga_pncp' => self::cruzarSigaPncp($siga, $pncp),
+            'preco' => Empresas::precosUnidadeLista(false, true), 'sem_fins' => $semFins, 'porte' => $porte, 'siga_pncp' => self::cruzarSigaPncp($siga, $pncp, $diario),
             'diario_siga' => self::cruzarDiarioSiga($siga, $diario), 'socio' => array_values($socio), 'emergencia' => $emergencia];
     }
 

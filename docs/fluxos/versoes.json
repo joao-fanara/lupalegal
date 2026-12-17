@@ -506,6 +506,69 @@
      "proposta_unica": 5
     }
    }
+  },
+  {
+   "versao": "regras-fp-22",
+   "data": "2026-12-17",
+   "commit": null,
+   "origem": [
+    "calibragem"
+   ],
+   "referencias": [],
+   "fatores": [],
+   "mudanca": "Consorcio nao e rede, eventos climaticos nao e evento, quantidade 1 fora da mediana, SIGA x PNCP com o total e o Diario",
+   "medicao": null,
+   "retrato": null,
+   "pesos": {
+    "empresa": {
+     "sancao_vigente": 30,
+     "condenada_lei_12846": 25,
+     "sancao_outro_ente": 15,
+     "sancao_anterior": 10,
+     "socio_sancionado": 20,
+     "sucede_sancionada": 30,
+     "sucessao": 0,
+     "servidor_mesmo": 25,
+     "servidor": 12,
+     "ex_servidor": 0,
+     "socio_mesmo_orgao": 15,
+     "contato_mesmo_orgao": 8,
+     "recem_aberta": 12,
+     "capital_irrisorio": 10,
+     "concorrente_ligado_dono": 25,
+     "concorrente_ligado_contato": 10,
+     "situacao": 15,
+     "cnpj_divergente": 0,
+     "valor_alto": 0,
+     "valor_medio": 0,
+     "fracionamento": 20,
+     "concentracao": 10,
+     "escalada": 10,
+     "heterogeneo": 8,
+     "dispensa_em_serie": 20
+    },
+    "contrato": {
+     "sancionada_na_assinatura": 50,
+     "empresa_alto": 0,
+     "empresa_medio": 0,
+     "emergencial_irregular": 25,
+     "emergencial": 15,
+     "contratacao_direta": 8,
+     "aditivo_apos_fim": 15,
+     "pago_acima": 15,
+     "vigencia_longa": 8,
+     "muitos_aditivos": 8,
+     "prorrogacoes_curtas": 10,
+     "rescindido": 0,
+     "valor_alto": 0,
+     "valor_medio": 0,
+     "prazo_curto": 15,
+     "dispensa_em_serie": 25,
+     "concorrente_ligado_dono": 25,
+     "concorrente_ligado_contato": 10,
+     "proposta_unica": 5
+    }
+   }
   }
  ]
 }

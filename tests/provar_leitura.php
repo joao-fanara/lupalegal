@@ -104,6 +104,19 @@ $pncp = [['raiz' => '22222222', 'pd' => '2600010001', 'valor' => 2500000.0, 'ass
 $sp = Leitura::cruzarSigaPncp($siga, $pncp);
 $checa('SIGA contra PNCP: só a diferença de 25% diverge; data é a assinatura', [count($sp), $sp[0]['raiz'] ?? null, $sp[0]['data'] ?? null] === [1, '22222222', '2026-01-12']);
 $checa('SIGA contra PNCP: casamento ambíguo (dois contratos no PNCP) fica de fora', Leitura::cruzarSigaPncp($siga, array_merge($pncp, [$pncp[0]])) === []);
+// regras-fp-22: SIGA x PNCP só diverge quando nenhum valor do SIGA bate (itens, total) nem o extrato do Diário.
+$comTotal = static fn (float $t): array => [array_merge($siga[0], ['total' => $t])];
+$checa('SIGA contra PNCP: o total do SIGA bate com o PNCP, sem achado', Leitura::cruzarSigaPncp($comTotal(2500000.0), $pncp) === []);
+$checa('SIGA contra PNCP: total zero ou ausente conta como divergente', [count(Leitura::cruzarSigaPncp($comTotal(0.0), $pncp)), count(Leitura::cruzarSigaPncp($siga, $pncp))] === [1, 1]);
+$extrato = static fn (string $v): array => [['raiz' => '22222222', 'ato_id' => 'x0', 'valor' => $v, 'processo' => '26-0001/0001']];
+$checa('SIGA contra PNCP: o extrato do Diário bate com o PNCP, sem achado; extrato de outro valor ou de outra raiz não salva',
+    [Leitura::cruzarSigaPncp($comTotal(9000000.0), $pncp, $extrato('R$ 2.500.000,00')), count(Leitura::cruzarSigaPncp($comTotal(9000000.0), $pncp, $extrato('R$ 3.000.000,00'))),
+        count(Leitura::cruzarSigaPncp($comTotal(9000000.0), $pncp, [['raiz' => '99999999'] + $extrato('R$ 2.500.000,00')[0]]))] === [[], 1, 1]);
+$nada = Leitura::cruzarSigaPncp($comTotal(3000000.0), $pncp);
+$fato = Leitura::montar(['siga_pncp' => $nada]);
+$fato = json_encode($fato, JSON_UNESCAPED_UNICODE);
+$checa('SIGA contra PNCP: nenhum bate, o achado cita os dois valores do SIGA e a menor diferença', str_contains($fato, 'R$ 2.000.000,00') && str_contains($fato, 'valor total do contrato no SIGA é R$ 3.000.000,00')
+    && str_contains($fato, 'diferença de R$ 500.000,00'));
 $ds = Leitura::cruzarDiarioSiga($siga, [['raiz' => '22222222', 'ato_id' => 'x1', 'valor' => 'R$ 3.000.000,00 (três milhões)', 'processo' => '26-0001/0001', 'data' => '2026-01-15']]);
 $checa('Diário contra SIGA: processo comparado em dígitos, primeiro R$ do extrato, diferença achada', [count($ds), $ds[0]['outro'] ?? null] === [1, 3000000.0]);
 $cont = Leitura::montar(['porte' => ['44444444' => ['01', Empresas::capacidadeEconomica(10000.0, '01', [2025 => 9000000.0])], '55555555' => ['05', Empresas::capacidadeEconomica(10000.0, '05', [2025 => 9000000.0])]],
