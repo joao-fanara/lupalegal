@@ -9,13 +9,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.doerj_ceis import (CeisErro, EMPRESAS_DOSSIE, cnpj_valido, formata_cnpj,
+from tools.doerj_ceis import (CeisErro, cnpj_valido, formata_cnpj,
                               ler_chave, normaliza, so_digitos)
 
 
 class CnpjTest(unittest.TestCase):
-    def test_valida_cnpj_das_17(self):
-        for cnpj in EMPRESAS_DOSSIE:
+    def test_valida_cnpj(self):
+        for cnpj in ("90.000.009/0001-95", "90.000.012/0001-09", "11.222.333/0001-81"):
             with self.subTest(cnpj=cnpj):
                 self.assertTrue(cnpj_valido(cnpj))
 

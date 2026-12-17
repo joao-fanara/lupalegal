@@ -57,3 +57,6 @@ id_ed25519*
 
 # Relatórios do método de leitura de casos (gerados no cron; ficam no servidor).
 /app/dados/relatorios/
+
+# Estudos de caso com nome de empresa: ficam só no computador do mantenedor e no servidor, nunca no repositório público.
+/docs/indicios/casos/

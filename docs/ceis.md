@@ -26,7 +26,6 @@ CEIS_API_KEY=...
 ## Como usar
 
 ```
-python tools/doerj_ceis.py --empresas-do-dossie
 python tools/doerj_ceis.py --cnpj 90.000.009/0001-95 90.000.012/0001-09
 python tools/doerj_ceis.py --arquivo dados/cnpjs.txt --saida dados/ceis
 ```
@@ -57,5 +56,5 @@ quantos CNPJs foram consultados e quais voltaram com sanção.
 
 ## Consulta de 30/11/2026
 
-As 17 empresas do SEI-000000/000000/2026 foram consultadas nas duas bases e **nenhuma
-consta**. O resultado está em `dados/ceis/` e alimenta a seção de sanções do dossiê.
+A lista de empresas de um processo foi consultada nas duas bases com `--arquivo`. A lista e o resultado ficam fora do
+repositório, em `dados/` (ignorado pelo git).

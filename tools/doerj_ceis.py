@@ -2,7 +2,6 @@
 
     python tools/doerj_ceis.py --cnpj 90.000.009/0001-95 90.000.012/0001-09
     python tools/doerj_ceis.py --arquivo dados/cnpjs-do-processo.txt --saida dados/ceis
-    python tools/doerj_ceis.py --empresas-do-dossie          # lista embutida das 17 do SEI-000000/000000/2026
 
 Fonte: API do Portal da Transparência (CGU), verificada em 30/11/2026.
     GET https://api.portaldatransparencia.gov.br/api-de-dados/ceis?codigoSancionado=<CNPJ>&pagina=N
@@ -28,28 +27,6 @@ from pathlib import Path
 
 API = "https://api.portaldatransparencia.gov.br/api-de-dados"
 RAIZ = Path(__file__).resolve().parent.parent
-
-# as 17 do processo SEI-000000/000000/2026 (14 do ofício + 3 de segundo nível com contrato)
-EMPRESAS_DOSSIE = {
-    "90.000.001/0001-29": "EMPRESA EXEMPLO 01",
-    "90.000.002/0001-73": "EMPRESA EXEMPLO 02",
-    "90.000.003/0001-18": "EMPRESA EXEMPLO 03",
-    "90.000.004/0001-62": "EMPRESA EXEMPLO 04",
-    "90.000.005/0001-07": "EMPRESA EXEMPLO 05",
-    "90.000.006/0001-51": "EMPRESA EXEMPLO 06",
-    "90.000.007/0001-04": "EMPRESA EXEMPLO 07",
-    "90.000.008/0001-40": "EMPRESA EXEMPLO 08",
-    "90.000.009/0001-95": "EMPRESA EXEMPLO 09",
-    "90.000.010/0001-10": "EMPRESA EXEMPLO 10",
-    "90.000.011/0001-64": "EMPRESA EXEMPLO 11",
-    "90.000.012/0001-09": "EMPRESA EXEMPLO 12",
-    "90.000.013/0001-53": "EMPRESA EXEMPLO 13",
-    "90.000.014/0001-06": "EMPRESA EXEMPLO 14",
-    "90.000.015/0001-42": "EMPRESA EXEMPLO 15",
-    "90.000.016/0001-97": "EMPRESA EXEMPLO 16",
-    "90.000.017/0001-31": "EMPRESA EXEMPLO 17",
-}
-
 
 class CeisErro(RuntimeError):
     """Falha de acesso ou de formato. Nunca deve ser lida como 'sem sanção'."""
@@ -173,15 +150,12 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="CEIS/CNEP (CGU): sanções federais por CNPJ.")
     p.add_argument("--cnpj", nargs="*", default=[], help="CNPJs a consultar")
     p.add_argument("--arquivo", help="arquivo com um CNPJ por linha")
-    p.add_argument("--empresas-do-dossie", action="store_true", help="as 17 do SEI-000000/000000/2026")
     p.add_argument("--bases", default="ceis,cnep", help="ceis, cnep ou ambos (padrão)")
     p.add_argument("--saida", default="dados/ceis", help="pasta de saída (padrão dados/ceis)")
     p.add_argument("--pausa", type=float, default=0.8, help="segundos entre requisições")
     args = p.parse_args(argv)
 
     alvos: dict[str, str] = {}
-    if args.empresas_do_dossie:
-        alvos.update(EMPRESAS_DOSSIE)
     for c in args.cnpj:
         alvos[formata_cnpj(c)] = ""
     if args.arquivo:
@@ -190,7 +164,7 @@ def main(argv=None) -> int:
             if len(d) == 14:
                 alvos[formata_cnpj(d)] = ""
     if not alvos:
-        p.error("informe --cnpj, --arquivo ou --empresas-do-dossie")
+        p.error("informe --cnpj ou --arquivo")
 
     invalidos = [c for c in alvos if not cnpj_valido(c)]
     if invalidos:
