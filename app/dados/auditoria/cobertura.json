@@ -589,7 +589,7 @@
    "apresentacao": "razão social para mostrar no lugar da raiz do CNPJ"
   },
   "Dossies::ler": {
-   "apresentacao": "lê o texto do dossiê (revisado por pessoa) de um diretório do servidor e o converte de Markdown; o slug só vale se o arquivo existe na lista, sem caminho do usuário; não decide nada"
+   "apresentacao": "lê o texto do dossiê (escrito com IA, ainda não revisado por pessoa) de um diretório do servidor e o converte de Markdown; o slug só vale se o arquivo existe na lista, sem caminho do usuário; não decide nada"
   },
   "Dossies::listar": {
    "apresentacao": "lista os dossiês do diretório do servidor com título e data; não decide nada"

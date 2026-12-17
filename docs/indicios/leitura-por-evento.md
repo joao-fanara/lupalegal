@@ -79,7 +79,7 @@ estimativa. Na leitura, ela não entra.
 2. **Alertas:** lista "Eventos com padrão", vigentes e encerrados separados como na leitura por empresa.
 3. **Ficha da empresa e página do órgão:** "Contratos em eventos do catálogo", com link para cada evento.
 4. **Relatório semanal:** eventos que viraram padrão, candidatos a evento e edições novas de eventos já no catálogo.
-5. **Dossiês** (`/painel/dossies`): lista e leitura dos dossiês guardados no servidor, fora do git (os estudos de caso nominais não vão ao repositório público), em HTML do servidor. Os dossiês são texto revisado por pessoa, não achado automático. O topo da página diz isso, com a
+5. **Dossiês** (`/painel/dossies`): lista e leitura dos dossiês guardados no servidor, fora do git (os estudos de caso nominais não vão ao repositório público), em HTML do servidor. Os dossiês são texto escrito com IA a partir dos dados do Lupa, ainda não revisado por pessoa. O topo da página diz isso, com a
    data de cada dossiê. Os links do dossiê para empresa, órgão e evento levam às páginas do painel.
 
 Tudo em HTML do servidor, acessível e sem JS obrigatório, como o resto do painel.

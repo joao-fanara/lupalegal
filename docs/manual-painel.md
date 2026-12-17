@@ -273,7 +273,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Tomada de contas | `/painel/tomada-de-contas` | O que o Diário publicou sobre tomadas de contas (instauração, especial, comissão, revogação, avisos), com classificação automática, trecho da menção e link para a publicação |
 | Alertas de contratação | `/painel/inexigibilidade-em-serie` | Listas de contexto, fora do score: quais empresas várias unidades contrataram por inexigibilidade em até 180 dias, somando R$ 5 milhões ou mais, e quais têm R$ 1 milhão ou mais em contratos de uma atividade que só consta entre os CNAEs secundários, além do preço por unidade (Capítulo 29) |
 | Evento | `/painel/evento/{id}` | Como foi cada edição de um evento do catálogo: quantas unidades compraram, por qual modalidade, a que preço unitário e de quais fornecedores, com os documentos a pedir (Capítulo 30.7) |
-| Dossiês | `/painel/dossies` e `/painel/dossies/{slug}` | Os estudos de caso escritos e revisados por pessoa, guardados no servidor fora do repositório, com a data dos dados (Capítulo 30.8) |
+| Dossiês | `/painel/dossies` e `/painel/dossies/{slug}` | Os estudos de caso escritos com IA a partir dos dados do Lupa, ainda não revisados por pessoa, guardados no servidor fora do repositório, com a data dos dados (Capítulo 30.8) |
 | Relatórios | `/painel/relatorios` | Os relatórios semanal e mensal do método de leitura de casos, um por período, com o JSON de cada um; a ficha da empresa traz a "Leitura do caso" e a página de Alertas de contratação lista os casos com padrão (Capítulo 30) |
 | Consulta à IA | `/painel/consulta-ia` | O pacote de evidência pseudonimizado para pedir apoio a uma ferramenta de IA (Capítulo 16) |
 | Como funciona | `/painel/como-funciona` | Os pesos, os cortes de risco e o glossário, lidos do próprio código |
@@ -3333,7 +3333,7 @@ Um benefício fiscal pode ser normal e legítimo: a empresa investe, gera empreg
 | Palavra | O que quer dizer |
 | --- | --- |
 | Benefício fiscal | Redução ou eliminação de um tributo prevista em lei ou norma |
-| Dossiê | Estudo de caso escrito e revisado por pessoa, guardado no servidor fora do repositório; não é achado automático | 30.8 |
+| Dossiê | Estudo de caso escrito com IA a partir dos dados do Lupa, ainda não revisado por pessoa, guardado no servidor fora do repositório | 30.8 |
 | Edição (de evento) | O ano em que o contrato do evento foi assinado; a leitura por evento compara as edições | 30.7 |
 | Evento (do catálogo) | Entrada confirmada por pessoa, com nome e apelidos, em que os contratos que o citam são lidos em conjunto | 30.7 |
 | Incentivo fiscal | Tratamento tributário especial que pode vir com contrapartidas, como investimento e geração de empregos |
@@ -3632,7 +3632,7 @@ Um detalhe importante: **quem diz qual é o evento é uma pessoa**. O sistema s�
 
 ### 30.8 Dossiês
 
-Os **dossiês** (`/painel/dossies` e `/painel/dossies/{slug}`) são estudos de caso escritos e revisados por pessoa, guardados no servidor **fora do repositório público** (diretório configurado em `dossies_dir`; um arquivo `.md` por dossiê). **Não são achado automático**: o topo de cada página diz isso e mostra a data dos dados em que o texto se apoia (a linha "Dados de produção ... em dd/mm/aaaa" do próprio dossiê, ou, sem ela, a data do arquivo). Os trechos "raiz NNNNNNNN" viram link para a ficha da empresa, e os links do texto para órgão e evento levam às páginas do painel. Sem diretório ou sem arquivos, a página diz que não há dossiê, sem erro.
+Os **dossiês** (`/painel/dossies` e `/painel/dossies/{slug}`) são estudos de caso escritos com IA a partir dos dados do Lupa e **ainda não revisados por pessoa**, guardados no servidor **fora do repositório público** (diretório configurado em `dossies_dir`; um arquivo `.md` por dossiê). Podem conter erro: o topo de cada página diz isso e mostra a data dos dados em que o texto se apoia (a linha "Dados de produção ... em dd/mm/aaaa" do próprio dossiê, ou, sem ela, a data do arquivo). Os trechos "raiz NNNNNNNN" viram link para a ficha da empresa, e os links do texto para órgão e evento levam às páginas do painel. Sem diretório ou sem arquivos, a página diz que não há dossiê, sem erro.
 
 ## 31. Caminhos de verificação: o que conferir depois de um benefício
 
