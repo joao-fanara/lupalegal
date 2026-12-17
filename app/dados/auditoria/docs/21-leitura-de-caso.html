@@ -13,6 +13,9 @@
 <li>
 <p><strong>Leitura por órgão.</strong> A mesma passada sobre as unidades do SIGA: universo de R$ 10 milhões em contratos com fornecedor privado nos últimos 24 meses [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-06">LEI-06</a>], pista pelos 10% de unidades mais altas [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-07">LEI-07</a>], finalidade pela categoria de objeto atípica [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-08">LEI-08</a>], padrão em 3 das 4 famílias [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-09">LEI-09</a>] e <code>padrao_desde</code> pela reconstrução trimestral desde 2021 [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-10">LEI-10</a>]. Código: <code>Leitura::orgaoAvaliar</code>, <code>orgaoDiario</code>, <code>orgaoReconstruir</code>; tela: seção "Leitura do órgão" de <code>/painel/orgao/&lt;chave&gt;</code> e "Órgãos com padrão" dos alertas.</p>
 </li>
+<li>
+<p><strong>Leitura por evento.</strong> Terceira passada, em <code>app/Eventos.php</code>: o contrato do SIGA entra no evento do catálogo (<code>app/dados/eventos.json</code>) pelo apelido como palavra inteira no objeto normalizado [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-11">LEI-11</a>]; o corte dos 10% só vale com 30 edições no catálogo, antes disso tudo é anotação [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-12">LEI-12</a>]; o preço unitário só existe quando o objeto traz a quantidade [<a class="regra-id" href="/painel/auditoria?doc=catalogo#LEI-13">LEI-13</a>]. Telas: <code>/painel/evento/&lt;id&gt;</code>, a seção "Eventos" dos alertas e, fora do código de decisão, <code>/painel/dossies</code> e <code>/painel/dossies/&lt;slug&gt;</code>, que só mostram textos revisados por pessoa guardados fora do git.</p>
+</li>
 </ol>
 <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
 <thead>
@@ -25,7 +28,7 @@
 <tbody>
 <tr>
 <td>depois do <code>aquecer_interno.php</code>, cada um num processo</td>
-<td><code>php tools/aquecer_alertas.php inexigibilidade</code>, <code>fora-do-ramo</code>, <code>preco-unidade</code>, <code>leitura</code>, <code>orgaos</code></td>
+<td><code>php tools/aquecer_alertas.php inexigibilidade</code>, <code>fora-do-ramo</code>, <code>preco-unidade</code>, <code>leitura</code>, <code>orgaos</code>, <code>eventos</code></td>
 <td>caches das listas e da base da leitura</td>
 </tr>
 <tr>

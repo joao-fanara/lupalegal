@@ -537,6 +537,33 @@
    "regras": [
     "TDC-03"
    ]
+  },
+  "Eventos::caso": {
+   "regras": [
+    "LEI-11",
+    "LEI-12",
+    "LEI-13"
+   ]
+  },
+  "Eventos::lista": {
+   "regras": [
+    "LEI-12"
+   ]
+  },
+  "Eventos::doFornecedor": {
+   "apresentacao": "agrupa por evento os contratos do fornecedor que já casaram com o catálogo (LEI-11); não decide pista nem padrão"
+  },
+  "Eventos::minutaLai": {
+   "apresentacao": "monta o texto da minuta de LAI com os fatos e documentos que a leitura já decidiu"
+  },
+  "Leitura::orgaoNomes": {
+   "apresentacao": "razão social para mostrar no lugar da raiz do CNPJ"
+  },
+  "Dossies::ler": {
+   "apresentacao": "lê o texto do dossiê (revisado por pessoa) de um diretório do servidor e o converte de Markdown; o slug só vale se o arquivo existe na lista, sem caminho do usuário; não decide nada"
+  },
+  "Dossies::listar": {
+   "apresentacao": "lista os dossiês do diretório do servidor com título e data; não decide nada"
   }
  },
  "funcoes_das_telas": {

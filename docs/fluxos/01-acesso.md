@@ -90,6 +90,8 @@ flowchart TD
 | `/painel/contrato` | `contrato.php` | um contrato da fila, pela `chave` ([04](04-score-contrato.md), [09](09-pncp.md)) |
 | `/painel/orgaos` | `orgaos.php` | exposição das pastas ([06](06-orgaos.md)) |
 | `/painel/orgao/` + slug | `orgao.php` | uma pasta ([06](06-orgaos.md)) |
+| `/painel/evento/` + id | `evento.php` | uma edição por vez de um evento do catálogo ([21](21-leitura-de-caso.md)) |
+| `/painel/dossies` e `/painel/dossies/` + slug | `dossies.php` | dossiês de um diretório do servidor, fora do git ([21](21-leitura-de-caso.md)) |
 | `/painel/prazos` | `prazos.php` | sala de situação dos prazos ([07](07-prazos.md)) |
 | `/painel/sancionados` | `sancionados.php` | fornecedores com sanção federal vigente ([08](08-sancionados.md)) |
 | `/painel/pncp` | `pncp.php` | prazo de publicação no PNCP ([09](09-pncp.md)) |
