@@ -222,8 +222,8 @@
     },
     {
      "path": "public/painel/index.php",
-     "line": 181,
-     "end_line": 224,
+     "line": 182,
+     "end_line": 227,
      "label": "POST"
     }
    ],
@@ -267,20 +267,20 @@
    "sources": [
     {
      "path": "public/interno/index.php",
-     "line": 44,
-     "end_line": 56,
+     "line": 45,
+     "end_line": 57,
      "label": "senha do cPanel"
     },
     {
      "path": "public/interno/index.php",
-     "line": 109,
-     "end_line": 130,
+     "line": 111,
+     "end_line": 132,
      "label": "links do painel"
     },
     {
      "path": "public/interno/index.php",
-     "line": 131,
-     "end_line": 167,
+     "line": 133,
+     "end_line": 169,
      "label": "revisões"
     }
    ],

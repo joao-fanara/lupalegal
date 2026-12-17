@@ -9,6 +9,8 @@
 declare(strict_types=1);
 require_once __DIR__ . '/_pecas.php';
 require_once __DIR__ . '/_preco_medicamento.php';
+require_once __DIR__ . '/_caminhos.php';
+require_once dirname(__DIR__, 2) . '/BeneficiosFiscais.php';
 $chave = is_string($_GET['chave'] ?? null) ? trim($_GET['chave']) : '';
 $c = null;
 foreach (Empresas::riscosContratosEmCache()['itens'] as $i) {
@@ -172,6 +174,14 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
   </div>
   <p class="apoio">Use este roteiro para transformar o sinal em uma solicitação de documentos. O roteiro não substitui a análise dos autos.</p>
   <?= pn_minutas('contrato', (string) $c['chave'], false) ?>
+  <?php
+  $beneficiosContrato = BeneficiosFiscais::daEmpresa((string) $c['raiz']);
+  if ($beneficiosContrato['sefaz'] || $beneficiosContrato['cppde']) {
+      $caminhosContrato = CaminhosBeneficios::doContrato($c, $beneficiosContrato);
+      echo pn_caminhos_rail('k-caminhos', 'Caminhos de verificação a partir do benefício', $caminhosContrato, (string) $csrf,
+          'contrato', (string) $c['chave'], 'Contrato ' . $c['tipo'] . ' ' . $c['numero'] . ' — ' . $c['empresa']);
+  }
+  ?>
   <section class="painel" aria-labelledby="k-nao"><h2 id="k-nao">O que esta ficha não mostra</h2>
     <p class="apoio"><?= e(pn_texto_nao_mostra()) ?></p>
     <p><strong>Para a triagem:</strong> nenhum indício nesta ficha significa que nada apareceu nas bases públicas consultadas para este contrato. A conferência ainda depende dos autos, da edição oficial e do processo correspondente. Passos comuns: abrir o processo no SEI; conferir a publicação no Diário; comparar o instrumento assinado com o extrato.</p>
@@ -182,4 +192,5 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
 <?php
 $conteudo = ob_get_clean();
 $titulo = ucfirst((string) $c['tipo']) . ' ' . $c['numero'];
+$scripts = ['/assets/js/caminhos.js'];
 require __DIR__ . '/_layout.php';

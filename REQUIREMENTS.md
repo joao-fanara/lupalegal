@@ -11,9 +11,47 @@ Contrato e critérios por fonte em [Fontes da CGE-RJ](docs/fontes-cge-rj.md). De
   localizado e com contrato estadual, sem dupla contagem e sem carregar partido ou raça/cor. Depois, lista PJ da PGE-RJ.
 - **RF-CGE-3 · média, pendente.** PGFN, leniência, PEP, CEPIM e inidôneos do TCU como contexto rastreável na ficha.
   CEPIM só para entidades sem fins lucrativos e fora do score. Separar ausência de registro, falha e falta de cobertura.
+- **RF-CGE-4 · alta, pendente (17/12, a partir da seção 5.3 do artigo).** Precisão medida por fator. Hoje
+  `risco_revisao` (044) só guarda a marcação negativa, e sem os acertos não há denominador. A revisão passa a ter três
+  estados: confirmado, rejeitado e inconclusivo (falta documento para conferir, não conta contra a regra), com a
+  versão da regra que vigorava. Amostra aleatória com semente fixa, independente da ordem da fila, para a conferência.
+  O painel mostra a precisão por fator e por versão, com n e intervalo. Precisão medida é condição para rever pesos
+  (RNF-CGE); a marcação de falso positivo continua tirando o fator do score daquele alvo, e nada é apagado.
+- **RF-CGE-5 · média, pendente (17/12, a partir da seção 5.3 do artigo).** Boletim diário dos contratos SIGA novos, no
+  painel, só com regras fixas e sem IA: concentração do valor do dia em um único fornecedor; mesmo fornecedor e mesmo
+  órgão várias vezes no mesmo dia; preço acima da mediana do Estado só depois de conferir a unidade de fornecimento
+  (falso positivo relatado pela CGE). Um boletim por dia, com histórico; execução que falha não apaga o anterior.
+  Sem envio por e-mail (decisão de 16/12). Fato novo separado de reaparição e de simples recarga, para evitar fadiga.
 - **RNF-CGE · alta, obrigatório na implementação.** Preservar privacidade, corte histórico, revisão humana e última
   carga íntegra. Testar que contexto não altera fila ou score. Nenhum peso novo decidido. Exigir testes, medição,
   conferência do topo em produção, aprovação e manual atualizado antes de ativar mudança de pontuação.
+
+## Caminhos de verificação de benefícios fiscais — 15/12/2026
+
+O painel já mostra os benefícios fiscais e incentivos, mas quem usa nem sempre sabe qual pergunta fazer
+depois. Esta entrega acrescenta **caminhos de verificação**: uma biblioteca de trilhas e cartões
+contextuais que mostram um fato do registro, uma pergunta, onde olhar, o que conferir e o que aquilo
+não prova. O painel oferece método e fontes; não afirma ilícito, não classifica risco e não cria fator
+de score.
+
+| Id | Prio | Requisito | Aceite | Status |
+|---|---|---|---|---|
+| RF-CAM-1 | P0 | Criar `/painel/caminhos`, com sessão válida, com a biblioteca das trilhas de verificação ligadas a benefícios fiscais e incentivos. Cada trilha traz o que comparar, o que conferir, as fontes e o que não se pode concluir. | Rota exige sessão; a página mostra todas as trilhas catalogadas; teste HTTP e manual. | publicado em produção em 15/12/2026 |
+| RF-CAM-2 | P0 | A base `/painel/beneficios` oferece uma lista expansível de caminhos e um link para a biblioteca, sem transformar a lista em acusação. | Teste HTTP encontra a lista, o link e o aviso de contexto; a tela continua de leitura. | publicado em produção em 15/12/2026; lista expansível publicada em 15/12/2026 |
+| RF-CAM-3 | P0 | A ficha da empresa mostra, em "O que conferir agora?", cartões gerados a partir dos dados daquela raiz; a ficha do contrato mostra o caminho de benefício da empresa contratada. Cada cartão tem fato que o acionou, o que conferir, o que não prova, fonte e links. | Teste HTTP com dados fictícios encontra cartões nos dois lugares e nenhum texto de conclusão. | publicado em produção em 15/12/2026 |
+| RF-CAM-4 | P0 | As regras dos cartões são determinísticas: contrato ou licitação no período de fruição da SEFAZ, sanção no período, outra raiz ligada com benefício, evento societário próximo ao início do benefício ou ao primeiro contrato, e município da CPPDE diferente do município da matriz. Quando a fonte não tem vigência, o cartão não infere datas. | Teste unitário de cada regra com dados fictícios, incluindo ausência de datas e dado ambíguo. | publicado em produção em 15/12/2026 |
+| RF-CAM-5 | P0 | A lista de caminhos é acessível: cada trilha é um `details`/`summary`; sem JavaScript todas as linhas ficam abertas e legíveis; com JavaScript a lista vira um índice compacto, cada linha abre ao clique e a âncora reabre a trilha; foco visível, título com heading, e impressão com todas as trilhas abertas escondendo só o retorno e o roteiro. | Teste estático de HTML/CSS/JS e conferência com leitor de tela e teclado. | publicado em produção em 15/12/2026; ajustado e publicado em 15/12/2026 |
+| RF-CAM-6 | P0 | O bloco oferece um roteiro copiável e imprimível com os caminhos aplicáveis, as perguntas, os limites e as fontes; o botão de copiar usa o mecanismo progressivo existente e não aparece sem JavaScript. | Teste HTTP confere o texto e o botão; o roteiro não contém nome de pessoa nem CPF. | publicado em produção em 15/12/2026 |
+| RF-CAM-7 | P1 | Cada cartão ou trilha aceita retorno estruturado (ajudou / não se aplica / já sabia), sem texto livre, com CSRF e sessão. O retorno é gravado em `caminho_feedback` e pode ser consultado na área interna em `/interno/?p=retornos-caminhos`. | Teste HTTP: POST válido grava e volta com aviso; CSRF errado ou caminho inventado é recusado; página interna lista contagem e registros recentes. | publicado em produção em 15/12/2026 |
+| RF-CAM-8 | P0 | Atualizar manual, fluxos, auditoria, archify, instalador e CI: a nova rota aparece no manual; as regras aparecem em `docs/fluxos`; a cobertura classifica as novas chamadas; o manual sobe de versão e o HTML é regenerado; os testes cobrem termos proibidos, acessibilidade e ausência de efeito no score. | `tests/test_manual_painel.py`, `tests/test_fluxos.py`, `tests/provar_caminhos.php`, `tests/provar_painel_http.php`, `tools/auditoria_painel.py --verificar`, `tools/archify_painel.py --verificar` e CI verdes. | publicado em produção em 15/12/2026 |
+
+Critério de aceitação geral: `Empresas::PESOS`, `PESOS_CONTRATO`, fatores, limiares, perguntas, regras de
+casamento, score e a ficha pública `/empresas/...` ficam iguais. Os caminhos são contexto para conferência,
+não pontuação nem acusação. Cartões públicos não mostram nome de pessoa física nem CPF; a trilha de dados
+restritos só aparece na biblioteca como alerta de escopo e não é gerada automaticamente.
+
+Fora do escopo desta entrega: classificar condutas, gerar parecer jurídico, criar gabarito de ilícito,
+novo fator de score, ranking de suspeita, texto livre de retorno ou coleta de dados pessoais adicionais.
 
 ## Benefícios fiscais e incentivos de empresas (SEFAZ-RJ e CODIN) — 14/12/2026
 

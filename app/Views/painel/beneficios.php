@@ -7,6 +7,7 @@
  */
 declare(strict_types=1);
 require_once __DIR__ . '/_pecas.php';
+require_once __DIR__ . '/_caminhos.php';
 
 $f = BeneficiosFiscais::filtros($_GET);
 $d = BeneficiosFiscais::listar($f);
@@ -46,6 +47,9 @@ não traz CNPJ, então cada linha dela mostra como foi ligada à raiz do CNPJ.</
   </form>
   <p class="apoio"><?= e($rotulos[$base]) ?>: <?= number_format($d['total'], 0, ',', '.') ?> <?= $d['total'] === 1 ? 'registro' : 'registros' ?><?= $f['q'] !== '' ? ' encontrados para “' . e($f['q']) . '”' : '' ?>.</p>
 </section>
+
+<?php $caminhosBase = CaminhosBeneficios::paraBase(); ?>
+<?= pn_caminhos_rail('b-caminhos', 'Caminhos de verificação a partir desta base', $caminhosBase, (string) ($csrf ?? ''), 'base', '', 'Base de benefícios fiscais e incentivos') ?>
 
 <section class="painel" aria-labelledby="b-lista">
   <h2 id="b-lista"><?= e($rotulos[$base]) ?></h2>
@@ -102,4 +106,5 @@ não traz CNPJ, então cada linha dela mostra como foi ligada à raiz do CNPJ.</
 <?php
 $conteudo = ob_get_clean();
 $titulo = 'Benefícios fiscais e incentivos';
+$scripts = ['/assets/js/caminhos.js'];
 require __DIR__ . '/_layout.php';

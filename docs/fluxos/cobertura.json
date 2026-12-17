@@ -538,6 +538,36 @@
     "TDC-03"
    ]
   },
+  "CaminhosBeneficios::daEmpresa": {
+   "regras": [
+    "BEN-08"
+   ]
+  },
+  "CaminhosBeneficios::doContrato": {
+   "regras": [
+    "BEN-08"
+   ]
+  },
+  "CaminhosBeneficios::paraBase": {
+   "regras": [
+    "BEN-07"
+   ]
+  },
+  "CaminhosBeneficios::registrarFeedback": {
+   "regras": [
+    "BEN-10"
+   ]
+  },
+  "CaminhosBeneficios::textoRoteiro": {
+   "regras": [
+    "BEN-09"
+   ]
+  },
+  "CaminhosBeneficios::trilhas": {
+   "regras": [
+    "BEN-07"
+   ]
+  },
   "Eventos::caso": {
    "regras": [
     "LEI-11",
@@ -954,6 +984,23 @@
   },
   "pn_volta": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  },
+  "pn_caminho_card": {
+   "regras": [
+    "BEN-07",
+    "BEN-10"
+   ]
+  },
+  "pn_caminhos_rail": {
+   "regras": [
+    "BEN-07",
+    "BEN-09"
+   ]
+  },
+  "pn_caminhos_biblioteca": {
+   "regras": [
+    "BEN-07"
+   ]
   }
  }
 }

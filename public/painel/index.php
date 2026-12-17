@@ -21,6 +21,7 @@ require RAIZ . '/app/Interno.php';
 require RAIZ . '/app/Contratacoes.php';
 require RAIZ . '/app/Empresas.php';
 require RAIZ . '/app/BeneficiosFiscais.php';
+require RAIZ . '/app/CaminhosBeneficios.php';
 require RAIZ . '/app/Mapa.php';
 require RAIZ . '/app/PainelAcesso.php';
 require RAIZ . '/app/PncpPublicacao.php';
@@ -193,13 +194,15 @@ try {
             ver('painel/contrato', ['acesso' => $acesso, 'csrf' => $csrf, 'caminho' => $caminho]);
             exit;
         }
-        if (!in_array($acao, ['duvida', 'parecer_ia'], true)) {
+        if (!in_array($acao, ['duvida', 'parecer_ia', 'caminho_feedback'], true)) {
             http_response_code(403);
             exit('Este link não permite essa ação.');
         }
         $autor = PainelAcesso::autor($acesso);   // nunca um campo do formulário
         try {
-            if ($acao === 'duvida') {
+            if ($acao === 'caminho_feedback') {
+                CaminhosBeneficios::registrarFeedback($campo('caminho'), $campo('alvo'), $campo('chave'), $campo('resposta'), (int) $acesso['id']);
+            } elseif ($acao === 'duvida') {
                 Empresas::marcarDuvida($campo('alvo'), $campo('chave'), $campo('fator'), $campo('motivo'), $autor);
             } else {
                 Empresas::guardarParecer($campo('alvo'), $campo('chave'), $campo('fator'), $campo('ferramenta'), $campo('parecer'), $autor, $campo('motivo'));
@@ -316,6 +319,8 @@ try {
         ver('painel/tcerj', $dados);
     } elseif ($caminho === '/painel/beneficios') {
         ver('painel/beneficios', $dados);
+    } elseif ($caminho === '/painel/caminhos') {
+        ver('painel/caminhos', $dados);
     } elseif ($caminho === '/painel/manual') {
         ver('painel/manual', $dados);
     } elseif ($caminho === '/painel/consulta-ia') {

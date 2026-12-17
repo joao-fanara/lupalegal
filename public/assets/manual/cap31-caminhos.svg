@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="titulo-desc">
+  <title id="titulo-desc">Caminhos de verificação: o benefício leva a perguntas, não a uma conclusão</title>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1b8b80"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="520" fill="#ffffff"/>
+  <text x="50" y="44" fill="#17323a" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="28" font-weight="700">Caminhos de verificação</text>
+  <text x="50" y="76" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19">Exemplo fictício: a mesma empresa aparece no benefício e em contratos do período</text>
+
+  <rect x="50" y="110" width="235" height="350" rx="16" fill="#f2f7f6" stroke="#d3dfde" stroke-width="2"/>
+  <text x="75" y="150" fill="#17323a" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700">Benefício</text>
+  <text x="75" y="190" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19">SEFAZ-RJ / BEFIS</text>
+  <text x="75" y="230" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19">Início 01/2025</text>
+  <text x="75" y="270" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19">Fim 12/2025</text>
+  <text x="75" y="310" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19">Norma e processo</text>
+  <text x="75" y="390" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18">A base diz que o</text>
+  <text x="75" y="414" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18">benefício existe.</text>
+
+  <line x1="285" y1="285" x2="330" y2="285" stroke="#1b8b80" stroke-width="4" marker-end="url(#seta)"/>
+
+  <rect x="335" y="110" width="500" height="350" rx="16" fill="#ffffff" stroke="#d3dfde" stroke-width="2"/>
+  <text x="360" y="150" fill="#17323a" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700">Caminhos de verificação</text>
+
+  <rect x="360" y="170" width="450" height="70" rx="10" fill="#f2f7f6" stroke="#a8d8d2" stroke-width="2"/>
+  <circle cx="387" cy="205" r="17" fill="#17323a"/>
+  <text x="387" y="212" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700">1</text>
+  <text x="420" y="200" fill="#17323a" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700">Benefício e contrato</text>
+  <text x="420" y="225" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18">Compare as datas e o objeto.</text>
+
+  <rect x="360" y="250" width="450" height="70" rx="10" fill="#f2f7f6" stroke="#a8d8d2" stroke-width="2"/>
+  <circle cx="387" cy="285" r="17" fill="#17323a"/>
+  <text x="387" y="292" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700">2</text>
+  <text x="420" y="280" fill="#17323a" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700">Benefício e sanção</text>
+  <text x="420" y="305" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18">Veja o alcance e as datas.</text>
+
+  <rect x="360" y="330" width="450" height="70" rx="10" fill="#f2f7f6" stroke="#a8d8d2" stroke-width="2"/>
+  <circle cx="387" cy="365" r="17" fill="#17323a"/>
+  <text x="387" y="372" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700">3</text>
+  <text x="420" y="360" fill="#17323a" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700">Outra raiz do grupo</text>
+  <text x="420" y="385" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18">Confira o vínculo e as fontes.</text>
+
+  <line x1="835" y1="285" x2="880" y2="285" stroke="#1b8b80" stroke-width="4" marker-end="url(#seta)"/>
+
+  <rect x="885" y="110" width="265" height="350" rx="16" fill="#f2f7f6" stroke="#d3dfde" stroke-width="2"/>
+  <text x="910" y="150" fill="#17323a" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="23" font-weight="700">Sua conferência</text>
+  <text x="910" y="190" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19">1. Abra a fonte</text>
+  <text x="910" y="225" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19">2. Compare as datas</text>
+  <text x="910" y="260" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19">3. Leia o processo</text>
+  <text x="910" y="310" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18">O cartão diz o que</text>
+  <text x="910" y="334" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18">ele não prova.</text>
+
+  <text x="50" y="497" fill="#17323a" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700">O painel não conclui. Ele mostra o caminho, as fontes e o que conferir.</text>
+  <text x="1110" y="497" text-anchor="end" fill="#4a646d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18">Exemplo fictício</text>
+</svg>

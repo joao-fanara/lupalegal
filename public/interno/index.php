@@ -31,6 +31,7 @@ require RAIZ . '/app/Pessoal.php';
 require RAIZ . '/app/Oficios.php';
 require RAIZ . '/app/Contratacoes.php';
 require RAIZ . '/app/Empresas.php';
+require RAIZ . '/app/CaminhosBeneficios.php';
 require RAIZ . '/app/PainelAcesso.php';
 
 $debug = (bool) config_valor('debug', false);
@@ -68,6 +69,7 @@ $paineis = [
     'riscos'    => 'Risco das contratadas',
     'contratos-risco' => 'Risco por contrato',
     'falsos-positivos' => 'Falsos positivos',
+    'retornos-caminhos' => 'Retornos dos caminhos',
     'links'     => 'Links do painel',
 ];
 // Painéis fora do menu: abrem pelo link do fator (Empresas::pacoteIa; o texto enviado à IA não tem nome de pessoa nem CPF).
@@ -82,7 +84,7 @@ if (!isset($paineis[$p]) && !isset($ocultos[$p])) {
     $p = 'cem-dias';
 }
 
-if (in_array($p, ['pessoal', 'riscos', 'contratos-risco', 'falsos-positivos', 'consulta-ia', 'links'], true)) {
+if (in_array($p, ['pessoal', 'riscos', 'contratos-risco', 'falsos-positivos', 'consulta-ia', 'retornos-caminhos', 'links'], true)) {
     // Sessão só aqui, e só para guardar o token CSRF das ações de revisão (pessoal) e de falso positivo (riscos).
     // Sem isto o PHP troca o Cache-Control da página por "no-store, no-cache, must-revalidate".
     session_cache_limiter('');
