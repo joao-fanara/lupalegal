@@ -784,9 +784,9 @@ try {
     $checa('evento: o relatório semanal traz o bloco Eventos (edições novas, candidatos com termo e exemplo, a nota do catálogo pequeno)',
         $evRel['status'] === 200 && str_contains($evRel['corpo'], '<h3>Eventos</h3>') && str_contains($evRel['corpo'], 'Edições novas de eventos do catálogo (1)') && str_contains($evRel['corpo'], 'href="/painel/evento/rio-innovation-week"')
         && str_contains($evRel['corpo'], 'Candidatos a evento (1)') && str_contains($evRel['corpo'], 'festival aurora') && str_contains($evRel['corpo'], 'Patrocínio do Festival Aurora') && str_contains($evRel['corpo'], 'o corte dos 10% mais altos só vale com 30 ou mais'));
-    $checa('dossiês: a lista mostra o dossiê com título, data e o aviso de texto revisado por pessoa; o dossiê abre com um h1, o aviso, a data e a raiz virando link; sem sessão 403',
-        $dsLista['status'] === 200 && str_contains($dsLista['corpo'], 'Texto revisado por pessoa, não achado automático') && str_contains($dsLista['corpo'], 'href="/painel/dossies/teste-um"') && str_contains($dsLista['corpo'], '10/12/2026')
-        && $dsUm['status'] === 200 && substr_count($dsUm['corpo'], '<h1') === 1 && str_contains($dsUm['corpo'], 'Dossiê de prova (fixture)') && str_contains($dsUm['corpo'], 'Texto revisado por pessoa, não achado automático')
+    $checa('dossiês: a lista mostra o dossiê com título, data e o aviso de texto escrito com IA e não revisado; o dossiê abre com um h1, o aviso, a data e a raiz virando link; sem sessão 403',
+        $dsLista['status'] === 200 && str_contains($dsLista['corpo'], 'ainda não revisado por pessoa') && !str_contains($dsLista['corpo'], 'Texto revisado por pessoa') && str_contains($dsLista['corpo'], 'href="/painel/dossies/teste-um"') && str_contains($dsLista['corpo'], '10/12/2026')
+        && $dsUm['status'] === 200 && substr_count($dsUm['corpo'], '<h1') === 1 && str_contains($dsUm['corpo'], 'Dossiê de prova (fixture)') && str_contains($dsUm['corpo'], 'Texto escrito com IA a partir dos dados do Lupa, ainda não revisado por pessoa')
         && str_contains($dsUm['corpo'], 'raiz <a href="/painel/empresa/78000041">78000041</a>') && str_contains($dsUm['corpo'], 'href="/painel/evento/rio-innovation-week"') && $dsSem['status'] === 403);
     $checa('dossiês: slug inválido ou sem arquivo dá 404; diretório ausente não quebra e diz que não há dossiê',
         $dsRuim['status'] === 404 && $dsNada['status'] === 404 && $dsVazio['status'] === 200 && str_contains($dsVazio['corpo'], 'Nenhum dossiê neste servidor'));

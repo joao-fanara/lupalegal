@@ -1,6 +1,6 @@
 <?php
 /**
- * Dossiês (RF-EVT-6): lista e leitura dos estudos de caso guardados no servidor, fora do git. Texto revisado por pessoa, não achado automático.
+ * Dossiês (RF-EVT-6): lista e leitura dos estudos de caso guardados no servidor, fora do git. Texto escrito com IA, ainda não revisado por pessoa.
  * Diretório ausente ou vazio: a página diz isso, sem erro. Slug fora do padrão ou sem arquivo: 404 do painel.
  * @var array $acesso
  * @var string|null $slug  slug do arquivo (de /painel/dossies/{slug}); null na lista
@@ -31,8 +31,8 @@ else:
     $lista = Dossies::listar();
 ?>
 <h1 class="titulo">Dossiês</h1>
-<div class="aviso" role="note"><p><strong>Texto revisado por pessoa, não achado automático.</strong> Os dossiês são estudos de caso guardados no servidor, fora do repositório público; cada um traz a data dos dados em que se apoia.
-  Indício para verificação, não acusação.</p></div>
+<div class="aviso" role="note"><p><strong>Texto escrito com IA a partir dos dados do Lupa, ainda não revisado por pessoa.</strong> Os dossiês são estudos de caso guardados no servidor, fora do repositório público; cada um traz a data dos dados em que se apoia.
+  Pode conter erro: confira cada afirmação nas páginas do painel e nos documentos de origem. Indício para verificação, não acusação.</p></div>
 <?php if (!$lista): ?>
 <p>Nenhum dossiê neste servidor. Os dossiês ficam num diretório do servidor fora do código (chave <code>dossies_dir</code> da configuração); o diretório não existe ou não tem arquivos <code>.md</code>.</p>
 <?php else: ?>

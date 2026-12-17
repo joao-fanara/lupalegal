@@ -3,13 +3,13 @@ declare(strict_types=1);
 
 /**
  * Dossiês do painel (RF-EVT-6): estudos de caso em Markdown, guardados num diretório do servidor FORA do repositório (`dossies_dir` na config; padrão
- * `$HOME/doerj-var/dossies`). Texto revisado por pessoa, não achado automático. O slug é o nome do arquivo (`^[a-z0-9-]+$`); nenhum caminho vem do usuário.
+ * `$HOME/doerj-var/dossies`). Texto escrito com IA a partir dos dados do Lupa, ainda não revisado por pessoa. O slug é o nome do arquivo (`^[a-z0-9-]+$`); nenhum caminho vem do usuário.
  * O Markdown é convertido aqui, em PHP (o conversor do manual do painel é Python e roda na geração, não no servidor): títulos, parágrafos, listas, tabelas,
  * citações, negrito, itálico, código e links. HTML do texto é escapado.
  */
 final class Dossies
 {
-    public const AVISO = 'Texto revisado por pessoa, não achado automático. Indício para verificação, não acusação; a data abaixo é a dos dados em que o texto se apoia.';
+    public const AVISO = 'Texto escrito com IA a partir dos dados do Lupa, ainda não revisado por pessoa. Pode conter erro. Indício para verificação, não acusação; a data abaixo é a dos dados em que o texto se apoia.';
 
     /** Diretório dos dossiês. */
     public static function dir(): string
