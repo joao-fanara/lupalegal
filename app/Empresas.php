@@ -1833,10 +1833,10 @@ final class Empresas
         try { $f(); $pdo->commit(); } catch (Throwable $e) { $pdo->rollBack(); throw $e; }
     }
 
-    /** Versão das regras gravada em `regra_versao` de toda linha nova de risco_revisao (071) e parte da versão do cache (versaoRiscos). */
+    /** Versão das regras gravada em `regra_versao` de toda linha nova de risco_revisao (072) e parte da versão do cache (versaoRiscos). */
     public const VERSAO_REGRAS = 'regras-fp-22';
 
-    /** Resultados de uma conferência humana nos documentos (071). Os dois MANTÊM o fator no score; só o falso positivo o tira. */
+    /** Resultados de uma conferência humana nos documentos (072). Os dois MANTÊM o fator no score; só o falso positivo o tira. */
     public const CONFERENCIAS = ['confirmado', 'inconclusivo'];
 
     /** Os valores de `decisao` e como se escrevem (CSV e telas). */
@@ -1905,7 +1905,7 @@ final class Empresas
     }
 
     /**
-     * Registra o resultado de uma conferência nos documentos (071): 'confirmado' (o fator se sustenta) ou 'inconclusivo' (falta documento;
+     * Registra o resultado de uma conferência nos documentos (072): 'confirmado' (o fator se sustenta) ou 'inconclusivo' (falta documento;
      * não conta contra a regra). Os dois mantêm o fator no score. $amostra: o identificador da amostra de onde veio (Empresas::novaAmostra),
      * ou null para marcação avulsa; só as de amostra entram na precisão estimada. Uma conferência ativa é revogada pela nova.
      * @return int o id da linha
@@ -2117,7 +2117,7 @@ final class Empresas
     /**
      * Separa as marcações ativas. Falso positivo: o fator sai de $fatores (por referência) e vai para o primeiro retorno, com o detalhe
      * original, motivo, autor, criado e id. Dúvida: o fator FICA em $fatores (dúvida não absolve) e vai para o segundo retorno.
-     * Confirmado ou inconclusivo (071): o fator FICA em $fatores, igual a antes da marcação, e vai para o terceiro retorno só para a tela
+     * Confirmado ou inconclusivo (072): o fator FICA em $fatores, igual a antes da marcação, e vai para o terceiro retorno só para a tela
      * mostrar o selo (com a decisão e a versão da regra). Valor de decisão desconhecido não tira nada. A fila e os pontos só dependem do 1º retorno.
      * @return array{0: array, 1: array, 2: array} [descartados, em_duvida, conferidos]
      */

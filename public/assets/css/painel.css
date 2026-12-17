@@ -116,7 +116,7 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 
 /* Cabeçalho em três faixas: marca e acesso no topo, o aviso permanente no meio e a navegação embaixo, depois de
    um filete. Largo (>= 1600): rótulo em cima de cada grupo. De 1480 a 1599: sem rótulo visível, mesma ordem.
-   Abaixo de 1480 (16 destinos em 15/12/2026, com Alertas de contratação e Relatórios): botão "Menu" com os mesmos grupos, sem
+   Abaixo de 1480 (17 destinos em 17/12/2026, com Alertas de contratação, Relatórios e Dossiês): botão "Menu" com os mesmos grupos, sem
    JavaScript (details/summary). A barra acima de 1480 usa espaçamento enxuto e quebra os itens em linhas dentro
    de cada grupo (ul com flex-wrap), sem abrir rolagem horizontal na página. */
 .cab { position: relative; z-index: 10; padding: .85rem max(1.25rem, calc((100% - 92rem) / 2)) 0; background: var(--vidro-opaco); border-bottom: 1px solid var(--vidro-borda); box-shadow: var(--sombra-cab); }
@@ -907,4 +907,58 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 @media (max-width: 48rem) {
   .roteiro ul { grid-template-columns: 1fr; }
   .tarefas { flex-direction: column; align-items: start; }
+}
+
+/* Caminhos de verificação: perguntas de conferência, não conclusão. Cada trilha é uma linha expansível
+   (details/summary nativo). Sem JavaScript, todas chegam abertas; com JavaScript, a lista vira um índice
+   compacto e a trilha da âncora abre. A impressão abre todas. Nada usa cor de risco. */
+.caminhos { margin-top: var(--spacing-2); }
+.caminhos__lista, .caminhos--biblioteca { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; }
+.caminhos--biblioteca { margin-top: var(--spacing-3); padding: 0 var(--spacing-4); background: var(--vidro-brilho), var(--vidro-base); border: 1px solid var(--vidro-borda); border-top-color: var(--vidro-topo); border-radius: .75rem; }
+.caminho { min-width: 0; padding: 0; border-top: 1px solid var(--filete); scroll-margin-top: 25vh; }
+.caminho:first-child { border-top: 0; }
+.caminho__corpo { min-width: 0; }
+.caminho__abertura > summary { display: flex; align-items: flex-start; gap: var(--spacing-3); padding: var(--spacing-3) 0; cursor: pointer; list-style: none; border-radius: var(--radius-element); }
+.caminho__abertura > summary::-webkit-details-marker { display: none; }
+.caminho__abertura > summary::after { content: ""; flex: none; width: .5rem; height: .5rem; margin: .45rem 0 0 auto; border-right: 2px solid var(--apoio); border-bottom: 2px solid var(--apoio); transform: rotate(45deg); transition: transform var(--movimento); }
+.caminho__abertura[open] > summary::after { transform: rotate(225deg); }
+.caminho__abertura > summary:hover .caminho__titulo { color: var(--link); }
+.caminho__abertura > summary:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.caminho__linha { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--spacing-1); min-width: 0; }
+.caminho__titulo { display: block; font-size: 1rem; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; color: var(--tinta); }
+.caminho__fato { display: block; color: var(--apoio); font-size: .9375rem; line-height: 1.45; }
+.caminho__rotulo { color: var(--tinta); font-weight: 700; }
+.caminho__escopo { display: block; }
+.caminho__detalhe { padding: 0 0 var(--spacing-4); }
+.caminho__resumo { margin: 0 0 var(--spacing-3); color: var(--apoio); }
+.caminho__grade { display: grid; gap: var(--spacing-4) var(--spacing-6); }
+.caminho__conferir, .caminho__notas { min-width: 0; }
+.caminho__notas { margin: 0; }
+@media (min-width: 64rem) { .caminho__grade { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
+.caminho h4 { margin: 0 0 var(--spacing-2); font-size: .9375rem; font-weight: 800; color: var(--tinta); }
+.caminho__passos { margin: 0 0 0 var(--spacing-4); padding: 0; }
+.caminho__passos li { margin: 0 0 var(--spacing-1); }
+.caminho__notas > p { margin: 0 0 var(--spacing-2); }
+.caminho__limite, .caminho__fontes, .caminho__links { font-size: .9375rem; color: var(--apoio); }
+.caminho__links a { white-space: normal; }
+.caminho__retorno { margin-top: var(--spacing-3); }
+.caminho__retorno summary { cursor: pointer; color: var(--link); font-size: .9375rem; font-weight: 700; }
+.caminho__retorno fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-2); margin: var(--spacing-2) 0 0; padding: 0; border: 0; }
+.caminho__retorno legend { float: none; width: 100%; margin: 0 0 var(--spacing-1); font-size: .9375rem; }
+.caminho__retorno .botao { padding: .4rem .8rem; font-size: .9375rem; }
+.caminho:target { outline: 2px solid var(--link); outline-offset: var(--spacing-1); }
+.caminhos__roteiro { margin-top: var(--spacing-3); }
+.caminhos__roteiro summary { cursor: pointer; color: var(--link); font-weight: 700; }
+.caminhos__roteiro summary:focus-visible, .caminho__retorno summary:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; border-radius: 2px; }
+@media (max-width: 47.99rem) {
+  .caminho__abertura > summary { gap: var(--spacing-2); }
+  .caminho__abertura > summary::after { margin-top: .35rem; }
+}
+@media print {
+  .caminho__retorno, .caminhos__roteiro { display: none !important; }
+  .caminho__abertura > summary::after { display: none; }
+  .caminho__grade { display: block; }
+  .caminho__notas { margin-top: var(--spacing-3); }
+  .caminhos--biblioteca { background: transparent; border: 0; padding: 0; }
+  .caminho { break-inside: avoid; }
 }

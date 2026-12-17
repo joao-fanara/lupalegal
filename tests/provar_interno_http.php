@@ -37,7 +37,8 @@ try {
     for ($i = 0; $i < 50; $i++) { $c = @stream_socket_client('tcp://' . $endereco, $errno, $erro, .1); if ($c) { fclose($c); break; } usleep(50000); }
     foreach (['cem-dias', 'regimento', 'pessoal', 'oficios', 'empresas', 'empresas&sucessao=1', 'servidores', 'servidores&socio=Fulana+de+Tal',
               'riscos', 'riscos&recorte=governo&nivel=alto', 'riscos&recorte=governo&csv=1', 'contratos-risco&atualizar=1', 'contratos-risco&nivel=alto&orgao=secretaria-de-estado-de-saude&q=gama', 'contratos-risco&fator=aditivo_apos_fim&csv=1', 'relatorio', 'relatorio&modo=grupo&cnpj=29962016000167',
-              'falsos-positivos', 'falsos-positivos&csv=1', 'precisao', 'relatorio&modo=nome&nome=omega+digital', 'relatorio&modo=orgao&orgao=uerj', 'empresas&csv=1', 'links'] as $p) {
+              'falsos-positivos', 'falsos-positivos&csv=1', 'precisao', 'relatorio&modo=nome&nome=omega+digital', 'relatorio&modo=orgao&orgao=uerj', 'empresas&csv=1',
+              'links', 'retornos-caminhos'] as $p) {
         $html = (string)file_get_contents('http://' . $endereco . '/interno/index.php?p=' . $p, false, stream_context_create(['http' => ['ignore_errors' => true, 'timeout' => 60]]));
         $cab = implode("\n", $http_response_header ?? []);
         $ok = str_contains($cab, ' 200 ') && !str_contains($html, 'Deu errado') && !preg_match('/(Warning|Fatal error|Deprecated|Notice):/', $html);
@@ -80,8 +81,7 @@ try {
     $html = (string)file_get_contents('http://' . $endereco . '/interno/index.php?p=contratos-risco', false, $ctx);
     $csv = (string)file_get_contents('http://' . $endereco . '/interno/index.php?p=contratos-risco&csv=1', false, $ctx);
     $ok = str_contains($html, 'R1/2025') && str_contains($html, 'Empresa com sanção que impede contratar') && str_contains($html, 'Pesquisar no SEI')
-        && str_contains($csv, 'Posição;Contrato') && substr_count($csv, "
-") > 5 && !str_contains($html, '<script>alert');
+        && str_contains($csv, 'Posição;Contrato') && substr_count($csv, "\n") > 5 && !str_contains($html, '<script>alert');
     if (!$ok) { $falhas++; }
     echo ($ok ? 'ok ' : 'FALHA ') . "conteúdo do painel e do CSV de risco por contrato
 ";
@@ -253,7 +253,7 @@ try {
         && str_contains($req('?p=links', ['csrf' => $csrfL, 'acao' => 'revogar_link', 'id' => (string)$idL], $cookie)['local'], 'aviso=invalido'));
     $pdo->exec('DELETE FROM painel_acesso_log');
     $pdo->exec('DELETE FROM painel_acesso');
-    // RF-CGE-4 (071): conferência (confirmado e inconclusivo) e a página de precisão por fator.
+    // RF-CGE-4 (072): conferência (confirmado e inconclusivo) e a página de precisão por fator.
     $pdo->exec('DELETE FROM risco_revisao');
     $vazioPr = $req('?p=precisao');
     $checaHttp('precisão: a página abre sem conferência e avisa', $vazioPr['status'] === 200 && str_contains($vazioPr['corpo'], 'Nenhuma conferência registrada') && str_contains($vazioPr['corpo'], 'Precisão por fator'));

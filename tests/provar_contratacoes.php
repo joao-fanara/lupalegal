@@ -1373,7 +1373,7 @@ Banco::pdo()->exec('DELETE FROM empresa_evento');
 Banco::pdo()->exec("DELETE FROM atos WHERE id IN ('pz5','pz7','pz8','pzc','pzi','pzs','pzx','pzg','pzh','pzn','pzv1','pzv2','pzv3','pzv4','pzv5')"); Banco::pdo()->exec('DELETE FROM pncp_compra');
 Banco::pdo()->exec('DELETE FROM siga_contrato WHERE codigo IN (9101, 9102, 9103)');
 Banco::pdo()->exec('DELETE FROM risco_revisao');   // as provas seguintes e a prova HTTP partem sem marcações
-// RF-CGE-4 (071): precisão por fator. Confirmado e inconclusivo MANTÊM o fator no score (pontos, nível e fila idênticos); só o falso positivo o tira.
+// RF-CGE-4 (072): precisão por fator. Confirmado e inconclusivo MANTÊM o fator no score (pontos, nível e fila idênticos); só o falso positivo o tira.
 $riscoE = static fn(string $raiz): array => array_column(Empresas::riscos()['itens'], null, 'raiz')[$raiz];
 $riscoC = static fn(string $chave): array => array_column(Empresas::riscosContratos(Empresas::riscos(), $hoje)['itens'], null, 'chave')[$chave];
 $assina = static fn(array $i): array => [$i['pontos'], $i['nivel'], array_keys($i['fatores'])];

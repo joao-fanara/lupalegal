@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.60**, de 17/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.61**, de 17/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -268,6 +268,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Mapa | `/painel/mapa` | Onde ficam as sedes das empresas com indício, por município. A Visão geral permite abrir a lista municipal diretamente |
 | Fornecedores sancionados | `/painel/sancionados` | Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado depois da sanção (Capítulo 24) |
 | Benefícios fiscais e incentivos | `/painel/beneficios` | Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. Sem sessão, não abre (Capítulo 28) |
+| Caminhos de verificação | `/painel/caminhos` | Biblioteca de trilhas para conferir benefícios fiscais e incentivos, com listas expansíveis nas fichas, roteiro copiável e retorno estruturado. Abre pelas listas e pela base de benefícios; não está no menu. Sem sessão, não abre (Capítulo 29) |
 | Tomada de contas | `/painel/tomada-de-contas` | O que o Diário publicou sobre tomadas de contas (instauração, especial, comissão, revogação, avisos), com classificação automática, trecho da menção e link para a publicação |
 | Alertas de contratação | `/painel/inexigibilidade-em-serie` | Listas de contexto, fora do score: quais empresas várias unidades contrataram por inexigibilidade em até 180 dias, somando R$ 5 milhões ou mais, e quais têm R$ 1 milhão ou mais em contratos de uma atividade que só consta entre os CNAEs secundários, além do preço por unidade (Capítulo 29) |
 | Evento | `/painel/evento/{id}` | Como foi cada edição de um evento do catálogo: quantas unidades compraram, por qual modalidade, a que preço unitário e de quais fornecedores, com os documentos a pedir (Capítulo 30.7) |
@@ -3308,8 +3309,6 @@ Os diagramas interativos repetem as ressalvas que valem para todo o painel: os p
 **Como as citações se mantêm certas.** Cada caixa dos diagramas interativos cita uma função, constante ou tabela, ou um trecho com começo e fim, escolhidos em `docs/fluxos/archify/ancoras.json`. O programa `tools/archify_painel.py` calcula as linhas a partir do código e só gera as páginas se o código citado for igual ao do commit fixado nos links. O teste `tests/test_archify.py` refaz a conta a cada mudança e falha se uma citação, um número de fatores ou um SHA-256 deixar de bater.
 
 
-# Apêndices
-
 ## 28. Fonte: benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)
 
 ### Em palavras simples: benefícios fiscais e incentivos em uma página
@@ -3634,6 +3633,127 @@ Um detalhe importante: **quem diz qual é o evento é uma pessoa**. O sistema s�
 
 Os **dossiês** (`/painel/dossies` e `/painel/dossies/{slug}`) são estudos de caso escritos e revisados por pessoa, guardados no servidor **fora do repositório público** (diretório configurado em `dossies_dir`; um arquivo `.md` por dossiê). **Não são achado automático**: o topo de cada página diz isso e mostra a data dos dados em que o texto se apoia (a linha "Dados de produção ... em dd/mm/aaaa" do próprio dossiê, ou, sem ela, a data do arquivo). Os trechos "raiz NNNNNNNN" viram link para a ficha da empresa, e os links do texto para órgão e evento levam às páginas do painel. Sem diretório ou sem arquivos, a página diz que não há dossiê, sem erro.
 
+## 31. Caminhos de verificação: o que conferir depois de um benefício
+
+### Em palavras simples: o que conferir depois de um benefício
+
+Pense num mapa de trilhas. Ele não diz para onde você deve ir nem o que vai encontrar; mostra caminhos possíveis, onde estão as placas e o que cada trecho deixa de fora. O painel faz algo parecido com os benefícios fiscais: em vez de dizer que uma empresa fez algo errado, ele oferece perguntas para conferir, com links para as fontes e com o limite de cada leitura. A pergunta que a biblioteca responde é: **o que comparar e onde olhar depois de encontrar um benefício fiscal?**
+
+#### Por que isso importa
+
+Um benefício fiscal pode ser normal e legítimo: a empresa investe, gera empregos e recebe um tratamento tributário previsto em lei. Também pode ser um ponto de partida para conferir se as contrapartidas foram cumpridas, se o processo está bem instruído e se o cruzamento com contratos, sanções, sócios ou licitações mostra alguma ligação que precisa ser explicada. Explicações inocentes existem: um contrato pode ter sido publicado no período sem relação com o benefício, um endereço em comum pode ser de uma contabilidade, uma sanção de outro ente pode não alcançar o Estado. O painel não diz qual das leituras é a verdadeira. Mostra onde começar a procurar.
+
+#### O que esta biblioteca não é
+
+- **Não é uma acusação.** Chamar uma empresa de beneficiária não afirma nada sobre a conduta dela. Os caminhos são perguntas de conferência, não conclusões.
+- **Não é score.** Nenhum cartão tem peso, nível ou fator de pontuação. A ficha pública `/empresas/...` continua como antes.
+- **Não é uma base nova.** Os caminhos usam o que o painel já tem: SEFAZ-RJ/BEFIS, CPPDE/CODIN, Diário Oficial, SIGA, Receita Federal, TCE-RJ, sanções e vínculos. O que a base não informa fica escrito no cartão.
+- **Não é uma lista de suspeitos.** Um cartão pode aparecer por uma coincidência de datas, de endereço ou de sócio. O texto sempre diz o que aquilo não prova e o que conferir.
+- **Não confundir com as "Pistas de CNPJ pelo processo".** Aquelas são da ficha pública e comparam fornecedores no mesmo processo do SIGA. Estes caminhos são de conferência de benefícios, feitos para o painel.
+
+#### As palavras que aparecem na tela
+
+| Palavra | O que quer dizer |
+| --- | --- |
+| Caminho de verificação | Uma pergunta de conferência ligada a um benefício, com o que comparar, o que isso não prova, a fonte e onde continuar |
+| Biblioteca de caminhos | A página `/painel/caminhos`, que reúne as nove trilhas e explica como usá-las |
+| Trilha | Uma das perguntas catalogadas; a mesma trilha pode gerar um cartão na ficha de uma empresa ou de um contrato |
+| Por que aparece | O fato do registro que acionou o cartão, como o contrato com data compatível ou a outra raiz com benefício |
+| Pergunta | O rótulo usado nos cartões gerais da base de benefícios, que não são de uma empresa específica |
+| O que conferir | Os passos práticos para comparar datas, fontes e documentos |
+| O que isso não prova | O limite da leitura; por que a coincidência não fecha a questão |
+| Fontes | As bases usadas e a data da carga indicada na ficha |
+| Onde continuar | Os links para a ficha, a fonte ou a trilha completa |
+| Deu retorno? | O formulário opcional do cartão com três respostas: Ajudou, Não se aplica ou Já sabia |
+| Retorno estruturado | A escolha fechada gravada sem texto livre; não guarda nome de pessoa nem CPF |
+| Uso restrito | Marca de uma trilha que só pode ser seguida na área interna, como a de servidores e doações |
+
+#### Como a biblioteca está organizada
+
+1. **Cabeçalho e aviso.** "Caminhos de verificação" informa que benefício fiscal é contexto, não conclusão, e que nada ali altera o score.
+2. **Como usar.** Três orientações: não é conclusão; a data importa; a fonte importa. Há o link **Abrir a base de benefícios fiscais**.
+3. **Biblioteca.** Nove trilhas em lista expansível, uma por pergunta: o título e a pergunta ficam visíveis e o resumo, o que conferir, o que isso não prova, as fontes e o link abrem ao clicar. Cada trilha tem o formulário **Deu retorno?**.
+4. **Lista nas fichas.** Nas fichas da empresa e do contrato e na base de benefícios, as trilhas aplicáveis aparecem em uma lista expansível; sem JavaScript, todas as linhas começam abertas.
+5. **Roteiro copiável.** A lista traz **Copiar roteiro de verificação**, com as trilhas aplicáveis em texto puro.
+6. **Retornos.** Os retornos são lidos na área interna, na página `/interno/?p=retornos-caminhos`, intitulada **Retornos dos caminhos**.
+
+![Caminhos de verificação: o benefício leva a perguntas, não a uma conclusão](/assets/manual/cap31-caminhos.svg)
+
+#### Exemplo 1: benefício e contrato no mesmo ano
+
+*Fictício.* A Empresa Alfa aparece na consulta da SEFAZ com uma isenção de ICMS de janeiro a dezembro de 2025 e tem um contrato publicado em junho de 2025. A ficha mostra o cartão **Benefício e contrato no mesmo período** e liga para as datas do contrato e do benefício. O cartão não prova que o contrato tenha relação com o benefício: a empresa pode ter vencido uma licitação comum. Próximo passo: abra o processo no SEI, leia o objeto, a justificativa e as contrapartidas e compare com a norma do benefício.
+
+#### Exemplo 2: a armadilha do endereço em comum
+
+*Fictício.* A Empresa Beta tem um benefício e compartilha o endereço cadastral com outra raiz que também tem benefício. O cartão **Outra raiz do grupo com benefício** aparece. O endereço pode ser de uma contabilidade ou de um escritório que abriga várias empresas, sem qualquer controle comum. Próximo passo: abra o vínculo, veja o detalhe na área restrita e confira os sócios e os documentos antes de falar em grupo econômico.
+
+#### Exemplo 3: nenhum cartão não é um atestado
+
+*Fictício.* A Empresa Gama tem benefício, mas nenhum contrato no Diário ou no SIGA. O cartão de contrato não aparece. Isso não quer dizer que ela nunca contratou: o painel não lê contratos de municípios, da União ou do Estado fora do acervo. Próximo passo: procure outros contratos na fonte e, se houver, compare as datas com a fruição do benefício.
+
+#### Um roteiro em seis passos
+
+1. Abra a **base de benefícios fiscais** e busque a empresa, o CNPJ ou o processo.
+2. Clique em **Ver a biblioteca de caminhos de verificação** ou abra `/painel/caminhos`.
+3. Escolha uma trilha pela pergunta; leia o que ela não prova antes de tirar qualquer conclusão.
+4. Na ficha da empresa ou do contrato, use **Onde continuar** para abrir a fonte e comparar as datas.
+5. Use **Copiar roteiro de verificação** para levar as perguntas para a sua planilha ou para o ofício.
+6. Se o cartão ajudou, não se aplica ou já era conhecido, clique em **Deu retorno?**; a equipe lê os retornos na área interna.
+
+As seções a seguir explicam as trilhas, as regras, a acessibilidade, o retorno e os limites, para quem precisa conferir os números.
+
+### 31.1 A biblioteca e as nove trilhas
+
+A biblioteca tem nove trilhas. Seis aparecem também como cartões gerais na base de benefícios; todas podem aparecer contextualizadas na ficha da empresa quando a regra se aplica. A ficha do contrato usa a trilha de contrato.
+
+| Trilha | O que compara |
+| --- | --- |
+| Benefício e contrato no mesmo período | O período do benefício da SEFAZ com as datas dos contratos e das licitações ligados à empresa |
+| Benefício e sanção no mesmo período | As datas das sanções do SIGA, CEIS/CNEP e TCE-RJ com o período do benefício |
+| Outra raiz do grupo com benefício | A base de vínculos com as duas bases de benefícios, para achar outras raízes beneficiárias ligadas à mesma |
+| Mudança societária ou abertura perto do benefício | Datas de abertura, entrada e saída de sócios e mudanças cadastrais com o início do benefício e o primeiro contrato |
+| Incentivo da CPPDE em município diferente da matriz | O município declarado na CPPDE com o município da matriz no cadastro da Receita |
+| Benefício e licitação no mesmo período | O período do benefício com as publicações de licitação ligadas à raiz |
+| Renúncia e contrapartidas declaradas | Renúncia, investimento e empregos declarados na CPPDE com porte, capital social e contratos |
+| SEFAZ e CPPDE: a mesma empresa em duas fontes | Processo, norma, tipo, resultado e datas nas duas bases |
+| Dados restritos: servidores e doações | Sócios de beneficiárias com servidores e doações eleitorais, na área interna |
+
+### 31.2 Regras determinísticas
+
+Os cartões não são gerados por texto livre nem por modelo de linguagem. Eles nascem de regras fixas e auditáveis:
+
+- **Contrato:** contrato do Diário (início da vigência, assinatura ou publicação) ou do SIGA com data compatível com a fruição de um benefício da SEFAZ.
+- **Sanção:** sanção com início e fim compatíveis com a fruição.
+- **Grupo:** outra raiz ligada em `empresa_vinculo` que também esteja nas bases de benefícios; o cartão lista até cinco raízes.
+- **Tempo:** evento societário ou cadastral a até 180 dias do início de um benefício ou do primeiro contrato, ou abertura da empresa a até 365 dias; a saída de sócio é inferida entre edições.
+- **Município:** incentivo deferido da CPPDE em município diferente do município da matriz.
+- **Licitação:** publicação de licitação ligada à empresa em data dentro do período do benefício.
+- **Valores:** linha da CPPDE com renúncia, investimento ou empregos em número.
+- **Fontes:** empresa presente nas duas bases.
+
+A SEFAZ-RJ fornece o período do benefício. A CPPDE não traz vigência; quando só há CPPDE, o cartão diz que a comparação de datas fica limitada. Quando a base não tem data de início, o cartão não inventa intervalo.
+
+### 31.3 A lista expansível e o roteiro
+
+A lista usa HTML comum: cada trilha é um `<details>` com `<summary>`. Sem JavaScript, todas as linhas ficam abertas e legíveis; com JavaScript, a lista vira um índice compacto, cada linha abre ao clique e a trilha apontada no endereço (âncora) abre sozinha. O sumário é alcançável pelo teclado e tem foco visível. A impressão abre todas as trilhas e esconde só o retorno e o roteiro copiável. Nada roda em rotação automática.
+
+O **Copiar roteiro de verificação** abre um texto puro com os cartões aplicáveis, o que conferir, o limite, as fontes e os links. A cópia usa o botão progressivo do painel: sem JavaScript o botão não aparece, mas o texto continua visível para copiar à mão.
+
+### 31.4 Retorno estruturado
+
+Cada cartão traz o formulário **Deu retorno?** com três botões: **Ajudou**, **Não se aplica** e **Já sabia**. O retorno é enviado ao painel com o token CSRF da sessão, sem texto livre. Fica na tabela `caminho_feedback` (migração 071), ligado ao identificador do link de acesso; uma chave única evita contar duas vezes o mesmo retorno do mesmo acesso. A leitura fica na área interna, em `/interno/?p=retornos-caminhos`, com o resumo por trilha e os últimos retornos. O retorno serve para revisar a clareza e a utilidade das trilhas; não é uma decisão sobre empresa ou contrato e não contém nome de pessoa nem CPF.
+
+### 31.5 Limites e o que conferir
+
+- Endereço, telefone ou e-mail em comum podem ser de contabilidade, escritório ou compartilhamento; vínculo detectado não é controle comum.
+- Sanção de outro ente ou esfera pode não alcançar o Estado; o cartão manda conferir o alcance e as datas.
+- A Receita Federal não publica a data de saída de sócio; a saída é inferida entre edições e pode ter defasagem.
+- A renúncia da CPPDE é uma estimativa hipotética em cinco anos, não o valor efetivamente deixado de arrecadar; investimento e empregos são declarados, não verificados pelo painel.
+- O Diário costuma publicar apenas a vencedora da licitação; a cobertura de participantes é parcial.
+- Um cartão que não aparece não é atestado: as bases têm cobertura limitada, e a ausência de cruzamento não prova nada.
+
+# Apêndices
+
 ## Apêndice A. Tabela-resumo dos pesos
 
 Os três caminhos por tarefa e as quatro perguntas da Visão geral (12/12/2026) usam as telas e os filtros existentes. Os dois mapas de abertura também não pontuam. Nenhum peso ou nível muda.
@@ -3711,6 +3831,7 @@ Conferida contra `Empresas::PESOS`, `PESOS_CONTRATO`, `fatoresQueContam`, `GRUPO
 | Prazos críticos (vencimentos, vigência não lida e inconsistências, por pasta) | Painel, aba Prazos críticos | 25 |
 | Preço de medicamento (mediana nacional do BPS e menor preço do Estado no ano) | Ficha do contrato e ficha da empresa | 9 |
 | Benefícios fiscais e incentivos (SEFAZ-RJ/BEFIS e CODIN/CPPDE) | Tela Benefícios fiscais, ficha da empresa e grafo | 28 |
+| Caminhos de verificação (método e fontes; não decide) | Biblioteca de caminhos, ficha da empresa, ficha do contrato e base de benefícios | 31 |
 
 ### A.4 Limiares numéricos
 
@@ -3818,6 +3939,10 @@ Nenhum código de terceiros foi copiado sem licença compatível (`AGENTS.md`). 
 | CPPDE | Comissão Permanente de Políticas para o Desenvolvimento Econômico, que delibera sobre pedidos de incentivo depois do parecer da CODIN | 28 |
 | Incentivo fiscal | Tratamento tributário especial que pode vir com contrapartidas, como investimento e empregos; no painel, também fica fora do score | 28 |
 | Renúncia estimada | Estimativa da planilha da CODIN para o prazo indicado; não é o valor efetivamente deixado de arrecadar | 28 |
+| Caminho de verificação | Pergunta de conferência ligada a um benefício, com o que comparar, onde olhar e o que não se pode concluir; não é pontuação nem decisão | 31 |
+| Biblioteca de caminhos | Página `/painel/caminhos` com as nove trilhas de conferência; abre pelos cartões e pela base de benefícios | 31 |
+| Trilha | Uma das perguntas da biblioteca de caminhos, com passos, fontes e limites | 31 |
+| Retorno estruturado | Escolha fechada (ajudou, não se aplica ou já sabia) enviada em um cartão, sem texto livre; lida na área interna | 31 |
 | Aditivo | Documento que altera um contrato assinado (prazo, quantidade, condições) | 3 |
 | Apostila | Anotação de mudança que não altera o contrato em si, como o reajuste previsto | 3 |
 | Área interna | Parte restrita do site, protegida pela senha do servidor, onde se declara falso positivo | 2 |

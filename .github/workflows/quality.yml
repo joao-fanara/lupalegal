@@ -84,6 +84,15 @@ jobs:
           DOERJ_SENHA: ""
           DOERJ_BANCO: doerj_teste
         run: python backend/db/provar_esquema.py
+      - name: Caminhos de verificação (regras, retorno e acessibilidade)
+        env:
+          DOERJ_HOST: 127.0.0.1
+          DOERJ_PORT: 3306
+          DOERJ_USER: root
+          DOERJ_SENHA: ""
+        run: |
+          for f in app/CaminhosBeneficios.php app/Views/painel/_caminhos.php app/Views/painel/caminhos.php app/Views/interno/retornos-caminhos.php tests/provar_caminhos.php; do php -l "$f"; done
+          php tests/provar_caminhos.php
       - name: Créditos (dados, CSV, Excel, HTTP e render)
         env:
           DOERJ_HOST: 127.0.0.1

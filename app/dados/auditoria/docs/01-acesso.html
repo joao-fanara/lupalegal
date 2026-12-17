@@ -36,18 +36,23 @@ Os códigos entre colchetes (<code>ACE-01</code>...) são as regras do <a href="
     ROTA -- não --&gt; N404[&quot;404&quot;]
     VIEW -. exceção .-&gt; N500[&quot;500 com mensagem genérica [ACE-16]&quot;]</code></pre></details></figure>
 <h2 id="12-o-que-o-convidado-pode-gravar-post">1.2 O que o convidado pode gravar (POST)</h2>
-<p>O link dá acesso de leitura a tudo o que o painel mostra e permite só duas escritas. Marcar ou desfazer falso positivo e decidir dúvida mudam o score de todos e ficam na área interna (<code>/interno</code>).</p>
+<p>O link dá acesso de leitura a tudo o que o painel mostra e permite três escritas: marcar um fator como em dúvida,
+guardar o parecer de IA da dúvida e enviar um retorno estruturado de um caminho de verificação. O retorno de caminho
+não tem texto livre, não altera o score e é lido na área interna. Marcar ou desfazer falso positivo e decidir dúvida
+mudam o score de todos e ficam na área interna (<code>/interno</code>).</p>
 <figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/01-acesso-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/01-acesso-2.svg" alt="Fluxograma 2 de 01 · Acesso e roteamento do painel" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/01-acesso-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
     P([&quot;POST em /painel/...&quot;]) --&gt; C1{&quot;csrf do formulário = csrf da sessão?&lt;br/&gt;(comparação em tempo constante)&quot;}
     C1 -- não --&gt; X1[&quot;403 Pedido recusado.&quot;]
-    C1 -- sim --&gt; C2{&quot;acao é duvida ou parecer_ia?&lt;br/&gt;[ACE-06]&quot;}
+    C1 -- sim --&gt; C2{&quot;acao em {duvida, parecer_ia, caminho_feedback}?&lt;br/&gt;[ACE-06]&quot;}
     C2 -- não --&gt; X2[&quot;403 Este link não permite essa ação.&lt;br/&gt;(falso positivo e decisão: só em /interno)&quot;]
     C2 -- sim --&gt; AUT[&quot;Autor = NOME (INSTITUIÇÃO) via link&lt;br/&gt;nunca um campo do formulário [ACE-07]&quot;]
     AUT --&gt; AC{&quot;acao&quot;}
     AC -- duvida --&gt; D[&quot;Empresas::marcarDuvida&lt;br/&gt;ver 05-revisao [REV-03]&quot;]
     AC -- parecer_ia --&gt; G[&quot;Empresas::guardarParecer&lt;br/&gt;ver 05-revisao [REV-04]&quot;]
+    AC -- caminho_feedback --&gt; K[&quot;CaminhosBeneficios::registrarFeedback&lt;br/&gt;ver 19-beneficios [BEN-10]&quot;]
     D --&gt; OK{&quot;Dados válidos?&quot;}
     G --&gt; OK
+    K --&gt; OK
     OK -- sim --&gt; AV1[&quot;aviso = ok&quot;]
     OK -- não --&gt; AV2[&quot;aviso = invalido&lt;br/&gt;mensagem guardada na sessão&quot;]
     AV1 --&gt; VOLTA{&quot;volta é caminho /painel/... válido?&lt;br/&gt;[ACE-08]&quot;}
@@ -92,6 +97,11 @@ Os códigos entre colchetes (<code>ACE-01</code>...) são as regras do <a href="
 <td><code>/painel/beneficios</code></td>
 <td><code>beneficios.php</code></td>
 <td>base de benefícios fiscais (SEFAZ-RJ) e incentivos (CODIN/CPPDE) (<a href="/painel/auditoria?doc=19-beneficios">19</a>)</td>
+</tr>
+<tr>
+<td><code>/painel/caminhos</code></td>
+<td><code>caminhos.php</code></td>
+<td>biblioteca de caminhos de verificação (<a href="/painel/auditoria?doc=19-beneficios">19</a>)</td>
 </tr>
 <tr>
 <td><code>/painel/contratos</code></td>

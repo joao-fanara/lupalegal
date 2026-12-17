@@ -1,7 +1,7 @@
 <?php
 /**
  * ÁREA RESTRITA. Peças do registro de falsos positivos (migração 044) e do fluxo "em dúvida" (045) usadas por riscos.php e
- * contratos-risco.php: os formulários "Marcar como falso positivo", "Confirmar" e "Inconclusivo" (071, precisão por fator) e "Marcar como em dúvida", o fator descartado (riscado, com
+ * contratos-risco.php: os formulários "Marcar como falso positivo", "Confirmar" e "Inconclusivo" (072, precisão por fator) e "Marcar como em dúvida", o fator descartado (riscado, com
  * motivo, autor e data), o fator em dúvida (com o "Decidir"), o link da consulta à IA e o aviso do POST. A IA ajuda, não decide.
  * Os POSTs são tratados em public/interno/index.php (csrf, autor = usuário autenticado, PRG).
  */

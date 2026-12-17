@@ -1,6 +1,6 @@
 # 05 · Revisão humana: dúvida, parecer de IA e falso positivo
 
-Código: `app/Empresas.php` (`marcarDuvida`, `guardarParecer`, `marcarFalsoPositivo`, `decidirDuvida`, `marcarConferencia`, `revogarFalsoPositivo`, `descartar`, `pacoteIa`), tabela `risco_revisao` (migrações 044, 045 e 071).
+Código: `app/Empresas.php` (`marcarDuvida`, `guardarParecer`, `marcarFalsoPositivo`, `decidirDuvida`, `marcarConferencia`, `revogarFalsoPositivo`, `descartar`, `pacoteIa`), tabela `risco_revisao` (migrações 044, 045 e 072).
 Quem pode o quê: o link do painel só faz **dúvida** e **parecer** ([ACE-06]); falso positivo, decisão de dúvida e desfazer ficam em `/interno`.
 Cada `[REV-nn]` está no [catálogo](regras.json).
 

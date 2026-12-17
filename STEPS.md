@@ -5,7 +5,7 @@
 Leitura da seção 5.3 de Moraes e Cavalcante (Revista da CGU 18(34)), decidida pelo usuário em 17/12. Sem código nesta
 entrega.
 
-1. **Alta, complexidade média, implementado em 17/12/2026 e aguardando publicação (migração 071).** RF-CGE-4: revisão com três estados (confirmado, rejeitado, inconclusivo) e
+1. **Alta, complexidade média, implementado em 17/12/2026 e aguardando publicação (migração 072).** RF-CGE-4: revisão com três estados (confirmado, rejeitado, inconclusivo) e
    versão da regra, migração nova sem alterar as linhas de `risco_revisao`; amostra com semente fixa; precisão por
    fator no painel. Pré-requisito do item 4 de "Fontes da CGE-RJ" (pesos).
 2. **Média, complexidade média, pendente.** RF-CGE-5: boletim diário dos contratos SIGA novos no painel, três regras
@@ -32,6 +32,85 @@ Decisões do usuário registradas. Sem migração, coletor, carga, alteração d
    lucrativos e TCU PJ. Uma fonte por entrega com autoteste, integração MySQL, HTTP, regressões, manual e pipeline.
 4. **Decisão pendente.** Medir cobertura e ambiguidades, conferir topo em produção e amostra independente da ordem
    da fila. Registrar falsos positivos e respectivas provas. Pesos em aberto até revisão dos resultados pelo usuário.
+
+## Caminhos de verificação de benefícios fiscais — 15/12/2026
+
+**Implementado e publicado em produção em 15/12/2026.** A biblioteca de trilhas, os cartões contextuais,
+o roteiro copiável e o retorno estruturado saíram como uma camada de método sobre os dados que o painel já tem.
+O painel mostra o que conferir e onde olhar, sem afirmar ilícito, sem ranking de suspeita e sem qualquer efeito
+no score. `app/CaminhosBeneficios.php` concentra o catálogo, as regras determinísticas, a validação e os retornos;
+`app/Views/painel/_caminhos.php` e `public/assets/js/caminhos.js` desenham a faixa acessível; a rota
+`/painel/caminhos` abre a biblioteca; a ação POST `caminho_feedback` grava na tabela `caminho_feedback` (migração
+071); `/interno/?p=retornos-caminhos` lê os retornos. A ficha da empresa, a ficha do contrato e a base de
+benefícios recebem os cartões aplicáveis. O retorno é estruturado, sem texto livre e sem nome de pessoa ou CPF.
+
+**Provas até aqui.** `php tests/provar_caminhos.php` (30 checagens de regra, retorno, roteiro, termos proibidos,
+acessibilidade e ausência de efeito no score); `php tests/provar_painel_http.php` (294 checagens, incluindo rota,
+biblioteca, cartões nas fichas, retorno, CSRF e contrato); `php tests/provar_interno_http.php` (65 checagens,
+incluindo a página dos retornos); `python -m unittest tests.test_manual_painel tests.test_fluxos` (15 testes);
+`python tools/conferir_fluxos.py` (257 regras); `python tools/auditoria_painel.py --desenhar` (27 arquivos e 80
+desenhos); manual 1.49 com o capítulo 29 e a ilustração. A página foi conferida em Chromium (desktop), com a
+árvore de acessibilidade do navegador e operação do controle "Próximo" pelo teclado. O bloco continua fora do
+score e sem dado pessoal novo.
+
+**Suíte e archify.** A suíte Python completa passou com 594 testes (3 ignorados); `provar_menu_painel.php` passou
+com 21 checagens e `provar_auditoria_painel.php` com 115. O archify foi regenerado depois do commit e conferiu
+em dia com o código; a auditoria foi sincronizada de novo (27 arquivos, 80 desenhos). Commits públicos da
+feature: `df39184` (implementação, documentação, manual, fluxos, instalador, testes e auditoria) e `d534204`
+(archify regenerado).
+
+**Publicado em produção em 15/12/2026.** A implementação foi portada para a branch privada
+`feat/caminhos-verificacao` e enviada pelo `Publicar` `49584899832`, depois do `Qualidade` `49584104925` verde.
+A migração 071 foi aplicada antes: `caminho_feedback` existia com 0 linhas. A verificação de produção foi feita do
+próprio servidor com uma sessão temporária: `/painel/caminhos` 403 sem sessão e 200 com sessão; a biblioteca abriu
+com o título; a ficha `00070112` mostrou a seção e o cartão de contrato; o POST de retorno respondeu 303 para
+`/painel/caminhos?aviso=ok` e a linha foi conferida no banco. O retorno de teste foi apagado e o acesso temporário,
+revogado.
+
+## Caminhos em lista expansível e menu em duas linhas — 15/12/2026
+
+**Diagnóstico.** O carrossel de caminhos, em `/painel/beneficios`, usava uma faixa horizontal com cartões de 24 rem
+e os controles **Anterior**/**Próximo** com a classe `botao-leve`, que não existe no CSS do painel (o painel não
+carrega `base.css`). Em 1536 px a lista ocupava 656 px de altura e 2.384 px de rolagem para 1.435 px de largura,
+deixando três das seis trilhas fora da vista. Os cartões ainda eram um painel dentro de outro. No menu, a barra
+com os 15 destinos do `main` (inclui Alertas de contratação) continuava numa linha acima da largura útil: em
+1536 px o conteúdo pedia mais do que os 1.472 px disponíveis. A primeira correção (5162afb) quebrava o grupo
+inteiro; o pedido foi quebrar os itens.
+
+**Mudança.** Em `app/Views/painel/_caminhos.php`, cada trilha virou um `details`/`summary` nativo: título e
+pergunta ficam visíveis, o restante abre ao clique, e o `details` nasce `open` (sem JavaScript tudo fica
+visível). `public/assets/js/caminhos.js` fecha as linhas com JavaScript, reabre a trilha apontada na âncora e
+abre todas em `beforeprint`; a biblioteca `/painel/caminhos` também recebe o script. O CSS
+`public/assets/css/painel.css` troca os cartões empilhados por linhas com divisórias, conteúdo em duas colunas
+no desktop e seleção nativa; o retorno usa `.botao` do painel, não `.botao-leve`. O carrossel e os controles
+**Anterior**/**Próximo** saíram. No menu, `public/assets/css/painel.css` usa `flex-wrap: wrap` no `ul` de cada
+grupo e `flex: 0 1 auto; min-width: 0` nos grupos, com a barra em `nowrap`; os itens quebram em linhas e os
+grupos encolhem sem rolagem horizontal. O manual 1.51, `REQUIREMENTS.md` (RF-CAM-2, RF-CAM-5 e RF-NAR-17),
+`ARCHITECTURE.md` (AD-CAM-3 e menu responsivo), o fluxo 19 e a auditoria foram atualizados.
+
+**Provas em 15/12/2026.** No Chromium, a lista fechada tem 428 px de altura em 1536 px (eram 656 px), com as
+seis trilhas visíveis e nenhuma rolagem horizontal; a primeira trilha aberta mede 264 px, com o conteúdo em
+duas colunas; a biblioteca tem nove linhas de 71 px e zero abertas por padrão. Em 390, 768, 1024, 1280, 1536 e
+1920 px, `scrollWidth == innerWidth`, sem rolagem horizontal. No `main`, com os 15 destinos, o menu quebra os
+itens em duas linhas em 1480, 1536, 1600, 1680 e 1920 px, sem rolagem horizontal; o botão "Menu" continua
+abaixo de 1480 px. `php tests/provar_caminhos.php` e `php tests/provar_painel_http.php` verdes;
+`python -m unittest tests.test_fluxos tests.test_auditoria_painel tests.test_manual_painel` (16 testes) verde;
+`python tools/conferir_fluxos.py --atualizar` atualizou duas linhas; auditoria regenerada (27 arquivos, 80
+desenhos); `python tools/archify_painel.py --verificar` em dia; `python tools/manual_painel.py --verificar`
+em dia.
+
+**Publicado em produção em 15/12/2026.** O envio foi seletivo: `app/Views/painel/_caminhos.php`,
+`app/Views/painel/caminhos.php`, `app/dados/manual-painel.html` (1.52), `public/assets/css/painel.css` e
+`public/assets/js/caminhos.js` foram para `~/doerj`, e os dois assets também para `~/lupalegal.rio`, com
+backup. O CSS de produção (15 destinos e arquivos que não estão neste branch) foi copiado e recebeu só os
+dois blocos do ajuste; a árvore inteira não foi enviada. O workflow privado
+`publicar-ajuste-caminhos-20261215` (`49671328265`) passou; os assets responderam 200 e o painel sem sessão,
+403. O código público foi enviado em `origin/feat/caminhos-verificacao` (`5cfeb9b`), com `Qualidade` verde;
+o `main` público recebeu o ajuste do menu e as correções de CI (`Qualidade` `49673245966`, verde).
+
+**Atenção para o próximo envio.** A árvore de produção está à frente das branches privadas (inclui os 15
+destinos e arquivos que não estão em `feat/caminhos-verificacao`); não usar o `Publicar` de árvore inteira
+com este branch enquanto a produção não for reconciliada.
 
 ## Piloto juscraper/TJRJ — decisões por empresa (15/12/2026)
 

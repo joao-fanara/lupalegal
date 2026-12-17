@@ -9,7 +9,7 @@
   "repository": {
    "url": "https://github.com/joao-fanara/lupalegal.git",
    "provider": "github",
-   "revision": "7970688cd79b9b72fe302946022850d3330da431"
+   "revision": "8e919a4baf2bc71d6d6dcc9833677c6c02124105"
   }
  },
  "layout": {
@@ -216,14 +216,14 @@
    "sources": [
     {
      "path": "public/painel/index.php",
-     "line": 134,
-     "end_line": 329,
+     "line": 135,
+     "end_line": 334,
      "label": "roteador"
     },
     {
      "path": "public/painel/index.php",
-     "line": 181,
-     "end_line": 224,
+     "line": 182,
+     "end_line": 227,
      "label": "POST"
     }
    ],
@@ -267,20 +267,20 @@
    "sources": [
     {
      "path": "public/interno/index.php",
-     "line": 44,
-     "end_line": 56,
+     "line": 45,
+     "end_line": 57,
      "label": "senha do cPanel"
     },
     {
      "path": "public/interno/index.php",
-     "line": 110,
-     "end_line": 131,
+     "line": 111,
+     "end_line": 132,
      "label": "links do painel"
     },
     {
      "path": "public/interno/index.php",
-     "line": 132,
-     "end_line": 172,
+     "line": 133,
+     "end_line": 169,
      "label": "revisões"
     }
    ],
@@ -298,20 +298,20 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 3344,
-     "end_line": 3541,
+     "line": 3171,
+     "end_line": 3368,
      "label": "riscos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 3825,
-     "end_line": 4205,
+     "line": 3652,
+     "end_line": 4032,
      "label": "riscosContratos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1888,
-     "end_line": 1893,
+     "line": 1842,
+     "end_line": 1852,
      "label": "marcarFalsoPositivo"
     }
    ],
