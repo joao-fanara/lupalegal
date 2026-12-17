@@ -2221,6 +2221,12 @@ final class Empresas
         foreach ($riscos['itens'] as $i) {
             if (($alvo === 'empresa' ? (string)$i['raiz'] : $i['chave']) === $chave) { $caso = $i; break; }
         }
+        // Link antigo, sem a raiz (A9): vale só se a chave do contrato tiver um único fornecedor; com vários, é ambíguo e não abre.
+        if (!$caso && $alvo === 'contrato' && !str_contains($chave, '#')) {
+            $iguais = array_values(array_filter($riscos['itens'], static fn($i) => ($i['chave_contrato'] ?? null) === $chave));
+            if (count($iguais) > 1) { throw new InvalidArgumentException('Esta chave tem mais de um fornecedor; abra a consulta pela ficha do contrato.'); }
+            $caso = $iguais[0] ?? null;
+        }
         if (!$caso) { throw new InvalidArgumentException('Caso não encontrado no score.'); }
         $todos = $caso['fatores'] + array_map(static fn($d) => $d['detalhe'], $caso['descartados']);
         if (!isset($todos[$fator])) { throw new InvalidArgumentException('O fator não aparece neste caso.'); }
