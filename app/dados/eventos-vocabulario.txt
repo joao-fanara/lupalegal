@@ -1,0 +1,27 @@
+# Vocabulário genérico de contrato (um termo por linha, já normalizado: minúsculas, sem acento).
+# Um candidato a evento que seja um destes termos (ou que o contenha, ou esteja contido nele) não é proposto,
+# e um apelido do catálogo (app/dados/eventos.json) que case com um deles é recusado na prova.
+# Quem descarta um candidato acrescenta o termo aqui, num commit.
+sob demanda
+registro de precos
+pregao eletronico
+dia de maio
+ata de registro
+prestacao de servicos
+fornecimento de
+aquisicao de
+contratacao de
+empresa especializada
+termo de referencia
+edital de
+processo administrativo
+valor global
+execucao indireta
+menor preco
+material de consumo
+servicos de
+objeto do contrato
+mao de obra
+sistema de registro
+carona
+adesao a ata

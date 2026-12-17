@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/Leitura.php';
+require_once __DIR__ . '/Eventos.php';
 
 /**
  * Empresas nomeadas nos contratos e nas licitações (tabela `contratacao_empresa`, migração 035).
