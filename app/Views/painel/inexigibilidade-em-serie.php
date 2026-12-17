@@ -11,8 +11,12 @@ $atualizar = isset($_GET['atualizar']);
 $lista = Empresas::inexigibilidadesEmSerie($atualizar);
 $fora = Empresas::foraDoRamoLista($atualizar);
 $pu = Empresas::precosUnidadeLista($atualizar);
-$casos = Leitura::casosComPadrao();
-$orgaos = Leitura::orgaosComPadrao();
+$todosCasos = Leitura::casosComPadrao();
+$casos = array_values(array_filter($todosCasos, static fn (array $c): bool => $c['padrao_ate'] === null));
+$encerrados = array_values(array_filter($todosCasos, static fn (array $c): bool => $c['padrao_ate'] !== null));
+$todosOrgaos = Leitura::orgaosComPadrao();
+$orgaos = array_values(array_filter($todosOrgaos, static fn (array $o): bool => $o['vigente']));
+$orgaosEncerrados = array_values(array_filter($todosOrgaos, static fn (array $o): bool => !$o['vigente']));
 $brl = static fn (float $v): string => 'R$ ' . number_format($v, 2, ',', '.');
 $qtd = static fn (array $l, bool $plural = true): string => number_format((int) $l['quantidade'], 0, ',', '.') . ' ' . ($l['fonte'] === 'siga' ? $l['unidade'] . ' (item ' . $l['id_item'] . ')' : Empresas::rotuloUnidade($l['unidade'], $plural));
 $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contratação ' . e((string) $l['processo'])
@@ -22,17 +26,17 @@ $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contrata�
 <div class="aviso" role="note"><p><strong>Indício para verificação, não prova.</strong> Nada aqui entra no score. Inexigibilidade é legal quando a
   competição é inviável, e uma empresa pode ter mais de uma atividade; confira o processo e a justificativa antes de qualquer conclusão.
   Fonte: Portal de Compras (SIGA), Receita e Diário Oficial.</p></div>
-<nav aria-label="Nesta página"><ul><li><a href="#casos">Casos com padrão (<?= count($casos) ?>)</a></li><li><a href="#orgaos">Órgãos com padrão (<?= count($orgaos) ?>)</a></li><li><a href="#serie">Inexigibilidade em série (<?= count($lista) ?>)</a></li><li><a href="#fora-do-ramo">Contrato fora do ramo principal (<?= count($fora) ?>)</a></li><li><a href="#preco-unidade">Preço por unidade (<?= count($pu['saltos']) ?> saltos, <?= count($pu['iguais']) ?> preços iguais, <?= count($pu['acima_mediana'] ?? []) ?> acima da mediana)</a></li></ul></nav>
+<nav aria-label="Nesta página"><ul><li><a href="#casos">Padrão vigente (<?= count($casos) ?>)</a></li><li><a href="#encerrados">Padrão encerrado (<?= count($encerrados) ?>)</a></li><li><a href="#orgaos">Órgãos com padrão (<?= count($orgaos) ?><?= $orgaosEncerrados ? ', mais ' . count($orgaosEncerrados) . ' que já foram' : '' ?>)</a></li><li><a href="#serie">Inexigibilidade em série (<?= count($lista) ?>)</a></li><li><a href="#fora-do-ramo">Contrato fora do ramo principal (<?= count($fora) ?>)</a></li><li><a href="#preco-unidade">Preço por unidade (<?= count($pu['saltos']) ?> saltos, <?= count($pu['iguais']) ?> preços iguais, <?= count($pu['acima_mediana'] ?? []) ?> acima da mediana)</a></li></ul></nav>
 <section class="painel" aria-labelledby="casos">
-<h2 id="casos">Casos com padrão <span class="apoio">(<?= count($casos) ?>)</span></h2>
+<h2 id="casos">Padrão vigente <span class="apoio">(<?= count($casos) ?>)</span></h2>
 <p class="prosa"><?= e(Leitura::PADRAO_EMPRESA) ?> Do mais recente para o mais antigo. <strong>Indício para verificação, não acusação:</strong> a ficha da empresa mostra cada fato, o quanto ele é raro e o documento que decide.
   Os relatórios semanal e mensal estão em <a href="/painel/relatorios">Relatórios</a>.</p>
 <p class="apoio">Pela regra: pistas raras (10% ou menos dos fornecedores privados com contrato desde 2019) de três ou mais famílias (preço, modalidade, cadastro, rede, tempo e contradição), cada uma valendo até 24 meses depois da última evidência.</p>
 <?php if (!$casos): ?>
-  <p>Nenhum caso com padrão no histórico gravado.</p>
+  <p>Nenhum caso com padrão vigente no histórico gravado.</p>
 <?php else: ?>
   <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela">
-    <caption>Casos com padrão, do que virou padrão há menos tempo para o mais antigo</caption>
+    <caption>Casos com padrão vigente, do que virou padrão há menos tempo para o mais antigo</caption>
     <thead><tr><th scope="col">Empresa</th><th scope="col">Raiz do CNPJ</th><th scope="col">Famílias com pista</th><th scope="col">Padrão desde</th></tr></thead>
     <tbody>
 <?php foreach ($casos as $c): ?>
@@ -43,20 +47,38 @@ $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contrata�
   </table></div>
 <?php endif; ?>
 </section>
+<section class="painel" aria-labelledby="encerrados">
+<h2 id="encerrados">Padrão encerrado <span class="apoio">(<?= count($encerrados) ?>)</span></h2>
+<p class="prosa">Casos em que três ou mais famílias convergiram no passado e hoje já não valem (cada pista vale até 24 meses depois da última evidência). Ficam aqui para consulta, do que se encerrou há menos tempo para o mais antigo; não entram na fila de prioridade nem no lote da IA.</p>
+<?php if (!$encerrados): ?>
+  <p>Nenhum caso com padrão encerrado no histórico gravado.</p>
+<?php else: ?>
+  <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela">
+    <caption>Casos com padrão encerrado, do que se encerrou há menos tempo para o mais antigo</caption>
+    <thead><tr><th scope="col">Empresa</th><th scope="col">Raiz do CNPJ</th><th scope="col">Famílias com pista</th><th scope="col">Padrão de</th><th scope="col">até</th></tr></thead>
+    <tbody>
+<?php foreach ($encerrados as $c): ?>
+      <tr><th scope="row"><a href="/painel/empresa/<?= e(rawurlencode($c['raiz'])) ?>"><?= e($c['nome'] !== '' ? $c['nome'] : $c['raiz']) ?></a></th>
+        <td><?= e($c['raiz']) ?></td><td><?= e(implode(', ', $c['familias'])) ?></td><td><?= e(data_br($c['padrao_desde'])) ?></td><td><?= e(data_br($c['padrao_ate'])) ?></td></tr>
+<?php endforeach; ?>
+    </tbody>
+  </table></div>
+<?php endif; ?>
+</section>
 <section class="painel" aria-labelledby="orgaos">
 <h2 id="orgaos">Órgãos com padrão <span class="apoio">(<?= count($orgaos) ?>)</span></h2>
 <p class="prosa"><?= e(Leitura::PADRAO_ORGAO) ?> <strong>Indício para verificação, não acusação:</strong> a página do órgão mostra cada fato, o quanto ele é raro entre as unidades e o documento que decide.</p>
 <p class="apoio">Pela regra: unidades do SIGA com R$ 10 milhões ou mais em contratos com fornecedor privado nos últimos 24 meses e pistas de três ou mais famílias (concentração do valor, modalidade, fornecedores em padrão e categoria de objeto atípica), cada pista entre as 10% de unidades mais altas.</p>
-<?php if (!$orgaos): ?>
+<?php if (!$todosOrgaos): ?>
   <p>Nenhum órgão com padrão no histórico gravado.</p>
 <?php else: ?>
   <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela">
     <caption>Órgãos com padrão, do que virou padrão há menos tempo para o mais antigo</caption>
     <thead><tr><th scope="col">Unidade</th><th scope="col">Famílias com pista</th><th scope="col">Padrão desde</th></tr></thead>
     <tbody>
-<?php foreach ($orgaos as $o): ?>
+<?php foreach ($todosOrgaos as $o): ?>
       <tr><th scope="row"><a href="/painel/orgao/<?= e(rawurlencode(strtolower($o['sigla']))) ?>"><?= e($o['sigla'] . ($o['nome'] !== '' ? ' - ' . $o['nome'] : '')) ?></a></th>
-        <td><?= e(implode(', ', $o['familias'])) ?></td><td><?= e(data_br($o['padrao_desde'])) ?></td></tr>
+        <td><?= e(implode(', ', $o['familias'])) ?></td><td><?= $o['vigente'] ? e(data_br($o['padrao_desde'])) : 'Foi padrão desde ' . e(data_br($o['padrao_desde'])) . '; hoje não é' ?></td></tr>
 <?php endforeach; ?>
     </tbody>
   </table></div>

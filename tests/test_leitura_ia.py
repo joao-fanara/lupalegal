@@ -178,3 +178,15 @@ class FilaTest(TestCase):
     def test_caso_sem_achados_nao_entra(self):
         itens = ia.fila(Con(['11111111']), 30, exportar=lambda rs: [caso(achados=[])])
         self.assertEqual(itens, [])
+
+    def test_lote_so_pega_padrao_vigente(self):
+        """O SQL do lote exige padrao_ate nulo: o padrão encerrado não gasta chamada de IA."""
+        con = Con(['11111111'])
+        con.sqls = []
+        orig = Cur.execute
+        Cur.execute = lambda self, q, p=(): (con.sqls.append(q), orig(self, q, p))[1]
+        try:
+            ia.padroes(con)
+        finally:
+            Cur.execute = orig
+        self.assertIn('padrao_ate IS NULL', con.sqls[0])

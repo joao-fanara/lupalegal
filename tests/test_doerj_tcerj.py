@@ -257,8 +257,9 @@ class FilaTest(TestCase):
         con = self.Con(False)
         self.assertEqual(t.raizes(con, 10), ['12345678'])
         sql = con.cur.sqls[0]
-        self.assertLess(sql.index("= 'padrao' DESC"), sql.index("= 'pista' DESC"))
-        self.assertLess(sql.index("= 'pista' DESC"), sql.index('c.raiz IS NOT NULL'))
+        self.assertLess(sql.index("h.padrao_ate IS NULL) DESC"), sql.index("IN ('padrao', 'pista') DESC"))   # só o vigente vai na frente; o encerrado entra com a pista
+        self.assertLess(sql.index("IN ('padrao', 'pista') DESC"), sql.index('c.raiz IS NOT NULL'))
+        self.assertNotIn("= 'padrao' DESC", sql)
 
     def test_sem_caso_historico_segue_a_ordem_antiga(self):
         con = self.Con(True)

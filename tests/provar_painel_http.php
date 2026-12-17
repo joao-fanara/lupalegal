@@ -658,10 +658,13 @@ try {
     for ($zu = 3; $zu <= 12; $zu++) { foreach ($zu === 4 ? [31, 32, 21, 22, 23] : range(21, 25) as $zk) { $zt(sprintf('ZT%02d', $zu), '78' . str_pad((string)$zk, 6, '0', STR_PAD_LEFT), 60, 2200000, $zu === 3 && $zk === 21 ? 'Dispensa - Especial' : 'Pregão', 'Material de consumo'); } }
     $pdo->exec("INSERT INTO caso_historico (raiz,grau,familias,padrao_desde,primeira,ultima,versao) VALUES ('78000001','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2999-01-01','x'),('78000003','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2999-01-01','x'),"
         . "('78000031','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2999-01-01','x'),('78000032','padrao','preço,cadastro,rede','2026-01-01','2026-01-01','2999-01-01','x')");
+    $pdo->exec("INSERT INTO caso_historico (raiz,grau,familias,padrao_desde,padrao_ate,primeira,ultima,versao) VALUES ('78000098','padrao','preço,cadastro,rede','2014-03-01','2016-03-01','2014-03-01','2999-01-01','x')");   // padrão encerrado
     $limparCache();
     $ogDia = Leitura::orgaoDiario(date('Y-m-d'));
     $ogPg = $req('/painel/orgao/zt01', null, $cookie);
+    $pdo->exec("UPDATE orgao_historico SET padrao_desde = '2026-02-27' WHERE sigla = 'ZT02'");   // já foi padrão, hoje é pista
     $ogPg2 = $req('/painel/orgao/zt02', null, $cookie);
+    $pdo->exec("UPDATE orgao_historico SET padrao_desde = NULL WHERE sigla = 'ZT02'");
     $ogNada = $req('/painel/orgao/zt99', null, $cookie);
     $ogSem = $req('/painel/orgao/zt01');
     $lcAlertas = $req('/painel/inexigibilidade-em-serie', null, $cookie);
@@ -711,6 +714,15 @@ try {
         $lcAlertas['status'] === 200 && strpos($lcAlertas['corpo'], '<h2 id="casos">') < strpos($lcAlertas['corpo'], '<h2 id="serie">') && str_contains($lcAlertas['corpo'], '<caption>Casos com padrão')
         && str_contains($lcAlertas['corpo'], 'href="/painel/empresa/29962016"') && str_contains($lcAlertas['corpo'], '27/02/2026') && str_contains($lcAlertas['corpo'], 'preço, cadastro, modalidade'));
     $htmls[] = $ogPg['corpo']; $htmls[] = $ogPg2['corpo'];
+    $checa('padrão vigente x encerrado: alertas separam "Padrão vigente" e "Padrão encerrado" (colunas "Padrão de" e "até"), a navegação traz os dois números e o encerrado fica só na segunda tabela',
+        preg_match('~<h2 id="casos">Padrão vigente <span class="apoio">\((\d+)\)~', $lcAlertas['corpo'], $pv) === 1 && preg_match('~<h2 id="encerrados">Padrão encerrado <span class="apoio">\((\d+)\)~', $lcAlertas['corpo'], $pe) === 1 && (int) $pe[1] === 1 && (int) $pv[1] >= 1
+        && str_contains($lcAlertas['corpo'], '>Padrão vigente (' . $pv[1] . ')</a>') && str_contains($lcAlertas['corpo'], '>Padrão encerrado (1)</a>')
+        && str_contains($lcAlertas['corpo'], '<th scope="col">Padrão de</th><th scope="col">até</th>') && str_contains($lcAlertas['corpo'], '01/03/2016')
+        && strpos($lcAlertas['corpo'], 'href="/painel/empresa/78000098"') > strpos($lcAlertas['corpo'], '<h2 id="encerrados">') && strpos($lcAlertas['corpo'], 'href="/painel/empresa/29962016"') < strpos($lcAlertas['corpo'], '<h2 id="encerrados">')
+        && str_contains($lcAlertas['corpo'], 'padrão encerrado é o que convergiu no passado'));
+    $checa('padrão vigente x encerrado: a ficha diz "Padrão vigente desde X" ou "Padrão encerrado: de X a Y (hoje N famílias valem)" e a página do órgão que já foi padrão diz "Foi padrão desde X; hoje não é"',
+        !str_contains($lcFicha, 'Virou padrão em') && ($lcCaso['padrao_desde'] === null || str_contains($lcFicha, $lcCaso['padrao_ate'] === null ? 'Padrão vigente desde' : 'Padrão encerrado:'))
+        && str_contains($ogPg2['corpo'], 'Foi padrão desde</strong> 27/02/2026; hoje não é') && !str_contains($ogPg['corpo'], 'Foi padrão desde'));
     $checa('leitura do órgão: /painel/orgao/zt01 (sigla da unidade do SIGA) abre a seção com o grau padrão, as quatro famílias, a raridade em unidades, o roteiro e os documentos a pedir; sem sessão 403; unidade fora do universo 404',
         $ogPg['status'] === 200 && substr_count($ogPg['corpo'], '<h1') === 1 && str_contains($ogPg['corpo'], 'Leitura do órgão') && str_contains($ogPg['corpo'], '<strong>Grau do órgão:</strong> padrão')
         && str_contains($ogPg['corpo'], 'Famílias com pista:') && str_contains($ogPg['corpo'], 'unidades (') && str_contains($ogPg['corpo'], '<strong>Explicação legítima provável.</strong>')
@@ -722,7 +734,7 @@ try {
     $checa('leitura do órgão: a página de alertas traz "Órgãos com padrão" com a tabela (caption, th scope), o link da unidade e a data do padrão; o semanal e o mensal trazem as tabelas de órgãos',
         str_contains($lcAlertas['corpo'], '<h2 id="orgaos">') && str_contains($lcAlertas['corpo'], '<caption>Órgãos com padrão') && str_contains($lcAlertas['corpo'], 'href="/painel/orgao/zt01"') && str_contains($lcAlertas['corpo'], 'ZT01 - Unidade de teste ZT01')
         && !str_contains($lcAlertas['corpo'], 'href="/painel/orgao/zt02"') && str_contains($lcAlertas['corpo'], 'href="#orgaos"') && ($ogDia['padroes'] ?? 0) === 1
-        && str_contains($lrSem['corpo'], 'Órgãos que viraram padrão na semana (1)') && str_contains($lrSem['corpo'], 'href="/painel/orgao/zt01"') && str_contains($lrSem['corpo'], 'universo')
+        && str_contains($lrSem['corpo'], 'Órgãos que viraram padrão na semana (1)') && str_contains($lrSem['corpo'], 'Padrões que se encerraram na semana (0)') && str_contains($lrSem['corpo'], 'href="/painel/orgao/zt01"') && str_contains($lrSem['corpo'], 'universo')
         && str_contains($lrMen['corpo'], 'Órgãos: apurações contra a data do padrão') && str_contains($lrMen['corpo'], '<td>42</td>') && str_contains($lrMen['corpo'], 'Limitação.'));
     $checa('relatórios: lista os dois períodos com link de leitura e JSON; um h1, caption e th scope; menu ativo; sem sessão 403',
         $lrLista['status'] === 200 && substr_count($lrLista['corpo'], '<h1') === 1 && str_contains($lrLista['corpo'], 'r=semanal-2026-W09') && str_contains($lrLista['corpo'], 'r=mensal-2026-02')

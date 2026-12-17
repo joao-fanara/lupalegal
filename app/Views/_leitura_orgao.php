@@ -28,7 +28,8 @@ $mid = $idOrgao . '-minuta';
 <p class="aviso" role="note"><?= e(Leitura::AVISO) ?> A leitura olha o conjunto dos contratos da unidade; cada fornecedor isolado explica uma parte e o órgão explica o resto.</p>
 <p><strong>Grau do órgão:</strong> <?= e($graus[$orgao['grau']] ?? $orgao['grau']) ?>.
 <?php if ($orgao['familias']): ?> <strong>Famílias com pista:</strong> <?= e(implode(', ', $orgao['familias'])) ?>.<?php endif; ?>
-<?php if ($orgao['padrao_desde']): ?> <strong>Virou padrão em</strong> <?= e(data_br($orgao['padrao_desde'])) ?> (pistas de três ou mais famílias na janela de 24 meses; a data é a do primeiro fim de trimestre desde 2021 em padrão ou, depois disso, a da primeira execução diária).<?php endif; ?></p>
+<?php if ($orgao['padrao_desde'] && $orgao['grau'] !== 'padrao'): ?> <strong>Foi padrão desde</strong> <?= e(data_br($orgao['padrao_desde'])) ?>; hoje não é (a janela de 24 meses de hoje não tem pistas de três famílias).
+<?php elseif ($orgao['padrao_desde']): ?> <strong>Virou padrão em</strong> <?= e(data_br($orgao['padrao_desde'])) ?> (pistas de três ou mais famílias na janela de 24 meses; a data é a do primeiro fim de trimestre desde 2021 em padrão ou, depois disso, a da primeira execução diária).<?php endif; ?></p>
 <p class="prosa"><?= e(Leitura::PADRAO_ORGAO) ?></p>
 <p class="apoio">Janela de 24 meses, de <?= e(data_br($orgao['de'])) ?> a <?= e(data_br($orgao['fim'])) ?>; <?= e($brl((float) $orgao['total'])) ?> em contratos com fornecedor privado (SIGA). Universo: <?= (int) $orgao['universo'] ?> unidades com R$ 10 milhões ou mais.
   Cortes das 10% de unidades mais altas, medidos nesta execução: concentração <?= e(number_format(100 * $orgao['cortes']['concentracao'], 1, ',', '.')) ?>%, contratação direta <?= e(number_format(100 * $orgao['cortes']['direta'], 1, ',', '.')) ?>%,

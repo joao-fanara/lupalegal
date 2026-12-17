@@ -35,9 +35,11 @@ $d = static fn (?string $iso): string => $iso ? data_br($iso) : '—';
   <div class="aviso" role="note"><p><strong>Falha na execução anterior:</strong> <?= e((string) $f['comando']) ?> em <?= e((string) $f['quando']) ?>: <?= e((string) $f['erro']) ?></p></div>
 <?php endforeach; ?>
 <?php if ($rel['tipo'] === 'semanal'): ?>
-  <p><?= (int) $rel['total_de_padroes'] ?> padrões no histórico atual. As datas são as da primeira observação de cada achado no histórico (o fator sem data na fonte só tem essa).</p>
+  <p><?= (int) $rel['total_de_padroes'] ?> padrões vigentes no histórico atual (os encerrados ficam fora desta contagem e dos padrões novos). As datas são as da primeira observação de cada achado no histórico (o fator sem data na fonte só tem essa).</p>
   <h3>Padrões novos na semana (<?= count($rel['padroes_novos']) ?>)</h3>
   <?php $tabela('Padrões novos na semana', ['Famílias com pista', 'Padrão desde'], $rel['padroes_novos'], static fn ($x) => [implode(', ', $x['familias']), $d($x['padrao_desde'])]); ?>
+  <h3>Padrões que se encerraram na semana (<?= count($rel['padroes_encerrados'] ?? []) ?>)</h3>
+  <?php $tabela('Padrões que se encerraram na semana', ['Padrão de', 'até'], $rel['padroes_encerrados'] ?? [], static fn ($x) => [$d($x['padrao_desde']), $d($x['padrao_ate'])]); ?>
   <h3>Padrões que ganharam família (<?= count($rel['padroes_que_ganharam_familia']) ?>)</h3>
   <?php $tabela('Padrões que ganharam uma família de pista na semana', ['Família nova', 'Famílias com pista'], $rel['padroes_que_ganharam_familia'], static fn ($x) => [$x['familia_nova'], implode(', ', $x['familias'])]); ?>
   <h3>Achados novos dos padrões antigos (<?= count($rel['achados_novos_de_padroes_antigos']) ?>)</h3>

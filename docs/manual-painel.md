@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.57**, de 16/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.58**, de 17/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -3512,11 +3512,12 @@ Não é acusação, não entra no score e não fica na ficha pública: só no pa
 | Pista | Achado raro (10% ou menos). Conta uma família |
 | Padrão | Pistas de três ou mais famílias no mesmo fornecedor, dentro de 24 meses. Entra na lista de casos e gera o pedido de documentos |
 | Padrão desde | A primeira data em que três famílias tinham pista dentro de 24 meses |
+| Padrão vigente e padrão encerrado | Vigente: as três famílias ainda valem hoje. Encerrado: convergiram no passado e já não valem; ficam na lista só para consulta, com as datas "de" e "até" |
 
 #### Como a tela está organizada
 
 1. **Leitura do caso**, no início da etapa 07 da ficha da empresa: o grau do caso, as famílias com pista, o "padrão desde", as pistas (cada uma com o fato e o link, a raridade, as explicações legítimas com o documento que decide, a família e o grau), as anotações recolhidas e os **documentos a pedir**.
-2. **Casos com padrão**, no topo da página Alertas de contratação: empresa, famílias e "padrão desde", do mais recente para o mais antigo.
+2. **Padrão vigente** e **Padrão encerrado**, no topo da página Alertas de contratação, em duas tabelas: empresa, famílias e "padrão desde" (no encerrado, "padrão de" e "até"), do mais recente para o mais antigo.
 3. **Relatórios**: a lista dos relatórios semanais e mensais e cada um por extenso, com o JSON.
 
 ![Três pistas de famílias diferentes em menos de 24 meses viram um padrão; o resultado é a lista de documentos a pedir](/assets/manual/cap30-leitura-de-caso.svg)
@@ -3527,7 +3528,7 @@ Não é acusação, não entra no score e não fica na ficha pública: só no pa
 
 #### Um roteiro em 4 passos
 
-1. Abra **Alertas de contratação** e veja os **Casos com padrão**, do mais recente para o mais antigo.
+1. Abra **Alertas de contratação** e veja os casos em **Padrão vigente**, do mais recente para o mais antigo (o **Padrão encerrado** é só consulta).
 2. Abra a ficha e leia a **Leitura do caso**: para cada pista, o fato, a raridade e a explicação inocente mais provável.
 3. Confira os **documentos a pedir** e a minuta de LAI na mesma etapa.
 4. No mês seguinte, olhe o **Relatório** mensal: ele diz se os padrões viraram apuração pública e com quantos dias de antecedência.
@@ -3539,6 +3540,8 @@ As seções a seguir dão as regras exatas, para quem precisa conferir os númer
 Especificado em `docs/indicios/metodo.md` e executado por `app/Leitura.php` (RF-MET-1 a RF-MET-6, AD-MET-1). A classe não recalcula sinais: lê os fatores de `Empresas::riscos`, os alertas de contexto (série de inexigibilidade, fora do ramo, preço por unidade) e quatro contradições novas, e os traduz em achados. A família de cada achado está em `Leitura::FAMILIAS`, e um teste confere que todo fator do score e todo alerta tem família. Fator de peso zero (contexto) e "sócio perto de contrato" são anotação por natureza. O vocabulário dos textos gerados é varrido por teste: o sistema não escreve "fraude", "superfaturamento", "direcionamento", "desvio", "propina", "conluio" nem "esquema".
 
 ### 30.2 Raridade, grau e padrão
+
+**Vigente x encerrado (medido em 16/12/2026: dos 68 padrões, 38 valem hoje e 30 convergiram no passado).** O caso guarda `padrao_desde` e `padrao_ate` (migração 070); `padrao_ate` vazio é padrão vigente (três ou mais famílias valendo hoje); preenchido é a última data em que valiam. A fila de prioridade do TCE-RJ, o lote da IA e a contagem de "viraram padrão" do relatório semanal usam só o vigente.
 
 A taxa de base é calculada numa passada sobre todos os fornecedores privados (natureza jurídica 2xxx, e desde 16/12/2026 também fundação privada 3069 e associação privada 3999, para as quais não valem capital irrisório, porte declarado contra contratado e sócio perto do contrato, nem fora do ramo e fornecedor heterogêneo quando o CNAE é da divisão 94) com contrato no SIGA desde 2019, e guardada em cache pela versão das regras (hash do código de leitura, do catálogo e do score). **Pista:** raridade de 10% ou menos e achado que não é anotação por natureza. **Padrão:** pistas de 3 ou mais famílias, cada uma valendo da data em que o fato passou a valer (`desde`: data do contrato ou do despacho) até 24 meses depois da última evidência que o sustenta (`ate`: último contrato ou despacho; fator sem data na fonte vale até hoje e usa a primeira observação no histórico como `desde`, e a ficha avisa isso). Cada achado vale da data do próprio fato até 24 meses depois da última evidência (concentração vale no ano citado, a sanção enquanto vigente, a abertura recente até o primeiro contrato); só o vínculo estrutural sem data na fonte (sócio em comum, servidor, sucessão) vale como atual. Ficam fora do universo e dos achados o ente público e estatal (natureza 1xxx, 2011, 2038) e o serviço regulado (CNAE principal 35, 36, 37, 38, 53, 61, 64, 65, 66, 84), a mesma regra da inexigibilidade em série. Não foram medidas taxas em produção na data deste texto: elas saem da primeira execução e aparecem no relatório mensal.
 

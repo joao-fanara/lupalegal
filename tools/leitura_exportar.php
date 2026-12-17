@@ -4,7 +4,7 @@
  *
  *     php tools/leitura_exportar.php RAIZ [RAIZ...]
  *
- * Imprime um JSON: lista de {raiz, nome, grau, padrao_desde, versao, achados, refs, assinatura}. Os achados levam id (A1...), família, grau,
+ * Imprime um JSON: lista de {raiz, nome, grau, padrao_desde, padrao_ate, versao, achados, refs, assinatura}. Os achados levam id (A1...), família, grau,
  * título, fato, raridade ("N de M fornecedores (X%)"), explicação legítima, documento e onde; sem nome de pessoa física. Não grava nada.
  */
 declare(strict_types=1);

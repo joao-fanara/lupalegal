@@ -820,6 +820,7 @@ listar esses documentos. Lista dos casos com grau padrão na página "Alertas de
 RF-MET-5 (P1) — histórico: execução diária grava, por fornecedor e achado, a primeira e a última vez em que apareceu, a família, o
 grau e a versão das regras (hash do código de leitura e do catálogo); liga o fornecedor às apurações públicas já no banco (tomadas de
 contas, sindicâncias, Parte IB) e aos casos de `docs/indicios/casos/`.
+Padrão vigente x encerrado: o caso guarda também `padrao_ate` (vazio = vigente, 3 ou mais famílias valendo hoje; preenchido = encerrado, a última data em que valiam); as telas, a fila do TCE-RJ e o lote da IA tratam só o vigente como padrão, e o relatório semanal traz os encerrados na semana (migração 070).
 
 RF-MET-6 (P1) — relatórios: semanal (padrões novos, padrões que ganharam família, achados novos dos padrões antigos) e mensal
 (padrões que viraram apuração e antecedência em dias, apurações sem padrão anterior, padrões marcados como falso positivo, variação das

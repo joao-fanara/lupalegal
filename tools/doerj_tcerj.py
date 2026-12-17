@@ -286,14 +286,15 @@ _FILA = ('SELECT r.raiz FROM (SELECT LEFT(cnpj, 8) AS raiz FROM contratacao_empr
 
 
 def raizes(conexao, lote: int) -> list[str]:
-    """Raízes de CNPJ dos contratos (Diário e SIGA): primeiro as com caso 'padrao' em caso_historico, depois 'pista', depois o resto; em cada grupo,
-    nunca consultadas, depois as com erro, depois a consulta mais antiga. Sem a tabela caso_historico (migração 067), vale só a segunda ordem."""
+    """Raízes de CNPJ dos contratos (Diário e SIGA): primeiro as com padrão VIGENTE em caso_historico (grau 'padrao' e padrao_ate nulo), depois as com 'pista' ou com padrão
+    encerrado, depois o resto; em cada grupo, nunca consultadas, depois as com erro, depois a consulta mais antiga. Sem a tabela caso_historico (migração 067) ou sem
+    a coluna padrao_ate (migração 070), vale só a segunda ordem."""
     with conexao.cursor() as cur:
         try:
             cur.execute(_FILA.format(junta=' LEFT JOIN caso_historico h ON h.raiz = r.raiz',
-                                     grau="COALESCE(h.grau, '') = 'padrao' DESC, COALESCE(h.grau, '') = 'pista' DESC, "), ('', lote))
-        except Exception as e:   # 1146 = tabela inexistente; qualquer outro erro continua aparecendo
-            if not (e.args and e.args[0] == 1146):
+                                     grau="(COALESCE(h.grau, '') = 'padrao' AND h.padrao_ate IS NULL) DESC, COALESCE(h.grau, '') IN ('padrao', 'pista') DESC, "), ('', lote))
+        except Exception as e:   # 1146 = tabela inexistente, 1054 = coluna inexistente; qualquer outro erro continua aparecendo
+            if not (e.args and e.args[0] in (1146, 1054)):
                 raise
             cur.execute(_FILA.format(junta='', grau=''), ('', lote))
         return [r[0] for r in cur.fetchall() if re.fullmatch(r'\d{8}', r[0] or '')]

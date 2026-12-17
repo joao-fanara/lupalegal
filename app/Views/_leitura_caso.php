@@ -39,7 +39,8 @@ $rotuloIA = static fn (array $x): string => 'gerado por IA, conferido automatica
 <p class="aviso" role="note"><?= e(Leitura::AVISO) ?></p>
 <p><strong>Grau do caso:</strong> <?= e($graus[$leitura['grau']] ?? $leitura['grau']) ?>.
 <?php if ($leitura['familias']): ?> <strong>Famílias com pista:</strong> <?= e(implode(', ', $leitura['familias'])) ?>.<?php endif; ?>
-<?php if ($leitura['padrao_desde']): ?> <strong>Virou padrão em</strong> <?= e(data_br($leitura['padrao_desde'])) ?> (pistas de três ou mais famílias, cada uma valendo até 24 meses depois da última evidência)<?= !empty($leitura['padrao_sem_data']) ? '; data da primeira observação (o fator não tem data na fonte)' : '' ?>.<?php endif; ?></p>
+<?php if ($leitura['padrao_desde'] && ($leitura['padrao_ate'] ?? null)): ?> <strong>Padrão encerrado:</strong> de <?= e(data_br($leitura['padrao_desde'])) ?> a <?= e(data_br($leitura['padrao_ate'])) ?> (hoje <?= (int) ($leitura['familias_hoje'] ?? 0) ?> família(s) com pista valem; para ser padrão são três ou mais).
+<?php elseif ($leitura['padrao_desde']): ?> <strong>Padrão vigente desde</strong> <?= e(data_br($leitura['padrao_desde'])) ?> (pistas de três ou mais famílias, cada uma valendo até 24 meses depois da última evidência)<?= !empty($leitura['padrao_sem_data']) ? '; data da primeira observação (o fator não tem data na fonte)' : '' ?>.<?php endif; ?></p>
 <p class="prosa"><?= e(Leitura::PADRAO_EMPRESA) ?></p>
 <?php if (!empty($iaTexto['redatora']['conteudo']['frases'])): $r = $iaTexto['redatora']; ?>
   <h3>Resumo <span class="apoio">(<?= $rotuloIA($r) ?>)</span></h3>

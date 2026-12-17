@@ -105,7 +105,7 @@ final class Leitura
     /** Aviso fixo da ficha de caso. */
     public const AVISO = 'Indício para verificação, não acusação. O sistema afirma o fato e o quanto ele é raro; não afirma irregularidade.';
     /** "Padrão" em palavras simples, para as telas (16/12/2026: o termo do método não se explica sozinho). */
-    public const PADRAO_EMPRESA = 'Em palavras simples: cada sinal sozinho (um preço fora da curva, contratações seguidas sem licitação, um cadastro que não combina com o contrato) costuma ter explicação comum e fica como pista. Padrão é quando sinais de três tipos diferentes aparecem na mesma empresa em até 24 meses um do outro, o que acontece com poucas empresas e por isso merece conferência. Anotação é um fato registrado que não é raro.';
+    public const PADRAO_EMPRESA = 'Em palavras simples: cada sinal sozinho (um preço fora da curva, contratações seguidas sem licitação, um cadastro que não combina com o contrato) costuma ter explicação comum e fica como pista. Padrão é quando sinais de três tipos diferentes aparecem na mesma empresa em até 24 meses um do outro, o que acontece com poucas empresas e por isso merece conferência. Anotação é um fato registrado que não é raro. Padrão vigente é aquele em que os sinais ainda valem hoje; padrão encerrado é o que convergiu no passado e já não vale, e fica na lista só para consulta.';
     public const PADRAO_ORGAO = 'Em palavras simples: cada sinal sozinho (gasto concentrado em poucos fornecedores, muita compra sem licitação, fornecedores já em padrão, compra fora do comum para a unidade) costuma ter explicação e fica como pista. Padrão é quando sinais de três tipos diferentes aparecem na mesma unidade nos últimos 24 meses, o que acontece com poucas unidades e por isso merece conferência.';
 
     /** Pasta dos relatórios em JSON. */
@@ -136,6 +136,22 @@ final class Leitura
         return [$n, $base, $base > 0 ? round(100 * $n / $base, 2) : 100.0];
     }
 
+    /** Famílias com pista valendo na data t: o achado já valia (desde <= t) e a última evidência está a 24 meses ou menos (t <= ate + 24 meses). Puro. */
+    private static function familiasEm(array $eventos, string $t): int
+    {
+        $familias = [];
+        foreach ($eventos as $e) {
+            if ($e[0] <= $t && $t <= self::fimDaPista($e)) { $familias[$e[1]] = true; }
+        }
+        return count($familias);
+    }
+
+    /** Último dia em que a pista vale: a última evidência (ou o dia) mais 24 meses. */
+    private static function fimDaPista(array $e): string
+    {
+        return (new DateTimeImmutable($e[2] ?? $e[0]))->modify('+' . self::JANELA_MESES . ' months')->format('Y-m-d');
+    }
+
     /**
      * A primeira data em que 3 famílias passaram a ter pista dentro de 24 meses, ou null. Puro.
      * @param list<array{0:string,1:string,2?:string}> $eventos [desde, família, ate] de cada pista; sem `ate`, vale só no dia (e 24 meses depois)
@@ -144,12 +160,24 @@ final class Leitura
     {
         usort($eventos, static fn ($a, $b) => strcmp($a[0], $b[0]));
         foreach ($eventos as [$t]) {
-            $familias = [];
-            foreach ($eventos as $e) {
-                // vale na data t: o achado já valia (desde <= t) e a última evidência ainda está a 24 meses ou menos (t <= ate + 24 meses)
-                if ($e[0] <= $t && $t <= (new DateTimeImmutable($e[2] ?? $e[0]))->modify('+' . self::JANELA_MESES . ' months')->format('Y-m-d')) { $familias[$e[1]] = true; }
-            }
-            if (count($familias) >= 3) { return $t; }
+            if (self::familiasEm($eventos, $t) >= 3) { return $t; }
+        }
+        return null;
+    }
+
+    /**
+     * Até quando o padrão valeu: null se não há padrão ou se ele vale em `$hoje` (3 ou mais famílias na data, pela mesma regra de padraoDesde); senão a última data
+     * até `$hoje` em que 3 ou mais valiam. O número de famílias só muda no `desde` de uma pista (sobe) ou no dia seguinte ao fim dela (desce), então a última data
+     * é um `desde` ou um fim (ate + 24 meses). Quem convergiu, se encerrou e voltou a convergir está vigente. Puro.
+     */
+    public static function padraoAte(array $eventos, string $hoje): ?string
+    {
+        if (self::padraoDesde($eventos) === null || self::familiasEm($eventos, $hoje) >= 3) { return null; }
+        $datas = [];
+        foreach ($eventos as $e) { $datas[$e[0]] = true; $datas[self::fimDaPista($e)] = true; }
+        krsort($datas);
+        foreach (array_keys($datas) as $t) {
+            if ($t <= $hoje && self::familiasEm($eventos, (string)$t) >= 3) { return (string)$t; }
         }
         return null;
     }
@@ -158,7 +186,7 @@ final class Leitura
      * Grau do caso, a partir dos achados já com grau (cada um: id, familia, desde, grau, roteiro). Puro.
      * Achado sem `desde` usa a primeira vez do histórico ($primeiras: id => data) e, sem histórico, $hoje.
      * `ate` é a data da última evidência; sem data na fonte, o estado é atual e vale hoje. `padrao_sem_data`: o padrão depende de achado sem data na fonte.
-     * @return array{grau:string,familias:list<string>,padrao_desde:?string,padrao_sem_data:bool,documentos:list<string>}
+     * @return array{grau:string,familias:list<string>,padrao_desde:?string,padrao_ate:?string,familias_hoje:int,padrao_sem_data:bool,documentos:list<string>}
      */
     public static function avaliar(array $achados, array $primeiras, string $hoje): array
     {
@@ -174,7 +202,7 @@ final class Leitura
         }
         $padrao = self::padraoDesde($eventos);
         return ['grau' => $padrao !== null ? 'padrao' : ($eventos ? 'pista' : ($achados ? 'anotacao' : 'nenhum')),
-            'familias' => array_keys($familias), 'padrao_desde' => $padrao, 'padrao_sem_data' => $padrao !== null && isset($semData[$padrao]), 'documentos' => array_keys($docs)];
+            'familias' => array_keys($familias), 'padrao_desde' => $padrao, 'padrao_ate' => $padrao !== null ? self::padraoAte($eventos, $hoje) : null, 'familias_hoje' => self::familiasEm($eventos, $hoje), 'padrao_sem_data' => $padrao !== null && isset($semData[$padrao]), 'documentos' => array_keys($docs)];
     }
 
     /** Roteiro [explicação, o que resolve, onde] de um achado: o do fator ou o do alerta. */
@@ -532,7 +560,7 @@ final class Leitura
     {
         $achados = self::achados($raiz);
         $a = self::avaliar($achados, $primeiras ?? self::primeiras($raiz), $hoje ?? date('Y-m-d'));
-        return ['raiz' => $raiz, 'achados' => $achados, 'grau' => $a['grau'], 'familias' => $a['familias'], 'padrao_desde' => $a['padrao_desde'],
+        return ['raiz' => $raiz, 'achados' => $achados, 'grau' => $a['grau'], 'familias' => $a['familias'], 'padrao_desde' => $a['padrao_desde'], 'padrao_ate' => $a['padrao_ate'], 'familias_hoje' => $a['familias_hoje'],
             'padrao_sem_data' => $a['padrao_sem_data'], 'documentos' => $a['documentos'], 'versao' => self::versao()];
     }
 
@@ -568,7 +596,7 @@ final class Leitura
         $caso = self::caso($raiz);
         $r = Banco::um('SELECT razao_social, natureza FROM empresa_receita WHERE raiz = ?', [$raiz]) ?: [];
         $nome = (string)($r['natureza'] ?? '') === '2135' || ($r['razao_social'] ?? '') === '' ? 'Empresário individual (nome omitido)' : (string)$r['razao_social'];
-        return ['raiz' => $raiz, 'nome' => $nome, 'grau' => $caso['grau'], 'padrao_desde' => $caso['padrao_desde'], 'versao' => $caso['versao']] + self::paraIA($caso);
+        return ['raiz' => $raiz, 'nome' => $nome, 'grau' => $caso['grau'], 'padrao_desde' => $caso['padrao_desde'], 'padrao_ate' => $caso['padrao_ate'], 'versao' => $caso['versao']] + self::paraIA($caso);
     }
 
     /**
@@ -640,8 +668,8 @@ final class Leitura
         $pdo = Banco::pdo();
         $a = $pdo->prepare('INSERT INTO achado_historico (raiz, achado, familia, grau, primeira, ultima, versao, reconstruido) VALUES (?, ?, ?, ?, ?, ?, ?, 0)'
             . ' ON DUPLICATE KEY UPDATE familia = VALUES(familia), grau = VALUES(grau), ultima = VALUES(ultima), versao = VALUES(versao)');
-        $c = $pdo->prepare('INSERT INTO caso_historico (raiz, grau, familias, padrao_desde, primeira, ultima, versao, reconstruido) VALUES (?, ?, ?, ?, ?, ?, ?, 0)'
-            . ' ON DUPLICATE KEY UPDATE grau = VALUES(grau), familias = VALUES(familias), ultima = VALUES(ultima), versao = VALUES(versao),'
+        $c = $pdo->prepare('INSERT INTO caso_historico (raiz, grau, familias, padrao_desde, padrao_ate, primeira, ultima, versao, reconstruido) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)'
+            . ' ON DUPLICATE KEY UPDATE grau = VALUES(grau), familias = VALUES(familias), ultima = VALUES(ultima), versao = VALUES(versao), padrao_ate = VALUES(padrao_ate),'
             . ' padrao_desde = IF(padrao_desde IS NULL, VALUES(padrao_desde), IF(VALUES(padrao_desde) IS NULL, padrao_desde, LEAST(padrao_desde, VALUES(padrao_desde))))');
         $n = ['casos' => 0, 'achados' => 0, 'padroes' => 0];
         $raizes = $b['no_universo'];
@@ -656,7 +684,7 @@ final class Leitura
                 $n['achados']++;
             }
             $datas = array_map(static fn ($x) => $x['desde'] ?? $primeiras[$raiz][$x['id']] ?? $hoje, $caso['achados']);
-            $c->execute([$raiz, $caso['grau'], implode(',', $caso['familias']), $caso['padrao_desde'], $datas ? min($datas) : $hoje, $hoje, $caso['versao']]);
+            $c->execute([$raiz, $caso['grau'], implode(',', $caso['familias']), $caso['padrao_desde'], $caso['padrao_ate'], $datas ? min($datas) : $hoje, $hoje, $caso['versao']]);
             $n['casos']++; $n['padroes'] += $caso['grau'] === 'padrao' ? 1 : 0;
             if ($proprio && $n['casos'] % 500 === 0) { $pdo->commit(); $pdo->beginTransaction(); }
         }
@@ -680,7 +708,7 @@ final class Leitura
         foreach (Banco::todos('SELECT raiz, achado FROM achado_historico') as $x) { $tem[$x['raiz'] . '|' . $x['achado']] = true; }
         $temCaso = array_flip(array_column(Banco::todos('SELECT raiz FROM caso_historico'), 'raiz'));
         $a = $pdo->prepare('INSERT IGNORE INTO achado_historico (raiz, achado, familia, grau, primeira, ultima, versao, reconstruido) VALUES (?, ?, ?, ?, ?, ?, ?, 1)');
-        $c = $pdo->prepare('INSERT IGNORE INTO caso_historico (raiz, grau, familias, padrao_desde, primeira, ultima, versao, reconstruido) VALUES (?, ?, ?, ?, ?, ?, ?, 1)');
+        $c = $pdo->prepare('INSERT IGNORE INTO caso_historico (raiz, grau, familias, padrao_desde, padrao_ate, primeira, ultima, versao, reconstruido) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)');
         $n = ['casos' => 0, 'achados' => 0];
         $proprio = !$pdo->inTransaction();
         if ($proprio) { $pdo->beginTransaction(); }
@@ -693,7 +721,7 @@ final class Leitura
                 $n['achados']++;
             }
             if ($comData && !isset($temCaso[$raiz])) {
-                $c->execute([$raiz, $caso['grau'], implode(',', $caso['familias']), $caso['padrao_desde'], min(array_column($comData, 'desde')), $hoje, $caso['versao']]);
+                $c->execute([$raiz, $caso['grau'], implode(',', $caso['familias']), $caso['padrao_desde'], $caso['padrao_ate'], min(array_column($comData, 'desde')), $hoje, $caso['versao']]);
                 $n['casos']++;
             }
         }
@@ -751,13 +779,20 @@ final class Leitura
         return $saida;
     }
 
-    /** Relatório semanal a partir das linhas atuais do histórico. Puro. @return array<string,mixed> */
-    public static function montarSemanal(array $linhas, string $de, string $ate, array $nomes = []): array
+    /**
+     * Relatório semanal a partir das linhas atuais do histórico. Puro. `$encerrados`: raiz => [desde, ate] dos casos cujo padrão já não vale (caso_historico.padrao_ate);
+     * eles não contam como padrão novo nem no total, e os que se encerraram na semana (ate dentro dela) vão em `padroes_encerrados`.
+     * @return array<string,mixed>
+     */
+    public static function montarSemanal(array $linhas, string $de, string $ate, array $nomes = [], array $encerrados = []): array
     {
-        $novos = $ganharam = $achadosNovos = [];
+        $novos = $ganharam = $achadosNovos = $fim = [];
         $total = 0;
+        foreach ($encerrados as $raiz => [$desde, $a]) {
+            if ($a >= $de && $a <= $ate) { $fim[] = ['raiz' => (string)$raiz, 'nome' => $nomes[$raiz] ?? '', 'padrao_desde' => $desde, 'padrao_ate' => $a]; }
+        }
         foreach (self::padroesDoHistorico($linhas) as $raiz => $p) {
-            if ($p['observada'] === null) { continue; }
+            if ($p['observada'] === null || isset($encerrados[$raiz])) { continue; }
             $total++;
             $nome = $nomes[$raiz] ?? '';
             $pistas = array_filter($p['linhas'], static fn ($l) => $l['grau'] === 'pista');
@@ -775,7 +810,7 @@ final class Leitura
                 if ($nova) { $ganharam[$raiz] = ['raiz' => $raiz, 'nome' => $nome, 'familias' => $familias, 'familia_nova' => $l['familia']]; }
             }
         }
-        return ['padroes_novos' => $novos, 'padroes_que_ganharam_familia' => array_values($ganharam), 'achados_novos_de_padroes_antigos' => $achadosNovos, 'total_de_padroes' => $total];
+        return ['padroes_novos' => $novos, 'padroes_encerrados' => $fim, 'padroes_que_ganharam_familia' => array_values($ganharam), 'achados_novos_de_padroes_antigos' => $achadosNovos, 'total_de_padroes' => $total];
     }
 
     /** Linhas atuais do histórico (as da última execução gravada). */
@@ -799,9 +834,12 @@ final class Leitura
     {
         [$de, $ate] = self::semana($periodo);
         $linhas = self::linhasAtuais();
-        $nomes = self::nomes(array_unique(array_column($linhas, 'raiz')));
+        $encerrados = [];
+        try { foreach (Banco::todos("SELECT raiz, padrao_desde, padrao_ate FROM caso_historico WHERE grau = 'padrao' AND padrao_ate IS NOT NULL") as $x) { $encerrados[(string)$x['raiz']] = [(string)$x['padrao_desde'], (string)$x['padrao_ate']]; } }
+        catch (PDOException $e) { $encerrados = []; }
+        $nomes = self::nomes(array_unique(array_merge(array_column($linhas, 'raiz'), array_keys($encerrados))));
         return ['tipo' => 'semanal', 'periodo' => $periodo, 'de' => $de, 'ate' => $ate, 'gerado_em' => $hoje, 'versao' => self::versao(), 'aviso' => self::AVISO]
-            + self::montarSemanal($linhas, $de, $ate, $nomes) + ['ia' => self::relatorioIA($periodo, $de), 'orgaos' => self::montarSemanalOrgaos(self::orgaosAtuais(), $de, $ate)];
+            + self::montarSemanal($linhas, $de, $ate, $nomes, $encerrados) + ['ia' => self::relatorioIA($periodo, $de), 'orgaos' => self::montarSemanalOrgaos(self::orgaosAtuais(), $de, $ate)];
     }
 
     /**
@@ -908,15 +946,15 @@ final class Leitura
         return is_file($a) ? (json_decode((string)file_get_contents($a), true) ?: null) : null;
     }
 
-    /** Casos em padrão, do mais recente ao mais antigo, para a página de alertas: raiz, nome, famílias, padrao_desde. Sem a tabela: []. */
+    /** Casos em padrão para a página de alertas: raiz, nome, famílias, padrao_desde, padrao_ate (null = vigente). Vigentes primeiro, do mais recente ao mais antigo; depois os encerrados, pelo fim. Sem a tabela: []. */
     public static function casosComPadrao(): array
     {
         try {
-            $l = Banco::todos("SELECT c.raiz, c.familias, c.padrao_desde, r.razao_social AS nome FROM caso_historico c LEFT JOIN empresa_receita r ON r.raiz = c.raiz"
-                . " WHERE c.grau = 'padrao' AND c.ultima = (SELECT MAX(ultima) FROM caso_historico) ORDER BY c.padrao_desde DESC, c.raiz");
+            $l = Banco::todos("SELECT c.raiz, c.familias, c.padrao_desde, c.padrao_ate, r.razao_social AS nome FROM caso_historico c LEFT JOIN empresa_receita r ON r.raiz = c.raiz"
+                . " WHERE c.grau = 'padrao' AND c.ultima = (SELECT MAX(ultima) FROM caso_historico) ORDER BY c.padrao_ate IS NULL DESC, c.padrao_ate DESC, c.padrao_desde DESC, c.raiz");
         } catch (PDOException $e) { return []; }
         return array_map(static fn ($x) => ['raiz' => (string)$x['raiz'], 'nome' => (string)($x['nome'] ?? ''), 'familias' => array_filter(explode(',', (string)$x['familias'])),
-            'padrao_desde' => (string)$x['padrao_desde']], $l);
+            'padrao_desde' => (string)$x['padrao_desde'], 'padrao_ate' => $x['padrao_ate'] !== null ? (string)$x['padrao_ate'] : null], $l);
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -1028,17 +1066,20 @@ final class Leitura
         return ['linhas' => $linhas, 'nomes' => $nomes];
     }
 
-    /** Fornecedores em padrão na leitura por empresa: raiz => padrao_desde (caso_historico). Sem a tabela: []. @return array<string,string> */
+    /** Fornecedores em padrão na leitura por empresa: raiz => [padrao_desde, padrao_ate (null = vigente)] (caso_historico). Sem a tabela: []. @return array<string,array{0:string,1:?string}> */
     public static function orgaoPadroes(): array
     {
-        try { return array_column(Banco::todos("SELECT raiz, padrao_desde FROM caso_historico WHERE grau = 'padrao' AND padrao_desde IS NOT NULL"), 'padrao_desde', 'raiz'); }
-        catch (PDOException $e) { return []; }
+        try {
+            $m = [];
+            foreach (Banco::todos("SELECT raiz, padrao_desde, padrao_ate FROM caso_historico WHERE grau = 'padrao' AND padrao_desde IS NOT NULL") as $x) { $m[(string)$x['raiz']] = [(string)$x['padrao_desde'], $x['padrao_ate'] !== null ? (string)$x['padrao_ate'] : null]; }
+            return $m;
+        } catch (PDOException $e) { return []; }
     }
 
     /**
      * A leitura por órgão numa data: sinais, cortes dos 10% mais altos, pistas, achados com as quatro partes e grau de cada unidade do universo
      * (R$ 10 milhões ou mais em contratos com fornecedor privado nos 24 meses até `$fim`). Puro.
-     * @param list<array> $linhas saída de orgaoFonte()['linhas']; $padroes: raiz => padrao_desde (fornecedores em padrão; só valem os já em padrão em `$fim`);
+     * @param list<array> $linhas saída de orgaoFonte()['linhas']; $padroes: raiz => padrao_desde, ou [padrao_desde, padrao_ate|null] (fornecedores em padrão; vale o que tem o intervalo de padrão, até `padrao_ate` ou sem fim, cruzando a janela de 24 meses);
      *        $nomes: sigla => nome por extenso
      * @return array{fim:string,de:string,universo:int,cortes:array<string,float>,taxas:array<string,int>,unidades:array<string,array>}
      */
@@ -1054,7 +1095,7 @@ final class Leitura
             $x['raiz'][$raiz] = ($x['raiz'][$raiz] ?? 0.0) + $v;
             if ($mod > 0) { $x['direta'] += $v; }
             if ($mod === 2) { for ($i = 0; $i < min($n, 50); $i++) { $x['inex'][$raiz][] = $d; } }
-            if (isset($padroes[$raiz]) && $padroes[$raiz] <= $fim) { $x['padrao'] += $v; $x['padrao_raiz'][$raiz] = ($x['padrao_raiz'][$raiz] ?? 0.0) + $v; }
+            if (isset($padroes[$raiz]) && ((array)$padroes[$raiz])[0] <= $fim && (((array)$padroes[$raiz])[1] ?? $fim) > $de) { $x['padrao'] += $v; $x['padrao_raiz'][$raiz] = ($x['padrao_raiz'][$raiz] ?? 0.0) + $v; }
             if ($c !== '') { $x['cat'][$c] = ($x['cat'][$c] ?? 0.0) + $v; $estadoCat[$c] = ($estadoCat[$c] ?? 0.0) + $v; }
             unset($x);
             $estado += $v;
@@ -1282,11 +1323,16 @@ final class Leitura
         return self::montarMensalOrgaos($padroes, self::apuracoesPorOrgao($ate));
     }
 
-    /** Órgãos em padrão, do mais recente ao mais antigo, para a página de alertas: sigla, nome, famílias, padrao_desde. Sem a tabela: []. */
+    /**
+     * Órgãos com padrão para a página de alertas, do mais recente ao mais antigo: sigla, nome, famílias, padrao_desde e `vigente` (grau de hoje é padrão; o grau do órgão
+     * é recalculado na janela móvel). Os que já foram padrão e hoje não são vêm depois, com vigente = false. Sem a tabela: [].
+     */
     public static function orgaosComPadrao(): array
     {
-        return array_map(static fn (array $x) => ['sigla' => (string)$x['sigla'], 'nome' => (string)($x['nome'] ?? ''), 'familias' => array_filter(explode(',', (string)$x['familias'])), 'padrao_desde' => (string)$x['padrao_desde']],
-            array_values(array_filter(self::orgaosAtuais(), static fn (array $x): bool => $x['grau'] === 'padrao' && $x['padrao_desde'] !== null)));
+        $l = array_map(static fn (array $x) => ['sigla' => (string)$x['sigla'], 'nome' => (string)($x['nome'] ?? ''), 'familias' => array_filter(explode(',', (string)$x['familias'])), 'padrao_desde' => (string)$x['padrao_desde'],
+            'vigente' => $x['grau'] === 'padrao'], array_values(array_filter(self::orgaosAtuais(), static fn (array $x): bool => $x['padrao_desde'] !== null)));
+        usort($l, static fn (array $a, array $b) => [$b['vigente'], $b['padrao_desde'], $a['sigla']] <=> [$a['vigente'], $a['padrao_desde'], $b['sigla']]);
+        return $l;
     }
 
     /**

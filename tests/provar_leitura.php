@@ -61,6 +61,26 @@ $checa('três famílias cujas evidências nunca se cruzam em 24 meses não são 
 $checa('padrão com datas na fonte não é sinalado como sem data', Leitura::avaliar($ach, [], '2026-12-15')['padrao_sem_data'] === false);
 $checa('o achado da série e o do salto trazem `ate` (último contrato) na montagem', (static function () use ($base) { $m = array_column($base['11111111'], 'ate', 'id'); return [$m['serie_inexigibilidade'], $m['preco_salto']]; })() === ['2026-02-24', '2026-02-27']);
 
+// 3c. Padrão vigente x encerrado (16/12/2026: dos 68 padrões, 38 valem hoje e 30 convergiram no passado). `padrao_ate` é null quando vale hoje; senão a última data com 3 ou mais famílias.
+$s3med = [$comAte($pista('fora_do_ramo', 'cadastro', '2014-01-01'), '2014-03-01'), $comAte($pista('serie_inexigibilidade', 'modalidade', '2014-02-01'), '2014-04-01'), $comAte($pista('preco_salto', 'preço', '2014-03-01'), '2014-05-01')];
+$e = Leitura::avaliar($s3med, [], '2026-12-15');
+$checa('encerrado: padrão de 2014 sem nada na janela fica grau padrão com padrao_desde 2014-03-01 e padrao_ate 2016-03-01 (o menor fim de pista, 24 meses depois da evidência)', [$e['grau'], $e['padrao_desde'], $e['padrao_ate'], $e['familias_hoje']] === ['padrao', '2014-03-01', '2016-03-01', 0]);
+$ev = Leitura::avaliar($ach, [], '2026-12-15');
+$checa('vigente: Empresa A com 3 famílias valendo hoje tem padrao_ate null e 3 famílias hoje', [$ev['grau'], $ev['padrao_ate'], $ev['familias_hoje']] === ['padrao', null, 3]);
+$voltou = array_merge($s3med, [$comAte($pista('preco_igual', 'preço', '2026-05-01'), '2026-05-01'), $comAte($pista('fora_do_ramo', 'cadastro', '2026-05-10'), '2026-05-10'), $comAte($pista('serie_inexigibilidade', 'modalidade', '2026-06-01'), '2026-06-01')]);
+$vo = Leitura::avaliar($voltou, [], '2026-12-15');
+$checa('vigente: convergiu em 2014, se encerrou e voltou a convergir em 2026 é vigente (padrao_ate null) e mantém padrao_desde 2014-03-01', [$vo['padrao_desde'], $vo['padrao_ate']] === ['2014-03-01', null]);
+$umaViva = [$comAte($pista('fora_do_ramo', 'cadastro', '2020-01-01'), '2020-01-01'), $comAte($pista('serie_inexigibilidade', 'modalidade', '2020-02-01'), '2020-02-01'), $comAte($pista('preco_salto', 'preço', '2020-03-01'), '2025-01-01')];
+$checa('encerrado: com uma pista ainda viva (preço até 2025) o padrão se encerrou quando a segunda família venceu, 2022-01-01', Leitura::avaliar($umaViva, [], '2026-12-15')['padrao_ate'] === '2022-01-01');
+$checa('encerrado: no último dia (2016-03-01) ainda vale; no dia seguinte já não', [Leitura::padraoAte([['2014-01-01', 'cadastro', '2014-03-01'], ['2014-02-01', 'modalidade', '2014-04-01'], ['2014-03-01', 'preço', '2014-05-01']], '2016-03-01'), Leitura::padraoAte([['2014-01-01', 'cadastro', '2014-03-01'], ['2014-02-01', 'modalidade', '2014-04-01'], ['2014-03-01', 'preço', '2014-05-01']], '2016-03-02')] === [null, '2016-03-01']);
+$checa('sem padrão não há padrao_ate (pista só) e o grau não muda', [Leitura::avaliar($tres, [], '2026-12-15')['padrao_ate'], Leitura::avaliar($tres, [], '2026-12-15')['grau']] === [null, 'pista']);
+$ficha = static function (array $x): string { $leitura = $x + ['raiz' => '11111111', 'achados' => [], 'familias' => [], 'documentos' => [], 'padrao_sem_data' => false, 'versao' => 'v']; $idLeitura = 'c-leitura'; ob_start(); require dirname(__DIR__) . '/app/Views/_leitura_caso.php'; return (string) ob_get_clean(); };
+$fv = $ficha(['grau' => 'padrao', 'padrao_desde' => '2026-02-27', 'padrao_ate' => null, 'familias_hoje' => 3]);
+$fe = $ficha(['grau' => 'padrao', 'padrao_desde' => '2014-03-01', 'padrao_ate' => '2016-03-01', 'familias_hoje' => 0]);
+$checa('ficha: padrão vigente diz "Padrão vigente desde 27/02/2026"; padrão encerrado diz "Padrão encerrado: de 01/03/2014 a 01/03/2016 (hoje 0 família(s) com pista valem" e nenhum diz "Virou padrão em"',
+    [str_contains($fv, 'Padrão vigente desde</strong> 27/02/2026'), str_contains($fv, 'Padrão encerrado'), str_contains($fe, 'Padrão encerrado:</strong> de 01/03/2014 a 01/03/2016 (hoje 0 família(s) com pista valem'), str_contains($fe, 'Padrão vigente desde'), str_contains($fv . $fe, 'Virou padrão em')] === [true, false, true, false, false]);
+$checa('texto em palavras simples: explica vigente x encerrado', str_contains(Leitura::PADRAO_EMPRESA, 'Padrão vigente é aquele em que os sinais ainda valem hoje') && str_contains(Leitura::PADRAO_EMPRESA, 'padrão encerrado é o que convergiu no passado e já não vale'));
+
 // 4. Raridade.
 $checa('raridade: achado com mais de 10% dos fornecedores vira anotação; 10% exato ainda é pista', [Leitura::grau('preco_salto', 10.01), Leitura::grau('preco_salto', 10.0)] === ['anotacao', 'pista']);
 $checa('raridade: N de M e percentual', Leitura::raridade(16, 8327) === [16, 8327, 0.19]);
@@ -107,6 +127,9 @@ $linhas = [];
 foreach ([['fora_do_ramo', 'cadastro', '2025-12-09'], ['serie_inexigibilidade', 'modalidade', '2026-02-24'], ['preco_salto', 'preço', '2026-02-27']] as [$id, $f, $d]) { $linhas[] = ['raiz' => '11111111', 'achado' => $id, 'familia' => $f, 'grau' => 'pista', 'primeira' => $d, 'ultima' => '2026-12-15']; }
 $sem = Leitura::montarSemanal($linhas, '2026-02-23', '2026-03-01');
 $checa('semanal: a Empresa A aparece como padrão novo na semana de 27/02/2026', [count($sem['padroes_novos']), $sem['padroes_novos'][0]['padrao_desde'] ?? null] === [1, '2026-02-27']);
+$sEnc = Leitura::montarSemanal($linhas, '2026-02-23', '2026-03-01', [], ['11111111' => ['2026-02-27', '2026-02-28'], '22222222' => ['2014-03-01', '2016-03-01']]);
+$checa('semanal: o padrão encerrado não conta como novo nem no total; o que se encerrou dentro da semana aparece em padroes_encerrados', [count($sEnc['padroes_novos']), $sEnc['total_de_padroes'], array_column($sEnc['padroes_encerrados'], 'raiz')] === [0, 0, ['11111111']]);
+$checa('semanal: sem encerrados o relatório segue igual (Empresa A nova, nenhum encerrado)', [count($sem['padroes_encerrados']), $sem['total_de_padroes']] === [0, 1]);
 $sem2 = Leitura::montarSemanal(array_merge($linhas, [['raiz' => '11111111', 'achado' => 'preco_igual', 'familia' => 'preço', 'grau' => 'pista', 'primeira' => '2026-06-10', 'ultima' => '2026-12-15'],
     ['raiz' => '11111111', 'achado' => 'porte_contratado', 'familia' => 'contradição', 'grau' => 'pista', 'primeira' => '2026-06-11', 'ultima' => '2026-12-15']]), '2026-06-08', '2026-06-14');
 $checa('semanal: padrão antigo com achados novos; só o de família nova conta como "ganhou família"', [count($sem2['padroes_novos']), count($sem2['achados_novos_de_padroes_antigos']), array_column($sem2['padroes_que_ganharam_familia'], 'familia_nova')] === [0, 2, ['contradição']]);
@@ -149,6 +172,8 @@ $ra = array_column($z1['achados'], 'raridade', 'id');
 $checa('órgão: raridade em "N de M unidades" por sinal (concentração 2 de 12, série 1 de 12)', $ra['org_concentracao'] === [2, 12, 16.67] && $ra['org_serie'] === [1, 12, 8.33]);
 $checa('órgão: fornecedor em padrão só vale a partir da data em que o caso virou padrão (em 31/05/2026 vale; padrão de 01/06/2026 ainda não)',
     [Leitura::orgaoAvaliar($L, ['f1' => '2026-06-01', 'f3' => '2026-01-01'], '2026-05-31')['unidades']['ZT01']['n_forn_padrao'], Leitura::orgaoAvaliar($L, $pad, '2026-05-31')['unidades']['ZT01']['n_forn_padrao']] === [1, 2]);
+$checa('órgão: fornecedor cujo padrão já encerrou só conta se o intervalo [desde, ate] cruza a janela de 24 meses da unidade (encerrado em 2016 não conta; encerrado em 01/2026 conta; vigente conta)',
+    [Leitura::orgaoAvaliar($L, ['f1' => ['2014-01-01', '2016-01-01'], 'f3' => ['2025-01-01', '2026-01-15']], '2026-05-31')['unidades']['ZT01']['n_forn_padrao'], Leitura::orgaoAvaliar($L, ['f1' => ['2014-01-01', '2016-01-01'], 'f3' => ['2026-01-01', null]], '2026-05-31')['unidades']['ZT01']['n_forn_padrao']] === [1, 1]);
 $checa('órgão: a janela é de 24 meses móveis (sem contrato antes dela nem depois da data)', [Leitura::orgaoAvaliar($L, $pad, '2026-01-31')['universo'], Leitura::orgaoAvaliar($L, $pad, '2028-02-09')['universo'], Leitura::orgaoAvaliar($L, $pad, '2028-03-30')['universo']] === [0, 12, 0]);
 $L2 = $L; $lin('ZT13', 'g1', '2026-03-05', 11e6);
 $o2 = Leitura::orgaoAvaliar($L, $pad, '2026-12-15');

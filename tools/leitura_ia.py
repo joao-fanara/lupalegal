@@ -2,10 +2,10 @@
 
     python tools/leitura_ia.py --lote 30 --max-chamadas 60 --chave-arquivo ARQ [--simular]
 
-Pega as raízes com grau `padrao` em `caso_historico` cujos achados de hoje (assinatura = sha1 do JSON enviado ao modelo, calculada por
+Pega as raízes com padrão vigente (grau `padrao` e `padrao_ate` nulo) em `caso_historico` cujos achados de hoje (assinatura = sha1 do JSON enviado ao modelo, calculada por
 `tools/leitura_exportar.php`) diferem dos gravados em `ia_leitura`, ou que não têm linha, os padrões mais recentes primeiro. Chama a redatora
 (resumo em frases) e a contraditora (explicações legítimas além do roteiro), aplica as travas automáticas e grava só o que passou nelas.
-Aplicar antes a migração 068.
+Aplicar antes as migrações 068 e 070.
 
 Prompts, esquemas e travas são os de docs/indicios/ia/validacao-2026-12-15.py (validado em 15/12/2026 em 10 casos), com um ajuste: achado
 de grau anotação só pode ser citado com a ressalva de que, sozinho, não é indício (VERSAO_PROMPT red-2). Modelo `claude-opus-5-5`, esforço medium.
@@ -180,9 +180,9 @@ def gravadas(conexao) -> dict[tuple[str, str], tuple[str, str]]:
 
 
 def padroes(conexao) -> list[str]:
-    """Raízes em padrão, o mais recente primeiro."""
+    """Raízes em padrão vigente (padrao_ate nulo; o encerrado fica fora do lote), o mais recente primeiro."""
     with conexao.cursor() as cur:
-        cur.execute("SELECT raiz FROM caso_historico WHERE grau = 'padrao' ORDER BY padrao_desde DESC, raiz")
+        cur.execute("SELECT raiz FROM caso_historico WHERE grau = 'padrao' AND padrao_ate IS NULL ORDER BY padrao_desde DESC, raiz")
         return [r[0] for r in cur.fetchall()]
 
 
