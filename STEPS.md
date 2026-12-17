@@ -1,5 +1,18 @@
 # Registro de mudanças
 
+## Desenvolvimentos posteriores da CGE-RJ — 17/12/2026 · somente especificação
+
+Leitura da seção 5.3 de Moraes e Cavalcante (Revista da CGU 18(34)), decidida pelo usuário em 17/12. Sem código nesta
+entrega.
+
+1. **Alta, complexidade média, pendente.** RF-CGE-4: revisão com três estados (confirmado, rejeitado, inconclusivo) e
+   versão da regra, migração nova sem alterar as linhas de `risco_revisao`; amostra com semente fixa; precisão por
+   fator no painel. Pré-requisito do item 4 de "Fontes da CGE-RJ" (pesos).
+2. **Média, complexidade média, pendente.** RF-CGE-5: boletim diário dos contratos SIGA novos no painel, três regras
+   fixas, unidade de fornecimento conferida antes do preço, sem e-mail.
+3. **Fora do código.** Ler o original da IN AGE nº 57/2026 antes de citá-la; levar à troca com os autores a leitura por
+   órgão (RF-ORG) como formato possível para as UCI em 2027 e o RF-MET-6 (alertas que viraram apuração).
+
 ## Auditoria do score publicado — 16/12/2026
 
 **Alta, diagnóstico em andamento.** Comparar as filas publicadas de empresas e contratos com a lógica de produção.

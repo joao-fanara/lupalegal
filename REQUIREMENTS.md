@@ -11,6 +11,17 @@ Contrato e critérios por fonte em [Fontes da CGE-RJ](docs/fontes-cge-rj.md). De
   localizado e com contrato estadual, sem dupla contagem e sem carregar partido ou raça/cor. Depois, lista PJ da PGE-RJ.
 - **RF-CGE-3 · média, pendente.** PGFN, leniência, PEP, CEPIM e inidôneos do TCU como contexto rastreável na ficha.
   CEPIM só para entidades sem fins lucrativos e fora do score. Separar ausência de registro, falha e falta de cobertura.
+- **RF-CGE-4 · alta, pendente (17/12, a partir da seção 5.3 do artigo).** Precisão medida por fator. Hoje
+  `risco_revisao` (044) só guarda a marcação negativa, e sem os acertos não há denominador. A revisão passa a ter três
+  estados: confirmado, rejeitado e inconclusivo (falta documento para conferir, não conta contra a regra), com a
+  versão da regra que vigorava. Amostra aleatória com semente fixa, independente da ordem da fila, para a conferência.
+  O painel mostra a precisão por fator e por versão, com n e intervalo. Precisão medida é condição para rever pesos
+  (RNF-CGE); a marcação de falso positivo continua tirando o fator do score daquele alvo, e nada é apagado.
+- **RF-CGE-5 · média, pendente (17/12, a partir da seção 5.3 do artigo).** Boletim diário dos contratos SIGA novos, no
+  painel, só com regras fixas e sem IA: concentração do valor do dia em um único fornecedor; mesmo fornecedor e mesmo
+  órgão várias vezes no mesmo dia; preço acima da mediana do Estado só depois de conferir a unidade de fornecimento
+  (falso positivo relatado pela CGE). Um boletim por dia, com histórico; execução que falha não apaga o anterior.
+  Sem envio por e-mail (decisão de 16/12). Fato novo separado de reaparição e de simples recarga, para evitar fadiga.
 - **RNF-CGE · alta, obrigatório na implementação.** Preservar privacidade, corte histórico, revisão humana e última
   carga íntegra. Testar que contexto não altera fila ou score. Nenhum peso novo decidido. Exigir testes, medição,
   conferência do topo em produção, aprovação e manual atualizado antes de ativar mudança de pontuação.
