@@ -9,7 +9,7 @@
   "repository": {
    "url": "https://github.com/joao-fanara/lupalegal.git",
    "provider": "github",
-   "revision": "00243b9e86356b4c11884ceaa8d834beb4681f35"
+   "revision": "7970688cd79b9b72fe302946022850d3330da431"
   }
  },
  "layout": {
@@ -273,14 +273,14 @@
     },
     {
      "path": "public/interno/index.php",
-     "line": 109,
-     "end_line": 130,
+     "line": 110,
+     "end_line": 131,
      "label": "links do painel"
     },
     {
      "path": "public/interno/index.php",
-     "line": 131,
-     "end_line": 167,
+     "line": 132,
+     "end_line": 172,
      "label": "revisões"
     }
    ],
@@ -298,20 +298,20 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 3171,
-     "end_line": 3368,
+     "line": 3344,
+     "end_line": 3541,
      "label": "riscos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 3652,
-     "end_line": 4032,
+     "line": 3825,
+     "end_line": 4205,
      "label": "riscosContratos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1842,
-     "end_line": 1852,
+     "line": 1888,
+     "end_line": 1893,
      "label": "marcarFalsoPositivo"
     }
    ],
