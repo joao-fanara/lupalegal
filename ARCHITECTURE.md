@@ -1,5 +1,20 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Fontes da CGE-RJ — 16/12/2026
+
+**Estado atual.** A migração 040 alimenta o cruzamento nominal de `Empresas::servidoresEmpresas()` usado no score.
+O fluxo `tse_doacoes.py` → `doerj_doacoes.py` → `empresa_doacao` já registra candidaturas e sustenta o indício D.
+O coletor `doerj_cgu.py` valida e substitui CEIS/CNEP por cadastro. A última migração verificada foi a 069.
+
+**Arquitetura desejada, pendente.** [Especificação do programador e evidências](docs/fontes-cge-rj.md).
+
+- **AD-CGE-1 · alta.** MySQL, a partir da 070, controle de lotes por referência e partição, um coletor Python por
+  fonte, validação integral antes de publicação transacional e reversão por lote. Sem serviço externo na leitura da ficha.
+- **AD-CGE-2 · alta.** Raiz explícita de CNPJ para PJ. Em PF, CPF mascarado mais extremos do nome normalizado,
+  veto a ambiguidades e proteção adicional do nome completo no TSE. Separar hipótese, evidência datada e pontuação.
+- **AD-CGE-3 · média.** Contexto com proveniência e cobertura, restrição de acesso aos cruzamentos individuais,
+  consulta histórica sem retroagir a foto atual. Adiar pesos até revisão da fila. Sem Neo4j ou nova etapa de IA.
+
 ## Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN) — 14/12/2026
 
 **AD-BEN-1. Duas fontes, duas tabelas, o mesmo cuidado com a ligação.** `beneficio_fiscal` guarda a consulta pública

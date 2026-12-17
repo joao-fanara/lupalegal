@@ -1,5 +1,25 @@
 # Registro de mudanças
 
+## Auditoria do score publicado — 16/12/2026
+
+**Alta, diagnóstico em andamento.** Comparar as filas publicadas de empresas e contratos com a lógica de produção.
+Medir presença, efeito marginal, sobreposição, concentração e dependência temporal dos fatores, sem alterar pesos,
+regras, dados ou caches. Só registrar agregados. Exigir reprodução da linha de base antes de interpretar os cenários.
+
+## Fontes da CGE-RJ — 16/12/2026 · somente especificação
+
+**Concluído nesta etapa.** [Revisão do artigo, conferência das fontes e contrato do programador](docs/fontes-cge-rj.md).
+Decisões do usuário registradas. Sem migração, coletor, carga, alteração de painel ou peso nesta entrega.
+
+1. **Alta, complexidade alta, pendente.** Caracterizar o score atual e medir em separado a retirada de pontos
+   por nome. Integração do Executivo bloqueada por HTTP 503. Validar CPF, lotação, competência, chave e paginação.
+2. **Alta, complexidade média, pendente.** Ampliar candidaturas sem duplicar o indício D. Avaliar RF-004 e RF-005
+   separadamente. Marcar 2024 sem chave. Conferir depois a extração mensal da PGE-RJ por raiz.
+3. **Média, complexidade alta, pendente.** PGFN, leniência, PEP, CEPIM só como contexto de entidades sem fins
+   lucrativos e TCU PJ. Uma fonte por entrega com autoteste, integração MySQL, HTTP, regressões, manual e pipeline.
+4. **Decisão pendente.** Medir cobertura e ambiguidades, conferir topo em produção e amostra independente da ordem
+   da fila. Registrar falsos positivos e respectivas provas. Pesos em aberto até revisão dos resultados pelo usuário.
+
 ## Piloto juscraper/TJRJ — decisões por empresa (15/12/2026)
 
 **Executado e decidido.** Amostra de 20 empresas (10 do topo da fila e 10 aleatórias com contrato 2020–2026):

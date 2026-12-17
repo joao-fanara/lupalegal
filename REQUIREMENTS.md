@@ -1,5 +1,20 @@
 # REQUIREMENTS.md — Portal de Normas DOERJ
 
+## Fontes da CGE-RJ — 16/12/2026 · desejado, sem alteração em produção
+
+Contrato e critérios por fonte em [Fontes da CGE-RJ](docs/fontes-cge-rj.md). Decisões do usuário de 16/12.
+
+- **RF-CGE-1 · alta, pendente.** Hoje o nome do Diário pode gerar 25 ou 12 pontos. Separar a pista nominal interna da
+  evidência funcional. Exigir seis dígitos centrais e primeiro e último nome, sem colisão, e conferir órgão e período.
+  Integração de pessoal bloqueada até validar a fonte. Avaliar a retirada de pontos por nome independentemente dela.
+- **RF-CGE-2 · alta, parcial.** Já há candidaturas no fluxo de doações. Avaliar também sócio candidato sem contrato
+  localizado e com contrato estadual, sem dupla contagem e sem carregar partido ou raça/cor. Depois, lista PJ da PGE-RJ.
+- **RF-CGE-3 · média, pendente.** PGFN, leniência, PEP, CEPIM e inidôneos do TCU como contexto rastreável na ficha.
+  CEPIM só para entidades sem fins lucrativos e fora do score. Separar ausência de registro, falha e falta de cobertura.
+- **RNF-CGE · alta, obrigatório na implementação.** Preservar privacidade, corte histórico, revisão humana e última
+  carga íntegra. Testar que contexto não altera fila ou score. Nenhum peso novo decidido. Exigir testes, medição,
+  conferência do topo em produção, aprovação e manual atualizado antes de ativar mudança de pontuação.
+
 ## Benefícios fiscais e incentivos de empresas (SEFAZ-RJ e CODIN) — 14/12/2026
 
 Base consultável de benefícios fiscais tributários de ICMS (SEFAZ-RJ, consulta pública BEFIS) e de pedidos e
