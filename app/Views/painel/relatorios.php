@@ -59,6 +59,40 @@ $d = static fn (?string $iso): string => $iso ? data_br($iso) : '—';
   <h4>Órgãos em padrão que ganharam família (<?= count($og['ganharam_familia']) ?>)</h4>
   <?php $linhaOrgao('Órgãos em padrão que ganharam uma família de pista na semana', ['Família nova', 'Famílias com pista'], $og['ganharam_familia'], static fn ($x) => [$x['familia_nova'], implode(', ', $x['familias'])]); ?>
   <?php endif; ?>
+  <?php $evs = $rel['eventos'] ?? null; if ($evs): ?>
+  <h3>Eventos</h3>
+<?php if (isset($evs['erro'])): ?>
+  <p><?= e((string) $evs['erro']) ?></p>
+<?php else: ?>
+  <?php if (!empty($evs['nota'])): ?><p class="aviso" role="note"><?= e((string) $evs['nota']) ?></p><?php endif; ?>
+  <?php $linhaEvento = static function (string $legenda, array $cols, array $linhas, callable $celulas): void {
+      if (!$linhas) { echo '<p>Nenhum registro.</p>'; return; }
+      echo '<div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela"><caption>' . e($legenda) . '</caption><thead><tr><th scope="col">Evento</th>';
+      foreach ($cols as $c) { echo '<th scope="col">' . e($c) . '</th>'; }
+      echo '</tr></thead><tbody>';
+      foreach ($linhas as $x) { echo '<tr><th scope="row"><a href="/painel/evento/' . e(rawurlencode((string) $x['id'])) . '">' . e((string) $x['nome']) . '</a></th>'; foreach ($celulas($x) as $c) { echo '<td>' . e((string) $c) . '</td>'; } echo '</tr>'; }
+      echo '</tbody></table></div>';
+  }; ?>
+  <h4>Eventos em padrão vigente (<?= count($evs['em_padrao']) ?>)</h4>
+  <p class="apoio">Ainda não há histórico por evento (o histórico é a etapa seguinte): a lista mostra os eventos que estão em padrão no dia, sem dizer quando viraram.</p>
+  <?php $linhaEvento('Eventos em padrão vigente', ['Edição', 'Famílias com pista'], $evs['em_padrao'], static fn ($x) => [$x['ano'], implode(', ', $x['familias'])]); ?>
+  <h4>Edições novas de eventos do catálogo (<?= count($evs['edicoes_novas']) ?>)</h4>
+  <?php $linhaEvento('Eventos com contrato novo na semana', ['Contratos', 'Unidades', 'Edições'], $evs['edicoes_novas'], static fn ($x) => [$x['contratos'], $x['unidades'], implode(', ', $x['edicoes'])]); ?>
+  <h4>Candidatos a evento (<?= count($evs['candidatos']) ?>)</h4>
+  <p class="apoio">Proposta automática, sem gravar nada: par de palavras raro no SIGA (40 contratos ou menos), em contratos de evento ou patrocínio de duas ou mais unidades nos últimos 18 meses, fora do vocabulário genérico. Quem confirma acrescenta o evento ao catálogo (app/dados/eventos.json); quem descarta acrescenta o termo ao vocabulário (app/dados/eventos-vocabulario.txt).</p>
+<?php if (!$evs['candidatos']): ?>
+  <p>Nenhum registro.</p>
+<?php else: ?>
+  <div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela"><caption>Candidatos a evento</caption>
+    <thead><tr><th scope="col">Termo</th><th scope="col">Unidades</th><th scope="col">Fornecedores</th><th scope="col">Valor</th><th scope="col">Contratos no SIGA</th><th scope="col">Exemplos de objeto</th></tr></thead><tbody>
+<?php foreach ($evs['candidatos'] as $x): ?>
+    <tr><th scope="row"><?= e((string) $x['termo']) ?></th><td><?= e(implode(', ', $x['unidades'])) ?></td><td><?= (int) $x['fornecedores'] ?></td><td><?= e('R$ ' . number_format((float) $x['valor'], 2, ',', '.')) ?></td><td><?= (int) $x['total_siga'] ?></td>
+      <td><ul><?php foreach ($x['exemplos'] as $ex): ?><li><?= e((string) $ex) ?></li><?php endforeach; ?></ul></td></tr>
+<?php endforeach; ?>
+  </tbody></table></div>
+<?php endif; ?>
+<?php endif; ?>
+  <?php endif; ?>
   <?php $ia = $rel['ia'] ?? ['disponivel' => false]; ?>
   <h3>IA redatora e contraditora</h3>
   <?php if (empty($ia['disponivel'])): ?>

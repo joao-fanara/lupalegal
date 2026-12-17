@@ -55,3 +55,4 @@ $mid = $idOrgao . '-minuta';
     <p class="apoio">Rascunho para a pessoa revisar e copiar. O painel não envia nada.</p></details>
 <?php endif; ?>
 </section>
+<?php try { $eventosDoCatalogo = Eventos::doOrgao((string) $orgao['sigla']); $idEventos = 'c-orgao-eventos'; require __DIR__ . '/_eventos_do_catalogo.php'; } catch (Throwable $e) { error_log((string) $e); } ?>

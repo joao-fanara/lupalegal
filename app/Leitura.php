@@ -908,7 +908,14 @@ final class Leitura
         catch (PDOException $e) { $encerrados = []; }
         $nomes = self::nomes(array_unique(array_merge(array_column($linhas, 'raiz'), array_keys($encerrados))));
         return ['tipo' => 'semanal', 'periodo' => $periodo, 'de' => $de, 'ate' => $ate, 'gerado_em' => $hoje, 'versao' => self::versao(), 'aviso' => self::AVISO]
-            + self::montarSemanal($linhas, $de, $ate, $nomes, $encerrados) + ['ia' => self::relatorioIA($periodo, $de), 'orgaos' => self::montarSemanalOrgaos(self::orgaosAtuais(), $de, $ate)];
+            + self::montarSemanal($linhas, $de, $ate, $nomes, $encerrados) + ['ia' => self::relatorioIA($periodo, $de), 'orgaos' => self::montarSemanalOrgaos(self::orgaosAtuais(), $de, $ate), 'eventos' => self::eventosDaSemana($de, $ate, $hoje)];
+    }
+
+    /** Bloco de eventos do semanal (RF-EVT-4); se falhar, o resto do relatório sai e o bloco diz que não saiu. */
+    private static function eventosDaSemana(string $de, string $ate, string $hoje): array
+    {
+        try { return Eventos::semanal($de, $ate, $hoje); }
+        catch (Throwable $e) { error_log((string)$e); return ['erro' => 'O bloco de eventos não saiu nesta execução: ' . $e->getMessage()]; }
     }
 
     /**

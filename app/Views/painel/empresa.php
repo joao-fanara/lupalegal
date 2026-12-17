@@ -539,6 +539,7 @@ $edicoesLt = Empresas::edicoesComparadas();
     </div>
   </div>
   <?php try { $leitura = $caso ?? Leitura::caso($raiz); $idLeitura = 'c-leitura'; require dirname(__DIR__) . '/_leitura_caso.php'; } catch (Throwable $e) { error_log((string) $e); } ?>
+  <?php try { $eventosDoCatalogo = Eventos::doFornecedor(substr((string) $raiz, 0, 8)); $idEventos = 'c-eventos'; require dirname(__DIR__) . '/_eventos_do_catalogo.php'; } catch (Throwable $e) { error_log((string) $e); } ?>
   <?php if ($risco) { echo '<p class="apoio">Use este roteiro para transformar o sinal em uma solicitação de documentos. O roteiro não substitui a análise dos autos.</p>' . pn_minutas('empresa', $raiz, true); } ?>
   <section class="painel" aria-labelledby="c-nao"><h2 id="c-nao">O que esta ficha não mostra</h2>
   <ul class="lista">

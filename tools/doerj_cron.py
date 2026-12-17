@@ -548,10 +548,12 @@ def rodar_pipeline(
     executar(["php", ferramentas / "aquecer_interno.php"], cwd=contexto.raiz, env=ambiente)
     # Alertas de contratação e método de leitura de casos (15/12/2026): cada lista pesada num processo PHP próprio (120 s de CPU por processo),
     # depois o histórico diário; relatório semanal na segunda-feira e mensal no dia 1, do período que acabou de fechar.
-    for lista in ("inexigibilidade", "fora-do-ramo", "preco-unidade", "leitura", "orgaos"):
+    for lista in ("inexigibilidade", "fora-do-ramo", "preco-unidade", "leitura", "orgaos", "eventos"):
         executar(["php", ferramentas / "aquecer_alertas.php", lista], cwd=contexto.raiz, env=ambiente)
     for extra in passos_da_leitura(contexto.fim):
         if extra[0] == "--semanal":
+            # Candidatos a evento do bloco semanal (RF-EVT-5): duas leituras do siga_contrato, num processo próprio, em cache para o semanal.
+            executar(["php", ferramentas / "aquecer_alertas.php", "eventos-candidatos"], cwd=contexto.raiz, env=ambiente)
             # IA redatora e contraditora (RF-MET-7, AD-MET-2): só nos padrões novos ou com achados alterados, no máximo 60 chamadas (~US$ 2,30),
             # depois do diário (que atualiza os padrões) e antes do semanal (que traz a amostra para revisão). Chave em <trabalho>/anthropic.env;
             # sem ela, ou se falhar, o passo avisa e segue.

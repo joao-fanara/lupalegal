@@ -279,6 +279,12 @@ try {
         ver('painel/orgaos', $dados);
     } elseif (preg_match('~^/painel/orgao/([a-z0-9-]{1,200})$~D', $caminho, $m)) {
         ver('painel/orgao', $dados + ['chave' => $m[1]]);
+    } elseif (preg_match('~^/painel/evento/([a-z0-9-]{1,80})$~D', $caminho, $m)) {
+        ver('painel/evento', $dados + ['chave' => $m[1]]);
+    } elseif ($caminho === '/painel/dossies') {
+        ver('painel/dossies', $dados);
+    } elseif (preg_match('~^/painel/dossies/([a-z0-9-]{1,120})$~D', $caminho, $m)) {
+        ver('painel/dossies', $dados + ['slug' => $m[1]]);
     } elseif ($caminho === '/painel/contratos') {
         ver('painel/contratos', $dados);
     } elseif ($caminho === '/painel/prazos') {

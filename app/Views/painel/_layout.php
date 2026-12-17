@@ -56,6 +56,7 @@ $validade = !empty($acesso['expira']) ? date('d/m/Y H:i', (int) strtotime((strin
       'Recortes' => [
           ['/painel/orgaos', 'Órgãos', '/painel/orgao'],
           ['/painel/mapa', 'Mapa', '/painel/mapa'],
+          ['/painel/dossies', 'Dossiês', '/painel/dossies'],
       ],
       'Ajuda' => [
           ['/painel/como-funciona', 'Como funciona', '/painel/como-funciona'],

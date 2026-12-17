@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Leitura do evento: cinco sinais numa edição de um evento do catálogo</title>
+  <desc id="d">Exemplo fictício: na edição de 2025 do Evento Aurora, oito unidades compraram espaço (compra dispersa), todo o valor foi inexigibilidade (modalidade), o preço por metro quadrado dobrou contra 2024 (preço) e o fornecedor trocou (exclusividade). Pistas de três ou mais famílias na mesma edição são um padrão do evento. O resultado é uma lista de documentos a pedir, não uma conclusão.</desc>
+  <rect width="1200" height="560" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Leitura do evento</text>
+  <text x="40" y="86" font-size="20" fill="#4a646d">Exemplo fictício: a edição de 2025 do Evento Aurora, comparada com a de 2024.</text>
+  <rect x="40" y="130" width="205" height="190" rx="12" fill="#ffffff" stroke="#b4532a" stroke-width="3"/>
+  <text x="142" y="172" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">compra dispersa</text>
+  <text x="142" y="214" font-size="34" font-weight="700" fill="#b4532a" text-anchor="middle">8</text>
+  <text x="142" y="248" font-size="17" fill="#4a646d" text-anchor="middle">unidades compraram</text>
+  <text x="142" y="272" font-size="17" fill="#4a646d" text-anchor="middle">o mesmo evento · pista</text>
+  <rect x="260" y="130" width="205" height="190" rx="12" fill="#ffffff" stroke="#b4532a" stroke-width="3"/>
+  <text x="362" y="172" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">modalidade</text>
+  <text x="362" y="214" font-size="34" font-weight="700" fill="#b4532a" text-anchor="middle">100%</text>
+  <text x="362" y="248" font-size="17" fill="#4a646d" text-anchor="middle">do valor em</text>
+  <text x="362" y="272" font-size="17" fill="#4a646d" text-anchor="middle">inexigibilidade · pista</text>
+  <rect x="480" y="130" width="205" height="190" rx="12" fill="#ffffff" stroke="#b4532a" stroke-width="3"/>
+  <text x="582" y="172" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">preço</text>
+  <text x="582" y="214" font-size="34" font-weight="700" fill="#b4532a" text-anchor="middle">+100%</text>
+  <text x="582" y="248" font-size="17" fill="#4a646d" text-anchor="middle">por m² contra 2024</text>
+  <text x="582" y="272" font-size="17" fill="#4a646d" text-anchor="middle">(se o objeto traz a área)</text>
+  <rect x="700" y="130" width="205" height="190" rx="12" fill="#ffffff" stroke="#4a646d" stroke-width="2"/>
+  <text x="802" y="172" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">fornecedores</text>
+  <text x="802" y="214" font-size="34" font-weight="700" fill="#4a646d" text-anchor="middle">0%</text>
+  <text x="802" y="248" font-size="17" fill="#4a646d" text-anchor="middle">do valor com quem já</text>
+  <text x="802" y="272" font-size="17" fill="#4a646d" text-anchor="middle">é padrão · sem achado</text>
+  <rect x="920" y="130" width="240" height="190" rx="12" fill="#ffffff" stroke="#b4532a" stroke-width="3"/>
+  <text x="1040" y="172" font-size="20" font-weight="700" fill="#17323a" text-anchor="middle">exclusividade</text>
+  <text x="1040" y="214" font-size="30" font-weight="700" fill="#b4532a" text-anchor="middle">troca</text>
+  <text x="1040" y="248" font-size="17" fill="#4a646d" text-anchor="middle">nenhum fornecedor de 2024</text>
+  <text x="1040" y="272" font-size="17" fill="#4a646d" text-anchor="middle">repete em 2025 · pista</text>
+  <rect x="40" y="370" width="1120" height="150" rx="12" fill="#ffffff" stroke="#b4532a" stroke-width="2"/>
+  <text x="64" y="410" font-size="22" font-weight="700" fill="#b4532a">Pistas de três famílias na mesma edição: padrão do evento (só com 30 edições no catálogo)</text>
+  <text x="64" y="446" font-size="20" fill="#17323a">Com menos de 30 edições no catálogo, tudo fica como anotação. O sistema afirma o fato e o quanto ele é raro,</text>
+  <text x="64" y="474" font-size="20" fill="#17323a">não afirma irregularidade: o resultado é a lista de documentos a pedir (carta de exclusividade, tabela de</text>
+  <text x="64" y="502" font-size="20" fill="#17323a">preços do organizador, ato de coordenação central e processos de cada unidade).</text>
+</svg>

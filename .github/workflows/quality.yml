@@ -118,6 +118,8 @@ jobs:
           php tests/provar_tomadas.php
           php -l app/Leitura.php && php -l app/Views/_leitura_caso.php && php -l app/Views/_leitura_orgao.php && php -l app/Views/painel/relatorios.php && php -l tools/leitura_casos.php && php -l tools/leitura_exportar.php && php -l tools/aquecer_alertas.php && php -l tests/provar_leitura.php
           php tests/provar_leitura.php
+          php -l app/Eventos.php && php -l app/Dossies.php && php -l app/Views/_eventos_do_catalogo.php && php -l app/Views/painel/evento.php && php -l app/Views/painel/dossies.php && php -l tests/provar_eventos.php
+          php tests/provar_eventos.php
           php -l app/Acordos.php && php -l app/Views/acordos.php
           php tests/provar_acordos.php
           php -l app/Tacs.php && php -l app/Views/tac.php

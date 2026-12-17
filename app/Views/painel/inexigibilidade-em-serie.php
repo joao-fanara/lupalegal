@@ -17,6 +17,7 @@ $encerrados = array_values(array_filter($todosCasos, static fn (array $c): bool 
 $todosOrgaos = Leitura::orgaosComPadrao();
 $orgaos = array_values(array_filter($todosOrgaos, static fn (array $o): bool => $o['vigente']));
 $orgaosEncerrados = array_values(array_filter($todosOrgaos, static fn (array $o): bool => !$o['vigente']));
+$eventos = Eventos::lista();
 $brl = static fn (float $v): string => 'R$ ' . number_format($v, 2, ',', '.');
 $qtd = static fn (array $l, bool $plural = true): string => number_format((int) $l['quantidade'], 0, ',', '.') . ' ' . ($l['fonte'] === 'siga' ? $l['unidade'] . ' (item ' . $l['id_item'] . ')' : Empresas::rotuloUnidade($l['unidade'], $plural));
 $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contratação ' . e((string) $l['processo'])
@@ -26,7 +27,7 @@ $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contrata�
 <div class="aviso" role="note"><p><strong>Indício para verificação, não prova.</strong> Nada aqui entra no score. Inexigibilidade é legal quando a
   competição é inviável, e uma empresa pode ter mais de uma atividade; confira o processo e a justificativa antes de qualquer conclusão.
   Fonte: Portal de Compras (SIGA), Receita e Diário Oficial.</p></div>
-<nav aria-label="Nesta página"><ul><li><a href="#casos">Padrão vigente (<?= count($casos) ?>)</a></li><li><a href="#encerrados">Padrão encerrado (<?= count($encerrados) ?>)</a></li><li><a href="#orgaos">Órgãos com padrão (<?= count($orgaos) ?><?= $orgaosEncerrados ? ', mais ' . count($orgaosEncerrados) . ' que já foram' : '' ?>)</a></li><li><a href="#serie">Inexigibilidade em série (<?= count($lista) ?>)</a></li><li><a href="#fora-do-ramo">Contrato fora do ramo principal (<?= count($fora) ?>)</a></li><li><a href="#preco-unidade">Preço por unidade (<?= count($pu['saltos']) ?> saltos, <?= count($pu['iguais']) ?> preços iguais, <?= count($pu['acima_mediana'] ?? []) ?> acima da mediana)</a></li></ul></nav>
+<nav aria-label="Nesta página"><ul><li><a href="#casos">Padrão vigente (<?= count($casos) ?>)</a></li><li><a href="#encerrados">Padrão encerrado (<?= count($encerrados) ?>)</a></li><li><a href="#orgaos">Órgãos com padrão (<?= count($orgaos) ?><?= $orgaosEncerrados ? ', mais ' . count($orgaosEncerrados) . ' que já foram' : '' ?>)</a></li><li><a href="#eventos">Eventos (<?= count($eventos['vigentes']) ?> vigentes, <?= count($eventos['encerrados']) ?> encerrados, <?= count($eventos['vigentes']) + count($eventos['encerrados']) + count($eventos['outros']) ?> no catálogo)</a></li><li><a href="#serie">Inexigibilidade em série (<?= count($lista) ?>)</a></li><li><a href="#fora-do-ramo">Contrato fora do ramo principal (<?= count($fora) ?>)</a></li><li><a href="#preco-unidade">Preço por unidade (<?= count($pu['saltos']) ?> saltos, <?= count($pu['iguais']) ?> preços iguais, <?= count($pu['acima_mediana'] ?? []) ?> acima da mediana)</a></li></ul></nav>
 <section class="painel" aria-labelledby="casos">
 <h2 id="casos">Padrão vigente <span class="apoio">(<?= count($casos) ?>)</span></h2>
 <p class="prosa"><?= e(Leitura::PADRAO_EMPRESA) ?> Do mais recente para o mais antigo. <strong>Indício para verificação, não acusação:</strong> a ficha da empresa mostra cada fato, o quanto ele é raro e o documento que decide.
@@ -83,6 +84,31 @@ $ver = static fn (array $l): string => $l['fonte'] === 'siga' ? 'SIGA, contrata�
     </tbody>
   </table></div>
 <?php endif; ?>
+</section>
+<section class="painel" aria-labelledby="eventos">
+<h2 id="eventos">Eventos <span class="apoio">(<?= count($eventos['vigentes']) ?> vigentes, <?= count($eventos['encerrados']) ?> encerrados)</span></h2>
+<p class="prosa"><?= e(Eventos::PADRAO_EVENTO) ?> <strong>Indício para verificação, não acusação:</strong> a página do evento mostra cada fato, o documento que decide e uma minuta de pedido de informação por unidade.</p>
+<p class="apoio">Pela regra: evento do catálogo (confirmado por pessoa), edição por ano de contratação, cinco sinais (compra dispersa, modalidade, preço, fornecedores, exclusividade) e pistas de três ou mais famílias na mesma edição. O corte dos 10% mais altos só vale com <?= (int) $eventos['minimo'] ?> edições ou mais no catálogo; hoje há <?= (int) $eventos['n_edicoes'] ?>.</p>
+<?php
+$tabelaEventos = static function (string $legenda, array $linhas, string $vazio): void {
+    if (!$linhas) { echo '<p>' . e($vazio) . '</p>'; return; }
+    echo '<div class="tabela-rolante" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela-atos relatorio-tabela"><caption>' . e($legenda) . '</caption>'
+        . '<thead><tr><th scope="col">Evento</th><th scope="col">Edições com contrato</th><th scope="col">Edição mais recente</th><th scope="col">Grau</th><th scope="col">Famílias com pista</th><th scope="col">Padrão em</th></tr></thead><tbody>';
+    foreach ($linhas as $x) {
+        echo '<tr><th scope="row"><a href="/painel/evento/' . e(rawurlencode($x['id'])) . '">' . e($x['nome']) . '</a></th><td>' . (int) $x['edicoes'] . '</td><td>' . ($x['ultima'] !== null ? (int) $x['ultima'] : '—') . '</td>'
+            . '<td>' . e(['padrao' => 'padrão', 'pista' => 'pista', 'anotacao' => 'anotação', 'nenhum' => 'nenhum achado'][$x['grau']] ?? $x['grau']) . '</td><td>' . e(implode(', ', $x['familias'])) . '</td><td>' . e(implode(', ', $x['padrao_anos'])) . '</td></tr>';
+    }
+    echo '</tbody></table></div>';
+};
+$porque = $eventos['calculado'] ? 'Nenhum evento do catálogo tem pistas de três famílias na edição mais recente.' : 'Nenhum evento pode estar em padrão ainda: o catálogo tem ' . (int) $eventos['n_edicoes'] . ' edições com contrato, menos que as ' . (int) $eventos['minimo'] . ' que o corte dos 10% exige, e até lá todo achado de evento é anotação.';
+$porqueEnc = $eventos['calculado'] ? 'Nenhum evento do catálogo teve padrão numa edição anterior.' : 'Nenhum evento teve padrão encerrado: com o catálogo abaixo de ' . (int) $eventos['minimo'] . ' edições, todo achado é anotação.';
+?>
+<h3>Padrão vigente (<?= count($eventos['vigentes']) ?>)</h3>
+<?php $tabelaEventos('Eventos com padrão vigente, na edição mais recente', $eventos['vigentes'], $porque); ?>
+<h3>Padrão encerrado (<?= count($eventos['encerrados']) ?>)</h3>
+<?php $tabelaEventos('Eventos com padrão encerrado, numa edição anterior', $eventos['encerrados'], $porqueEnc); ?>
+<h3>Demais eventos do catálogo (<?= count($eventos['outros']) ?>)</h3>
+<?php $tabelaEventos('Eventos do catálogo sem padrão', $eventos['outros'], 'Todos os eventos do catálogo estão nas listas acima.'); ?>
 </section>
 <section class="painel" aria-labelledby="serie">
 <h2 id="serie">Inexigibilidade em série <span class="apoio">(<?= count($lista) ?>)</span></h2>

@@ -27,7 +27,7 @@ copiar($raiz . '/public', $alvo . '/public');
 if (!is_dir($alvo . '/config')) { mkdir($alvo . '/config'); }
 $cfg = ['banco' => ['host' => getenv('DOERJ_HOST') ?: '127.0.0.1', 'porta' => (int)(getenv('DOERJ_PORT') ?: 3307),
     'nome' => banco_teste_ler('doerj_contratacoes_teste'), 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''],
-    'debug' => true, 'ambiente' => 'desenvolvimento'];
+    'debug' => true, 'ambiente' => 'desenvolvimento', 'dossies_dir' => $alvo . '/dossies'];
 file_put_contents($alvo . '/config/config.php', '<?php return ' . var_export($cfg, true) . ';');
 // O mesmo que o .htaccess faz: /painel/... vai para public/painel/index.php; o resto, para o portal.
 file_put_contents($alvo . '/router.php', '<?php $p=parse_url($_SERVER["REQUEST_URI"],PHP_URL_PATH); '
@@ -591,7 +591,7 @@ try {
         str_contains($serEmp, 'Contrato fora do ramo principal') && str_contains($serEmp, 'curso/capacitação') && str_contains($serEmp, 'R$ 10.000.000,00') && str_contains($serEmp, '4120400') && str_contains($serEmp, '8599604')
         && str_contains($serEmp, 'está só entre as atividades secundárias') && str_contains($serEmp, 'não pontua') && !str_contains($semFora, 'Contrato fora do ramo principal') && !str_contains($serPub, 'fora do ramo'));
     $checa('alertas de contratação: a página tem um h1, as duas seções com h2 e âncora, caption e th scope em cada tabela, o reforço do ramo e a empresa nas duas listas',
-        substr_count($serPg['corpo'], '<h1') === 1 && str_contains($serPg['corpo'], '<h2 id="serie">') && str_contains($serPg['corpo'], '<h2 id="fora-do-ramo">') && substr_count($serPg['corpo'], '<caption>') === 2
+        substr_count($serPg['corpo'], '<h1') === 1 && str_contains($serPg['corpo'], '<h2 id="serie">') && str_contains($serPg['corpo'], '<h2 id="fora-do-ramo">') && substr_count($serPg['corpo'], '<caption>') === 3
         && str_contains($serPg['corpo'], 'ramo do contrato só em CNAE secundário') && substr_count($serPg['corpo'], 'href="/painel/empresa/29962016"') === 2 && str_contains($serPg['corpo'], '<th scope="col">CNAE secundário que cobre</th>'));
     // Preço por unidade (RF-PU-4): dois despachos fictícios da ALFA (2.115 e 9.265,32 por vaga) mostram a tabela e o aviso de salto na ficha do painel; nunca na pública.
     // Salto só de fornecedor privado (calibragem de 15/12/2026): a ALFA vira 2062 enquanto dura o bloco.
@@ -615,7 +615,7 @@ try {
         str_contains($puEmp, 'Preço por unidade nos despachos') && str_contains($puEmp, '<th scope="col">Preço por unidade</th>') && str_contains($puEmp, 'R$ 2.115,00') && str_contains($puEmp, 'R$ 9.265,32')
         && str_contains($puEmp, 'Preço por vaga subiu de R$ 2.115,00 para R$ 9.265,32 (4,4 vezes) em 26/02/2026') && str_contains($puPg, 'Saltos de preço por unidade') && str_contains($puEmp, 'item do contrato (SIGA)') && str_contains($puEmp, '(item 73478: VAGA EM CURSO') && !str_contains($puPub, 'Preço por unidade'));
     $checa('alertas de contratação: a seção de preço por unidade tem h2 com âncora, o aviso de indício e as quatro listas (h3), sem tabela quando não há despacho',
-        str_contains($serPg['corpo'], '<h2 id="preco-unidade">') && str_contains($serPg['corpo'], 'É indício, não acusação') && substr_count($serPg['corpo'], '<h3>') === 4 && str_contains($serPg['corpo'], 'href="#preco-unidade"'));
+        str_contains($serPg['corpo'], '<h2 id="preco-unidade">') && str_contains($serPg['corpo'], 'É indício, não acusação') && substr_count($serPg['corpo'], '<h3>') === 7 && str_contains($serPg['corpo'], 'href="#preco-unidade"'));
     $checa('inexigibilidade em série: página nova 200 com sessão, um h1, caption, th scope, link da ficha, menu ativo, sem style/script; sem sessão 403',
         $serPg['status'] === 200 && str_contains($serPg['corpo'], '<th scope="col">Valor na janela</th>')
         && str_contains($serPg['corpo'], 'href="/painel/empresa/29962016"') && str_contains($serPg['corpo'], 'R$ 10.000.000,00') && str_contains($serPg['corpo'], 'Indício para verificação, não prova')
@@ -685,6 +685,77 @@ try {
     $lrJson = $req('/painel/relatorios?r=mensal-2026-02&json=1', null, $cookie);
     $lrRuim = $req('/painel/relatorios?r=..%2Fconfig', null, $cookie);
     $lrSemSessao = $req('/painel/relatorios');
+    // Leitura por evento (RF-EVT) e dossiês (RF-EVT-6): fixture com o Rio Innovation Week em 2025 (duas unidades, mesma montadora, inexigibilidade), um contrato cancelado,
+    // um ente público, um objeto com "triwall" (o apelido "riw" não casa) e uma unidade do universo do órgão (ZT01) com um contrato pequeno no evento.
+    foreach ([[41, '2062'], [42, '2062'], [43, '1031']] as [$zi, $nat]) {
+        $pdo->prepare("INSERT INTO empresa_receita (raiz,abertura,situacao,uf,edicao,natureza,razao_social,porte,capital_social) VALUES (?,'2010-01-01','Ativa','RJ','2026-10','$nat',?,'05',10000)")->execute(['78' . str_pad((string) $zi, 6, '0', STR_PAD_LEFT), 'FORNECEDOR DE EVENTO ' . $zi]);
+    }
+    $zeN = 0;
+    $ze = static function (string $unid, string $raiz, string $data, float $valor, string $tipo, string $obj, string $status = 'Ativo') use ($pdo, &$zeN): void {
+        $pdo->prepare("INSERT INTO siga_contrato (codigo,contratacao,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total,tipo_aquisicao,objeto) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+            ->execute([99000 + ++$zeN, 'ZE' . $zeN, '95' . str_pad((string) $zeN, 6, '0', STR_PAD_LEFT), $unid . ' - Unidade de evento ' . $unid, 'FORNECEDOR ' . $raiz, 'fornecedor ' . $raiz, $raiz . '000100', $status, $data, $valor, $tipo, $obj]);
+    };
+    $ze('ZE01', '78000041', '2025-05-10', 200000, 'Inexigibilidade', 'Locação de estande de 100 m² no Rio Innovation Week 2025');
+    $ze('ZE02', '78000041', '2025-05-11', 220000, 'Inexigibilidade', 'Locação de estande de 100 m² na RIW');
+    $ze('ZE03', '78000042', '2024-05-12', 80000, 'Pregão', 'Estande de 80 m² no Rio Innovation Week 2024');
+    $ze('ZE04', '78000041', '2025-06-01', 999000, 'Inexigibilidade', 'Estande no Rio Innovation Week cancelado', 'Cancelado');
+    $ze('ZE05', '78000043', '2025-05-12', 150000, 'Inexigibilidade', 'Estande no Rio Innovation Week (ente público)');
+    $ze('ZE06', '78000042', '2025-05-13', 30000, 'Pregão', 'Aquisição de caixas triwall para almoxarifado');
+    $ze('ZT01', '78000005', '2025-05-14', 1000, 'Pregão', 'Cota de patrocínio do Rio Innovation Week');
+    if (!is_dir($alvo . '/dossies')) { mkdir($alvo . '/dossies', 0777, true); }
+    file_put_contents($alvo . '/dossies/teste-um.md', "# Dossiê de prova (fixture)\n\nDados de produção coletados em 10/12/2026.\n\nTexto com raiz 78000041 e [evento](/painel/evento/rio-innovation-week).\n");
+    $limparCache();
+    $evPg = $req('/painel/evento/rio-innovation-week', null, $cookie);
+    $evSem = $req('/painel/evento/rio-innovation-week');
+    $evNada = $req('/painel/evento/nao-existe', null, $cookie);
+    $evRuim = $req('/painel/evento/Maiuscula_Invalida', null, $cookie);
+    $evAl = $req('/painel/inexigibilidade-em-serie', null, $cookie);
+    $evEmp = $req('/painel/empresa/78000041', null, $cookie);
+    $evOrg = $req('/painel/orgao/zt01', null, $cookie);
+    $evBase = Eventos::base()['eventos']['rio-innovation-week'];
+    Leitura::gravarRelatorio($dirRel, 'semanal-2025-W19', ['tipo' => 'semanal', 'periodo' => '2025-W19', 'de' => '2025-05-05', 'ate' => '2025-05-11', 'gerado_em' => '2025-05-12', 'versao' => 'abc']
+        + Leitura::montarSemanal([], '2025-05-05', '2025-05-11') + ['orgaos' => Leitura::montarSemanalOrgaos([], '2025-05-05', '2025-05-11'),
+        'eventos' => Eventos::montarSemanal(Eventos::base(), [['termo' => 'festival aurora', 'unidades' => ['U1', 'U2'], 'fornecedores' => 1, 'valor' => 500000.0, 'contratos' => 2, 'total_siga' => 7, 'exemplos' => ['Patrocínio do Festival Aurora']]], '2025-05-05', '2025-05-11')]);
+    $evRel = $req('/painel/relatorios?r=semanal-2025-W19', null, $cookie);
+    $dsLista = $req('/painel/dossies', null, $cookie);
+    $dsUm = $req('/painel/dossies/teste-um', null, $cookie);
+    $dsRuim = $req('/painel/dossies/Teste_Invalido', null, $cookie);
+    $dsNada = $req('/painel/dossies/nao-existe', null, $cookie);
+    $dsSem = $req('/painel/dossies');
+    $gravaCfg0 = static function (array $extra) use ($cfg, $alvo): void { file_put_contents($alvo . '/config/config.php', '<?php return ' . var_export($extra + $cfg, true) . ';'); };
+    $gravaCfg0(['dossies_dir' => $alvo . '/nao-existe']);
+    $dsVazio = $req('/painel/dossies', null, $cookie);
+    $gravaCfg0([]);
+    $htmls[] = $evPg['corpo']; $htmls[] = $evAl['corpo']; $htmls[] = $evRel['corpo']; $htmls[] = $dsLista['corpo']; $htmls[] = $dsUm['corpo']; $htmls[] = $dsVazio['corpo'];
+    $checa('evento: /painel/evento/rio-innovation-week abre com um h1, o catálogo pequeno dito (tudo anotação), as duas edições com tabela (caption, th scope), o preço unitário por m² e os achados nas quatro partes',
+        $evPg['status'] === 200 && substr_count($evPg['corpo'], '<h1') === 1 && str_contains($evPg['corpo'], '<h1 class="titulo">Rio Innovation Week</h1>') && str_contains($evPg['corpo'], 'Tudo aqui é anotação')
+        && str_contains($evPg['corpo'], '<h2 id="ev-2025">Edição de 2025') && str_contains($evPg['corpo'], '<h2 id="ev-2024">Edição de 2024') && str_contains($evPg['corpo'], '<caption>Contratos do evento na edição de 2025 (SIGA)</caption>')
+        && str_contains($evPg['corpo'], '>Preço unitário</th>') && str_contains($evPg['corpo'], 'R$ 2.000,00 por m²') && str_contains($evPg['corpo'], '<strong>Fato.</strong>') && str_contains($evPg['corpo'], '<strong>Raridade.</strong> Ainda não medida')
+        && str_contains($evPg['corpo'], '<strong>Explicação legítima provável.</strong>') && str_contains($evPg['corpo'], 'Carta de exclusividade') && str_contains($evPg['corpo'], 'Documentos a pedir'));
+    $checa('evento: cancelado fora, ente público mostrado e fora dos sinais, "riw" não casa "triwall", link para a ficha do fornecedor e minuta de LAI por unidade em textarea somente leitura com label',
+        !str_contains($evPg['corpo'], '999.000,00') && str_contains($evPg['corpo'], 'não (ente público, estatal ou fora do universo)') && str_contains($evPg['corpo'], '150.000,00') && !str_contains($evPg['corpo'], 'triwall') && !str_contains($evPg['corpo'], '30.000,00')
+        && str_contains($evPg['corpo'], 'href="/painel/empresa/78000041"') && str_contains($evPg['corpo'], 'href="/painel/orgao/ze01"')
+        && preg_match('~<label for="ev-minuta-\d+">Texto da minuta de LAI: ZE01</label>\s*<textarea id="ev-minuta-\d+"[^>]*readonly>~', $evPg['corpo']) === 1 && str_contains($evPg['corpo'], 'Lei 12.527/2011')
+        && !preg_match('/\sstyle\s*=/i', $evPg['corpo']) && !preg_match('~<script(?![^>]*\ssrc=)~i', $evPg['corpo']));
+    $checa('evento: base calculada (2 edições, ZT01 só no evento do órgão), sem sessão 403, id fora do catálogo ou inválido 404',
+        $evBase['ultima'] === 2025 && count($evBase['edicoes']) === 2 && $evBase['edicoes'][2025]['unidades'] === 4 && $evBase['edicoes'][2025]['unidades_sinais'] === 3 && !$evBase['vigente'] && $evSem['status'] === 403 && $evNada['status'] === 404 && $evRuim['status'] === 404);
+    $checa('evento: a página de alertas traz a seção Eventos (vigentes e encerrados vazios, com o porquê; o catálogo listado com link) e a navegação',
+        $evAl['status'] === 200 && str_contains($evAl['corpo'], '<h2 id="eventos">') && str_contains($evAl['corpo'], 'href="#eventos"') && str_contains($evAl['corpo'], '<h3>Padrão vigente (0)</h3>') && str_contains($evAl['corpo'], '<h3>Padrão encerrado (0)</h3>')
+        && str_contains($evAl['corpo'], 'Nenhum evento pode estar em padrão ainda') && str_contains($evAl['corpo'], 'href="/painel/evento/rio-innovation-week"') && str_contains($evAl['corpo'], '<caption>Eventos do catálogo sem padrão</caption>'));
+    $checa('evento: a ficha da empresa e a página do órgão trazem "Contratos em eventos do catálogo" com link para o evento; empresa sem contrato em evento não traz',
+        str_contains($evEmp['corpo'], 'Contratos em eventos do catálogo') && str_contains($evEmp['corpo'], 'href="/painel/evento/rio-innovation-week"') && str_contains($evOrg['corpo'], 'Contratos em eventos do catálogo') && str_contains($evOrg['corpo'], 'href="/painel/evento/rio-innovation-week"')
+        && !str_contains($req('/painel/empresa/78000011', null, $cookie)['corpo'], 'Contratos em eventos do catálogo'));
+    $checa('evento: o relatório semanal traz o bloco Eventos (edições novas, candidatos com termo e exemplo, a nota do catálogo pequeno)',
+        $evRel['status'] === 200 && str_contains($evRel['corpo'], '<h3>Eventos</h3>') && str_contains($evRel['corpo'], 'Edições novas de eventos do catálogo (1)') && str_contains($evRel['corpo'], 'href="/painel/evento/rio-innovation-week"')
+        && str_contains($evRel['corpo'], 'Candidatos a evento (1)') && str_contains($evRel['corpo'], 'festival aurora') && str_contains($evRel['corpo'], 'Patrocínio do Festival Aurora') && str_contains($evRel['corpo'], 'o corte dos 10% mais altos só vale com 30 ou mais'));
+    $checa('dossiês: a lista mostra o dossiê com título, data e o aviso de texto revisado por pessoa; o dossiê abre com um h1, o aviso, a data e a raiz virando link; sem sessão 403',
+        $dsLista['status'] === 200 && str_contains($dsLista['corpo'], 'Texto revisado por pessoa, não achado automático') && str_contains($dsLista['corpo'], 'href="/painel/dossies/teste-um"') && str_contains($dsLista['corpo'], '10/12/2026')
+        && $dsUm['status'] === 200 && substr_count($dsUm['corpo'], '<h1') === 1 && str_contains($dsUm['corpo'], 'Dossiê de prova (fixture)') && str_contains($dsUm['corpo'], 'Texto revisado por pessoa, não achado automático')
+        && str_contains($dsUm['corpo'], 'raiz <a href="/painel/empresa/78000041">78000041</a>') && str_contains($dsUm['corpo'], 'href="/painel/evento/rio-innovation-week"') && $dsSem['status'] === 403);
+    $checa('dossiês: slug inválido ou sem arquivo dá 404; diretório ausente não quebra e diz que não há dossiê',
+        $dsRuim['status'] === 404 && $dsNada['status'] === 404 && $dsVazio['status'] === 200 && str_contains($dsVazio['corpo'], 'Nenhum dossiê neste servidor'));
+    $pdo->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '78%' AND unidade LIKE 'ZE%'"); $pdo->exec("DELETE FROM siga_contrato WHERE codigo = 99007"); $pdo->exec("DELETE FROM empresa_receita WHERE raiz LIKE '78%' AND razao_social LIKE 'FORNECEDOR DE EVENTO%'");
+    array_map('unlink', glob($alvo . '/dossies/*') ?: []);
     $pdo->exec("DELETE FROM caso_historico WHERE raiz = '29962016'");
     $pdo->exec("DELETE FROM caso_historico WHERE raiz LIKE '7800%'"); $pdo->exec("DELETE FROM orgao_historico"); $pdo->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '78%' AND unidade LIKE 'ZT%'"); $pdo->exec("DELETE FROM empresa_receita WHERE raiz LIKE '78%' AND razao_social LIKE 'FORNECEDOR DE ORGAO%'");
     $limparCache();

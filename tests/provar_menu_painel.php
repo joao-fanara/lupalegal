@@ -37,9 +37,9 @@ $h = render('/painel');
 $checa('menu: marca própria, nome legível e link fora do nav',
     preg_match('~<a class="cab__marca" href="/painel/">\s*<svg class="marca-svg"[^>]*aria-hidden="true".*?</svg><span class="marca-nome">Lupa<span class="marca-legal">Legal</span><span class="marca-rio">\.rio</span></span>.*?</a>~s', $h) === 1
     && strpos($h, 'class="cab__marca"') < strpos($h, '<nav class="cab__nav"'));
-$checa('identidade: favicon próprio e ícones nos dezesseis destinos dos dois menus',
+$checa('identidade: favicon próprio e ícones nos dezessete destinos dos dois menus',
     preg_match('~<link rel="icon" href="[^"]*lupa\.svg~', $h) === 1
-    && substr_count($h, '<li data-icone=') === 32);
+    && substr_count($h, '<li data-icone=') === 34);
 $checa('cabeçalho: marca e acesso na mesma faixa, acima do aviso e da navegação',
     preg_match('~<div class="cab__topo">.*class="cab__marca".*class="cab__acesso".*</div>~s', $h) === 1
     && strpos($h, 'class="cab__topo"') < strpos($h, 'class="cab__aviso"')

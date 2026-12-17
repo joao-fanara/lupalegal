@@ -705,7 +705,7 @@ html[data-tema="claro"] {
 [data-icone="orgaos"] { --glifo: 7; }
 [data-icone="mapa"] { --glifo: 8; }
 [data-icone="como-funciona"] { --glifo: 9; }
-[data-icone="manual"] { --glifo: 10; }
+[data-icone="manual"], [data-icone="dossies"] { --glifo: 10; }
 [data-icone="beneficios"] { --glifo: 21; }
 [data-icone="auditoria"] { --glifo: 19; }
 [data-icone="busca"] { --glifo: 11; }

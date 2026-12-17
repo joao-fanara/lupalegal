@@ -161,6 +161,7 @@ class PipelineTest(TestCase):
                 "aquecer_alertas.php",
                 "aquecer_alertas.php",
                 "aquecer_alertas.php",
+                "aquecer_alertas.php",
                 "leitura_casos.php",
             ],
         )
@@ -194,7 +195,7 @@ class PipelineTest(TestCase):
         self.assertEqual(comandos["doerj_tcerj_dispositivo.py"], ["--ler", "--lote", "80", "--max-chamadas", "50", "--minutos", "20",
                                                                   "--chave-arquivo", str(contexto.trabalho / "anthropic.env")])
         # Listas pesadas do painel e base do método de leitura, cada uma num processo; 24/09/2026 é quinta-feira: só o diário.
-        self.assertEqual(comandos["aquecer_alertas.php"], ["orgaos"])  # o último dos cinco: a leitura por órgão (RF-ORG), depois da base de empresas
+        self.assertEqual(comandos["aquecer_alertas.php"], ["eventos"])  # o último dos seis: a leitura por evento (RF-EVT), depois da por órgão (RF-ORG)
         self.assertEqual(comandos["leitura_casos.php"], ["--diario"])
         self.assertEqual(comandos["doerj_pncp.py"], ["--carregar"])
         self.assertEqual(comandos["doerj_pncp_contratos.py"], ["--carregar"])
@@ -226,6 +227,7 @@ class PipelineTest(TestCase):
             contexto = Contexto(raiz=Path(tmp), trabalho=Path(tmp) / "trabalho", inicio=date(2026, 12, 14), fim=date(2026, 12, 14), python="python", ambiente={})
             rodar_pipeline(contexto, executar=executar, backup=lambda _: None, contagens=lambda _: {"atos": 1, "edicoes": 1})
 
+        self.assertIn(("aquecer_alertas.php", ["eventos-candidatos"]), chamadas)   # candidatos a evento só na segunda-feira, antes do semanal
         leitura = [(n, a) for n, a in chamadas if n in ("leitura_casos.php", "leitura_ia.py")]
         self.assertEqual(leitura, [
             ("leitura_casos.php", ["--diario"]),
