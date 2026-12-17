@@ -17,7 +17,7 @@ def numero(versao):
 
 class DiarioDeVersoes(unittest.TestCase):
     def test_marcador_atual_tem_entrada(self):
-        atual = re.search(r"'(regras-fp-\d+)'\s*,", EMPRESAS[EMPRESAS.index("function versaoRiscos"):]).group(1)
+        atual = re.search(r"const VERSAO_REGRAS = '(regras-fp-\d+)'", EMPRESAS).group(1)
         self.assertIn(atual, POR_VERSAO, f"{atual} está no código e não em docs/fluxos/versoes.json. Rode: python tools/versoes_logica.py 'o que mudou'")
         self.assertEqual(atual, max(POR_VERSAO, key=numero), "O diário tem versão mais nova que o código")
 
@@ -54,7 +54,7 @@ class DiarioDeVersoes(unittest.TestCase):
             return {k: int(p) for k, p in re.findall(r"^\s{8}'([a-z0-9_]+)'\s*=>\s*\[(\d+)\s*,", bloco.group(1), re.M)}
         ultima = max(DIARIO, key=lambda v: numero(v["versao"]))
         self.assertEqual(ultima.get("pesos"), {"empresa": pesos("PESOS"), "contrato": pesos("PESOS_CONTRATO")},
-                         "Peso mudou no código sem nova versão no diário: suba o marcador regras-fp-N em versaoRiscos. Rode: python tools/versoes_logica.py 'o que mudou'")
+                         "Peso mudou no código sem nova versão no diário: suba o marcador regras-fp-N em Empresas::VERSAO_REGRAS. Rode: python tools/versoes_logica.py 'o que mudou'")
 
     def test_retrato_citado_existe(self):
         for v in DIARIO:

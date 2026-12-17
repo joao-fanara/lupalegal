@@ -1759,7 +1759,7 @@ final class Empresas
         // 'regras-fp-4' (26/11/2026): emergencial recontratado só pelo mesmo objeto e com prazo total acima do legal (ADI 6890).
         // 'regras-fp-3' (26/11/2026): calibragens 1 a 5 (situação com data de referência, vigência por regime, emergencial irregular, heterogêneo com
         // mínimo de 20, sócio sancionado só administrador) mudam o resultado sem mudar os dados. O score por contrato usa esta mesma versão.
-        return implode('|', ['em_duvida-1', 'natureza-1', 'datas-1', 'regras-fp-22', 'narrativa-1', 'orgaos-2',Banco::valor('SELECT MAX(edicao) FROM empresa_receita'), Banco::valor('SELECT MAX(data_extracao) FROM siga_extracao'),
+        return implode('|', ['em_duvida-1', 'natureza-1', 'datas-1', self::VERSAO_REGRAS, 'narrativa-1', 'orgaos-2',Banco::valor('SELECT MAX(edicao) FROM empresa_receita'), Banco::valor('SELECT MAX(data_extracao) FROM siga_extracao'),
             Banco::valor("SELECT MAX(carregado_em) FROM siga_extracao WHERE arquivo = 'LICITACOES'"),
             Banco::valor('SELECT COUNT(*) FROM empresa_vinculo'), Banco::valor('SELECT COUNT(*) FROM empresa_socio'), sha1(json_encode(self::PESOS)),
             // Marcar ou desfazer um falso positivo vale na hora, sem esperar o cron.
@@ -1833,63 +1833,115 @@ final class Empresas
         try { $f(); $pdo->commit(); } catch (Throwable $e) { $pdo->rollBack(); throw $e; }
     }
 
+    /** Versão das regras gravada em `regra_versao` de toda linha nova de risco_revisao (072) e parte da versão do cache (versaoRiscos). */
+    public const VERSAO_REGRAS = 'regras-fp-22';
+
+    /** Resultados de uma conferência humana nos documentos (072). Os dois MANTÊM o fator no score; só o falso positivo o tira. */
+    public const CONFERENCIAS = ['confirmado', 'inconclusivo'];
+
+    /** Os valores de `decisao` e como se escrevem (CSV e telas). */
+    public const DECISOES = ['falso_positivo' => 'falso positivo', 'duvida' => 'em dúvida', 'confirmado' => 'confirmado', 'inconclusivo' => 'inconclusivo'];
+
+    /** Identificador de amostra: até 60 caracteres, só a-z, 0-9 e hífen; vazio = marcação avulsa (null). */
+    private static function amostraValida(?string $amostra): ?string
+    {
+        $amostra = trim((string)$amostra);
+        if ($amostra === '') { return null; }
+        if (strlen($amostra) > 60 || !preg_match('/^[a-z0-9-]+$/D', $amostra)) { throw new InvalidArgumentException('Amostra inválida.'); }
+        return $amostra;
+    }
+
+    /**
+     * Grava uma marcação nova (uma linha ativa por alvo, chave e fator), sob a trava e em transação. $recusas: decisão ativa => mensagem
+     * de erro. Conferência ativa (confirmado ou inconclusivo) não recusa: é revogada ("Substituída por nova marcação.") e a nova entra.
+     * Os dados já vêm validados (revisaoValida, amostraValida). Devolve o id da linha nova.
+     */
+    private static function gravarRevisao(string $alvo, string $chave, string $fator, string $decisao, string $motivo, string $autor, ?string $amostra, array $recusas): int
+    {
+        return self::comTrava($alvo, $chave, $fator, static function () use ($alvo, $chave, $fator, $decisao, $motivo, $autor, $amostra, $recusas): int {
+            $id = 0;
+            self::emTransacao(static function () use (&$id, $alvo, $chave, $fator, $decisao, $motivo, $autor, $amostra, $recusas): void {
+                if ($a = self::revisaoAtiva($alvo, $chave, $fator)) {
+                    if (isset($recusas[$a['decisao']])) { throw new InvalidArgumentException($recusas[$a['decisao']]); }
+                    if (in_array($a['decisao'], self::CONFERENCIAS, true)) {
+                        Banco::pdo()->prepare("UPDATE risco_revisao SET revogado = NOW(), revogado_por = ?, motivo_revogacao = 'Substituída por nova marcação.' WHERE id = ? AND revogado IS NULL")
+                            ->execute([$autor, (int)$a['id']]);
+                    }
+                }
+                Banco::pdo()->prepare('INSERT INTO risco_revisao (alvo, chave, fator, decisao, regra_versao, amostra, motivo, autor, criado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())')
+                    ->execute([$alvo, $chave, $fator, $decisao, self::VERSAO_REGRAS, $amostra, $motivo, $autor]);
+                $id = (int)Banco::pdo()->lastInsertId();
+            });
+            return $id;
+        });
+    }
+
+    private const RECUSA_FP = 'Este fator já está marcado como falso positivo.';
+
     /**
      * Marca um fator de uma empresa (chave: raiz do CNPJ) ou de um contrato (chave: Contratacoes::agruparContratos) como
      * falso positivo. Ele deixa de contar no score desse alvo e fica visível, riscado, com o motivo (migração 044).
      * Fator em dúvida não se marca direto: a dúvida se decide (decidirDuvida), para o parecer da IA ir junto.
+     * Conferência ativa (confirmado ou inconclusivo) é substituída (revogada) pela nova marcação. $amostra: ver marcarConferencia.
      * @throws InvalidArgumentException dado inválido ou fator já marcado; nada é gravado
      */
-    public static function marcarFalsoPositivo(string $alvo, string $chave, string $fator, string $motivo, string $autor): void
+    public static function marcarFalsoPositivo(string $alvo, string $chave, string $fator, string $motivo, string $autor, ?string $amostra = null): void
     {
         [$chave, $motivo, $autor] = self::revisaoValida($alvo, $chave, $fator, $motivo, $autor);
-        self::comTrava($alvo, $chave, $fator, static function () use ($alvo, $chave, $fator, $motivo, $autor): void {
-            if ($a = self::revisaoAtiva($alvo, $chave, $fator)) {
-                throw new InvalidArgumentException($a['decisao'] === 'duvida' ? 'Este fator está em dúvida: decida a dúvida em vez de marcar direto.' : 'Este fator já está marcado como falso positivo.');
-            }
-            Banco::pdo()->prepare('INSERT INTO risco_revisao (alvo, chave, fator, motivo, autor, criado) VALUES (?, ?, ?, ?, ?, NOW())')
-                ->execute([$alvo, $chave, $fator, $motivo, $autor]);
-        });
+        self::gravarRevisao($alvo, $chave, $fator, 'falso_positivo', $motivo, $autor, self::amostraValida($amostra),
+            ['falso_positivo' => self::RECUSA_FP, 'duvida' => 'Este fator está em dúvida: decida a dúvida em vez de marcar direto.']);
     }
 
     /**
      * Marca um fator como EM DÚVIDA (migração 045): fica registrado para decidir depois, e o fator CONTINUA contando no score
      * (dúvida não absolve). Mesmas validações de marcarFalsoPositivo; não duplica dúvida nem abre dúvida sobre falso positivo ativo.
+     * Conferência ativa é substituída. Dúvida não entra na precisão.
      * @return int o id da dúvida
      */
     public static function marcarDuvida(string $alvo, string $chave, string $fator, string $motivo, string $autor): int
     {
         [$chave, $motivo, $autor] = self::revisaoValida($alvo, $chave, $fator, $motivo, $autor);
-        return self::comTrava($alvo, $chave, $fator, static function () use ($alvo, $chave, $fator, $motivo, $autor): int {
-            if ($a = self::revisaoAtiva($alvo, $chave, $fator)) {
-                throw new InvalidArgumentException($a['decisao'] === 'duvida' ? 'Este fator já está em dúvida.' : 'Este fator já está marcado como falso positivo.');
-            }
-            Banco::pdo()->prepare("INSERT INTO risco_revisao (alvo, chave, fator, decisao, motivo, autor, criado) VALUES (?, ?, ?, 'duvida', ?, ?, NOW())")
-                ->execute([$alvo, $chave, $fator, $motivo, $autor]);
-            return (int)Banco::pdo()->lastInsertId();
-        });
+        return self::gravarRevisao($alvo, $chave, $fator, 'duvida', $motivo, $autor, null, ['duvida' => 'Este fator já está em dúvida.', 'falso_positivo' => self::RECUSA_FP]);
     }
 
     /**
-     * Decide uma dúvida ativa: 'falso_positivo' (cria a marcação de falso positivo com o mesmo motivo e leva o parecer da IA junto)
-     * ou 'manter' (o fator segue valendo; só encerra a dúvida). A dúvida é revogada, nunca apagada. Em transação.
+     * Registra o resultado de uma conferência nos documentos (072): 'confirmado' (o fator se sustenta) ou 'inconclusivo' (falta documento;
+     * não conta contra a regra). Os dois mantêm o fator no score. $amostra: o identificador da amostra de onde veio (Empresas::novaAmostra),
+     * ou null para marcação avulsa; só as de amostra entram na precisão estimada. Uma conferência ativa é revogada pela nova.
+     * @return int o id da linha
+     * @throws InvalidArgumentException resultado, amostra ou dado inválido; falso positivo ou dúvida ativa no mesmo fator
+     */
+    public static function marcarConferencia(string $alvo, string $chave, string $fator, string $resultado, string $motivo, string $autor, ?string $amostra = null): int
+    {
+        if (!in_array($resultado, self::CONFERENCIAS, true)) { throw new InvalidArgumentException('Resultado inválido.'); }
+        [$chave, $motivo, $autor] = self::revisaoValida($alvo, $chave, $fator, $motivo, $autor);
+        return self::gravarRevisao($alvo, $chave, $fator, $resultado, $motivo, $autor, self::amostraValida($amostra),
+            ['falso_positivo' => self::RECUSA_FP, 'duvida' => 'Este fator está em dúvida: decida a dúvida.']);
+    }
+
+    /**
+     * Decide uma dúvida ativa: 'falso_positivo' (cria a marcação de falso positivo com o mesmo motivo e leva o parecer da IA junto),
+     * 'confirmado' ou 'inconclusivo' (idem, com a conferência no lugar; o fator segue no score) ou 'manter' (o fator segue valendo; só
+     * encerra a dúvida, sem linha nova). A dúvida é revogada, nunca apagada. Em transação. $amostra: ver marcarConferencia.
      * @throws InvalidArgumentException decisão ou motivo inválido, ou dúvida inexistente ou já decidida
      */
-    public static function decidirDuvida(int $id, string $decisao, string $motivo, string $autor): void
+    public static function decidirDuvida(int $id, string $decisao, string $motivo, string $autor, ?string $amostra = null): void
     {
-        if (!in_array($decisao, ['falso_positivo', 'manter'], true)) { throw new InvalidArgumentException('Decisão inválida.'); }
+        if (!in_array($decisao, ['falso_positivo', 'manter', ...self::CONFERENCIAS], true)) { throw new InvalidArgumentException('Decisão inválida.'); }
         $motivo = self::motivoValido($motivo);
         $autor = self::autorValido($autor);
+        $amostra = self::amostraValida($amostra);
         $alvo = Banco::um('SELECT alvo, chave, fator FROM risco_revisao WHERE id = ?', [$id]);
         if (!$alvo) { throw new InvalidArgumentException('Dúvida inexistente ou já decidida.'); }
-        self::comTrava($alvo['alvo'], $alvo['chave'], $alvo['fator'], static fn () => self::emTransacao(static function () use ($id, $decisao, $motivo, $autor): void {
+        self::comTrava($alvo['alvo'], $alvo['chave'], $alvo['fator'], static fn () => self::emTransacao(static function () use ($id, $decisao, $motivo, $autor, $amostra): void {
             $d = Banco::um("SELECT * FROM risco_revisao WHERE id = ? AND decisao = 'duvida' AND revogado IS NULL", [$id]);
             if (!$d) { throw new InvalidArgumentException('Dúvida inexistente ou já decidida.'); }
             $q = Banco::pdo()->prepare("UPDATE risco_revisao SET revogado = NOW(), revogado_por = ?, motivo_revogacao = ? WHERE id = ? AND decisao = 'duvida' AND revogado IS NULL");
             $q->execute([$autor, $motivo, $id]);
             if ($q->rowCount() !== 1) { throw new InvalidArgumentException('Dúvida inexistente ou já decidida.'); }
-            if ($decisao === 'falso_positivo') {
-                Banco::pdo()->prepare('INSERT INTO risco_revisao (alvo, chave, fator, motivo, autor, criado, parecer_ia, parecer_ferramenta, parecer_em, parecer_por) VALUES (?, ?, ?, ?, ?, NOW(), ?, ?, ?, ?)')
-                    ->execute([$d['alvo'], $d['chave'], $d['fator'], $motivo, $autor, $d['parecer_ia'], $d['parecer_ferramenta'], $d['parecer_em'], $d['parecer_por']]);
+            if ($decisao !== 'manter') {
+                Banco::pdo()->prepare('INSERT INTO risco_revisao (alvo, chave, fator, decisao, regra_versao, amostra, motivo, autor, criado, parecer_ia, parecer_ferramenta, parecer_em, parecer_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?, ?)')
+                    ->execute([$d['alvo'], $d['chave'], $d['fator'], $decisao, self::VERSAO_REGRAS, $amostra, $motivo, $autor, $d['parecer_ia'], $d['parecer_ferramenta'], $d['parecer_em'], $d['parecer_por']]);
             }
         }));
     }
@@ -1924,6 +1976,121 @@ final class Empresas
         if ($q->rowCount() !== 1) { throw new InvalidArgumentException('Marcação inexistente ou já desfeita.'); }
     }
 
+    /**
+     * Intervalo de confiança de Wilson (95% com z = 1,96) para a proporção $acertos / $n: [inferior, superior], entre 0 e 1; null sem
+     * amostra. Escolhido no lugar do intervalo normal porque este falha com n pequeno e proporção perto de 0 ou de 1 (o mesmo método de
+     * statsmodels.proportion_confint(method='wilson')). Pura.
+     * @return array{0: float, 1: float}|null
+     */
+    public static function wilson(int $acertos, int $n, float $z = 1.96): ?array
+    {
+        if ($n <= 0 || $acertos < 0 || $acertos > $n) { return null; }
+        $p = $acertos / $n;
+        $z2 = $z * $z;
+        $d = 1 + $z2 / $n;
+        $centro = ($p + $z2 / (2 * $n)) / $d;
+        $meia = $z * sqrt($p * (1 - $p) / $n + $z2 / (4 * $n * $n)) / $d;
+        return [$acertos === 0 ? 0.0 : max(0.0, $centro - $meia), $acertos === $n ? 1.0 : min(1.0, $centro + $meia)];
+    }
+
+    /**
+     * As $n primeiras chaves da população na ordem de sha1($semente . '|' . $chave): amostra reprodutível (mesma semente, mesma lista),
+     * independente da ordem da fila e de qualquer versão do PHP (sem mt_rand nem shuffle). $n maior que a população devolve tudo. Pura.
+     * @param list<string|int> $populacao
+     * @return list<string>
+     */
+    public static function amostraConferencia(array $populacao, int $n, string $semente): array
+    {
+        $chaves = array_values(array_unique(array_map('strval', $populacao)));
+        $hash = static fn(string $c): string => sha1($semente . '|' . $c);
+        usort($chaves, static fn(string $a, string $b): int => strcmp($hash($a), $hash($b)) ?: strcmp($a, $b));   // strcmp: hex como "1e5" não vira número
+        return array_slice($chaves, 0, max(0, $n));
+    }
+
+    /**
+     * A população a conferir: as chaves dos alvos em que o fator CONTA hoje (empresa: raiz do CNPJ, de riscosEmCache; contrato: chave de
+     * riscosContratosEmCache), menos os que já têm marcação ativa gravada com a versão de regras vigente (VERSAO_REGRAS).
+     * @return list<string>
+     * @throws InvalidArgumentException alvo ou fator inexistente
+     */
+    public static function populacaoConferencia(string $alvo, string $fator): array
+    {
+        if (!isset(self::REVISAO_FATORES[$alvo][$fator])) { throw new InvalidArgumentException('Fator inexistente.'); }
+        $feitas = self::revisoesAtivas()[$alvo] ?? [];
+        $chaves = [];
+        foreach (($alvo === 'empresa' ? self::riscosEmCache() : self::riscosContratosEmCache())['itens'] as $i) {
+            if (!isset($i['fatores'][$fator])) { continue; }
+            $chave = $alvo === 'empresa' ? (string)$i['raiz'] : (string)$i['chave'];
+            if (($feitas[$chave][$fator]['regra_versao'] ?? null) !== self::VERSAO_REGRAS) { $chaves[] = $chave; }
+        }
+        return $chaves;
+    }
+
+    /**
+     * Sorteia uma amostra para conferir (RF-CGE-4). $semente vazia sorteia uma nova; senão vale `[a-z0-9]{1,20}` e o mesmo sorteio se refaz
+     * com ela (enquanto a população não mudar: quem já foi conferido sai). O identificador 'a-AAAAMMDD-semente' vai em `amostra` das marcações.
+     * @return array{id: string, semente: string, n: int, populacao: int, itens: list<array{chave: string, rotulo: string, q: string}>}
+     * @throws InvalidArgumentException alvo, fator ou semente inválidos
+     */
+    public static function novaAmostra(string $alvo, string $fator, int $n, string $semente = ''): array
+    {
+        $semente = trim($semente);
+        if ($semente === '') { $semente = bin2hex(random_bytes(4)); }
+        if (!preg_match('/^[a-z0-9]{1,20}$/D', $semente)) { throw new InvalidArgumentException('Semente inválida: use de 1 a 20 letras minúsculas e números.'); }
+        $n = max(1, min(50, $n));
+        $populacao = self::populacaoConferencia($alvo, $fator);
+        $escolhidas = self::amostraConferencia($populacao, $n, $semente);
+        $itens = [];
+        foreach (($alvo === 'empresa' ? self::riscosEmCache() : self::riscosContratosEmCache())['itens'] as $i) {
+            $chave = $alvo === 'empresa' ? (string)$i['raiz'] : (string)$i['chave'];
+            if (in_array($chave, $escolhidas, true) && isset($i['fatores'][$fator])) {
+                $itens[$chave] = ['chave' => $chave, 'rotulo' => $alvo === 'empresa' ? (string)$i['nome'] : self::rotuloContrato($chave) . ' · ' . $i['empresa'],
+                    'q' => $alvo === 'empresa' ? $chave : (string)($i['processo'] ?: $i['numero'])];
+            }
+        }
+        return ['id' => 'a-' . date('Ymd') . '-' . $semente, 'semente' => $semente, 'n' => $n, 'populacao' => count($populacao),
+            'itens' => array_values(array_map(static fn($c) => $itens[$c], array_filter($escolhidas, static fn($c) => isset($itens[$c]))))];
+    }
+
+    /**
+     * Precisão medida de cada fator (RF-CGE-4) sobre as marcações ATIVAS, por alvo, fator e versão das regras (linha sem versão: 'sem versão').
+     * Confirmado acerta, falso positivo (rejeitado) erra, inconclusivo não conta; dúvida fica de fora. precisao = confirmados / (confirmados +
+     * rejeitados), com o intervalo de Wilson. As colunas amostra_* repetem a conta só com as linhas de amostra: SÓ ELAS estimam a precisão do
+     * fator; as avulsas (marcadas fora de uma amostra) são viesadas, porque ninguém marca à toa o que não olhou.
+     * @return list<array<string,mixed>>
+     */
+    public static function precisaoPorFator(): array
+    {
+        $g = [];
+        foreach (self::revisoesAtivas() as $alvo => $porChave) {
+            foreach ($porChave as $porFator) {
+                foreach ($porFator as $fator => $l) {
+                    if ($l['decisao'] === 'duvida' || !isset(self::DECISOES[$l['decisao']])) { continue; }
+                    $versao = (string)($l['regra_versao'] ?? '') !== '' ? (string)$l['regra_versao'] : 'sem versão';
+                    $r = &$g[$alvo . '|' . $fator . '|' . $versao];
+                    $r ??= ['alvo' => $alvo, 'fator' => $fator, 'rotulo' => self::REVISAO_FATORES[$alvo][$fator][1] ?? $fator, 'versao' => $versao,
+                        'confirmados' => 0, 'rejeitados' => 0, 'inconclusivos' => 0, 'de_amostra' => 0, 'avulsas' => 0, 'amostra_confirmados' => 0, 'amostra_rejeitados' => 0];
+                    $campo = ['confirmado' => 'confirmados', 'falso_positivo' => 'rejeitados', 'inconclusivo' => 'inconclusivos'][$l['decisao']];
+                    $r[$campo]++;
+                    $r[$l['amostra'] !== null ? 'de_amostra' : 'avulsas']++;
+                    if ($l['amostra'] !== null && $campo !== 'inconclusivos') { $r['amostra_' . $campo]++; }
+                    unset($r);
+                }
+            }
+        }
+        foreach ($g as &$r) {
+            $r['n'] = $r['confirmados'] + $r['rejeitados'];
+            $r['precisao'] = $r['n'] > 0 ? (float)($r['confirmados'] / $r['n']) : null;
+            $r['intervalo'] = self::wilson($r['confirmados'], $r['n']);
+            $r['amostra_n'] = $r['amostra_confirmados'] + $r['amostra_rejeitados'];
+            $r['amostra_precisao'] = $r['amostra_n'] > 0 ? (float)($r['amostra_confirmados'] / $r['amostra_n']) : null;
+            $r['amostra_intervalo'] = self::wilson($r['amostra_confirmados'], $r['amostra_n']);
+        }
+        unset($r);
+        usort($g, static fn($a, $b) => [$a['alvo'], $a['rotulo'], $a['versao']] <=> [$b['alvo'], $b['rotulo'], $b['versao']]);
+        return $g;
+    }
+
     /** As marcações ativas (falso positivo ou dúvida; no máximo uma por alvo e fator): [alvo][chave][fator] => linha. */
     public static function revisoesAtivas(): array
     {
@@ -1933,7 +2100,7 @@ final class Empresas
 
     /**
      * Uma linha ativa por alvo, chave e fator. Se houver duas (gravação simultânea antes da trava de 07/12/2026), o falso positivo
-     * prevalece sobre a dúvida, e entre iguais vale a mais recente: o fator descartado não volta ao score por uma dúvida posterior. Pura.
+     * prevalece sobre qualquer outra, e entre as demais vale a mais recente: o fator descartado não volta ao score por uma dúvida ou conferência posterior. Pura.
      * @param list<array<string,mixed>> $linhas ativas, em ordem de id
      */
     public static function ativaPorFator(array $linhas): array
@@ -1941,7 +2108,7 @@ final class Empresas
         $r = [];
         foreach ($linhas as $l) {
             $atual = $r[$l['alvo']][$l['chave']][$l['fator']] ?? null;
-            if ($atual !== null && $atual['decisao'] === 'falso_positivo' && $l['decisao'] === 'duvida') { continue; }
+            if ($atual !== null && $atual['decisao'] === 'falso_positivo' && $l['decisao'] !== 'falso_positivo') { continue; }
             $r[$l['alvo']][$l['chave']][$l['fator']] = $l;
         }
         return $r;
@@ -1950,20 +2117,25 @@ final class Empresas
     /**
      * Separa as marcações ativas. Falso positivo: o fator sai de $fatores (por referência) e vai para o primeiro retorno, com o detalhe
      * original, motivo, autor, criado e id. Dúvida: o fator FICA em $fatores (dúvida não absolve) e vai para o segundo retorno.
-     * @return array{0: array, 1: array} [descartados, em_duvida]
+     * Confirmado ou inconclusivo (072): o fator FICA em $fatores, igual a antes da marcação, e vai para o terceiro retorno só para a tela
+     * mostrar o selo (com a decisão e a versão da regra). Valor de decisão desconhecido não tira nada. A fila e os pontos só dependem do 1º retorno.
+     * @return array{0: array, 1: array, 2: array} [descartados, em_duvida, conferidos]
      */
     private static function descartar(array &$fatores, array $marcas): array
     {
         $fora = [];
         $duvida = [];
+        $conferidos = [];
         foreach ($marcas as $fator => $m) {
             if (!isset($fatores[$fator])) { continue; }
             $dados = ['detalhe' => $fatores[$fator], 'motivo' => $m['motivo'], 'autor' => $m['autor'], 'criado' => $m['criado'], 'id' => (int)$m['id']];
             if ($m['decisao'] === 'duvida') { $duvida[$fator] = $dados; continue; }
+            if (in_array($m['decisao'], self::CONFERENCIAS, true)) { $conferidos[$fator] = $dados + ['decisao' => $m['decisao'], 'versao' => $m['regra_versao'] ?? null]; continue; }
+            if ($m['decisao'] !== 'falso_positivo') { continue; }
             $fora[$fator] = $dados;
             unset($fatores[$fator]);
         }
-        return [$fora, $duvida];
+        return [$fora, $duvida, $conferidos];
     }
 
     /** O contrato da chave estável, em texto (entidade|processo|tipo|número, ou entidade|ato:ID:ORDEM). */
@@ -1976,7 +2148,7 @@ final class Empresas
 
     /**
      * Página de falsos positivos: todas as marcações (ativas e revogadas), mais recentes primeiro, e o resumo por fator.
-     * $filtros: 'fator' (chave de um dos pesos), 'situacao' ('ativa' ou 'revogada') e 'decisao' ('falso_positivo' ou 'duvida';
+     * $filtros: 'fator' (chave de um dos pesos), 'situacao' ('ativa' ou 'revogada') e 'decisao' (uma de DECISOES: falso_positivo, duvida, confirmado ou inconclusivo;
      * a fila de dúvidas é decisao=duvida e situacao=ativa). Fator com 3 ou mais falsos positivos ativos é sinal de regra a revisar
      * (dúvida não conta). O resumo não depende dos filtros.
      */
@@ -1984,7 +2156,7 @@ final class Empresas
     {
         $fator = (string)($filtros['fator'] ?? '');
         $situacao = in_array($filtros['situacao'] ?? '', ['ativa', 'revogada'], true) ? (string)$filtros['situacao'] : '';
-        $decisao = in_array($filtros['decisao'] ?? '', ['falso_positivo', 'duvida'], true) ? (string)$filtros['decisao'] : '';
+        $decisao = isset(self::DECISOES[$filtros['decisao'] ?? '']) ? (string)$filtros['decisao'] : '';
         $todas = Banco::todos('SELECT * FROM risco_revisao ORDER BY id DESC');
         $rotulo = static fn(string $alvo, string $f): string => self::REVISAO_FATORES[$alvo][$f][1] ?? $f;
         $resumo = [];
@@ -2026,13 +2198,14 @@ final class Empresas
     {
         $h = fopen('php://temp', 'w+');
         fwrite($h, "\u{FEFF}");
-        fputcsv($h, ['Data', 'Alvo', 'Empresa ou contrato', 'Chave', 'Fator', 'Decisão', 'Motivo', 'Autor', 'Situação', 'Desfeito ou decidido em', 'Desfeito ou decidido por', 'Motivo de desfazer ou decidir', 'Parecer da IA'], ';', '"', '');
+        fputcsv($h, ['Data', 'Alvo', 'Empresa ou contrato', 'Chave', 'Fator', 'Decisão', 'Motivo', 'Autor', 'Situação', 'Desfeito ou decidido em', 'Desfeito ou decidido por', 'Motivo de desfazer ou decidir', 'Parecer da IA', 'Versão da regra', 'Amostra'], ';', '"', '');
         $seguro = static fn(?string $t): string => $t !== null && preg_match('/^[=+\-@	
 ]/', $t) ? "'" . $t : (string)$t;   // texto livre não vira fórmula na planilha
         foreach ($itens as $l) {
             $duvida = $l['decisao'] === 'duvida';
-            fputcsv($h, [$l['criado'], $l['alvo'], $seguro($l['rotulo_alvo']), $seguro($l['chave']), $l['rotulo_fator'], $duvida ? 'em dúvida' : 'falso positivo', $seguro($l['motivo']), $l['autor'],
-                $l['ativa'] ? 'ativa' : ($duvida ? 'decidida' : 'desfeita'), $l['revogado'], $l['revogado_por'], $seguro($l['motivo_revogacao']), $l['tem_parecer'] ? 'sim' : 'não'], ';', '"', '');
+            fputcsv($h, [$l['criado'], $l['alvo'], $seguro($l['rotulo_alvo']), $seguro($l['chave']), $l['rotulo_fator'], self::DECISOES[$l['decisao']] ?? $l['decisao'], $seguro($l['motivo']), $l['autor'],
+                $l['ativa'] ? 'ativa' : ($duvida ? 'decidida' : (in_array($l['decisao'], self::CONFERENCIAS, true) ? 'substituída' : 'desfeita')), $l['revogado'], $l['revogado_por'], $seguro($l['motivo_revogacao']), $l['tem_parecer'] ? 'sim' : 'não',
+                $l['regra_versao'] ?? 'sem versão', $seguro($l['amostra'] ?? '')], ';', '"', '');
         }
         rewind($h);
         return (string)stream_get_contents($h);
@@ -2240,7 +2413,7 @@ final class Empresas
         // nomes deste caso não conhece. Vai só a decisão e a data; o motivo fica na área interna, no caso de origem.
         $parecidos = [];
         foreach (Banco::todos('SELECT decisao, criado FROM risco_revisao WHERE alvo = ? AND fator = ? AND chave <> ? AND revogado IS NULL ORDER BY id DESC LIMIT 5', [$alvo, $fator, $chave]) as $p) {
-            $parecidos[] = ($p['decisao'] === 'duvida' ? 'Em dúvida' : 'Falso positivo') . ' em ' . self::dataBr($p['criado']) . ' (motivo não incluído: texto livre de outro caso)';
+            $parecidos[] = ucfirst(self::DECISOES[$p['decisao']] ?? 'falso positivo') . ' em ' . self::dataBr($p['criado']) . ' (motivo não incluído: texto livre de outro caso)';
         }
         $dados['Casos parecidos já revisados (mesmo fator, outros alvos)'] = $parecidos ?: 'Nenhum.';
         $dados['Cautelas'] = self::CAUTELAS_IA;
@@ -3352,7 +3525,7 @@ final class Empresas
                 // Consórcio nasce para o contrato e tem as consorciadas como sócias: novo e "sucessor" por natureza.
                 unset($e['fatores']['recem_aberta'], $e['fatores']['sucessao'], $e['fatores']['sucede_sancionada']);
             }
-            [$e['descartados'], $e['em_duvida']] = self::descartar($e['fatores'], $rev['empresa'][$raiz] ?? []);
+            [$e['descartados'], $e['em_duvida'], $e['conferidos']] = self::descartar($e['fatores'], $rev['empresa'][$raiz] ?? []);
             if (!$e['fatores'] && !$e['descartados']) { continue; }
             if (self::$corte !== null) { $e['brutos'] = $e['fatores']; }   // antes de agrupar: o teste retroativo refaz o score sem uma família de fatores
             $e['fatores'] = self::fatoresQueContam($e['fatores']);
@@ -3869,7 +4042,7 @@ final class Empresas
                 if ($sg && (float)$sg['valor_total'] >= 1e6) {
                     $fatores[(float)$sg['valor_total'] >= 1e7 ? 'valor_alto' : 'valor_medio'] = 'R$ ' . number_format((float)$sg['valor_total'], 2, ',', '.') . ' (SIGA ' . $sg['codigo'] . ')';
                 }
-                [$descartados, $duvidas] = self::descartar($fatores, $rev['contrato'][$c['chave']] ?? []);
+                [$descartados, $duvidas, $conferidos] = self::descartar($fatores, $rev['contrato'][$c['chave']] ?? []);
                 if (!$fatores && !$descartados) { continue; }
                 $fatores = self::soOMaisGrave($fatores, self::GRUPOS_CONTRATO);
                 $pontos = self::pontuarContrato($fatores);
@@ -3885,7 +4058,7 @@ final class Empresas
                     'processo' => $c['processo'], 'empresa' => $ultimo['nome'], 'cnpj' => $ultimo['cnpj'], 'raiz' => $raiz, 'objeto' => $c['objeto'],
                     'primeira' => $original['data_pub'], 'ultima' => $ultimo['data_pub'], 'fim' => $c['fim'], 'situacao' => $c['situacao'],
                     'instrumentos' => count($h), 'siga' => $sg['codigo'] ?? null, 'valor' => $sg ? (float)$sg['valor_total'] : null,
-                    'fatores' => $fatores, 'descartados' => $descartados, 'em_duvida' => $duvidas, 'pontos' => $pontos, 'nivel' => $nivel,
+                    'fatores' => $fatores, 'descartados' => $descartados, 'em_duvida' => $duvidas, 'conferidos' => $conferidos, 'pontos' => $pontos, 'nivel' => $nivel,
                     'perguntas' => self::letrasPerguntas($fatores, 'contrato')];
                 if ($sancaoAssinatura !== null) { $item['sancao_assinatura'] = $sancaoAssinatura; }
                 if ($semFila) { $contexto[$c['chave']] = $item; } else { $itens[] = $item; }
@@ -3979,7 +4152,7 @@ final class Empresas
                 $forn[$org][$b][$r] = ($forn[$org][$b][$r] ?? 0) + 1;
             }
             $nomeRaiz[$r] = [(string)$s['fornecedor'], (string)$s['cnpj']];
-            [$descartados, $duvidas] = self::descartar($fatores, $rev['contrato'][$chave] ?? []);
+            [$descartados, $duvidas, $conferidos] = self::descartar($fatores, $rev['contrato'][$chave] ?? []);
             if (!$fatores && !$descartados) { continue; }
             $fatores = self::soOMaisGrave($fatores, self::GRUPOS_CONTRATO);
             $pontos = self::pontuarContrato($fatores);
@@ -3997,7 +4170,7 @@ final class Empresas
                 'processo' => (string)($s['processo'] ?: $s['p']), 'empresa' => $s['fornecedor'], 'cnpj' => $s['cnpj'], 'raiz' => $raiz, 'objeto' => $s['objeto'],
                 'primeira' => $s['d'], 'ultima' => $s['d'], 'fim' => $fim, 'situacao' => $situacao,
                 'instrumentos' => 0, 'siga' => (string)$s['codigo'], 'valor' => (float)$s['valor_total'],
-                'fatores' => $fatores, 'descartados' => $descartados, 'em_duvida' => $duvidas, 'pontos' => $pontos, 'nivel' => $nivel,
+                'fatores' => $fatores, 'descartados' => $descartados, 'em_duvida' => $duvidas, 'conferidos' => $conferidos, 'pontos' => $pontos, 'nivel' => $nivel,
                 'perguntas' => self::letrasPerguntas($fatores, 'contrato'), 'origem' => 'siga'];
             if ($sancaoAssinatura !== null) { $item['sancao_assinatura'] = $sancaoAssinatura; }
             if ($semFila) { $contexto[$chave] = $item; } else { $itens[] = $item; }

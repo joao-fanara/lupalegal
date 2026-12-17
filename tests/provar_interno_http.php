@@ -37,7 +37,7 @@ try {
     for ($i = 0; $i < 50; $i++) { $c = @stream_socket_client('tcp://' . $endereco, $errno, $erro, .1); if ($c) { fclose($c); break; } usleep(50000); }
     foreach (['cem-dias', 'regimento', 'pessoal', 'oficios', 'empresas', 'empresas&sucessao=1', 'servidores', 'servidores&socio=Fulana+de+Tal',
               'riscos', 'riscos&recorte=governo&nivel=alto', 'riscos&recorte=governo&csv=1', 'contratos-risco&atualizar=1', 'contratos-risco&nivel=alto&orgao=secretaria-de-estado-de-saude&q=gama', 'contratos-risco&fator=aditivo_apos_fim&csv=1', 'relatorio', 'relatorio&modo=grupo&cnpj=29962016000167',
-              'falsos-positivos', 'falsos-positivos&csv=1', 'relatorio&modo=nome&nome=omega+digital', 'relatorio&modo=orgao&orgao=uerj', 'empresas&csv=1',
+              'falsos-positivos', 'falsos-positivos&csv=1', 'precisao', 'relatorio&modo=nome&nome=omega+digital', 'relatorio&modo=orgao&orgao=uerj', 'empresas&csv=1',
               'links', 'retornos-caminhos'] as $p) {
         $html = (string)file_get_contents('http://' . $endereco . '/interno/index.php?p=' . $p, false, stream_context_create(['http' => ['ignore_errors' => true, 'timeout' => 60]]));
         $cab = implode("\n", $http_response_header ?? []);
@@ -253,6 +253,47 @@ try {
         && str_contains($req('?p=links', ['csrf' => $csrfL, 'acao' => 'revogar_link', 'id' => (string)$idL], $cookie)['local'], 'aviso=invalido'));
     $pdo->exec('DELETE FROM painel_acesso_log');
     $pdo->exec('DELETE FROM painel_acesso');
+    // RF-CGE-4 (072): conferência (confirmado e inconclusivo) e a página de precisão por fator.
+    $pdo->exec('DELETE FROM risco_revisao');
+    $vazioPr = $req('?p=precisao');
+    $checaHttp('precisão: a página abre sem conferência e avisa', $vazioPr['status'] === 200 && str_contains($vazioPr['corpo'], 'Nenhuma conferência registrada') && str_contains($vazioPr['corpo'], 'Precisão por fator'));
+    $pgCf = $req('?p=riscos&recorte=governo&amostra=a-20261217-http', null, $cookie);
+    $checaHttp('conferência: o painel traz "Confirmar" e "Inconclusivo", e a amostra da URL vai em campo oculto (só quando a URL a traz e é válida)', $pgCf['status'] === 200 && str_contains($pgCf['corpo'], '<summary>Confirmar</summary>') && str_contains($pgCf['corpo'], '<summary>Inconclusivo</summary>')
+        && str_contains($pgCf['corpo'], 'name="amostra" value="a-20261217-http"') && !str_contains($pg['corpo'], 'name="amostra"') && !str_contains($req('?p=riscos&recorte=governo&amostra=A%20B', null, $cookie)['corpo'], 'name="amostra"'));
+    $campCf = ['acao' => 'conferencia', 'resultado' => 'confirmado', 'alvo' => 'empresa', 'chave' => $raiz, 'fator' => $fator, 'motivo' => 'Conferi nos autos: o fator se sustenta.', 'amostra' => 'a-20261217-http',
+        'volta' => '/interno/?p=riscos&recorte=governo&amostra=a-20261217-http'];
+    $semCf = $req('?p=riscos', $campCf, $cookie);
+    $errCf = $req('?p=riscos', $campCf + ['csrf' => str_repeat('0', 64)], $cookie);
+    $checaHttp('conferência: POST sem csrf e com csrf errado é 403 e não grava', $semCf['status'] === 403 && $errCf['status'] === 403 && $linhas() === 0);
+    $okCf = $req('?p=riscos', $campCf + ['csrf' => $csrf, 'autor' => 'intruso'], $cookie);
+    $checaHttp('conferência: POST com csrf grava (confirmado, autor = usuário autenticado, amostra e versão das regras) e volta ao painel com a amostra',
+        $okCf['status'] === 303 && $okCf['local'] === '/interno/?p=riscos&recorte=governo&amostra=a-20261217-http&aviso=ok' && $linhas() === 1
+        && $pdo->query("SELECT CONCAT_WS('/', decisao, autor, amostra, regra_versao) FROM risco_revisao")->fetchColumn() === 'confirmado/local/a-20261217-http/regras-fp-22');
+    $ruimCf = $req('?p=riscos', ['resultado' => 'talvez'] + $campCf + ['csrf' => $csrf], $cookie);
+    $ruimAm = $req('?p=riscos', ['amostra' => 'A B'] + $campCf + ['csrf' => $csrf], $cookie);
+    $checaHttp('conferência: resultado e amostra inválidos avisam e não gravam', str_contains($ruimCf['local'], 'aviso=invalido') && str_contains($ruimAm['local'], 'aviso=invalido') && $linhas() === 1);
+    $troca = $req('?p=riscos', ['resultado' => 'inconclusivo', 'motivo' => 'Falta o documento original para decidir.'] + $campCf + ['csrf' => $csrf], $cookie);
+    $checaHttp('conferência: uma nova marcação substitui a anterior (a antiga fica revogada, a nova ativa)', $troca['status'] === 303 && $linhas() === 2
+        && (int)$pdo->query("SELECT COUNT(*) FROM risco_revisao WHERE revogado IS NULL AND decisao = 'inconclusivo'")->fetchColumn() === 1 && (int)$pdo->query("SELECT COUNT(*) FROM risco_revisao WHERE revogado IS NOT NULL AND decisao = 'confirmado'")->fetchColumn() === 1);
+    $selo = $req('?p=riscos&recorte=governo&q=' . $raiz, null, $cookie);
+    $checaHttp('conferência: o fator conferido segue na fila (sem riscar), com o selo, o motivo e a versão', $selo['status'] === 200 && str_contains($selo['corpo'], '<span class="selo">inconclusivo</span>') && str_contains($selo['corpo'], 'regras-fp-22') && !str_contains($selo['corpo'], '<del>'));
+    $pdo->exec('DELETE FROM risco_revisao');
+    $campCf2 = ['resultado' => 'confirmado', 'amostra' => 'a-20261217-http'] + $campCf;
+    $req('?p=riscos', $campCf2 + ['csrf' => $csrf], $cookie);
+    $req('?p=riscos', ['chave' => $raiz . '', 'acao' => 'falso_positivo', 'motivo' => 'Conferido: não se aplica, caso de teste.'] + $campCf2 + ['csrf' => $csrf], $cookie);
+    $prec = $req('?p=precisao', null, $cookie);
+    $checaHttp('precisão: a página mostra a tabela com o fator, a versão, n pequeno e as colunas de amostra', $prec['status'] === 200 && str_contains($prec['corpo'], '<th scope="col">Intervalo (95%)</th>') && str_contains($prec['corpo'], 'regras-fp-22')
+        && str_contains($prec['corpo'], 'amostra pequena') && str_contains($prec['corpo'], 'Precisão só amostra') && str_contains($prec['corpo'], 'não prova de irregularidade') && str_contains($prec['corpo'], 'Precisão por fator</a>'));
+    $pdo->exec('DELETE FROM risco_revisao');
+    $so1 = $req('?p=precisao&alvo=empresa&fator=' . $fator . '&n=5&semente=abc123', null, $cookie);
+    $so2 = $req('?p=precisao&alvo=empresa&fator=' . $fator . '&n=5&semente=abc123', null, $cookie);
+    $lista = static function (string $h): array { preg_match_all('~<li><a href="(/interno/\?p=riscos[^"]+)">~', $h, $mm); return $mm[1]; };
+    $checaHttp('precisão: o sorteio com semente fixa lista as mesmas empresas duas vezes, com a semente, o identificador e o link para o painel com a amostra',
+        $so1['status'] === 200 && $lista($so1['corpo']) !== [] && $lista($so1['corpo']) === $lista($so2['corpo']) && str_contains($so1['corpo'], 'Refaça o mesmo sorteio com esta semente.') && str_contains($so1['corpo'], 'Semente usada: <strong>abc123</strong>')
+        && str_contains($so1['corpo'], 'a-' . date('Ymd') . '-abc123') && str_contains($lista($so1['corpo'])[0], 'amostra=a-' . date('Ymd') . '-abc123') && str_contains($lista($so1['corpo'])[0], 'fator=' . $fator) && count($lista($so1['corpo'])) <= 5);
+    $semSem = $req('?p=precisao&alvo=empresa&fator=' . $fator . '&n=2', null, $cookie);
+    $ruimSem = $req('?p=precisao&alvo=empresa&fator=' . $fator . '&semente=ABC', null, $cookie);
+    $checaHttp('precisão: sem semente sorteia uma nova e a mostra; semente inválida avisa', $semSem['status'] === 200 && preg_match('~Semente usada: <strong>[a-z0-9]{8}</strong>~', $semSem['corpo']) === 1 && $ruimSem['status'] === 200 && str_contains($ruimSem['corpo'], 'Semente inválida'));
     $pdo->exec('DELETE FROM risco_revisao');
 } finally { proc_terminate($proc); proc_close($proc); }
 exit($falhas ? 1 : 0);

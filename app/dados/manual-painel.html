@@ -1,6 +1,6 @@
 <!-- Arquivo GERADO por tools/manual_painel.py a partir de docs/manual-painel.md. Não edite à mão: altere o markdown e rode python tools/manual_painel.py. -->
 <nav class="manual__sumario" aria-label="Sumário do manual"><h2 class="manual__sumario-titulo">Sumário</h2><ul><li><a href="#parte-i-fundamentos">Parte I. Fundamentos</a><ul><li><a href="#1-como-ler-este-manual">1. Como ler este manual</a></li><li><a href="#2-o-painel">2. O painel</a></li><li><a href="#3-a-administracao-publica-em-oito-termos">3. A administração pública em oito termos</a></li><li><a href="#4-empresas-e-pessoas">4. Empresas e pessoas</a></li><li><a href="#5-sancoes">5. Sanções</a></li></ul></li><li><a href="#parte-ii-fontes-de-dados">Parte II. Fontes de dados</a><ul><li><a href="#6-como-os-dados-chegam-ao-painel">6. Como os dados chegam ao painel</a></li><li><a href="#7-fonte-diario-oficial-doerj">7. Fonte: Diário Oficial (DOERJ)</a></li><li><a href="#8-fonte-receita-federal-base-aberta-do-cnpj">8. Fonte: Receita Federal (base aberta do CNPJ)</a></li><li><a href="#9-fonte-siga-portal-de-compras-do-estado">9. Fonte: SIGA (Portal de Compras do Estado)</a></li><li><a href="#10-fonte-pncp">10. Fonte: PNCP</a></li><li><a href="#11-fonte-cgu-ceis-e-cnep">11. Fonte: CGU (CEIS e CNEP)</a></li><li><a href="#12-fonte-tse-prestacao-de-contas-eleitorais">12. Fonte: TSE (prestação de contas eleitorais)</a></li></ul></li><li><a href="#parte-iii-o-score">Parte III. O score</a><ul><li><a href="#13-como-o-score-funciona">13. Como o score funciona</a></li><li><a href="#14-fatores-do-score-por-empresa">14. Fatores do score por empresa</a></li><li><a href="#15-fatores-do-score-por-contrato">15. Fatores do score por contrato</a></li><li><a href="#16-falsos-positivos-protecoes-e-o-banco-de-indicios">16. Falsos positivos, proteções e o banco de indícios</a></li></ul></li><li><a href="#parte-iv-analises-fora-do-score">Parte IV. Análises fora do score</a><ul><li><a href="#17-linha-do-tempo-societaria-e-coincidencias-de-datas">17. Linha do tempo societária e coincidências de datas</a></li><li><a href="#18-vinculos-entre-empresas-e-o-grafo-de-relacoes">18. Vínculos entre empresas e o grafo de relações</a></li><li><a href="#19-doacoes-eleitorais">19. Doações eleitorais</a></li><li><a href="#20-indicadores-de-orgao">20. Indicadores de órgão</a></li></ul></li><li><a href="#parte-v-dados-pessoais-e-limites">Parte V. Dados pessoais e limites</a><ul><li><a href="#21-dado-pessoal-o-que-e-publico-o-que-e-restrito-e-por-que">21. Dado pessoal: o que é público, o que é restrito e por quê</a></li><li><a href="#22-limites-do-painel-e-o-que-ele-nao-faz">22. Limites do painel e o que ele não faz</a></li></ul></li><li><a href="#parte-vi-consulta-ao-acervo">Parte VI. Consulta ao acervo</a><ul><li><a href="#23-tomada-de-contas-no-diario">23. Tomada de contas no Diário</a></li><li><a href="#24-fornecedores-sancionados">24. Fornecedores sancionados</a></li><li><a href="#25-prazos-criticos">25. Prazos críticos</a></li><li><a href="#26-fluxos-de-contratacao">26. Fluxos de contratação</a></li><li><a href="#27-auditoria-das-regras">27. Auditoria das regras</a></li><li><a href="#28-fonte-beneficios-fiscais-e-incentivos-sefaz-rj-e-codin">28. Fonte: benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)</a></li><li><a href="#29-alertas-de-contratacao">29. Alertas de contratação</a></li><li><a href="#30-leitura-de-casos">30. Leitura de casos</a></li><li><a href="#31-caminhos-de-verificacao-o-que-conferir-depois-de-um-beneficio">31. Caminhos de verificação: o que conferir depois de um benefício</a></li><li><a href="#32-boletim-diario-do-siga">32. Boletim diário do SIGA</a></li></ul></li><li><a href="#apendices">Apêndices</a><ul><li><a href="#apendice-a-tabela-resumo-dos-pesos">Apêndice A. Tabela-resumo dos pesos</a></li><li><a href="#apendice-b-referencias-legais-e-tecnicas">Apêndice B. Referências legais e técnicas</a></li><li><a href="#apendice-c-glossario">Apêndice C. Glossário</a></li><li><a href="#apendice-d-indice-remissivo">Apêndice D. Índice remissivo</a></li></ul></li></ul></nav>
-<p><strong>Versão 1.61</strong>, de 17/12/2026 · Responsável: João Marcel Fanara Corrêa</p>
+<p><strong>Versão 1.62</strong>, de 17/12/2026 · Responsável: João Marcel Fanara Corrêa</p>
 <h2 id="apresentacao">Apresentação</h2>
 <h3 id="em-palavras-simples-o-que-e-este-painel">Em palavras simples: o que é este painel</h3>
 <p>Imagine a triagem de um pronto-socorro. Chegam muitas pessoas ao mesmo tempo, e ninguém consegue atender todas de uma vez. Então alguém olha rápido para cada caso e define <strong>quem deve ser visto primeiro</strong>. A triagem não faz o diagnóstico: ela só organiza a fila. O LupaLegal.rio faz isso com as empresas e os contratos do Estado do Rio de Janeiro. A pergunta que ele ajuda a responder é: <strong>por onde começar a conferir os contratos do Estado?</strong></p>
@@ -1990,6 +1990,18 @@
 <td>Marca provisória do analista: o fator continua contando até haver decisão</td>
 </tr>
 <tr>
+<td>Confirmado</td>
+<td>Conferência em que o analista viu nos documentos que o fator se sustenta. O fator segue no score</td>
+</tr>
+<tr>
+<td>Inconclusivo</td>
+<td>Conferência em que falta documento para decidir. O fator segue no score e a marca não conta contra a regra</td>
+</tr>
+<tr>
+<td>Precisão por fator</td>
+<td>Confirmados ÷ (confirmados + falsos positivos), por fator e por versão das regras, com o intervalo de Wilson; só a amostra sorteada a estima</td>
+</tr>
+<tr>
 <td>As três perguntas</td>
 <td>O jeito de agrupar os sinais: <strong>A. Deveria ter sido licitado?</strong> (fracionamento, emergencial, contratação direta, prazo curto); <strong>B. Quem está por trás?</strong> (sanções, sucessão, sócios, servidores, endereço, situação na Receita); <strong>C. Concentrou ou cresceu demais?</strong> (concentração, escalada, pagamento acima, aditivos, vigência; não mede preço). O <strong>preço</strong> é uma pergunta à parte, sem letra: <em>Há preço comparável para o mesmo item?</em> O painel a deixa em aberto, porque o score não compara preço</td>
 </tr>
@@ -2211,7 +2223,15 @@
 <ul>
 <li><strong>Falso positivo.</strong> Na área interna, o analista marca que um fator, naquele caso, não se sustenta, com motivo de 15 caracteres ou mais. O fator sai da conta só daquele alvo, fica riscado com motivo, autor e data, e pode ser desfeito; nada é apagado.</li>
 <li><strong>Em dúvida.</strong> O fator continua contando até a decisão. Dúvida não absolve.</li>
+<li><strong>Confirmado e inconclusivo (17/12/2026, RF-CGE-4).</strong> O analista também registra o acerto: <strong>confirmado</strong> (conferiu nos documentos e o fator se sustenta) ou <strong>inconclusivo</strong> (conferiu, mas falta documento para decidir). Os dois <strong>mantêm o fator no score</strong>: pontos, nível e posição na fila ficam como estavam, e o fator ganha um selo com motivo, autor, data e a versão das regras. O inconclusivo <strong>não conta contra a regra</strong>. Só o falso positivo tira o fator. Uma nova marcação sobre uma conferência a substitui: a antiga fica revogada, com o motivo "Substituída por nova marcação", e nada é apagado.</li>
 <li><strong>Regra a revisar.</strong> Quando um fator acumula 3 marcações ativas de falso positivo, o painel o destaca: é hora de estudar se o erro é da regra.</li>
+</ul>
+<h4 id="precisao-por-fator-area-interna-precisao-por-fator">Precisão por fator (área interna, <code>Precisão por fator</code>)</h4>
+<p><em>Fictício.</em> Numa amostra de 8 empresas sorteadas em que o fator "recém-aberta" contava, a equipe conferiu os documentos: 6 se sustentaram e 2 eram falsos positivos. A precisão medida é 6 de 8, 75%, e o intervalo de Wilson a 95% vai de 41% a 93%: com só 8 casos, a conta ainda não separa uma regra boa de uma regrinha mediana. Por isso a tela escreve "amostra pequena" quando n é menor que 10.</p>
+<ul>
+<li><strong>Como se calcula.</strong> Precisão = confirmados ÷ (confirmados + rejeitados), por fator e por versão das regras. Inconclusivo e dúvida ficam fora da conta. O intervalo é o de Wilson, que se comporta bem com poucos casos e com proporção perto de 0% ou de 100% (o intervalo normal falha aí).</li>
+<li><strong>Só a amostra estima.</strong> O sorteio ordena os casos em que o fator conta hoje por uma semente fixa (SHA-1 da semente com a chave do caso), sem olhar a ordem da fila; a mesma semente refaz a mesma lista. Marcações avulsas, feitas fora de uma amostra, aparecem na tabela, mas ficam em colunas separadas: só se marca o que chamou a atenção, então a conta delas é otimista.</li>
+<li><strong>O que a precisão não é.</strong> É a taxa de acerto do fator nos casos conferidos, não prova de irregularidade de ninguém. Ela é a condição para rever pesos (RNF-CGE), mas não muda nenhum peso, limite ou fila. Em 17/12/2026 a tela estreou sem conferências registradas: a primeira medição vem da primeira amostra.</li>
 </ul>
 <h3 id="137-o-que-o-score-nao-e-criticas-registradas-pelo-proprio-projeto">13.7 O que o score não é (críticas registradas pelo próprio projeto)</h3>
 <ul>
@@ -6556,6 +6576,10 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <tr>
 <td>Pesos, tabela completa</td>
 <td>Apêndice A</td>
+</tr>
+<tr>
+<td>Precisão por fator</td>
+<td>13.6</td>
 </tr>
 <tr>
 <td><code>proposta_unica</code></td>

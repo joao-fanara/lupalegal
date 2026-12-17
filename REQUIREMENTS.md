@@ -11,7 +11,7 @@ Contrato e critérios por fonte em [Fontes da CGE-RJ](docs/fontes-cge-rj.md). De
   localizado e com contrato estadual, sem dupla contagem e sem carregar partido ou raça/cor. Depois, lista PJ da PGE-RJ.
 - **RF-CGE-3 · média, pendente.** PGFN, leniência, PEP, CEPIM e inidôneos do TCU como contexto rastreável na ficha.
   CEPIM só para entidades sem fins lucrativos e fora do score. Separar ausência de registro, falha e falta de cobertura.
-- **RF-CGE-4 · alta, pendente (17/12, a partir da seção 5.3 do artigo).** Precisão medida por fator. Hoje
+- **RF-CGE-4 · alta, implementado em 17/12 (migração 072, `Empresas::marcarConferencia`, `precisaoPorFator`, `/interno/?p=precisao`), aguardando publicação (a partir da seção 5.3 do artigo).** Precisão medida por fator. Hoje
   `risco_revisao` (044) só guarda a marcação negativa, e sem os acertos não há denominador. A revisão passa a ter três
   estados: confirmado, rejeitado e inconclusivo (falta documento para conferir, não conta contra a regra), com a
   versão da regra que vigorava. Amostra aleatória com semente fixa, independente da ordem da fila, para a conferência.

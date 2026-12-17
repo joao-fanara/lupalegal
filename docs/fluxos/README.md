@@ -2,7 +2,7 @@
 
 Tradução da lógica do painel em fluxogramas, para que pessoas e outros sistemas possam auditar **como o painel decide**: quem entra, que regra marca cada fator, quanto ele pesa e o que tira um caso da fila.
 
-Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`EMP-23`, `CON-15`...) que aponta o arquivo, a função, o trecho literal e a linha no [catálogo `regras.json`](regras.json) (287 regras).
+Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`EMP-23`, `CON-15`...) que aponta o arquivo, a função, o trecho literal e a linha no [catálogo `regras.json`](regras.json) (288 regras).
 
 ## Mapa dos documentos
 
@@ -12,7 +12,7 @@ Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`
 | [02-score-empresa](02-score-empresa.md) | Universo, exclusões, grupos, pontos e níveis | `/painel`, `/painel/empresas`, `/painel/como-funciona` | EMP-01..03, EMP-29..37 |
 | [03-fatores-empresa](03-fatores-empresa.md) | Os 25 fatores por empresa, um a um | `/painel/empresa/...` | EMP-04..28, EMP-42..44 |
 | [04-score-contrato](04-score-contrato.md) | Montagem do contrato e os 19 fatores por contrato | `/painel/contratos`, `/painel/contrato` | CON-01..26 |
-| [05-revisao](05-revisao.md) | Dúvida, parecer de IA, falso positivo, pacote para IA, exibição do fator | `/painel/consulta-ia` e marcações | REV-01..11 |
+| [05-revisao](05-revisao.md) | Dúvida, parecer de IA, falso positivo, pacote para IA, exibição do fator | `/painel/consulta-ia` e marcações | REV-01..12 |
 | [06-orgaos](06-orgaos.md) | Exposição das pastas, eixos e percentis | `/painel/orgaos`, `/painel/orgao/...` | ORG-01..05 |
 | [07-prazos](07-prazos.md) | Vencimentos, inconsistências de vigência, ordem da tabela | `/painel/prazos` | PRZ-01..14 |
 | [08-sancionados](08-sancionados.md) | Fornecedores com sanção federal vigente | `/painel/sancionados` | SAN-01..06 |

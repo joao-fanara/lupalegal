@@ -69,6 +69,7 @@ $paineis = [
     'riscos'    => 'Risco das contratadas',
     'contratos-risco' => 'Risco por contrato',
     'falsos-positivos' => 'Falsos positivos',
+    'precisao'  => 'Precisão por fator',
     'retornos-caminhos' => 'Retornos dos caminhos',
     'links'     => 'Links do painel',
 ];
@@ -136,12 +137,16 @@ if (in_array($p, ['pessoal', 'riscos', 'contratos-risco', 'falsos-positivos', 'c
                 try {
                     if (($_POST['acao'] ?? '') === 'falso_positivo') {
                         Empresas::marcarFalsoPositivo((string) ($_POST['alvo'] ?? ''), (string) ($_POST['chave'] ?? ''), (string) ($_POST['fator'] ?? ''),
-                            (string) ($_POST['motivo'] ?? ''), $quem ?: 'local');
+                            (string) ($_POST['motivo'] ?? ''), $quem ?: 'local', (string) ($_POST['amostra'] ?? ''));
+                    } elseif (($_POST['acao'] ?? '') === 'conferencia') {
+                        // Confirmado ou inconclusivo (071): o fator continua no score. A amostra vem do ?amostra= da página de origem.
+                        Empresas::marcarConferencia((string) ($_POST['alvo'] ?? ''), (string) ($_POST['chave'] ?? ''), (string) ($_POST['fator'] ?? ''),
+                            (string) ($_POST['resultado'] ?? ''), (string) ($_POST['motivo'] ?? ''), $quem ?: 'local', (string) ($_POST['amostra'] ?? ''));
                     } elseif (($_POST['acao'] ?? '') === 'duvida') {
                         Empresas::marcarDuvida((string) ($_POST['alvo'] ?? ''), (string) ($_POST['chave'] ?? ''), (string) ($_POST['fator'] ?? ''),
                             (string) ($_POST['motivo'] ?? ''), $quem ?: 'local');
                     } elseif (($_POST['acao'] ?? '') === 'decidir_duvida') {
-                        Empresas::decidirDuvida((int) ($_POST['id'] ?? 0), (string) ($_POST['decisao'] ?? ''), (string) ($_POST['motivo'] ?? ''), $quem ?: 'local');
+                        Empresas::decidirDuvida((int) ($_POST['id'] ?? 0), (string) ($_POST['decisao'] ?? ''), (string) ($_POST['motivo'] ?? ''), $quem ?: 'local', (string) ($_POST['amostra'] ?? ''));
                     } elseif (($_POST['acao'] ?? '') === 'parecer_ia') {
                         Empresas::guardarParecer((string) ($_POST['alvo'] ?? ''), (string) ($_POST['chave'] ?? ''), (string) ($_POST['fator'] ?? ''),
                             (string) ($_POST['ferramenta'] ?? ''), (string) ($_POST['parecer'] ?? ''), $quem ?: 'local', (string) ($_POST['motivo'] ?? ''));

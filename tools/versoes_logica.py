@@ -21,7 +21,7 @@ ORIGENS = ("falso_positivo", "lacuna", "decisao_usuario", "calibragem")
 
 
 def do_codigo(texto: str) -> tuple[str, dict]:
-    versao = re.search(r"'(regras-fp-\d+)'\s*,", texto[texto.index("function versaoRiscos"):]).group(1)
+    versao = re.search(r"const VERSAO_REGRAS = '(regras-fp-\d+)'", texto).group(1)
 
     def pesos(constante):
         bloco = re.search(r"const " + constante + r" = \[(.*?)\n    \];", texto, re.S)

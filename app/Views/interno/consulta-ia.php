@@ -68,7 +68,7 @@ $volta = '/interno/?' . http_build_query(['p' => 'consulta-ia', 'alvo' => $alvo,
 <?php else: ?>
   <p class="apoio">Nenhum parecer guardado para este fator.</p>
 <?php endif; ?>
-<?php if ($revisao && !$duvida): ?>
+<?php if ($revisao && $revisao['decisao'] === 'falso_positivo'): ?>
   <p class="apoio">Este fator já está marcado como falso positivo; o parecer só se guarda numa dúvida.</p>
 <?php else: ?>
   <form method="post" action="/interno/?p=consulta-ia" class="quadro">

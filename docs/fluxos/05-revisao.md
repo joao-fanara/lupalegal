@@ -1,6 +1,6 @@
 # 05 · Revisão humana: dúvida, parecer de IA e falso positivo
 
-Código: `app/Empresas.php` (`marcarDuvida`, `guardarParecer`, `marcarFalsoPositivo`, `decidirDuvida`, `revogarFalsoPositivo`, `descartar`, `pacoteIa`), tabela `risco_revisao` (migrações 044 e 045).
+Código: `app/Empresas.php` (`marcarDuvida`, `guardarParecer`, `marcarFalsoPositivo`, `decidirDuvida`, `marcarConferencia`, `revogarFalsoPositivo`, `descartar`, `pacoteIa`), tabela `risco_revisao` (migrações 044, 045 e 072).
 Quem pode o quê: o link do painel só faz **dúvida** e **parecer** ([ACE-06]); falso positivo, decisão de dúvida e desfazer ficam em `/interno`.
 Cada `[REV-nn]` está no [catálogo](regras.json).
 
@@ -13,6 +13,10 @@ stateDiagram-v2
     Valendo --> EmDuvida: guardarParecer sem dúvida ativa abre uma [REV-04]
     EmDuvida --> EmDuvida: guardarParecer substitui o parecer [REV-04]
     EmDuvida --> Valendo: decidirDuvida = manter (só interno) [REV-06]
+    EmDuvida --> Conferido: decidirDuvida = confirmado ou inconclusivo (só interno), leva o parecer [REV-06]
+    Valendo --> Conferido: marcarConferencia = confirmado ou inconclusivo (só interno) [REV-12]
+    Conferido --> Valendo: nova marcação revoga a conferência [REV-12]
+    Conferido --> FalsoPositivo: marcarFalsoPositivo revoga a conferência [REV-05]
     EmDuvida --> FalsoPositivo: decidirDuvida = falso_positivo (só interno), leva o parecer [REV-06]
     Valendo --> FalsoPositivo: marcarFalsoPositivo (só interno) [REV-05]
     FalsoPositivo --> Valendo: revogarFalsoPositivo (só interno) [REV-07]
@@ -24,6 +28,10 @@ stateDiagram-v2
         continua somando pontos
         (dúvida não absolve)
     end note
+    note right of Conferido
+        continua somando pontos
+        (selo confirmado ou inconclusivo)
+    end note
     note right of FalsoPositivo
         sai da conta, aparece riscado
         com motivo, autor e data
@@ -31,7 +39,7 @@ stateDiagram-v2
 ```
 
 Nenhuma linha de `risco_revisao` é apagada: decidir ou desfazer grava data, autor e motivo da revogação.
-No máximo uma marcação ativa por alvo, chave e fator ([REV-03], [REV-05]). A conferência e a gravação correm sob uma trava por alvo, chave e fator, para dois pedidos simultâneos não gravarem dúvida e falso positivo ao mesmo tempo ([REV-10]); se ainda assim houver duas ativas (gravadas antes da trava), o falso positivo prevalece sobre a dúvida ([REV-11]).
+No máximo uma marcação ativa por alvo, chave e fator ([REV-03], [REV-05]). A conferência e a gravação correm sob uma trava por alvo, chave e fator, para dois pedidos simultâneos não gravarem dúvida e falso positivo ao mesmo tempo ([REV-10]); se ainda assim houver duas ativas (gravadas antes da trava), o falso positivo prevalece sobre qualquer outra ([REV-11]). Só o falso positivo tira o fator do score: confirmado e inconclusivo, como a dúvida, o mantêm ([REV-12]); cada linha nova grava a versão das regras vigente.
 
 ## 5.2 Validações comuns
 
