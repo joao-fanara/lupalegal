@@ -9,7 +9,7 @@
   "repository": {
    "url": "https://github.com/joao-fanara/lupalegal.git",
    "provider": "github",
-   "revision": "8e919a4baf2bc71d6d6dcc9833677c6c02124105"
+   "revision": "4aa851ae3165669db53ac54cd15b75c4a33c1814"
   },
   "parentHref": "painel-visao-geral.html"
  },
@@ -25,8 +25,8 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 3171,
-     "end_line": 3368,
+     "line": 3196,
+     "end_line": 3393,
      "label": "riscos"
     },
     {
@@ -52,14 +52,14 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 3652,
-     "end_line": 4032,
+     "line": 3701,
+     "end_line": 4083,
      "label": "riscosContratos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 3374,
-     "end_line": 3402,
+     "line": 3399,
+     "end_line": 3427,
      "label": "PESOS_CONTRATO"
     }
    ],
@@ -73,14 +73,14 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 4035,
-     "end_line": 4041,
+     "line": 4086,
+     "end_line": 4092,
      "label": "EIXOS_ORGAO"
     },
     {
      "path": "app/Empresas.php",
-     "line": 4051,
-     "end_line": 4085,
+     "line": 4102,
+     "end_line": 4136,
      "label": "exposicaoOrgaos"
     }
    ],
@@ -115,20 +115,20 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 2188,
-     "end_line": 2262,
+     "line": 2213,
+     "end_line": 2287,
      "label": "pacoteIa"
     },
     {
      "path": "app/Empresas.php",
-     "line": 2111,
-     "end_line": 2116,
+     "line": 2112,
+     "end_line": 2117,
      "label": "pseudonimizar"
     },
     {
      "path": "app/Empresas.php",
-     "line": 2044,
-     "end_line": 2051,
+     "line": 2045,
+     "end_line": 2052,
      "label": "CAUTELAS_IA"
     }
    ],
@@ -149,14 +149,14 @@
     },
     {
      "path": "app/Empresas.php",
-     "line": 1859,
-     "end_line": 1870,
+     "line": 1860,
+     "end_line": 1871,
      "label": "marcarDuvida"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1902,
-     "end_line": 1915,
+     "line": 1903,
+     "end_line": 1916,
      "label": "guardarParecer"
     }
    ]
@@ -170,20 +170,20 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 1842,
-     "end_line": 1852,
+     "line": 1843,
+     "end_line": 1853,
      "label": "marcarFalsoPositivo"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1877,
-     "end_line": 1895,
+     "line": 1878,
+     "end_line": 1896,
      "label": "decidirDuvida"
     },
     {
      "path": "app/Empresas.php",
-     "line": 1955,
-     "end_line": 1967,
+     "line": 1956,
+     "end_line": 1968,
      "label": "descartar"
     }
    ]
