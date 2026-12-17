@@ -14,19 +14,19 @@
   "origem": "https://github.com/tt-a1i/archify",
   "comando": "python tools/archify_painel.py"
  },
- "revisao_do_codigo": "4aa851ae3165669db53ac54cd15b75c4a33c1814",
- "gerado_em": "2026-12-17T17:09:33-03:00",
+ "revisao_do_codigo": "bb3058efe3ec30c06b9ff9373fc59ebb58c66c8d",
+ "gerado_em": "2026-12-17T17:13:38-03:00",
  "arquivos": {
-  "painel-visao-geral.html": "5edcfe826faaea1781e6de8a4b16173e1b665ea3d0246ae58cf5c3a0aa3db40b",
-  "painel-funcoes.html": "4d57d0213810c23e94b11e69f19e59cc41f154298ca88cfce9d60e9f15344917",
-  "painel-visao-geral.archify.json": "8ed9a59f51f7cb4bd3d90c6219c44d96b6592bc3890b36951e4c307b2b7ad85a",
-  "painel-funcoes.archify.json": "2ca6fab5acf79637d78d7aec30cfe4b4e438dbae3b3cf03688407f953d5e16ab",
+  "painel-visao-geral.html": "7c886572021c0a3e64ed4b3143fcc20e962223b79780743f3281f93fafc37c6c",
+  "painel-funcoes.html": "410968d4a7104baf81d34031df34a340a70ce66f23aba37e818e8430e0238ea4",
+  "painel-visao-geral.archify.json": "8974ba2b0cc01de493d3b2af8407ada88e764099b62c128b1e78d2e8f97c448e",
+  "painel-funcoes.archify.json": "d4afb8d19437bb66c20afedaa4925aaa9aabcc31881cb733f3abdbdc880d4c9f",
   "ancoras.json": "d8448143a552bab679dcd7b0bd22303ec1af53d8b7ceb6940075bc15fab049b1",
   "pt-BR.json": "ae2713a9fad39df4e78929e2f5e95868d65d2523647cdb8952ec4f2bdedc530d"
  },
  "publicados": {
-  "archify/painel-funcoes.html": "4d57d0213810c23e94b11e69f19e59cc41f154298ca88cfce9d60e9f15344917",
-  "archify/painel-visao-geral.html": "5edcfe826faaea1781e6de8a4b16173e1b665ea3d0246ae58cf5c3a0aa3db40b",
+  "archify/painel-funcoes.html": "410968d4a7104baf81d34031df34a340a70ce66f23aba37e818e8430e0238ea4",
+  "archify/painel-visao-geral.html": "7c886572021c0a3e64ed4b3143fcc20e962223b79780743f3281f93fafc37c6c",
   "cobertura.json": "1c8d749c7ad3c30e97be7f2c0726aac3ae1a2341d371bac2d5e75708f2de84d8",
   "desenhos.json": "83639f69da78f8bc7445a16a176fff9806747956cec4ae0b51b39ba5b32333a2",
   "docs/01-acesso.html": "a9815ad42df7ac8b859e5045b56575edb53ff99776f0976edccad264bb152b6b",
@@ -52,6 +52,6 @@
   "docs/21-leitura-de-caso.html": "5e9bd9d662b4058ace2f8ead6f59ef6089fa607483f382a1b43fefdb13339883",
   "docs/leia-me.html": "ffa6dcf456216aa6914558114e9cba7c91ec97bf51745a59518ec8399b5b3341",
   "indice.json": "4f41643cb21af5572c1876fe008860bcb47839bf587bf0c888bbb7f782b222f0",
-  "regras.json": "2940bdcb3dca9b291e815f86fb7211419439d3163b3f3699924ba49d42004f57"
+  "regras.json": "d092e8b494c543123229d74ea7a01f95052184bd97a3a03418280f35a4af269a"
  }
 }
