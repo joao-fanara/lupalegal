@@ -19,7 +19,7 @@
   "ancora": "$a = $metodo === 'GET' ? PainelAcesso::entrar($token) : null;",
   "regra": "/painel/entrar aceita GET (/painel/entrar/TOKEN) e POST com o campo codigo (link inteiro ou só o código), com Origin do próprio site; qualquer outra coisa é 403.",
   "efeito": "Sucesso: sessão nova (id regenerado), csrf de 32 bytes, log sem o token e 303 para /painel/ (o token sai da barra).",
-  "linha": 138
+  "linha": 139
  },
  {
   "id": "ACE-03",
@@ -30,7 +30,7 @@
   "ancora": "if (!isset($_COOKIE['doerj_painel']) || !is_string($_COOKIE['doerj_painel'])) {",
   "regra": "Qualquer rota além de /painel/entrar exige o cookie doerj_painel.",
   "efeito": "Sem cookie: 403.",
-  "linha": 162
+  "linha": 163
  },
  {
   "id": "ACE-04",
@@ -52,18 +52,18 @@
   "ancora": "if (!preg_match('/^[0-9a-f]{64}$/D', $csrf)) {",
   "regra": "A sessão tem de ter csrf de 64 hex.",
   "efeito": "Sem csrf válido: 403.",
-  "linha": 176
+  "linha": 177
  },
  {
   "id": "ACE-06",
   "area": "acesso",
-  "titulo": "POST limitado a duas ações",
+  "titulo": "POST limitado a três ações",
   "arquivo": "public/painel/index.php",
   "simbolo": null,
-  "ancora": "if (!in_array($acao, ['duvida', 'parecer_ia'], true)) {",
-  "regra": "POST exige csrf igual ao da sessão (hash_equals) e acao em {duvida, parecer_ia}.",
-  "efeito": "Falso positivo e decisão de dúvida nunca são aceitos pelo link: 403.",
-  "linha": 196
+  "ancora": "if (!in_array($acao, ['duvida', 'parecer_ia', 'caminho_feedback'], true)) {",
+  "regra": "POST exige csrf igual ao da sessão (hash_equals) e ação em {duvida, parecer_ia, caminho_feedback}.",
+  "efeito": "Falso positivo e decisão de dúvida nunca são aceitos pelo link: 403. O retorno de caminho grava em caminho_feedback e não altera o score.",
+  "linha": 197
  },
  {
   "id": "ACE-07",
@@ -74,7 +74,7 @@
   "ancora": "$autor = PainelAcesso::autor($acesso);",
   "regra": "Autor = 'NOME (INSTITUIÇÃO) via link', em até 100 caracteres.",
   "efeito": "Marcações gravam esse autor.",
-  "linha": 200
+  "linha": 201
  },
  {
   "id": "ACE-08",
@@ -85,7 +85,7 @@
   "ancora": "if (strlen($volta) <= 2000 && preg_match('~^(/painel",
   "regra": "Campo volta só é aceito se for caminho /painel/... com consulta de caracteres comuns.",
   "efeito": "Senão, 303 para /painel/ com aviso=ok|invalido.",
-  "linha": 216
+  "linha": 219
  },
  {
   "id": "ACE-09",
@@ -96,7 +96,7 @@
   "ancora": "http_response_code(405);",
   "regra": "Além de POST, só GET e HEAD.",
   "efeito": "Outro método: 405.",
-  "linha": 226
+  "linha": 229
  },
  {
   "id": "ACE-10",
@@ -107,7 +107,7 @@
   "ancora": "if (!in_array($para, ['claro', 'escuro'], true)) {",
   "regra": "/painel/tema aceita para=claro|escuro.",
   "efeito": "Grava cookie painel_tema (1 ano, path /painel) e volta; valor inválido: 400.",
-  "linha": 234
+  "linha": 237
  },
  {
   "id": "ACE-11",
@@ -118,7 +118,7 @@
   "ancora": "if ($d === 14 || ($d === 8 && !$barra)) {",
   "regra": "Termo com 14 dígitos, ou 8 sem barra → busca por CNPJ; com barra, começando por SEI/E- ou com 10+ dígitos → processo; resto → nome.",
   "efeito": "303 para /painel/empresas; o termo não é gravado no log.",
-  "linha": 84
+  "linha": 85
  },
  {
   "id": "ACE-12",
@@ -129,7 +129,7 @@
   "ancora": "unset($reg['t'], $reg['q'], $reg['processo'], $reg['aviso']);",
   "regra": "O caminho gravado tira t, q, processo e aviso.",
   "efeito": "Termos de busca (que podem ter nome de pessoa) não vão para o log.",
-  "linha": 268
+  "linha": 271
  },
  {
   "id": "ACE-13",
@@ -162,7 +162,7 @@
   "ancora": "preg_match('~^/painel/empresa/(\\d{8}|\\d{14})$~D'",
   "regra": "Rotas fixas; /painel/empresa/ aceita 8 ou 14 dígitos; /painel/orgao/ aceita [a-z0-9-]{1,200}.",
   "efeito": "Qualquer outra: 404.",
-  "linha": 292
+  "linha": 295
  },
  {
   "id": "ACE-16",
@@ -173,7 +173,7 @@
   "ancora": "'Algo falhou aqui do nosso lado.'",
   "regra": "Exceção não tratada.",
   "efeito": "500 com mensagem genérica (a do erro só com debug ligado).",
-  "linha": 335
+  "linha": 340
  },
  {
   "id": "EMP-01",
@@ -1493,7 +1493,7 @@
   "ancora": "if (!$ficha && !$risco && empty($siga['nome']) && !$soBeneficio) {",
   "regra": "Chave de 8 ou 14 dígitos; a empresa precisa estar no Diário (ficha), na fila do score, no SIGA com CNPJ de 14 dígitos ou nas bases de benefícios fiscais e incentivos.",
   "efeito": "Senão, 404 explicando a cobertura (Diário desde 2019, SIGA desde 2011, benefícios carregados).",
-  "linha": 28
+  "linha": 29
  },
  {
   "id": "FIC-02",
@@ -1504,7 +1504,7 @@
   "ancora": "$soSiga = !$soBeneficio && (($risco['origem'] ?? '') === 'siga' || !$ficha);",
   "regra": "Origem 'siga' na fila, ou sem contrato lido no Diário, exceto quando a empresa só aparece nas bases de benefícios.",
   "efeito": "A ficha avisa e mostra os contratos do SIGA; a empresa só de benefícios recebe o selo 'só nas bases de benefícios'.",
-  "linha": 35
+  "linha": 36
  },
  {
   "id": "FIC-03",
@@ -1526,7 +1526,7 @@
   "ancora": "if (!$risco || $valorSiga === null) {",
   "regra": "Valor e contagem vêm da fila; fora da fila, soma de todos os contratos do SIGA da raiz com CNPJ de 14 dígitos.",
   "efeito": "",
-  "linha": 99
+  "linha": 100
  },
  {
   "id": "FIC-05",
@@ -1592,7 +1592,7 @@
   "ancora": "$mostrados = array_slice($escolhidos, 0, 10);",
   "regra": "?resumo=1: até 10 contratos (só os do órgão citado, ou os mais recentes; Diário e SIGA juntos) e todas as sanções.",
   "efeito": "O texto copiável leva só a instituição de quem consultou, nunca o nome da pessoa.",
-  "linha": 132
+  "linha": 133
  },
  {
   "id": "FIC-11",
@@ -1603,7 +1603,7 @@
   "ancora": "(em recuperacao judicial|em liquidacao(?: extrajudicial)?|massa falida|falida)",
   "regra": "A razão social na Receita contém recuperação judicial, liquidação ou falência.",
   "efeito": "Aviso no topo; não é fator.",
-  "linha": 249
+  "linha": 250
  },
  {
   "id": "FIC-12",
@@ -1614,7 +1614,7 @@
   "ancora": "usort($vinculos, static fn ($x, $y) => [$y['dono'], count($y['comuns'])] <=> [$x['dono'], count($x['comuns'])]);",
   "regra": "Todos os pares da raiz no cálculo do governo inteiro (EMP-14..17).",
   "efeito": "Dono em comum primeiro, depois mais órgãos em comum.",
-  "linha": 57
+  "linha": 58
  },
  {
   "id": "FIC-13",
@@ -1625,7 +1625,7 @@
   "ancora": "foreach (['servidor_mesmo', 'servidor', 'ex_servidor'] as $k) {",
   "regra": "A seção só aparece quando o fator de servidor existe no score da empresa.",
   "efeito": "",
-  "linha": 59
+  "linha": 60
  },
  {
   "id": "FIC-14",
@@ -2527,7 +2527,7 @@
   "ancora": "if (preg_match('~^/painel/auditoria/desenho/([a-z0-9-]{1,80})\\.svg$~D', $caminho, $m)) {",
   "regra": "Desenhos, regras.json, cobertura.json, autenticacao.json e as duas páginas do archify só saem com sessão válida, por nome de uma lista fechada, sem entrar no log de páginas vistas.",
   "efeito": "Cada tipo sai com a sua CSP: o SVG não roda script; o archify só roda o próprio script, sem rede nem formulário.",
-  "linha": 255
+  "linha": 258
  },
  {
   "id": "EMP-41",
@@ -2781,6 +2781,50 @@
   "regra": "O arquivo de CNPJs para a busca local soma contratadas do Diário e do SIGA, participantes de licitação e raízes com benefício presente na SEFAZ-RJ ou ligadas à CPPDE; só CNPJ de 14 dígitos, sem repetir.",
   "efeito": "A próxima carga local da Receita traz cadastro e sócios dessas empresas; a lista antiga continua válida e o exportador segue funcionando sem a migração 064.",
   "linha": 96
+ },
+ {
+  "id": "BEN-07",
+  "area": "beneficios",
+  "titulo": "Biblioteca e faixa de caminhos de verificação",
+  "arquivo": "app/Views/painel/_caminhos.php",
+  "simbolo": "pn_caminhos_rail",
+  "ancora": "<section class=\"painel caminhos\"",
+  "regra": "A rota /painel/caminhos, a faixa nas telas e os cartões contextuais mostram perguntas de conferência ligadas aos benefícios; a rota exige a sessão do painel.",
+  "efeito": "O bloco é método e fontes, não conclusão; não altera score, pesos, fatores ou limiares.",
+  "linha": 79
+ },
+ {
+  "id": "BEN-08",
+  "area": "beneficios",
+  "titulo": "Regras determinísticas dos cartões",
+  "arquivo": "app/CaminhosBeneficios.php",
+  "simbolo": "daEmpresa",
+  "ancora": "$saida[] = self::cartao('BEN-CON-01', $que, $links);",
+  "regra": "Os cartões nascem de regras determinísticas: contrato ou licitação no período da SEFAZ, sanção no período, outra raiz com benefício na base de vínculos, evento societário próximo, município da CPPDE diferente da matriz, valores declarados e presença nas duas fontes.",
+  "efeito": "Sem data de vigência na fonte, o cartão não inventa intervalo; cada cartão traz o que conferir, o que não prova, fonte e links.",
+  "linha": 207
+ },
+ {
+  "id": "BEN-09",
+  "area": "beneficios",
+  "titulo": "Roteiro copiável e faixa acessível",
+  "arquivo": "app/Views/painel/_caminhos.php",
+  "simbolo": "pn_caminhos_rail",
+  "ancora": "<details class=\"caminhos__roteiro\"",
+  "regra": "A faixa tem controles explícitos de anterior/próximo, sem rotação automática, e o roteiro pode ser copiado em texto puro; sem JavaScript a lista continua empilhada e legível.",
+  "efeito": "A impressão mostra todos os cartões e esconde os controles; o roteiro não contém nome de pessoa física nem CPF.",
+  "linha": 89
+ },
+ {
+  "id": "BEN-10",
+  "area": "beneficios",
+  "titulo": "Retorno estruturado dos caminhos",
+  "arquivo": "app/CaminhosBeneficios.php",
+  "simbolo": "registrarFeedback",
+  "ancora": "INSERT INTO caminho_feedback",
+  "regra": "O retorno é uma escolha fechada (ajudou, não se aplica, já sabia), com sessão e CSRF, sem texto livre; fica em caminho_feedback e é lido na área interna.",
+  "efeito": "A chave única evita contar o mesmo retorno do mesmo acesso duas vezes; o retorno orienta a revisão do método e não decide caso.",
+  "linha": 383
  },
  {
   "id": "INX-01",
