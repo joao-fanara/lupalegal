@@ -395,7 +395,7 @@
 <tr>
 <td>Dossiês</td>
 <td><code>/painel/dossies</code> e <code>/painel/dossies/{slug}</code></td>
-<td>Os estudos de caso escritos e revisados por pessoa, guardados no servidor fora do repositório, com a data dos dados (Capítulo 30.8)</td>
+<td>Os estudos de caso escritos com IA a partir dos dados do Lupa, ainda não revisados por pessoa, guardados no servidor fora do repositório, com a data dos dados (Capítulo 30.8)</td>
 </tr>
 <tr>
 <td>Relatórios</td>
@@ -4462,7 +4462,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 </tr>
 <tr>
 <td>Dossiê</td>
-<td>Estudo de caso escrito e revisado por pessoa, guardado no servidor fora do repositório; não é achado automático</td>
+<td>Estudo de caso escrito com IA a partir dos dados do Lupa, ainda não revisado por pessoa, guardado no servidor fora do repositório</td>
 </tr>
 <tr>
 <td>Edição (de evento)</td>
@@ -4866,7 +4866,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <p><strong>Regras exatas (RF-EVT-1 a RF-EVT-6, AD-EVT-1; <code>docs/indicios/leitura-por-evento.md</code>; <code>app/Eventos.php</code>).</strong> O contrato entra quando o objeto normalizado (minúsculas, sem acento, "x + y" vira "xy", o resto vira espaço) contém um apelido como palavra inteira; contratos cancelados ficam fora; ente público e estatal aparecem na tabela, mas não entram nos sinais (mesma regra de universo da leitura por órgão). O corte das 10% de edições mais altas, para compra dispersa, modalidade e fornecedores, só vale quando o catálogo tem 30 edições ou mais com fornecedor privado; abaixo disso (6 edições no catálogo em 17/12/2026, do Rio Innovation Week) todo achado é <strong>anotação</strong>, e a página diz o porquê, com o número. Preço: pista com variação de 50% ou mais do preço unitário entre edições seguidas, ou diferença de 20% ou mais entre unidades na mesma edição. Exclusividade: pista com mais de um fornecedor na edição ou nenhum fornecedor em comum com a edição anterior. Padrão: pistas de três ou mais famílias na mesma edição. Não há histórico por evento nesta versão (RF-EVT-7): o relatório semanal lista os eventos em padrão no dia.</p>
 <p><strong>Candidatos a evento (RF-EVT-5).</strong> O relatório semanal traz o par de palavras que aparece em 40 contratos ou menos no SIGA inteiro, em contratos de evento ou patrocínio de duas ou mais unidades nos últimos 18 meses, fora do vocabulário genérico de contrato (<code>app/dados/eventos-vocabulario.txt</code>: "sob demanda", "registro de preços", "pregão eletrônico"...). Nada é gravado: quem confirma acrescenta o evento ao catálogo num commit; quem descarta acrescenta o termo ao vocabulário.</p>
 <h3 id="308-dossies">30.8 Dossiês</h3>
-<p>Os <strong>dossiês</strong> (<code>/painel/dossies</code> e <code>/painel/dossies/{slug}</code>) são estudos de caso escritos e revisados por pessoa, guardados no servidor <strong>fora do repositório público</strong> (diretório configurado em <code>dossies_dir</code>; um arquivo <code>.md</code> por dossiê). <strong>Não são achado automático</strong>: o topo de cada página diz isso e mostra a data dos dados em que o texto se apoia (a linha "Dados de produção ... em dd/mm/aaaa" do próprio dossiê, ou, sem ela, a data do arquivo). Os trechos "raiz NNNNNNNN" viram link para a ficha da empresa, e os links do texto para órgão e evento levam às páginas do painel. Sem diretório ou sem arquivos, a página diz que não há dossiê, sem erro.</p>
+<p>Os <strong>dossiês</strong> (<code>/painel/dossies</code> e <code>/painel/dossies/{slug}</code>) são estudos de caso escritos com IA a partir dos dados do Lupa e <strong>ainda não revisados por pessoa</strong>, guardados no servidor <strong>fora do repositório público</strong> (diretório configurado em <code>dossies_dir</code>; um arquivo <code>.md</code> por dossiê). Podem conter erro: o topo de cada página diz isso e mostra a data dos dados em que o texto se apoia (a linha "Dados de produção ... em dd/mm/aaaa" do próprio dossiê, ou, sem ela, a data do arquivo). Os trechos "raiz NNNNNNNN" viram link para a ficha da empresa, e os links do texto para órgão e evento levam às páginas do painel. Sem diretório ou sem arquivos, a página diz que não há dossiê, sem erro.</p>
 <h2 id="31-caminhos-de-verificacao-o-que-conferir-depois-de-um-beneficio">31. Caminhos de verificação: o que conferir depois de um benefício</h2>
 <h3 id="em-palavras-simples-o-que-conferir-depois-de-um-beneficio">Em palavras simples: o que conferir depois de um benefício</h3>
 <p>Pense num mapa de trilhas. Ele não diz para onde você deve ir nem o que vai encontrar; mostra caminhos possíveis, onde estão as placas e o que cada trecho deixa de fora. O painel faz algo parecido com os benefícios fiscais: em vez de dizer que uma empresa fez algo errado, ele oferece perguntas para conferir, com links para as fontes e com o limite de cada leitura. A pergunta que a biblioteca responde é: <strong>o que comparar e onde olhar depois de encontrar um benefício fiscal?</strong></p>
