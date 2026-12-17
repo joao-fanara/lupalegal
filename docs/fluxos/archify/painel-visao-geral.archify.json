@@ -9,7 +9,7 @@
   "repository": {
    "url": "https://github.com/joao-fanara/lupalegal.git",
    "provider": "github",
-   "revision": "8e919a4baf2bc71d6d6dcc9833677c6c02124105"
+   "revision": "b3612f632d095965af0819f6d1f295f61bbce2a3"
   }
  },
  "layout": {
@@ -106,8 +106,8 @@
    "sources": [
     {
      "path": "tools/doerj_siga.py",
-     "line": 309,
-     "end_line": 339,
+     "line": 338,
+     "end_line": 368,
      "label": "ligar_cnpj"
     },
     {
@@ -200,7 +200,7 @@
     {
      "path": "tools/doerj_cron.py",
      "line": 400,
-     "end_line": 574,
+     "end_line": 577,
      "label": "rodar_pipeline"
     }
    ],
@@ -216,14 +216,14 @@
    "sources": [
     {
      "path": "public/painel/index.php",
-     "line": 135,
-     "end_line": 334,
+     "line": 136,
+     "end_line": 337,
      "label": "roteador"
     },
     {
      "path": "public/painel/index.php",
-     "line": 182,
-     "end_line": 227,
+     "line": 183,
+     "end_line": 228,
      "label": "POST"
     }
    ],
@@ -298,14 +298,14 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 3171,
-     "end_line": 3368,
+     "line": 3175,
+     "end_line": 3372,
      "label": "riscos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 3652,
-     "end_line": 4032,
+     "line": 3656,
+     "end_line": 4036,
      "label": "riscosContratos"
     },
     {

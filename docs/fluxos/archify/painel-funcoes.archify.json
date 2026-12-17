@@ -9,7 +9,7 @@
   "repository": {
    "url": "https://github.com/joao-fanara/lupalegal.git",
    "provider": "github",
-   "revision": "8e919a4baf2bc71d6d6dcc9833677c6c02124105"
+   "revision": "b3612f632d095965af0819f6d1f295f61bbce2a3"
   },
   "parentHref": "painel-visao-geral.html"
  },
@@ -25,8 +25,8 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 3171,
-     "end_line": 3368,
+     "line": 3175,
+     "end_line": 3372,
      "label": "riscos"
     },
     {
@@ -52,14 +52,14 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 3652,
-     "end_line": 4032,
+     "line": 3656,
+     "end_line": 4036,
      "label": "riscosContratos"
     },
     {
      "path": "app/Empresas.php",
-     "line": 3374,
-     "end_line": 3402,
+     "line": 3378,
+     "end_line": 3406,
      "label": "PESOS_CONTRATO"
     }
    ],
@@ -73,14 +73,14 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 4035,
-     "end_line": 4041,
+     "line": 4039,
+     "end_line": 4045,
      "label": "EIXOS_ORGAO"
     },
     {
      "path": "app/Empresas.php",
-     "line": 4051,
-     "end_line": 4085,
+     "line": 4055,
+     "end_line": 4089,
      "label": "exposicaoOrgaos"
     }
    ],
@@ -115,20 +115,20 @@
    "sources": [
     {
      "path": "app/Empresas.php",
-     "line": 2188,
-     "end_line": 2262,
+     "line": 2192,
+     "end_line": 2266,
      "label": "pacoteIa"
     },
     {
      "path": "app/Empresas.php",
-     "line": 2111,
-     "end_line": 2116,
+     "line": 2115,
+     "end_line": 2120,
      "label": "pseudonimizar"
     },
     {
      "path": "app/Empresas.php",
-     "line": 2044,
-     "end_line": 2051,
+     "line": 2048,
+     "end_line": 2055,
      "label": "CAUTELAS_IA"
     }
    ],
@@ -143,8 +143,8 @@
    "sources": [
     {
      "path": "public/painel/index.php",
-     "line": 182,
-     "end_line": 227,
+     "line": 183,
+     "end_line": 228,
      "label": "POST"
     },
     {
