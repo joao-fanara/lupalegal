@@ -110,7 +110,7 @@ flowchart TD
     LC -- sim --> LP{"Licitação competitiva (não dispensa) em que todo item<br/>vencido teve uma só raiz participando? [CON-35]"}
     LP -- sim --> F19["proposta_unica +5"]
 
-    F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8 & F9 & F10 & F11 & F12 & F13 & F14 & F15 & F16 & F17 & F18 & F19 --> REV["Revisões dos analistas para a chave do contrato [EMP-31]"]
+    F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8 & F9 & F10 & F11 & F12 & F13 & F14 & F15 & F16 & F17 & F18 & F19 --> REV["Revisões dos analistas para a chave do contrato,<br/>qualificada pela raiz do fornecedor [CON-37] [EMP-31]"]
     REV --> Z{"Sobrou fator ou há descartado?"}
     Z -- não --> FORA["Não entra na fila"]
     Z -- sim --> GR["Só o mais grave de cada grupo [CON-24]<br/>Pontos (teto 100) e nível com convergência [CON-25]"]
@@ -118,6 +118,8 @@ flowchart TD
     Z0 -- sim --> CTX["Fora da fila: contexto<br/>(a ficha abre e mostra o valor)"]
     Z0 -- não --> ORD["Fila: pontos, depois valor do SIGA,<br/>depois última publicação [CON-26]"]
 ```
+
+Chave do contrato [CON-37] (A9, 17/12/2026): `chave` = chave do agrupamento + `#` + raiz do fornecedor, e `chave_contrato` = a chave do agrupamento. A ata com vários fornecedores gera um item por raiz; a chave antiga, sem `#`, abre a ficha se só um item a tem e, senão, mostra a página de escolha. A página pública `/contratos` não muda.
 
 Contrato que só existe no SIGA [CON-30] (`regras-fp-12`): processo e raiz do SIGA sem par em nenhum contrato do Diário entram na fila, com chave `siga:` e etiqueta "só no SIGA", só se tiverem `sancionada_na_assinatura` (data = data da contratação), `emergencial_irregular` ou `dispensa_em_serie`; os acompanhantes vêm junto (emergencial, contratacao_direta, valor, empresa_alto e empresa_medio) e nada que dependa do Diário (aditivo, pago, vigência, rescisão, prazo curto).
 

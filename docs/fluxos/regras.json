@@ -184,7 +184,7 @@
   "ancora": "WHERE COALESCE(e.cnpj, r.cnpj) IS NOT NULL AND (e.cnpj IS NOT NULL OR r.origem <> 'aproximada')",
   "regra": "Empresa citada em contratação no Diário com CNPJ escrito, ou achado pela razão social com origem diferente de 'aproximada'.",
   "efeito": "Entra na fila com origem 'diario', agrupada pela raiz (8 dígitos).",
-  "linha": 3185
+  "linha": 3210
  },
  {
   "id": "EMP-02",
@@ -195,7 +195,7 @@
   "ancora": "$empresas[$x['raiz']]['origem'] = 'siga';",
   "regra": "Raiz com CNPJ de 14 dígitos em linha válida do SIGA e sem contrato lido no Diário.",
   "efeito": "Entra na fila com origem 'siga'.",
-  "linha": 3198
+  "linha": 3223
  },
  {
   "id": "EMP-03",
@@ -206,7 +206,7 @@
   "ancora": "if (isset($empresas[$raiz]) && !isset($empresas[$raiz]['fatores'][$fator]))",
   "regra": "Cada fator guarda o primeiro detalhe marcado para a raiz; marcação para raiz fora do universo é ignorada.",
   "efeito": "A ordem dos blocos define qual detalhe aparece.",
-  "linha": 3208
+  "linha": 3233
  },
  {
   "id": "EMP-04",
@@ -217,7 +217,7 @@
   "ancora": "$f['vigente'] ? 'sancao_outro_ente' : 'sancao_anterior'",
   "regra": "CEIS/CNEP: vigente e alcança o Estado → sancao_vigente (detalhe da que impede há mais tempo, mais \"e mais N vigente(s)\"); vigente sem alcance → sancao_outro_ente; não vigente → sancao_anterior.",
   "efeito": "Fatores do grupo das sanções.",
-  "linha": 3226
+  "linha": 3251
  },
  {
   "id": "EMP-05",
@@ -228,7 +228,7 @@
   "ancora": "str_starts_with((string)$s['abrangencia'], 'Todas as Esferas')",
   "regra": "Alcança o Estado do RJ: inidoneidade, OU abrangência 'Todas as Esferas', OU sancionada pelo próprio RJ (UF RJ e esfera estadual).",
   "efeito": "Lei 14.133, art. 156, §§ 4º e 5º.",
-  "linha": 4247
+  "linha": 4298
  },
  {
   "id": "EMP-06",
@@ -239,7 +239,7 @@
   "ancora": "if (!empty($s['fim'])) { return $s['fim'] >= ($em ?? date('Y-m-d')); }",
   "regra": "Com fim: vigente se fim ≥ hoje. Sem fim: vigente só se a categoria é impedimento, proibição, inidoneidade ou suspensão.",
   "efeito": "",
-  "linha": 4254
+  "linha": 4305
  },
  {
   "id": "EMP-07",
@@ -250,7 +250,7 @@
   "ancora": "if ($s['cadastro'] === 'CNEP') { $condenacoes",
   "regra": "Toda sanção de PJ no CNEP é condenação em PAR (Lei 12.846) e não expira.",
   "efeito": "Fator condenada_lei_12846.",
-  "linha": 3218
+  "linha": 3243
  },
  {
   "id": "EMP-08",
@@ -261,7 +261,7 @@
   "ancora": "$marcar($s['raiz'], $vig ? 'sancao_vigente' : 'sancao_anterior', $texto,",
   "regra": "SIGA: status 'Vigente' ou fim ≥ hoje → sancao_vigente; senão sancao_anterior.",
   "efeito": "Avaliada depois das federais (EMP-03).",
-  "linha": 3246
+  "linha": 3271
  },
  {
   "id": "EMP-09",
@@ -272,7 +272,7 @@
   "ancora": "if (!self::qualificacaoAdministra($s['qualificacao'])) { continue; }",
   "regra": "Sócio PF com mesmo nome normalizado e mesmo CPF mascarado de PF no CEIS/CNEP, e com poder de administração.",
   "efeito": "Fator socio_sancionado.",
-  "linha": 3239
+  "linha": 3264
  },
  {
   "id": "EMP-10",
@@ -294,7 +294,7 @@
   "ancora": "if (self::situacaoConta($r['data_situacao'], $ref)) {",
   "regra": "Situação diferente de 'Ativa' só conta se começou até a data de referência; sem data da situação ou sem referência, conta.",
   "efeito": "Fator situacao.",
-  "linha": 3259
+  "linha": 3284
  },
  {
   "id": "EMP-12",
@@ -316,7 +316,7 @@
   "ancora": "strtotime($e['primeira']) - strtotime($r['abertura']) < 365 * 86400",
   "regra": "Abertura na Receita ≤ primeira publicação (ou primeira contratação no SIGA) e menos de 365 dias antes dela.",
   "efeito": "Fator recem_aberta. Abertura depois do primeiro ato não conta.",
-  "linha": 3265
+  "linha": 3290
  },
  {
   "id": "EMP-42",
@@ -327,7 +327,7 @@
   "ancora": "if (!$c || (float)$r['capital_social'] >= 0.01 * (float)$c['v']) { continue; }",
   "regra": "Sociedade empresária (natureza 2xxx, sem 2143, 2151, 2011, 2038, 2232, 2240 e 2321) com capital social maior que zero e abaixo de 1% do maior contrato válido do SIGA de R$ 1 milhão ou mais.",
   "efeito": "Fator capital_irrisorio (+10, pergunta B). Capital nulo ou zero não marca.",
-  "linha": 3280
+  "linha": 3305
  },
  {
   "id": "EMP-43",
@@ -338,7 +338,7 @@
   "ancora": "if (!empty($porClasse[$classe]['venceu'])) { $marcar((string)$raiz, $fator, self::detalheLigada($porClasse[$classe])); }",
   "regra": "A empresa venceu item de licitação do SIGA (status Homologado, Homologado Parcial ou Adjudicado) em que disputou o MESMO item com outra raiz ligada a ela (empresa_vinculo), segundo a classe do vínculo (EMP-44). A ligada que só perdeu não recebe nada; itens diferentes da mesma licitação não contam. Pares e disputas vêm em uma consulta cada.",
   "efeito": "Fator concorrente_ligado_dono (+25, pergunta B) ou concorrente_ligado_contato (+10); os dois formam um grupo e só o mais grave conta, e o de contato também com contato_mesmo_orgao (só o maior conta). O detalhe traz itens, licitações, vencidos, a mais recente e o CNPJ da outra empresa, sem nome de pessoa.",
-  "linha": 3336
+  "linha": 3361
  },
  {
   "id": "EMP-44",
@@ -349,7 +349,7 @@
   "ancora": "if (in_array('sociedade', $tipos, true)) { $rot[] = 'sociedade'; }",
   "regra": "Dono: sócio dono nas duas (donoNasDuas, a regra do fracionamento societário) ou sociedade (uma é sócia da outra). Contato: só endereço, telefone ou e-mail, e nenhuma das duas raízes é S.A. (2046, 2054), estatal (2011, 2038), ente público (1xxx) ou tem capital de R$ 100 milhões ou mais. Sócio sem ser dono nas duas (diretor e conselheiro: estrutura normal de S.A.) não é vínculo de nenhuma classe.",
   "efeito": "Dono dá o fator de 25 pontos; contato dá o fator de 10 pontos.",
-  "linha": 3005
+  "linha": 3030
  },
  {
   "id": "EMP-14",
@@ -360,7 +360,7 @@
   "ancora": "$tipo = $v['dono'] ? 'socio_mesmo_orgao' : 'contato_mesmo_orgao';",
   "regra": "Par com órgão em comum: dono nas duas → socio_mesmo_orgao; sociedade, endereço, telefone ou e-mail → contato_mesmo_orgao; só diretor/conselheiro em comum → nada.",
   "efeito": "Marca as duas empresas do par.",
-  "linha": 3292
+  "linha": 3317
  },
  {
   "id": "EMP-15",
@@ -393,7 +393,7 @@
   "ancora": "$fator = !empty($antiga['sancoes']) ? 'sucede_sancionada' : 'sucessao';",
   "regra": "A antecessora tem sanção (Estado ou CGU) → sucede_sancionada; senão sucessao.",
   "efeito": "Marca só a sucessora.",
-  "linha": 3299
+  "linha": 3324
  },
  {
   "id": "EMP-18",
@@ -404,7 +404,7 @@
   "ancora": "$fator = $p['situacao'] === 'servidor' ? ($l['mesmo_orgao'] ? 'servidor_mesmo' : 'servidor') : 'ex_servidor';",
   "regra": "Nome completo de sócio igual ao de pessoa nomeada/exonerada no Diário; a última decisão define servidor ou ex-servidor; servidor do órgão que contrata a empresa → servidor_mesmo.",
   "efeito": "Fatores do grupo sócio-servidor.",
-  "linha": 3305
+  "linha": 3330
  },
  {
   "id": "EMP-19",
@@ -426,7 +426,7 @@
   "ancora": "WHERE e.cnpj_divergente IS NOT NULL",
   "regra": "Há publicação com o CNPJ desta raiz e o nome de outra empresa.",
   "efeito": "Fator cnpj_divergente.",
-  "linha": 3310
+  "linha": 3335
  },
  {
   "id": "EMP-21",
@@ -437,7 +437,7 @@
   "ancora": "if ((float)$s['v'] >= 1e7) {",
   "regra": "Soma de valor_total no SIGA: ≥ R$ 10 milhões → valor_alto; ≥ R$ 1 milhão → valor_medio. Peso 0: contexto na ficha, não soma pontos (08/12/2026).",
   "efeito": "Grupo do valor; não altera pontos nem nível.",
-  "linha": 3316
+  "linha": 3341
  },
  {
   "id": "EMP-22",
@@ -525,7 +525,7 @@
   "ancora": "if (self::ehAdministracaoPublica($naturezas[$raiz] ?? null)) { $publicas++; continue; }",
   "regra": "Natureza jurídica começando por 1 (administração pública).",
   "efeito": "Sai da fila (contado em excluidas_publicas).",
-  "linha": 3346
+  "linha": 3371
  },
  {
   "id": "EMP-30",
@@ -536,7 +536,7 @@
   "ancora": "unset($e['fatores']['recem_aberta'], $e['fatores']['sucessao'], $e['fatores']['sucede_sancionada']);",
   "regra": "Natureza 2151, 1210 ou 1228, ou nome começando por 'Consórcio'.",
   "efeito": "Remove recem_aberta, sucessao e sucede_sancionada.",
-  "linha": 3349
+  "linha": 3374
  },
  {
   "id": "EMP-31",
@@ -547,7 +547,7 @@
   "ancora": "if ($m['decisao'] === 'duvida') { $duvida[$fator] = $dados; continue; }",
   "regra": "Falso positivo ativo: o fator sai da conta e aparece riscado. Dúvida ativa: o fator continua contando.",
   "efeito": "",
-  "linha": 1962
+  "linha": 1963
  },
  {
   "id": "EMP-32",
@@ -558,7 +558,7 @@
   "ancora": "if ($e['pontos'] === 0 && !$e['descartados'] && !$e['em_duvida']) { continue; }",
   "regra": "Empresa sem fator, ou só com fatores de peso 0 (valor), e sem fator descartado nem em dúvida.",
   "efeito": "Não aparece na fila; a ficha continua abrindo e mostra o valor do SIGA.",
-  "linha": 3357
+  "linha": 3382
  },
  {
   "id": "EMP-33",
@@ -569,7 +569,7 @@
   "ancora": "['sancao_vigente', 'condenada_lei_12846', 'sancao_outro_ente', 'sancao_anterior'], ['sucede_sancionada', 'sucessao'],",
   "regra": "Grupos: sanções (vigente > Lei 12.846 > outro ente > anterior); sucessão (sucede_sancionada > sucessao); servidor (mesmo > servidor > ex); valor (alto > médio).",
   "efeito": "Os demais fatores somam sem grupo.",
-  "linha": 2466
+  "linha": 2491
  },
  {
   "id": "EMP-34",
@@ -580,7 +580,7 @@
   "ancora": "return min(100, array_sum(array_map(static fn($k) => self::PESOS[$k][0]",
   "regra": "Soma dos pesos dos fatores que contam.",
   "efeito": "Teto de 100 pontos.",
-  "linha": 2474
+  "linha": 2499
  },
  {
   "id": "EMP-35",
@@ -591,7 +591,7 @@
   "ancora": "return $pontos >= 50 ? 'alto' : ($pontos >= 25 ? 'medio' : 'baixo');",
   "regra": "≥ 50 alto; ≥ 25 médio; senão baixo (a faixa; o nível mostrado passa por EMP-38).",
   "efeito": "Usado nos dois scores e nos cortes de pn_limites().",
-  "linha": 2336
+  "linha": 2361
  },
  {
   "id": "EMP-36",
@@ -602,7 +602,7 @@
   "ancora": "usort($saida, static fn($x, $y) => [$y['pontos'], $y['valor'] ?? 0] <=> [$x['pontos'], $x['valor'] ?? 0]);",
   "regra": "Pontos decrescentes; empate por valor no SIGA decrescente.",
   "efeito": "",
-  "linha": 3364
+  "linha": 3389
  },
  {
   "id": "EMP-37",
@@ -613,7 +613,7 @@
   "ancora": "FROM risco_revisao\")]);",
   "regra": "O cache muda com: versão das regras, edição da Receita, extração do SIGA, contagens de vínculos e sócios, pesos e revisões.",
   "efeito": "Marcar ou desfazer revisão vale na hora.",
-  "linha": 1766
+  "linha": 1767
  },
  {
   "id": "EMP-38",
@@ -624,7 +624,7 @@
   "ancora": "return $convergem || array_intersect($chaves, self::VIOLACAO_OBJETIVA[$escopo] ?? []) ? 'alto' : 'medio';",
   "regra": "Alto só com 50 pontos ou mais E fatores de pelo menos 2 perguntas diferentes OU uma violação objetiva (empresa: sancao_vigente; contrato: sancionada_na_assinatura e emergencial_irregular). Pontos de alto sem isso ficam em médio.",
   "efeito": "Vale para empresa e contrato; empresa_alto/empresa_medio no contrato seguem o nível novo da empresa.",
-  "linha": 2454
+  "linha": 2479
  },
  {
   "id": "EMP-39",
@@ -635,7 +635,7 @@
   "ancora": "public const PERGUNTAS_EMPRESA = [",
   "regra": "Cada fator pertence a uma pergunta: A Deveria ter sido licitado?; B Quem está por trás?; C Concentrou ou cresceu demais? (texto por escopo em PERGUNTAS_TEXTO; o preço é nota à parte, PERGUNTA_PRECO, sem letra); ou a nenhuma (contexto e qualidade de dado). Mapa por escopo, PERGUNTAS_EMPRESA e PERGUNTAS_CONTRATO.",
   "efeito": "Alimenta o nível (EMP-38) e o bloco \"As três perguntas\" das fichas.",
-  "linha": 2409
+  "linha": 2434
  },
  {
   "id": "EMP-40",
@@ -657,7 +657,7 @@
   "ancora": "WHERE e.fonte = 'instrumento' AND i.tipo IS NOT NULL AND COALESCE(e.cnpj, r.cnpj) IS NOT NULL",
   "regra": "Instrumento com tipo e contratada com CNPJ (escrito ou pela razão, exceto 'aproximada').",
   "efeito": "Agrupados por raiz.",
-  "linha": 3667
+  "linha": 3716
  },
  {
   "id": "CON-02",
@@ -668,7 +668,7 @@
   "ancora": "|| !preg_match('/aditiv|apostil|termo de|prorroga/'",
   "regra": "Instrumento sem número cujo título é aditivo, apostila, termo de ou prorrogação, no mesmo processo de exatamente um contrato numerado da raiz.",
   "efeito": "Herda número, tipo, processo e entidade do principal.",
-  "linha": 3596
+  "linha": 3645
  },
  {
   "id": "CON-03",
@@ -701,7 +701,7 @@
   "ancora": "if ((float)$s['valor_total'] > $g['valor_total'])",
   "regra": "Mesmo processo (dígitos) e mesma raiz; vale o de maior valor_total; emergencial e direta se qualquer linha for.",
   "efeito": "",
-  "linha": 3694
+  "linha": 3743
  },
  {
   "id": "CON-06",
@@ -712,7 +712,7 @@
   "ancora": "if ($s = self::sancaoNaData($sancoes[$r] ?? [], $dataSan)) {",
   "regra": "Sanção impeditiva (suspensão, impedimento, inidoneidade do SIGA; federal que alcança o Estado) com início ≤ data base ≤ fim (sem fim, aberta). Data base = assinatura ou 1ª publicação.",
   "efeito": "Fator sancionada_na_assinatura.",
-  "linha": 3789
+  "linha": 3838
  },
  {
   "id": "CON-07",
@@ -723,7 +723,7 @@
   "ancora": "if (!$s['fim'] && $s['status'] !== 'Vigente') { continue; }",
   "regra": "Sanção do SIGA sem data final só entra se status 'Vigente'; federal sem fim só se a categoria impede contratar.",
   "efeito": "",
-  "linha": 3735
+  "linha": 3784
  },
  {
   "id": "CON-08",
@@ -734,7 +734,7 @@
   "ancora": "if ($emp && in_array($emp['nivel'], ['alto', 'medio'], true)) {",
   "regra": "Nível da contratada no score por empresa.",
   "efeito": "Fator empresa_alto ou empresa_medio.",
-  "linha": 3798
+  "linha": 3847
  },
  {
   "id": "CON-09",
@@ -745,7 +745,7 @@
   "ancora": "} elseif ($sg['direta']) {",
   "regra": "SIGA casado marcado emergencial → emergencial; senão, tipo de aquisição com dispensa, inexigibilidade ou Lei 13.979 → contratacao_direta.",
   "efeito": "",
-  "linha": 3818
+  "linha": 3867
  },
  {
   "id": "CON-10",
@@ -756,7 +756,7 @@
   "ancora": "if ($detalheIr !== null && !isset($publicas[$raiz])) { $fatores['emergencial_irregular'] = $detalheIr; }",
   "regra": "Emergencial recontratado pela mesma emergência, ou vigência acima do prazo (SIGA; sem datas no SIGA, vigência somada do Diário). Ente público fica fora.",
   "efeito": "Fator emergencial_irregular.",
-  "linha": 3817
+  "linha": 3866
  },
  {
   "id": "CON-11",
@@ -811,7 +811,7 @@
   "ancora": "if ($dias !== null && $dias[0] < $minimo) {",
   "regra": "Compra do PNCP do mesmo processo com menos de 8 dias úteis (10 se todos os itens são serviço no PNCP, natureza_itens S; art. 55, II, a) entre a divulgação (menor de publicação e abertura) e o encerramento; cancelada, revogada, anulada ou deserta não mede.",
   "efeito": "Fator prazo_curto (vale a compatível de menor prazo).",
-  "linha": 3712
+  "linha": 3761
  },
  {
   "id": "CON-16",
@@ -822,7 +822,7 @@
   "ancora": "$homologado >= 0.5 * $valorContrato && $homologado <= 2 * $valorContrato",
   "regra": "Mesma categoria de objeto; se uma for genérica, valor homologado entre 0,5 e 2 vezes o valor do contrato no SIGA. Categorias diferentes não casam.",
   "efeito": "",
-  "linha": 3528
+  "linha": 3577
  },
  {
   "id": "CON-17",
@@ -833,7 +833,7 @@
   "ancora": "($ano >= 2024 ? [8 => '11-20'] : [])",
   "regra": "Exclui sábado, domingo e feriado nacional (fixos, 20/11 desde 2024, Sexta-feira Santa, Corpus Christi). Estadual e ponto facultativo não entram.",
   "efeito": "Lado conservador.",
-  "linha": 3418
+  "linha": 3443
  },
  {
   "id": "CON-18",
@@ -844,7 +844,7 @@
   "ancora": "$depois = ($x['assinatura'] ?: $x['data_pub']) > date('Y-m-d', strtotime($fimAnterior . ' +30 days'));",
   "regra": "Instrumento (não rescisão) assinado, ou publicado se sem assinatura, mais de 30 dias depois do fim do instrumento imediatamente anterior; se esse anterior não tem fim lido, não há comparação (regras-fp-17, falso positivo #9). Rescisão não muda o fim de referência.",
   "efeito": "Fator aditivo_apos_fim.",
-  "linha": 3841
+  "linha": 3890
  },
  {
   "id": "CON-19",
@@ -855,7 +855,7 @@
   "ancora": "(float)$sg['valor_pago'] > 1.25 * (float)$sg['valor_total']",
   "regra": "Só contrato sem aditivo publicado: pago no SIGA > 125% do valor total.",
   "efeito": "Fator pago_acima.",
-  "linha": 3851
+  "linha": 3900
  },
  {
   "id": "CON-20",
@@ -877,7 +877,7 @@
   "ancora": "if (count($h) - 1 >= 5)",
   "regra": "5 ou mais instrumentos além do original.",
   "efeito": "Fator muitos_aditivos.",
-  "linha": 3863
+  "linha": 3912
  },
  {
   "id": "CON-22",
@@ -888,7 +888,7 @@
   "ancora": "if ($c['situacao'] === 'rescindido') { $fatores['rescindido']",
   "regra": "Situação rescindido.",
   "efeito": "Fator rescindido.",
-  "linha": 3864
+  "linha": 3913
  },
  {
   "id": "CON-23",
@@ -899,7 +899,7 @@
   "ancora": "$fatores[(float)$sg['valor_total'] >= 1e7 ? 'valor_alto' : 'valor_medio']",
   "regra": "SIGA casado com valor ≥ R$ 10 milhões → valor_alto; ≥ R$ 1 milhão → valor_medio. Peso 0: contexto, não soma pontos.",
   "efeito": "",
-  "linha": 3866
+  "linha": 3915
  },
  {
   "id": "CON-24",
@@ -910,7 +910,7 @@
   "ancora": "public const GRUPOS_CONTRATO = [['empresa_alto', 'empresa_medio']",
   "regra": "Só o mais grave de: empresa (alto > médio); contratação (emergencial_irregular > dispensa_em_serie > emergencial > contratacao_direta); valor (alto > médio); aditivos (prorrogacoes_curtas > muitos_aditivos).",
   "efeito": "",
-  "linha": 3404
+  "linha": 3429
  },
  {
   "id": "CON-25",
@@ -921,7 +921,7 @@
   "ancora": "return min(100, array_sum(array_map(static fn($k) => self::PESOS_CONTRATO[$k][0]",
   "regra": "Soma dos pesos que contam, teto 100; nível pela convergência (EMP-38), com a violação objetiva do contrato.",
   "efeito": "",
-  "linha": 3491
+  "linha": 3516
  },
  {
   "id": "CON-26",
@@ -932,7 +932,7 @@
   "ancora": "usort($itens, static fn($x, $y) => [$y['pontos'], $y['valor'] ?? 0, $y['ultima']]",
   "regra": "Pontos decrescentes; empate pelo valor do SIGA e, depois, pela última publicação mais recente.",
   "efeito": "",
-  "linha": 4004
+  "linha": 4055
  },
  {
   "id": "CON-27",
@@ -943,7 +943,7 @@
   "ancora": "$semFila = $pontos === 0 && !$descartados && !$duvidas;",
   "regra": "Contrato cujos fatores que contam somam 0 (só valor) e sem descartado nem dúvida não entra na fila; fica em contexto, e a ficha abre e mostra o valor.",
   "efeito": "Não conta no resumo por pasta.",
-  "linha": 3873
+  "linha": 3923
  },
  {
   "id": "ORG-01",
@@ -954,7 +954,7 @@
   "ancora": "public const EIXOS_ORGAO = [",
   "regra": "Cinco eixos: sanção na assinatura; empresa de risco; direta ou emergencial; prazo curto; contratos nos 5 maiores fornecedores.",
   "efeito": "Mede exposição da pasta, não avalia o órgão.",
-  "linha": 4035
+  "linha": 4086
  },
  {
   "id": "ORG-02",
@@ -965,7 +965,7 @@
   "ancora": "$pastas[$s]['eixos'][$k]['pct'] = count($props) > 1 ? (int)round(100 * $menores / (count($props) - 1)) : 0;",
   "regra": "Proporção = contratos do eixo / avaliados; percentil 0–100 só entre pastas grandes; empate fica no percentil mais baixo.",
   "efeito": "Mediana por eixo.",
-  "linha": 4080
+  "linha": 4131
  },
  {
   "id": "ORG-03",
@@ -976,7 +976,7 @@
   "ancora": "'pequena' => $a < $minimo",
   "regra": "Menos de 30 contratos avaliados no período.",
   "efeito": "Sem percentil.",
-  "linha": 4066
+  "linha": 4117
  },
  {
   "id": "ORG-04",
@@ -987,7 +987,7 @@
   "ancora": "$ini = 2007 + 4 * intdiv((int)$m[1] - 2007, 4);",
   "regra": "Blocos de 4 anos desde 2007 pela data de assinatura (ou 1ª publicação se a assinatura vier depois dela).",
   "efeito": "Antes de 2007 ou sem data: só em 'todos'.",
-  "linha": 4091
+  "linha": 4142
  },
  {
   "id": "ORG-05",
@@ -998,7 +998,7 @@
   "ancora": "if (in_array($nivel, ['alto', 'medio'], true)) { $po[$org][$b]['com_indicio']++; }",
   "regra": "Contrato de nível alto ou médio (nível com convergência, EMP-38).",
   "efeito": "Conta em com_indicio da pasta.",
-  "linha": 3877
+  "linha": 3927
  },
  {
   "id": "REV-01",
@@ -1009,7 +1009,7 @@
   "ancora": "if ($n < 15 || $n > 1000)",
   "regra": "Motivo de 15 a 1000 caracteres.",
   "efeito": "Senão, erro mostrado na tela; nada é gravado.",
-  "linha": 1777
+  "linha": 1778
  },
  {
   "id": "REV-02",
@@ -1020,7 +1020,7 @@
   "ancora": "if (!isset(self::REVISAO_FATORES[$alvo][$fator])) { throw new InvalidArgumentException('Fator inexistente.'); }",
   "regra": "Alvo empresa (chave = 8 dígitos) ou contrato (chave até 191); o fator tem de existir nos pesos do alvo.",
   "efeito": "",
-  "linha": 1794
+  "linha": 1795
  },
  {
   "id": "REV-03",
@@ -1031,7 +1031,7 @@
   "ancora": "INSERT INTO risco_revisao (alvo, chave, fator, decisao, motivo, autor, criado) VALUES (?, ?, ?, 'duvida'",
   "regra": "Não duplica dúvida nem abre dúvida sobre falso positivo ativo.",
   "efeito": "A dúvida não absolve: o fator continua contando.",
-  "linha": 1866
+  "linha": 1867
  },
  {
   "id": "REV-04",
@@ -1042,7 +1042,7 @@
   "ancora": "$id = $d && $d['decisao'] === 'duvida' ? (int)$d['id'] : self::marcarDuvida(",
   "regra": "Ferramenta 1–100 caracteres; parecer 1–20.000; sem dúvida ativa, abre uma com o motivo.",
   "efeito": "Substitui o parecer anterior; o parecer só é exibido, não decide.",
-  "linha": 1911
+  "linha": 1912
  },
  {
   "id": "REV-05",
@@ -1053,7 +1053,7 @@
   "ancora": "'Este fator está em dúvida: decida a dúvida em vez de marcar direto.'",
   "regra": "Recusa se já há marcação ativa; fator em dúvida é decidido, não marcado direto.",
   "efeito": "O fator sai da conta a partir do próximo cálculo (cache invalidado).",
-  "linha": 1847
+  "linha": 1848
  },
  {
   "id": "REV-06",
@@ -1064,7 +1064,7 @@
   "ancora": "if (!in_array($decisao, ['falso_positivo', 'manter'], true))",
   "regra": "Decisão falso_positivo ou manter, em transação.",
   "efeito": "A dúvida é revogada (nunca apagada); falso_positivo cria marcação levando o parecer da IA.",
-  "linha": 1879
+  "linha": 1880
  },
  {
   "id": "REV-07",
@@ -1075,7 +1075,7 @@
   "ancora": "UPDATE risco_revisao SET revogado = NOW(), revogado_por = ?, motivo_revogacao = ? WHERE id = ? AND decisao = 'falso_positivo'",
   "regra": "Exige motivo.",
   "efeito": "A linha nunca é apagada: ganha data, autor e motivo da revogação.",
-  "linha": 1922
+  "linha": 1923
  },
  {
   "id": "REV-08",
@@ -1086,7 +1086,7 @@
   "ancora": "$mapa = self::mapaNomes(self::nomesDePessoas($raiz));",
   "regra": "Pergunta fixa, fator, fundamento, caso, outros fatores, fontes com datas, até 5 casos parecidos (só decisão e data, sem o motivo, que é texto livre de outro caso) e cautelas.",
   "efeito": "Nomes de pessoas trocados por 'Pessoa A', 'Pessoa B'...",
-  "linha": 2257
+  "linha": 2282
  },
  {
   "id": "PRZ-01",
@@ -1537,7 +1537,7 @@
   "ancora": "$vig = array_values(array_filter($t['sancoes'], static fn ($s) => !empty($s['vigente'])));",
   "regra": "Só fatos com fonte, sem pontos: situação na Receita, sanções (vigentes, anteriores, a primeira vigente), até 12 órgãos contratantes, valor no SIGA, número de fatores e de vínculos.",
   "efeito": "O mesmo texto vai para o resumo copiável.",
-  "linha": 565
+  "linha": 553
  },
  {
   "id": "FIC-06",
@@ -1548,7 +1548,7 @@
   "ancora": "if ($base === $c || str_starts_with($base, $c . '-')) { return true; }",
   "regra": "?orgao=SIGLA (2 a 20 caracteres): casa sigla igual, equivalente cadastrada ou com hífen depois (PESAGRO casa PESAGRO-RIO).",
   "efeito": "Contratos desse órgão sobem para o topo; nada some da lista.",
-  "linha": 507
+  "linha": 495
  },
  {
   "id": "FIC-07",
@@ -1559,7 +1559,7 @@
   "ancora": "return ['SETRAM' => 'SETRANS', 'SEE' => 'SEEDUC'];",
   "regra": "Só pares provados na bateria de denúncias: SETRAM = SETRANS, SEE = SEEDUC (SECID NÃO é SEIOP).",
   "efeito": "Unir órgãos diferentes inventaria contrato.",
-  "linha": 498
+  "linha": 486
  },
  {
   "id": "FIC-08",
@@ -1581,7 +1581,7 @@
   "ancora": "if (empty($n['contratos'])) { continue; }",
   "regra": "Diário (só entidades com contrato) e SIGA (unidade 'SIGLA - NOME') somados pela sigla, do que mais contratou ao que menos.",
   "efeito": "",
-  "linha": 527
+  "linha": 515
  },
  {
   "id": "FIC-10",
@@ -1636,7 +1636,7 @@
   "ancora": "usort($itens, static fn($x, $y) => [$x['data'] === null",
   "regra": "Eventos da Receita entre edições mensais (abertura, situação, sede, natureza, razão social, entrada e saída de sócio), contratos, licitações e sanções.",
   "efeito": "Ordem por data; sem data por último.",
-  "linha": 4570
+  "linha": 4621
  },
  {
   "id": "FIC-15",
@@ -1647,7 +1647,7 @@
   "ancora": "return (($c['vigencia']['inicio'] ?? null) ?: ",
   "regra": "Início da vigência; senão início, assinatura ou publicação do primeiro instrumento.",
   "efeito": "Usada na linha do tempo e nas doações.",
-  "linha": 4579
+  "linha": 4630
  },
  {
   "id": "FIC-16",
@@ -1658,7 +1658,7 @@
   "ancora": "if ($i['tipo'] === 'socio_entrada' && $d >= 0 && $d <= 180) {",
   "regra": "Sócio entrou até 180 dias antes do 1º contrato; abertura ou situação Ativa até 365 dias antes; entrada ou saída de sócio até 180 dias depois do início de uma sanção. Ente público: nenhuma.",
   "efeito": "Fora do score; 'coincidência, a verificar'.",
-  "linha": 4788
+  "linha": 4839
  },
  {
   "id": "FIC-17",
@@ -1669,7 +1669,7 @@
   "ancora": "$de = ($l['ano'] + 1) . '-02-01';",
   "regra": "Deputado estadual ou federal (4 anos) ou senador (8) eleito que já era sócio, e contrato iniciado de 1º/fev do ano seguinte até 31/jan do fim do mandato. Ente público e consórcio: sem indício.",
   "efeito": "Fora do score.",
-  "linha": 4633
+  "linha": 4684
  },
  {
   "id": "FIC-18",
@@ -1680,7 +1680,7 @@
   "ancora": "if (count($pessoas) < 2) { continue; }",
   "regra": "2 ou mais sócios distintos (nome + CPF mascarado), que já eram sócios, doando ao mesmo candidato na mesma eleição.",
   "efeito": "Mesmo sobrenome: avisa 'pode ser família'.",
-  "linha": 4657
+  "linha": 4708
  },
  {
   "id": "FIC-19",
@@ -1691,7 +1691,7 @@
   "ancora": "$primeiro = !array_filter($cts, static fn($o) => $o[1]['entidade'] === $c['entidade'] && $o[0] < $dataDoacao);",
   "regra": "Doação da empresa ou de sócio a candidato ELEITO + contrato iniciado no mandato (governador e vice: qualquer órgão; parlamentar: só a pasta que chefiou) que seja o primeiro com o órgão depois da doação OU direta/emergencial no SIGA.",
   "efeito": "Fora do score.",
-  "linha": 4745
+  "linha": 4796
  },
  {
   "id": "FIC-20",
@@ -1702,7 +1702,7 @@
   "ancora": "$de = $eleicao >= 2026 ? ($eleicao + 1) . '-01-06' : ($eleicao + 1) . '-01-01';",
   "regra": "Eleitos até 2018: 1º/jan a 31/dez do 4º ano. Eleitos em 2022: até 05/01/2027. De 2026 em diante: 06/01 a 05/01 (EC 111/2021).",
   "efeito": "",
-  "linha": 4589
+  "linha": 4640
  },
  {
   "id": "FIC-21",
@@ -1713,7 +1713,7 @@
   "ancora": "$dataDoacao = $g['data'] ?? ($g['ano'] . '-10-01');",
   "regra": "Sem data na prestação de contas, vale 1º de outubro do ano da eleição.",
   "efeito": "",
-  "linha": 4740
+  "linha": 4791
  },
  {
   "id": "FIC-22",
@@ -1724,7 +1724,7 @@
   "ancora": "if (in_array($porte, ['01', '03'], true) && $maior > self::TETO_EPP) {",
   "regra": "ME ou EPP com valor contratado no SIGA num ano acima de R$ 4,8 milhões (teto da EPP, LC 123).",
   "efeito": "Aviso de contexto, fora do score; o teto é de receita, não de contrato.",
-  "linha": 2498
+  "linha": 2523
  },
  {
   "id": "FIC-23",
@@ -1735,7 +1735,7 @@
   "ancora": "if ($razao !== null && $razao >= 100) {",
   "regra": "Valor do ano de maior contratação no SIGA de 100 vezes o capital social ou mais. Ente público não tem o bloco.",
   "efeito": "Aviso de contexto, fora do score.",
-  "linha": 2501
+  "linha": 2526
  },
  {
   "id": "FIC-24",
@@ -1746,7 +1746,7 @@
   "ancora": "if (count($un) < 2) { return null; }",
   "regra": "Unidades que contrataram a empresa por inexigibilidade no SIGA; só aparece com 2 unidades ou mais. Ente público fora. Leva também a série (INX-01) e os reforços (INX-03), quando há.",
   "efeito": "Contexto, fora do score.",
-  "linha": 2538
+  "linha": 2563
  },
  {
   "id": "FIC-25",
@@ -1790,7 +1790,7 @@
   "ancora": "if (self::ehAdministracaoPublica(isset($receita[$rb]['natureza']) ? (string)$receita[$rb]['natureza'] : null)) { continue; }",
   "regra": "Pessoa (nome normalizado e CPF mascarado, os dois presentes) sócia desta raiz, na foto atual ou em evento de entrada, e de outra raiz que não seja administração pública e tenha sanção do SIGA ou do CEIS/CNEP, de qualquer data. Ordem: sanção de referência mais grave (inidoneidade, impedimento ou suspensão, multa, advertência), depois a mais recente. A frase compara a entrada e a saída da pessoa em B com a data da sanção de referência.",
   "efeito": "Contexto fora do score, só na ficha do painel com sessão: nada entra na pontuação, na fila nem em página pública.",
-  "linha": 4356
+  "linha": 4407
  },
  {
   "id": "BUS-01",
@@ -1834,7 +1834,7 @@
   "ancora": "if (!$porCnpj && mb_strlen($q) < 3) { return []; }",
   "regra": "Nome com 3 caracteres ou mais, ou 8 dígitos ou mais; Diário (CNPJ escrito ou pela razão, sem o aproximado) até 30 e SIGA (CNPJ de 14 dígitos) até 30, sem repetir a fila.",
   "efeito": "Ente público marcado.",
-  "linha": 741
+  "linha": 729
  },
  {
   "id": "BUS-05",
@@ -1845,7 +1845,7 @@
   "ancora": "usort($linhas, static fn ($x, $y) => [(int) $y['vigente'], (string) $y['inicio']]",
   "regra": "Só pessoa jurídica (CNPJ de 14 dígitos) do CEIS, CNEP e SIGA, cuja raiz não está na fila nem no acervo listado.",
   "efeito": "Vigentes primeiro, depois as mais recentes; até 30.",
-  "linha": 824
+  "linha": 812
  },
  {
   "id": "BUS-06",
@@ -1856,7 +1856,7 @@
   "ancora": "if ($d <= 2 && ($melhor === null || $d < $melhor)) { $melhor = $d; }",
   "regra": "Só quando nada foi achado: cada palavra contida no nome ou, com 5 letras ou mais, a até 2 letras de diferença; ao menos uma aproximada.",
   "efeito": "Até 5 sugestões, uma por raiz.",
-  "linha": 873
+  "linha": 861
  },
  {
   "id": "BUS-07",
@@ -1878,7 +1878,7 @@
   "ancora": "sem indício na fila</span>';",
   "regra": "Cada empresa achada mostra o nível da fila, ou 'sem indício na fila'.",
   "efeito": "",
-  "linha": 925
+  "linha": 913
  },
  {
   "id": "BUS-09",
@@ -1988,7 +1988,7 @@
   "ancora": "return ['todos', ...$ks];",
   "regra": "'todos' e os blocos de 4 anos que existem nos dados, em ordem.",
   "efeito": "",
-  "linha": 4103
+  "linha": 4154
  },
  {
   "id": "PAS-08",
@@ -2087,7 +2087,7 @@
   "ancora": "if (isset($item['em_duvida'][$k])) {",
   "regra": "Cada fator mostra nome, peso, detalhe, fonte e fundamento; em dúvida mostra motivo, autor e data; senão o formulário de dúvida; falso positivo aparece riscado com motivo.",
   "efeito": "Link para o pacote de IA em todos.",
-  "linha": 213
+  "linha": 201
  },
  {
   "id": "REV-10",
@@ -2098,7 +2098,7 @@
   "ancora": "$nome = 'risco_revisao:' . sha1($alvo . '|' . $chave . '|' . $fator);",
   "regra": "Marcar dúvida, marcar falso positivo, guardar parecer e decidir dúvida do mesmo alvo, chave e fator correm sob uma trava do banco (GET_LOCK), com a conferência e a gravação dentro dela.",
   "efeito": "Trava ocupada por 10 s: recusa sem gravar ('Outra revisão deste fator está sendo gravada agora').",
-  "linha": 1815
+  "linha": 1816
  },
  {
   "id": "REV-11",
@@ -2109,7 +2109,7 @@
   "ancora": "if ($atual !== null && $atual['decisao'] === 'falso_positivo' && $l['decisao'] === 'duvida') { continue; }",
   "regra": "Se houver falso positivo e dúvida ativos no mesmo alvo e fator (gravados antes da trava), vale o falso positivo; entre iguais, a linha mais recente.",
   "efeito": "O fator descartado não volta ao score por uma dúvida posterior.",
-  "linha": 1944
+  "linha": 1945
  },
  {
   "id": "MAP-07",
@@ -2549,7 +2549,7 @@
   "ancora": "if ($sg['serie']) { $fatores['dispensa_em_serie'] = $sg['serie']; }",
   "regra": "Contrato do Diário cujo SIGA casado é o elo (3º ou posterior) de uma cadeia de dispensa em série (EMP-41). Não é violação objetiva.",
   "efeito": "Fator dispensa_em_serie (25), no grupo da contratação.",
-  "linha": 3821
+  "linha": 3870
  },
  {
   "id": "CON-29",
@@ -2560,7 +2560,7 @@
   "ancora": "/dispensa|inexigibilidade|13\\.979/",
   "regra": "O tipo \"Lei Fed. 13.979/20 art. 4º - Combate Corona Vírus\" conta como contratação direta (também na doação eleitoral A).",
   "efeito": "Fator contratacao_direta.",
-  "linha": 3697
+  "linha": 3746
  },
  {
   "id": "CON-30",
@@ -2568,10 +2568,10 @@
   "titulo": "Contrato só do SIGA na fila de contratos",
   "arquivo": "app/Empresas.php",
   "simbolo": "riscosContratos",
-  "ancora": "$chave = 'siga:' . $k;",
-  "regra": "Processo e raiz do SIGA sem par em nenhum contrato do Diário viram item próprio (chave siga:processo|raiz, origem siga) só se tiverem sancionada_na_assinatura, emergencial_irregular ou dispensa_em_serie; junto vêm emergencial, contratacao_direta, valor e empresa_alto/medio; nada que dependa do Diário.",
+  "ancora": "$chaveBase = 'siga:' . $k;",
+  "regra": "Processo e raiz do SIGA sem par em nenhum contrato do Diário viram item próprio (chave base siga:processo|raiz, qualificada com #raiz como as demais [CON-37]; origem siga) só se tiverem sancionada_na_assinatura, emergencial_irregular ou dispensa_em_serie; junto vêm emergencial, contratacao_direta, valor e empresa_alto/medio; nada que dependa do Diário.",
   "efeito": "Etiqueta \"só no SIGA\"; a ficha diz \"Só no SIGA: sem extrato no Diário\".",
-  "linha": 3967
+  "linha": 4017
  },
  {
   "id": "CON-31",
@@ -2582,7 +2582,7 @@
   "ancora": "self::prorrogacoesCurtas(array_reverse($h))",
   "regra": "Três ou mais prorrogações seguidas, cada uma de 7 a 90 dias (novo fim menos o maior fim visto antes); rescisão e instrumento sem fim não contam; extensão de 1 a 6 dias ou acima de 90 zera a sequência.",
   "efeito": "Fator prorrogacoes_curtas (+10, pergunta C), no mesmo grupo de muitos_aditivos.",
-  "linha": 3860
+  "linha": 3909
  },
  {
   "id": "CON-32",
@@ -2593,7 +2593,7 @@
   "ancora": "$ref = self::contratoCitado(",
   "regra": "Depois de CON-02, instrumento sem número, com processo e sem principal único no processo, cujo título é aditivo, apostila, termo de, prorrogação, rescisão ou contrato, recebe o número do contrato citado no título (ou, sem ele, no objeto): \"contrato ... nº N/AAAA\" ou \"Contrato de Gestão N/AAAA\"; zeros à esquerda saem e ano de 2 dígitos vira 20AA. Se o processo tem esse contrato numerado, usa o número, tipo, processo e entidade dele.",
   "efeito": "Os instrumentos do mesmo contrato citado viram um só grupo (histórico, prorrogacoes_curtas, muitos_aditivos, aditivo_apos_fim); só no score por contrato.",
-  "linha": 3607
+  "linha": 3656
  },
  {
   "id": "CON-33",
@@ -2604,7 +2604,7 @@
   "ancora": "FROM siga_licitacao_processo lp JOIN siga_licitacao l ON l.id = lp.id_licitacao WHERE l.status IN (",
   "regra": "O processo do contrato (Diário: o do instrumento em dígitos; só SIGA: siga_contrato.processo_digitos) casa com siga_licitacao_processo; só licitação com status de resultado. Sem licitação casada, os fatores dos participantes não são avaliados.",
   "efeito": "Alimenta CON-34 e CON-35.",
-  "linha": 3114
+  "linha": 3139
  },
  {
   "id": "CON-34",
@@ -2615,7 +2615,7 @@
   "ancora": "if (!empty($g[$classe]['venceu'])) { $saida[$fator] = self::detalheLigada($g[$classe]); }",
   "regra": "Mesmas regras de EMP-43 e EMP-44, contadas só nas licitações do processo do contrato e para a raiz da contratada vencedora de algum item delas.",
   "efeito": "Fatores concorrente_ligado_dono (+25, pergunta B) e concorrente_ligado_contato (+10), no mesmo grupo.",
-  "linha": 3153
+  "linha": 3178
  },
  {
   "id": "CON-35",
@@ -2626,7 +2626,18 @@
   "ancora": "if ($venceu > 0 && $venceu === $unicos) {",
   "regra": "Nas licitações competitivas do contrato (pregão, concorrência, tomada de preços ou convite; dispensa eletrônica não), todo item vencido pela contratada teve uma só raiz participando (só participantes com CNPJ válido constam da carga).",
   "efeito": "Fator proposta_unica (+5, pergunta A). Não é violação objetiva.",
-  "linha": 3160
+  "linha": 3185
+ },
+ {
+  "id": "CON-37",
+  "area": "score-contrato",
+  "titulo": "Chave do contrato no painel qualificada pela raiz",
+  "arquivo": "app/Empresas.php",
+  "simbolo": "riscosContratos",
+  "ancora": "$chaveQ = self::chaveContratoPainel((string)$c['chave'], $raiz);",
+  "regra": "A chave do agrupamento (órgão|processo|tipo|número) não traz o fornecedor, e a ata de registro de preço com vários fornecedores repetia a chave entre raízes. Todo item (fila, contexto e só-SIGA) leva chave = base#raiz (base cortada para caber em 191 caracteres) e chave_contrato = base; a revisão (risco_revisao) é lida pela chave qualificada. A ficha busca a chave exata; a chave antiga (sem #) abre o item se só um tem aquela chave_contrato e, se há vários, mostra a página de escolha. A página pública /contratos e Contratacoes::chaveGrupo não mudam.",
+  "efeito": "Ficha, revisão, resumo, minutas, pacote de IA, histórico e retorno de caminho passam a valer por fornecedor (A9).",
+  "linha": 3917
  },
  {
   "id": "CON-36",
@@ -2835,7 +2846,7 @@
   "ancora": "$melhor === null || $melhor['unidades'] < 2 || $melhor['valor'] < $minimo ? null : $melhor;",
   "regra": "Para cada contrato por inexigibilidade como início, a janela vai até 180 dias depois (inclusive). Vale a janela com mais unidades distintas; empate, a de maior valor. Só é série com 2 unidades ou mais e R$ 5 milhões ou mais na janela.",
   "efeito": "Alerta de contexto na ficha e linha na lista; fora do score.",
-  "linha": 2584
+  "linha": 2609
  },
  {
   "id": "INX-02",
@@ -2846,7 +2857,7 @@
   "ancora": "return ($natureza !== null && ($natureza[0] === '1'",
   "regra": "Natureza 1xxx, 2011 ou 2038, ou CNAE de energia, água, esgoto, resíduos, correios, telecomunicações, bancos, seguros e administração pública (35, 36, 37, 38, 53, 61, 64, 65, 66, 84): inexigibilidade em vários órgãos é rotina.",
   "efeito": "A empresa não tem série, nem na ficha nem na lista.",
-  "linha": 2590
+  "linha": 2615
  },
  {
   "id": "INX-03",
@@ -2857,7 +2868,7 @@
   "ancora": "if ($cnae !== null && str_starts_with($cnae, '8230')) { $r[] = 'CNAE de eventos (82.30)'; }",
   "regra": "Rótulos de contexto: CNAE de eventos (82.30), objeto de curso ou vaga, objeto de evento ou patrocínio, sede fora do RJ e capital abaixo de 5% do maior contrato (natureza 2xxx). Também 'ramo do contrato só em CNAE secundário', quando a empresa tem contrato fora do ramo (INX-07).",
   "efeito": "Aparecem junto da série; não mudam nada e não pontuam.",
-  "linha": 2598
+  "linha": 2623
  },
  {
   "id": "INX-04",
@@ -2868,7 +2879,7 @@
   "ancora": "if (self::$corte !== null) { return $calcular(); }",
   "regra": "Todas as raízes com série, pela mesma regra e exclusões da ficha, numa consulta ao SIGA com a Receita; ordenadas pelo valor da janela; com a contagem de matérias de tomada de contas que citam o CNPJ.",
   "efeito": "Página /painel/inexigibilidade-em-serie, só no painel; em cache da versão do score.",
-  "linha": 2948
+  "linha": 2973
  },
  {
   "id": "INX-05",
@@ -2879,7 +2890,7 @@
   "ancora": "if (preg_match($padrao, $o) === 1 && !(isset(self::EXCLUI_RAMO[$nome])",
   "regra": "O objeto do contrato, em minúsculas, é classificado em uma de 9 categorias (curso, castração, evento, vigilância, refeição, limpeza, obra, locação de veículos, software); vale a primeira que casa e não é excluída (por exemplo, curso com equipamento ou software, limpeza de estradas, vale-refeição, mão de obra).",
   "efeito": "Categoria do contrato; sem categoria, o contrato não entra no alerta.",
-  "linha": 2643
+  "linha": 2668
  },
  {
   "id": "INX-06",
@@ -2890,7 +2901,7 @@
   "ancora": "if ($principal !== null && in_array(substr($principal, 0, 2), $divisoes, true)) { return null; }",
   "regra": "Se a divisão (2 primeiros dígitos) do CNAE principal é compatível com a categoria, não há alerta. Se só um CNAE secundário é compatível, ele é o que cobre. Se nenhum é, fica de fora: é outro sinal, ainda com muito ruído.",
   "efeito": "Devolve o CNAE secundário que cobre, ou nada.",
-  "linha": 2655
+  "linha": 2680
  },
  {
   "id": "INX-07",
@@ -2901,7 +2912,7 @@
   "ancora": "if ($p['valor'] < 1_000_000) { continue; }",
   "regra": "Sociedade empresária (natureza 2xxx), contratos do SIGA desde 2021-01-01 (linhas válidas), somados por categoria; vale a categoria com R$ 1 milhão ou mais cujo ramo está só em CNAE secundário. A ficha e a lista usam a mesma regra.",
   "efeito": "Bloco da ficha do painel, lista da página Alertas de contratação e reforço da série; fora do score.",
-  "linha": 2678
+  "linha": 2703
  },
  {
   "id": "INX-08",
@@ -2912,7 +2923,7 @@
   "ancora": "return Interno::emCache('foraramo' .",
   "regra": "Uma consulta aos contratos do SIGA com a Receita e uma a empresa_cnae; ordenada pelo valor; em cache da mesma versão da lista de série.",
   "efeito": "Segunda seção de /painel/inexigibilidade-em-serie (Alertas de contratação).",
-  "linha": 2745
+  "linha": 2770
  },
  {
   "area": "ficha-empresa",
@@ -2923,7 +2934,7 @@
   "ancora": "$despachos = array_values(array_filter($despachos, static fn ($l) => !$mesmo($l)));",
   "regra": "Itens dos contratos do SIGA (R$ 100 mil ou mais por item), despachos e extratos do Diário, nessa ordem; despacho ou extrato do mesmo contrato do SIGA (mesmo processo em dígitos, ou mesmo valor com diferença menor que R$ 1,00 em até 30 dias) é descartado, e o extrato cai quando o despacho tem o mesmo processo.",
   "efeito": "Tabela da ficha do painel e listas da página Alertas de contratação; fora do score.",
-  "linha": 2865
+  "linha": 2890
  },
  {
   "area": "ficha-empresa",
@@ -2934,7 +2945,7 @@
   "ancora": "if ($menor !== null && $menor['preco'] > 0 && $l['preco'] >= 2 * $menor['preco']) {",
   "regra": "Salto: compra de R$ 1 milhão ou mais e 100 unidades ou mais, de fornecedor privado (natureza 2xxx, sem 2011 e 2038), mesma raiz e mesmo item do SIGA (ou mesma unidade no Diário), preço 2 vezes ou mais o menor anterior em até 365 dias, ordenado pelo excesso. Preço igual: 2 raízes privadas e 2 compras com o mesmo preço ao centavo, 100 unidades ou mais, pelo maior valor. Maiores: 30 por unidade no Diário, com a mediana.",
   "efeito": "Aviso e tabela da ficha do painel; seções da página Alertas de contratação; fora do score.",
-  "linha": 2769
+  "linha": 2794
  },
  {
   "area": "ficha-empresa",
@@ -2945,7 +2956,7 @@
   "ancora": "p.n_compras >= 5 AND p.razao >= 3 AND p.excesso >= 1000000 AND p.suspeita_unidade = 0",
   "regra": "Alertas de todas as raízes em cache da mesma edição; mais os itens do SIGA com 5 ou mais compras no ano, preço 3 vezes ou mais a mediana do Estado e excesso de R$ 1 milhão ou mais, sem suspeita de caixa contra unidade (50 maiores excessos).",
   "efeito": "Seção \"preço por unidade\" de /painel/inexigibilidade-em-serie; fora do score.",
-  "linha": 2908
+  "linha": 2933
  },
  {
   "id": "LEI-01",

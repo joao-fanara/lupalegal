@@ -13,11 +13,37 @@ require_once __DIR__ . '/_caminhos.php';
 require_once dirname(__DIR__, 2) . '/BeneficiosFiscais.php';
 $chave = is_string($_GET['chave'] ?? null) ? trim($_GET['chave']) : '';
 $c = null;
-foreach (Empresas::riscosContratosEmCache()['itens'] as $i) {
+$cacheC = Empresas::riscosContratosEmCache();
+foreach ($cacheC['itens'] as $i) {
     if ($chave !== '' && $i['chave'] === $chave) { $c = $i; break; }
 }
 // Só com fator de contexto (valor, peso 0): fora da fila, mas a ficha abre e mostra o valor.
-$c ??= $chave !== '' ? (Empresas::riscosContratosEmCache()['contexto'][$chave] ?? null) : null;
+$c ??= $chave !== '' ? ($cacheC['contexto'][$chave] ?? null) : null;
+// Link antigo (A9): a chave sem '#raiz' pode ser de mais de um fornecedor da mesma ata. Um só: abre; vários: página de escolha, sem abrir nenhum.
+if (!$c && $chave !== '') {
+    $candidatos = array_values(array_filter(array_merge($cacheC['itens'], array_values($cacheC['contexto'])), static fn ($i) => ($i['chave_contrato'] ?? null) === $chave));
+    if (count($candidatos) === 1) { $c = $candidatos[0]; }
+    elseif ($candidatos) {
+        ob_start();
+        ?>
+<section class="painel painel--curto"><h1>Esta chave tem <?= count($candidatos) ?> fornecedores</h1>
+  <p>O endereço usado identifica o contrato sem dizer o fornecedor, e a mesma ata tem mais de um. Escolha a ficha do fornecedor.</p>
+  <table class="tabela"><caption class="oculto-visualmente">Fornecedores desta chave de contrato</caption>
+    <thead><tr><th scope="col">Empresa</th><th scope="col">Raiz do CNPJ</th><th scope="col">Nível</th><th scope="col" class="num">Pontos</th></tr></thead>
+    <tbody>
+<?php foreach ($candidatos as $i): ?>
+      <tr><th scope="row"><a href="/painel/contrato?<?= e(http_build_query(['chave' => (string) $i['chave']])) ?>"><?= e((string) $i['empresa']) ?></a></th>
+        <td><?= e((string) $i['raiz']) ?></td><td><?= e((string) $i['nivel']) ?></td><td class="num"><?= (int) $i['pontos'] ?></td></tr>
+<?php endforeach; ?>
+    </tbody></table>
+  <p><a href="/painel/contratos">← Contratos</a></p></section>
+<?php
+        $conteudo = ob_get_clean();
+        $titulo = 'Escolha o fornecedor';
+        require __DIR__ . '/_layout.php';
+        return;
+    }
+}
 if (!$c) {
     http_response_code(404);
     $mensagem = 'Este contrato não aparece no score por contrato.';
@@ -30,7 +56,7 @@ if (($_GET['resumo'] ?? '') === '1') {   // RF-NAR-3: o resumo de uma página (G
 }
 ob_start();
 $soSiga = ($c['origem'] ?? 'diario') === 'siga';
-$historico = $soSiga ? [] : pn_historico_contrato($chave);
+$historico = $soSiga ? [] : pn_historico_contrato((string) $c['chave']);
 $precoMed = ctype_digit((string) ($c['siga'] ?? '')) ? PrecoMedicamento::doContrato((int) $c['siga']) : [];   // contexto, fora do score
 $calculado = Empresas::riscosContratosEmCache()['calculado'] ?? null;
 // Conformidade do órgão no PNCP (art. 94): indicador do órgão, fora do score. O mais antigo dos registros do mesmo processo.
@@ -39,7 +65,7 @@ $pncp = array_values(array_filter(PncpPublicacao::doProcesso(preg_replace('/\D/'
 $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpPublicacao::TIPO))[0] ?? $pncp[0] ?? null;
 ?>
 <div class="ficha-narrativa">
-<nav class="trilha" aria-label="Voltar"><a href="<?= e(pn_volta_fila('/painel/contratos', (string) $chave)) ?>">← Contratos</a></nav>
+<nav class="trilha" aria-label="Voltar"><a href="<?= e(pn_volta_fila('/painel/contratos', (string) $c['chave'])) ?>">← Contratos</a></nav>
 
 <section class="ficha-etapa ficha-etapa--identidade" aria-labelledby="ficha-etapa-01">
   <div class="ficha-etapa__cabeca">

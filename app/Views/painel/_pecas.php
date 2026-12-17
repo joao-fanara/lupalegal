@@ -81,22 +81,10 @@ if (!function_exists('pn_nivel')) {
         return '<strong>' . $pontos . '<span class="oculto-visualmente"> de 100 pontos</span></strong>';
     }
 
-    /** O histórico de instrumentos do contrato (mais antigo primeiro) com o ato do Diário de cada um. Mesma chave de Empresas::historicoContrato. */
+    /** O histórico de instrumentos do contrato (mais antigo primeiro) com o ato do Diário de cada um. A chave é a do painel (base#raiz): ver Empresas::instrumentosDoContrato (instrumento sem fornecedor identificado fica). */
     function pn_historico_contrato(string $chave): array
     {
-        $p = explode('|', $chave);
-        $base = 'SELECT i.*, a.data_pub, a.entidade_sistema, a.orgao_slug FROM contratacao_instrumento i JOIN atos a ON a.id = i.ato_id WHERE ';
-        if (count($p) === 4) { $linhas = Banco::todos($base . 'i.tipo = ? AND i.numero = ?', [$p[2], $p[3]]); }
-        elseif (preg_match('/^ato:(.+):(\d+)$/D', $p[1] ?? '', $m)) { $linhas = Banco::todos($base . 'i.ato_id = ? AND i.ordem = ?', [$m[1], (int) $m[2]]); }
-        else { return []; }
-        foreach ($linhas as &$l) { $l['entidade_sistema'] ??= isset($l['orgao_slug']) ? Empresas::canonico($l['orgao_slug']) : '?'; }
-        unset($l);
-        foreach (Contratacoes::agruparContratos($linhas, new DateTimeImmutable('today')) as $g) {
-            if ($g['chave'] === $chave) {
-                return array_reverse(array_map(static fn ($h) => ['ato_id' => (string) $h['ato_id'], 'texto' => data_br($h['data_pub']) . ': ' . ($h['instrumento'] ?: 'instrumento sem título')], $g['historico']));
-            }
-        }
-        return [];
+        return array_reverse(array_map(static fn ($h) => ['ato_id' => (string) $h['ato_id'], 'texto' => data_br($h['data_pub']) . ': ' . ($h['instrumento'] ?: 'instrumento sem título')], Empresas::instrumentosDoContrato($chave)));
     }
 
     /** Divide a lista em [visíveis, resto] para o `<details class="mais">`; com $visiveis maior que a lista, o resto é vazio. */

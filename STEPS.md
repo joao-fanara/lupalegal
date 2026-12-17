@@ -466,3 +466,11 @@ A rotina semanal da linha do tempo só substitui o histórico após baixar todos
 Linha do tempo 2026-12 pendente. O catálogo da Receita listou os 30 ZIPs. A primeira tentativa parou na transferência do primeiro lote. A execução seguinte pelo Agendador parou no SSH do exportador. Uma nova tentativa local usa a lista validada de 24.006 CNPJs. O histórico em produção segue na edição carregada anteriormente e o próximo disparo regular está marcado para 20/12 às 3h.
 
 Calibragem de sinais (`regras-fp-22`, 17/12/2026): consorcio nao e rede, eventos climaticos nao e evento, quantidade 1 fora da mediana, SIGA x PNCP com o total e o Diario; falta recalcular os caches em producao.
+
+## Chave de contrato qualificada pela raiz (A9) — 17/12/2026
+
+Feito: em `Empresas::riscosContratos`, todo item (fila, contexto e só-SIGA) ganha `chave` = base#raiz e `chave_contrato` = base (`chaveContratoPainel`, `chaveBaseContrato`, `raizDaChaveContrato`); a revisão é lida pela chave qualificada; o cache de riscos sobe para `chave-contrato-1` e o do mapa para `mapa-2`. `/painel/contrato` busca a chave exata e, para link antigo, a página de escolha quando a base tem mais de um fornecedor. `pn_historico_contrato` e `historicoContrato` usam `Empresas::instrumentosDoContrato` (instrumentos do fornecedor; sem fornecedor identificado fica). Migrador `tools/migrar_chave_contrato.php`. Regra CON-37 nos fluxos, RF-CTR-1, AD-CHV-1, A9 corrigido em `docs/falsos-positivos.md`, manual 1.61.
+
+Provas locais (DOERJ_PORT=3307): ver o relatório do commit; `provar_contratacoes.php` e `provar_painel_http.php` com as provas novas de A9 e do migrador.
+
+Pendente: (1) rodar `php tools/migrar_chave_contrato.php` (plano) e depois `--aplicar` em produção, depois de publicar e de recalcular o cache de contratos; (2) o agrupamento público (`Contratacoes::chaveGrupo`/`agruparContratos`, página `/contratos`) mistura fornecedores da mesma ata, fora do escopo desta mudança; (3) links de `/painel/prazos` e `/painel/consulta-ia` com a chave antiga não têm a página de escolha no pacote de IA (só a ficha do contrato tem).

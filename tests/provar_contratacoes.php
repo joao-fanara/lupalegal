@@ -1655,7 +1655,7 @@ $rcDs = Empresas::riscosContratos($rsDs, $hoje);
 $eDs = array_column($rsDs['itens'], null, 'raiz');
 $cDs = array_column(array_merge($rcDs['itens'], array_values($rcDs['contexto'])), null, 'chave');
 $fDs = static fn(string $raiz): array => array_keys($eDs[$raiz]['fatores'] ?? []);
-$kDs = static fn(int $n, int $i): string => 'siga:75' . sprintf('%06d', $n) . sprintf('%06d', $i) . '2022|' . (75000000 + $n);
+$kDs = static fn(int $n, int $i): string => 'siga:75' . sprintf('%06d', $n) . sprintf('%06d', $i) . '2022|' . (75000000 + $n) . '#' . (75000000 + $n);   // A9: a chave do painel leva '#raiz'
 checa('dispensa em série (a): três Dispensa - Especial seguidas, 6 meses entre elas, mesmo objeto e unidade: marca a empresa; o detalhe cita unidade, n, período e soma',
     [in_array('dispensa_em_serie', $fDs('75000001'), true), $eDs['75000001']['fatores']['dispensa_em_serie'] ?? null],
     [true, '3 dispensas seguidas ("Dispensa - Especial") na UNID DS, do mesmo objeto, de 10/01/2022 a 10/01/2023, somando R$ 3.000.000,00; prazo total acima do da emergência (Lei 8.666, art. 24, IV: 180 dias, vedada a prorrogação; Lei 14.133, art. 75, VIII: 1 ano; 30 dias de tolerância). O SIGA não marca estas como emergenciais']);
@@ -1674,13 +1674,13 @@ checa('dispensa em série (c): ente público (1015), empresa pública (2011) e s
     [$fDs('75000005'), $fDs('75000006'), $fDs('75000007'), array_filter(array_keys($cDs), static fn($k) => preg_match('/\|7500000[567]$/', $k) === 1)], [[], [], [], []]);
 checa('P3 (d): contrato só no SIGA com dispensa em série entra na fila com chave siga:processo|raiz, origem siga, número SIGA, unidade como órgão e 0 instrumentos',
     [array_diff_key($cDs[$kDs(1, 3)] ?? [], ['fatores' => 1, 'descartados' => 1, 'em_duvida' => 1, 'perguntas' => 1])],
-    [['chave' => $kDs(1, 3), 'numero' => 'SIGA 99102', 'tipo' => 'contrato', 'orgao' => 'siga:UNID DS', 'orgao_nome' => 'UNID DS', 'processo' => 'SEI-75000001/000003/2022',
+    [['chave' => $kDs(1, 3), 'chave_contrato' => substr($kDs(1, 3), 0, -9), 'numero' => 'SIGA 99102', 'tipo' => 'contrato', 'orgao' => 'siga:UNID DS', 'orgao_nome' => 'UNID DS', 'processo' => 'SEI-75000001/000003/2022',
       'empresa' => 'DS EMPRESA 1', 'cnpj' => '75000001000100', 'raiz' => '75000001', 'objeto' => $OBJ, 'primeira' => '2023-01-10', 'ultima' => '2023-01-10', 'fim' => null,
       'situacao' => 'sem_prazo', 'instrumentos' => 0, 'siga' => '99102', 'valor' => 1000000.0, 'pontos' => 25, 'nivel' => 'medio', 'origem' => 'siga']]);
 checa('P3 (d): só com contratação direta (Dispensa de Licitação) não entra na fila; a ficha da empresa não muda', array_filter(array_keys($cDs), static fn($k) => str_ends_with($k, '|75000009')), []);
 checa('P3: sancionada na assinatura só no SIGA entra (50, alto, data da contratação) e o emergencial acima do prazo só no SIGA também; sem aditivo, pago nem vigência',
-    [array_keys($cDs['siga:75000011000001' . '2025|75000011']['fatores'] ?? ['x' => 1]), $cDs['siga:750000110000012025|75000011']['pontos'] ?? null, $cDs['siga:750000110000012025|75000011']['nivel'] ?? null,
-     array_keys($cDs['siga:750000120000012026|75000012']['fatores'] ?? ['x' => 1]), $cDs['siga:750000120000012026|75000012']['situacao'] ?? null],
+    [array_keys($cDs['siga:75000011000001' . '2025|75000011#75000011']['fatores'] ?? ['x' => 1]), $cDs['siga:750000110000012025|75000011#75000011']['pontos'] ?? null, $cDs['siga:750000110000012025|75000011#75000011']['nivel'] ?? null,
+     array_keys($cDs['siga:750000120000012026|75000012#75000012']['fatores'] ?? ['x' => 1]), $cDs['siga:750000120000012026|75000012#75000012']['situacao'] ?? null],
     [['sancionada_na_assinatura', 'empresa_medio', 'valor_medio'], 50, 'alto', ['emergencial_irregular'], 'futuro']);
 checa('P3: o contrato só do SIGA conta nos órgãos (chave siga:unidade) e no total avaliado', [$rcDs['por_orgao']['siga:UNID DS']['avaliados'] > 0, $rcDs['por_orgao']['siga:UNID DS']['fator']['dispensa_em_serie'] ?? 0, $rcDs['por_orgao']['siga:UNID DS']['nome']], [true, 1, 'UNID DS']);
 checa('P2: o tipo Lei Fed. 13.979/20 art. 4º é contratação direta (contrato com Diário)', array_keys(array_column($rcDs['itens'], null, 'numero')['DS10/2025']['fatores'] ?? []), ['contratacao_direta', 'valor_medio']);
@@ -1979,7 +1979,7 @@ checa('proposta única (e): pregão homologado em que todo item vencido teve um 
 checa('proposta única (e): com dois participantes em um item não marca; dispensa eletrônica com um participante não marca; contrato sem licitação casada não avalia nenhum dos três',
     [isset($cLg['PU5/2026']), isset($cLg['PU6/2026']), isset($cLg['PU7/2026'])], [false, false, false]);
 checa('proposta única e ligados no contrato só do SIGA: entra pelo sancionada_na_assinatura e leva o proposta_unica da licitação do mesmo processo',
-    [array_keys(array_column(array_merge($rcLg['itens'], array_values($rcLg['contexto'])), null, 'chave')['siga:7600400000012026|76000040']['fatores'] ?? ['x' => 1])], [['sancionada_na_assinatura', 'empresa_medio', 'proposta_unica']]);
+    [array_keys(array_column(array_merge($rcLg['itens'], array_values($rcLg['contexto'])), null, 'chave')['siga:7600400000012026|76000040#76000040']['fatores'] ?? ['x' => 1])], [['sancionada_na_assinatura', 'empresa_medio', 'proposta_unica']]);
 // (g) selo de vínculo: só par em que as duas raízes são do acervo (Diário); 01-02, 03-04 etc. têm raiz que só aparece em siga_participante.
 $svLg = Empresas::raizesComVinculo();
 checa('selo de vínculo: par com raiz só do SIGA não acende; par com as duas no acervo acende', [isset($svLg['76000001']), isset($svLg['76000002']), isset($svLg['76000004']), isset($svLg['76000030']), isset($svLg['76000031'])], [false, false, false, true, true]);
@@ -2553,5 +2553,63 @@ foreach (['contratacao_empresa', 'contratacao_instrumento', 'ato_corpo'] as $tb)
 Banco::pdo()->exec("DELETE FROM atos WHERE id LIKE 'cb-%'");
 Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7200%'");
 Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7200%'");
+// A9 (17/12/2026): ata de registro de preço com três fornecedores no mesmo número e processo: um item por raiz, chave qualificada '#raiz', nada se perde no contexto.
+$procAta = 'SEI-745000/000001/2026';
+foreach ([['a', 'EMPRESA A ATA', '74500001000100'], ['b', 'EMPRESA B ATA', '74500002000100'], ['c', 'EMPRESA C ATA', '74500003000100']] as [$k, $nomeAta, $cnpjAta]) {
+    atoPasta('ata9-' . $k, '2026-05-10'); instr('ata9-' . $k, 'ATA9/2026', $procAta, '2026-05-10', '2026-05-10', '2027-05-10', 'Ata de Registro de Preços nº ATA9/2026');
+    empresa('ata9-' . $k, 'instrumento', $nomeAta, strtolower($nomeAta), $cnpjAta);
+}
+sigaContrato(9501, $procAta, '74500001000100', 100000, 0, 'Dispensa - Especial', 'S');   // A: emergencial (fila)
+sigaContrato(9502, $procAta, '74500002000100', 5000000, 0, 'Pregão Eletrônico', 'N');    // B: só valor (contexto)
+sigaContrato(9503, $procAta, '74500003000100', 5000000, 0, 'Pregão Eletrônico', 'N');    // C: só valor (contexto)
+$ra = Empresas::riscosContratos(Empresas::riscos(), $hoje);
+$todosAta = array_filter(array_merge($ra['itens'], array_values($ra['contexto'])), static fn($i) => ($i['numero'] ?? '') === 'ATA9/2026');
+$qa = static fn(string $raiz): string => Empresas::chaveContratoPainel($todosAta ? reset($todosAta)['chave_contrato'] : '', $raiz);
+checa('A9: a ata de 3 fornecedores gera 3 itens (1 na fila, 2 no contexto), com a mesma chave_contrato e chaves qualificadas distintas',
+    [count($todosAta), count(array_unique(array_column($todosAta, 'chave'))), count(array_unique(array_column($todosAta, 'chave_contrato'))),
+     isset($ra['contexto'][$qa('74500002')]), isset($ra['contexto'][$qa('74500003')]), count(array_filter($ra['itens'], static fn($i) => $i['chave'] === $qa('74500001')))],
+    [3, 3, 1, true, true, 1]);
+checa('A9: a chave termina em #raiz e as funções de chave se completam (base, raiz; chave antiga sem #; corte em 191)',
+    [str_ends_with($qa('74500001'), '#74500001'), Empresas::chaveBaseContrato($qa('74500001')) === reset($todosAta)['chave_contrato'], Empresas::raizDaChaveContrato($qa('74500001')),
+     Empresas::raizDaChaveContrato('a|b|ata|1/2025'), Empresas::chaveBaseContrato('a|b|ata|1/2025'), strlen(Empresas::chaveContratoPainel(str_repeat('x', 300), '12345678')), substr(Empresas::chaveContratoPainel(str_repeat('x', 300), '12345678'), -9)],
+    [true, true, '74500001', null, 'a|b|ata|1/2025', 191, '#12345678']);
+// A revisão de um fornecedor não vale para os outros da mesma ata: B marca o valor médio como falso positivo; C e A seguem iguais.
+Empresas::marcarFalsoPositivo('contrato', $qa('74500002'), 'valor_medio', $motivoOk, 'ana');
+$rb = Empresas::riscosContratos(Empresas::riscos(), $hoje);
+$todosB = array_column(array_merge($rb['itens'], array_values($rb['contexto'])), null, 'chave');
+checa('A9: o falso positivo de B (chave qualificada) aparece só em B; C continua no contexto com o fator e A não ganha descarte',
+    [array_keys($todosB[$qa('74500002')]['descartados']), isset($rb['contexto'][$qa('74500002')]), array_keys($todosB[$qa('74500003')]['fatores']), isset($rb['contexto'][$qa('74500003')]),
+     $todosB[$qa('74500001')]['descartados'], count(array_filter(array_merge($rb['itens'], array_values($rb['contexto'])), static fn($i) => ($i['numero'] ?? '') === 'ATA9/2026'))],
+    [['valor_medio'], false, ['valor_medio'], true, [], 3]);
+$hA = Empresas::historicoContrato($qa('74500001'));
+checa('A9: o histórico do fornecedor A traz só o instrumento dele (3 instrumentos da ata, de raízes diferentes); a chave antiga traz os 3', [count($hA), count(Empresas::historicoContrato(reset($todosAta)['chave_contrato']))], [1, 3]);
+Banco::pdo()->exec("DELETE FROM risco_revisao WHERE chave LIKE '%#7450000%'");
+foreach (['contratacao_empresa', 'contratacao_instrumento', 'ato_corpo'] as $tb) { Banco::pdo()->exec("DELETE FROM $tb WHERE ato_id LIKE 'ata9-%'"); }
+Banco::pdo()->exec("DELETE FROM atos WHERE id LIKE 'ata9-%'");
+Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7450000%'");
+// Migrador das chaves gravadas (tools/migrar_chave_contrato.php): única, ambígua (a ficha antiga abria o primeiro da fila), órfã, chave longa para o feedback; plano não grava; idempotente.
+require_once RAIZ . '/tools/migrar_chave_contrato.php';
+$it = static fn(string $base, string $raiz): array => ['chave' => Empresas::chaveContratoPainel($base, $raiz), 'chave_contrato' => $base, 'raiz' => $raiz];
+$cacheMig = ['itens' => [$it('o|p|ata|1/2026', '74500011'), $it('o|p|ata|2/2026', '74500021'), $it('o|p|ata|2/2026', '74500022')],
+    'contexto' => [$it('o|p|ata|3/2026', '74500031'), $it('o|p|ata|3/2026', '74500032')]];
+$longa = str_repeat('l', 105) . '|p|ata|4/2026';   // base de 118: com '#74500041' passa de 120 (cabe em risco_revisao, não em caminho_feedback)
+$cacheMig['itens'][] = $it($longa, '74500041');
+$insRev = Banco::pdo()->prepare("INSERT INTO risco_revisao (alvo, chave, fator, motivo, autor, criado) VALUES ('contrato', ?, 'valor_medio', 'Motivo fictício de teste da migração.', 'ana', NOW())");
+foreach (['o|p|ata|1/2026', 'o|p|ata|2/2026', 'o|p|ata|3/2026', 'o|p|ata|9/2026', $longa, Empresas::chaveContratoPainel('o|p|ata|1/2026', '74500011')] as $kk) { $insRev->execute([$kk]); }
+$insFb = Banco::pdo()->prepare("INSERT INTO caminho_feedback (caminho, alvo, chave, resposta, acesso_id, criado) VALUES ('teste-mig', 'contrato', ?, 'ajudou', 9, NOW())");
+foreach (['o|p|ata|2/2026', $longa] as $kk) { $insFb->execute([$kk]); }
+$chavesMig = static fn(string $t): array => array_column(Banco::todos("SELECT chave FROM $t WHERE alvo = 'contrato' AND " . ($t === 'caminho_feedback' ? "caminho = 'teste-mig'" : "fator = 'valor_medio'") . ' ORDER BY id'), 'chave');
+$antes = $chavesMig('risco_revisao');
+$plano = migrar_chave_contrato($cacheMig, false);
+checa('migrador: o plano conta 2 únicas (ata 1 e a chave longa na revisão), 3 ambíguas (revisão da ata 2, da ata 3 e feedback da ata 2), 1 órfã e 1 chave longa para o feedback, e não grava',
+    [count($plano['unicas']), count($plano['ambiguas']), count($plano['orfas']), array_column($plano['longas'], 'tabela'), $plano['gravadas'], $chavesMig('risco_revisao') === $antes], [2, 3, 1, ['caminho_feedback'], 0, true]);
+$ap = migrar_chave_contrato($cacheMig, true);
+checa('migrador --aplicar: única vira base#raiz; ambígua vai para o primeiro da fila (74500021) e, sem fila, para o último do contexto (74500032); órfã e a já qualificada ficam; chave longa migra na revisão e fica no feedback',
+    [$chavesMig('risco_revisao'), $chavesMig('caminho_feedback'), $ap['gravadas']],
+    [['o|p|ata|1/2026#74500011', 'o|p|ata|2/2026#74500021', 'o|p|ata|3/2026#74500032', 'o|p|ata|9/2026', $longa . '#74500041', 'o|p|ata|1/2026#74500011'], ['o|p|ata|2/2026#74500021', $longa], 5]);
+$ap2 = migrar_chave_contrato($cacheMig, true);
+checa('migrador: idempotente (segunda execução não grava nada; sobram a órfã e a chave longa do feedback)', [$ap2['gravadas'], count($ap2['orfas']), count($ap2['longas']), count($ap2['unicas']) + count($ap2['ambiguas'])], [0, 1, 1, 0]);
+Banco::pdo()->exec("DELETE FROM risco_revisao WHERE chave LIKE 'o|p|ata|%' OR chave LIKE 'lll%'");
+Banco::pdo()->exec("DELETE FROM caminho_feedback WHERE caminho = 'teste-mig'");
 Banco::pdo()->commit();
 exit($falhas ? 1 : 0);

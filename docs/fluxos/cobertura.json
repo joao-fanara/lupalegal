@@ -49,13 +49,6 @@
     "BEN-01"
    ]
   },
-  "Contratacoes::agruparContratos": {
-   "regras": [
-    "CON-03",
-    "CON-04",
-    "PRZ-02"
-   ]
-  },
   "Contratacoes::processoHtml": {
    "apresentacao": "formata o número do processo e o botão de copiar para a pesquisa do SEI"
   },
@@ -150,6 +143,12 @@
     "INX-02",
     "INX-03",
     "INX-04"
+   ]
+  },
+  "Empresas::instrumentosDoContrato": {
+   "regras": [
+    "CON-03",
+    "CON-37"
    ]
   },
   "Empresas::leituraSancaoAssinatura": {
