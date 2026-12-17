@@ -881,6 +881,32 @@ Implementado em 16/12/2026 (RF-ORG-1 a RF-ORG-5; `app/Leitura.php`, migração 0
 Aceite: SERGB padrão com as quatro famílias; SEGOV e SETRAB sem padrão; a primeira execução registra o número de órgãos em padrão e os
 cortes medidos; nenhuma unidade de ente público como fornecedor entra na conta (fornecedor privado).
 
+### Leitura por evento (docs/indicios/leitura-por-evento.md) — especificada e implementada em 17/12/2026
+
+Medida que a motivou (produção, 17/12/2026): 1.763 contratos do SIGA desde 2021 têm termo de evento no objeto, R$ 1,24 bilhão. Extrair o nome do
+evento do texto não funciona sozinho (uma expressão regular achou nome em 302 dos 1.763; o agrupamento por par de palavras mistura nome de
+evento com vocabulário de contrato). Por isso o evento é uma entrada de catálogo confirmada por pessoa. Terceiro recorte do método, depois da
+empresa e do órgão: a leitura por empresa não vê que outra montadora vendeu o mesmo evento antes, e a por órgão não vê as outras unidades no
+mesmo evento.
+
+| Id | Requisito | Prioridade |
+|---|---|---|
+| RF-EVT-1 | Catálogo `app/dados/eventos.json` (JSON, não YAML: o servidor não tem leitor de YAML, e `docs/` não vai ao servidor) com id, nome, apelidos, organizador com fonte, quem confirmou e quando; validado na prova (`tests/provar_eventos.php`, no CI): ids únicos, apelido não vazio, apelido que não casa com o vocabulário genérico (`app/dados/eventos-vocabulario.txt`) | P1 |
+| RF-EVT-2 | Casamento de contrato com evento pelo objeto normalizado (minúsculas, sem acento, "x + y" vira "xy", o que não é letra nem dígito vira espaço), com fronteira de palavra ("riw" não casa "triwall"); edição = ano da contratação; cancelados fora (`Empresas::sigaValido`); ente público e estatal mostrados, mas fora dos sinais (`Leitura::raizesPrivadas(true)`) | P1 |
+| RF-EVT-3 | Os cinco sinais por edição (compra dispersa, modalidade, preço, fornecedores, exclusividade), cada um com fato, raridade, explicação legítima, documento que decide e família; corte dos 10% entre as edições do catálogo, que só vale com 30 edições ou mais (antes disso tudo é anotação, com a explicação); preço unitário só quando o objeto traz a quantidade (m², cotas, inscrições), sem deduzir área; padrão = pistas de 3 ou mais famílias na mesma edição; vigente = a edição mais recente, encerrado = edição anterior | P1 |
+| RF-EVT-4 | Página do evento `/painel/evento/<id>` (grau, uma tabela por edição, achados nas quatro partes, documentos a pedir, minuta de LAI por unidade), lista "Eventos" nos alertas (vigentes e encerrados separados, vazios com o porquê), "Contratos em eventos do catálogo" na ficha da empresa e na página do órgão (só quando há), bloco "Eventos" no relatório semanal | P1 |
+| RF-EVT-5 | Candidatos a evento no relatório semanal (par de palavras raro no SIGA, em contratos de evento ou patrocínio de 2 ou mais unidades em 18 meses, fora do vocabulário genérico em arquivo versionado), sem gravar nada no catálogo | P1 |
+| RF-EVT-6 | Dossiês no painel (`/painel/dossies`, `/painel/dossies/<slug>`), lidos de um diretório do servidor fora do git (`dossies_dir` na config; padrão `$HOME/doerj-var/dossies`), com a data do dossiê e o aviso de texto revisado por pessoa, não achado automático; links do dossiê para empresa (`raiz NNNNNNNN`), órgão e evento | P1 |
+| RF-EVT-7 | Histórico `evento_historico` (como `orgao_historico`), por evento e edição, com padrão desde e até; sem ele, o semanal lista os eventos em padrão no dia, sem dizer quando viraram | P2 |
+| RF-EVT-8 | IA redatora e contraditora da seção 5 do método aplicadas ao evento, depois de validadas em amostra | P2 |
+
+Implementado em 17/12/2026 (RF-EVT-1 a RF-EVT-6; `app/Eventos.php`, `app/Dossies.php`, `app/Views/painel/evento.php` e `dossies.php`, sem migração);
+RF-EVT-7 e RF-EVT-8 seguem pendentes.
+
+Aceite (provas em `tests/provar_eventos.php` e `tests/provar_painel_http.php`): evento com 8 unidades, inexigibilidade, preço por m² dobrado e troca
+de fornecedor vira padrão; evento com 2 unidades em pregão não vira; o apelido de um evento não casa o objeto de outro nem "triwall"; contrato
+cancelado não entra; com menos de 30 edições tudo fica anotação, com a explicação; slug de dossiê inválido dá 404 e diretório ausente não quebra.
+
 ## Atualização semanal dos benefícios — 16/12/2026
 
 RF-BEN-8 (P1, implementado). As duas fontes têm execução semanal e mantêm a base anterior se a coleta falha ou perde mais de 10% das chaves ativas. A SEFAZ depende de sessão Windows ativa para iniciar o navegador.

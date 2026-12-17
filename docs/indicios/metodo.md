@@ -218,3 +218,11 @@ O que muda para o órgão: as explicações legítimas são de natureza diferent
 órgão-meio que compra para outros, como centrais de compra; programa de governo com fornecedor único por lei) e o documento que
 decide é do órgão (plano anual de contratações, regimento e finalidade legal, ato que delega a compra). A IA redatora e a
 contraditora (seção 5) valem igual, com os achados do órgão e os casos dos fornecedores dele.
+
+## 9. Leitura por evento (17/12/2026)
+
+Terceiro recorte, para o que nem a empresa nem o órgão enxergam: várias unidades comprando o mesmo evento, de montadoras que se sucedem, a preço
+que muda de uma edição para outra. O evento é uma entrada de catálogo confirmada por pessoa (`app/dados/eventos.json`); a edição é o ano da
+contratação; cinco sinais (compra dispersa, modalidade, preço, fornecedores, exclusividade) com o corte dos 10% só quando o catálogo tem 30
+edições ou mais (antes, tudo é anotação); padrão = pistas de 3 ou mais famílias na mesma edição. Especificação e medidas em
+[leitura-por-evento.md](leitura-por-evento.md); requisitos RF-EVT-1 a RF-EVT-8 e AD-EVT-1 em REQUIREMENTS.md e ARCHITECTURE.md.

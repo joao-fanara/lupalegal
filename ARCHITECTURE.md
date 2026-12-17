@@ -623,6 +623,25 @@ regras, para o relatório mostrar quando um corte mudou. Tabela própria de hist
 órgão já existe (`/painel/orgao`) e recebe a seção; não há página nova.
 Implementação (16/12/2026): `Leitura::orgaoFonte` lê uma vez o `siga_contrato` (sigla = `SUBSTRING_INDEX(unidade, ' - ', 1)`; só fornecedor privado, por `Leitura::raizesPrivadas`, a mesma regra da empresa) e agrega por unidade, fornecedor, dia, modalidade e categoria; fica em `Interno::emCache('orgaos-linhas-<versão>')`. `Leitura::orgaoAvaliar` é pura e avalia uma data (janela de 24 meses, universo de R$ 10 milhões, sinais, cortes dos 10% por `corteTop`, achados). `orgaoBase` guarda a avaliação de hoje em cache e é recalculada por `orgaoDiario` depois dos padrões de empresa. `orgaoReconstruir` avalia cada fim de trimestre desde 03/2021 com os fornecedores que já eram padrão naquela data (`caso_historico.padrao_desde`). `orgao_historico` guarda grau, famílias, `padrao_desde`, `familias_desde` (JSON), `versao_regras` e `cortes` (JSON). `tools/leitura_casos.php` roda o órgão em processo próprio (`--orgao-diario`, `--orgao-reconstruir`), por causa dos 120 s de CPU; `tools/aquecer_alertas.php orgaos` aquece a fonte e a base. O vínculo das apurações do mês com a unidade é só o nome do órgão que publicou a matéria no Diário, casado pela sigla do SIGA (`Empresas::siglasSiga`); sindicâncias e decisões do TCE-RJ ficam de fora e o relatório mensal registra a limitação.
 
+AD-EVT-1 — a leitura por evento é uma terceira passada, em classe própria (`Eventos`), com a mesma estrutura da leitura por órgão: fonte em cache
+(`Interno::emCache`, uma leitura do `siga_contrato`), avaliação pura e testável, aquecimento no cron (`aquecer_alertas.php eventos`; os candidatos
+semanais em `eventos-candidatos`, na segunda-feira), cabendo nos 120 s de CPU do servidor (são algumas centenas de contratos por evento).
+- **Catálogo confirmado por pessoa, não agrupamento automático.** O agrupamento automático foi medido e mistura vocabulário de contrato com nome
+  de evento; o custo de uma confirmação por evento é baixo, e um agrupamento errado gera achado falso. A máquina só propõe candidatos no relatório
+  semanal; nada é gravado.
+- **O catálogo vive no repositório, em `app/dados/eventos.json`** (como o `manual-painel.html` e os dados do archify), e não no banco nem em
+  `docs/`: a mudança fica revisada, versionada e auditável, e o servidor lê o arquivo publicado com o código (`docs/` não é publicado). JSON, e
+  não o YAML da especificação, porque o PHP do servidor não tem leitor de YAML e o formato é simples. A versão do cache inclui o catálogo e o vocabulário.
+- **Sem tabela de histórico no P1** (RF-EVT-7, P2): vigente é padrão na edição mais recente, encerrado é padrão numa edição anterior que a mais
+  recente não repete, ambos calculados a cada leitura.
+- **Dossiês fora do git.** Os estudos de caso nominais não vão ao repositório público: são lidos de um diretório do servidor fora da árvore do
+  código (`dossies_dir`; padrão `$HOME/doerj-var/dossies`), um arquivo `.md` por dossiê, slug = nome do arquivo validado (`^[a-z0-9-]+$`), nenhum
+  caminho vem do usuário. O Markdown é convertido por `Dossies::markdown`, um conversor PHP mínimo (o do manual do painel é Python e roda na
+  geração do HTML, não no servidor); HTML do texto é escapado e só entram links do painel e http(s). Sem editor no painel.
+Implementação (17/12/2026): `Eventos::fonte` (apelido com fronteira de palavra no objeto normalizado, quantidade só quando o objeto a traz),
+`Eventos::avaliar` (pura), `Eventos::base`/`caso`/`lista`/`doFornecedor`/`doOrgao`/`semanal`/`candidatos`; rotas `/painel/evento/<id>`,
+`/painel/dossies` e `/painel/dossies/<slug>`.
+
 ## Atualização semanal dos benefícios — 16/12/2026
 
 AD-BEN-8 (P1, implementado). A CODIN roda aos domingos às 6h10 no servidor. A SEFAZ roda às 6h40 no Agendador do Windows, envia o JSON por SSH e usa o mesmo bloqueio no servidor. A validação consolida repetições idênticas e rejeita conflitos de chave. O fluxo diário da coleta do Diário ficou independente.

@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.58**, de 17/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.59**, de 17/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -270,6 +270,8 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Benefícios fiscais e incentivos | `/painel/beneficios` | Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. Sem sessão, não abre (Capítulo 28) |
 | Tomada de contas | `/painel/tomada-de-contas` | O que o Diário publicou sobre tomadas de contas (instauração, especial, comissão, revogação, avisos), com classificação automática, trecho da menção e link para a publicação |
 | Alertas de contratação | `/painel/inexigibilidade-em-serie` | Listas de contexto, fora do score: quais empresas várias unidades contrataram por inexigibilidade em até 180 dias, somando R$ 5 milhões ou mais, e quais têm R$ 1 milhão ou mais em contratos de uma atividade que só consta entre os CNAEs secundários, além do preço por unidade (Capítulo 29) |
+| Evento | `/painel/evento/{id}` | Como foi cada edição de um evento do catálogo: quantas unidades compraram, por qual modalidade, a que preço unitário e de quais fornecedores, com os documentos a pedir (Capítulo 30.7) |
+| Dossiês | `/painel/dossies` e `/painel/dossies/{slug}` | Os estudos de caso escritos e revisados por pessoa, guardados no servidor fora do repositório, com a data dos dados (Capítulo 30.8) |
 | Relatórios | `/painel/relatorios` | Os relatórios semanal e mensal do método de leitura de casos, um por período, com o JSON de cada um; a ficha da empresa traz a "Leitura do caso" e a página de Alertas de contratação lista os casos com padrão (Capítulo 30) |
 | Consulta à IA | `/painel/consulta-ia` | O pacote de evidência pseudonimizado para pedir apoio a uma ferramenta de IA (Capítulo 16) |
 | Como funciona | `/painel/como-funciona` | Os pesos, os cortes de risco e o glossário, lidos do próprio código |
@@ -278,7 +280,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Busca | `/painel/busca` | Não é tela: decide se o termo digitado na Visão geral é CNPJ, número de processo ou nome e leva à busca de Empresas. O termo não vai para o log de páginas vistas |
 | Tema | `/painel/tema` | Não é tela: o link "Usar tema claro" ou "Usar tema escuro" do cabeçalho grava a escolha num cookie do painel e volta à página em que a pessoa estava. O escuro é o padrão; a impressão sai em branco nos dois |
 
-**Menu.** As telas se agrupam em quatro blocos, na ordem da triagem: **Triagem** (Visão geral, Empresas, Contratos), **Cruzamentos** (Fluxos, Sanções, Benefícios fiscais, Prazos críticos, Tomada de contas, Alertas de contratação, PNCP), **Recortes** (Órgãos, Mapa) e **Ajuda** (Como funciona, Manual, Auditoria). Em telas estreitas, o menu vira um botão "Menu" com os mesmos grupos; o grupo não muda a pergunta de cada tela. Na barra larga, os espaços se ajustam e, quando o conjunto não cabe, os itens de cada grupo quebram em linhas, sem esconder destinos nem criar rolagem horizontal.
+**Menu.** As telas se agrupam em quatro blocos, na ordem da triagem: **Triagem** (Visão geral, Empresas, Contratos), **Cruzamentos** (Fluxos, Sanções, Benefícios fiscais, Prazos críticos, Tomada de contas, Alertas de contratação, PNCP), **Recortes** (Órgãos, Mapa, Dossiês) e **Ajuda** (Como funciona, Manual, Auditoria). Em telas estreitas, o menu vira um botão "Menu" com os mesmos grupos; o grupo não muda a pergunta de cada tela. Na barra larga, os espaços se ajustam e, quando o conjunto não cabe, os itens de cada grupo quebram em linhas, sem esconder destinos nem criar rolagem horizontal.
 
 O manual vive no repositório (`docs/manual-painel.md`) e a tela "Manual" o mostra. Um teste automático falha quando o painel ganha uma tela ou um fator que o manual não cita, e as regras do projeto mandam atualizá-lo junto com qualquer mudança no painel.
 
@@ -3319,6 +3321,9 @@ Um benefício fiscal pode ser normal e legítimo: a empresa investe, gera empreg
 | Palavra | O que quer dizer |
 | --- | --- |
 | Benefício fiscal | Redução ou eliminação de um tributo prevista em lei ou norma |
+| Dossiê | Estudo de caso escrito e revisado por pessoa, guardado no servidor fora do repositório; não é achado automático | 30.8 |
+| Edição (de evento) | O ano em que o contrato do evento foi assinado; a leitura por evento compara as edições | 30.7 |
+| Evento (do catálogo) | Entrada confirmada por pessoa, com nome e apelidos, em que os contratos que o citam são lidos em conjunto | 30.7 |
 | Incentivo fiscal | Tratamento tributário especial que pode vir com contrapartidas, como investimento e geração de empregos |
 | Isenção | O tributo deixa de ser cobrado sobre aquela operação ou aquele contribuinte |
 | Diferimento | O tributo é cobrado depois, em outro momento da cadeia |
@@ -3582,6 +3587,40 @@ Pense num bairro em vez de uma casa. A leitura do caso olha cada fornecedor, com
 **Regras exatas (RF-ORG-1 a RF-ORG-5, AD-ORG-1; `docs/indicios/metodo.md`, seção 8; `Leitura::orgaoAvaliar`).** Só entram contratos do SIGA com fornecedor privado, a mesma regra da leitura por empresa (fora o ente público, o estatal e o serviço regulado), na janela de 24 meses móveis até a data do cálculo. Uma unidade é **pista** em concentração, contratação direta e fornecedores em padrão quando o sinal dela está entre os 10% mais altos do universo (o corte é o valor da unidade na posição de 10% do universo, arredondado para cima; quem tem zero nunca é pista); na série de inexigibilidade, quando há fornecedor com 3 ou mais contratos em 365 dias e o número está entre os 10% mais altos; finalidade é pista quando a regra própria vale. As famílias são concentração, modalidade (contratação direta ou série), fornecedores e finalidade, e **padrão são pistas de 3 ou mais famílias**. A raridade é mostrada como "N de M unidades (X%)": quantas unidades do universo têm pista naquele sinal. O fornecedor em padrão vale pela data em que o caso dele virou padrão (`caso_historico`). Cada achado traz o roteiro do método (central de compras ou órgão-meio; unidade pequena com um único serviço essencial; programa de governo com fornecedor definido em lei ou convênio; documentos: plano anual de contratações, regimento e finalidade legal, ato de delegação da compra e processos SEI dos maiores contratos), e o vocabulário proibido do método é varrido por teste.
 
 **Histórico e relatórios.** A tabela `orgao_historico` (migração 069) guarda, por unidade, o grau, as famílias com pista, a data em que virou padrão, a primeira data de cada família, a versão das regras e os cortes medidos na última execução. A reconstrução (`tools/leitura_casos.php --reconstruir`, que faz empresa e depois órgão) avalia a janela no fim de cada trimestre desde março de 2021, com os fornecedores que já eram padrão naquela data; o "padrão desde" da unidade é o primeiro trimestre em padrão, e depois disso o cron diário (`--diario`) atualiza a última data sem mudar a primeira. A leitura por órgão roda em processo próprio, depois da leitura por empresa, por causa do limite de 120 segundos de CPU; a fonte (uma leitura do `siga_contrato`) fica em cache e é aquecida por `tools/aquecer_alertas.php orgaos`. O relatório semanal ganhou a seção **Órgãos** (quem virou padrão na semana, quem ganhou uma família e a medida da execução: universo, cortes e quantos em padrão); o mensal, a seção **Órgãos: apurações contra a data do padrão**, com as tomadas de contas especiais e instaurações publicadas no Diário. **Limitação:** o vínculo da apuração com a unidade é o nome do órgão que publicou a matéria, casado com a sigla do SIGA pelo nome por extenso, e pode não ser a unidade apurada; sindicâncias e decisões do TCE-RJ não têm vínculo por unidade nos dados e ficam de fora. Medida em produção: ainda não feita na data deste texto; a primeira execução registra o número de órgãos em padrão e os cortes no relatório semanal, e a medida de 15/12/2026 (85 unidades; SERGB e DRM com as quatro famílias) está em `metodo.md`.
+
+### 30.7 Leitura por evento
+
+#### Em palavras simples: a leitura do evento
+
+Pense numa feira do bairro que acontece todo ano. Num ano, uma barraca compra o espaço; no ano seguinte, oito barracas compram o mesmo espaço, do mesmo vendedor, sem concorrência, e o metro quadrado custa o dobro. A leitura da empresa olha só o vendedor e a leitura do órgão olha só uma barraca: nenhuma das duas vê a feira inteira. A **leitura do evento** junta todos os contratos que citam o mesmo evento e compara **ano a ano**, como quem folheia o álbum da feira.
+
+Um detalhe importante: **quem diz qual é o evento é uma pessoa**. O sistema só propõe nomes (os "candidatos", no relatório semanal); o catálogo de eventos é confirmado à mão, porque agrupar errado, por exemplo juntar dois festivais diferentes, criaria um achado falso.
+
+*Os nomes e números abaixo são fictícios.* Na edição de 2025 do Evento Aurora, oito unidades do Estado compraram espaço, todas por inexigibilidade, a R$ 2.000 por m², contra R$ 1.000 em 2024, e o fornecedor mudou. Quatro famílias com pista na mesma edição são um **padrão do evento**; o resultado não é uma conclusão, é a lista de documentos a pedir: a carta de exclusividade de cada fornecedor, a tabela de preços do organizador para expositores privados e o ato que coordenou a presença conjunta.
+
+![Cinco sinais numa edição de um evento do catálogo; pistas de três famílias viram um padrão e geram a lista de documentos a pedir](/assets/manual/cap30-leitura-de-evento.svg)
+
+| Palavra | O que quer dizer |
+| --- | --- |
+| Evento | Uma entrada do catálogo (`app/dados/eventos.json`), confirmada por pessoa, com nome, apelidos, organizador (só com fonte), quem confirmou e quando |
+| Apelido | Um nome pelo qual o evento aparece no objeto do contrato. Casa por palavra inteira, sem acento e sem diferença de maiúscula: "RIW" casa "espaço na RIW" e não casa "triwall" |
+| Edição | O ano em que o contrato foi assinado (ano da contratação). A página mostra as datas |
+| Compra dispersa | Quantas unidades compraram o mesmo evento na mesma edição |
+| Modalidade | Parte do valor da edição em dispensa ou inexigibilidade |
+| Preço | Preço unitário (por m², cota ou inscrição), só quando o objeto do contrato traz a quantidade. O sistema nunca deduz a área a partir do preço |
+| Fornecedores | Parte do valor da edição paga a fornecedores que a leitura por empresa já classifica como padrão |
+| Exclusividade | Mais de um fornecedor vendendo espaço ou cota na mesma edição, ou troca de fornecedor entre edições seguidas |
+| Padrão vigente e encerrado | Vigente: a edição mais recente tem pistas de três famílias. Encerrado: uma edição anterior teve, e a mais recente já não repete |
+
+**Roteiro em 4 passos.** (1) Em **Alertas de contratação**, abra **Eventos**: vigentes, encerrados e o catálogo. (2) Na página do evento, leia cada edição: a tabela de contratos (unidade, fornecedor, data, modalidade, valor, quantidade e preço unitário) e os achados com o fato, a raridade, a explicação inocente mais provável e o documento que decide. (3) Confira os **documentos a pedir** e a minuta de LAI de cada unidade. (4) Na ficha da empresa e na página do órgão, a seção **Contratos em eventos do catálogo** leva de volta ao evento.
+
+**Regras exatas (RF-EVT-1 a RF-EVT-6, AD-EVT-1; `docs/indicios/leitura-por-evento.md`; `app/Eventos.php`).** O contrato entra quando o objeto normalizado (minúsculas, sem acento, "x + y" vira "xy", o resto vira espaço) contém um apelido como palavra inteira; contratos cancelados ficam fora; ente público e estatal aparecem na tabela, mas não entram nos sinais (mesma regra de universo da leitura por órgão). O corte das 10% de edições mais altas, para compra dispersa, modalidade e fornecedores, só vale quando o catálogo tem 30 edições ou mais com fornecedor privado; abaixo disso (6 edições no catálogo em 17/12/2026, do Rio Innovation Week) todo achado é **anotação**, e a página diz o porquê, com o número. Preço: pista com variação de 50% ou mais do preço unitário entre edições seguidas, ou diferença de 20% ou mais entre unidades na mesma edição. Exclusividade: pista com mais de um fornecedor na edição ou nenhum fornecedor em comum com a edição anterior. Padrão: pistas de três ou mais famílias na mesma edição. Não há histórico por evento nesta versão (RF-EVT-7): o relatório semanal lista os eventos em padrão no dia.
+
+**Candidatos a evento (RF-EVT-5).** O relatório semanal traz o par de palavras que aparece em 40 contratos ou menos no SIGA inteiro, em contratos de evento ou patrocínio de duas ou mais unidades nos últimos 18 meses, fora do vocabulário genérico de contrato (`app/dados/eventos-vocabulario.txt`: "sob demanda", "registro de preços", "pregão eletrônico"...). Nada é gravado: quem confirma acrescenta o evento ao catálogo num commit; quem descarta acrescenta o termo ao vocabulário.
+
+### 30.8 Dossiês
+
+Os **dossiês** (`/painel/dossies` e `/painel/dossies/{slug}`) são estudos de caso escritos e revisados por pessoa, guardados no servidor **fora do repositório público** (diretório configurado em `dossies_dir`; um arquivo `.md` por dossiê). **Não são achado automático**: o topo de cada página diz isso e mostra a data dos dados em que o texto se apoia (a linha "Dados de produção ... em dd/mm/aaaa" do próprio dossiê, ou, sem ela, a data do arquivo). Os trechos "raiz NNNNNNNN" viram link para a ficha da empresa, e os links do texto para órgão e evento levam às páginas do painel. Sem diretório ou sem arquivos, a página diz que não há dossiê, sem erro.
 
 ## Apêndice A. Tabela-resumo dos pesos
 

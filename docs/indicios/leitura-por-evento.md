@@ -1,13 +1,8 @@
 # Leitura por evento (especificada em 17/12/2026)
 
-Terceiro recorte do método (`metodo.md`), depois da empresa e do órgão. Nasceu de um estudo de caso sobre o Rio Innovation Week
-(estudo guardado fora do repositório público). Em 2025, oito unidades compraram espaço no mesmo evento, cada uma com a sua inexigibilidade, da mesma
-montadora e ao mesmo preço por m². Esse preço dobrou entre 2022 e 2024. Nenhum dos dois recortes vê isso:
-- a leitura por empresa vê a série de inexigibilidades da montadora atual, mas não que outra montadora vendeu o mesmo evento antes;
-- a leitura por órgão vê uma unidade gastando com eventos, mas não as outras sete no mesmo evento.
-
-Os requisitos e a decisão de arquitetura abaixo entram em `REQUIREMENTS.md` e `ARCHITECTURE.md` quando o trabalho em curso nesses
-arquivos fechar. Até lá, este arquivo é a fonte.
+Terceiro recorte do método (`metodo.md`, seção 9), depois da empresa e do órgão. Os requisitos (RF-EVT-1 a RF-EVT-8) estão em
+[REQUIREMENTS.md](../../REQUIREMENTS.md), a decisão de arquitetura (AD-EVT-1) em [ARCHITECTURE.md](../../ARCHITECTURE.md) e a entrega em
+[STEPS.md](../../STEPS.md). Este arquivo guarda o que não mora lá: o que foi medido antes de especificar, a unidade de análise e a tabela de sinais.
 
 ## O que foi medido antes de especificar (produção, 17/12/2026)
 
@@ -23,17 +18,18 @@ arquivos fechar. Até lá, este arquivo é a fonte.
 
 ## Unidade de análise
 
-**Evento** é uma entrada do catálogo `docs/indicios/eventos.yml`:
+**Evento** é uma entrada do catálogo `app/dados/eventos.json` (JSON, publicado com o código: o servidor não lê `docs/` nem tem leitor de YAML):
 
-```yaml
-- id: rio-innovation-week
-  nome: Rio Innovation Week
-  apelidos: ["rio innovation week", "riw"]   # casam no objeto normalizado (sem acento, minúsculo, "rio + agro" -> "rioagro")
-  organizador: null                          # preencher só com fonte (site oficial, contrato, carta de exclusividade)
-  fonte_organizador: null
-  confirmado_por: <quem confirmou>
-  confirmado_em: 2026-12-17
+```json
+{ "id": "rio-innovation-week", "nome": "Rio Innovation Week",
+  "apelidos": ["rio innovation week", "riw"],
+  "organizador": null, "fonte_organizador": null,
+  "confirmado_por": "revisão de estudo de caso", "confirmado_em": "2026-12-17" }
 ```
+
+Os apelidos casam no objeto normalizado (minúsculas, sem acento, "x + y" vira "xy", o que não é letra nem dígito vira espaço) **com fronteira de
+palavra**: "riw" casa "Espaço na RIW 2025" e não casa "triwall". O organizador só se preenche com fonte (site oficial, contrato, carta de
+exclusividade). `confirmado_por` nunca leva nome de pessoa (o repositório é público).
 
 **Edição** é o ano civil da contratação (`data_contratacao`). Contratos de dezembro para evento de janeiro ficam na edição do ano da
 contratação: a regra é simples, e a página mostra as datas.
@@ -48,11 +44,11 @@ Toda semana, o cron lista **candidatos a evento** no relatório semanal, sem gra
 - um par de palavras do objeto, normalizado, que seja raro no SIGA inteiro (aparece em 40 contratos ou menos, de qualquer tipo);
 - que apareça em contratos de categoria evento ou patrocínio (`Empresas::categoriaRamoObjeto`) de 2 ou mais unidades, num intervalo
   de 18 meses;
-- e que não esteja na lista de vocabulário de contrato (`eventos-vocabulario.txt`, que nasce com os termos genéricos medidos acima e
+- e que não esteja na lista de vocabulário de contrato (`app/dados/eventos-vocabulario.txt`, que nasce com os termos genéricos medidos acima e
   cresce quando alguém descarta um candidato).
 
 Para cada candidato, o relatório mostra o termo, as unidades, os fornecedores, o valor e três objetos de exemplo. Quem confirma
-copia o candidato para o `eventos.yml` ou acrescenta o termo ao vocabulário. A confirmação é só um commit no repositório; não há tela
+copia o candidato para o `eventos.json` ou acrescenta o termo ao vocabulário. A confirmação é só um commit no repositório; não há tela
 de edição.
 
 ## Sinais por edição
@@ -87,37 +83,6 @@ estimativa. Na leitura, ela não entra.
    data de cada dossiê. Os links do dossiê para empresa, órgão e evento levam às páginas do painel.
 
 Tudo em HTML do servidor, acessível e sem JS obrigatório, como o resto do painel.
-
-## Requisitos (a entrar em REQUIREMENTS.md)
-
-| Id | Requisito | Prioridade |
-|---|---|---|
-| RF-EVT-1 | Catálogo `docs/indicios/eventos.yml` com id, nome, apelidos, organizador com fonte, quem confirmou e quando; validado no CI (ids únicos, apelido não vazio, apelido que não casa com o vocabulário genérico) | P1 |
-| RF-EVT-2 | Casamento de contrato com evento pelo objeto normalizado; edição = ano da contratação; cancelados fora; ente público e estatal mostrados, mas fora dos sinais | P1 |
-| RF-EVT-3 | Os cinco sinais da tabela, com corte dos 10% entre edições (anotação enquanto houver menos de 30 edições), achados nas quatro partes e padrão com 3 ou mais famílias, vigente ou encerrado | P1 |
-| RF-EVT-4 | Página do evento, lista nos alertas, ligação na ficha e no órgão, bloco no relatório semanal | P1 |
-| RF-EVT-5 | Candidatos semanais no relatório, com o vocabulário genérico em arquivo versionado | P1 |
-| RF-EVT-6 | Página de dossiês no painel, a partir dos dossiês guardados no servidor fora do git, com data e o aviso de texto revisado por pessoa | P1 |
-| RF-EVT-7 | Histórico `evento_historico` (como `orgao_historico`), por evento e edição, com padrão desde e até | P2 |
-| RF-EVT-8 | IA redatora e contraditora da seção 5 do método aplicadas ao evento, depois de validadas em amostra | P2 |
-
-Aceite do P1 (prova com fixture no banco de teste):
-- evento com 8 unidades, inexigibilidade, preço por m² dobrado entre edições e troca de fornecedor vira padrão;
-- evento com 2 unidades em pregão não vira;
-- apelido de um evento não casa com o objeto de outro;
-- contrato cancelado não entra;
-- com menos de 30 edições, tudo fica como anotação, com a explicação.
-
-## Decisão de arquitetura (a entrar em ARCHITECTURE.md como AD-EVT-1)
-
-- **Catálogo confirmado por pessoa, não agrupamento automático.** O agrupamento automático foi medido e mistura vocabulário de
-  contrato com nome de evento. O custo de uma confirmação por evento é baixo, e um agrupamento errado gera achado falso.
-- **Mesma estrutura da leitura por órgão:** fonte em cache (`Interno::emCache`), avaliação pura e testável, histórico em tabela
-  própria, aquecimento no cron (`aquecer_alertas.php eventos`). Tem de caber nos 120 s de CPU do servidor: são algumas centenas de
-  contratos por evento, bem menos que o órgão.
-- **O catálogo vive no repositório** (como `catalogo.yml` e `regras.json`), e não no banco: a mudança fica revisada, versionada e
-  auditável. O servidor lê o arquivo publicado com o código.
-- **Dossiês renderizados do Markdown do repositório**, com o mesmo conversor já usado no manual do painel, sem editor no painel.
 
 ## Fora do escopo
 
