@@ -139,7 +139,7 @@ if (in_array($p, ['pessoal', 'riscos', 'contratos-risco', 'falsos-positivos', 'c
                         Empresas::marcarFalsoPositivo((string) ($_POST['alvo'] ?? ''), (string) ($_POST['chave'] ?? ''), (string) ($_POST['fator'] ?? ''),
                             (string) ($_POST['motivo'] ?? ''), $quem ?: 'local', (string) ($_POST['amostra'] ?? ''));
                     } elseif (($_POST['acao'] ?? '') === 'conferencia') {
-                        // Confirmado ou inconclusivo (071): o fator continua no score. A amostra vem do ?amostra= da página de origem.
+                        // Confirmado ou inconclusivo (072): o fator continua no score. A amostra vem do ?amostra= da página de origem.
                         Empresas::marcarConferencia((string) ($_POST['alvo'] ?? ''), (string) ($_POST['chave'] ?? ''), (string) ($_POST['fator'] ?? ''),
                             (string) ($_POST['resultado'] ?? ''), (string) ($_POST['motivo'] ?? ''), $quem ?: 'local', (string) ($_POST['amostra'] ?? ''));
                     } elseif (($_POST['acao'] ?? '') === 'duvida') {

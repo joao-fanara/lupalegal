@@ -1,5 +1,25 @@
 # Registro de mudanças
 
+## Publicação do RF-CGE-4 e do RF-CGE-5 em produção — 17/12/2026, 17:30
+
+**Publicado.** Merge de três vias por arquivo (base 2c85be0, produção, main 6097282), porque a produção não bate com
+nenhum commit: preservados o CNPJ alfanumérico, a chave do contrato qualificada pela raiz (A9, `chave-contrato-1`), a
+leitura por evento e as diferenças do cron. Manual e auditoria foram enviados inteiros do main (produção estava no manual 1.52).
+
+- **"Conferido" de produção substituído** (decisão do usuário, 17/12): a produção tinha, desde 15/12 e fora do repositório,
+  a decisão `conferido` (`marcarConferido`, `revogarConferido`, ações `conferido`/`revogar_conferido`). Foi trocada por
+  confirmado/inconclusivo do RF-CGE-4. `risco_revisao` estava vazia (0 linhas): nenhum registro perdido.
+- **Backup:** `~/doerj-antes-cge45-20261217-1730.tgz` (25 arquivos) e `~/backup-risco-revisao-antes-072.sql`.
+- **Migrações 072 e 073 aplicadas**; colunas `regra_versao` e `amostra` e tabelas `siga_contrato_visto` e `siga_boletim` conferidas.
+- **Semeadura do boletim:** 128.357 contratos marcados como anteriores ao boletim (`primeira_carga` nula), com a carga de
+  17/12. O boletim de 17/12 foi gravado como "nenhum contrato novo". O primeiro boletim com contratos é o da carga de 18/12
+  (cron das 9h15, passo `boletim_siga.php` no fim de `doerj_cron.py`).
+- **Conferido no ar:** `php -l` e `py_compile` no servidor; lupalegal.rio e doerj.rio 200; `/painel/boletim` 403 sem sessão;
+  `/interno/?p=precisao` 401 sem login; score servido do cache sem mudança (3.041 empresas, topo 87/72/70); sorteio com a
+  mesma semente repete a lista (população de 721 no fator `valor_medio`); precisão sem linhas, como esperado.
+- **Falta:** abrir `/interno/?p=precisao` e `/painel/boletim` logado; conferir o boletim de 18/12 e os seguintes antes de dar
+  os limites do boletim por calibrados.
+
 ## Boletim diário do SIGA (RF-CGE-5) — 17/12/2026
 
 **Implementado, a conferir em produção.** Pesquisa e desenho: seção 5.3 do artigo e [docs/fontes-cge-rj.md](docs/fontes-cge-rj.md), §1 ("Evitar fadiga"); decisão do usuário de 16/12 (só regras fixas, sem IA, sem e-mail). Nenhum projeto externo foi copiado: o boletim reaproveita o critério do alerta "acima da mediana do Estado" que já existia.
