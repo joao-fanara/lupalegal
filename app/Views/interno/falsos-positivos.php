@@ -13,7 +13,7 @@ require_once __DIR__ . '/_falso-positivo.php';
 $texto = static fn(string $k): string => isset($_GET[$k]) && is_scalar($_GET[$k]) ? trim((string)$_GET[$k]) : '';
 $validos = Empresas::PESOS + Empresas::PESOS_CONTRATO;
 $f = ['fator' => isset($validos[$texto('fator')]) ? $texto('fator') : '', 'situacao' => in_array($texto('situacao'), ['ativa', 'revogada'], true) ? $texto('situacao') : '',
-    'decisao' => in_array($texto('decisao'), ['falso_positivo', 'duvida'], true) ? $texto('decisao') : ''];
+    'decisao' => isset(Empresas::DECISOES[$texto('decisao')]) ? $texto('decisao') : ''];
 $d = Empresas::falsosPositivos($f);
 if (isset($_GET['csv'])) {
     ob_end_clean();
@@ -33,6 +33,7 @@ unset($_SESSION['aviso_texto']);
 <?php elseif ($aviso === 'invalido'): ?><p class="aviso aviso--revogado" role="alert">Não gravado: <?= e($avisoTexto ?: 'dados inválidos.') ?></p><?php endif; ?>
   <p class="apoio">Fatores de risco que a área interna marcou como <strong>não se aplicam</strong> a uma empresa ou a um contrato, cada um com motivo, autor e data. O fator marcado deixa de contar nos pontos, mas continua riscado nos painéis de <a href="/interno/?p=riscos">risco das contratadas</a> e de <a href="/interno/?p=contratos-risco">risco por contrato</a>, onde também se desfaz a marcação. <strong>Uso interno.</strong> Nada é apagado: desfazer só registra quem desfez e por quê.</p>
   <p class="apoio"><strong>Em dúvida</strong> é o caso que ainda não se sabe: o fator continua contando nos pontos até alguém decidir, com motivo. A <a href="<?= e($link(['decisao' => 'duvida', 'situacao' => 'ativa', 'fator' => ''])) ?>">fila de dúvidas</a> tem <strong><?= (int)$d['duvidas_abertas'] ?></strong> aberta<?= $d['duvidas_abertas'] === 1 ? '' : 's' ?>. Nas linhas, "Preparar consulta à IA" monta um texto sem nome de pessoa nem CPF; <strong>a IA ajuda, a decisão é do analista</strong>.</p>
+  <p class="apoio"><strong>Confirmado</strong> e <strong>inconclusivo</strong> são conferências nos documentos: o fator continua contando nos pontos. Elas e os falsos positivos medem a <a href="/interno/?p=precisao">precisão de cada fator</a>.</p>
   <p class="apoio">Quando o erro é da regra, e não de um caso, ele vai para o registro de falsos positivos do projeto, mantido junto do código; um fator com 3 ou mais marcações ativas é o sinal de que a regra pode estar errada e merece revisão lá.</p>
 </header>
 <section aria-labelledby="fp-resumo"><h2 id="fp-resumo">Marcações ativas por fator (falsos positivos)</h2>
@@ -57,7 +58,8 @@ unset($_SESSION['aviso_texto']);
 <?php foreach (Empresas::PESOS_CONTRATO as $k => [$pts, $nome]): ?><option value="<?= e($k) ?>"<?= $f['fator'] === $k ? ' selected' : '' ?>><?= e($nome) ?></option><?php endforeach; ?>
     </optgroup></select></p>
   <p class="campo"><label for="fp-decisao">Decisão</label><select id="fp-decisao" name="decisao"><option value="">Todas</option>
-    <option value="falso_positivo"<?= $f['decisao'] === 'falso_positivo' ? ' selected' : '' ?>>Falso positivo</option><option value="duvida"<?= $f['decisao'] === 'duvida' ? ' selected' : '' ?>>Em dúvida</option></select></p>
+    <option value="falso_positivo"<?= $f['decisao'] === 'falso_positivo' ? ' selected' : '' ?>>Falso positivo</option><option value="duvida"<?= $f['decisao'] === 'duvida' ? ' selected' : '' ?>>Em dúvida</option>
+    <option value="confirmado"<?= $f['decisao'] === 'confirmado' ? ' selected' : '' ?>>Confirmado</option><option value="inconclusivo"<?= $f['decisao'] === 'inconclusivo' ? ' selected' : '' ?>>Inconclusivo</option></select></p>
   <p class="campo"><label for="fp-situacao">Situação</label><select id="fp-situacao" name="situacao"><option value="">Todas</option>
     <option value="ativa"<?= $f['situacao'] === 'ativa' ? ' selected' : '' ?>>Ativa</option><option value="revogada"<?= $f['situacao'] === 'revogada' ? ' selected' : '' ?>>Desfeita</option></select></p>
   <div class="contratacoes-acoes"><button type="submit" class="botao-leve">Aplicar</button> <a href="/interno/?p=falsos-positivos">Limpar</a>
@@ -75,10 +77,10 @@ unset($_SESSION['aviso_texto']);
           <?php elseif ($l['alvo'] === 'empresa'): ?><strong><?= e($l['rotulo_alvo']) ?></strong><br><span class="apoio">empresa, raiz <?= e($l['chave']) ?></span>
           <?php else: ?><strong><?= e($l['rotulo_alvo']) ?></strong><br><span class="apoio">contrato</span><?php endif; ?></td>
         <td><?= e($l['rotulo_fator']) ?><br><?= fp_ia($l['alvo'], $l['chave'], $l['fator']) ?></td>
-        <td><?= $l['decisao'] === 'duvida' ? 'Em dúvida' : 'Falso positivo' ?><?= $l['tem_parecer'] ? '<br><span class="apoio">com parecer da IA (' . e((string)$l['parecer_ferramenta']) . ', ' . data_br($l['parecer_em']) . ')</span>' : '' ?></td>
+        <td><?= e(ucfirst(Empresas::DECISOES[$l['decisao']] ?? $l['decisao'])) ?><?= $l['regra_versao'] ? '<br><span class="apoio">' . e((string)$l['regra_versao']) . ($l['amostra'] ? ', amostra ' . e((string)$l['amostra']) : '') . '</span>' : '' ?><?= $l['tem_parecer'] ? '<br><span class="apoio">com parecer da IA (' . e((string)$l['parecer_ferramenta']) . ', ' . data_br($l['parecer_em']) . ')</span>' : '' ?></td>
         <td><?= e($l['motivo']) ?></td>
         <td><?= e($l['autor']) ?></td>
-        <td><?= $l['ativa'] ? ($l['decisao'] === 'duvida' ? 'Em aberto' : 'Ativa') : ($l['decisao'] === 'duvida' ? 'Decidida' : 'Desfeita') ?></td>
+        <td><?= $l['ativa'] ? ($l['decisao'] === 'duvida' ? 'Em aberto' : 'Ativa') : ($l['decisao'] === 'duvida' ? 'Decidida' : (in_array($l['decisao'], Empresas::CONFERENCIAS, true) ? 'Substituída' : 'Desfeita')) ?></td>
         <td><?php if (!$l['ativa']): ?><?= data_br($l['revogado']) ?> — <?= e((string)$l['revogado_por']) ?><br><span class="apoio"><?= e((string)$l['motivo_revogacao']) ?></span><?php else: ?>—<?php endif; ?></td></tr>
 <?php endforeach; ?>
 <?php if (!$d['itens']): ?>

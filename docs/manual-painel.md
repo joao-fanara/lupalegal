@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.59**, de 17/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.60**, de 17/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -1460,6 +1460,9 @@ Os dados vêm de várias fontes: Diário Oficial, SIGA (compras do Estado), PNCP
 | Fila | A lista de empresas ou de contratos, em ordem de score |
 | Falso positivo | O caso em que o analista decide que um fator não se sustenta para aquele alvo, com motivo escrito |
 | Em dúvida | Marca provisória do analista: o fator continua contando até haver decisão |
+| Confirmado | Conferência em que o analista viu nos documentos que o fator se sustenta. O fator segue no score |
+| Inconclusivo | Conferência em que falta documento para decidir. O fator segue no score e a marca não conta contra a regra |
+| Precisão por fator | Confirmados ÷ (confirmados + falsos positivos), por fator e por versão das regras, com o intervalo de Wilson; só a amostra sorteada a estima |
 | As três perguntas | O jeito de agrupar os sinais: **A. Deveria ter sido licitado?** (fracionamento, emergencial, contratação direta, prazo curto); **B. Quem está por trás?** (sanções, sucessão, sócios, servidores, endereço, situação na Receita); **C. Concentrou ou cresceu demais?** (concentração, escalada, pagamento acima, aditivos, vigência; não mede preço). O **preço** é uma pergunta à parte, sem letra: *Há preço comparável para o mesmo item?* O painel a deixa em aberto, porque o score não compara preço |
 | Convergência | Sinais de pelo menos duas perguntas diferentes na mesma empresa ou contrato. Dois sinais da mesma pergunta não convergem |
 | Violação objetiva | Um fato verificável, e não uma inferência: na empresa, a sanção vigente que alcança o Estado; no contrato, a empresa sancionada na data da assinatura ou a recontratação emergencial irregular. Com 50 pontos ou mais, basta para o nível alto |
@@ -1583,7 +1586,16 @@ O score é recalculado quando muda a edição da Receita, a extração do SIGA, 
 
 - **Falso positivo.** Na área interna, o analista marca que um fator, naquele caso, não se sustenta, com motivo de 15 caracteres ou mais. O fator sai da conta só daquele alvo, fica riscado com motivo, autor e data, e pode ser desfeito; nada é apagado.
 - **Em dúvida.** O fator continua contando até a decisão. Dúvida não absolve.
+- **Confirmado e inconclusivo (17/12/2026, RF-CGE-4).** O analista também registra o acerto: **confirmado** (conferiu nos documentos e o fator se sustenta) ou **inconclusivo** (conferiu, mas falta documento para decidir). Os dois **mantêm o fator no score**: pontos, nível e posição na fila ficam como estavam, e o fator ganha um selo com motivo, autor, data e a versão das regras. O inconclusivo **não conta contra a regra**. Só o falso positivo tira o fator. Uma nova marcação sobre uma conferência a substitui: a antiga fica revogada, com o motivo "Substituída por nova marcação", e nada é apagado.
 - **Regra a revisar.** Quando um fator acumula 3 marcações ativas de falso positivo, o painel o destaca: é hora de estudar se o erro é da regra.
+
+#### Precisão por fator (área interna, `Precisão por fator`)
+
+*Fictício.* Numa amostra de 8 empresas sorteadas em que o fator "recém-aberta" contava, a equipe conferiu os documentos: 6 se sustentaram e 2 eram falsos positivos. A precisão medida é 6 de 8, 75%, e o intervalo de Wilson a 95% vai de 41% a 93%: com só 8 casos, a conta ainda não separa uma regra boa de uma regrinha mediana. Por isso a tela escreve "amostra pequena" quando n é menor que 10.
+
+- **Como se calcula.** Precisão = confirmados ÷ (confirmados + rejeitados), por fator e por versão das regras. Inconclusivo e dúvida ficam fora da conta. O intervalo é o de Wilson, que se comporta bem com poucos casos e com proporção perto de 0% ou de 100% (o intervalo normal falha aí).
+- **Só a amostra estima.** O sorteio ordena os casos em que o fator conta hoje por uma semente fixa (SHA-1 da semente com a chave do caso), sem olhar a ordem da fila; a mesma semente refaz a mesma lista. Marcações avulsas, feitas fora de uma amostra, aparecem na tabela, mas ficam em colunas separadas: só se marca o que chamou a atenção, então a conta delas é otimista.
+- **O que a precisão não é.** É a taxa de acerto do fator nos casos conferidos, não prova de irregularidade de ninguém. Ela é a condição para rever pesos (RNF-CGE), mas não muda nenhum peso, limite ou fila. Em 17/12/2026 a tela estreou sem conferências registradas: a primeira medição vem da primeira amostra.
 
 ### 13.7 O que o score não é (críticas registradas pelo próprio projeto)
 
@@ -3950,6 +3962,7 @@ As referências são por seção, que se mantêm na impressão. Nomes de campo d
 | `pago_acima` | 15.3 |
 | PAR | 5.4 |
 | Pesos, tabela completa | Apêndice A |
+| Precisão por fator | 13.6 |
 | `proposta_unica` | 15.7 |
 | PNCP | 10 |
 | `prazo_curto` | 10.2, 15.4 |

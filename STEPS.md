@@ -5,7 +5,7 @@
 Leitura da seção 5.3 de Moraes e Cavalcante (Revista da CGU 18(34)), decidida pelo usuário em 17/12. Sem código nesta
 entrega.
 
-1. **Alta, complexidade média, pendente.** RF-CGE-4: revisão com três estados (confirmado, rejeitado, inconclusivo) e
+1. **Alta, complexidade média, implementado em 17/12/2026 e aguardando publicação (migração 071).** RF-CGE-4: revisão com três estados (confirmado, rejeitado, inconclusivo) e
    versão da regra, migração nova sem alterar as linhas de `risco_revisao`; amostra com semente fixa; precisão por
    fator no painel. Pré-requisito do item 4 de "Fontes da CGE-RJ" (pesos).
 2. **Média, complexidade média, pendente.** RF-CGE-5: boletim diário dos contratos SIGA novos no painel, três regras

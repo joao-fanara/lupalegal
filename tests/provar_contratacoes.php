@@ -1373,6 +1373,130 @@ Banco::pdo()->exec('DELETE FROM empresa_evento');
 Banco::pdo()->exec("DELETE FROM atos WHERE id IN ('pz5','pz7','pz8','pzc','pzi','pzs','pzx','pzg','pzh','pzn','pzv1','pzv2','pzv3','pzv4','pzv5')"); Banco::pdo()->exec('DELETE FROM pncp_compra');
 Banco::pdo()->exec('DELETE FROM siga_contrato WHERE codigo IN (9101, 9102, 9103)');
 Banco::pdo()->exec('DELETE FROM risco_revisao');   // as provas seguintes e a prova HTTP partem sem marcações
+// RF-CGE-4 (071): precisão por fator. Confirmado e inconclusivo MANTÊM o fator no score (pontos, nível e fila idênticos); só o falso positivo o tira.
+$riscoE = static fn(string $raiz): array => array_column(Empresas::riscos()['itens'], null, 'raiz')[$raiz];
+$riscoC = static fn(string $chave): array => array_column(Empresas::riscosContratos(Empresas::riscos(), $hoje)['itens'], null, 'chave')[$chave];
+$assina = static fn(array $i): array => [$i['pontos'], $i['nivel'], array_keys($i['fatores'])];
+$filaE = static fn(): array => array_column(Empresas::riscos()['itens'], 'raiz');
+$filaC = static fn(): array => array_column(Empresas::riscosContratos(Empresas::riscos(), $hoje)['itens'], 'chave');
+$comPeso = static fn(array $i, array $pesos): string => (string)array_key_first(array_filter($i['fatores'], static fn($v, $k) => ($pesos[$k][0] ?? 0) > 0, ARRAY_FILTER_USE_BOTH));
+$candE = array_values(array_filter(Empresas::riscos()['itens'], static fn($i) => $i['pontos'] > 0 && $comPeso($i, Empresas::PESOS) !== ''));
+$candC = array_values(array_filter(Empresas::riscosContratos(Empresas::riscos(), $hoje)['itens'], static fn($i) => $i['pontos'] > 0 && $comPeso($i, Empresas::PESOS_CONTRATO) !== ''));
+checa('cge-4: a base da prova tem 3 empresas e 2 contratos com fator de peso', [count($candE) >= 3, count($candC) >= 2], [true, true]);
+[$e1, $e2, $e3] = array_map(fn($i) => [$i['raiz'], $comPeso($i, Empresas::PESOS)], array_slice($candE, 0, 3));
+[$k1, $k2] = array_map(fn($i) => [$i['chave'], $comPeso($i, Empresas::PESOS_CONTRATO)], array_slice($candC, 0, 2));
+Banco::pdo()->exec("INSERT INTO risco_revisao (alvo, chave, fator, motivo, autor, criado) VALUES ('empresa', '90000099', '" . $e1[1] . "', 'Linha antiga, da 044, sem versão nem amostra.', 'ana', '2026-11-25 10:00:00')");
+$antigas = Banco::todos('SELECT * FROM risco_revisao ORDER BY id');
+$pop0 = (function () use ($e1) { Empresas::riscosEmCache(true); return Empresas::populacaoConferencia('empresa', $e1[1]); })();
+foreach ([['empresa', $e1, 'confirmado', $riscoE, $filaE], ['empresa', $e2, 'inconclusivo', $riscoE, $filaE], ['contrato', $k1, 'confirmado', $riscoC, $filaC], ['contrato', $k2, 'inconclusivo', $riscoC, $filaC]] as [$alvo, $x, $res, $risco, $fila]) {
+    [$chave, $fator] = $x;
+    $antes = [$assina($risco($chave)), $fila()];
+    $vAntes = $versao->invoke(null);
+    Empresas::marcarConferencia($alvo, $chave, $fator, $res, $motivoOk, 'ana', 'a-20261217-abc123');
+    $dep = $risco($chave);
+    checa("cge-4 $res ($alvo): pontos, nível, fatores e fila idênticos; o fator vai para conferidos (com a versão) e não para descartados nem dúvida; o cache do score é invalidado",
+        [$assina($dep) === $antes[0], $fila() === $antes[1], $dep['conferidos'][$fator]['decisao'], $dep['conferidos'][$fator]['versao'], $dep['conferidos'][$fator]['autor'], $dep['descartados'], $dep['em_duvida'], $versao->invoke(null) !== $vAntes],
+        [true, true, $res, Empresas::VERSAO_REGRAS, 'ana', [], [], true]);
+}
+$linhaE1 = Banco::um("SELECT regra_versao, amostra, decisao FROM risco_revisao WHERE alvo = 'empresa' AND chave = ? AND revogado IS NULL", [$e1[0]]);
+checa('cge-4: a conferência grava a versão das regras e a amostra', [$linhaE1['regra_versao'], $linhaE1['amostra'], $linhaE1['decisao']], [Empresas::VERSAO_REGRAS, 'a-20261217-abc123', 'confirmado']);
+// falso positivo continua tirando o fator
+$antes3 = $riscoE($e3[0]);
+Empresas::marcarFalsoPositivo('empresa', $e3[0], $e3[1], $motivoOk, 'ana', 'a-20261217-abc123');
+$dep3 = $riscoE($e3[0]);
+checa('cge-4 falso positivo: o fator sai dos fatores e entra em descartados; conferidos vazio', [isset($dep3['fatores'][$e3[1]]), isset($dep3['descartados'][$e3[1]]), $dep3['conferidos'], isset($antes3['fatores'][$e3[1]])], [false, true, [], true]);
+// substituição: confirmado -> inconclusivo -> falso positivo deixa só a última ativa; as antigas ficam revogadas com motivo
+[$r3, $f3] = [$e2[0], $e2[1]];   // e2 já tem um inconclusivo ativo
+$idCf = (int)Banco::valor("SELECT id FROM risco_revisao WHERE alvo = 'empresa' AND chave = ? AND fator = ? AND revogado IS NULL", [$r3, $f3]);
+Empresas::marcarConferencia('empresa', $r3, $f3, 'confirmado', $motivoOk, 'bia');
+Empresas::marcarFalsoPositivo('empresa', $r3, $f3, $motivoOk, 'cris');
+$cad = Banco::todos("SELECT decisao, revogado IS NULL AS ativa, revogado_por, motivo_revogacao FROM risco_revisao WHERE alvo = 'empresa' AND chave = ? AND fator = ? ORDER BY id", [$r3, $f3]);
+checa('cge-4 substituição: inconclusivo -> confirmado -> falso positivo; só a última fica ativa e as antigas, revogadas por quem substituiu e com o motivo',
+    array_map(static fn($l) => [$l['decisao'], (int)$l['ativa'], $l['revogado_por'], $l['motivo_revogacao']], $cad),
+    [['inconclusivo', 0, 'bia', 'Substituída por nova marcação.'], ['confirmado', 0, 'cris', 'Substituída por nova marcação.'], ['falso_positivo', 1, null, null]]);
+$nl = $linhasFp();
+checa('cge-4: falso positivo ativo bloqueia a conferência (e a recusa não grava)', [$lanca(fn() => Empresas::marcarConferencia('empresa', $r3, $f3, 'confirmado', $motivoOk, 'ana')), $linhasFp() - $nl], ['Este fator já está marcado como falso positivo.', 0]);
+Empresas::revogarFalsoPositivo((int)Banco::valor("SELECT id FROM risco_revisao WHERE alvo = 'empresa' AND chave = ? AND fator = ? AND revogado IS NULL", [$r3, $f3]), 'Marcado por engano, o fator se aplica.', 'ana');
+$idD3 = Empresas::marcarDuvida('empresa', $r3, $f3, $motivoOk, 'ana');
+checa('cge-4: dúvida ativa bloqueia a conferência e o falso positivo direto', [$lanca(fn() => Empresas::marcarConferencia('empresa', $r3, $f3, 'inconclusivo', $motivoOk, 'ana')),
+    $lanca(fn() => Empresas::marcarFalsoPositivo('empresa', $r3, $f3, $motivoOk, 'ana')), $linhasFp() - $nl], ['Este fator está em dúvida: decida a dúvida.', 'Este fator está em dúvida: decida a dúvida em vez de marcar direto.', 1]);
+Empresas::guardarParecer('empresa', $r3, $f3, 'Ferramenta X 1', 'Parecer de teste.', 'ana');
+Empresas::decidirDuvida($idD3, 'confirmado', 'Conferido nos autos: o fator se sustenta.', 'bia', 'a-20261217-abc123');
+$dc = Banco::um("SELECT decisao, regra_versao, amostra, parecer_ia, autor FROM risco_revisao WHERE alvo = 'empresa' AND chave = ? AND fator = ? AND revogado IS NULL", [$r3, $f3]);
+checa('cge-4 decidirDuvida "confirmado": nasce a conferência com o parecer da IA, a versão e a amostra; a dúvida é revogada; o fator segue no score',
+    [$dc['decisao'], $dc['regra_versao'], $dc['amostra'], $dc['parecer_ia'], $dc['autor'], (int)Banco::valor('SELECT revogado IS NOT NULL FROM risco_revisao WHERE id = ?', [$idD3]), isset($riscoE($r3)['fatores'][$f3])],
+    ['confirmado', Empresas::VERSAO_REGRAS, 'a-20261217-abc123', 'Parecer de teste.', 'bia', 1, true]);
+$idD3b = Empresas::marcarDuvida('empresa', $r3, $f3, $motivoOk, 'ana');   // dúvida sobre conferência ativa: substitui
+checa('cge-4: dúvida sobre uma conferência ativa a revoga com motivo', [Banco::valor("SELECT COUNT(*) FROM risco_revisao WHERE alvo = 'empresa' AND chave = ? AND fator = ? AND revogado IS NULL", [$r3, $f3]),
+    Banco::valor("SELECT motivo_revogacao FROM risco_revisao WHERE alvo = 'empresa' AND chave = ? AND fator = ? AND decisao = 'confirmado' AND revogado IS NOT NULL", [$r3, $f3])], [1, 'Substituída por nova marcação.']);
+Empresas::decidirDuvida($idD3b, 'inconclusivo', 'Falta o documento original para decidir.', 'bia');
+$di = Banco::um("SELECT decisao, amostra FROM risco_revisao WHERE alvo = 'empresa' AND chave = ? AND fator = ? AND revogado IS NULL", [$r3, $f3]);
+checa('cge-4 decidirDuvida "inconclusivo" (avulsa) e "manter" segue aceito', [$di['decisao'], $di['amostra']], ['inconclusivo', null]);
+checa('cge-4: resultado e amostra inválidos são recusados sem gravar', [$lanca(fn() => Empresas::marcarConferencia('empresa', $r3, $f3, 'talvez', $motivoOk, 'ana')),
+    $lanca(fn() => Empresas::marcarConferencia('empresa', $r3, $f3, 'confirmado', $motivoOk, 'ana', 'ABC')), $lanca(fn() => Empresas::marcarConferencia('empresa', $r3, $f3, 'confirmado', $motivoOk, 'ana', str_repeat('a', 61))),
+    $lanca(fn() => Empresas::marcarFalsoPositivo('empresa', $r3, $f3, $motivoOk, 'ana', 'a b')), $lanca(fn() => Empresas::marcarConferencia('empresa', $r3, $f3, 'confirmado', 'curto', 'ana')),
+    $lanca(fn() => Empresas::marcarConferencia('empresa', '123', $f3, 'confirmado', $motivoOk, 'ana')), $lanca(fn() => Empresas::marcarConferencia('empresa', $r3, $f3, 'confirmado', $motivoOk, 'ana', '')),
+    Banco::valor("SELECT amostra IS NULL FROM risco_revisao WHERE alvo = 'empresa' AND chave = ? AND fator = ? AND revogado IS NULL", [$r3, $f3])],
+    ['Resultado inválido.', 'Amostra inválida.', 'Amostra inválida.', 'Amostra inválida.', 'O motivo precisa ter de 15 a 1000 caracteres.', 'Chave inválida.', 'sem erro', 1]);
+checa('cge-4: toda linha nova grava a versão das regras (falso positivo, dúvida, decisão da dúvida, conferência) e as linhas antigas ficam intactas',
+    [(int)Banco::valor('SELECT COUNT(*) FROM risco_revisao WHERE id > ? AND (regra_versao IS NULL OR regra_versao <> ?)', [(int)end($antigas)['id'], Empresas::VERSAO_REGRAS]),
+     (int)Banco::valor('SELECT COUNT(*) FROM risco_revisao WHERE id > ?', [(int)end($antigas)['id']]) > 8, Banco::todos('SELECT * FROM risco_revisao WHERE id <= ? ORDER BY id', [(int)end($antigas)['id']]) === $antigas, $antigas[count($antigas) - 1]['regra_versao']],
+    [0, true, true, null]);
+// população da amostra: o fator conta hoje e ainda não foi marcado nesta versão
+$pop1 = (function () use ($e1) { Empresas::riscosEmCache(true); return Empresas::populacaoConferencia('empresa', $e1[1]); })();
+checa('cge-4: a população exclui quem já tem marcação ativa nesta versão das regras', [in_array($e1[0], $pop0, true), in_array($e1[0], $pop1, true), count($pop0) - count($pop1) >= 1,
+    $lanca(fn() => Empresas::populacaoConferencia('empresa', 'inventado')), $lanca(fn() => Empresas::populacaoConferencia('pessoa', $e1[1]))], [true, false, true, 'Fator inexistente.', 'Fator inexistente.']);
+// ativaPorFator: o falso positivo prevalece sobre qualquer outra; entre as demais, a mais recente
+$mk = static fn(int $id, string $d): array => ['alvo' => 'empresa', 'chave' => '1', 'fator' => 'x', 'decisao' => $d, 'id' => $id];
+checa('cge-4: ativaPorFator, falso positivo prevalece; entre as demais vale a mais recente',
+    [Empresas::ativaPorFator([$mk(1, 'falso_positivo'), $mk(2, 'confirmado')])['empresa']['1']['x']['id'], Empresas::ativaPorFator([$mk(1, 'confirmado'), $mk(2, 'falso_positivo'), $mk(3, 'duvida')])['empresa']['1']['x']['id'],
+     Empresas::ativaPorFator([$mk(1, 'duvida'), $mk(2, 'inconclusivo')])['empresa']['1']['x']['id'], Empresas::ativaPorFator([$mk(1, 'confirmado'), $mk(2, 'duvida')])['empresa']['1']['x']['id']], [1, 2, 2, 2]);
+// página e CSV
+$fpC = Empresas::falsosPositivos(['decisao' => 'confirmado']);
+$csvC = Empresas::falsosPositivosCsv(Empresas::falsosPositivos([])['itens']);
+checa('cge-4: o filtro de decisão reconhece os 4 valores; o CSV traz decisão, situação, versão da regra e amostra',
+    [count($fpC['itens']) >= 2, $fpC['filtros']['decisao'], Empresas::falsosPositivos(['decisao' => 'inconclusivo'])['filtros']['decisao'], Empresas::falsosPositivos(['decisao' => 'qualquer'])['filtros']['decisao'],
+     str_contains($csvC, 'Versão da regra') && str_contains($csvC, ';Amostra'), str_contains($csvC, ';confirmado;'), str_contains($csvC, ';inconclusivo;'), str_contains($csvC, ';substituída;'), str_contains($csvC, Empresas::VERSAO_REGRAS), str_contains($csvC, 'sem versão'), str_contains($csvC, 'a-20261217-abc123')],
+    [true, 'confirmado', 'inconclusivo', '', true, true, true, true, true, true, true]);
+// precisão: sobre as linhas ativas, por fator e versão; dúvida e revogadas fora; amostra separada de avulsa
+Banco::pdo()->exec('DELETE FROM risco_revisao');
+$fP = $e1[1];
+Banco::pdo()->exec("INSERT INTO risco_revisao (alvo, chave, fator, motivo, autor, criado) VALUES ('empresa', '90000020', '" . $fP . "', 'Linha antiga, da 044, sem versão nem amostra.', 'ana', '2026-11-25 10:00:00')");
+$am = 'a-20261217-pr';
+foreach (range(1, 6) as $i) { Empresas::marcarConferencia('empresa', sprintf('9000%04d', $i), $fP, 'confirmado', $motivoOk, 'ana', $am); }
+foreach ([7, 8] as $i) { Empresas::marcarFalsoPositivo('empresa', sprintf('9000%04d', $i), $fP, $motivoOk, 'ana', $am); }
+Empresas::marcarConferencia('empresa', '90000009', $fP, 'inconclusivo', $motivoOk, 'ana', $am);
+Empresas::marcarConferencia('empresa', '90000010', $fP, 'confirmado', $motivoOk, 'ana');
+Empresas::marcarDuvida('empresa', '90000011', $fP, $motivoOk, 'ana');
+Empresas::marcarConferencia('empresa', '90000012', $fP, 'confirmado', $motivoOk, 'ana', $am);
+Empresas::marcarConferencia('empresa', '90000012', $fP, 'inconclusivo', $motivoOk, 'ana', $am);   // a confirmada fica revogada e não conta
+$pr = array_column(Empresas::precisaoPorFator(), null, 'versao');
+$pv = array_values(array_filter(Empresas::precisaoPorFator(), static fn($r) => $r['alvo'] === 'empresa' && $r['fator'] === $fP));
+$g = $pr[Empresas::VERSAO_REGRAS];
+checa('cge-4 precisão: confirmados, rejeitados, inconclusivos, n e precisão; dúvida e revogadas fora; amostra e avulsas separadas',
+    [count($pv), $g['confirmados'], $g['rejeitados'], $g['inconclusivos'], $g['n'], round($g['precisao'], 4), $g['de_amostra'], $g['avulsas'], $g['amostra_confirmados'], $g['amostra_rejeitados'], $g['amostra_n'], $g['amostra_precisao'], $g['rotulo']],
+    [2, 7, 2, 2, 9, round(7 / 9, 4), 10, 1, 6, 2, 8, 0.75, Empresas::PESOS[$fP][1]]);
+checa('cge-4 precisão: intervalo de Wilson total e só da amostra; a linha antiga entra como "sem versão"', [array_map(fn($x) => round($x, 3), $g['amostra_intervalo']), array_map(fn($x) => round($x, 3), $g['intervalo']), $pr['sem versão']['rejeitados'], $pr['sem versão']['n'], $pr['sem versão']['precisao'], $pr['sem versão']['avulsas'],
+    array_map(fn($x) => round($x, 3), $pr['sem versão']['intervalo'])], [[0.409, 0.929], array_map(fn($x) => round($x, 3), Empresas::wilson(7, 9)), 1, 1, 0.0, 1, [0.0, 0.793]]);
+checa('wilson: valores conhecidos (6 de 8, 0 de 5, 8 de 8), n zero e entrada inválida', [array_map(fn($x) => round($x, 3), Empresas::wilson(6, 8)), array_map(fn($x) => round($x, 3), Empresas::wilson(0, 5)), array_map(fn($x) => round($x, 3), Empresas::wilson(8, 8)),
+    Empresas::wilson(0, 0), Empresas::wilson(3, 2), Empresas::wilson(-1, 4)], [[0.409, 0.929], [0.0, 0.434], [0.676, 1.0], null, null, null]);
+// amostra com semente fixa: pura, determinística, independente da ordem da população
+$pop = array_map(static fn($i) => sprintf('%08d', $i), range(1, 30));
+$h = []; foreach ($pop as $c) { $h[$c] = sha1('abc|' . $c); } asort($h, SORT_STRING);
+$esperada = array_map('strval', array_slice(array_keys($h), 0, 5));
+$a1 = Empresas::amostraConferencia($pop, 5, 'abc');
+$todos = Empresas::amostraConferencia($pop, 100, 'abc');
+$sorted = $todos; sort($sorted);
+checa('amostraConferencia: mesma semente = mesma lista (e a de sha1 independente), ordem da população não importa, outra semente muda, n maior devolve tudo, n zero devolve nada, duplicata sai',
+    [$a1, Empresas::amostraConferencia($pop, 5, 'abc'), Empresas::amostraConferencia(array_reverse($pop), 5, 'abc'), Empresas::amostraConferencia($pop, 5, 'xyz') !== $a1, count($todos), $sorted === $pop, Empresas::amostraConferencia($pop, 0, 'abc'),
+     Empresas::amostraConferencia(['1', '1', 1], 3, 'abc'), array_slice($todos, 0, 5)],
+    [$esperada, $esperada, $esperada, true, 30, true, [], ['1'], $esperada]);
+$na = Empresas::novaAmostra('empresa', $e1[1], 3, 'abc123');
+checa('novaAmostra: identificador a-AAAAMMDD-semente, n respeitado, repetível com a mesma semente, semente e n validados',
+    [$na['id'], $na['semente'], count($na['itens']) <= 3, $na === Empresas::novaAmostra('empresa', $e1[1], 3, 'abc123'), Empresas::novaAmostra('empresa', $e1[1], 500, 'abc123')['n'], Empresas::novaAmostra('empresa', $e1[1], 0, 'abc123')['n'],
+     $lanca(fn() => Empresas::novaAmostra('empresa', $e1[1], 3, 'ABC')), $lanca(fn() => Empresas::novaAmostra('empresa', $e1[1], 3, str_repeat('a', 21))), preg_match('/^[a-z0-9]{8}$/', Empresas::novaAmostra('empresa', $e1[1], 3)['semente'])],
+    ['a-' . date('Ymd') . '-abc123', 'abc123', true, true, 50, 1, 'Semente inválida: use de 1 a 20 letras minúsculas e números.', 'Semente inválida: use de 1 a 20 letras minúsculas e números.', 1]);
+Banco::pdo()->exec('DELETE FROM risco_revisao');   // as provas seguintes e a prova HTTP partem sem marcações
 // Eventos da linha do tempo da ALFA para as provas HTTP: a ficha pública não pode ter o nome nem o CPF; o painel tem.
 Banco::pdo()->exec("INSERT INTO empresa_evento (raiz,tipo,data,data_min,edicao,pessoa,cpf_mascarado,qualificacao,`de`,`para`) VALUES "
     . "('29962016','socio_entrada','2023-12-01',NULL,'2026-10','BELTRANO EVENTO DE TESTE','***777888**','Sócio-Administrador',NULL,NULL),"
@@ -1673,7 +1797,7 @@ checa('dispensa em série (b): nem o contrato (só no SIGA) dessas raízes entra
 checa('dispensa em série (c): ente público (1015), empresa pública (2011) e sociedade de economia mista (2038) não marcam, na empresa nem no contrato',
     [$fDs('75000005'), $fDs('75000006'), $fDs('75000007'), array_filter(array_keys($cDs), static fn($k) => preg_match('/\|7500000[567]$/', $k) === 1)], [[], [], [], []]);
 checa('P3 (d): contrato só no SIGA com dispensa em série entra na fila com chave siga:processo|raiz, origem siga, número SIGA, unidade como órgão e 0 instrumentos',
-    [array_diff_key($cDs[$kDs(1, 3)] ?? [], ['fatores' => 1, 'descartados' => 1, 'em_duvida' => 1, 'perguntas' => 1])],
+    [array_diff_key($cDs[$kDs(1, 3)] ?? [], ['fatores' => 1, 'descartados' => 1, 'em_duvida' => 1, 'conferidos' => 1, 'perguntas' => 1])],
     [['chave' => $kDs(1, 3), 'numero' => 'SIGA 99102', 'tipo' => 'contrato', 'orgao' => 'siga:UNID DS', 'orgao_nome' => 'UNID DS', 'processo' => 'SEI-75000001/000003/2022',
       'empresa' => 'DS EMPRESA 1', 'cnpj' => '75000001000100', 'raiz' => '75000001', 'objeto' => $OBJ, 'primeira' => '2023-01-10', 'ultima' => '2023-01-10', 'fim' => null,
       'situacao' => 'sem_prazo', 'instrumentos' => 0, 'siga' => '99102', 'valor' => 1000000.0, 'pontos' => 25, 'nivel' => 'medio', 'origem' => 'siga']]);
@@ -1696,7 +1820,7 @@ Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7500%'");
 // Cache: o score por empresa e o por contrato têm a mesma versão, com a versão das regras (muda a cada calibragem) e o hash dos pesos.
 $vr = (new ReflectionMethod(Empresas::class, 'versaoRiscos'))->invoke(null);
 checa('calibragens: a versão do cache do score tem a marca das regras (regras-fp-22, 17/12/2026; o do contrato parte dela e do hash dos pesos de contrato)',
-    [str_contains($vr, 'regras-fp-22'), sha1(json_encode(Empresas::PESOS_CONTRATO)) !== sha1(json_encode(array_diff_key(Empresas::PESOS_CONTRATO, ['emergencial_irregular' => 1])))], [true, true]);
+    [str_contains($vr, 'regras-fp-22') && str_contains($vr, Empresas::VERSAO_REGRAS), sha1(json_encode(Empresas::PESOS_CONTRATO)) !== sha1(json_encode(array_diff_key(Empresas::PESOS_CONTRATO, ['emergencial_irregular' => 1])))], [true, true]);
 checa('regras-fp-13: frase-padrão do SIGA não é mesmo objeto ("conforme contrato em anexo" x "conforme documento em anexo"); objeto real continua casando',
     [Empresas::mesmoObjeto('CONFORME CONTRATO EM ANEXO', 'CONFORME DOCUMENTO EM ANEXO'), Empresas::mesmoObjeto('CONFORME ANEXO', 'Conforme Anexo'),
      Empresas::mesmoObjeto('Conforme Processo em comento', 'Conforme processo em comento (SEI-080001/002641/2022)'), Empresas::mesmoObjeto('Vigilância patrimonial armada', 'Serviço de vigilância patrimonial armada')],

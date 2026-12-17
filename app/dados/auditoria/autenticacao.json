@@ -28,12 +28,12 @@
   "archify/painel-funcoes.html": "8329aa212e23ecd94da2361c2bfbcb321edd464bff714c8117802e60a4b38d87",
   "archify/painel-visao-geral.html": "c890dcde502e8722f22042206d49b4a716cca507cc9c2c8b3f7a32fba31c5950",
   "cobertura.json": "a4b760e18c71337dce8bbe02ebf6b2c325e4d05962ea2c10a91cc7f78368b2f4",
-  "desenhos.json": "eeba611185f85b4e2f4e27530a32ddc833f8f2a12464d90b67874c12f9ea6bf9",
+  "desenhos.json": "854b9f7b695766daab9bd32ce5e167f2ee7ecbecb4925af1f9a45f6fa873ab3a",
   "docs/01-acesso.html": "f014ab39b5a447b904972c5f18d88e36810a1906a47bbe55227ea93bb29e329e",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
   "docs/03-fatores-empresa.html": "26dd53ee62d45184234c20fffcae40458733b28544351eb9024ad63794ccc8c3",
   "docs/04-score-contrato.html": "dbb7c86dfa097742ee3363006dd48bb5cd101b47033f400f0952096bf62c7916",
-  "docs/05-revisao.html": "d8a404ffe03e9afebf8f9e7d9ad2bfb03b2151bc3347641be5368b151659c021",
+  "docs/05-revisao.html": "42ed6400f255557a9e31ca64966155fd2ba58dd51fefa56c0ac60b2af30204dc",
   "docs/06-orgaos.html": "1da5833938fa509e9645bfaa0ea42c06f8441578680dd15400640fa51c43ca4a",
   "docs/07-prazos.html": "53eb2537dfacbf185dc59f39b737af508b0f9bb8192ee23f720eb789830fe476",
   "docs/08-sancionados.html": "048c5d778dbaed4a1e61d45e35fda3865583bd59146dcfda981ccd52dc2671dd",
@@ -50,8 +50,8 @@
   "docs/19-beneficios.html": "0d28b365dd403ad9f2a8897ba6002a868d08afcfa98f6d93aca5a37ea7fa096f",
   "docs/20-inexigibilidade-serie.html": "72e6a50311c8d20d652407526a7b50f525c1d1c6ebe50ee952bb511cefab63c1",
   "docs/21-leitura-de-caso.html": "5e9bd9d662b4058ace2f8ead6f59ef6089fa607483f382a1b43fefdb13339883",
-  "docs/leia-me.html": "651ef61aa883199f62097fa3d64f86ff536af763cd9e3d8e146bc7e2e88e87c2",
+  "docs/leia-me.html": "04b8cd60701780993433fec27c464dd7e149abb6e8a31a2707856b8311d243e8",
   "indice.json": "a01138beac75f2e0006a219716187d99acf5207442f66db9b61511bc721ca8b1",
-  "regras.json": "b5fe614c3f42f66cc2538754ec99d7269481c66ac3ee035458c298b67ef38ec7"
+  "regras.json": "fede7634842773c2e4e7d247fa2450b33ab7b0cb46b6d9e1268b163360bb8a1b"
  }
 }

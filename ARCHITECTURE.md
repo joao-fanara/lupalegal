@@ -4,7 +4,7 @@
 
 **Estado atual.** A migração 040 alimenta o cruzamento nominal de `Empresas::servidoresEmpresas()` usado no score.
 O fluxo `tse_doacoes.py` → `doerj_doacoes.py` → `empresa_doacao` já registra candidaturas e sustenta o indício D.
-O coletor `doerj_cgu.py` valida e substitui CEIS/CNEP por cadastro. A última migração verificada foi a 069.
+O coletor `doerj_cgu.py` valida e substitui CEIS/CNEP por cadastro. A última migração é a 071 (`risco_revisao`: `regra_versao`, `amostra` e as decisões `confirmado` e `inconclusivo`, RF-CGE-4).
 
 **Arquitetura desejada, pendente.** [Especificação do programador e evidências](docs/fontes-cge-rj.md).
 
