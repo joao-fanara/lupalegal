@@ -1006,7 +1006,7 @@ Leitura pura: fora de fator, score, padrão e rede.
 | RF-CAD-6 | Provas: `tests/test_alerj_cadim.py` (fixtures fictícias, CPF ausente da saída), prova PHP de `Sancionados`, rotas em `provar_painel_http.php` | P1 |
 | RF-CAD-7 | CADIM nos fatores de sanção (especificado em 18/12/2026, seção RF-CAD-7 da especificação): inidoneidade e proibição vigentes → `sancao_vigente` e `sancionada_na_assinatura`; o resto → `sancao_anterior`; suspensão da ALERJ não impede (decisão do usuário); CADIM em `sancoesDe`, selo e `sucede_sancionada`. Medido: nenhum score muda hoje. **Implementado e publicado em 18/12/2026**; em produção, nenhum score mudou | P1 |
 
-### Contratos da ALERJ na leitura por empresa (docs/superpowers/plans/2026-12-18-contratos-alerj.md) — especificado em 18/12/2026
+### Contratos da ALERJ na leitura por empresa (docs/superpowers/plans/2026-12-18-contratos-alerj.md) — especificado, implementado e publicado em 18/12/2026 (RF-ACT-1 a 6)
 
 Página HTML do portal da ALERJ, paginada por GET. 56 contratos em vigor, 40 raízes, sem data de início nem de fim. Leitura pura: fora de
 fator, score e padrão (a ALERJ é outro Poder).
