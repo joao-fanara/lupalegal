@@ -174,7 +174,7 @@ $porqueEnc = $eventos['calculado'] ? 'Nenhum evento do catálogo teve padrão nu
     <tbody>
 <?php foreach ($pu['saltos'] as $l): ?>
       <tr><th scope="row"><a href="/painel/empresa/<?= e(rawurlencode($l['raiz'])) ?>"><?= e($l['nome'] !== '' ? $l['nome'] : $l['raiz']) ?></a></th>
-        <td><?= e(data_br($l['data'])) ?></td><td><?= e((string) ($l['orgao'] ?? '')) ?></td>
+        <td><?= e(data_br($l['data'])) ?></td><td><?= Texto::exibir((string) ($l['orgao'] ?? '')) ?></td>
         <td><?= e($qtd($l, (int) $l['quantidade'] !== 1)) ?></td>
         <td><?= e($brl((float) $l['valor'])) ?></td><td><?= e($brl((float) $l['anterior'])) ?></td><td><?= e($brl((float) $l['preco'])) ?></td>
         <td><?= e(number_format((float) $l['vezes'], 1, ',', '.')) ?></td>
@@ -195,7 +195,7 @@ $porqueEnc = $eventos['calculado'] ? 'Nenhum evento do catálogo teve padrão nu
 <?php foreach ($pu['iguais'] as $grupo): foreach ($grupo as $l): ?>
       <tr><th scope="row"><?= e($brl((float) $l['preco'])) ?> por <?= e($l['fonte'] === 'siga' ? 'unidade do item ' . $l['id_item'] : Empresas::rotuloUnidade($l['unidade'])) ?></th>
         <td><a href="/painel/empresa/<?= e(rawurlencode($l['raiz'])) ?>"><?= e($l['nome'] !== '' ? $l['nome'] : $l['raiz']) ?></a></td>
-        <td><?= e(data_br($l['data'])) ?></td><td><?= e((string) ($l['orgao'] ?? '')) ?></td>
+        <td><?= e(data_br($l['data'])) ?></td><td><?= Texto::exibir((string) ($l['orgao'] ?? '')) ?></td>
         <td><?= e($qtd($l)) ?></td>
         <td><?= e($brl((float) $l['valor'])) ?></td>
         <td><?= $ver($l) ?></td></tr>
@@ -215,7 +215,7 @@ $porqueEnc = $eventos['calculado'] ? 'Nenhum evento do catálogo teve padrão nu
     <tbody>
 <?php foreach ($pu['acima_mediana'] as $l): ?>
       <tr><th scope="row"><a href="/painel/empresa/<?= e(rawurlencode($l['raiz'])) ?>"><?= e($l['nome'] !== '' ? $l['nome'] : $l['raiz']) ?></a></th>
-        <td><?= (int) $l['id_item'] ?>: <?= e(mb_substr((string) $l['descricao'], 0, 100)) ?></td><td><?= e(data_br($l['data'])) ?></td><td><?= e((string) ($l['orgao'] ?? '')) ?></td>
+        <td><?= (int) $l['id_item'] ?>: <?= e(mb_substr((string) $l['descricao'], 0, 100)) ?></td><td><?= e(data_br($l['data'])) ?></td><td><?= Texto::exibir((string) ($l['orgao'] ?? '')) ?></td>
         <td><?= e(number_format((float) $l['quantidade'], 0, ',', '.')) ?></td><td><?= e($brl((float) $l['preco'])) ?></td><td><?= e($brl((float) $l['mediana'])) ?></td>
         <td><?= e(number_format((float) $l['razao'], 1, ',', '.')) ?></td><td><?= e($brl((float) $l['excesso'])) ?></td></tr>
 <?php endforeach; ?>
@@ -234,7 +234,7 @@ $porqueEnc = $eventos['calculado'] ? 'Nenhum evento do catálogo teve padrão nu
     <tbody>
 <?php foreach ($m['linhas'] as $l): ?>
       <tr><th scope="row"><a href="/painel/empresa/<?= e(rawurlencode($l['raiz'])) ?>"><?= e($l['nome'] !== '' ? $l['nome'] : $l['raiz']) ?></a></th>
-        <td><?= e(data_br($l['data'])) ?></td><td><?= e((string) ($l['orgao'] ?? '')) ?></td>
+        <td><?= e(data_br($l['data'])) ?></td><td><?= Texto::exibir((string) ($l['orgao'] ?? '')) ?></td>
         <td><?= e(number_format((int) $l['quantidade'], 0, ',', '.')) ?></td>
         <td><?= e($brl((float) $l['valor'])) ?></td><td><?= e($brl((float) $l['preco'])) ?></td>
         <td><?= $ver($l) ?></td></tr>
