@@ -6,6 +6,12 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Robô de IA da Meta (meta-externalagent), bloqueado em 17/12/2026: ignora o robots.txt (Disallow: /) e percorria a busca até a
+    # página 44 mil, enchendo o disco temporário do MySQL da hospedagem (RNF-14). 403 em tudo, menos no robots.txt.
+    RewriteCond %{HTTP_USER_AGENT} meta-externalagent [NC]
+    RewriteCond %{REQUEST_URI} !^/robots\.txt$
+    RewriteRule ^ - [F,L]
+
     # Endereço oficial desde 04/12/2026: doerj.rio. O antigo (doerj.fanara.com.br)
     # e o www servem a mesma pasta e mandam para lá, mantendo caminho e query,
     # para links já entregues (inclusive /painel/entrar/TOKEN) continuarem
