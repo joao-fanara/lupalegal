@@ -74,7 +74,7 @@ final class Interno
     {
         $arquivo = self::arquivoCache($nome)[1];
         $lido = is_file($arquivo) ? json_decode((string) file_get_contents($arquivo), true) : null;
-        return is_array($lido) ? $lido['v'] : null;
+        return is_array($lido) ? ($lido['v'] ?? null) : null;
     }
 
     /** As contagens de um painel (100 Dias ou Regimento), do cache. */
