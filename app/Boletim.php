@@ -172,10 +172,14 @@ final class Boletim
         return strlen($d) >= 8 ? substr($d, 0, 8) : '';
     }
 
-    /** Dia da última carga do SIGA registrada (siga_contrato_visto), ou null se nunca houve carga com o boletim. */
+    /**
+     * Dia da última carga dos contratos (siga_extracao.carregado_em), ou, sem esse registro, a maior ultima_carga; null se nunca houve
+     * carga. Não pode ser só a ultima_carga: em dia de zip parado ninguém é marcado, e o boletim do dia ("sem extração nova") não sairia.
+     */
     public static function diaPadrao(): ?string
     {
-        $d = Banco::valor('SELECT MAX(ultima_carga) FROM siga_contrato_visto');
+        $d = Banco::valor("SELECT DATE(carregado_em) FROM siga_extracao WHERE arquivo = 'CONTRATOS'")
+            ?: Banco::valor('SELECT MAX(ultima_carga) FROM siga_contrato_visto');
         return $d ? (string) $d : null;
     }
 

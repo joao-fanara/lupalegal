@@ -160,7 +160,8 @@ checa('tardio: a lista vem pelo maior valor, com data e fornecedor', [$g['tardio
 checa('tardio: o boletim gravado traz as versões e a lista', [Boletim::ler($dt)['dados']['tardios']['total'], Boletim::ler($dt)['regras']], [6, 'boletim-2']);
 
 // --- dia sem extração nova: ninguém foi marcado na carga do dia; grava o aviso e não avalia regra nenhuma
-$pdo->exec("INSERT INTO siga_extracao VALUES ('CONTRATOS', '2026-12-20', 10, '2026-12-20 06:00:00')");
+$pdo->exec("INSERT INTO siga_extracao VALUES ('CONTRATOS', '2026-12-20', 10, '2026-12-21 09:21:00')");
+checa('dia padrão: o da última carga dos contratos, mesmo sem ninguém marcado nela (zip parado)', Boletim::diaPadrao(), '2026-12-21');
 $s = Boletim::gerar('2026-12-21');
 checa('sem extração nova: grava o aviso com a data da última extração e nada avaliado', [$s['sem_extracao_nova'], $s['extracao'], $s['novos'], $s['tardios']['total'], $s['reaparicoes'], Boletim::contarSinais($s), $s['regras']], [true, '2026-12-20', 0, 0, [], 0, 'boletim-2']);
 checa('sem extração nova: o histórico marca o dia; os outros não', array_map(static fn ($h) => [$h['dia'], $h['sem_extracao_nova']], array_slice(Boletim::historico(), 0, 3)), [['2026-12-21', true], [$dt, false], ['2026-12-11', false]]);
