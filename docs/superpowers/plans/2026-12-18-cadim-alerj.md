@@ -97,8 +97,64 @@ CREATE TABLE IF NOT EXISTS alerj_sancao (
 Testes verdes. Em produção: 077 aplicada, carga com 48 lidos, 22 PJ, 26 PF descartados (ou o número do dia, coerente), seção com as
 empresas com contrato no SIGA (7 raízes medidas), nenhum CPF na tabela (`SELECT COUNT(*) FROM alerj_sancao WHERE LENGTH(cnpj) <> 14`).
 
+## RF-CAD-7: CADIM nos fatores de sanção — especificado em 18/12/2026
+
+### Medição (produção, 18/12/2026, antes de mudar)
+
+- Tipos das 22 PJ: nenhuma suspensão vigente (as 10 suspensões estão encerradas); vigentes: 7 inidoneidades ou proibições e 3 advertências.
+- Empresa: das 21 raízes, 4 estão no universo do score (3.039 itens), e as 4 **já têm** fator de sanção por outra fonte. Mudança: nenhuma.
+- Contrato: 6 contratos do SIGA de 2013–2014 (2 raízes, R$ 1,9 mi) foram assinados durante uma **suspensão** da ALERJ, sem sanção do SIGA
+  ou da CGU que os cubra. Nenhum contrato foi assinado durante inidoneidade ou proibição do CADIM.
+
+### Decisão do usuário (18/12/2026)
+
+Suspensão aplicada pela ALERJ (Lei 8.666, art. 87, III) **não** impede contrato com o Executivo: vale para o órgão que puniu (leitura do TCU),
+e a ALERJ é outro Poder. Só inidoneidade e proibição de contratar o Poder Público alcançam o Estado. Mesmo critério de
+`Sancionados::cadimAlcanca` (`/inidon|proibi/i`), já publicado. Efeito hoje: nenhum score muda; o CADIM passa a valer para casos novos.
+
+### Regras (todas em `app/Empresas.php`)
+
+1. `riscos()`, fatores da empresa: registro do CADIM que alcança e está vigente → `sancao_vigente`; qualquer outro (alcança e encerrado,
+   suspensão, advertência, multa, vigente ou não) → `sancao_anterior`. Texto: tipo, "em <início>", "(ALERJ, CADIM)". Datas pelo
+   `datasSancao`. Um mesmo fator por raiz, como hoje (`$marcar` não sobrescreve).
+2. Vigência: com fim, `fim >= hoje` (ou `>= corte`); sem fim, a `situacao` "Vigente" (foto do dia da carga; no corte, a mesma regra que
+   `sancaoVigente` aplica ao status do SIGA). No corte, só registro com `inicio <= T` (`self::ate('inicio')`).
+3. Contrato (`$sancoes` dos riscos por contrato, origem de `sancionada_na_assinatura` e de `sancao_assinatura`): entram só os registros
+   que alcançam (`/inidon|proibi/i`), com `fonte` "ALERJ (CADIM)", `orgao` "ALERJ", `inicio`, `fim`; sem fim, só se a situação é "Vigente"
+   (a mesma regra do SIGA na linha "Sem data final, só a que está vigente hoje").
+4. `vinculosInterno`, `$sancionadas` (origem de `sucede_sancionada`): todo registro do CADIM conta, como as outras fontes.
+5. `sancoesDe($raiz)`: inclui o CADIM no formato comum (`fonte` "ALERJ (CADIM)", `tipo`, `orgao` "ALERJ", `efetivacao` = `inicio`,
+   `inicio`, `fim`, `processo`, `status` = situação, `vigente`, `motivo` com o alcance em palavras). A ficha passa a mostrar o CADIM na lista
+   de sanções da etapa 03; **o bloco separado "CADIM da ALERJ" sai da ficha** (uma lista só). `alertasSancao` e o par de sucessão passam a
+   ver o CADIM por aqui.
+6. `raizesSancionadas` (selo): registro do CADIM vigente, pela regra 2.
+7. Rótulos de fonte dos fatores (`sancao_vigente`, `sancao_anterior`, `sucede_sancionada`, `sancionada_na_assinatura`): acrescentar
+   "ALERJ (CADIM)" à lista de fontes.
+8. `versaoRiscos()`: nova marca `cadim-1` com comentário (muda o resultado sem mudar os dados).
+9. Tabela `alerj_sancao` ausente: cada consulta tolera (42S02) e segue sem o CADIM, como em `Sancionados`.
+
+Fora desta etapa: `socio_sancionado` (o CADIM não guarda CPF), `tools/lances_pares.php`, `tools/extrair_ocorrencias_r2.php`. O teste
+retroativo pega o CADIM sozinho, pelo corte de `riscos()`.
+
+### Textos
+
+- `Sancionados::cadimAviso`: trocar "Fora do score." por "No score: inidoneidade e proibição vigentes contam como sanção vigente; as demais,
+  como sanção anterior. Suspensão aplicada pela ALERJ não impede contrato com o Executivo."
+- Manual (seção do CADIM e tabela dos fatores) e catálogo de fluxos (CAD-*, regras dos fatores de sanção) com a regra acima.
+
+### Provas
+
+- `tests/provar_contratacoes.php` (ou a prova que já cobre os fatores de sanção): raiz com inidoneidade vigente do CADIM ganha
+  `sancao_vigente`; com suspensão vigente, `sancao_anterior` e não `sancao_vigente`; contrato assinado durante inidoneidade do CADIM ganha
+  `sancionada_na_assinatura`, durante suspensão não ganha; no corte, registro com início depois de T não conta; tabela ausente não quebra;
+  `sancoesDe` traz o CADIM com a fonte; o selo acende com o vigente.
+- `tests/provar_painel_http.php`: a ficha mostra o CADIM na lista de sanções e não tem mais o bloco separado.
+
+### Aceite
+
+Testes verdes. Em produção, depois de recalcular os caches de riscos: nenhum score de empresa ou contrato muda (medido acima); a ficha
+das 7 empresas do CADIM com contrato mostra o registro na lista de sanções.
+
 ## Depois (P2)
 
-- Levar o CADIM aos fatores de sanção (`sancao_vigente`, sancionada na assinatura, sócio sancionado), com a regra de alcance acima,
-  depois de medir quantos achados mudam.
 - Avisar a ALERJ, pelo canal da LAI, de que a página mostra CPF sob o rótulo "CNPJ" e de que a paginação falha.

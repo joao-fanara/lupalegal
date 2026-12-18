@@ -1004,7 +1004,7 @@ Leitura pura: fora de fator, score, padrão e rede.
 | RF-CAD-4 | `Sancionados::cadim` e `cadimPorRaiz`; alcance pelo tipo (inidoneidade e proibição alcançam o Estado; suspensão só o órgão); `posterior`; `Emendas` filtro sanção inclui o CADIM | P1 |
 | RF-CAD-5 | Seção "CADIM da ALERJ" em `/painel/sancionados` e bloco na etapa 03 da ficha, com o aviso; manual | P1 |
 | RF-CAD-6 | Provas: `tests/test_alerj_cadim.py` (fixtures fictícias, CPF ausente da saída), prova PHP de `Sancionados`, rotas em `provar_painel_http.php` | P1 |
-| RF-CAD-7 | CADIM nos fatores de sanção, depois de medir o efeito | P2 |
+| RF-CAD-7 | CADIM nos fatores de sanção (especificado em 18/12/2026, seção RF-CAD-7 da especificação): inidoneidade e proibição vigentes → `sancao_vigente` e `sancionada_na_assinatura`; o resto → `sancao_anterior`; suspensão da ALERJ não impede (decisão do usuário); CADIM em `sancoesDe`, selo e `sucede_sancionada`. Medido: nenhum score muda hoje | P1 |
 
 ## Atualização semanal dos benefícios — 16/12/2026
 
