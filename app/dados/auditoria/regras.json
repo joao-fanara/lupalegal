@@ -3154,7 +3154,7 @@
   "ancora": "' AND ' . Empresas::SIGA_ACIMA_MEDIANA",
   "regra": "Itens das contratações dos contratos novos recentes (entrada tardia fica de fora, ver BOL-09) que atendem ao mesmo critério único do alerta existente (Empresas::SIGA_ACIMA_MEDIANA, inclui suspeita_unidade = 0 e quantidade maior que 1); itens não carregados são ditos como tal.",
   "efeito": "Sinal do boletim com a frase \"confira a unidade de fornecimento antes de comparar\"; fora do score.",
-  "linha": 206
+  "linha": 210
  },
  {
   "id": "BOL-06",
@@ -3165,7 +3165,7 @@
   "ancora": "REPLACE INTO siga_boletim",
   "regra": "Lê, avalia e só então grava o boletim do dia com REPLACE; falha em qualquer ponto deixa o anterior intacto. Dia com carga e sem novos grava \"nenhum\"; dia sem carga não grava; dia sem extração nova do SIGA grava o aviso (BOL-08).",
   "efeito": "Um boletim por dia de carga.",
-  "linha": 217
+  "linha": 221
  },
  {
   "id": "BOL-07",
@@ -3187,7 +3187,7 @@
   "ancora": "'sem_extracao_nova' => true",
   "regra": "Se nenhum contrato tem ultima_carga igual ao dia, o boletim grava sem_extracao_nova, a data da última extração do CONTRATOS e zeros; nenhuma regra (concentração, repetição, preço) é avaliada. O script diz que o SIGA não publicou extração nova e sai com 0.",
   "efeito": "Tela e histórico mostram \"sem extração nova\" no lugar de \"0 novos\".",
-  "linha": 191
+  "linha": 195
  },
  {
   "id": "BOL-09",
