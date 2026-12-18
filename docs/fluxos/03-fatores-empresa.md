@@ -7,12 +7,12 @@ A chave da empresa é a **raiz do CNPJ** (8 primeiros dígitos). Cada `[EMP-nn]`
 
 | Fator | Peso | Grupo | Fonte declarada no código | Regras |
 |---|---|---|---|---|
-| `sancao_vigente` | +30 | sanções | SIGA e CGU (CEIS e CNEP) | EMP-04, EMP-05, EMP-06, EMP-08 |
+| `sancao_vigente` | +30 | sanções | SIGA, CGU (CEIS e CNEP) e ALERJ (CADIM) | EMP-04, EMP-05, EMP-06, EMP-08, CAD-10 |
 | `condenada_lei_12846` | +25 | sanções | CGU (CNEP) | EMP-07 |
 | `sancao_outro_ente` | +15 | sanções | CGU (CEIS e CNEP) | EMP-04, EMP-05 |
-| `sancao_anterior` | +10 | sanções | SIGA e CGU | EMP-04, EMP-08 |
+| `sancao_anterior` | +10 | sanções | SIGA, CGU e ALERJ (CADIM) | EMP-04, EMP-08, CAD-10 |
 | `socio_sancionado` | +20 | — | Receita (sócios) e CGU | EMP-09, EMP-10 |
-| `sucede_sancionada` | +30 | sucessão | Receita e SIGA (sanções) | EMP-16, EMP-17 |
+| `sucede_sancionada` | +30 | sucessão | Receita, SIGA e ALERJ (CADIM) (sanções) | EMP-16, EMP-17, CAD-12 |
 | `sucessao` | +0 | sucessão | Receita e Diário | EMP-16, EMP-17 |
 | `servidor_mesmo` | +25 | servidor | Receita (sócios) e Diário (nomeações) | EMP-18, EMP-19 |
 | `servidor` | +12 | servidor | Receita e Diário | EMP-18, EMP-19 |
@@ -55,7 +55,13 @@ flowchart TD
         VS -- não --> ANT2["sancao_anterior +10"]
     end
 
-    VIG1 & OUT & ANT1 & CN1 & VIG2 & ANT2 --> GR["Grupo das sanções: só o mais grave conta [EMP-33]"]
+    subgraph CAD["ALERJ: alerj_sancao, CADIM (depois do SIGA)"]
+        C0(["Registro do CADIM da raiz, com início até T"]) --> CV{"Inidoneidade ou proibição<br/>e vigente? [CAD-10, CAD-15]"}
+        CV -- sim --> VIG3["sancao_vigente +30"]
+        CV -- não --> ANT3["sancao_anterior +10<br/>(suspensão, advertência, multa ou encerrado)"]
+    end
+
+    VIG1 & OUT & ANT1 & CN1 & VIG2 & ANT2 & VIG3 & ANT3 --> GR["Grupo das sanções: só o mais grave conta [EMP-33]"]
 ```
 
 ## 3.3 Sócio pessoa física sancionado

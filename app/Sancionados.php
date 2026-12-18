@@ -108,7 +108,7 @@ final class Sancionados
     /** Sanção do CADIM da ALERJ que alcança o Estado: inidoneidade e proibição de contratar. Suspensão, advertência e multa valem para o órgão que puniu. */
     public static function cadimAlcanca(string $tipo): bool
     {
-        return preg_match('/inidon|proibi/i', $tipo) === 1;
+        return Empresas::cadimAlcanca($tipo);
     }
 
     /** Aviso da seção e do bloco da ficha. $carga: data (AAAA-MM-DD) da última carga, ou null. */
@@ -117,7 +117,8 @@ final class Sancionados
         return 'Sanções do Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência da Assembleia, lido em '
             . ($carga ? date('d/m/Y', (int) strtotime($carga)) : 'data não carregada')
             . '. Só pessoa jurídica: a página da ALERJ também traz pessoas físicas, que o Lupa não guarda.'
-            . ' Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado. Fora do score.';
+            . ' Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado.'
+            . ' No score: inidoneidade e proibição vigentes contam como sanção vigente; as demais, como sanção anterior. Suspensão aplicada pela ALERJ não impede contrato com o Executivo.';
     }
 
     /** Vigente hoje: fim >= hoje; sem fim, vale a situação "Vigente" que a página mostrava no dia da carga. */

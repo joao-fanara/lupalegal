@@ -1002,7 +1002,7 @@
 <tr>
 <td><code>sancao_vigente</code></td>
 <td>30</td>
-<td>Sanção vigente que alcança o Estado (SIGA, CEIS ou CNEP)</td>
+<td>Sanção vigente que alcança o Estado (SIGA, CEIS, CNEP ou CADIM da ALERJ: inidoneidade e proibição de contratar)</td>
 </tr>
 <tr>
 <td><code>condenada_lei_12846</code></td>
@@ -1017,7 +1017,7 @@
 <tr>
 <td><code>sancao_anterior</code></td>
 <td>10</td>
-<td>Sanção já encerrada</td>
+<td>Sanção já encerrada; no CADIM da ALERJ, também suspensão, advertência e multa, mesmo vigentes</td>
 </tr>
 </tbody>
 </table></div>
@@ -2351,7 +2351,7 @@
 <h3 id="141-sancoes-tipologias-t07-e-t21">14.1 Sanções (tipologias T07 e T21)</h3>
 <p>Detalhados no Capítulo 5. Grupo: só o mais grave conta.</p>
 <ul>
-<li><strong><code>sancao_vigente</code> — 30.</strong> Sanção vigente que alcança o Estado: inidoneidade, abrangência em todas as esferas ou aplicada pelo próprio Estado (SIGA, CEIS, CNEP). <em>Fundamento:</em> Lei 14.133, art. 14, III, e art. 156, §§ 4º e 5º; Código Penal, art. 337-M (lei; validação: nenhuma). <em>Proteção:</em> impedimento de outro ente não conta aqui (#7); sanção do SIGA sem fim só conta com status "Vigente" (#8).</li>
+<li><strong><code>sancao_vigente</code> — 30.</strong> Sanção vigente que alcança o Estado: inidoneidade, abrangência em todas as esferas ou aplicada pelo próprio Estado (SIGA, CEIS, CNEP) ou inidoneidade e proibição de contratar vigentes no CADIM da ALERJ (desde 18/12/2026). <em>Fundamento:</em> Lei 14.133, art. 14, III, e art. 156, §§ 4º e 5º; Código Penal, art. 337-M (lei; validação: nenhuma). <em>Proteção:</em> impedimento de outro ente não conta aqui (#7); suspensão aplicada pela ALERJ não impede contrato com o Executivo e só vale como anterior; sanção do SIGA sem fim só conta com status "Vigente" (#8).</li>
 <li><strong><code>condenada_lei_12846</code> — 25.</strong> Qualquer registro de pessoa jurídica no CNEP, mesmo antigo. <em>Fundamento:</em> Lei 12.846, arts. 5º, 6º e 22 (lei; nenhuma). <em>Falso positivo:</em> condenação já cumprida; continua fato apurado, e o fator só prioriza.</li>
 <li><strong><code>sancao_outro_ente</code> — 15.</strong> Sanção vigente de município, outro estado ou da União que, em regra, não alcança o Estado.</li>
 <li><strong><code>sancao_anterior</code> — 10.</strong> Sanção já encerrada. Mede reincidência; um estudo da UnB usou a punição prévia como atributo de modelo preditivo (catálogo, T07).</li>
@@ -4194,10 +4194,10 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 </table></div>
 <h4 id="como-a-secao-esta-organizada">Como a seção está organizada</h4>
 <ol>
-<li><strong>Aviso.</strong> "Sanções do Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência da Assembleia, lido em (data da carga). Só pessoa jurídica: a página da ALERJ também traz pessoas físicas, que o Lupa não guarda. Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado. Fora do score."</li>
+<li><strong>Aviso.</strong> "Sanções do Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência da Assembleia, lido em (data da carga). Só pessoa jurídica: a página da ALERJ também traz pessoas físicas, que o Lupa não guarda. Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado. No score: inidoneidade e proibição vigentes contam como sanção vigente; as demais, como sanção anterior. Suspensão aplicada pela ALERJ não impede contrato com o Executivo."</li>
 <li><strong>Resumo e filtros.</strong> Quantos registros de pessoa jurídica há no CADIM, quantas empresas têm contrato no SIGA, quantas têm sanção que alcança o Estado e em quantas há contrato durante a sanção. Os filtros são links (<code>?cadim=</code>): Todas, Só as que alcançam o Estado, Só as com contrato durante a sanção. Lista vazia diz o motivo: base não carregada ou filtro sem resultado.</li>
 <li><strong>A tabela.</strong> Uma linha por empresa, ordenada pelo valor contratado, com a empresa ligada à ficha, contratos, valor e todas as sanções do CNPJ (tipo, vigência, processo).</li>
-<li><strong>Na ficha da empresa</strong>, etapa 03, o bloco "CADIM da ALERJ" só aparece quando há registro, com tipo, situação, processo, vigência, se alcança o Estado e o link da página da ALERJ.</li>
+<li><strong>Na ficha da empresa</strong>, etapa 03, o CADIM sai na lista comum de <strong>Sanções</strong>, com a fonte "ALERJ (CADIM)", tipo, situação, processo, vigência e se alcança o Estado. Não há mais bloco separado.</li>
 </ol>
 <h4 id="exemplo-a-suspensao-que-nao-alcanca-o-estado">Exemplo: a suspensão que não alcança o Estado</h4>
 <p><em>Os nomes são fictícios.</em> A Empresa Gama aparece no CADIM com suspensão temporária vigente e tem contrato com uma secretaria do Rio. Parece grave, mas a tela diz <strong>Não</strong> em "Alcança o Estado?": a suspensão vale para o órgão que puniu, no caso a ALERJ. <strong>Próximo passo:</strong> leia o tipo e o órgão antes de qualquer conclusão. Já uma proibição de contratar vigente, com contrato assinado depois do início, merece abrir a ficha e conferir o extrato.</p>
@@ -4209,7 +4209,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <li>Antes de afirmar qualquer coisa, confira o processo na ALERJ (link no bloco da ficha) e o extrato do contrato.</li>
 </ol>
 <p><strong>Como os dados chegam.</strong> <code>tools/doerj_alerj_cadim.py --carregar</code>, no cron diário depois das emendas, lê a página <code>licitacoes/empresas-sancionadas</code> do portal de transparência da ALERJ. A paginação do site falha (as páginas seguintes respondem 200 com o aviso "Não foi possível consultar o CADIM"), então o coletor pede um tipo de sanção por vez, com os valores do filtro do próprio site, e pausa 2 s entre pedidos. <strong>200 não é sucesso:</strong> a carga inteira é recusada, e a tabela anterior continua, se alguma página tem o aviso de erro ou não é a do portal, se há registro sem nome, documento ou tipo, ou se o total lido é menor que 30 ou que 80% da carga anterior. Medido em 18/12/2026: 48 registros, dos quais 22 de pessoa jurídica (CNPJ com dígito verificador válido) e 26 de pessoa física, descartados.</p>
-<p><strong>Limites.</strong> O CNPJ é o do registro, sem agrupar filiais. A situação "Vigente" é a do dia da carga; para o fim da vigência o painel usa a data. A data do contrato no SIGA pode ser a de um termo aditivo. O CADIM não entra em fator, peso, score, padrão nem rede; levá-lo aos fatores de sanção só depois de medir o efeito.</p>
+<p><strong>Limites.</strong> O CNPJ é o do registro, sem agrupar filiais. A situação "Vigente" é a do dia da carga; para o fim da vigência o painel usa a data. A data do contrato no SIGA pode ser a de um termo aditivo. <strong>No score (desde 18/12/2026, RF-CAD-7).</strong> Inidoneidade e proibição de contratar vigentes dão <code>sancao_vigente</code>; qualquer outro registro (suspensão, advertência, multa, ou já encerrado) dá <code>sancao_anterior</code>; contrato assinado durante inidoneidade ou proibição ganha <code>sancionada_na_assinatura</code>; todo registro conta para <code>sucede_sancionada</code>; o selo de sancionada acende com o vigente que alcança. Decisão do usuário: suspensão aplicada pela ALERJ (Lei 8.666, art. 87, III) não impede contrato com o Executivo, porque vale para o órgão que puniu e a ALERJ é outro Poder. Medido em 18/12/2026, antes de ligar: nenhum score de empresa ou contrato muda hoje (as quatro empresas do CADIM no universo já tinham fator de sanção por outra fonte; os seis contratos de 2013–2014 foram assinados durante suspensão); o CADIM passa a valer para casos novos. No teste retroativo só conta o registro com início até a data de corte. O CADIM não entra em padrão nem rede, e o fator <code>socio_sancionado</code> não o usa (o CADIM não guarda CPF).</p>
 <h2 id="25-prazos-criticos">25. Prazos críticos</h2>
 <h3 id="em-palavras-simples-para-que-serve-a-tela-de-prazos-criticos">Em palavras simples: para que serve a tela de Prazos críticos</h3>
 <p>Pense na gaveta de contas de uma casa: a luz vence dia 10, o condomínio já venceu, e há um carnê em que ninguém achou a data. A tela de Prazos críticos faz esse papel com os contratos e as atas do Estado. Ela separa o que vence nos próximos dias, o que já venceu há pouco e o que está sem data. Pergunta que a tela responde: <strong>algum contrato ou ata está perto de vencer, já venceu, ou tem uma data que não bate?</strong></p>

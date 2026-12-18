@@ -265,6 +265,7 @@
   "Empresas::riscos": {
    "regras": [
     "EMP-01",
+    "CAD-10",
     "EMP-29",
     "EMP-33",
     "EMP-34"
@@ -303,7 +304,8 @@
   "Empresas::sancoesDe": {
    "regras": [
     "EMP-04",
-    "EMP-08"
+    "EMP-08",
+    "CAD-13"
    ]
   },
   "Empresas::semAcento": {
@@ -342,7 +344,8 @@
     "EMP-14",
     "EMP-15",
     "EMP-16",
-    "FIC-12"
+    "FIC-12",
+    "CAD-12"
    ]
   },
   "Empresas::votosTcerj": {
@@ -537,14 +540,6 @@
   },
   "Sancionados::cadimAviso": {
    "apresentacao": "monta o texto do aviso com a data da carga; não decide o que entra nem a ordem"
-  },
-  "Sancionados::cadimCarga": {
-   "apresentacao": "lê a data da última carga em siga_extracao só para mostrá-la no aviso"
-  },
-  "Sancionados::cadimPorRaiz": {
-   "regras": [
-    "CAD-09"
-   ]
   },
   "Sancionados::lista": {
    "regras": [

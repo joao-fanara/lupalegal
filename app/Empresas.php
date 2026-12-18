@@ -751,6 +751,9 @@ final class Empresas
             $sancionadas[$s['raiz']][] = self::tipoSancao((string)$s['enquadramento']) . ($s['quando'] ? ' em ' . self::dataBr($s['quando']) : '')
                 . ($s['orgao'] ? ' (' . $s['orgao'] . ')' : '');
         }
+        foreach (self::cadimRegistros() as $s) {   // RF-CAD-7: todo registro do CADIM conta, como as outras fontes
+            $sancionadas[$s['raiz']][] = $s['tipo'] . ($s['inicio'] ? ' em ' . self::dataBr($s['inicio']) : '') . ' (ALERJ, CADIM)';
+        }
         $info = [];
         foreach (Banco::todos('SELECT LEFT(COALESCE(e.cnpj, r.cnpj), 8) AS raiz, MIN(COALESCE(e.cnpj, r.cnpj)) AS cnpj, MIN(e.nome) AS nome,'
             . ' MIN(a.data_pub) AS primeira, MAX(a.data_pub) AS ultima,'
@@ -1146,12 +1149,12 @@ final class Empresas
      * indício para priorizar a verificação, e a página mostra a tabela. Ajustar aqui muda o score de todas as empresas.
      */
     public const PESOS = [
-        'sancao_vigente'   => [30, 'Sanção vigente (Estado ou federal)', 'Portal de Compras (SIGA) e CGU (CEIS e CNEP)'],
+        'sancao_vigente'   => [30, 'Sanção vigente (Estado ou federal)', 'Portal de Compras (SIGA), CGU (CEIS e CNEP) e ALERJ (CADIM)'],
         'condenada_lei_12846' => [25, 'Condenada por ato lesivo à administração pública (Lei 12.846, PAR)', 'CGU (CNEP)'],
         'sancao_outro_ente' => [15, 'Sanção vigente de outro ente (município, outro estado ou União) que, em regra, não alcança o Estado', 'CGU (CEIS e CNEP)'],
-        'sancao_anterior'  => [10, 'Sanção anterior (Estado ou federal)', 'Portal de Compras (SIGA) e CGU (CEIS e CNEP)'],
+        'sancao_anterior'  => [10, 'Sanção anterior (Estado ou federal)', 'Portal de Compras (SIGA), CGU (CEIS e CNEP) e ALERJ (CADIM)'],
         'socio_sancionado' => [20, 'Sócio pessoa física sancionado no CEIS ou CNEP', 'Receita (sócios) e CGU (CEIS e CNEP)'],
-        'sucede_sancionada' => [30, 'Possível sucessora de empresa sancionada (CNPJ novo, mesmos donos ou endereço)', 'Receita (sócios, endereço) e SIGA (sanções)'],
+        'sucede_sancionada' => [30, 'Possível sucessora de empresa sancionada (CNPJ novo, mesmos donos ou endereço)', 'Receita (sócios, endereço), SIGA e ALERJ (CADIM) (sanções)'],
         // Decisões 8 e 9 do usuário (08/12/2026): sucessão sem sanção, ex-servidor, CNPJ divergente, risco da empresa herdado pelo contrato e rescisão
         // têm explicação legítima frequente (ou contam duas vezes o mesmo fato); ficam como contexto, peso 0, como valor_alto.
         'sucessao'         => [0, 'Contexto, não soma pontos: possível sucessão de outra contratada (CNPJ novo, mesmos donos ou endereço)', 'Receita (sócios, endereço, abertura) e Diário'],
@@ -1735,6 +1738,7 @@ final class Empresas
     /** O que, se mudar, invalida o score por empresa (e o por contrato, que parte dele). */
     public static function versaoRiscos(): string
     {
+        // cadim-1 (18/12/2026): o CADIM da ALERJ entra nos fatores de sanção (inidoneidade e proibição vigentes = sancao_vigente; demais = sancao_anterior; sancionada_na_assinatura e sucede_sancionada); muda o resultado sem mudar os dados.
         // chave-contrato-1 (17/12/2026): o item do contrato leva a chave qualificada pela raiz (A9) e chave_contrato; só identidade, pontos e níveis iguais.
         // 'em_duvida-1': o formato do item mudou com a migração 045; sem isto, o cache antigo (sem a chave) seria servido depois da publicação.
         // 'regras-fp-2': fracionamento de obras, aditivo sem número e casamento do prazo curto (A2, A3, A6) mudam o resultado sem mudar os dados.
@@ -3453,6 +3457,13 @@ final class Empresas
             $vig = self::sancaoVigente($s, self::$corte);
             $marcar($s['raiz'], $vig ? 'sancao_vigente' : 'sancao_anterior', $texto, self::datasSancao($s['quando'], $s['fim'], $vig));
         }
+        // CADIM da ALERJ (RF-CAD-7, 18/12/2026): inidoneidade ou proibição vigente = sancao_vigente; qualquer outro registro = sancao_anterior. Vigentes primeiro (o marcar não sobrescreve).
+        $cadimR = self::cadimRegistros();
+        usort($cadimR, static fn($a, $b) => ($b['alcanca'] && $b['vigente']) <=> ($a['alcanca'] && $a['vigente']));
+        foreach ($cadimR as $s) {
+            $vig = $s['alcanca'] && $s['vigente'];
+            $marcar($s['raiz'], $vig ? 'sancao_vigente' : 'sancao_anterior', $s['tipo'] . ($s['inicio'] ? ' em ' . self::dataBr($s['inicio']) : '') . ' (ALERJ, CADIM)', self::datasSancao($s['inicio'], $s['fim'], $vig));
+        }
         $naturezas = [];
         foreach (Banco::todos('SELECT raiz, abertura, situacao, data_situacao, razao_social, natureza FROM empresa_receita') as $r) {
             $e = $empresas[$r['raiz']] ?? null;
@@ -3580,7 +3591,7 @@ final class Empresas
      * priorizar a verificação, nunca prova. Grupos (em GRUPOS_CONTRATO): só o mais grave de cada um conta.
      */
     public const PESOS_CONTRATO = [
-        'sancionada_na_assinatura' => [50, 'Empresa com sanção que impede contratar com o Estado na data da assinatura', 'Portal de Compras (SIGA), CGU (CEIS e CNEP) e Diário'],
+        'sancionada_na_assinatura' => [50, 'Empresa com sanção que impede contratar com o Estado na data da assinatura', 'Portal de Compras (SIGA), CGU (CEIS e CNEP), ALERJ (CADIM) e Diário'],
         // Decisões 8 e 9 do usuário (08/12/2026): o risco da empresa herdado contava duas vezes o mesmo fato; rescisão tem explicação legítima frequente. Contexto, peso 0.
         'empresa_alto'      => [0, 'Contexto, não soma pontos: empresa contratada com risco alto no score por empresa', 'Score por empresa'],
         'empresa_medio'     => [0, 'Contexto, não soma pontos: empresa contratada com risco médio no score por empresa', 'Score por empresa'],
@@ -3967,6 +3978,12 @@ final class Empresas
             if (!$s['fim'] && $s['status'] !== 'Vigente') { continue; }
             if (preg_match('/suspens|impediment|inidone/iu', $tipo)) {
                 $sancoes['r' . $s['raiz']][] = ['tipo' => $tipo, 'fonte' => 'Estado (SIGA)', 'orgao' => (string)$s['orgao'], 'inicio' => $s['inicio'], 'fim' => $s['fim']];
+            }
+        }
+        foreach (self::cadimRegistros() as $s) {
+            // Só inidoneidade e proibição alcançam o Estado; sem data final, só a vigente (mesma regra do SIGA).
+            if ($s['alcanca'] && ($s['fim'] || $s['vigente'])) {
+                $sancoes['r' . $s['raiz']][] = ['tipo' => $s['tipo'], 'fonte' => 'ALERJ (CADIM)', 'orgao' => 'ALERJ', 'inicio' => $s['inicio'], 'fim' => $s['fim']];
             }
         }
         foreach (Banco::todos("SELECT * FROM sancao_federal WHERE tipo_pessoa = 'J'") as $s) {
@@ -4369,6 +4386,33 @@ final class Empresas
         return (string)stream_get_contents($h);
     }
 
+    /** Sanção do CADIM que alcança o Estado: inidoneidade e proibição de contratar. Suspensão, advertência e multa valem para o órgão que puniu (decisão de 18/12/2026). */
+    public static function cadimAlcanca(string $tipo): bool
+    {
+        return preg_match('/inidon|proibi/i', $tipo) === 1;
+    }
+
+    /**
+     * Registros do CADIM da ALERJ (alerj_sancao, só pessoa jurídica) com `raiz`, `alcanca` (inidoneidade ou proibição) e `vigente` em T (corte) ou hoje.
+     * No corte, só o que começou até T. Sem a tabela (migração 077), vazio.
+     */
+    private static function cadimRegistros(?string $raiz = null): array
+    {
+        $em = self::$corte ?? date('Y-m-d');
+        try {
+            $linhas = Banco::todos('SELECT LEFT(cnpj, 8) AS raiz, tipo, situacao, processo, inicio, fim FROM alerj_sancao WHERE ' . self::ate('inicio')
+                . ($raiz !== null ? ' AND cnpj LIKE :r' : '') . ' ORDER BY inicio DESC, id_alerj DESC', $raiz !== null ? ['r' => $raiz . '%'] : []);
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '42S02') { throw $e; }
+            return [];
+        }
+        foreach ($linhas as &$l) {
+            $l['alcanca'] = self::cadimAlcanca((string)$l['tipo']);
+            $l['vigente'] = $l['fim'] ? substr((string)$l['fim'], 0, 10) >= $em : strcasecmp(trim((string)$l['situacao']), 'Vigente') === 0;
+        }
+        return $linhas;
+    }
+
     /**
      * Sanções da raiz do CNPJ, as mais recentes primeiro: do Estado (Portal de Compras/SIGA) e federais da CGU (CEIS e
      * CNEP, migração 041; só pessoa jurídica aqui). Mesmo formato para as duas fontes; dado público.
@@ -4378,7 +4422,10 @@ final class Empresas
         $estado = array_map(static fn($s) => $s + ['fonte' => 'Estado (SIGA)', 'tipo' => self::tipoSancao((string)$s['enquadramento']), 'vigente' => self::sancaoVigente($s)],
             Banco::todos('SELECT * FROM siga_sancao WHERE cnpj LIKE :r', ['r' => $raiz . '%']));
         $federal = array_map(static fn($s) => self::sancaoFederal($s), Banco::todos("SELECT * FROM sancao_federal WHERE tipo_pessoa = 'J' AND cnpj LIKE :r", ['r' => $raiz . '%']));
-        $todas = array_merge($estado, $federal);
+        $cadim = array_map(static fn($s) => ['fonte' => 'ALERJ (CADIM)', 'tipo' => $s['tipo'], 'orgao' => 'ALERJ', 'efetivacao' => $s['inicio'], 'inicio' => $s['inicio'], 'fim' => $s['fim'],
+            'processo' => $s['processo'], 'status' => $s['situacao'], 'vigente' => $s['alcanca'] && $s['vigente'],
+            'motivo' => $s['alcanca'] ? 'Alcança o Estado (inidoneidade ou proibição de contratar)' : 'Vale para o órgão que puniu; não impede contrato com o Executivo'], self::cadimRegistros($raiz));
+        $todas = array_merge($estado, $federal, $cadim);
         usort($todas, static fn($x, $y) => (string)($y['efetivacao'] ?? $y['inicio']) <=> (string)($x['efetivacao'] ?? $x['inicio']));
         return $todas;
     }
@@ -4725,6 +4772,7 @@ final class Empresas
         foreach (Banco::todos("SELECT cnpj, fim, categoria FROM sancao_federal WHERE tipo_pessoa = 'J'") as $s) {
             if (self::sancaoFederalVigente($s)) { $r[substr($s['cnpj'], 0, 8)] = true; }
         }
+        foreach (self::cadimRegistros() as $s) { if ($s['alcanca'] && $s['vigente']) { $r[$s['raiz']] = true; } }
         return $r;
     }
 

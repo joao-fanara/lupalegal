@@ -2042,7 +2042,7 @@ try {
     $isc->execute([990003, '91000003000181', 'EMPRESA CADIM SEM CONTRATO', 'Proibição de contratar', 'Vigente', 'PROC-CAD-3/2024', '2024-01-01', '2999-01-01']);
     $pdo->exec("INSERT INTO siga_contrato (codigo,processo,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total) VALUES (9701,'SEI-97/001/2025','970012025','UNID TESTE','EMPRESA CADIM HTTP UM','x','91000001000191','Ativo','2025-03-01',12345),(9702,'SEI-97/002/2025','970022025','UNID TESTE','EMPRESA CADIM HTTP DOIS','x','91000002000136','Ativo','2025-03-01',500)");
     $pdo->exec("REPLACE INTO siga_extracao VALUES ('ALERJ-CADIM','2026-12-18',9,'2026-12-18 03:00:00')");
-    $avisoCad = 'Sanções do Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência da Assembleia, lido em 18/12/2026. Só pessoa jurídica: a página da ALERJ também traz pessoas físicas, que o Lupa não guarda. Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado. Fora do score.';
+    $avisoCad = 'Sanções do Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência da Assembleia, lido em 18/12/2026. Só pessoa jurídica: a página da ALERJ também traz pessoas físicas, que o Lupa não guarda. Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado. No score: inidoneidade e proibição vigentes contam como sanção vigente; as demais, como sanção anterior. Suspensão aplicada pela ALERJ não impede contrato com o Executivo.';
     $rCad = $req('/painel/sancionados', null, $cookie);
     $rCadA = $req('/painel/sancionados?cadim=alcanca', null, $cookie);
     $rCadP = $req('/painel/sancionados?cadim=posterior', null, $cookie);
@@ -2063,11 +2063,11 @@ try {
     $fCad2 = $req('/painel/empresa/91000003', null, $cookie);
     $fSemCad = $req('/painel/empresa/29962016000167', null, $cookie);
     array_push($htmls, $fCad['corpo']);
-    $checa('cadim: a ficha da empresa traz o bloco na etapa 03 com tipo, situação, processo, vigência, alcance, link da ALERJ e o aviso; ficha sem registro não tem o bloco',
-        $fCad['status'] === 200 && str_contains($fCad['corpo'], 'id="c-cadim"') && str_contains($fCad['corpo'], 'Declaração de Inidoneidade') && str_contains($fCad['corpo'], 'PROC-CAD-1/2024')
-        && str_contains($fCad['corpo'], 'alcança o Estado') && str_contains($fCad['corpo'], 'transparencia.alerj.rj.gov.br/licitacoes/empresas-sancionadas') && str_contains($fCad['corpo'], htmlspecialchars($avisoCad, ENT_QUOTES))
-        && strpos($fCad['corpo'], 'id="ficha-etapa-03"') < strpos($fCad['corpo'], 'id="c-cadim"') && strpos($fCad['corpo'], 'id="c-cadim"') < strpos($fCad['corpo'], 'id="ficha-etapa-04"')
-        && $fSemCad['status'] === 200 && !str_contains($fSemCad['corpo'], 'c-cadim') && $req('/painel/empresa/91000001')['status'] === 403);
+    $checa('cadim (RF-CAD-7): a ficha mostra o CADIM na lista comum de sanções da etapa 03 (tipo, fonte ALERJ (CADIM), processo, alcance, vigente) e não tem mais o bloco separado; ficha sem registro não o traz',
+        $fCad['status'] === 200 && !str_contains($fCad['corpo'], 'id="c-cadim"') && str_contains($fCad['corpo'], 'Declaração de Inidoneidade') && str_contains($fCad['corpo'], 'ALERJ (CADIM)') && str_contains($fCad['corpo'], 'PROC-CAD-1/2024')
+        && str_contains($fCad['corpo'], 'Alcança o Estado') && !str_contains($fCad['corpo'], 'CADIM da ALERJ</h2>')
+        && ($e3 = strpos($fCad['corpo'], 'id="ficha-etapa-03"')) !== false && ($c3 = strpos($fCad['corpo'], 'ALERJ (CADIM)', $e3)) !== false && $c3 < strpos($fCad['corpo'], 'id="ficha-etapa-04"')
+        && $fSemCad['status'] === 200 && !str_contains($fSemCad['corpo'], 'ALERJ (CADIM)') && $req('/painel/empresa/91000001')['status'] === 403);
     $limparCad();
     $checa('cadim: sem os registros a seção volta a dizer que a base não foi carregada', str_contains($req('/painel/sancionados', null, $cookie)['corpo'], 'CADIM da ALERJ ainda não foi carregada'));
 

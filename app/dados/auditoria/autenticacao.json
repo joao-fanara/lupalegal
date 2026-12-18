@@ -14,25 +14,25 @@
   "origem": "https://github.com/tt-a1i/archify",
   "comando": "python tools/archify_painel.py"
  },
- "revisao_do_codigo": "c965b829578720744ad9cc0f13fa10e50070c2c4",
- "gerado_em": "2026-12-18T14:37:28-03:00",
+ "revisao_do_codigo": "4fbf09ec1d71e6b610a8b372a1453eb88ae3edbf",
+ "gerado_em": "2026-12-18T09:31:44-03:00",
  "arquivos": {
-  "painel-visao-geral.html": "7a38f4961e29750d579df3b2d5e1604305b8bfecb6ef56cdf95b4b821a8b2c18",
-  "painel-funcoes.html": "4e2d0c43a4af3414ed16991bfeb294267af6c5e0fc09927ec0eee2f55c7e1b6f",
-  "painel-visao-geral.archify.json": "690991c6b849730395a81a22314f0d8fb6b33a1d191062ec8a54a9dab9757788",
-  "painel-funcoes.archify.json": "531b1e6daffd698b938bc0a88d7d05cf2dedee2f9181f9f8484d63228b812a9c",
+  "painel-visao-geral.html": "3fb34247b017b787749bd1e4c887b03009e4d63fd38ca3e705b612471dca83ae",
+  "painel-funcoes.html": "5e98626bda4383c40a71af13d969b6e9a86a73eab60581bc43487e9222acc512",
+  "painel-visao-geral.archify.json": "818434346450f4918dc44152ed40d00ca4d1a4c916ff3e9e7f0d2fd5219ebc2a",
+  "painel-funcoes.archify.json": "1dd597a2547b064daf6d68a6b7683a829b17617327b8fe02aea2bb5693e794b5",
   "ancoras.json": "d8448143a552bab679dcd7b0bd22303ec1af53d8b7ceb6940075bc15fab049b1",
   "pt-BR.json": "ae2713a9fad39df4e78929e2f5e95868d65d2523647cdb8952ec4f2bdedc530d"
  },
  "publicados": {
-  "archify/painel-funcoes.html": "4e2d0c43a4af3414ed16991bfeb294267af6c5e0fc09927ec0eee2f55c7e1b6f",
-  "archify/painel-visao-geral.html": "7a38f4961e29750d579df3b2d5e1604305b8bfecb6ef56cdf95b4b821a8b2c18",
-  "cobertura.json": "278e1c188a9349ca455d049e1b1faa0b2b5a4b42966089d40105110e0c4749dd",
-  "desenhos.json": "4de8c0228ebd61837885702a074c958e924a7d576e022f0f30af466a96bdaa50",
+  "archify/painel-funcoes.html": "5e98626bda4383c40a71af13d969b6e9a86a73eab60581bc43487e9222acc512",
+  "archify/painel-visao-geral.html": "3fb34247b017b787749bd1e4c887b03009e4d63fd38ca3e705b612471dca83ae",
+  "cobertura.json": "80ce91bfbdb46d5ad1e1fbaf47aaa8de3ce991410e65e0ace880ff42c364a397",
+  "desenhos.json": "e6c73968fd82550a093516830bcab8657c74664701d3de5c710d050fd99d7d1f",
   "docs/01-acesso.html": "a9815ad42df7ac8b859e5045b56575edb53ff99776f0976edccad264bb152b6b",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
-  "docs/03-fatores-empresa.html": "26dd53ee62d45184234c20fffcae40458733b28544351eb9024ad63794ccc8c3",
-  "docs/04-score-contrato.html": "18aa6e3ecd65387f2b0604e9dd4dfc5c8fb8ec79e80e1263ac79409fb81568a3",
+  "docs/03-fatores-empresa.html": "77bce3f3da2f21cde5446bb47e2fd863be68ce448a04358f857f53439be46f45",
+  "docs/04-score-contrato.html": "f7d5c6f1ad1c985e6471b3eea53dc34e4c58b974fa76e97fb673de4e423669dd",
   "docs/05-revisao.html": "00125cc2811b1961edabdea19753fd7d90566b060f686aeb702d7bfa738b010b",
   "docs/06-orgaos.html": "1da5833938fa509e9645bfaa0ea42c06f8441578680dd15400640fa51c43ca4a",
   "docs/07-prazos.html": "53eb2537dfacbf185dc59f39b737af508b0f9bb8192ee23f720eb789830fe476",
@@ -50,11 +50,11 @@
   "docs/19-beneficios.html": "3f4599002532622bbad778577d2ee9258275ea8859670907821a21d151c6ded5",
   "docs/20-inexigibilidade-serie.html": "72e6a50311c8d20d652407526a7b50f525c1d1c6ebe50ee952bb511cefab63c1",
   "docs/21-leitura-de-caso.html": "51c456704bf90bef14a60c1afc19b8a2593c2482ff95cd5c1fbe75dac34644fe",
-  "docs/22-boletim-siga.html": "1cc6b3911f98f9c9e873a1e5725924fe874f7eef294d39393d7ee9aed7a8e9f4",
+  "docs/22-boletim-siga.html": "5f99a3b19a86a6b812d933bf97f4f6df435f1f8c4eb0d4e5e4d8c427e8c7f9a8",
   "docs/23-emendas.html": "36bcd9ef08fd39d4b4b009a08d311e033bc47b7b971e221eed686e8d33c9122d",
-  "docs/24-cadim.html": "5aa3e3e113e6bea137f32aaad36869579e1df873f25aa991c41d956b8b0a8451",
-  "docs/leia-me.html": "66680a6eea65a2c27088067e3ad15b8ee39baf373400f4bd33106f9970974c73",
+  "docs/24-cadim.html": "7644b332c23be0c2cc955a149ccdf98e87c8973bcb9fb6849c20bd51babaf123",
+  "docs/leia-me.html": "de75a8b6fbd86155771cd05738b84006b55e36f20f07d6b86f00253435cd757d",
   "indice.json": "9f41b980f25a11834028daa237a10b23d0f6cf8b08d3cdd4c21614fe1d479d99",
-  "regras.json": "1c9a95c9d48f771ddd3c6ebbd5cf40f956da7ab3f114d8c96a1a92500ab3f80f"
+  "regras.json": "95993d6903b9dfd5f84c778ecc69376d0b221cf2e31ad19eff09488551f9359a"
  }
 }

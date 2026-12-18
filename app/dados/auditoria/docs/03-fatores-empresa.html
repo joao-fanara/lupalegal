@@ -17,8 +17,8 @@ A chave da empresa é a <strong>raiz do CNPJ</strong> (8 primeiros dígitos). Ca
 <td><code>sancao_vigente</code></td>
 <td>+30</td>
 <td>sanções</td>
-<td>SIGA e CGU (CEIS e CNEP)</td>
-<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-04">EMP-04</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-05">EMP-05</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-06">EMP-06</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-08">EMP-08</a></td>
+<td>SIGA, CGU (CEIS e CNEP) e ALERJ (CADIM)</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-04">EMP-04</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-05">EMP-05</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-06">EMP-06</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-08">EMP-08</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#CAD-10">CAD-10</a></td>
 </tr>
 <tr>
 <td><code>condenada_lei_12846</code></td>
@@ -38,8 +38,8 @@ A chave da empresa é a <strong>raiz do CNPJ</strong> (8 primeiros dígitos). Ca
 <td><code>sancao_anterior</code></td>
 <td>+10</td>
 <td>sanções</td>
-<td>SIGA e CGU</td>
-<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-04">EMP-04</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-08">EMP-08</a></td>
+<td>SIGA, CGU e ALERJ (CADIM)</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-04">EMP-04</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-08">EMP-08</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#CAD-10">CAD-10</a></td>
 </tr>
 <tr>
 <td><code>socio_sancionado</code></td>
@@ -52,8 +52,8 @@ A chave da empresa é a <strong>raiz do CNPJ</strong> (8 primeiros dígitos). Ca
 <td><code>sucede_sancionada</code></td>
 <td>+30</td>
 <td>sucessão</td>
-<td>Receita e SIGA (sanções)</td>
-<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-16">EMP-16</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-17">EMP-17</a></td>
+<td>Receita, SIGA e ALERJ (CADIM) (sanções)</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-16">EMP-16</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#EMP-17">EMP-17</a>, <a class="regra-id" href="/painel/auditoria?doc=catalogo#CAD-12">CAD-12</a></td>
 </tr>
 <tr>
 <td><code>sucessao</code></td>
@@ -209,7 +209,13 @@ A chave da empresa é a <strong>raiz do CNPJ</strong> (8 primeiros dígitos). Ca
         VS -- não --&gt; ANT2[&quot;sancao_anterior +10&quot;]
     end
 
-    VIG1 &amp; OUT &amp; ANT1 &amp; CN1 &amp; VIG2 &amp; ANT2 --&gt; GR[&quot;Grupo das sanções: só o mais grave conta [EMP-33]&quot;]</code></pre></details></figure>
+    subgraph CAD[&quot;ALERJ: alerj_sancao, CADIM (depois do SIGA)&quot;]
+        C0([&quot;Registro do CADIM da raiz, com início até T&quot;]) --&gt; CV{&quot;Inidoneidade ou proibição&lt;br/&gt;e vigente? [CAD-10, CAD-15]&quot;}
+        CV -- sim --&gt; VIG3[&quot;sancao_vigente +30&quot;]
+        CV -- não --&gt; ANT3[&quot;sancao_anterior +10&lt;br/&gt;(suspensão, advertência, multa ou encerrado)&quot;]
+    end
+
+    VIG1 &amp; OUT &amp; ANT1 &amp; CN1 &amp; VIG2 &amp; ANT2 &amp; VIG3 &amp; ANT3 --&gt; GR[&quot;Grupo das sanções: só o mais grave conta [EMP-33]&quot;]</code></pre></details></figure>
 <h2 id="33-socio-pessoa-fisica-sancionado">3.3 Sócio pessoa física sancionado</h2>
 <figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/03-fatores-empresa-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/03-fatores-empresa-2.svg" alt="Fluxograma 2 de 03 · Fatores do score por empresa" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/03-fatores-empresa-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
     S0([&quot;Sócio na base da Receita&quot;]) --&gt; M1{&quot;Existe PF no CEIS/CNEP com&lt;br/&gt;o mesmo nome normalizado&lt;br/&gt;e o mesmo CPF mascarado (6 dígitos)?&quot;}

@@ -718,10 +718,10 @@ Uma empresa pode ter várias sanções, mas no score por empresa conta só a mai
 
 | Fator | Peso | Quando |
 | --- | --- | --- |
-| `sancao_vigente` | 30 | Sanção vigente que alcança o Estado (SIGA, CEIS ou CNEP) |
+| `sancao_vigente` | 30 | Sanção vigente que alcança o Estado (SIGA, CEIS, CNEP ou CADIM da ALERJ: inidoneidade e proibição de contratar) |
 | `condenada_lei_12846` | 25 | Qualquer registro de pessoa jurídica no CNEP |
 | `sancao_outro_ente` | 15 | Sanção vigente de outro ente, que em regra não alcança o Estado |
-| `sancao_anterior` | 10 | Sanção já encerrada |
+| `sancao_anterior` | 10 | Sanção já encerrada; no CADIM da ALERJ, também suspensão, advertência e multa, mesmo vigentes |
 
 Os pesos são escolha do projeto; a ordem entre eles segue o alcance legal de cada sanção. **Falso positivo conhecido e não tratado:** uma liminar judicial que suspende a sanção não aparece no CEIS (catálogo, T07).
 
@@ -1704,7 +1704,7 @@ Os 25 fatores de `Empresas::PESOS`, agrupados pela tipologia de fraude que suste
 
 Detalhados no Capítulo 5. Grupo: só o mais grave conta.
 
-- **`sancao_vigente` — 30.** Sanção vigente que alcança o Estado: inidoneidade, abrangência em todas as esferas ou aplicada pelo próprio Estado (SIGA, CEIS, CNEP). *Fundamento:* Lei 14.133, art. 14, III, e art. 156, §§ 4º e 5º; Código Penal, art. 337-M (lei; validação: nenhuma). *Proteção:* impedimento de outro ente não conta aqui (#7); sanção do SIGA sem fim só conta com status "Vigente" (#8).
+- **`sancao_vigente` — 30.** Sanção vigente que alcança o Estado: inidoneidade, abrangência em todas as esferas ou aplicada pelo próprio Estado (SIGA, CEIS, CNEP) ou inidoneidade e proibição de contratar vigentes no CADIM da ALERJ (desde 18/12/2026). *Fundamento:* Lei 14.133, art. 14, III, e art. 156, §§ 4º e 5º; Código Penal, art. 337-M (lei; validação: nenhuma). *Proteção:* impedimento de outro ente não conta aqui (#7); suspensão aplicada pela ALERJ não impede contrato com o Executivo e só vale como anterior; sanção do SIGA sem fim só conta com status "Vigente" (#8).
 - **`condenada_lei_12846` — 25.** Qualquer registro de pessoa jurídica no CNEP, mesmo antigo. *Fundamento:* Lei 12.846, arts. 5º, 6º e 22 (lei; nenhuma). *Falso positivo:* condenação já cumprida; continua fato apurado, e o fator só prioriza.
 - **`sancao_outro_ente` — 15.** Sanção vigente de município, outro estado ou da União que, em regra, não alcança o Estado.
 - **`sancao_anterior` — 10.** Sanção já encerrada. Mede reincidência; um estudo da UnB usou a punição prévia como atributo de modelo preditivo (catálogo, T07).
@@ -3043,10 +3043,10 @@ Não acusa ninguém e não muda o score, a fila nem os padrões. Não mostra pes
 
 #### Como a seção está organizada
 
-1. **Aviso.** "Sanções do Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência da Assembleia, lido em (data da carga). Só pessoa jurídica: a página da ALERJ também traz pessoas físicas, que o Lupa não guarda. Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado. Fora do score."
+1. **Aviso.** "Sanções do Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência da Assembleia, lido em (data da carga). Só pessoa jurídica: a página da ALERJ também traz pessoas físicas, que o Lupa não guarda. Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado. No score: inidoneidade e proibição vigentes contam como sanção vigente; as demais, como sanção anterior. Suspensão aplicada pela ALERJ não impede contrato com o Executivo."
 2. **Resumo e filtros.** Quantos registros de pessoa jurídica há no CADIM, quantas empresas têm contrato no SIGA, quantas têm sanção que alcança o Estado e em quantas há contrato durante a sanção. Os filtros são links (`?cadim=`): Todas, Só as que alcançam o Estado, Só as com contrato durante a sanção. Lista vazia diz o motivo: base não carregada ou filtro sem resultado.
 3. **A tabela.** Uma linha por empresa, ordenada pelo valor contratado, com a empresa ligada à ficha, contratos, valor e todas as sanções do CNPJ (tipo, vigência, processo).
-4. **Na ficha da empresa**, etapa 03, o bloco "CADIM da ALERJ" só aparece quando há registro, com tipo, situação, processo, vigência, se alcança o Estado e o link da página da ALERJ.
+4. **Na ficha da empresa**, etapa 03, o CADIM sai na lista comum de **Sanções**, com a fonte "ALERJ (CADIM)", tipo, situação, processo, vigência e se alcança o Estado. Não há mais bloco separado.
 
 #### Exemplo: a suspensão que não alcança o Estado
 
@@ -3061,7 +3061,7 @@ Não acusa ninguém e não muda o score, a fila nem os padrões. Não mostra pes
 
 **Como os dados chegam.** `tools/doerj_alerj_cadim.py --carregar`, no cron diário depois das emendas, lê a página `licitacoes/empresas-sancionadas` do portal de transparência da ALERJ. A paginação do site falha (as páginas seguintes respondem 200 com o aviso "Não foi possível consultar o CADIM"), então o coletor pede um tipo de sanção por vez, com os valores do filtro do próprio site, e pausa 2 s entre pedidos. **200 não é sucesso:** a carga inteira é recusada, e a tabela anterior continua, se alguma página tem o aviso de erro ou não é a do portal, se há registro sem nome, documento ou tipo, ou se o total lido é menor que 30 ou que 80% da carga anterior. Medido em 18/12/2026: 48 registros, dos quais 22 de pessoa jurídica (CNPJ com dígito verificador válido) e 26 de pessoa física, descartados.
 
-**Limites.** O CNPJ é o do registro, sem agrupar filiais. A situação "Vigente" é a do dia da carga; para o fim da vigência o painel usa a data. A data do contrato no SIGA pode ser a de um termo aditivo. O CADIM não entra em fator, peso, score, padrão nem rede; levá-lo aos fatores de sanção só depois de medir o efeito.
+**Limites.** O CNPJ é o do registro, sem agrupar filiais. A situação "Vigente" é a do dia da carga; para o fim da vigência o painel usa a data. A data do contrato no SIGA pode ser a de um termo aditivo. **No score (desde 18/12/2026, RF-CAD-7).** Inidoneidade e proibição de contratar vigentes dão `sancao_vigente`; qualquer outro registro (suspensão, advertência, multa, ou já encerrado) dá `sancao_anterior`; contrato assinado durante inidoneidade ou proibição ganha `sancionada_na_assinatura`; todo registro conta para `sucede_sancionada`; o selo de sancionada acende com o vigente que alcança. Decisão do usuário: suspensão aplicada pela ALERJ (Lei 8.666, art. 87, III) não impede contrato com o Executivo, porque vale para o órgão que puniu e a ALERJ é outro Poder. Medido em 18/12/2026, antes de ligar: nenhum score de empresa ou contrato muda hoje (as quatro empresas do CADIM no universo já tinham fator de sanção por outra fonte; os seis contratos de 2013–2014 foram assinados durante suspensão); o CADIM passa a valer para casos novos. No teste retroativo só conta o registro com início até a data de corte. O CADIM não entra em padrão nem rede, e o fator `socio_sancionado` não o usa (o CADIM não guarda CPF).
 
 ## 25. Prazos críticos
 

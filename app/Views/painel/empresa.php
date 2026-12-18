@@ -27,7 +27,6 @@ $beneficios = BeneficiosFiscais::daEmpresa($raiz);
 $siga = !$ficha && !$risco ? (Banco::todos('SELECT MIN(fornecedor) AS nome, MIN(cnpj) AS cnpj FROM siga_contrato WHERE cnpj LIKE ? AND CHAR_LENGTH(cnpj) = 14', [$raiz . '%'])[0] ?? null) : null;
 $soBeneficio = !$ficha && !$risco && empty($siga['nome']) && ($beneficios['sefaz'] || $beneficios['cppde']);
 $emendas = Emendas::porRaiz($raiz);   // emendas impositivas da ALERJ: contexto, fora do score
-$cadim = Sancionados::cadimPorRaiz($raiz);   // CADIM da ALERJ (só pessoa jurídica): contexto, fora do score
 // Entidade que só aparece nas emendas (a lista /painel/emendas liga a esta ficha): abre, sem contrato, licitação ou sanção lida.
 $soEmenda = !$ficha && !$risco && empty($siga['nome']) && !$soBeneficio && $emendas;
 if (!$ficha && !$risco && empty($siga['nome']) && !$soBeneficio && !$soEmenda) {
@@ -330,18 +329,6 @@ $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $c
   <p class="apoio">Nenhuma sanção registrada.</p>
 <?php endif; ?>
   </section>
-<?php if ($cadim): ?>
-  <section class="painel" aria-labelledby="c-cadim"><h2 id="c-cadim">CADIM da ALERJ <span class="apoio">(<?= count($cadim) ?>)</span></h2>
-    <p class="apoio"><?= e(Sancionados::cadimAviso((Sancionados::cadimCarga()['data_extracao'] ?? null))) ?></p>
-    <ul class="lista">
-<?php foreach ($cadim as $c): ?>
-      <li><strong><?= e((string) $c['tipo']) ?></strong> <?= $c['vigente'] ? '<span class="selo">vigente</span>' : '<span class="apoio">(' . e((string) ($c['situacao'] ?: 'encerrada')) . ')</span>' ?>
-        <span class="apoio"><?= e(pn_intervalo_sancao($c['inicio'], $c['fim'])) ?><?= (string) $c['processo'] !== '' ? ' · processo ' . e((string) $c['processo']) : '' ?> · <?= $c['alcanca'] ? 'alcança o Estado' : 'vale para o órgão que puniu' ?></span></li>
-<?php endforeach; ?>
-    </ul>
-    <p class="apoio"><a href="https://transparencia.alerj.rj.gov.br/licitacoes/empresas-sancionadas" rel="noopener">Consultar o CADIM no portal de transparência da ALERJ</a>.</p>
-  </section>
-<?php endif; ?>
 <?php if ($emendas): ?>
   <section class="painel" aria-labelledby="c-emd"><h2 id="c-emd">Emendas parlamentares (ALERJ) <span class="apoio">(<?= count($emendas) ?>)</span></h2>
     <p class="apoio"><?= e(Emendas::aviso((Emendas::carga()['data_extracao'] ?? null))) ?> Fora do score.</p>
