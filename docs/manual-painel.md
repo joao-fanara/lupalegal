@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.65**, de 18/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.66**, de 18/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
