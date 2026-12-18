@@ -1100,7 +1100,7 @@
 <p><img loading="lazy" alt="Fontes, onde cada uma é processada e quem lê o resultado" src="/assets/manual/fontes-de-dados.png" /></p>
 <p>As setas mostram o caminho do dado. O que vem do computador local chega ao mesmo banco, mas por uma conexão segura, sem passar por arquivo no servidor.</p>
 <h3 id="61-dois-caminhos-e-por-que">6.1 Dois caminhos, e por quê</h3>
-<p><strong>Servidor (cron).</strong> Um agendador roda o programa <code>tools/doerj_cron.py</code> nos dias úteis às 09:15 de Brasília (requisito RF-34). Ele baixa, confere e grava as quatro fontes que cabem na hospedagem e, no fim, recalcula os resultados que o painel mostra.</p>
+<p><strong>Servidor (cron).</strong> Um agendador roda o programa <code>tools/doerj_cron.py</code> nos dias úteis às 09:15 de Brasília (requisito RF-COL-34). Ele baixa, confere e grava as quatro fontes que cabem na hospedagem e, no fim, recalcula os resultados que o painel mostra.</p>
 <p><strong>Computador local.</strong> Fica fora do servidor o que não cabe nele ou não pode morar nele:</p>
 <ul>
 <li><strong>A base da Receita</strong> tem cerca de 7 GB em zip e não cabe na hospedagem. A busca de CNPJ e o cálculo de vínculos rodam contra os zips locais (decisão DP-21, 24/11/2026).</li>
@@ -1323,7 +1323,7 @@
 <h3 id="72-o-que-se-extrai">7.2 O que se extrai</h3>
 <ul>
 <li><strong>Matérias.</strong> O PDF de cada dia é cortado em matérias, com tipo, número, data e órgão. A perda medida contra o identificador de cada matéria foi de 0,79% (<code>STEPS.md</code>, 2008 a 2018).</li>
-<li><strong>Dado pessoal mascarado antes de gravar.</strong> CPF, documento de identidade e ID funcional viram máscara na extração; o banco nunca vê o número. Em 8 edições de 2010 a 2026, 1.249 documentos foram ocultados em 2.012 matérias (requisito RF-30).</li>
+<li><strong>Dado pessoal mascarado antes de gravar.</strong> CPF, documento de identidade e ID funcional viram máscara na extração; o banco nunca vê o número. Em 8 edições de 2010 a 2026, 1.249 documentos foram ocultados em 2.012 matérias (requisito RF-COL-30).</li>
 <li><strong>Extratos de contrato.</strong> Do campo PARTES sai o nome da empresa contratada, separado do órgão; do texto, o CNPJ, quando houver, aceito só com dígitos verificadores válidos. Em 2026, 99,2% dos instrumentos com PARTES tiveram a contratada lida; numa amostra de 100 conferida à mão, 98 certas.</li>
 <li><strong>Licitações.</strong> A empresa é lida das publicações que a nomeiam: adjudicação, homologação, dispensa, inexigibilidade e resultado.</li>
 <li><strong>Capas.</strong> Quem chefiava cada pasta em cada data (<code>pasta_titular</code>), usado no indício A das doações.</li>
@@ -3666,7 +3666,7 @@
 <li>Ao pedir ajuda a uma IA, use o pacote de consulta, que troca nomes por "Pessoa A", "Pessoa B".</li>
 </ol>
 <p>As seções a seguir explicam em detalhe as regras da LGPD aplicadas ao projeto, as medidas de proteção, os incidentes registrados e os limites que ficam.</p>
-<p>O painel trabalha com dados que o próprio Estado e a União publicam. Ainda assim, reunir esses dados muda o risco: um PDF por dia, que exige saber a data, é uma coisa; um acervo com busca, que monta em segundos o histórico de uma pessoa, é outra (<code>REQUIREMENTS.md</code>, RF-30). O projeto trata cada dado pessoal pela pergunta "isto é necessário para fiscalizar contratações?".</p>
+<p>O painel trabalha com dados que o próprio Estado e a União publicam. Ainda assim, reunir esses dados muda o risco: um PDF por dia, que exige saber a data, é uma coisa; um acervo com busca, que monta em segundos o histórico de uma pessoa, é outra (<code>REQUIREMENTS.md</code>, RF-COL-30). O projeto trata cada dado pessoal pela pergunta "isto é necessário para fiscalizar contratações?".</p>
 <h3 id="211-lgpd-em-tres-ideias">21.1 LGPD em três ideias</h3>
 <ul>
 <li><strong>Dado pessoal</strong> é informação sobre pessoa natural identificada ou identificável (Lei 13.709/2018, art. 5º, I). Nome de sócio e CPF, mesmo mascarado, são dados pessoais. CNPJ, razão social e endereço de empresa não são: a lei protege a pessoa natural.</li>
@@ -3741,7 +3741,7 @@
 <li><strong>CPF completo só em memória.</strong> O da CGU é descartado na carga; o do TSE só existe na ferramenta local enquanto ela casa doadores com sócios. Os carregadores recusam qualquer sequência de 11 dígitos.</li>
 <li><strong>Dado pessoal nunca em arquivo no servidor.</strong> Sócios, detalhes de vínculo, linha do tempo e doações vão ao banco pela entrada padrão do ssh; as ferramentas do servidor recusam arquivo.</li>
 <li><strong>Restrição por camada.</strong> A ficha pública não lê do banco os campos pessoais; o painel exige link pessoal; a área interna exige a senha do servidor.</li>
-<li><strong>Sem indexação.</strong> As páginas pedem aos buscadores que não as indexem. O projeto registra que isso é pedido, não cadeado: buscador que respeita a convenção obedece; raspador determinado, não (RF-31).</li>
+<li><strong>Sem indexação.</strong> As páginas pedem aos buscadores que não as indexem. O projeto registra que isso é pedido, não cadeado: buscador que respeita a convenção obedece; raspador determinado, não (RF-COL-31).</li>
 <li><strong>Pseudônimos para IA.</strong> O pacote de consulta troca nomes de pessoas por "Pessoa A", "Pessoa B" (Capítulo 16).</li>
 <li><strong>Repositório público, sem dado pessoal.</strong> O código está no GitHub, aberto. Por isso nenhum CPF, caso com nome ou lista de processos reais entra no repositório. Um CPF válido e dois nomes, provavelmente de pessoas reais, que estavam num teste antigo, foram trocados por dados fictícios e apagados de todo o histórico em 02/10/2026 (DP-03). O histórico foi limpo de novo em dezembro de 2026, antes e depois da abertura.</li>
 </ol>

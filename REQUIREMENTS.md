@@ -335,14 +335,14 @@ Status: **publicado** (03/12/2026). O painel ganhou a tela `/painel/prazos`, que
 
 | # | Requisito | Status |
 |---|---|---|
-| RF-53 | Página `/painel/prazos` com a mesma proteção por link das demais: cartões de vencidos nos últimos 90 dias, até 30, até 60, até 90, sem vigência lida e serviços continuados; filtros de janela, tipo, **pasta** (todas as pastas do Estado, SECTI e vinculadas, só SECTI, vinculada ou pasta estadual), busca, serviço continuado e obra; tabela com situação, instrumento, órgão, objeto, fim, como foi lido e origem | **publicado** — `app/Prazos.php`, `app/Views/painel/prazos.php`, rota em `public/painel/index.php`; prova em `tests/provar_prazos.php` e `tests/provar_painel_http.php` |
-| RF-54 | Um item por contrato ou ata (entidade + processo + tipo + número), com original e aditivos juntos e o último instrumento com `fim`; sem processo/número, cada ato é um item. Vencidos recentes e futuros em até 90 dias; fim fora da janela não entra na tela; sem vigência lida contada à parte; rescisão publicada fora da conta | **publicado** — `Contratacoes::agruparContratos` + `Prazos::resumo`/`selecionar` |
-| RF-55 | "Serviço continuado" e "obra" só por frase/categoria explícita do objeto, com selo "texto do objeto"; a página não afirma classificação jurídica e não calcula saldo, medição ou pagamento | **publicado** — `Prazos::servicoContinuado`, `Empresas::categoriaObjeto`; limites no manual, capítulo 25 |
-| RF-56 | Inconsistências: `fim < assinatura` ou `fim < início` no instrumento que forneceu a vigência, e `DATE(publicacao) < assinatura` no PNCP; cada caso com link para o ato ou para o registro do PNCP | **publicado** — `Prazos::inconsistenciaDatas`, `Prazos::pncpInconsistentes` |
-| RF-57 | Origem e última carga: data do Diário, edição da Receita, extração e carga do SIGA, coleta do PNCP e hora do cálculo; cache por dia, por edição e por pasta; "Atualizar agora" (`?atualizar=1`) força o recálculo; a página diz que não há promessa de atualização a cada dois minutos | **publicado** — `Prazos::fontes`, `Interno::emCache`, `Prazos::dados` |
-| RF-58 | Manual atualizado no mesmo commit (capítulo 25, tabela 2.1, apêndices B.5/B.6 e glossário), HTML regenerado, e teste que impede rota/menu fora do manual | **publicado** — `docs/manual-painel.md` v1.7, `app/dados/manual-painel.html`, `tests/test_manual_painel.py` |
-| RF-59 | Gráfico "Vencimentos por mês" com barras empilhadas por urgência, contagem, legenda, descrição para leitor de tela e rolagem horizontal no celular, calculado no servidor sem JavaScript | **publicado** — `Prazos::porMes`, `app/Views/painel/prazos.php`; prova em `tests/provar_prazos.php` |
-| RF-60 | Backfill de vigência a partir do texto já guardado: relê `contratacao_instrumento` com `fim` nulo, casa `ato_id`+`ordem`+título, grava só `inicio`/`fim`/`como` quando a data aparece; padrão é medição a seco, `--aplicar` grava em transação, rodar de novo não altera | **publicado** — `tools/doerj_contratacoes.py` (`reprocessar`), `tools/doerj_prazos.py` (rótulos variantes); provas em `tests/test_doerj_contratacoes.py` e `tests/provar_contratacoes_carga.py` |
+| RF-PRZ-53 | Página `/painel/prazos` com a mesma proteção por link das demais: cartões de vencidos nos últimos 90 dias, até 30, até 60, até 90, sem vigência lida e serviços continuados; filtros de janela, tipo, **pasta** (todas as pastas do Estado, SECTI e vinculadas, só SECTI, vinculada ou pasta estadual), busca, serviço continuado e obra; tabela com situação, instrumento, órgão, objeto, fim, como foi lido e origem | **publicado** — `app/Prazos.php`, `app/Views/painel/prazos.php`, rota em `public/painel/index.php`; prova em `tests/provar_prazos.php` e `tests/provar_painel_http.php` |
+| RF-PRZ-54 | Um item por contrato ou ata (entidade + processo + tipo + número), com original e aditivos juntos e o último instrumento com `fim`; sem processo/número, cada ato é um item. Vencidos recentes e futuros em até 90 dias; fim fora da janela não entra na tela; sem vigência lida contada à parte; rescisão publicada fora da conta | **publicado** — `Contratacoes::agruparContratos` + `Prazos::resumo`/`selecionar` |
+| RF-PRZ-55 | "Serviço continuado" e "obra" só por frase/categoria explícita do objeto, com selo "texto do objeto"; a página não afirma classificação jurídica e não calcula saldo, medição ou pagamento | **publicado** — `Prazos::servicoContinuado`, `Empresas::categoriaObjeto`; limites no manual, capítulo 25 |
+| RF-PRZ-56 | Inconsistências: `fim < assinatura` ou `fim < início` no instrumento que forneceu a vigência, e `DATE(publicacao) < assinatura` no PNCP; cada caso com link para o ato ou para o registro do PNCP | **publicado** — `Prazos::inconsistenciaDatas`, `Prazos::pncpInconsistentes` |
+| RF-PRZ-57 | Origem e última carga: data do Diário, edição da Receita, extração e carga do SIGA, coleta do PNCP e hora do cálculo; cache por dia, por edição e por pasta; "Atualizar agora" (`?atualizar=1`) força o recálculo; a página diz que não há promessa de atualização a cada dois minutos | **publicado** — `Prazos::fontes`, `Interno::emCache`, `Prazos::dados` |
+| RF-PRZ-58 | Manual atualizado no mesmo commit (capítulo 25, tabela 2.1, apêndices B.5/B.6 e glossário), HTML regenerado, e teste que impede rota/menu fora do manual | **publicado** — `docs/manual-painel.md` v1.7, `app/dados/manual-painel.html`, `tests/test_manual_painel.py` |
+| RF-PRZ-59 | Gráfico "Vencimentos por mês" com barras empilhadas por urgência, contagem, legenda, descrição para leitor de tela e rolagem horizontal no celular, calculado no servidor sem JavaScript | **publicado** — `Prazos::porMes`, `app/Views/painel/prazos.php`; prova em `tests/provar_prazos.php` |
+| RF-PRZ-60 | Backfill de vigência a partir do texto já guardado: relê `contratacao_instrumento` com `fim` nulo, casa `ato_id`+`ordem`+título, grava só `inicio`/`fim`/`como` quando a data aparece; padrão é medição a seco, `--aplicar` grava em transação, rodar de novo não altera | **publicado** — `tools/doerj_contratacoes.py` (`reprocessar`), `tools/doerj_prazos.py` (rótulos variantes); provas em `tests/test_doerj_contratacoes.py` e `tests/provar_contratacoes_carga.py` |
 
 **Regras.** A página é operacional, não acusatória: data invertida e prazo vencido não são irregularidade. "Sem vigência lida" é ausência de dado, não contrato vigente. A área restrita cobre todas as pastas do Estado (padrão) ou uma pasta escolhida; a pública `/prazos` continua no recorte SECTI. O que não tem fonte — saldo de obra, execução, ofícios, reuniões, providências — fica fora, com o motivo escrito na tela e no manual.
 
@@ -354,8 +354,8 @@ Status: **implementado localmente** (28/11/2026), ainda não publicado. O painel
 
 | # | Requisito | Status |
 |---|---|---|
-| RF-48 | Página `/painel/manual`, só com sessão válida (sem sessão, o mesmo 403 das outras), com sumário no topo e as três figuras; o texto vem de `docs/manual-painel.md` (fonte oficial), sem dado pessoal | **implementado localmente** — `app/Views/painel/manual.php`, `app/dados/manual-painel.html`; prova em `tests/provar_painel_http.php` |
-| RF-49 | Trava de atualização: toda rota, fator de `Empresas::PESOS` e `PESOS_CONTRATO`, última tipologia do catálogo e link do menu do painel tem de aparecer no manual, e o HTML gerado tem de estar em dia; senão o CI falha (regra no `AGENTS.md`) | **implementado localmente** — `tests/test_manual_painel.py` |
+| RF-MAN-48 | Página `/painel/manual`, só com sessão válida (sem sessão, o mesmo 403 das outras), com sumário no topo e as três figuras; o texto vem de `docs/manual-painel.md` (fonte oficial), sem dado pessoal | **implementado localmente** — `app/Views/painel/manual.php`, `app/dados/manual-painel.html`; prova em `tests/provar_painel_http.php` |
+| RF-MAN-49 | Trava de atualização: toda rota, fator de `Empresas::PESOS` e `PESOS_CONTRATO`, última tipologia do catálogo e link do menu do painel tem de aparecer no manual, e o HTML gerado tem de estar em dia; senão o CI falha (regra no `AGENTS.md`) | **implementado localmente** — `tests/test_manual_painel.py` |
 
 ## Tomada de contas no Diário — pedido em 2026-11-30
 
@@ -363,9 +363,9 @@ Status: **publicado** (30/11/2026). Pedido do usuário: no painel, localizar o q
 
 | # | Requisito | Status |
 |---|---|---|
-| RF-50 | Página `/painel/tomada-de-contas` (mesma proteção por link das outras telas): lista as matérias do acervo (desde 2008) que citam "tomada de contas"/"tomadas de contas", com data, órgão, título do ato, trecho da menção, link para a publicação e classificação automática (instauração, especial, comissão, revogação ou alteração, aviso, contexto); filtros por ano, órgão e tipo; classificação marcada como automática na tela | **implementado localmente** — `app/TomadasContas.php`, `app/Views/painel/tomada-de-contas.php`; prova em `tests/provar_tomadas.php` e `tests/provar_painel_http.php` |
-| RF-51 | Quando uma matéria de tomada de contas cita o CNPJ de uma empresa do painel (pela raiz), a ficha da empresa ganha um nó "tomada de contas" no grafo de relações, com link para a publicação e a lista em texto; casamento só por CNPJ, não por nome | **implementado localmente** — `TomadasContas::daEmpresa`, `app/Views/painel/_grafo.php`, `app/Views/painel/empresa.php` |
-| RF-52 | Cruzar o processo SEI da tomada de contas com órgãos, empresas e contratos: a página mostra o processo ligado à busca por processo do painel e, quando há empresas no processo, lista-as | **implementado localmente** — `TomadasContas::empresasPorProcessos` |
+| RF-TOM-50 | Página `/painel/tomada-de-contas` (mesma proteção por link das outras telas): lista as matérias do acervo (desde 2008) que citam "tomada de contas"/"tomadas de contas", com data, órgão, título do ato, trecho da menção, link para a publicação e classificação automática (instauração, especial, comissão, revogação ou alteração, aviso, contexto); filtros por ano, órgão e tipo; classificação marcada como automática na tela | **implementado localmente** — `app/TomadasContas.php`, `app/Views/painel/tomada-de-contas.php`; prova em `tests/provar_tomadas.php` e `tests/provar_painel_http.php` |
+| RF-TOM-51 | Quando uma matéria de tomada de contas cita o CNPJ de uma empresa do painel (pela raiz), a ficha da empresa ganha um nó "tomada de contas" no grafo de relações, com link para a publicação e a lista em texto; casamento só por CNPJ, não por nome | **implementado localmente** — `TomadasContas::daEmpresa`, `app/Views/painel/_grafo.php`, `app/Views/painel/empresa.php` |
+| RF-TOM-52 | Cruzar o processo SEI da tomada de contas com órgãos, empresas e contratos: a página mostra o processo ligado à busca por processo do painel e, quando há empresas no processo, lista-as | **implementado localmente** — `TomadasContas::empresasPorProcessos` |
 
 **Regras.** A classificação automática erra para os dois lados e a tela diz isso; o trecho da menção fica ao lado para conferir. O casamento com empresa é só por CNPJ (raiz de 8 dígitos) e, pelo SEI, pelos dígitos do processo — nunca por nome, para não inventar vínculo com homônimo. Como em todo o painel, o texto vem do PDF "sem valor legal"; a prova é a edição oficial.
 
@@ -376,7 +376,7 @@ publicação de pessoal de interesse da SECTI e das vinculadas.
 
 | # | Requisito | Status |
 |---|---|---|
-| RF-47 | Página `/pessoal`: as matérias de pessoal (classificação automática) da SECTI, com as subsecretarias, e de cada vinculada numa edição, mais a matéria de outro órgão que nomeia ou exonera em cargo do sistema (`ato_entidade_cargo`); à parte, as de pessoal de órgão de fora que citam a SECTI pelo nome (cessão). Abre na edição mais recente; fita com as 10 últimas edições e o número de cada uma; outra data por calendário; estado vazio que diz se não houve Diário ou se não houve pessoal | **implementado** em 2026-11-25 — `Acervo::pessoalDoDia`, `pessoalPorEdicao`, `pessoalPorEntidade`; prova `tests/provar_pessoal_publico.php` |
+| RF-PES-47 | Página `/pessoal`: as matérias de pessoal (classificação automática) da SECTI, com as subsecretarias, e de cada vinculada numa edição, mais a matéria de outro órgão que nomeia ou exonera em cargo do sistema (`ato_entidade_cargo`); à parte, as de pessoal de órgão de fora que citam a SECTI pelo nome (cessão). Abre na edição mais recente; fita com as 10 últimas edições e o número de cada uma; outra data por calendário; estado vazio que diz se não houve Diário ou se não houve pessoal | **implementado** em 2026-11-25 — `Acervo::pessoalDoDia`, `pessoalPorEdicao`, `pessoalPorEntidade`; prova `tests/provar_pessoal_publico.php` |
 
 **Regras.** Só o que a busca pública já mostra (texto com ID funcional mascarado, RNF-11); nada de `pessoal_decisao`, que é candidato não conferido e guarda o
 ID funcional (DP-20). A classificação automática erra para os dois lados e a página diz isso. Marca "DOERJ fácil", sem se apresentar como RH da SECTI.
@@ -388,13 +388,13 @@ final é saber quais empresas contratadas têm os mesmos donos, cruzando o quadr
 
 | # | Requisito | Status |
 |---|---|---|
-| RF-40 | Cada instrumento de `/contratos` passa a ter a empresa contratada como dado próprio (nome lido do campo PARTES, sem o órgão contratante), não só o texto de `partes` | **feito localmente** em 2026-11-24 — 97,7% dos instrumentos de 2026 com empresa; gravada em `contratacao_empresa` (migração 035); falta publicar |
-| RF-41 | Cada publicação de `/licitacoes` que nomeia empresa (adjudicação, homologação, dispensa, inexigibilidade, resultado) passa a ter a empresa como dado próprio; edital e aviso sem empresa ficam sem | **feito localmente** em 2026-11-24 — 61,5% das publicações de 2026 com empresa; falta publicar |
-| RF-42 | CNPJ da empresa, quando escrito no extrato: lido, normalizado para 14 dígitos e aceito só com dígitos verificadores válidos | **feito localmente** em 2026-11-24 — 15,4% dos instrumentos de 2026 trazem CNPJ válido; falta publicar |
-| RF-43 | CNPJ da empresa sem CNPJ no extrato: buscado pela razão social na base aberta da Receita; aceito só com correspondência única, marcado como "pela razão social" | **publicado** em 2026-11-24 — 51,9% dos nomes sem CNPJ no texto resolvidos; tabela `empresa_cnpj_razao` |
-| RF-44 | Toda ligação nome → CNPJ guarda a origem (texto do extrato, razão social, conferência manual), para que a página diga de onde veio o número | **publicado** em 2026-11-24 — `origem_cnpj` (texto) e `empresa_cnpj_razao.origem` (razao, manual); a ficha mostra a origem |
-| RF-45 | Dados cadastrais e quadro societário do CNPJ (Receita) e alertas de vínculo entre contratadas: sócio em comum, mesmo endereço/telefone/e-mail (sem contabilidade e coworking), empresa recém-aberta ou com CNAE incompatível, sanção (CEIS/CNEP e impedidos do RJ); exibidos como "vínculo detectado", sem CPF | pendente; depende da DP-22. **Sanções:** SIGA (impedidos do RJ) e CEIS/CNEP da CGU no ar em 25/11/2026 |
-| RF-46 | Página **Empresas** (`/empresas`): relação das empresas com filtros comuns (busca por nome ou CNPJ, órgão, ano, tipo de relação, com ou sem CNPJ) e, ao clicar, a ficha da empresa com tudo o que o DOERJ publicou sobre ela: contratos e aditivos, publicações de licitação, acordos e os demais atos que citam o nome ou o CNPJ, cada item com link para a matéria e o PDF. Interface desenhada com a skill `ui-ux-pro-max`, no padrão visual atual do portal (cores do Governo do RJ, casca de aplicativo). Além das tabelas: ranking, mapa de calor empresa × órgão, linha do tempo de eventos, Gantt de vigências, selos de alerta e grafo de vínculos (lista completa e ordem no STEPS.md, "Visualizações da página `/empresas`") | **publicado** em 2026-11-24 — lista, ranking, mapa de calor, ficha com Gantt, órgãos e linha do tempo; faltam selos de alerta e grafo (fase 5) |
+| RF-EMP-40 | Cada instrumento de `/contratos` passa a ter a empresa contratada como dado próprio (nome lido do campo PARTES, sem o órgão contratante), não só o texto de `partes` | **feito localmente** em 2026-11-24 — 97,7% dos instrumentos de 2026 com empresa; gravada em `contratacao_empresa` (migração 035); falta publicar |
+| RF-EMP-41 | Cada publicação de `/licitacoes` que nomeia empresa (adjudicação, homologação, dispensa, inexigibilidade, resultado) passa a ter a empresa como dado próprio; edital e aviso sem empresa ficam sem | **feito localmente** em 2026-11-24 — 61,5% das publicações de 2026 com empresa; falta publicar |
+| RF-EMP-42 | CNPJ da empresa, quando escrito no extrato: lido, normalizado para 14 dígitos e aceito só com dígitos verificadores válidos | **feito localmente** em 2026-11-24 — 15,4% dos instrumentos de 2026 trazem CNPJ válido; falta publicar |
+| RF-EMP-43 | CNPJ da empresa sem CNPJ no extrato: buscado pela razão social na base aberta da Receita; aceito só com correspondência única, marcado como "pela razão social" | **publicado** em 2026-11-24 — 51,9% dos nomes sem CNPJ no texto resolvidos; tabela `empresa_cnpj_razao` |
+| RF-EMP-44 | Toda ligação nome → CNPJ guarda a origem (texto do extrato, razão social, conferência manual), para que a página diga de onde veio o número | **publicado** em 2026-11-24 — `origem_cnpj` (texto) e `empresa_cnpj_razao.origem` (razao, manual); a ficha mostra a origem |
+| RF-EMP-45 | Dados cadastrais e quadro societário do CNPJ (Receita) e alertas de vínculo entre contratadas: sócio em comum, mesmo endereço/telefone/e-mail (sem contabilidade e coworking), empresa recém-aberta ou com CNAE incompatível, sanção (CEIS/CNEP e impedidos do RJ); exibidos como "vínculo detectado", sem CPF | pendente; depende da DP-22. **Sanções:** SIGA (impedidos do RJ) e CEIS/CNEP da CGU no ar em 25/11/2026 |
+| RF-EMP-46 | Página **Empresas** (`/empresas`): relação das empresas com filtros comuns (busca por nome ou CNPJ, órgão, ano, tipo de relação, com ou sem CNPJ) e, ao clicar, a ficha da empresa com tudo o que o DOERJ publicou sobre ela: contratos e aditivos, publicações de licitação, acordos e os demais atos que citam o nome ou o CNPJ, cada item com link para a matéria e o PDF. Interface desenhada com a skill `ui-ux-pro-max`, no padrão visual atual do portal (cores do Governo do RJ, casca de aplicativo). Além das tabelas: ranking, mapa de calor empresa × órgão, linha do tempo de eventos, Gantt de vigências, selos de alerta e grafo de vínculos (lista completa e ordem no STEPS.md, "Visualizações da página `/empresas`") | **publicado** em 2026-11-24 — lista, ranking, mapa de calor, ficha com Gantt, órgãos e linha do tempo; faltam selos de alerta e grafo (fase 5) |
 
 **Regras.** CNPJ de pessoa jurídica é público; CPF de sócio, mesmo mascarado pela Receita, não aparece em página pública (RNF-11). Vínculo em comum é indício para
 verificação, nunca afirmação de irregularidade, e a interface diz isso. Correspondência ambígua pela razão social fica sem CNPJ, à espera de conferência.
@@ -493,36 +493,44 @@ só o assunto também.
 
 ## 2. Requisitos funcionais
 
+**Códigos.** Todo requisito tem a forma `RF-<ÁREA>-<n>` (`RNF-<n>` e `DP-<n>` seguem como estão). Os antigos sem área
+ganharam prefixo em 18/12/2026 e **mantiveram o número**, para que commits e conversas anteriores continuem
+achados: `RF-53` é `RF-PRZ-53`. Áreas desta renomeação: COL (coleta e base), LEN (lentes), NUM (números e execução),
+APR (apresentação), EMP (empresas e CNPJ), PES (pessoal), MAN (manual do painel), TOM (tomada de contas), PRZ
+(prazos) e SEC (portal e seção SECTI). Havia dois `RF-60`: o de prazos é `RF-PRZ-60` e o da seção SECTI, `RF-SEC-60`.
+Requisito novo entra numa área que já existe ou numa nova, nunca sem área. `RF-004`, `RF-005` e semelhantes, com três
+dígitos, são códigos do artigo da CGE-RJ, não deste projeto.
+
 ### Coleta e base
 
 | # | Requisito | Status |
 |---|---|---|
-| RF-01 | Baixar o PDF do DOERJ Poder Executivo de uma data | **implementado** |
-| RF-02 | Baixar um intervalo de datas, para recompor o acervo | **implementado** |
-| RF-03 | Rodar sozinho todo dia útil | **implementado** |
-| RF-04 | Não gravar arquivo vazio nem dar sucesso falso | **implementado** |
-| RF-05 | ~~Guardar o PDF~~ — guardar o endereço e a impressão digital | revisto |
-| RF-06 | Extrair o texto do PDF | **implementado** |
-| RF-07 | Separar o Diário em matérias | **implementado** |
-| RF-08 | Identificar tipo, número, data e órgão | **implementado** |
-| RF-09 | Extrair a ementa | parcial — deduzida, e marcada como tal |
-| RF-10 | Banco com busca por texto | **implementado** |
-| RF-11 | Ligar um ato ao que ele altera ou revoga | parcial — o declarado, com parcial x total |
-| RF-12 | Busca por número, data, órgão e assunto | pendente |
-| RF-14 | Dizer de onde veio e quando foi coletado | pendente |
-| RF-16 | Dizer que o PDF não tem valor legal | **implementado** — aviso acima do texto de cada ato (DP-07) |
-| RF-17 | Identificar a vinculada que publicou | **implementado** |
-| RF-30 | Mascarar CPF, documento de identidade e ID funcional antes de gravar | **implementado** — ID funcional desde 2026-09-27 (DP-16); a contagem por matéria vai para `atos.documentos_ocultados` (DP-17) |
-| RF-33 | Ocultar endereço de pessoa natural em auto de infração | **implementado** |
-| RF-31 | Não ser indexado por buscador | **implementado** — falta subir |
-| RF-32 | Ler a capa e registrar quem comandava cada pasta em cada data | **implementado** |
-| RF-34 | Baixar, extrair, classificar e carregar novas edições automaticamente no banco publicado | **implementado** — cron da HostGator, dias úteis às 09:15 de Brasília |
+| RF-COL-01 | Baixar o PDF do DOERJ Poder Executivo de uma data | **implementado** |
+| RF-COL-02 | Baixar um intervalo de datas, para recompor o acervo | **implementado** |
+| RF-COL-03 | Rodar sozinho todo dia útil | **implementado** |
+| RF-COL-04 | Não gravar arquivo vazio nem dar sucesso falso | **implementado** |
+| RF-COL-05 | ~~Guardar o PDF~~ — guardar o endereço e a impressão digital | revisto |
+| RF-COL-06 | Extrair o texto do PDF | **implementado** |
+| RF-COL-07 | Separar o Diário em matérias | **implementado** |
+| RF-COL-08 | Identificar tipo, número, data e órgão | **implementado** |
+| RF-COL-09 | Extrair a ementa | parcial — deduzida, e marcada como tal |
+| RF-COL-10 | Banco com busca por texto | **implementado** |
+| RF-COL-11 | Ligar um ato ao que ele altera ou revoga | parcial — o declarado, com parcial x total |
+| RF-COL-12 | Busca por número, data, órgão e assunto | pendente |
+| RF-COL-14 | Dizer de onde veio e quando foi coletado | pendente |
+| RF-COL-16 | Dizer que o PDF não tem valor legal | **implementado** — aviso acima do texto de cada ato (DP-07) |
+| RF-COL-17 | Identificar a vinculada que publicou | **implementado** |
+| RF-COL-30 | Mascarar CPF, documento de identidade e ID funcional antes de gravar | **implementado** — ID funcional desde 2026-09-27 (DP-16); a contagem por matéria vai para `atos.documentos_ocultados` (DP-17) |
+| RF-COL-33 | Ocultar endereço de pessoa natural em auto de infração | **implementado** |
+| RF-COL-31 | Não ser indexado por buscador | **implementado** — falta subir |
+| RF-COL-32 | Ler a capa e registrar quem comandava cada pasta em cada data | **implementado** |
+| RF-COL-34 | Baixar, extrair, classificar e carregar novas edições automaticamente no banco publicado | **implementado** — cron da HostGator, dias úteis às 09:15 de Brasília |
 
-**RF-17 existe porque o Diário esconde a autoria.** FAPERJ, UERJ, UENF, CECIERJ
+**RF-COL-17 existe porque o Diário esconde a autoria.** FAPERJ, UERJ, UENF, CECIERJ
 e FAETEC publicam sob "Secretaria de Estado de Ciência, Tecnologia e Inovação".
 Sem separar, não há como dar a cada uma o seu espaço.
 
-**RF-30 e RF-31 andam juntos, e o motivo é o mesmo.**
+**RF-COL-30 e RF-COL-31 andam juntos, e o motivo é o mesmo.**
 
 O Diário é publicação oficial e o CPF está lá, à vista. A diferença é o que
 acontece depois: um PDF por dia, que exige saber a data, é uma coisa. Um acervo
@@ -546,7 +554,7 @@ Medido em 8 edições de 2010 a 2026: **1.249 documentos ocultados** em 2.012
 matérias. O próprio IOERJ já publica parte dos CPFs mascarados — `041.XXX.127-96`
 — o que mostra que a direção é a mesma.
 
-**RF-33 e a linha que ele traça.** Auto de infração traz nome, CPF e endereço
+**RF-COL-33 e a linha que ele traça.** Auto de infração traz nome, CPF e endereço
 de casa. Fiscalização ambiental e de trânsito não é objeto deste portal, então o
 endereço residencial não precisa ficar fácil de achar aqui — ele continua no PDF
 do IOERJ, para quem tiver necessidade legítima.
@@ -564,7 +572,7 @@ E fora de auto de infração o endereço nunca sai: ali "ENDEREÇO:" é onde se
 entrega proposta de licitação ou onde é a sessão, e apagar isso tiraria do
 portal informação que ele existe para mostrar. São 33 casos no corpus.
 
-**Sobre o RF-31, uma ressalva honesta:** `robots.txt` é pedido, não cadeado.
+**Sobre o RF-COL-31, uma ressalva honesta:** `robots.txt` é pedido, não cadeado.
 Buscador que respeita a convenção obedece; raspador determinado não. A medida
 que vale mais é o cabeçalho `X-Robots-Tag: noindex`, e nem ele impede quem não
 quiser obedecer. Não indexar reduz alcance; não é proteção.
@@ -573,13 +581,13 @@ quiser obedecer. Não indexar reduz alcance; não é proteção.
 
 | # | Requisito | Status |
 |---|---|---|
-| RF-18 | Classificar cada matéria por tema de CT&I | pendente |
-| RF-19 | Lente 1: CT&I de todas as pastas, num lugar só | pendente |
-| RF-20 | Lente 2: linha do tempo da SECTI e do seu sistema | pendente |
-| RF-21 | Lente 3: espaço próprio e pesquisável por vinculada | pendente |
-| RF-22 | Busca que funciona em qualquer das três lentes | pendente |
+| RF-LEN-18 | Classificar cada matéria por tema de CT&I | pendente |
+| RF-LEN-19 | Lente 1: CT&I de todas as pastas, num lugar só | pendente |
+| RF-LEN-20 | Lente 2: linha do tempo da SECTI e do seu sistema | pendente |
+| RF-LEN-21 | Lente 3: espaço próprio e pesquisável por vinculada | pendente |
+| RF-LEN-22 | Busca que funciona em qualquer das três lentes | pendente |
 
-**RF-18 tem uma armadilha medida, não suposta.** 17% das matérias mencionam
+**RF-LEN-18 tem uma armadilha medida, não suposta.** 17% das matérias mencionam
 termo de CT&I, mas **"pesquisa de preços" é licitação, não ciência**. A
 classificação precisa de exclusões explícitas, e o que for classificado por
 regra automática tem que dizer que foi.
@@ -588,12 +596,12 @@ regra automática tem que dizer que foi.
 
 | # | Requisito | Status |
 |---|---|---|
-| RF-23 | Extrair valor em R$ de cada matéria que traga um | pendente |
-| RF-24 | Extrair processo SEI, contrato e vigência | pendente |
-| RF-25 | Ler os anexos de crédito suplementar: programa de trabalho, natureza de despesa, fonte e valor | pendente |
-| RF-26 | Ligar atos do mesmo processo SEI numa linha do tempo | pendente |
-| RF-27 | Mostrar, por pasta e por período, como o dinheiro se reparte entre folha, custeio, investimento e repasse a terceiro setor | pendente |
-| RF-28 | Comparar o que foi orçado com o que foi entregue | pendente |
+| RF-NUM-23 | Extrair valor em R$ de cada matéria que traga um | pendente |
+| RF-NUM-24 | Extrair processo SEI, contrato e vigência | pendente |
+| RF-NUM-25 | Ler os anexos de crédito suplementar: programa de trabalho, natureza de despesa, fonte e valor | pendente |
+| RF-NUM-26 | Ligar atos do mesmo processo SEI numa linha do tempo | pendente |
+| RF-NUM-27 | Mostrar, por pasta e por período, como o dinheiro se reparte entre folha, custeio, investimento e repasse a terceiro setor | pendente |
+| RF-NUM-28 | Comparar o que foi orçado com o que foi entregue | pendente |
 
 **O que foi medido, e sustenta esses requisitos:**
 
@@ -605,10 +613,10 @@ regra automática tem que dizer que foi.
 | Prazo ou vigência | 13% |
 | Natureza de despesa | só nos decretos de crédito suplementar, e ali em peso |
 
-O processo SEI em 91% das matérias é o achado que viabiliza o RF-26: é a chave
+O processo SEI em 91% das matérias é o achado que viabiliza o RF-NUM-26: é a chave
 que liga o edital, o contrato, o aditivo e o pagamento do mesmo objeto.
 
-**RF-27 responde a uma pergunta que hoje se responde de ouvido.** A suspeita é
+**RF-NUM-27 responde a uma pergunta que hoje se responde de ouvido.** A suspeita é
 que a maior parte do orçamento vai para folha e material, e quase nada para
 projeto e ação voltada à sociedade. Os códigos de natureza de despesa permitem
 medir isso em vez de supor:
@@ -629,11 +637,11 @@ achatado, o código e o R$ ficam em pedaços distantes um do outro.
 
 | # | Requisito | Status |
 |---|---|---|
-| RF-13 | Página de cada ato, com link para o PDF de origem | pendente |
-| RF-15 | Endereço fixo por ato, que não quebra com o tempo | **implementado** |
-| RF-29 | Os números aparecem como parte natural da consulta, e não como painel à parte com nome de inteligência | pendente |
+| RF-APR-13 | Página de cada ato, com link para o PDF de origem | pendente |
+| RF-APR-15 | Endereço fixo por ato, que não quebra com o tempo | **implementado** |
+| RF-APR-29 | Os números aparecem como parte natural da consulta, e não como painel à parte com nome de inteligência | pendente |
 
-**Sobre o RF-29.** A capacidade analítica é a parte mais valiosa da ferramenta,
+**Sobre o RF-APR-29.** A capacidade analítica é a parte mais valiosa da ferramenta,
 e é justamente por isso que ela não se anuncia. Um portal de transparência que
 se apresenta como instrumento de inteligência convida a ser lido como
 instrumento político — e aí perde as duas coisas: a confiança de quem consulta e
@@ -655,7 +663,7 @@ origem de cada número fica a um clique.
 |---|---|---|---|
 | RNF-01 | Educado com o servidor de origem | é site de governo, e derrubá-lo encerra o projeto | **implementado** |
 | RNF-02 | Idempotente | cron repete, e vai repetir | **implementado** |
-| RNF-03 | Log que diz o que aconteceu de verdade | ver RF-04 | **implementado** |
+| RNF-03 | Log que diz o que aconteceu de verdade | ver RF-COL-04 | **implementado** |
 | RNF-04 | Nenhuma credencial no repositório | regra do projeto | **implementado** |
 | RNF-05 | Acessível, WCAG 2.1 AA | é serviço público | pendente |
 | RNF-06 | Abre em conexão ruim e em telefone modesto | idem | pendente |
@@ -719,7 +727,7 @@ outra fonte, outra fase, outra decisão.
 
 Dizer que o PDF coletado **não tem valor legal**. O próprio IOERJ nomeia o
 arquivo `Nao_Possui_Valor_Legal_*.pdf`. Um portal que apresente esse texto como
-se fosse a publicação oficial engana quem o usa para decidir. É o RF-16.
+se fosse a publicação oficial engana quem o usa para decidir. É o RF-COL-16.
 
 ---
 
@@ -742,13 +750,13 @@ Status: implementado e provado localmente; publicação pendente.
 
 | ID | Requisito |
 |---|---|
-| RF-60 | `/licitacoes`, `/contratos`, `/empresas` e `/prazos` cobrem o governo inteiro (recorte padrão `governo`). O filtro de órgão oferece "Todo o governo", cada pasta do Estado e as opções da SECTI. |
-| RF-61 | A seção `/transparencia/secti` repete essas quatro consultas com recorte padrão `sistema` (SECTI e vinculadas) e filtro restrito a `sistema` e às entidades. A ficha `/empresas/{cnpj}` é única. |
-| RF-62 | Acordos, crédito suplementar (com `/{id}`, `?csv=` e `?exportar=`), Radar de TAC e Pessoal existem só para a SECTI, em `/transparencia/secti/...`. Os endereços antigos (`/acordos`, `/creditos`, `/tac`, `/pessoal`, `/secti`, `/secti/*`) respondem 301 direto ao novo, com caminho e query. |
-| RF-63 | `/transparencia/secti` tem busca grande restrita ao sistema SECTI (`/busca?cti=1`) e um cartão por módulo; `/transparencia/secti/historico` guarda o histórico desde 2019, "O sistema da SECTI" e o recorte de CT&I. A home não trata a SECTI como foco. |
-| RF-64 | O menu tem exatamente um item com `aria-current` por página; o grupo Pasta tem um item só, "SECTI", marcado na seção e em toda subpágina dela, e a trilha das subpáginas é DOERJ fácil, Pasta, SECTI (com link) e o título. `/contratos` no governo não pode carregar todos os textos em memória. |
-| RF-65 | `/ploa` mostra o PLOA (projeto de lei orçamentária) do ano escolhido (padrão: o mais recente) por pasta: aviso de que é projeto de lei, previsto e não gasto, com a fonte; total, Tesouro e outras fontes; barras empilhadas por órgão do Poder Executivo; demais poderes e Reserva de Contingência em bloco à parte; tabela por poder com as UOs de cada órgão e a nota nos órgãos em que a soma das UOs passa do total. O comparativo com o ano anterior e a série histórica (total por ano e valor por órgão em cada ano, com variação e "—" onde o órgão não existia, sempre com a nota de valores nominais e de projeto de lei) só existem com dois ou mais anos de dados. Sem banco, a partir de `app/dados/ploa-AAAA.json`; nenhum ano é fixo no código. |
-| RF-66 | `/transparencia/secti/ploa` mostra o órgão 40000 e as nove UOs, a função 19 (Ciência e Tecnologia, com a soma das unidades conferida) e o mínimo constitucional de 2% da FAPERJ, a partir de `app/dados/ploa-AAAA-secti.json`, e o comparativo entre anos quando há dois ou mais. |
+| RF-SEC-60 | `/licitacoes`, `/contratos`, `/empresas` e `/prazos` cobrem o governo inteiro (recorte padrão `governo`). O filtro de órgão oferece "Todo o governo", cada pasta do Estado e as opções da SECTI. |
+| RF-SEC-61 | A seção `/transparencia/secti` repete essas quatro consultas com recorte padrão `sistema` (SECTI e vinculadas) e filtro restrito a `sistema` e às entidades. A ficha `/empresas/{cnpj}` é única. |
+| RF-SEC-62 | Acordos, crédito suplementar (com `/{id}`, `?csv=` e `?exportar=`), Radar de TAC e Pessoal existem só para a SECTI, em `/transparencia/secti/...`. Os endereços antigos (`/acordos`, `/creditos`, `/tac`, `/pessoal`, `/secti`, `/secti/*`) respondem 301 direto ao novo, com caminho e query. |
+| RF-SEC-63 | `/transparencia/secti` tem busca grande restrita ao sistema SECTI (`/busca?cti=1`) e um cartão por módulo; `/transparencia/secti/historico` guarda o histórico desde 2019, "O sistema da SECTI" e o recorte de CT&I. A home não trata a SECTI como foco. |
+| RF-SEC-64 | O menu tem exatamente um item com `aria-current` por página; o grupo Pasta tem um item só, "SECTI", marcado na seção e em toda subpágina dela, e a trilha das subpáginas é DOERJ fácil, Pasta, SECTI (com link) e o título. `/contratos` no governo não pode carregar todos os textos em memória. |
+| RF-SEC-65 | `/ploa` mostra o PLOA (projeto de lei orçamentária) do ano escolhido (padrão: o mais recente) por pasta: aviso de que é projeto de lei, previsto e não gasto, com a fonte; total, Tesouro e outras fontes; barras empilhadas por órgão do Poder Executivo; demais poderes e Reserva de Contingência em bloco à parte; tabela por poder com as UOs de cada órgão e a nota nos órgãos em que a soma das UOs passa do total. O comparativo com o ano anterior e a série histórica (total por ano e valor por órgão em cada ano, com variação e "—" onde o órgão não existia, sempre com a nota de valores nominais e de projeto de lei) só existem com dois ou mais anos de dados. Sem banco, a partir de `app/dados/ploa-AAAA.json`; nenhum ano é fixo no código. |
+| RF-SEC-66 | `/transparencia/secti/ploa` mostra o órgão 40000 e as nove UOs, a função 19 (Ciência e Tecnologia, com a soma das unidades conferida) e o mínimo constitucional de 2% da FAPERJ, a partir de `app/dados/ploa-AAAA-secti.json`, e o comparativo entre anos quando há dois ou mais. |
 
 ## Receita e benefícios — 15/12/2026
 

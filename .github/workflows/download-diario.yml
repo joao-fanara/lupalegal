@@ -87,7 +87,7 @@ jobs:
       - name: Conferir que veio PDF de verdade
         # O downloader já confere isto antes de gravar. A conferência repetida
         # aqui é de propósito: ela pega o caso em que o downloader mudar e a
-        # verificação dele se perder no caminho. Ver RF-04.
+        # verificação dele se perder no caminho. Ver RF-COL-04.
         run: |
           set -e
           quantos=$(find dados -name "*.pdf" -size +10k 2>/dev/null | wc -l)

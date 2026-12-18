@@ -285,7 +285,7 @@ todos os campos cadastrais) e um CSV de sócios (com razão social dos sócios p
 3. Resolução pela razão social **fora do servidor**: a base da Receita não cabe na hospedagem. Roda localmente contra os zip (índice de razão social normalizada →
    CNPJ básico) e devolve um arquivo de correspondência que a carga aplica. Decisão em aberto: DP-21.
 4. Dados cadastrais e sócios: tabelas próprias, área restrita, conforme a DP-22.
-5. Página `/empresas` (RF-46): serviço `app/Empresas.php` e views próprias, no mesmo padrão de `app/Contratacoes.php`. A lista sai de `contratacao_empresa` agrupada
+5. Página `/empresas` (RF-EMP-46): serviço `app/Empresas.php` e views próprias, no mesmo padrão de `app/Contratacoes.php`. A lista sai de `contratacao_empresa` agrupada
    pela chave da empresa (CNPJ quando houver; senão o nome normalizado, marcado como "sem CNPJ"). A ficha junta, pela mesma chave, instrumentos, licitações e acordos
    ligados por `ato_id`, e os outros atos que citam o nome ou o CNPJ pela busca de texto que o acervo já tem. Rota em `public/index.php` e item no menu de
    `app/Views/layout.php` (arquivos compartilhados: conferir o estado do Git antes).

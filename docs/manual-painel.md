@@ -794,7 +794,7 @@ As setas mostram o caminho do dado. O que vem do computador local chega ao mesmo
 
 ### 6.1 Dois caminhos, e por quê
 
-**Servidor (cron).** Um agendador roda o programa `tools/doerj_cron.py` nos dias úteis às 09:15 de Brasília (requisito RF-34). Ele baixa, confere e grava as quatro fontes que cabem na hospedagem e, no fim, recalcula os resultados que o painel mostra.
+**Servidor (cron).** Um agendador roda o programa `tools/doerj_cron.py` nos dias úteis às 09:15 de Brasília (requisito RF-COL-34). Ele baixa, confere e grava as quatro fontes que cabem na hospedagem e, no fim, recalcula os resultados que o painel mostra.
 
 **Computador local.** Fica fora do servidor o que não cabe nele ou não pode morar nele:
 
@@ -938,7 +938,7 @@ O site da Imprensa Oficial não tem API. A coleta repete o que o navegador faz, 
 ### 7.2 O que se extrai
 
 - **Matérias.** O PDF de cada dia é cortado em matérias, com tipo, número, data e órgão. A perda medida contra o identificador de cada matéria foi de 0,79% (`STEPS.md`, 2008 a 2018).
-- **Dado pessoal mascarado antes de gravar.** CPF, documento de identidade e ID funcional viram máscara na extração; o banco nunca vê o número. Em 8 edições de 2010 a 2026, 1.249 documentos foram ocultados em 2.012 matérias (requisito RF-30).
+- **Dado pessoal mascarado antes de gravar.** CPF, documento de identidade e ID funcional viram máscara na extração; o banco nunca vê o número. Em 8 edições de 2010 a 2026, 1.249 documentos foram ocultados em 2.012 matérias (requisito RF-COL-30).
 - **Extratos de contrato.** Do campo PARTES sai o nome da empresa contratada, separado do órgão; do texto, o CNPJ, quando houver, aceito só com dígitos verificadores válidos. Em 2026, 99,2% dos instrumentos com PARTES tiveram a contratada lida; numa amostra de 100 conferida à mão, 98 certas.
 - **Licitações.** A empresa é lida das publicações que a nomeiam: adjudicação, homologação, dispensa, inexigibilidade e resultado.
 - **Capas.** Quem chefiava cada pasta em cada data (`pasta_titular`), usado no indício A das doações.
@@ -2696,7 +2696,7 @@ Isso não confirma que são a mesma pessoa. Muita gente tem o mesmo nome. Trate 
 
 As seções a seguir explicam em detalhe as regras da LGPD aplicadas ao projeto, as medidas de proteção, os incidentes registrados e os limites que ficam.
 
-O painel trabalha com dados que o próprio Estado e a União publicam. Ainda assim, reunir esses dados muda o risco: um PDF por dia, que exige saber a data, é uma coisa; um acervo com busca, que monta em segundos o histórico de uma pessoa, é outra (`REQUIREMENTS.md`, RF-30). O projeto trata cada dado pessoal pela pergunta "isto é necessário para fiscalizar contratações?".
+O painel trabalha com dados que o próprio Estado e a União publicam. Ainda assim, reunir esses dados muda o risco: um PDF por dia, que exige saber a data, é uma coisa; um acervo com busca, que monta em segundos o histórico de uma pessoa, é outra (`REQUIREMENTS.md`, RF-COL-30). O projeto trata cada dado pessoal pela pergunta "isto é necessário para fiscalizar contratações?".
 
 ### 21.1 LGPD em três ideias
 
@@ -2725,7 +2725,7 @@ O nome do servidor nomeado ou exonerado fica no acervo: nomeação é ato públi
 2. **CPF completo só em memória.** O da CGU é descartado na carga; o do TSE só existe na ferramenta local enquanto ela casa doadores com sócios. Os carregadores recusam qualquer sequência de 11 dígitos.
 3. **Dado pessoal nunca em arquivo no servidor.** Sócios, detalhes de vínculo, linha do tempo e doações vão ao banco pela entrada padrão do ssh; as ferramentas do servidor recusam arquivo.
 4. **Restrição por camada.** A ficha pública não lê do banco os campos pessoais; o painel exige link pessoal; a área interna exige a senha do servidor.
-5. **Sem indexação.** As páginas pedem aos buscadores que não as indexem. O projeto registra que isso é pedido, não cadeado: buscador que respeita a convenção obedece; raspador determinado, não (RF-31).
+5. **Sem indexação.** As páginas pedem aos buscadores que não as indexem. O projeto registra que isso é pedido, não cadeado: buscador que respeita a convenção obedece; raspador determinado, não (RF-COL-31).
 6. **Pseudônimos para IA.** O pacote de consulta troca nomes de pessoas por "Pessoa A", "Pessoa B" (Capítulo 16).
 7. **Repositório público, sem dado pessoal.** O código está no GitHub, aberto. Por isso nenhum CPF, caso com nome ou lista de processos reais entra no repositório. Um CPF válido e dois nomes, provavelmente de pessoas reais, que estavam num teste antigo, foram trocados por dados fictícios e apagados de todo o histórico em 02/10/2026 (DP-03). O histórico foi limpo de novo em dezembro de 2026, antes e depois da abertura.
 
