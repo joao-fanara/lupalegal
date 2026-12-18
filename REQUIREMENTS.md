@@ -1021,6 +1021,20 @@ fator, score e padrão (a ALERJ é outro Poder).
 | RF-ACT-6 | Provas: `tests/test_alerj_contratos.py` (fixtures fictícias), `tests/provar_alerj_contratos.php`, rotas e menu | P1 |
 | RF-ACT-7 | Contratos encerrados e datas (LAI à ALERJ); licitações da ALERJ | P2 |
 
+### Licitações da ALERJ: coletor de editais (docs/superpowers/plans/2026-12-18-licitacoes-alerj.md) — especificado em 18/12/2026
+
+Página HTML do SCL da ALERJ. A paginação do site falha (200 com erro); o filtro por modalidade traz as 20 primeiras de cada (107 de ~840).
+Sem vencedor nem CNPJ: acompanhamento, fora de score, ficha e padrão. Decisão do usuário: coletor de editais, sem LAI.
+
+| Id | Requisito | Prioridade |
+|---|---|---|
+| RF-ALI-1 | Migração 079 `alerj_licitacao`, com documentos em JSON e `visto_primeiro`/`visto_ultimo` | P1 |
+| RF-ALI-2 | Coletor `tools/doerj_alerj_licitacoes.py --carregar/--ler [--arquivos PASTA]`, um pedido por modalidade; recusa a carga inteira com o erro do SCL, página fora do formato, letra trocada, total < 50 ou < 80% do anterior | P1 |
+| RF-ALI-3 | Passo no cron depois dos contratos da ALERJ | P1 |
+| RF-ALI-4 | `AlerjLicitacoes::lista` com filtros abertas, ativas, suspensas, todas; nome da modalidade marcado como inferido | P1 |
+| RF-ALI-5 | Página `/painel/alerj-licitacoes`, menu, aviso; manual cap. 35 e fluxo 26 | P1 |
+| RF-ALI-6 | Provas: `tests/test_alerj_licitacoes.py` (fixtures fictícias), `tests/provar_alerj_licitacoes.php`, rota e menu | P1 |
+
 ## Atualização semanal dos benefícios — 16/12/2026
 
 RF-BEN-8 (P1, implementado). As duas fontes têm execução semanal e mantêm a base anterior se a coleta falha ou perde mais de 10% das chaves ativas. A SEFAZ depende de sessão Windows ativa para iniciar o navegador.
