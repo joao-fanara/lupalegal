@@ -492,6 +492,9 @@ def rodar_pipeline(
         ("doerj_confirmar_cnpj.py", ["--aplicar"]),
         # CGU: sanções federais (CEIS e CNEP) da lista mais recente. Mesma regra: se falhar, ficam as anteriores.
         ("doerj_cgu.py", ["--carregar", "--trabalho", contexto.trabalho / "cgu"]),
+        # ALERJ: emendas impositivas (portal de transparência novo, 17/12/2026) com o CNPJ do beneficiário e a execução somada.
+        # Site de fora, resposta às vezes lenta: se falhar, ficam as anteriores e o cron segue.
+        ("doerj_alerj_emendas.py", ["--carregar"]),
         # Responsabilização de empresas (Lei 12.846), rótulo de fraude do teste retroativo (09/12/2026): atos do Diário todo dia.
         # Mantém os dados anteriores se falhar e não derruba o cron.
         ("doerj_responsabilizacao.py", ["--doerj"]),

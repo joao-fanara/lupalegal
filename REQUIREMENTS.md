@@ -963,6 +963,25 @@ Aceite (provas em `tests/provar_eventos.php` e `tests/provar_painel_http.php`): 
 de fornecedor vira padrão; evento com 2 unidades em pregão não vira; o apelido de um evento não casa o objeto de outro nem "triwall"; contrato
 cancelado não entra; com menos de 30 edições tudo fica anotação, com a explicação; slug de dossiê inválido dá 404 e diretório ausente não quebra.
 
+### Emendas parlamentares da ALERJ na leitura por empresa (docs/superpowers/plans/2026-12-17-emendas-alerj.md) — especificada em 17/12/2026
+
+Fonte: JSON aberto do portal de transparência da ALERJ, lançado em 17/12/2026. Só as modalidades 3 (Finalidade Definida) e 5 (OSC)
+trazem o CNPJ do beneficiário: 307 raízes em 2025–2026, das quais 40 têm contrato no SIGA (medido em produção em 17/12/2026).
+Leitura pura, como `Sancionados`: não cria fator, não muda peso, score nem padrão.
+
+| Id | Requisito | Prioridade |
+|---|---|---|
+| RF-EMD-1 | Migração 075 `alerj_emenda`, uma linha por emenda com a execução somada (dotação, empenhado, liquidado, pago); CNPJ só com DV válido | P1 |
+| RF-EMD-2 | Coletor `tools/doerj_alerj_emendas.py --carregar` (e `--arquivos PASTA`): 200 não é sucesso; ano aceito só com colunas esperadas, contagem igual à declarada em `anos.json` e execução cobrindo 95% das emendas; ano recusado mantém o anterior; troca por ano numa transação; `siga_extracao` 'ALERJ-EMENDAS' | P1 |
+| RF-EMD-3 | Passo no `doerj_cron.py` depois da CGU; CNPJs das emendas no `doerj_vinculos.py --exportar` para a carga da Receita | P1 |
+| RF-EMD-4 | `app/Emendas.php`: `porRaiz` e `lista` (só beneficiária privada: natureza 2xxx/3xxx, ou modalidade 5 sem cadastro da Receita, marcada), filtros todos, contrato, sanção, impedida | P1 |
+| RF-EMD-5 | `/painel/emendas` (restrita, no menu depois de "Sanções") e bloco na etapa 03 da ficha da empresa, com o aviso: pago é da emenda e não prova repasse; "Impedida" é impedimento técnico; receber emenda não é indício | P1 |
+| RF-EMD-6 | Provas: `tests/test_alerj_emendas.py` (fixtures fictícias), `tests/provar_emendas.php`, rotas em `provar_painel_http.php`; manual do painel | P1 |
+| RF-EMD-7 | Sinais candidatos, medidos antes de virar regra: emenda e contrato no mesmo órgão e ano; sócio em comum com fornecedor; entidade recém-aberta; concentração de um autor | P2 |
+| RF-EMD-8 | CADIM da ALERJ como fonte de `Sancionados`, só pessoa jurídica (a página traz CPF de pessoa física no campo "CNPJ") | P2 |
+
+Pendente de verificação: acesso da hospedagem a `cgpof.alerj.rj.gov.br` (se falhar, carga pela máquina local com `--arquivos`).
+
 ## Atualização semanal dos benefícios — 16/12/2026
 
 RF-BEN-8 (P1, implementado). As duas fontes têm execução semanal e mantêm a base anterior se a coleta falha ou perde mais de 10% das chaves ativas. A SEFAZ depende de sessão Windows ativa para iniciar o navegador.

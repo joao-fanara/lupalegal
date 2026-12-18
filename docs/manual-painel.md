@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.62**, de 17/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.63**, de 17/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -268,6 +268,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Fluxos de contratação | `/painel/fluxos` | Quais fornecedores ganharam participação na unidade, qual o valor registrado e quais instrumentos explicam a variação? Ver capítulo 26. |
 | Mapa | `/painel/mapa` | Onde ficam as sedes das empresas com indício, por município. A Visão geral permite abrir a lista municipal diretamente |
 | Fornecedores sancionados | `/painel/sancionados` | Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado depois da sanção (Capítulo 24) |
+| Emendas parlamentares da ALERJ | `/painel/emendas` | Quais entidades privadas (associações e fundações) são beneficiárias de emendas impositivas da ALERJ, com o deputado autor, o órgão que executa, o valor e o pago da emenda, e se a mesma entidade tem contrato no SIGA ou sanção registrada. Leitura de contexto, fora do score; sem sessão, não abre (Capítulo 33) |
 | Benefícios fiscais e incentivos | `/painel/beneficios` | Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. Sem sessão, não abre (Capítulo 28) |
 | Caminhos de verificação | `/painel/caminhos` | Biblioteca de trilhas para conferir benefícios fiscais e incentivos, com listas expansíveis nas fichas, roteiro copiável e retorno estruturado. Abre pelas listas e pela base de benefícios; não está no menu. Sem sessão, não abre (Capítulo 29) |
 | Tomada de contas | `/painel/tomada-de-contas` | O que o Diário publicou sobre tomadas de contas (instauração, especial, comissão, revogação, avisos), com classificação automática, trecho da menção e link para a publicação |
@@ -3830,6 +3831,78 @@ Um boletim por dia de carga, gravado por `tools/boletim_siga.php` no fim da roti
 - Itens ainda não carregados escondem o preço: a ausência de sinal de preço não é atestado.
 - A raiz do CNPJ agrupa matriz e filiais; fornecedores do mesmo grupo econômico com raízes diferentes não se somam.
 - A origem é o SIGA, que o IOERJ marca como sem valor legal; vale o PDF e o registro oficial.
+
+## 33. Fonte: emendas parlamentares da ALERJ
+
+### Em palavras simples: o que é a tela de Emendas parlamentares da ALERJ
+
+Imagine uma vaquinha organizada por um vereador do prédio: ele escolhe uma entidade (a associação de moradores, digamos), a administração do prédio executa o pagamento e a entidade usa o dinheiro. Três pontas: quem indicou, quem executa, quem recebe. A **emenda impositiva** da ALERJ funciona assim: o deputado indica, uma secretaria do Estado executa e uma entidade é a beneficiária. A tela junta as três pontas e acrescenta o que o Estado já contratou ou sancionou na mesma entidade. Pergunta que a tela responde: **que entidades privadas recebem emenda por indicação de deputado, e o que mais o Estado tem com elas?**
+
+#### Por que isso importa
+
+A ficha da empresa já lê fundação e associação privada, mas não sabia quais delas recebem dinheiro por indicação de deputado. Ver as três pontas juntas ajuda a escolher o que conferir primeiro. **Receber emenda não é indício** de nada: a emenda é um instrumento legal e comum. A tela é contexto.
+
+#### O que a tela não é
+
+Não acusa ninguém, **não muda o score, a fila nem os padrões** e não afirma que o dinheiro chegou à entidade: o "pago" é o pago **da emenda**, no órgão que a executa, e não prova o repasse. Emenda "Impedida" tem impedimento técnico (regra da lei de diretrizes), não indica irregularidade.
+
+#### As palavras que aparecem na tela
+
+| Palavra | O que quer dizer |
+| --- | --- |
+| Emenda impositiva | Emenda ao orçamento que o Estado é obrigado a executar. Cada uma tem número, deputado autor, valor, objeto, órgão executor e beneficiário |
+| Deputados autores | Quem indicou as emendas daquela entidade (agente público, nome público) |
+| Órgãos executores | A secretaria ou fundo que executa a emenda no orçamento |
+| Valor das emendas | A soma do valor das emendas da entidade, de todos os exercícios carregados |
+| Pago (da emenda) | O pago da execução da emenda, somado das linhas de execução; **não prova o repasse à entidade** (pode ter ido por convênio ou fundo) |
+| Emendas impedidas | Quantas emendas da entidade constam como "Impedida" |
+| Contratos no SIGA | Contratos do Portal de Compras com a mesma raiz de CNPJ, sem os cancelados ou rejeitados; mostra quantos, o valor e as unidades |
+| Sanção | A mais recente do CEIS ou CNEP (pessoa jurídica) ou do SIGA, de qualquer vigência, com a fonte e a data |
+| Sem cadastro da Receita | A raiz do CNPJ não está na base da Receita carregada; só entra na lista se alguma emenda é da modalidade "5 - OSC" |
+
+#### Como a tela está organizada
+
+1. **Título e aviso.** O aviso: "Dados das emendas impositivas publicados pela ALERJ em (data da carga). O valor pago é da emenda, não prova o repasse à entidade. Emenda 'Impedida' tem impedimento técnico, não indica irregularidade. Receber emenda não é indício." O mesmo aviso aparece no bloco da ficha da empresa.
+2. **O que o cruzamento mostra.** Quantas entidades, emendas e quanto valor; quantas têm contrato, quantas têm sanção e quantas estão sem cadastro da Receita. Os filtros são links: Todas, Com contrato no Estado (SIGA), Com sanção registrada, Com emenda impedida (`?f=`).
+3. **A tabela.** Uma linha por entidade, em ordem do valor das emendas, com a entidade ligada à ficha. Lista vazia diz o motivo: base não carregada ou filtro sem resultado.
+4. **Na ficha da empresa**, etapa 03, o bloco "Emendas parlamentares (ALERJ)" só aparece quando há emenda: ano, número, autor, valor, objeto, órgão executor, empenhado, pago e categoria, com o link da consulta da ALERJ. Uma entidade que só aparece nas emendas também abre a ficha, marcada "só nas emendas da ALERJ".
+
+![A emenda liga o deputado autor, a secretaria que executa e a entidade beneficiária; o pago é o da emenda e não prova o repasse](/assets/manual/cap33-emendas.svg)
+
+#### Exemplo 1: a associação com contrato
+
+*Os nomes e valores abaixo são fictícios.* A Associação Modelo Beta recebeu duas emendas de deputados diferentes, somando R$ 150 mil, e tem um contrato de R$ 5 mil numa secretaria. A tela mostra tudo na mesma linha. Isso não diz que há problema: associações com emenda e contrato pequeno são comuns. **Próximo passo:** abra a ficha e confira se os objetos fazem sentido juntos.
+
+#### Exemplo 2: a emenda impedida
+
+*Fictício.* A Fundação Modelo Delta tem uma emenda marcada "Impedida". É um impedimento técnico: a emenda não cumpriu uma exigência da lei de diretrizes. **Próximo passo:** leia a categoria como fato do orçamento, não como acusação.
+
+#### Exemplo 3: o pago que não chegou
+
+*Fictício.* A tela mostra R$ 30 mil pagos para uma emenda de R$ 100 mil. O pago é da emenda, no órgão executor. Ele não diz que R$ 30 mil chegaram à entidade nem que o resto foi perdido. **Próximo passo:** se importa, peça o extrato do convênio ou da transferência ao órgão executor.
+
+#### Um roteiro em quatro passos
+
+1. Abra a lista e escolha o filtro (por exemplo, "Com sanção registrada").
+2. Leia as três pontas: autor, órgão executor e entidade.
+3. Abra a ficha da entidade e confira contratos, sanções e objeto.
+4. Só o que a conferência não explicar segue para quem decide; a tela não decide nada.
+
+### 33.1 De onde vêm os dados
+
+Portal de transparência da ALERJ (lançado em 17/12/2026), JSON aberto, sem login: lista de exercícios, uma lista de emendas por ano (com o CNPJ do beneficiário) e a execução da despesa (dotação, empenhado, liquidado, pago), que tem várias linhas por emenda e é somada. `tools/doerj_alerj_emendas.py --carregar`, no cron diário depois da CGU. **200 não é sucesso:** um ano só é aceito se o corpo é JSON com colunas e linhas, o número de linhas é o declarado pela ALERJ e a execução cobre ao menos 95% das emendas; ano recusado mantém os dados anteriores.
+
+### 33.2 Quem entra na lista
+
+Só entidade privada: natureza jurídica 2xxx ou 3xxx na Receita, ou, sem cadastro, a que recebeu emenda da modalidade "5 - OSC". Ente público (natureza 1xxx) e emenda de finalidade definida sem cadastro ficam fora. Só as modalidades 3 (finalidade definida) e 5 (OSC) trazem CNPJ; execução direta, fundo a fundo e transferência especial vêm sem CNPJ e não aparecem. CNPJ com dígito verificador errado é descartado.
+
+### 33.3 Limites e o que conferir
+
+- A execução é da emenda, não do pagamento ao beneficiário: "pago" não prova o repasse.
+- Emenda sem CNPJ válido não entra na lista por entidade.
+- O contrato no SIGA é da raiz do CNPJ; o valor de entidade grande não diz nada sobre a emenda.
+- Não é sinal novo: nada muda no score, na fila nem nos padrões. Cruzamentos adicionais (mesmo órgão, sócio em comum, concentração por autor) só entram depois de medidos.
+- O Diário e o SIGA marcam o próprio conteúdo como sem valor legal quando for o caso; vale o registro oficial.
 
 # Apêndices
 

@@ -26,17 +26,20 @@ $beneficios = BeneficiosFiscais::daEmpresa($raiz);
 // Empresa que só consta no SIGA e não pontua em nenhum fator: nem a ficha do Diário nem a fila a conhecem. O CPF (11 dígitos) nunca entra.
 $siga = !$ficha && !$risco ? (Banco::todos('SELECT MIN(fornecedor) AS nome, MIN(cnpj) AS cnpj FROM siga_contrato WHERE cnpj LIKE ? AND CHAR_LENGTH(cnpj) = 14', [$raiz . '%'])[0] ?? null) : null;
 $soBeneficio = !$ficha && !$risco && empty($siga['nome']) && ($beneficios['sefaz'] || $beneficios['cppde']);
-if (!$ficha && !$risco && empty($siga['nome']) && !$soBeneficio) {
+$emendas = Emendas::porRaiz($raiz);   // emendas impositivas da ALERJ: contexto, fora do score
+// Entidade que só aparece nas emendas (a lista /painel/emendas liga a esta ficha): abre, sem contrato, licitação ou sanção lida.
+$soEmenda = !$ficha && !$risco && empty($siga['nome']) && !$soBeneficio && $emendas;
+if (!$ficha && !$risco && empty($siga['nome']) && !$soBeneficio && !$soEmenda) {
     http_response_code(404);
     $mensagem = 'Esta empresa não aparece nos contratos e licitações do acervo (Diário a partir de 2019 e Portal de Compras, o SIGA, a partir de 2011) nem nas bases de benefícios fiscais e incentivos carregadas. Isso não quer dizer que ela nunca tenha contratado ou recebido benefício: confira o CNPJ ou busque pelo nome em Empresas.';
     require __DIR__ . '/erro.php';
     return;
 }
-$cnpj ??= $beneficios['sefaz'][0]['cnpj'] ?? $beneficios['cppde'][0]['cnpj'] ?? $siga['cnpj'] ?? null;
-$soSiga = !$soBeneficio && (($risco['origem'] ?? '') === 'siga' || !$ficha);
+$cnpj ??= $beneficios['sefaz'][0]['cnpj'] ?? $beneficios['cppde'][0]['cnpj'] ?? $siga['cnpj'] ?? $emendas[0]['cnpj'] ?? null;
+$soSiga = !$soBeneficio && !$soEmenda && (($risco['origem'] ?? '') === 'siga' || !$ficha);
 ob_start();
 $nome = (string) ($ficha['nome'] ?? $risco['nome'] ?? $siga['nome'] ?? $beneficios['sefaz'][0]['nome']
-    ?? $beneficios['cppde'][0]['empresa'] ?? 'Empresa sem nome');
+    ?? $beneficios['cppde'][0]['empresa'] ?? $emendas[0]['beneficiario'] ?? 'Empresa sem nome');
 // Empresa só no SIGA não tem ficha do Diário, mas tem cadastro na Receita: sem isto o bloco da triagem dizia "sem cadastro" enquanto o
 // fator recém-aberta citava a abertura (bateria 2, 28/11/2026).
 $cad = $ficha['cadastro'] ?? Banco::um('SELECT * FROM empresa_receita WHERE raiz = ?', [$raiz]);
@@ -246,7 +249,8 @@ if ($modoResumo) {
   <?php if ($risco): ?> · <?= pn_pontos_ficha((int) $risco['pontos'], (string) $risco['nivel']) ?><?php endif; ?>
   <?php if ($ficha): ?> · <a href="<?= e(portal('/empresas/' . (string) $cnpj)) ?>">Ficha pública</a><?php endif; ?>
   <?php if ($soSiga): ?> · <span class="selo">só no SIGA</span> <span class="apoio">sem contrato lido no Diário; contratos do Portal de Compras abaixo</span><?php endif; ?>
-  <?php if ($soBeneficio): ?> · <span class="selo">só nas bases de benefícios</span> <span class="apoio">sem contrato, licitação ou sanção lida no acervo; a ficha ainda é contexto para conferência</span><?php endif; ?></p>
+  <?php if ($soBeneficio): ?> · <span class="selo">só nas bases de benefícios</span> <span class="apoio">sem contrato, licitação ou sanção lida no acervo; a ficha ainda é contexto para conferência</span><?php endif; ?>
+  <?php if ($soEmenda): ?> · <span class="selo">só nas emendas da ALERJ</span> <span class="apoio">sem contrato, licitação ou sanção lida no acervo; receber emenda não é indício</span><?php endif; ?></p>
   <?php if ($cad && preg_match('/\b(em recuperacao judicial|em liquidacao(?: extrajudicial)?|massa falida|falida)\b/', Empresas::semAcento((string) $cad['razao_social']), $situacaoNome)): ?>
   <p class="aviso" role="note"><span class="selo"><?= e(mb_strtoupper($situacaoNome[1])) ?></span> consta na razão social da Receita: <?= e((string) $cad['razao_social']) ?>. Não pontua no score; confira a situação nas certidões e no processo.</p>
   <?php endif; ?>
@@ -325,6 +329,33 @@ $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $c
   <p class="apoio">Nenhuma sanção registrada.</p>
 <?php endif; ?>
   </section>
+<?php if ($emendas): ?>
+  <section class="painel" aria-labelledby="c-emd"><h2 id="c-emd">Emendas parlamentares (ALERJ) <span class="apoio">(<?= count($emendas) ?>)</span></h2>
+    <p class="apoio"><?= e(Emendas::aviso((Emendas::carga()['data_extracao'] ?? null))) ?> Fora do score.</p>
+    <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Emendas da ALERJ a esta entidade, tabela com rolagem horizontal">
+    <table class="tabela">
+      <caption class="oculto-visualmente">Emendas impositivas da ALERJ em que esta entidade consta como beneficiária.</caption>
+      <thead><tr><th scope="col">Ano</th><th scope="col">Emenda</th><th scope="col">Autor</th><th scope="col" class="num">Valor</th><th scope="col">Objeto</th><th scope="col">Órgão executor</th><th scope="col" class="num">Empenhado</th><th scope="col" class="num">Pago</th><th scope="col">Categoria</th></tr></thead>
+      <tbody>
+<?php foreach ($emendas as $em): ?>
+        <tr>
+          <td><?= (int) $em['ano'] ?></td>
+          <td><?= $em['numero'] !== null ? (int) $em['numero'] : '—' ?></td>
+          <td><?= e((string) $em['autor']) ?></td>
+          <td class="num">R$ <?= number_format((float) $em['valor'], 2, ',', '.') ?></td>
+          <td><?= e((string) ($em['objeto'] ?: '—')) ?></td>
+          <td><?= e((string) ($em['orgao'] ?: '—')) ?></td>
+          <td class="num"><?= $em['empenhado'] !== null ? 'R$ ' . number_format((float) $em['empenhado'], 2, ',', '.') : '—' ?></td>
+          <td class="num"><?= $em['pago'] !== null ? 'R$ ' . number_format((float) $em['pago'], 2, ',', '.') : '—' ?></td>
+          <td><?= e((string) ($em['categoria'] ?: '—')) ?></td>
+        </tr>
+<?php endforeach; ?>
+      </tbody>
+    </table>
+    </div>
+    <p class="apoio"><a href="https://transparencia.alerj.rj.gov.br/section/report/121" rel="noopener">Consultar as emendas no portal de transparência da ALERJ</a>. Empenhado e pago são da emenda (execução do órgão), não do pagamento a esta entidade.</p>
+  </section>
+<?php endif; ?>
   <?php require __DIR__ . '/_beneficios.php'; ?>
   <?= pn_tcerj_secao($tcerj, $completa, false) ?>
   <?php if ($cap = Empresas::capacidadeDaRaiz($raiz)) { $idCap = 'c-cap'; require dirname(__DIR__) . '/_capacidade.php'; } ?>

@@ -1,0 +1,17 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>Emendas::lista</code> e <code>Emendas::porRaiz</code> (<code>app/Emendas.php</code>). Tela: <code>/painel/emendas?f=todos|contrato|sancao|impedida</code>; bloco "Emendas parlamentares (ALERJ)" na etapa 03 da ficha da empresa.
+<strong>Leitura pura</strong>: não cria fator nem muda score [<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMD-05">EMD-05</a>]. Receber emenda não é indício; o valor pago é o da emenda, não prova o repasse à entidade.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/23-emendas-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/23-emendas-1.svg" alt="Fluxograma 1 de 23 · Emendas parlamentares da ALERJ" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/23-emendas-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    E([&quot;Emenda da ALERJ com CNPJ válido (alerj_emenda)&quot;]) --&gt; R[&quot;Agrupa por raiz do CNPJ&quot;]
+    R --&gt; P{&quot;Entidade privada? [EMD-01]&lt;br/&gt;natureza 2xxx ou 3xxx na Receita,&lt;br/&gt;ou sem natureza e alguma emenda da modalidade 5 (OSC)&quot;}
+    P -- não --&gt; X[&quot;fora (ente público, modalidade 3 sem cadastro)&quot;]
+    P -- sim --&gt; C[&quot;Contratos válidos do SIGA na mesma raiz [EMD-02]&quot;]
+    C --&gt; S[&quot;Sanção federal PJ ou do SIGA, qualquer vigência: a mais recente [EMD-03]&quot;]
+    S --&gt; ORD[&quot;Ordena pelo valor das emendas; até 300 [EMD-04]&quot;]
+    ORD --&gt; FI{&quot;filtro ?f=&quot;}
+    FI -- todos --&gt; T[&quot;todas&quot;]
+    FI -- contrato --&gt; T2[&quot;só com contrato&quot;]
+    FI -- sancao --&gt; T3[&quot;só com sanção&quot;]
+    FI -- impedida --&gt; T4[&quot;só com emenda &#x27;Impedida&#x27;&quot;]</code></pre></details></figure>
+<p>O resumo (entidades, emendas, valor, com contrato, com sanção, sem cadastro da Receita, data da carga) é calculado antes do filtro.</p>
+<p>Na ficha da empresa, <code>Emendas::porRaiz</code> traz as emendas da raiz, do exercício mais recente ao mais antigo [<a class="regra-id" href="/painel/auditoria?doc=catalogo#EMD-06">EMD-06</a>]; sem emenda, o bloco não aparece. Entidade que só consta nas emendas também abre a ficha (não dá 404) [<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-01">FIC-01</a>].</p>

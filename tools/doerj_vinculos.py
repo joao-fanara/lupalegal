@@ -99,6 +99,10 @@ def cnpjs(conexao) -> list[str]:
         if cur.fetchone():
             beneficios += (" UNION SELECT cnpj FROM beneficio_cppde WHERE presente = 1 AND cnpj IS NOT NULL"
                            " AND cnpj REGEXP '^[0-9]{14}$'")
+        # Beneficiários das emendas da ALERJ com CNPJ válido (migração 074, 17/12/2026), para a Receita trazer cadastro e sócios.
+        cur.execute("SHOW TABLES LIKE 'alerj_emenda'")
+        if cur.fetchone():
+            beneficios += " UNION SELECT cnpj FROM alerj_emenda WHERE cnpj IS NOT NULL"
         cur.execute('SELECT COALESCE(e.cnpj, r.cnpj) FROM contratacao_empresa e'
                     ' LEFT JOIN empresa_cnpj_razao r ON r.nome_normalizado = e.nome_normalizado AND e.cnpj IS NULL'
                     " WHERE COALESCE(e.cnpj, r.cnpj) IS NOT NULL AND (e.cnpj IS NOT NULL OR r.origem <> 'aproximada')"

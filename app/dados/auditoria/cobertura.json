@@ -52,6 +52,26 @@
   "Contratacoes::processoHtml": {
    "apresentacao": "formata o número do processo e o botão de copiar para a pesquisa do SEI"
   },
+  "Emendas::aviso": {
+   "apresentacao": "monta o texto do aviso com a data da carga; não decide o que entra nem a ordem"
+  },
+  "Emendas::carga": {
+   "apresentacao": "lê a data da última carga em siga_extracao só para mostrá-la no aviso"
+  },
+  "Emendas::lista": {
+   "regras": [
+    "EMD-01",
+    "EMD-02",
+    "EMD-03",
+    "EMD-04",
+    "EMD-05"
+   ]
+  },
+  "Emendas::porRaiz": {
+   "regras": [
+    "EMD-06"
+   ]
+  },
   "Empresas::canonico": {
    "regras": [
     "PAS-04"

@@ -2,7 +2,7 @@
 
 Tradução da lógica do painel em fluxogramas, para que pessoas e outros sistemas possam auditar **como o painel decide**: quem entra, que regra marca cada fator, quanto ele pesa e o que tira um caso da fila.
 
-Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`EMP-23`, `CON-15`...) que aponta o arquivo, a função, o trecho literal e a linha no [catálogo `regras.json`](regras.json) (289 regras).
+Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`EMP-23`, `CON-15`...) que aponta o arquivo, a função, o trecho literal e a linha no [catálogo `regras.json`](regras.json) (295 regras).
 
 ## Mapa dos documentos
 
@@ -30,6 +30,7 @@ Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`
 | [20-inexigibilidade-serie](20-inexigibilidade-serie.md) | Alertas de contratação: inexigibilidade em várias unidades em até 180 dias e contrato fora do ramo principal | `/painel/inexigibilidade-em-serie`, ficha | INX-01..08 |
 | [21-leitura-de-caso](21-leitura-de-caso.md) | Leitura de casos: achados em quatro partes, famílias, padrão em 24 meses, histórico e relatórios semanal e mensal | `/painel/relatorios`, `/painel/inexigibilidade-em-serie`, ficha | LEI-01..05 |
 | [22-boletim-siga](22-boletim-siga.md) | Boletim diário dos contratos SIGA novos: novo, recarga e reaparição; concentração do dia, repetição no mesmo dia e preço acima da mediana; gravação só depois de calcular | `/painel/boletim` | BOL-01..06 |
+| [23-emendas](23-emendas.md) | Emendas impositivas da ALERJ a entidades privadas, cruzadas com contratos do SIGA e sanções; leitura pura | `/painel/emendas` | EMD-01..06 |
 
 Rotas cobertas (uma por linha da tabela de [01-acesso](01-acesso.md#14-rotas)): `/painel`, `/painel/empresas`, `/painel/empresa/`, `/painel/contratos`, `/painel/contrato`, `/painel/orgaos`, `/painel/orgao/`, `/painel/prazos`, `/painel/sancionados`, `/painel/pncp`, `/painel/fluxos`, `/painel/tomada-de-contas`, `/painel/inexigibilidade-em-serie`, `/painel/relatorios`, `/painel/mapa`, `/painel/consulta-ia`, `/painel/como-funciona`, `/painel/manual`, `/painel/auditoria`, `/painel/auditoria/`, `/painel/tema`, `/painel/busca`, `/painel/beneficios`, `/painel/caminhos`.
 

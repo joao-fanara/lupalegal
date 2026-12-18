@@ -117,6 +117,8 @@ jobs:
           python tests/provar_siga_boletim.py
           php -l app/Boletim.php && php -l app/Views/painel/boletim.php && php -l tools/boletim_siga.php && php -l tests/provar_boletim.php
           php tests/provar_boletim.php
+          php -l app/Emendas.php && php -l app/Views/painel/emendas.php && php -l tests/provar_emendas.php
+          php tests/provar_emendas.php
           python tests/provar_confirmar_cnpj.py
           python tests/provar_cnpj_razao.py
           php tests/provar_contratacoes.php

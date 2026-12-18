@@ -1976,6 +1976,53 @@ try {
     $pdo->exec("DELETE FROM ato_corpo WHERE ato_id LIKE 'ata9h-%'"); $pdo->exec("DELETE FROM atos WHERE id LIKE 'ata9h-%'"); $pdo->exec("DELETE FROM siga_contrato WHERE codigo IN (9601, 9602)");
     $limparCache();
 
+    // Emendas da ALERJ (RF-EMD-4/5, 17/12/2026): lista restrita, aviso, filtros em <a href> e bloco na ficha só quando há emenda.
+    $pdo->exec("DELETE FROM alerj_emenda WHERE identificador LIKE 'EMDH-%'");
+    $pdo->exec("DELETE FROM empresa_receita WHERE raiz IN ('90000001', '90000002')");
+    $pdo->exec("DELETE FROM siga_extracao WHERE arquivo = 'ALERJ-EMENDAS'");
+    $limparEmd = static function () use ($pdo): void {
+        $pdo->exec("DELETE FROM alerj_emenda WHERE identificador LIKE 'EMDH-%'"); $pdo->exec("DELETE FROM empresa_receita WHERE raiz IN ('90000001', '90000002')");
+        $pdo->exec("DELETE FROM siga_extracao WHERE arquivo = 'ALERJ-EMENDAS'");
+    };
+    $rEmdVazia = $req('/painel/emendas', null, $cookie);
+    $checa('emendas: base não carregada diz por quê, sem tabela de linhas', $rEmdVazia['status'] === 200 && str_contains($rEmdVazia['corpo'], 'ainda não foi carregada') && !str_contains($rEmdVazia['corpo'], '<tbody>'));
+    $ie = $pdo->prepare('INSERT INTO alerj_emenda (identificador,ano,numero,autor,valor,orgao,objeto,beneficiario,cnpj,modalidade,categoria,dotacao,empenhado,liquidado,pago) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    $ie->execute(['EMDH-1', 2026, 1, 'DEPUTADA TESTE ALFA', 100000, 'SECRETARIA TESTE UM', 'Objeto <b>de teste</b>', 'ASSOCIACAO MODELO HTTP', '90000001000129', '5 - OSC', 'Impedida', 100000, 60000, 40000, 30000]);
+    $ie->execute(['EMDH-2', 2025, 3, 'DEPUTADO TESTE GAMA', 20000, 'SECRETARIA TESTE DOIS', 'Outro objeto', 'FUNDACAO MODELO HTTP', '90000002000173', '3 - Finalidade Definida', 'Revisada', null, null, null, null]);
+    $pdo->exec("INSERT INTO empresa_receita (raiz,razao_social,natureza,edicao) VALUES ('90000002','FUNDACAO MODELO HTTP LTDA','3069','2026-12')");
+    $pdo->exec("REPLACE INTO siga_extracao VALUES ('ALERJ-EMENDAS','2026-12-10',2,'2026-12-11 03:00:00')");
+    $avisoEmd = "O valor pago é da emenda, não prova o repasse à entidade. Emenda &#039;Impedida&#039; tem impedimento técnico, não indica irregularidade. Receber emenda não é indício.";
+    $rEmd = $req('/painel/emendas', null, $cookie);
+    $rEmdI = $req('/painel/emendas?f=impedida', null, $cookie);
+    $rEmdS = $req('/painel/emendas?f=sancao', null, $cookie);
+    array_push($htmls, $rEmd['corpo'], $rEmdI['corpo'], $rEmdS['corpo']);
+    $checa('emendas: sem sessão dá 403 e não vaza; com sessão 200 com o aviso e a data da carga',
+        $req('/painel/emendas')['status'] === 403 && !str_contains($req('/painel/emendas')['corpo'], 'MODELO HTTP')
+        && $rEmd['status'] === 200 && str_contains($rEmd['corpo'], 'Dados das emendas impositivas publicados pela ALERJ em 10/12/2026.') && str_contains($rEmd['corpo'], $avisoEmd));
+    $checa('emendas: tabela no HTML cru, com cabeçalhos, as duas entidades ligadas à ficha, valor e autor; HTML do objeto não entra',
+        str_contains($rEmd['corpo'], '<table class="tabela">') && str_contains($rEmd['corpo'], '<th scope="col">Entidade</th>') && str_contains($rEmd['corpo'], '<th scope="col">Deputados autores</th>')
+        && str_contains($rEmd['corpo'], 'href="/painel/empresa/90000001"') && str_contains($rEmd['corpo'], 'href="/painel/empresa/90000002"') && str_contains($rEmd['corpo'], 'ASSOCIACAO MODELO HTTP')
+        && str_contains($rEmd['corpo'], 'sem cadastro da Receita') && str_contains($rEmd['corpo'], 'R$ 100.000,00') && str_contains($rEmd['corpo'], 'DEPUTADA TESTE ALFA'));
+    $checa('emendas: filtros são links <a href> (?f=); impedida mostra só a entidade com emenda impedida; sanção vazia diz que a base está carregada',
+        str_contains($rEmd['corpo'], 'href="/painel/emendas?f=contrato"') && str_contains($rEmd['corpo'], 'href="/painel/emendas?f=impedida"') && str_contains($rEmdI['corpo'], 'aria-current="page"')
+        && str_contains($rEmdI['corpo'], 'ASSOCIACAO MODELO HTTP') && !str_contains($rEmdI['corpo'], 'FUNDACAO MODELO HTTP')
+        && str_contains($rEmdS['corpo'], 'A base está carregada; o filtro é que não tem resultado') && !preg_match('/\sstyle\s*=|\sonclick\s*=|<script(?![^>]*\ssrc=)/i', $rEmd['corpo']));
+    $fEmd = $req('/painel/empresa/90000001', null, $cookie);
+    $fEmd2 = $req('/painel/empresa/90000002', null, $cookie);
+    $fSem = $req('/painel/empresa/29962016000167', null, $cookie);
+    array_push($htmls, $fEmd['corpo'], $fEmd2['corpo']);
+    $checa('ficha: entidade só nas emendas abre (não dá 404) com o bloco, o aviso, autor, valor, empenhado, pago e o link da ALERJ; fica na etapa 03',
+        $fEmd['status'] === 200 && str_contains($fEmd['corpo'], 'id="c-emd"') && str_contains($fEmd['corpo'], 'Emendas parlamentares (ALERJ)') && str_contains($fEmd['corpo'], 'ASSOCIACAO MODELO HTTP')
+        && str_contains($fEmd['corpo'], 'DEPUTADA TESTE ALFA') && str_contains($fEmd['corpo'], 'R$ 60.000,00') && str_contains($fEmd['corpo'], 'R$ 30.000,00') && str_contains($fEmd['corpo'], 'Impedida')
+        && str_contains($fEmd['corpo'], 'transparencia.alerj.rj.gov.br') && str_contains($fEmd['corpo'], $avisoEmd) && str_contains($fEmd['corpo'], 'só nas emendas da ALERJ')
+        && strpos($fEmd['corpo'], 'id="ficha-etapa-03"') < strpos($fEmd['corpo'], 'id="c-emd"') && strpos($fEmd['corpo'], 'id="c-emd"') < strpos($fEmd['corpo'], 'id="ficha-etapa-04"')
+        && str_contains($fEmd['corpo'], '<th scope="col">Órgão executor</th>'));
+    $checa('ficha: execução ausente aparece como traço e a ficha da raiz com Receita também abre; ficha sem emenda não tem o bloco; sem sessão dá 403',
+        $fEmd2['status'] === 200 && str_contains($fEmd2['corpo'], 'id="c-emd"') && str_contains($fEmd2['corpo'], 'FUNDACAO MODELO HTTP')
+        && $fSem['status'] === 200 && !str_contains($fSem['corpo'], 'c-emd') && $req('/painel/empresa/90000001')['status'] === 403);
+    $limparEmd();
+    $checa('ficha: sem a emenda a raiz volta a dar 404', $req('/painel/empresa/90000001', null, $cookie)['status'] === 404);
+
     // A lista e a lista de acessos no serviço.
     $lista = array_column(PainelAcesso::lista(), 'situacao', 'nome');
     $checa('serviço: lista traz situação ativo, expirado e revogado, sem o hash', ($lista['Maria Teste'] ?? '') === 'ativo' && ($lista['Pedro Expirado'] ?? '') === 'expirado' && ($lista['Rita Revogada'] ?? '') === 'revogado'

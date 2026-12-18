@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Emendas parlamentares da ALERJ — proposto em 17/12/2026 (não implementado)
+
+Desenho em `docs/superpowers/plans/2026-12-17-emendas-alerj.md`. Fluxo pretendido: `tools/doerj_alerj_emendas.py --carregar` (cron, depois da CGU) lê o JSON aberto de `cgpof.alerj.rj.gov.br` (`anos.json`, `emendas-<ano>.json` e a execução do índice diário ou fixo), valida contra a contagem declarada e grava `alerj_emenda` (migração 075) por ano numa transação, mais `siga_extracao` 'ALERJ-EMENDAS'. `app/Emendas.php` lê a tabela com `empresa_receita`, `siga_contrato` e as sanções, sem cache, para `/painel/emendas` e o bloco na etapa 03 da ficha da empresa. Leitura pura: fora de fator, score e padrão. Os CNPJs entram no `doerj_vinculos.py --exportar` para a carga da Receita.
+
 ## Boletim diário do SIGA — 17/12/2026
 
 Fluxo: `tools/doerj_siga.py` regrava `siga_contrato` e, na mesma transação, `registrar_visto` atualiza `siga_contrato_visto` (código, primeira carga, última carga, reaparição; migração 073). `tools/boletim_siga.php` (último passo de `tools/doerj_cron.py`) lê os contratos cuja primeira carga é o dia, as reaparições e os itens do critério `Empresas::SIGA_ACIMA_MEDIANA`, chama `Boletim::avaliar` (pura, sem banco) e grava `siga_boletim` com REPLACE só depois de calcular. A tela `/painel/boletim` só lê `siga_boletim`. Fora do score e da fila; sem IA e sem e-mail.

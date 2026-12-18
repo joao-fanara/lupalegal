@@ -19,7 +19,7 @@
   "ancora": "$a = $metodo === 'GET' ? PainelAcesso::entrar($token) : null;",
   "regra": "/painel/entrar aceita GET (/painel/entrar/TOKEN) e POST com o campo codigo (link inteiro ou só o código), com Origin do próprio site; qualquer outra coisa é 403.",
   "efeito": "Sucesso: sessão nova (id regenerado), csrf de 32 bytes, log sem o token e 303 para /painel/ (o token sai da barra).",
-  "linha": 140
+  "linha": 141
  },
  {
   "id": "ACE-03",
@@ -30,7 +30,7 @@
   "ancora": "if (!isset($_COOKIE['doerj_painel']) || !is_string($_COOKIE['doerj_painel'])) {",
   "regra": "Qualquer rota além de /painel/entrar exige o cookie doerj_painel.",
   "efeito": "Sem cookie: 403.",
-  "linha": 164
+  "linha": 165
  },
  {
   "id": "ACE-04",
@@ -52,7 +52,7 @@
   "ancora": "if (!preg_match('/^[0-9a-f]{64}$/D', $csrf)) {",
   "regra": "A sessão tem de ter csrf de 64 hex.",
   "efeito": "Sem csrf válido: 403.",
-  "linha": 178
+  "linha": 179
  },
  {
   "id": "ACE-06",
@@ -63,7 +63,7 @@
   "ancora": "if (!in_array($acao, ['duvida', 'parecer_ia', 'caminho_feedback'], true)) {",
   "regra": "POST exige csrf igual ao da sessão (hash_equals) e ação em {duvida, parecer_ia, caminho_feedback}.",
   "efeito": "Falso positivo e decisão de dúvida nunca são aceitos pelo link: 403. O retorno de caminho grava em caminho_feedback e não altera o score.",
-  "linha": 198
+  "linha": 199
  },
  {
   "id": "ACE-07",
@@ -74,7 +74,7 @@
   "ancora": "$autor = PainelAcesso::autor($acesso);",
   "regra": "Autor = 'NOME (INSTITUIÇÃO) via link', em até 100 caracteres.",
   "efeito": "Marcações gravam esse autor.",
-  "linha": 202
+  "linha": 203
  },
  {
   "id": "ACE-08",
@@ -85,7 +85,7 @@
   "ancora": "if (strlen($volta) <= 2000 && preg_match('~^(/painel",
   "regra": "Campo volta só é aceito se for caminho /painel/... com consulta de caracteres comuns.",
   "efeito": "Senão, 303 para /painel/ com aviso=ok|invalido.",
-  "linha": 220
+  "linha": 221
  },
  {
   "id": "ACE-09",
@@ -96,7 +96,7 @@
   "ancora": "http_response_code(405);",
   "regra": "Além de POST, só GET e HEAD.",
   "efeito": "Outro método: 405.",
-  "linha": 230
+  "linha": 231
  },
  {
   "id": "ACE-10",
@@ -107,7 +107,7 @@
   "ancora": "if (!in_array($para, ['claro', 'escuro'], true)) {",
   "regra": "/painel/tema aceita para=claro|escuro.",
   "efeito": "Grava cookie painel_tema (1 ano, path /painel) e volta; valor inválido: 400.",
-  "linha": 238
+  "linha": 239
  },
  {
   "id": "ACE-11",
@@ -118,7 +118,7 @@
   "ancora": "if ($d === 14 || ($d === 8 && !$barra)) {",
   "regra": "Termo com 14 dígitos, ou 8 sem barra → busca por CNPJ; com barra, começando por SEI/E- ou com 10+ dígitos → processo; resto → nome.",
   "efeito": "303 para /painel/empresas; o termo não é gravado no log.",
-  "linha": 86
+  "linha": 87
  },
  {
   "id": "ACE-12",
@@ -129,7 +129,7 @@
   "ancora": "unset($reg['t'], $reg['q'], $reg['processo'], $reg['aviso']);",
   "regra": "O caminho gravado tira t, q, processo e aviso.",
   "efeito": "Termos de busca (que podem ter nome de pessoa) não vão para o log.",
-  "linha": 272
+  "linha": 273
  },
  {
   "id": "ACE-13",
@@ -162,7 +162,7 @@
   "ancora": "preg_match('~^/painel/empresa/(\\d{8}|\\d{14})$~D'",
   "regra": "Rotas fixas; /painel/empresa/ aceita 8 ou 14 dígitos; /painel/orgao/ aceita [a-z0-9-]{1,200}.",
   "efeito": "Qualquer outra: 404.",
-  "linha": 298
+  "linha": 299
  },
  {
   "id": "ACE-16",
@@ -173,7 +173,7 @@
   "ancora": "'Algo falhou aqui do nosso lado.'",
   "regra": "Exceção não tratada.",
   "efeito": "500 com mensagem genérica (a do erro só com debug ligado).",
-  "linha": 343
+  "linha": 346
  },
  {
   "id": "EMP-01",
@@ -1482,7 +1482,7 @@
   "ancora": "executar([\"php\", ferramentas / \"aquecer_interno.php\"]",
   "regra": "Por último, com a edição nova carregada.",
   "efeito": "",
-  "linha": 548
+  "linha": 551
  },
  {
   "id": "FIC-01",
@@ -1490,10 +1490,10 @@
   "titulo": "Quando a ficha abre",
   "arquivo": "app/Views/painel/empresa.php",
   "simbolo": null,
-  "ancora": "if (!$ficha && !$risco && empty($siga['nome']) && !$soBeneficio) {",
-  "regra": "Chave de 8 ou 14 dígitos; a empresa precisa estar no Diário (ficha), na fila do score, no SIGA com CNPJ de 14 dígitos ou nas bases de benefícios fiscais e incentivos.",
+  "ancora": "if (!$ficha && !$risco && empty($siga['nome']) && !$soBeneficio && !$soEmenda) {",
+  "regra": "Chave de 8 ou 14 dígitos; a empresa precisa estar no Diário (ficha), na fila do score, no SIGA com CNPJ de 14 dígitos, nas bases de benefícios fiscais e incentivos ou nas emendas da ALERJ.",
   "efeito": "Senão, 404 explicando a cobertura (Diário desde 2019, SIGA desde 2011, benefícios carregados).",
-  "linha": 29
+  "linha": 32
  },
  {
   "id": "FIC-02",
@@ -1501,10 +1501,10 @@
   "titulo": "Selo 'só no SIGA'",
   "arquivo": "app/Views/painel/empresa.php",
   "simbolo": null,
-  "ancora": "$soSiga = !$soBeneficio && (($risco['origem'] ?? '') === 'siga' || !$ficha);",
+  "ancora": "$soSiga = !$soBeneficio && !$soEmenda && (($risco['origem'] ?? '') === 'siga' || !$ficha);",
   "regra": "Origem 'siga' na fila, ou sem contrato lido no Diário, exceto quando a empresa só aparece nas bases de benefícios.",
   "efeito": "A ficha avisa e mostra os contratos do SIGA; a empresa só de benefícios recebe o selo 'só nas bases de benefícios'.",
-  "linha": 36
+  "linha": 39
  },
  {
   "id": "FIC-03",
@@ -1526,7 +1526,7 @@
   "ancora": "if (!$risco || $valorSiga === null) {",
   "regra": "Valor e contagem vêm da fila; fora da fila, soma de todos os contratos do SIGA da raiz com CNPJ de 14 dígitos.",
   "efeito": "",
-  "linha": 100
+  "linha": 103
  },
  {
   "id": "FIC-05",
@@ -1592,7 +1592,7 @@
   "ancora": "$mostrados = array_slice($escolhidos, 0, 10);",
   "regra": "?resumo=1: até 10 contratos (só os do órgão citado, ou os mais recentes; Diário e SIGA juntos) e todas as sanções.",
   "efeito": "O texto copiável leva só a instituição de quem consultou, nunca o nome da pessoa.",
-  "linha": 133
+  "linha": 136
  },
  {
   "id": "FIC-11",
@@ -1603,7 +1603,7 @@
   "ancora": "(em recuperacao judicial|em liquidacao(?: extrajudicial)?|massa falida|falida)",
   "regra": "A razão social na Receita contém recuperação judicial, liquidação ou falência.",
   "efeito": "Aviso no topo; não é fator.",
-  "linha": 250
+  "linha": 254
  },
  {
   "id": "FIC-12",
@@ -1614,7 +1614,7 @@
   "ancora": "usort($vinculos, static fn ($x, $y) => [$y['dono'], count($y['comuns'])] <=> [$x['dono'], count($x['comuns'])]);",
   "regra": "Todos os pares da raiz no cálculo do governo inteiro (EMP-14..17).",
   "efeito": "Dono em comum primeiro, depois mais órgãos em comum.",
-  "linha": 58
+  "linha": 61
  },
  {
   "id": "FIC-13",
@@ -1625,7 +1625,7 @@
   "ancora": "foreach (['servidor_mesmo', 'servidor', 'ex_servidor'] as $k) {",
   "regra": "A seção só aparece quando o fator de servidor existe no score da empresa.",
   "efeito": "",
-  "linha": 60
+  "linha": 63
  },
  {
   "id": "FIC-14",
@@ -2527,7 +2527,7 @@
   "ancora": "if (preg_match('~^/painel/auditoria/desenho/([a-z0-9-]{1,80})\\.svg$~D', $caminho, $m)) {",
   "regra": "Desenhos, regras.json, cobertura.json, autenticacao.json e as duas páginas do archify só saem com sessão válida, por nome de uma lista fechada, sem entrar no log de páginas vistas.",
   "efeito": "Cada tipo sai com a sua CSP: o SVG não roda script; o archify só roda o próprio script, sem rede nem formulário.",
-  "linha": 259
+  "linha": 260
  },
  {
   "id": "EMP-41",
@@ -3177,5 +3177,71 @@
   "regra": "A chave do agrupamento (órgão|processo|tipo|número) não traz o fornecedor, e a ata de registro de preço com vários fornecedores repetia a chave entre raízes. Todo item (fila, contexto e só-SIGA) leva chave = base#raiz (base cortada para caber em 191 caracteres) e chave_contrato = base; a revisão (risco_revisao) é lida pela chave qualificada. A ficha busca a chave exata; a chave antiga (sem #) abre o item se só um tem aquela chave_contrato e, se há vários, mostra a página de escolha. A página pública /contratos e Contratacoes::chaveGrupo não mudam.",
   "efeito": "Ficha, revisão, resumo, minutas, pacote de IA, histórico e retorno de caminho passam a valer por fornecedor (A9).",
   "linha": 4100
+ },
+ {
+  "id": "EMD-01",
+  "area": "emendas",
+  "titulo": "Entidade privada",
+  "arquivo": "app/Emendas.php",
+  "simbolo": "montar",
+  "ancora": "if (!(preg_match('/^[23]/', $nat) === 1",
+  "regra": "Natureza jurídica 2xxx ou 3xxx na Receita; sem natureza, só se alguma emenda é da modalidade 5 (OSC). Ente público (1xxx) e modalidade 3 sem cadastro ficam fora.",
+  "efeito": "Entra a raiz; 'sem cadastro da Receita' marca quem nem está em empresa_receita.",
+  "linha": 66
+ },
+ {
+  "id": "EMD-02",
+  "area": "emendas",
+  "titulo": "Contratos válidos do SIGA",
+  "arquivo": "app/Emendas.php",
+  "simbolo": "montar",
+  "ancora": "WHERE CHAR_LENGTH(s.cnpj) = 14 AND LEFT(s.cnpj, 8) IN (",
+  "regra": "Contrato do SIGA com a mesma raiz, pelo mesmo critério das demais telas (Empresas::sigaValido: com data e unidade, sem cancelado ou rejeitado).",
+  "efeito": "Conta contratos, valor e unidades.",
+  "linha": 86
+ },
+ {
+  "id": "EMD-03",
+  "area": "emendas",
+  "titulo": "Sanção de qualquer vigência",
+  "arquivo": "app/Emendas.php",
+  "simbolo": "montar",
+  "ancora": "// Sanção federal (PJ) ou do SIGA, de qualquer vigência",
+  "regra": "Sanção federal de pessoa jurídica (CEIS/CNEP) ou do SIGA na mesma raiz, vigente ou não; fica a mais recente, com a fonte e a data.",
+  "efeito": "Preenche 'sancao'; pessoa física não conta.",
+  "linha": 94
+ },
+ {
+  "id": "EMD-04",
+  "area": "emendas",
+  "titulo": "Ordem e filtros",
+  "arquivo": "app/Emendas.php",
+  "simbolo": "montar",
+  "ancora": "usort($saida, static fn (array $x, array $y): int => $y['valor'] <=> $x['valor']);",
+  "regra": "Maior valor de emendas primeiro, até 300 entidades; filtros todos, contrato, sancao e impedida (?f=). O resumo é calculado antes do filtro.",
+  "efeito": "Filtro desconhecido vale 'todos'.",
+  "linha": 111
+ },
+ {
+  "id": "EMD-05",
+  "area": "emendas",
+  "titulo": "Fora do score",
+  "arquivo": "app/Emendas.php",
+  "simbolo": null,
+  "ancora": "Leitura pura, como Sancionados: não cria fator",
+  "regra": "Tela e bloco da ficha são de leitura. Receber emenda não é indício; o pago é da emenda, não prova o repasse.",
+  "efeito": "Não altera nenhum score.",
+  "linha": 7
+ },
+ {
+  "id": "EMD-06",
+  "area": "emendas",
+  "titulo": "Emendas da raiz na ficha",
+  "arquivo": "app/Emendas.php",
+  "simbolo": "porRaiz",
+  "ancora": "ORDER BY ano DESC, numero DESC, identificador DESC",
+  "regra": "Emendas da raiz (8 dígitos), do exercício mais recente ao mais antigo; o bloco da ficha só aparece quando há emenda.",
+  "efeito": "Sem a tabela (migração 074), volta vazio.",
+  "linha": 37
  }
 ]

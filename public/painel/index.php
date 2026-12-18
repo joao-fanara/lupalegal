@@ -27,6 +27,7 @@ require RAIZ . '/app/Mapa.php';
 require RAIZ . '/app/PainelAcesso.php';
 require RAIZ . '/app/PncpPublicacao.php';
 require RAIZ . '/app/Prazos.php';
+require RAIZ . '/app/Emendas.php';
 require RAIZ . '/app/Sancionados.php';
 require RAIZ . '/app/TomadasContas.php';
 
@@ -307,6 +308,8 @@ try {
         ver('painel/como-funciona', $dados);
     } elseif ($caminho === '/painel/sancionados') {
         ver('painel/sancionados', $dados);
+    } elseif ($caminho === '/painel/emendas') {
+        ver('painel/emendas', $dados);
     } elseif ($caminho === '/painel/tomada-de-contas') {
         ver('painel/tomada-de-contas', $dados);
     } elseif ($caminho === '/painel/inexigibilidade-em-serie') {

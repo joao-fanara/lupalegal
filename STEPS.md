@@ -490,6 +490,8 @@ recebeu o ajuste, a regeneração de archify/auditoria e as correções de migra
 
 **Emergência repetida na mesma unidade (RF-MET-9, 17/12/2026).** Feito: `Leitura::emergenciaRepetida` (pura: rodadas a 30 dias, janela de 24 meses, corte `max(3, p90 + 1)` relativo à unidade, 3 para unidade com menos de 10 pares), fonte em `Leitura::fontes` (chave `emergencia`), achado `emergencia_repetida` na família modalidade com título, explicação legítima e documento que decide, `docs/indicios/metodo.md` (seção 3 e lista de sinais), manual (capítulo 30). Provas em `tests/provar_leitura.php`. Medida em produção: 36 pares.
 
+**Emendas parlamentares da ALERJ (RF-EMD-1 a RF-EMD-6), especificado em 17/12/2026, não implementado.** Especificação em `docs/superpowers/plans/2026-12-17-emendas-alerj.md`. Medido: JSON aberto em `cgpof.alerj.rj.gov.br` (2026: 1.182 emendas; 2025: 856), identificador casa 100% com a execução, CNPJ só nas modalidades 3 e 5 (307 raízes), 40 delas com contrato no SIGA, nenhuma com sanção, 256 sem cadastro da Receita. **Próximo:** testar o acesso da hospedagem ao `cgpof` com curl; implementar pelo agente programador; aplicar a 074, carregar, rodar a exportação de CNPJs para a Receita.
+
 ## Atualização semanal dos benefícios — 16/12/2026
 
 Em 16/12/2026, a execução pelo agendador da SEFAZ gravou 2.266 benefícios e retornou 0. A CODIN gravou 1.260 linhas pelo mesmo comando do cron, com 724 ligações. Verificação antes dessas cargas: 22.811 cadastros, 49.868 sócios, 6.977 vínculos, 11.551 detalhes e 1.706 de 1.706 raízes da SEFAZ com cadastro. A consulta listou a edição 2026-12 da Receita. Carga da linha do tempo em preparação com uma união de 24.006 CNPJs.

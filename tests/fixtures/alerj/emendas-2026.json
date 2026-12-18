@@ -1,0 +1,184 @@
+{
+ "ano": 2026,
+ "atualizado": "2026-12-10",
+ "colunas": [
+  {
+   "chave": "emenda",
+   "rotulo": "Emenda"
+  },
+  {
+   "chave": "identificador",
+   "rotulo": "Identificador"
+  },
+  {
+   "chave": "autor",
+   "rotulo": "Autor"
+  },
+  {
+   "chave": "valor",
+   "rotulo": "Valor"
+  },
+  {
+   "chave": "orgao",
+   "rotulo": "Orgao"
+  },
+  {
+   "chave": "uo",
+   "rotulo": "Uo"
+  },
+  {
+   "chave": "funcao",
+   "rotulo": "Funcao"
+  },
+  {
+   "chave": "subfuncao",
+   "rotulo": "Subfuncao"
+  },
+  {
+   "chave": "programa",
+   "rotulo": "Programa"
+  },
+  {
+   "chave": "acao",
+   "rotulo": "Acao"
+  },
+  {
+   "chave": "grupo_gasto",
+   "rotulo": "Grupo_Gasto"
+  },
+  {
+   "chave": "grupo_despesa",
+   "rotulo": "Grupo_Despesa"
+  },
+  {
+   "chave": "objeto",
+   "rotulo": "Objeto"
+  },
+  {
+   "chave": "beneficiario",
+   "rotulo": "Beneficiario"
+  },
+  {
+   "chave": "municipio",
+   "rotulo": "Municipio"
+  },
+  {
+   "chave": "cnpj",
+   "rotulo": "Cnpj"
+  },
+  {
+   "chave": "converj",
+   "rotulo": "Converj"
+  },
+  {
+   "chave": "justificativa",
+   "rotulo": "Justificativa"
+  },
+  {
+   "chave": "modalidade",
+   "rotulo": "Modalidade"
+  },
+  {
+   "chave": "categoria",
+   "rotulo": "Categoria"
+  },
+  {
+   "chave": "observacoes",
+   "rotulo": "Observacoes"
+  }
+ ],
+ "linhas": [
+  [
+   1,
+   "99202600001",
+   "DEPUTADA TESTE ALFA",
+   100000,
+   "SECRETARIA FICTICIA DE TESTE",
+   "FUNDO FICTICIO DE TESTE",
+   "Funcao",
+   "Subfuncao",
+   "Programa",
+   "Acao ficticia",
+   "GG",
+   "GD",
+   "Apoio a oficina de teste",
+   "ASSOCIACAO MODELO BETA",
+   "Cidade de Teste",
+   "90.000.001/0001-29",
+   "",
+   "texto livre",
+   "5 - OSC",
+   "Revisada",
+   ""
+  ],
+  [
+   2,
+   "99202600002",
+   "DEPUTADO TESTE GAMA",
+   50000.5,
+   "SECRETARIA FICTICIA DE TESTE",
+   "FUNDO FICTICIO DE TESTE",
+   "Funcao",
+   "Subfuncao",
+   "Programa",
+   "Acao ficticia",
+   "GG",
+   "GD",
+   "Material de teste",
+   "ASSOCIACAO MODELO BETA",
+   "Cidade de Teste",
+   "90000001000129",
+   "",
+   "texto livre",
+   "5 - OSC",
+   "Impedida",
+   ""
+  ],
+  [
+   3,
+   "99202600003",
+   "DEPUTADA TESTE ALFA",
+   30000,
+   "FUNDO FICTICIO DE SAUDE",
+   "FUNDO FICTICIO DE TESTE",
+   "Funcao",
+   "Subfuncao",
+   "Programa",
+   "Acao ficticia",
+   "GG",
+   "GD",
+   "Equipamento de teste",
+   "FUNDACAO MODELO DELTA",
+   "Cidade de Teste",
+   "90000001000130",
+   "",
+   "texto livre",
+   "3 - Finalidade Definida",
+   "A Revisar",
+   ""
+  ],
+  [
+   4,
+   "99202600004",
+   "DEPUTADO TESTE GAMA",
+   20000,
+   "SECRETARIA FICTICIA DE TESTE",
+   "FUNDO FICTICIO DE TESTE",
+   "Funcao",
+   "Subfuncao",
+   "Programa",
+   "Acao ficticia",
+   "GG",
+   "GD",
+   "Execucao direta de teste",
+   "MUNICIPIO FICTICIO DE TESTE",
+   "Cidade de Teste",
+   "",
+   "",
+   "texto livre",
+   "1 - Execucao Direta",
+   "",
+   ""
+  ]
+ ]
+}

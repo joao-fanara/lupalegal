@@ -1,0 +1,20 @@
+[
+ {
+  "ano": 2026,
+  "arquivo": "emendas-2026.json",
+  "atualizado": "2026-12-10",
+  "emendas": 4,
+  "total": 200000.5,
+  "deputados": 2,
+  "municipios": 1
+ },
+ {
+  "ano": 2025,
+  "arquivo": "emendas-2025.json",
+  "atualizado": "2026-11-25",
+  "emendas": 1,
+  "total": 40000,
+  "deputados": 1,
+  "municipios": 1
+ }
+]

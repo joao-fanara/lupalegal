@@ -1,0 +1,115 @@
+{
+ "ano": 2025,
+ "atualizado": "2026-12-10",
+ "colunas": [
+  {
+   "chave": "emenda",
+   "rotulo": "Emenda"
+  },
+  {
+   "chave": "identificador",
+   "rotulo": "Identificador"
+  },
+  {
+   "chave": "autor",
+   "rotulo": "Autor"
+  },
+  {
+   "chave": "valor",
+   "rotulo": "Valor"
+  },
+  {
+   "chave": "orgao",
+   "rotulo": "Orgao"
+  },
+  {
+   "chave": "uo",
+   "rotulo": "Uo"
+  },
+  {
+   "chave": "funcao",
+   "rotulo": "Funcao"
+  },
+  {
+   "chave": "subfuncao",
+   "rotulo": "Subfuncao"
+  },
+  {
+   "chave": "programa",
+   "rotulo": "Programa"
+  },
+  {
+   "chave": "acao",
+   "rotulo": "Acao"
+  },
+  {
+   "chave": "grupo_gasto",
+   "rotulo": "Grupo_Gasto"
+  },
+  {
+   "chave": "grupo_despesa",
+   "rotulo": "Grupo_Despesa"
+  },
+  {
+   "chave": "objeto",
+   "rotulo": "Objeto"
+  },
+  {
+   "chave": "beneficiario",
+   "rotulo": "Beneficiario"
+  },
+  {
+   "chave": "municipio",
+   "rotulo": "Municipio"
+  },
+  {
+   "chave": "cnpj",
+   "rotulo": "Cnpj"
+  },
+  {
+   "chave": "converj",
+   "rotulo": "Converj"
+  },
+  {
+   "chave": "justificativa",
+   "rotulo": "Justificativa"
+  },
+  {
+   "chave": "modalidade",
+   "rotulo": "Modalidade"
+  },
+  {
+   "chave": "categoria",
+   "rotulo": "Categoria"
+  },
+  {
+   "chave": "observacoes",
+   "rotulo": "Observacoes"
+  }
+ ],
+ "linhas": [
+  [
+   1,
+   "99202500001",
+   "DEPUTADA TESTE ALFA",
+   40000,
+   "SECRETARIA FICTICIA DE TESTE",
+   "FUNDO FICTICIO DE TESTE",
+   "Funcao",
+   "Subfuncao",
+   "Programa",
+   "Acao ficticia",
+   "GG",
+   "GD",
+   "Projeto de teste",
+   "FUNDACAO MODELO DELTA",
+   "Cidade de Teste",
+   "90000002000173",
+   "",
+   "texto livre",
+   "5 - OSC",
+   "Revisada",
+   ""
+  ]
+ ]
+}
