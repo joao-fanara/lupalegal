@@ -1,5 +1,21 @@
 # Registro de mudanças
 
+## Boletim SIGA de 18/12/2026 conferido: zero por arquivo parado, não por falta de contrato — 18/12/2026, 14h
+
+**Conferido, com dois problemas a corrigir antes de dar o RF-CGE-5 por pronto.** O cron rodou sem erro e o boletim de
+18/12 foi gravado às 10h11 com 0 contrato novo, 0 reaparição e 0 sinal. O zero não é real:
+
+- **O `CONTRATOS.zip` do SIGA não foi atualizado em 18/12** (Last-Modified 17/12, 06h30 GMT), e é ele que `doerj_siga.py`
+  baixa. O `CONTRATOS.CSV` avulso, no mesmo endereço, foi atualizado em 18/12 às 07h10 GMT, com extração de 18/12. A carga
+  das 9h21 regravou os mesmos 128.357 contratos (extração 17/12), e o boletim disse "nenhum contrato novo" sobre um arquivo
+  que não mudou. O boletim precisa distinguir "sem extração nova" de "sem contrato novo".
+- **O CSV de 18/12 tem 3.598 códigos que o banco não tem**, mas só 52 acima do maior código já visto e só 125 com data de
+  contratação em 2026 (58 em dezembro). Os outros 3.473 são contratos de 2012 a 2018, quase metade cancelados. Quando
+  entrarem, o boletim como está os listaria como "novos". "Novo" precisa olhar também a data de contratação, e o que é
+  antigo e aparece agora vai para uma lista à parte.
+- `siga_contrato_visto` segue com os 128.357 da semeadura (`primeira_carga` nula). Nada foi publicado nem alterado no
+  banco nesta conferência.
+
 ## Mapa: etiquetas de fora do RJ viram link — 18/12/2026, 09:10
 
 **Publicado** (66cadda). As etiquetas "Sede em UF" e "Sede sem município identificado" das camadas de sedes, fracionamento
