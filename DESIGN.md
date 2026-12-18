@@ -182,7 +182,7 @@ O portal é azul-marinho institucional sobre fundo frio; o painel é petróleo e
 - **Ressalva** (fundo #fbf5e7, tinta #5b451a): aviso de dado frágil ou alterado.
 
 ### Named Rules
-**The Severity-Only Color Rule.** Vermelho, âmbar e lilás só marcam severidade de indício. Não viram decoração nem identidade.
+**The Severity-Only Warm Color Rule.** Vermelho, âmbar e lilás só marcam severidade de indício. A orientação (etapa da ficha, tipo de dado, mudança de assunto) usa uma família fria e dessaturada de azuis e verdes. Tela de uma cor só é defeito: dá sensação de clausura e não diz onde se está.
 **The Government Palette Rule.** As cores do portal vêm do tema público do rj.gov.br e não mudam sem nova leitura da fonte.
 **The Measured Pair Rule.** Par de cor novo só entra depois de medido por `tools/contraste.py` (WCAG AA).
 
@@ -274,6 +274,7 @@ Bloco de assinatura do painel: nome do fator em lima, peso em pílula tabular, f
 ### Don't:
 - **Don't** trocar a fonte, as cores do portal ou a marca sem decisão do mantenedor.
 - **Don't** usar vermelho, âmbar ou lilás fora da escala de severidade.
+- **Don't** deixar uma tela inteira num só matiz; cada etapa ou tipo de dado ganha sua cor fria de orientação.
 - **Don't** esconder conteúdo atrás de JavaScript ou de opacidade zero sem classe ligada pelo próprio script.
 - **Don't** criar modo escuro no portal: o portal do governo é claro.
 - **Don't** empilhar tabelas, listas e parágrafos sem respiro entre eles; densidade sem separação é defeito de legibilidade.

@@ -100,8 +100,8 @@
     ],
     "rules": [
       {
-        "name": "The Severity-Only Color Rule",
-        "body": "Vermelho, âmbar e lilás só marcam severidade de indício.",
+        "name": "The Severity-Only Warm Color Rule",
+        "body": "Vermelho, âmbar e lilás só marcam severidade de indício. A orientação (etapa da ficha, tipo de dado, mudança de assunto) usa uma família fria e dessaturada de azuis e verdes. Tela de uma cor só é defeito: dá sensação de clausura e não diz onde se está.",
         "section": "colors"
       },
       {
@@ -149,7 +149,8 @@
       "Don't esconder conteúdo atrás de JavaScript ou de opacidade zero sem classe ligada pelo próprio script.",
       "Don't criar modo escuro no portal.",
       "Don't pôr nome de pessoa, CPF ou caso real em exemplo, captura ou componente de demonstração.",
-      "Don't empilhar tabelas, listas e parágrafos sem respiro entre eles; densidade sem separação é defeito de legibilidade."
+      "Don't empilhar tabelas, listas e parágrafos sem respiro entre eles; densidade sem separação é defeito de legibilidade.",
+      "Don't deixar uma tela inteira num só matiz; cada etapa ou tipo de dado ganha sua cor fria de orientação."
     ]
   }
 }
