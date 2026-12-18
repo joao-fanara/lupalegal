@@ -82,11 +82,17 @@ try {
     } elseif ($caminho === '/busca') {
         $filtros = filtros_da_busca($_GET);
         $pagina = max(1, (int) ($_GET['pagina'] ?? 1));
+        if ($pagina > Acervo::MAX_PAGINAS) {
+            http_response_code(404);
+            ver('erro', ['codigo' => 404, 'mensagem' => 'A lista de resultados vai até a página ' . Acervo::MAX_PAGINAS
+                . '. Para ver os atos mais antigos, inverta a ordem ou filtre por período, órgão ou tipo.']);
+        } else {
         ver('busca', [
             'filtros'   => $filtros,
             'resultado' => Acervo::buscar($filtros, $pagina),
             'pagina'    => $pagina,
         ]);
+        }
     } elseif (str_starts_with($caminho, '/ato/')) {
         $id = substr($caminho, strlen('/ato/'));
         $ato = Acervo::ato(rawurldecode($id));

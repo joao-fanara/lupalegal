@@ -143,6 +143,7 @@ CREATE TABLE atos (
   KEY ix_numero (numero),
   KEY ix_ano (ano),
   KEY ix_data_pub (data_pub),
+  KEY ix_data_numero (data_pub, numero),
   KEY ix_orgao (orgao_slug),
   KEY ix_status (status),
   KEY ix_edicao (edicao_id),

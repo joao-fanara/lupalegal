@@ -91,6 +91,14 @@ final class Acervo
     public const POR_PAGINA = 20;
 
     /**
+     * Até onde a lista pagina: 500 páginas, os 10 mil primeiros resultados. 17/12/2026: o robô da Meta (meta-externalagent), que
+     * ignora o robots.txt, pedia a página 44 mil; o `OFFSET` de 900 mil linhas ordenava o acervo inteiro em arquivo temporário, e o
+     * disco temporário do MySQL, dividido com a hospedagem, enchia ("No space left on device", 66 erros no log). Até a página 500 a
+     * ordenação cabe na memória. Para ir além, filtra-se ou inverte-se a ordem.
+     */
+    public const MAX_PAGINAS = 500;
+
+    /**
      * O que o menu "Ciência, tecnologia e inovação" lista: **a SECTI e as
      * vinculadas, pela entidade que publicou**, e não o palpite por palavra.
      *
@@ -412,7 +420,9 @@ final class Acervo
     {
         $sql = (self::ORDENS[$f['ordem'] ?? ''] ?? self::ORDENS['data'])[1];
         $dir = ($f['dir'] ?? '') === 'asc' ? 'ASC' : 'DESC';
-        return str_replace('%s', $dir, $sql) . ', a.id';
+        // O desempate por id vai na mesma direção (17/12/2026): com direção mista o MySQL 5.7 não usa o índice ix_data_numero e
+        // ordena o acervo inteiro em arquivo temporário a cada página depois da primeira (migração 074).
+        return str_replace('%s', $dir, $sql) . ', a.id ' . $dir;
     }
 
     /**
@@ -639,6 +649,9 @@ final class Acervo
         // em preparo de servidor. É inteiro forçado logo acima, e não vem de
         // texto do visitante.
         $pagina = max(1, $pagina);
+        if ($pagina > self::MAX_PAGINAS) {
+            return ['itens' => [], 'total' => $total];
+        }
         $salto = ($pagina - 1) * self::POR_PAGINA;
 
         // PRIMEIRO A PÁGINA, DEPOIS O TEXTO

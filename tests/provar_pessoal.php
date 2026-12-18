@@ -261,6 +261,9 @@ foreach (['desc', 'asc'] as $dir) {
     checa("termo comum, $dir: página 2 igual", array_column($pg2r['itens'], 'id'), array_column($pg2n['itens'], 'id'));
 }
 
+$alem = Acervo::buscar(['q' => 'decreto'], Acervo::MAX_PAGINAS + 1);   // 17/12/2026: o robô pedia a página 44 mil e enchia o disco temporário do MySQL
+checa('busca: depois da página MAX_PAGINAS, lista vazia sem consultar a página, e o total continua', [count($alem['itens']), $alem['total'] > 0], [0, true]);
+
 echo "área interna por HTTP (cópia em pasta temporária, com config próprio)\n";
 // A cópia tem o seu config/config.php apontando para o banco de teste: o config
 // local de quem roda não é lido nem alterado.

@@ -21,7 +21,7 @@ declare(strict_types=1);
 ob_start();
 
 $total = $resultado['total'];
-$paginas = (int) ceil($total / Acervo::POR_PAGINA);
+$paginas = min((int) ceil($total / Acervo::POR_PAGINA), Acervo::MAX_PAGINAS);   // a lista vai até a página 500 (Acervo::MAX_PAGINAS)
 $orgaos = Acervo::orgaos();
 
 // Cada etiqueta leva o nome do campo junto do valor ("Órgão: Saúde"), porque o
@@ -372,6 +372,9 @@ $icone_documento = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" 
   </table>
   </div>
 
+<?php if ($total > $paginas * Acervo::POR_PAGINA): ?>
+  <p class="apoio">A lista mostra os <?= number_format($paginas * Acervo::POR_PAGINA, 0, ',', '.') ?> primeiros resultados. Para ver os outros, inverta a ordem ou filtre por período, órgão ou tipo.</p>
+<?php endif; ?>
 <?php if ($paginas > 1): ?>
   <nav class="paginacao" aria-label="Paginação dos resultados">
 <?php if ($pagina > 1): ?>
