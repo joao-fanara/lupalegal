@@ -1764,7 +1764,7 @@ final class Empresas
         // 'regras-fp-4' (26/11/2026): emergencial recontratado só pelo mesmo objeto e com prazo total acima do legal (ADI 6890).
         // 'regras-fp-3' (26/11/2026): calibragens 1 a 5 (situação com data de referência, vigência por regime, emergencial irregular, heterogêneo com
         // mínimo de 20, sócio sancionado só administrador) mudam o resultado sem mudar os dados. O score por contrato usa esta mesma versão.
-        return implode('|', ['em_duvida-1', 'natureza-1', 'datas-1', self::VERSAO_REGRAS, 'chave-contrato-1', 'narrativa-1', 'orgaos-2',Banco::valor('SELECT MAX(edicao) FROM empresa_receita'), Banco::valor('SELECT MAX(data_extracao) FROM siga_extracao'),
+        return implode('|', ['em_duvida-1', 'natureza-1', 'datas-1', self::VERSAO_REGRAS, 'chave-contrato-1', 'narrativa-1', 'orgaos-2', 'cadim-1', Banco::valor('SELECT MAX(edicao) FROM empresa_receita'), Banco::valor('SELECT MAX(data_extracao) FROM siga_extracao'),
             Banco::valor("SELECT MAX(carregado_em) FROM siga_extracao WHERE arquivo = 'LICITACOES'"),
             Banco::valor('SELECT COUNT(*) FROM empresa_vinculo'), Banco::valor('SELECT COUNT(*) FROM empresa_socio'), sha1(json_encode(self::PESOS)),
             // Marcar ou desfazer um falso positivo vale na hora, sem esperar o cron.
