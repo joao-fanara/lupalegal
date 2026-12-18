@@ -113,6 +113,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .6rem; }
 h1 { font-size: clamp(1.5rem, 4vw, 2rem); }
 h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para título de painel */
 .subtitulo { margin-top: 1.5rem; }
+.miolo > .subtitulo { margin-bottom: var(--spacing-6); }   /* a fila: nenhum bloco irmão de primeiro nível a menos de 1,5rem do outro */
+.painel p + p { margin-top: .75rem; }
 
 /* Cabeçalho em três faixas: marca e acesso no topo, o aviso permanente no meio e a navegação embaixo, depois de
    um filete. Largo (>= 1600): rótulo em cima de cada grupo. De 1480 a 1599: sem rótulo visível, mesma ordem.
@@ -217,7 +219,9 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
   border-radius: .9rem;
   box-shadow: var(--vidro-sombra);
 }
-.ficha-etapa > .painel { margin: 0 0 .9rem; }
+.ficha-etapa + .ficha-etapa { margin-top: var(--spacing-12); }
+/* O subpainel de uma etapa não é vidro: a etapa já é o vidro. Só um filete no topo separa um bloco do outro (vidro dentro de vidro era ruído). */
+.ficha-etapa > .painel { margin: 0 0 var(--spacing-6); padding: var(--spacing-5) 0 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; border-top: 1px solid var(--filete); border-radius: 0; }
 .ficha-etapa > .painel:last-child { margin-bottom: 0; }
 .ficha-etapa__cabeca { display: flex; align-items: flex-start; gap: .8rem; margin: 0 0 1rem; }
 .ficha-etapa__numero { display: grid; place-items: center; flex: 0 0 2rem; width: 2rem; height: 2rem; border: 1px solid var(--ciano); border-radius: .55rem; color: var(--ciano); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -243,12 +247,13 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
   .ficha-etapa__cabeca { break-after: avoid; page-break-after: avoid; margin-bottom: .5rem; color: #111; }
   .ficha-etapa__numero { border-color: #555; color: #111; }
   .ficha-etapa__rotulo { color: #333; }
-  .ficha-etapa > .painel { margin: 0 0 .6rem; }
+  .ficha-etapa + .ficha-etapa { margin-top: 0; }
+  .ficha-etapa > .painel { margin: 0 0 .6rem; padding-top: .4rem; border-top-color: #999; }
   .ficha-contrato__objeto { max-width: none; }
 }
 
 /* Indicadores da Visão geral. A legenda acompanha o valor em qualquer tema. */
-.numeros { display: grid; gap: .9rem; margin: 1.1rem 0 .75rem; }
+.numeros { display: grid; gap: .9rem; margin: var(--spacing-6) 0; }
 @media (min-width: 760px) { .numeros { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .numeros .painel { margin: 0; padding: 1.05rem 1.3rem; }
 .numero { --nivel-cor: var(--link); }
@@ -286,7 +291,7 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 .fila--resumo .fila__item { grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: start; }
 .fila__pos { color: var(--apoio); font-size: .9375rem; font-variant-numeric: tabular-nums; padding-top: .2rem; }
 .fila--resumo .fila__nota strong { font-size: 1.75rem; }
-.chips { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin: .25rem 0 0; padding: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem .5rem; margin: .25rem 0 0; padding: 0; }
 .chip { display: inline-block; padding: 0 .5rem; border: 1px solid var(--vidro-borda); border-radius: 9999px; background: var(--veu-chip); color: var(--tinta); font-size: .9375rem; line-height: 1.5; }
 .chip--mais { color: var(--apoio); font-weight: 700; }
 a.chip { text-decoration: underline; text-underline-offset: .15em; }

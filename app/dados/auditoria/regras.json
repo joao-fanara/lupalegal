@@ -1394,7 +1394,7 @@
   "ancora": "if (Empresas::ehAdministracaoPublica($r['natureza'] === null ? null : (string) $r['natureza'])) { $publicas[$r['raiz']] = true; }",
   "regra": "Natureza 1xxx.",
   "efeito": "Não entra no mapa.",
-  "linha": 193
+  "linha": 200
  },
  {
   "id": "MAP-03",
@@ -1416,7 +1416,7 @@
   "ancora": "if (!$locais) { $precisao = 'objeto'; $locais = self::municipiosNoTexto((string) $c['objeto']); }",
   "regra": "Contratos de risco alto ou médio: município na unidade do contrato do SIGA casado; sem ele, no objeto; sem nenhum, fora do mapa.",
   "efeito": "",
-  "linha": 227
+  "linha": 234
  },
  {
   "id": "MAP-05",
@@ -1427,7 +1427,7 @@
   "ancora": "WHERE tipo = 'endereco' AND raiz_a IN (",
   "regra": "Pares com vínculo de endereço em que as duas empresas estão na fila do score (qualquer nível).",
   "efeito": "",
-  "linha": 206
+  "linha": 213
  },
  {
   "id": "MAP-06",

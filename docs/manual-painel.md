@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.64**, de 18/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.65**, de 18/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -216,6 +216,8 @@ Se estiver montando uma amostra, escolha **Selecionar contratos para auditoria**
 Na fila de empresas ou contratos, escolha os filtros, abra o nome de um resultado e confira a fonte. Use a seta no alto da ficha para retomar a mesma página com os filtros aplicados. O contorno destaca o item se ele ainda estiver naquela página. A fila pode mudar quando as fontes são atualizadas.
 
 **Como ler os dois mapas (12/12/2026).** Antes de entrar, clique no mapa para abrir um exemplo fictício que compara a sede e o local da obra. Dentro do painel, o mapa destaca em uma única cor os municípios com sedes localizadas de empresas de nível alto ou médio da camada Sedes. A cor indica presença, sem comparar risco. Selecione um município no mapa ou pelo nome e use **Ver empresas**. O número ao lado do nome conta empresas desse recorte. A falta de destaque não significa ausência de fornecedores.
+
+**Como a tela foi desenhada para ler (18/12/2026).** Cada etapa da ficha é um bloco com folga em volta; dentro dele, os assuntos se separam por um filete fino e por um espaço de uma linha e meia, e não por caixas dentro de caixas. Entre uma etapa e a próxima há um espaço maior, para o olho entender onde uma acaba e a outra começa. As etiquetas (chips) respiram mais entre si e, na Visão geral, os blocos da página ficam a pelo menos uma linha e meia um do outro. A impressão continua em papel branco, sem vidro.
 
 #### Onde cada coisa está no painel
 
