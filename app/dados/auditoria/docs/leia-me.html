@@ -1,6 +1,6 @@
 <!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
 <p>Tradução da lógica do painel em fluxogramas, para que pessoas e outros sistemas possam auditar <strong>como o painel decide</strong>: quem entra, que regra marca cada fator, quanto ele pesa e o que tira um caso da fila.</p>
-<p>Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (<code>EMP-23</code>, <code>CON-15</code>...) que aponta o arquivo, a função, o trecho literal e a linha no <a href="/painel/auditoria/regras.json">catálogo <code>regras.json</code></a> (313 regras).</p>
+<p>Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (<code>EMP-23</code>, <code>CON-15</code>...) que aponta o arquivo, a função, o trecho literal e a linha no <a href="/painel/auditoria/regras.json">catálogo <code>regras.json</code></a> (325 regras).</p>
 <h2 id="mapa-dos-documentos">Mapa dos documentos</h2>
 <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
 <thead>
@@ -155,6 +155,12 @@
 <td>CADIM da ALERJ: sanções de empresas (só pessoa jurídica), alcance pelo tipo e contrato durante a sanção; leitura pura</td>
 <td><code>/painel/sancionados</code>, ficha</td>
 <td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CAD-01">CAD-01</a>..09</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=25-contratos-alerj">25-contratos-alerj</a></td>
+<td>Contratos em vigor da ALERJ por empresa, cruzados com o SIGA, sanções e vínculos; leitura pura</td>
+<td><code>/painel/alerj-contratos</code>, ficha</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#ACT-01">ACT-01</a>..12</td>
 </tr>
 </tbody>
 </table></div>
