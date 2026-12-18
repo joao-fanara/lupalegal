@@ -428,7 +428,48 @@ def largura_total(bloco) -> bool:
 def atravessa(bloco) -> bool:
     # Passa por cima de pelo menos uma divisa, com folga: bloco de coluna comum
     # encosta nela, mas não a cruza por 25 pontos.
-    return any(bloco[5] < b - 10 and bloco[6] > b + 25 for b in BORDAS)
+    return any(cruza(bloco, b) for b in BORDAS)
+
+
+def cruza(bloco, borda: float) -> bool:
+    return bloco[5] < borda - 10 and bloco[6] > borda + 25
+
+
+def larga_em_celulas(blocos: list[tuple]) -> bool:
+    """Tabela da largura da página que o PDF parte em uma caixa por célula.
+
+    Nenhuma célula atravessa as duas divisas sozinha, então `largura_total`
+    não a vê. O sinal é uma célula cruzando a primeira divisa e outra, na
+    mesma altura, cruzando a segunda. Caso real: a
+    tabela de gestores e fiscais de uma portaria da coluna 2 corta as três
+    colunas; lida por coluna, o cabeçalho e a primeira célula caíam no ato da
+    coluna 0 (de outro órgão), e o `Id:` da coluna 1 fechava o ato errado.
+    Tabela de duas colunas com a terceira ao lado só cruza uma divisa.
+
+    Linha de tabela tem duas marcas: as células começam na mesma altura
+    (932,8 e 933,0 no caso real) e encostam umas nas outras (x 66–351,
+    355–459, 463–754). Matéria em duas colunas largas, medida na mesma
+    edição, cruza as duas divisas sem topo alinhado;
+    dois decretos lado a lado na mesma edição têm títulos na mesma altura por
+    acaso, com 140 pontos de vão entre eles. Ler qualquer um dos dois em
+    linhas intercalaria matérias.
+    """
+    for a in blocos:
+        if not cruza(a, BORDAS[0]):
+            continue
+        fim = a[6]
+        for b in sorted((b for b in blocos if abs(b[1] - a[1]) <= 1.0 and b[5] > a[5]),
+                        key=lambda b: b[5]):
+            if b[5] - fim > 15:
+                break
+            fim = max(fim, b[6])
+        if fim > BORDAS[1] + 25:
+            return True
+    return False
+
+
+def faixa_larga(blocos: list[tuple]) -> bool:
+    return any(largura_total(b) for b in blocos) or larga_em_celulas(blocos)
 
 
 def ordenar(blocos: list[tuple]) -> list[tuple]:
@@ -449,7 +490,7 @@ def ordenar(blocos: list[tuple]) -> list[tuple]:
     só, logo acima, e o `Id:` dela numa faixa sozinha, logo abaixo: os dois vão
     com ela.
     """
-    if not any(largura_total(b) for b in blocos):
+    if not faixa_larga(blocos):
         return sorted(blocos, key=lambda b: (b[0], b[1]))
 
     faixas: list[dict] = []
@@ -461,7 +502,7 @@ def ordenar(blocos: list[tuple]) -> list[tuple]:
             faixas.append({"y1": b[2], "blocos": [b]})
 
     for f in faixas:
-        f["larga"] = any(largura_total(b) for b in f["blocos"])
+        f["larga"] = faixa_larga(f["blocos"])
         f["uma"] = len({b[0] for b in f["blocos"]}) == 1
 
     # ponytail: título de uma coluna só acima de matéria larga é tratado como
@@ -477,6 +518,14 @@ def ordenar(blocos: list[tuple]) -> list[tuple]:
                 atravessa(b) or MARCADOR.fullmatch(b[3].strip())
                 for b in faixas[i]["blocos"]):
             faixas[i]["larga"] = True
+    # A assinatura centralizada de uma coluna só, seguida do `Id:` sozinho,
+    # também é o fecho dela. Caso real: lida por
+    # coluna, a assinatura e o `Id:` iam para as colunas 1 e 2, e a matéria
+    # larga continuava dentro do primeiro ato de outro órgão na coluna 0.
+    for i in range(1, len(faixas) - 1):
+        if (faixas[i - 1]["larga"] and not faixas[i]["larga"] and faixas[i]["uma"]
+                and all(MARCADOR.fullmatch(b[3].strip()) for b in faixas[i + 1]["blocos"])):
+            faixas[i]["larga"] = faixas[i + 1]["larga"] = True
 
     saida: list[tuple] = []
     grupo: list[tuple] = []
@@ -999,6 +1048,69 @@ def autoteste() -> int:
     ]
     assert [b[3] for b in ordenar(duas)] == [
         "coluna 0", "tabela das colunas 0 e 1", "coluna 2 ao lado"]
+
+    # Tabela larga partida em células, nenhuma de largura total. Forma do
+    # caso real, com texto sintético: o órgão A ocupa as colunas
+    # 0 e 1 em cima, sem `Id:` próprio na página; o órgão B começa na coluna
+    # 2, a tabela dele corta as três colunas, e ele termina embaixo nas
+    # colunas 0 e 1. Lido por coluna, a tabela e o `Id:` de B iam para A.
+    celulas = [
+        (0, 86, 900, "ÓRGÃO A, coluna 0", False, 52, 279),
+        (1, 86, 900, "ÓRGÃO A, coluna 1", False, 293, 520),
+        (2, 86, 490, "ÓRGÃO X\nId: 1000002", False, 534, 761),
+        (2, 513, 908, "ÓRGÃO B: Art. 1º", False, 534, 761),
+        (0, 924, 932, "Contratada Gestores Fiscais", False, 52, 487),
+        (0, 932.8, 956, "EMPRESA FICTÍCIA DE EVEN-\nTOS LTDA", False, 66, 351),
+        (1, 933.0, 956, "Gestor Fictício", False, 355, 459),
+        (2, 933.0, 972, "Fiscal Fictício", False, 463, 754),
+        (0, 985, 1180, "ÓRGÃO B: Art. 2º", False, 52, 279),
+        (1, 985, 1172, "ÓRGÃO B: assinatura", False, 293, 520),
+        (1, 1172, 1178, "Id: 1000003", False, 490, 520),
+        (2, 985, 1180, "ÓRGÃO C", False, 534, 761),
+    ]
+    lida = [b[3] for b in ordenar(celulas)]
+    assert lida == [
+        "ÓRGÃO A, coluna 0", "ÓRGÃO A, coluna 1", "ÓRGÃO X\nId: 1000002",
+        "ÓRGÃO B: Art. 1º", "Contratada Gestores Fiscais",
+        "EMPRESA FICTÍCIA DE EVEN-\nTOS LTDA", "Gestor Fictício", "Fiscal Fictício",
+        "ÓRGÃO B: Art. 2º", "ÓRGÃO B: assinatura", "Id: 1000003", "ÓRGÃO C",
+    ], lida
+    # A matéria de B fica inteira e sozinha; a de A não leva nada de B.
+    materias = separar_materias([(8, t, None) for t in lida], "sem-id-x")
+    b = next(m["texto"] for m in materias if m["id_ioerj"] == "1000003")
+    assert b.startswith("ÓRGÃO B: Art. 1º") and "ÓRGÃO A" not in b, b
+    assert "EMPRESA FICTÍCIA DE EVEN-\nTOS LTDA\nGestor" in b, b
+    a = next(m["texto"] for m in materias if m["id_ioerj"] == "1000002")
+    assert "ÓRGÃO B" not in a and "Fiscal" not in a, a
+
+    # Duas colunas largas cruzam as duas divisas, mas sem topo alinhado não
+    # são linha de tabela: continuam lidas por coluna.
+    largas = [
+        (0, 489, 520, "esquerda, título", False, 123, 322),
+        (2, 491.2, 514, "direita, parágrafo", False, 421, 710),
+        (0, 559, 606, "esquerda, texto", False, 52, 392),
+    ]
+    assert not larga_em_celulas(largas)
+    # Títulos de dois decretos lado a lado na mesma altura, com vão entre
+    # eles, também não.
+    lado = [(0, 265.2, 273, "DIRETORIA A", False, 98, 347),
+            (2, 266.2, 274, "DIRETORIA B", False, 488, 694)]
+    assert not larga_em_celulas(lado)
+
+    # O fecho da matéria larga: assinatura centralizada numa faixa de uma
+    # coluna só e o `Id:` sozinho. Forma do caso real: lido por
+    # coluna, o texto largo seguia para dentro do órgão D na coluna 0.
+    fecho = [
+        (1, 88, 104, "tabela larga do órgão C", False, 55, 632),
+        (1, 146, 577, "artigos largos do órgão C", False, 53, 761),
+        (1, 585, 649, "NOME DO FISCAL / ID. FUNCIONAL", False, 346, 468),
+        (2, 654, 660, "Id: 1000004", False, 731, 761),
+        (2, 673, 1000, "coluna 2 embaixo", False, 534, 761),
+        (0, 700, 860, "ÓRGÃO D: sindicância\nId: 1000005", False, 53, 279),
+    ]
+    assert [b[3] for b in ordenar(fecho)][:4] == [
+        "tabela larga do órgão C", "artigos largos do órgão C",
+        "NOME DO FISCAL / ID. FUNCIONAL", "Id: 1000004"], ordenar(fecho)
 
     # --- o rótulo que o Diário dá à matéria ---
     assert achar_rotulo("EXTRATO DE TERMO ADITIVO\nCONTRATO Nº 46/2020") \
