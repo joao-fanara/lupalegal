@@ -49,7 +49,7 @@ except ImportError:
 
 BASE = 'https://cdn.tse.jus.br/estatistica/sead/odsele/'
 COLUNAS = ['raiz', 'ano', 'tipo', 'origem', 'doador_nome', 'cpf_mascarado', 'qualificacao', 'era_socio', 'candidato_nome',
-           'candidato_cargo', 'partido', 'eleito', 'situacao', 'data', 'valor']
+           'candidato_cargo', 'eleito', 'situacao', 'data', 'valor']
 PARLAMENTAR = ('DEPUTADO ESTADUAL', 'DEPUTADO FEDERAL', 'SENADOR')
 MIN_DOACOES = 1000      # RJ tem de 20 mil a 46 mil receitas por eleição; menos que isso é arquivo quebrado
 MIN_CANDIDATOS = 500
@@ -197,19 +197,20 @@ def digitos(s: str) -> str:
 
 
 COLS_2014 = dict(doc='cpf/cnpj do doador', nome='nome do doador (receita federal)', data='data da receita', valor='valor receita', cargo='cargo',
-                 candidato='nome candidato', partido='sigla partido', sq='sequencial candidato', doc_orig='cpf/cnpj do doador originario',
+                 candidato='nome candidato', sq='sequencial candidato', doc_orig='cpf/cnpj do doador originario',
                  nome_orig='nome do doador originario (receita federal)')
 COLS_NOVO = dict(doc='nr_cpf_cnpj_doador', nome='nm_doador_rfb', data='dt_receita', valor='vr_receita', cargo='ds_cargo', candidato='nm_candidato',
-                 partido='sg_partido', sq='sq_candidato')
+                 sq='sq_candidato')
 
 
+# Partido não é lido (RF-CGE-2, 17/12/2026): leitura política, sem uso na fiscalização.
 def normalizar_doacoes(ano: int, linhas_csv: list[dict]) -> list[dict]:
     c = COLS_2014 if ano <= 2014 else COLS_NOVO
     return [{k: (l.get(v) or '').strip() for k, v in c.items()} for l in linhas_csv]
 
 
 def normalizar_candidatos(linhas_csv: list[dict]) -> list[dict]:
-    cols = dict(cpf='nr_cpf_candidato', nome='nm_candidato', cargo='ds_cargo', partido='sg_partido', sq='sq_candidato', sit='ds_sit_tot_turno', data='dt_eleicao')
+    cols = dict(cpf='nr_cpf_candidato', nome='nm_candidato', cargo='ds_cargo', sq='sq_candidato', sit='ds_sit_tot_turno', data='dt_eleicao')
     return [{k: (l.get(v) or '').strip() for k, v in cols.items()} for l in linhas_csv]
 
 
@@ -282,7 +283,7 @@ def cruzar(raizes: set[str], socios: dict, doacoes: dict[int, list[dict]], candi
         res = resultados(candidatos.get(ano, []))
         for r in rows:
             elei, sit = res.get(r['sq'], ('', ''))
-            base = dict(ano=ano, candidato_nome=r['candidato'], candidato_cargo=r['cargo'], partido=r['partido'], eleito=elei, situacao=sit[:40],
+            base = dict(ano=ano, candidato_nome=r['candidato'], candidato_cargo=r['cargo'], eleito=elei, situacao=sit[:40],
                         data=data_iso(r['data']), valor=valor_dec(r['valor']))
             for doc, nome, origem in ((digitos(r['doc']), r['nome'], 'direta'), (digitos(r.get('doc_orig', '')), r.get('nome_orig', ''), 'originaria')):
                 if origem == 'originaria' and doc == digitos(r['doc']):
@@ -304,7 +305,7 @@ def cruzar(raizes: set[str], socios: dict, doacoes: dict[int, list[dict]], candi
             k = chave(c['nome'], digitos(c['cpf']))
             if k:
                 data = min([d for d in c['datas'] if d], default='')
-                achados.append((k, dict(ano=ano, tipo='candidato', origem='', candidato_nome=c['nome'], candidato_cargo=c['cargo'], partido=c['partido'],
+                achados.append((k, dict(ano=ano, tipo='candidato', origem='', candidato_nome=c['nome'], candidato_cargo=c['cargo'],
                                         eleito=res[sq][0], situacao=res[sq][1][:40], data=data, valor='')))
 
     ambiguos = {k for k, v in cpfs.items() if len(v) > 1}

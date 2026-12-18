@@ -59,7 +59,7 @@ def validar(linhas: list[dict]) -> list[tuple]:
             raise CsvInvalido(f'linha {i}: eleito inválido')
         dados.append((l['raiz'], int(l['ano']), l['tipo'], t(l.get('origem'), 10), t(l.get('doador_nome'), 255), t(l.get('cpf_mascarado'), 20),
                       t(l.get('qualificacao'), 120), l['era_socio'], t(l.get('candidato_nome'), 255), t(l.get('candidato_cargo'), 60),
-                      t(l.get('partido'), 20), int(eleito) if eleito else None, t(l.get('situacao'), 40), data or None, valor))
+                      int(eleito) if eleito else None, t(l.get('situacao'), 40), data or None, valor))
     return dados
 
 
@@ -70,7 +70,7 @@ def aplicar(conexao, linhas: list[dict]) -> int:
             cur.execute('DELETE FROM empresa_doacao')
             for i in range(0, len(dados), 2000):
                 cur.executemany('INSERT INTO empresa_doacao (raiz,ano,tipo,origem,doador_nome,cpf_mascarado,qualificacao,era_socio,candidato_nome,'
-                                'candidato_cargo,partido,eleito,situacao,data,valor) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)', dados[i:i + 2000])
+                                'candidato_cargo,eleito,situacao,data,valor) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)', dados[i:i + 2000])
         conexao.commit()
     except Exception:
         conexao.rollback()

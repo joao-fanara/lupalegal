@@ -2439,7 +2439,7 @@
   "ancora": "ambiguos = {k for k, v in cpfs.items() if len(v) > 1}",
   "regra": "CPF do TSE → 6 dígitos do meio + nome normalizado iguais aos de um sócio PF; par com 2+ CPFs completos no TSE é homônimo e sai. Empresa doadora (PJ) só até 2014.",
   "efeito": "CPF completo só em memória.",
-  "linha": 310
+  "linha": 311
  },
  {
   "id": "COL-28",
@@ -2450,7 +2450,7 @@
   "ancora": "return 'sim' if entrada <= data else 'depois'",
   "regra": "Entrada no quadro até a data da doação: sim; depois: depois; sem uma das datas: incerto. PJ é sempre sim.",
   "efeito": "Os indícios usam só 'sim' [FIC-17..19].",
-  "linha": 264
+  "linha": 265
  },
  {
   "id": "COL-29",

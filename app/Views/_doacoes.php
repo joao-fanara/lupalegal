@@ -8,7 +8,7 @@
 declare(strict_types=1);
 $era = ['sim' => 'já era sócio', 'depois' => 'virou sócio depois', 'incerto' => 'data de entrada desconhecida'];
 $rotuloDoacao = static function (array $d) use ($era): string {
-    $cand = trim((string)$d['candidato_nome'] . ($d['candidato_cargo'] ? ' (' . mb_strtolower((string)$d['candidato_cargo']) . ($d['partido'] ? ', ' . $d['partido'] : '') . ')' : ''));
+    $cand = trim((string)$d['candidato_nome'] . ($d['candidato_cargo'] ? ' (' . mb_strtolower((string)$d['candidato_cargo']) . ')' : ''));
     $eleito = $d['situacao'] ? mb_strtolower((string)$d['situacao']) : ($d['eleito'] === null ? '' : ((int)$d['eleito'] === 1 ? 'eleito' : 'não eleito'));
     $quando = $d['data'] ? data_br((string)$d['data']) : 'sem data';
     if ($d['tipo'] === 'candidato') {

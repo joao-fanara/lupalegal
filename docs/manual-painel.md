@@ -1367,7 +1367,7 @@ Doar a candidato é legal para pessoa física. Mesmo assim, a coincidência pode
 
 ![A doação entra na lista quando a pessoa já era sócia na data da doação e fica só como informação quando entrou depois](/assets/manual/cap12-tse.svg)
 
-O TSE publica um arquivo de receitas por eleição. O computador local lê só a parte do Rio, sem baixar o arquivo inteiro, tira o necessário e envia ao servidor. O CPF completo existe só na memória da ferramenta. O que vai para o banco é nome, CPF mascarado, candidato, cargo, partido, resultado, data e valor. **O que pode atrasar:** o TSE atualiza 2026 aos poucos, e a carga é manual: só entra o que alguém recarregou, a cada eleição fechada e a cada edição nova da Receita (Capítulo 6).
+O TSE publica um arquivo de receitas por eleição. O computador local lê só a parte do Rio, sem baixar o arquivo inteiro, tira o necessário e envia ao servidor. O CPF completo existe só na memória da ferramenta. O que vai para o banco é nome, CPF mascarado, candidato, cargo, resultado, data e valor. O partido não é lido (desde 17/12/2026). **O que pode atrasar:** o TSE atualiza 2026 aos poucos, e a carga é manual: só entra o que alguém recarregou, a cada eleição fechada e a cada edição nova da Receita (Capítulo 6).
 
 #### Exemplo 1: o que dispara
 
@@ -1414,7 +1414,7 @@ No computador local, à mão, por `tools/tse_doacoes.py`. Os arquivos do TSE tê
 2. **Sócio doador:** nome igual **e** os 6 dígitos centrais do CPF iguais aos do CPF mascarado de um sócio da empresa. Só pelo nome, 18 a 39 homônimos por eleição seriam acusados; com os 6 dígitos, a medição achou 1 colisão em 35.415 doadores. Se o mesmo par (nome, 6 dígitos) corresponde a dois CPFs completos diferentes no TSE, o caso é descartado.
 3. **Era sócio na data?** Pela data de entrada e pelas saídas da linha do tempo: `sim`, `depois` ou `incerto`. Só `sim` vira indício.
 
-**O CPF completo nunca é gravado.** Existe só na memória da ferramenta, para tirar os 6 dígitos e testar a colisão. O que vai ao banco, pela entrada padrão do ssh, é o nome, o CPF mascarado no formato da Receita, o candidato, o cargo, o partido, o resultado, a data e o valor. O carregador do servidor recusa qualquer sequência de 11 dígitos.
+**O CPF completo nunca é gravado.** Existe só na memória da ferramenta, para tirar os 6 dígitos e testar a colisão. O que vai ao banco, pela entrada padrão do ssh, é o nome, o CPF mascarado no formato da Receita, o candidato, o cargo, o resultado, a data e o valor. O partido não é lido nem gravado (RF-CGE-2, 17/12/2026): é leitura política e não ajuda a fiscalizar o contrato. O carregador do servidor recusa qualquer sequência de 11 dígitos.
 
 > **Exemplo.** "Maria Souza Ramos" (fictícia) doou a um candidato em 2022 com o CPF 123.456.789-00. O painel guarda `***456789**`. Uma contratada tem uma sócia com esse nome e esse CPF mascarado, que entrou na empresa em 2019. A doação é de quem já era sócia: entra na lista. Se a sócia tivesse entrado em 2023, a doação apareceria só como informação.
 
@@ -2726,7 +2726,7 @@ O nome do servidor nomeado ou exonerado fica no acervo: nomeação é ato públi
 4. **Restrição por camada.** A ficha pública não lê do banco os campos pessoais; o painel exige link pessoal; a área interna exige a senha do servidor.
 5. **Sem indexação.** As páginas pedem aos buscadores que não as indexem. O projeto registra que isso é pedido, não cadeado: buscador que respeita a convenção obedece; raspador determinado, não (RF-31).
 6. **Pseudônimos para IA.** O pacote de consulta troca nomes de pessoas por "Pessoa A", "Pessoa B" (Capítulo 16).
-7. **Repositório privado.** O código não é público; um CPF válido e dois nomes, provavelmente de pessoas reais, que estavam num teste antigo, foram trocados por dados fictícios e apagados de todo o histórico em 02/10/2026 (DP-03).
+7. **Repositório público, sem dado pessoal.** O código está no GitHub, aberto. Por isso nenhum CPF, caso com nome ou lista de processos reais entra no repositório. Um CPF válido e dois nomes, provavelmente de pessoas reais, que estavam num teste antigo, foram trocados por dados fictícios e apagados de todo o histórico em 02/10/2026 (DP-03). O histórico foi limpo de novo em dezembro de 2026, antes e depois da abertura.
 
 ### 21.4 Incidentes registrados
 
@@ -4003,7 +4003,7 @@ As referências que o projeto usa como fundamento, tiradas do catálogo de indí
 | socios-brasil | LGPL-3.0 | Só referência de esquema |
 | DIGIWHIST | CC BY-NC-SA 4.0 | Só ideias, sem código |
 
-Nenhum código de terceiros foi copiado sem licença compatível (`AGENTS.md`). O código do projeto é licenciado em AGPL-3.0 (DP-06) e o repositório é privado (DP-03).
+Nenhum código de terceiros foi copiado sem licença compatível (`AGENTS.md`). O código do projeto é licenciado em AGPL-3.0 (DP-06) e o repositório é público, sem dado pessoal (DP-03).
 
 ### B.6 Documentos do projeto citados
 

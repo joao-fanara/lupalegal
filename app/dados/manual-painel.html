@@ -1876,7 +1876,7 @@
 </ol>
 <h4 id="o-caminho-do-dado_4">O caminho do dado</h4>
 <p><img loading="lazy" alt="A doação entra na lista quando a pessoa já era sócia na data da doação e fica só como informação quando entrou depois" src="/assets/manual/cap12-tse.svg" /></p>
-<p>O TSE publica um arquivo de receitas por eleição. O computador local lê só a parte do Rio, sem baixar o arquivo inteiro, tira o necessário e envia ao servidor. O CPF completo existe só na memória da ferramenta. O que vai para o banco é nome, CPF mascarado, candidato, cargo, partido, resultado, data e valor. <strong>O que pode atrasar:</strong> o TSE atualiza 2026 aos poucos, e a carga é manual: só entra o que alguém recarregou, a cada eleição fechada e a cada edição nova da Receita (Capítulo 6).</p>
+<p>O TSE publica um arquivo de receitas por eleição. O computador local lê só a parte do Rio, sem baixar o arquivo inteiro, tira o necessário e envia ao servidor. O CPF completo existe só na memória da ferramenta. O que vai para o banco é nome, CPF mascarado, candidato, cargo, resultado, data e valor. O partido não é lido (desde 17/12/2026). <strong>O que pode atrasar:</strong> o TSE atualiza 2026 aos poucos, e a carga é manual: só entra o que alguém recarregou, a cada eleição fechada e a cada edição nova da Receita (Capítulo 6).</p>
 <h4 id="exemplo-1-o-que-dispara">Exemplo 1: o que dispara</h4>
 <p><em>Fictício.</em> A Sócia A, de nome e CPF mascarado iguais aos de uma doadora de 2022, entrou na Empresa Alfa em 2019. Ela já era sócia quando doou: a doação entra na lista. Próximo passo: abrir a ficha, ver o candidato e o valor e checar se a empresa tem contrato com órgão ligado a ele.</p>
 <h4 id="exemplo-2-a-armadilha-de-leitura-o-mesmo-nome-em-outra-empresa">Exemplo 2: a armadilha de leitura, o mesmo nome em outra empresa</h4>
@@ -1910,7 +1910,7 @@
 <li><strong>Sócio doador:</strong> nome igual <strong>e</strong> os 6 dígitos centrais do CPF iguais aos do CPF mascarado de um sócio da empresa. Só pelo nome, 18 a 39 homônimos por eleição seriam acusados; com os 6 dígitos, a medição achou 1 colisão em 35.415 doadores. Se o mesmo par (nome, 6 dígitos) corresponde a dois CPFs completos diferentes no TSE, o caso é descartado.</li>
 <li><strong>Era sócio na data?</strong> Pela data de entrada e pelas saídas da linha do tempo: <code>sim</code>, <code>depois</code> ou <code>incerto</code>. Só <code>sim</code> vira indício.</li>
 </ol>
-<p><strong>O CPF completo nunca é gravado.</strong> Existe só na memória da ferramenta, para tirar os 6 dígitos e testar a colisão. O que vai ao banco, pela entrada padrão do ssh, é o nome, o CPF mascarado no formato da Receita, o candidato, o cargo, o partido, o resultado, a data e o valor. O carregador do servidor recusa qualquer sequência de 11 dígitos.</p>
+<p><strong>O CPF completo nunca é gravado.</strong> Existe só na memória da ferramenta, para tirar os 6 dígitos e testar a colisão. O que vai ao banco, pela entrada padrão do ssh, é o nome, o CPF mascarado no formato da Receita, o candidato, o cargo, o resultado, a data e o valor. O partido não é lido nem gravado (RF-CGE-2, 17/12/2026): é leitura política e não ajuda a fiscalizar o contrato. O carregador do servidor recusa qualquer sequência de 11 dígitos.</p>
 <blockquote>
 <p><strong>Exemplo.</strong> "Maria Souza Ramos" (fictícia) doou a um candidato em 2022 com o CPF 123.456.789-00. O painel guarda <code>***456789**</code>. Uma contratada tem uma sócia com esse nome e esse CPF mascarado, que entrou na empresa em 2019. A doação é de quem já era sócia: entra na lista. Se a sócia tivesse entrado em 2023, a doação apareceria só como informação.</p>
 </blockquote>
@@ -3738,7 +3738,7 @@
 <li><strong>Restrição por camada.</strong> A ficha pública não lê do banco os campos pessoais; o painel exige link pessoal; a área interna exige a senha do servidor.</li>
 <li><strong>Sem indexação.</strong> As páginas pedem aos buscadores que não as indexem. O projeto registra que isso é pedido, não cadeado: buscador que respeita a convenção obedece; raspador determinado, não (RF-31).</li>
 <li><strong>Pseudônimos para IA.</strong> O pacote de consulta troca nomes de pessoas por "Pessoa A", "Pessoa B" (Capítulo 16).</li>
-<li><strong>Repositório privado.</strong> O código não é público; um CPF válido e dois nomes, provavelmente de pessoas reais, que estavam num teste antigo, foram trocados por dados fictícios e apagados de todo o histórico em 02/10/2026 (DP-03).</li>
+<li><strong>Repositório público, sem dado pessoal.</strong> O código está no GitHub, aberto. Por isso nenhum CPF, caso com nome ou lista de processos reais entra no repositório. Um CPF válido e dois nomes, provavelmente de pessoas reais, que estavam num teste antigo, foram trocados por dados fictícios e apagados de todo o histórico em 02/10/2026 (DP-03). O histórico foi limpo de novo em dezembro de 2026, antes e depois da abertura.</li>
 </ol>
 <h3 id="214-incidentes-registrados">21.4 Incidentes registrados</h3>
 <p>O projeto registra os próprios erros, e o perito deve saber deles:</p>
@@ -5882,7 +5882,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 </tr>
 </tbody>
 </table></div>
-<p>Nenhum código de terceiros foi copiado sem licença compatível (<code>AGENTS.md</code>). O código do projeto é licenciado em AGPL-3.0 (DP-06) e o repositório é privado (DP-03).</p>
+<p>Nenhum código de terceiros foi copiado sem licença compatível (<code>AGENTS.md</code>). O código do projeto é licenciado em AGPL-3.0 (DP-06) e o repositório é público, sem dado pessoal (DP-03).</p>
 <h3 id="b6-documentos-do-projeto-citados">B.6 Documentos do projeto citados</h3>
 <p><code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>REQUIREMENTS.md</code>, <code>STEPS.md</code>, <code>docs/falsos-positivos.md</code>, <code>docs/indicios/</code> (catálogo, <code>README.md</code>, <code>lacunas.md</code>, <code>cge-rj.md</code>), <code>docs/doacoes-eleitorais.md</code>, <code>docs/superpowers/specs/2026-12-03-prazos-criticos-design.md</code>, <code>docs/superpowers/specs/2026-12-03-backfill-vigencia-design.md</code>, <code>app/Empresas.php</code>, <code>app/Prazos.php</code>, <code>app/PncpPublicacao.php</code>, <code>tests/provar_prazos.php</code>, <code>tools/doerj_contratacoes.py</code>, <code>tools/doerj_prazos.py</code>, <code>tools/doerj_cron.py</code>, <code>tools/receita_vinculos.py</code>.</p>
 <h2 id="apendice-c-glossario">Apêndice C. Glossário</h2>

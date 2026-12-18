@@ -4844,7 +4844,7 @@ final class Empresas
     {
         try {
             $linhas = Banco::todos($restrito
-                ? 'SELECT ano, tipo, origem, doador_nome, cpf_mascarado, qualificacao, era_socio, candidato_nome, candidato_cargo, partido, eleito, situacao, data, valor FROM empresa_doacao WHERE raiz = :r ORDER BY ano DESC, tipo, data, id'
+                ? 'SELECT ano, tipo, origem, doador_nome, cpf_mascarado, qualificacao, era_socio, candidato_nome, candidato_cargo, eleito, situacao, data, valor FROM empresa_doacao WHERE raiz = :r ORDER BY ano DESC, tipo, data, id'
                 : 'SELECT ano, tipo, era_socio FROM empresa_doacao WHERE raiz = :r ORDER BY ano, tipo', ['r' => $raiz]);
         } catch (Throwable $e) {
             return [];   // migração 051 ainda não aplicada

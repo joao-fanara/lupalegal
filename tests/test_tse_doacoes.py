@@ -280,8 +280,16 @@ class Carregador(TestCase):
         c = self._con()
         n = doerj_doacoes.aplicar(c, [dict(self.LIN), dict(self.LIN, tipo='pj', origem='direta', doador_nome='', cpf_mascarado='', eleito='', valor='', data='')])
         self.assertEqual((n, c.ok, c.cur.sql), (2, True, ['DELETE FROM empresa_doacao']))
-        self.assertEqual((c.cur.ins[0][1], c.cur.ins[0][11], c.cur.ins[0][14]), (2022, 1, '1500.50'))
-        self.assertEqual((c.cur.ins[1][4], c.cur.ins[1][11], c.cur.ins[1][13]), (None, None, None))
+        self.assertEqual((c.cur.ins[0][1], c.cur.ins[0][10], c.cur.ins[0][13]), (2022, 1, '1500.50'))
+        self.assertEqual((c.cur.ins[1][4], c.cur.ins[1][10], c.cur.ins[1][12]), (None, None, None))
+
+    def test_partido_nao_e_gravado(self):
+        # RF-CGE-2: o partido que chegar no CSV não vai ao banco.
+        from tools import doerj_doacoes
+        c = self._con()
+        doerj_doacoes.aplicar(c, [dict(self.LIN)])
+        self.assertEqual(len(c.cur.ins[0]), 14)
+        self.assertNotIn('XYZ', c.cur.ins[0])
 
     def test_onze_digitos_em_qualquer_campo_aborta_sem_gravar(self):
         from tools import doerj_doacoes
