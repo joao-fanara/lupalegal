@@ -108,7 +108,12 @@ final class Dossies
             }
             if (preg_match('/^\s*([-*]|\d+\.)\s+/', $x)) {
                 $ord = (bool)preg_match('/^\s*\d+\./', $x); $t = $ord ? '<ol>' : '<ul>';
-                while ($i < $n && preg_match('/^\s*(?:[-*]|\d+\.)\s+(.*)$/u', $l[$i], $m)) { $t .= '<li>' . self::inline($m[1]) . '</li>'; $i++; }
+                while ($i < $n && preg_match('/^\s*(?:[-*]|\d+\.)\s+(.*)$/u', $l[$i], $m)) {
+                    $item = [$m[1]]; $i++;
+                    // Linha recuada que não abre item novo continua o item de cima (item longo quebrado em várias linhas).
+                    while ($i < $n && preg_match('/^\s+\S/', $l[$i]) && !preg_match('/^\s*(?:[-*]|\d+\.)\s+/', $l[$i])) { $item[] = trim($l[$i++]); }
+                    $t .= '<li>' . self::inline(implode(' ', $item)) . '</li>';
+                }
                 $h[] = $t . ($ord ? '</ol>' : '</ul>');
                 continue;
             }

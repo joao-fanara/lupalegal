@@ -116,6 +116,11 @@ $checa('dossiês: o Markdown vira HTML com link da raiz para a ficha, link de ó
     && str_contains($d1['html'], '<th scope="col">Coluna</th>') && str_contains($d1['html'], '<li>item dois</li>') && !str_contains($d1['html'], '<h1') && str_contains($d1['html'], '<h2>Parte</h2>')
     && !str_contains($d1['html'], '<script') && str_contains($d1['html'], '&lt;script&gt;') && !str_contains($d1['html'], 'href="javascript') && !preg_match('/\sstyle\s*=/i', $d1['html']));
 $checa('dossiês: slug inválido, com caminho ou sem arquivo não lê nada', Dossies::ler('../teste-um', $dd) === null && Dossies::ler('Teste-Um', $dd) === null && Dossies::ler('teste-um.md', $dd) === null && Dossies::ler('nao-existe', $dd) === null && Dossies::ler('invalido', $dd) === null && Dossies::ler('', $dd) === null);
+$md = Dossies::markdown("1. **Um** fato\n   continua aqui.\n2. Dois\n   segue.\n\nParágrafo.\n\n- **Feiras:**\n  - A, R$ 1\n    mais.\n");
+$checa('dossiês: item de lista quebrado em várias linhas fica num só item, e a numeração não recomeça',
+    str_contains($md, '<ol><li><strong>Um</strong> fato continua aqui.</li><li>Dois segue.</li></ol>') && substr_count($md, '<ol>') === 1
+    && str_contains($md, '<li>A, R$ 1 mais.</li>') && str_contains($md, '<p>Parágrafo.</p>'));
+$checa('dossiês: revisão vem do comentário inicial; sem ele, null', Dossies::revisado("<!-- revisado em 20/12/2026 -->\n# T") === '2026-12-20' && Dossies::revisado("# T\n<!-- revisado em 20/12/2026 -->") === null);
 $checa('dossiês: diretório ausente ou vazio dá lista vazia, sem erro', Dossies::listar($dd . '/nao-existe') === [] && Dossies::ler('teste-um', $dd . '/nao-existe') === null);
 array_map('unlink', glob($dd . '/*') ?: []); rmdir($dd);
 
