@@ -241,7 +241,7 @@ if ($modoResumo) {
     <span class="ficha-etapa__numero" aria-hidden="true">01</span>
     <div>
       <p class="ficha-etapa__rotulo">Etapa 01 · Identidade da empresa</p>
-      <h1 class="titulo" id="ficha-etapa-01"><?= e($nome) ?></h1>
+      <h1 class="titulo<?= Texto::classeCaixa((string) $nome) ?>" id="ficha-etapa-01"><?= e($nome) ?></h1>
       <p class="apoio">Esta ficha reúne dados de fontes públicas para decidir o que conferir primeiro. O CNPJ, o nome e a origem do vínculo devem ser conferidos na fonte antes de qualquer conclusão.</p>
     </div>
   </div>
@@ -527,9 +527,9 @@ $edicoesLt = Empresas::edicoesComparadas();
 <?php if ($contratosDiario):
     $itemDiario = static function (array $c) use ($orgao): void { ?>
     <li>
-      <p class="contratos-ficha__titulo"><strong><?= e(($c['tipo'] === 'ata' ? 'Ata ' : 'Contrato ') . ($c['numero'] ?: 'sem número lido')) ?></strong> <span class="apoio">· <?= e(Empresas::rotuloOrgao((string) $c['entidade'])) ?></span><?= pn_orgao_casa(pn_sigla_diario((string) $c['entidade']), $orgao) ? ' <span class="selo">órgão citado</span>' : '' ?></p>
+      <p class="contratos-ficha__titulo"><strong><?= e(($c['tipo'] === 'ata' ? 'Ata ' : 'Contrato ') . ($c['numero'] ?: 'sem número lido')) ?></strong> <span class="apoio">· <?= Texto::exibir(Empresas::rotuloOrgao((string) $c['entidade'])) ?></span><?= pn_orgao_casa(pn_sigla_diario((string) $c['entidade']), $orgao) ? ' <span class="selo">órgão citado</span>' : '' ?></p>
       <p class="apoio"><?= e(Contratacoes::SITUACOES[$c['situacao']] ?? (string) $c['situacao']) ?><?= $c['fim'] ? ' · fim ' . data_br($c['fim']) : '' ?> · <?= e((string) ($c['ultimo']['valor'] ?: 'valor não lido')) ?></p>
-      <p class="contratos-ficha__objeto"><?= e(mb_strimwidth((string) ($c['objeto'] ?: 'Objeto não lido no extrato'), 0, 220, '…')) ?></p>
+      <p class="contratos-ficha__objeto"><?= Texto::exibir(mb_strimwidth((string) ($c['objeto'] ?: 'Objeto não lido no extrato'), 0, 220, '…')) ?></p>
       <p class="apoio"><?= Contratacoes::processoHtml($c['processo']) ?> · <a href="<?= e(portal('/ato/' . rawurlencode((string) $c['ultimo']['ato_id']))) ?>">Publicação no Diário</a></p>
     </li>
 <?php };

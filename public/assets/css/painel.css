@@ -144,7 +144,7 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 .cab__grupo { display: flex; flex-direction: column; flex: 0 1 auto; min-width: 0; gap: .1rem; padding-left: .4rem; border-left: 1px solid var(--filete); }
 .cab__grupo:first-child { padding-left: 0; border-left: 0; }
 .cab__grupo--ajuda { margin-left: auto; }
-.cab__grupo-nome { margin: 0 0 .15rem .45rem; font-size: .72rem; line-height: 1.2; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--apoio); }
+.cab__grupo-nome { margin: 0 0 .15rem .45rem; font-size: .8125rem; line-height: 1.2; font-weight: 800; color: var(--apoio); }
 .cab__nav ul { display: flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 0; list-style: none; }
 .cab__nav a { display: inline-flex; align-items: center; gap: .18em; padding: .45rem .26rem; font-size: .9375rem; white-space: nowrap; color: var(--tinta); text-decoration: none; border: 1px solid transparent; border-radius: .5rem; transition: background var(--movimento); }
 .cab__nav a:hover { background: var(--veu-hover); }
@@ -225,7 +225,7 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 .ficha-etapa > .painel:last-child { margin-bottom: 0; }
 .ficha-etapa__cabeca { display: flex; align-items: flex-start; gap: .8rem; margin: 0 0 1rem; }
 .ficha-etapa__numero { display: grid; place-items: center; flex: 0 0 2rem; width: 2rem; height: 2rem; border: 1px solid var(--ciano); border-radius: .55rem; color: var(--ciano); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-.ficha-etapa__rotulo { margin: 0 0 .2rem; color: var(--ciano); font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.ficha-etapa__rotulo { margin: 0 0 .2rem; color: var(--ciano); font-size: .8125rem; font-weight: 800; }
 .ficha-etapa__cabeca h1, .ficha-etapa__cabeca h2 { margin-bottom: .25rem; }
 .ficha-etapa__cabeca .apoio { margin: 0; max-width: 72ch; }
 .ficha-contrato__objeto { max-width: 78ch; margin: .35rem 0 .5rem; line-height: 1.55; }
@@ -283,8 +283,12 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 
 /* Filas. */
 .fila { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: 0; counter-reset: fila; }
-.fila__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--filete); }
-.fila__corpo { display: grid; gap: .1rem; min-width: 0; overflow-wrap: anywhere; }
+.fila__item { display: grid; grid-template-columns: minmax(0, 72ch) auto; justify-content: space-between; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--filete); }
+.fila__corpo { display: grid; gap: .1rem; min-width: 0; max-width: 72ch; overflow-wrap: anywhere; }
+.fila__fatores { margin: .35rem 0 0; padding-left: 1.1rem; }
+.fila__fatores li { margin: 0 0 .2rem; }
+.fila__contexto { margin: .5rem 0 0; }
+.fila__contexto .apoio { margin: 0; font-weight: 700; }
 .fila__nome { width: fit-content; font-weight: 800; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 .fila__nota { text-align: right; display: grid; gap: .1rem; align-content: start; }
 .fila__nota strong { font-size: 1.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -745,7 +749,7 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 
 .abertura { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(15rem, 1fr); gap: 0; overflow: hidden; border: 1px solid var(--vidro-borda); background: var(--painel); border-radius: 1.1rem; box-shadow: var(--vidro-sombra); }
 .abertura__busca { padding: clamp(1.25rem, 2.6vw, 2.35rem); }
-.secao-rotulo { color: var(--link); font-size: .75rem; text-transform: uppercase; letter-spacing: .15em; font-weight: 800; margin: 0 0 .25rem; }
+.secao-rotulo { color: var(--link); font-size: .8125rem; font-weight: 800; margin: 0 0 .25rem; }
 .abertura h1 { text-wrap: balance; font-size: clamp(2.15rem, 4.2vw, 3.65rem); line-height: 1.06; letter-spacing: -.055em; }
 .abertura__descricao { max-width: 64ch; line-height: 1.5; margin: .55rem 0 1.15rem; color: var(--apoio); }
 .abertura .filtros { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: .45rem; margin: 0; max-width: 44rem; }
@@ -888,7 +892,7 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 .auditoria__hash { font-size: .8em; overflow-wrap: anywhere; word-break: break-all; }
 /* Narrativa investigativa (RF-NAR-1 a 3): a pergunta que abre a ficha do contrato e o resumo. Nada some sem CSS: tudo é HTML comum. */
 .pergunta-triagem { border-left: var(--spacing-1, .25rem) solid var(--link); }
-.pergunta-triagem .rotulo, .resumo-pagina .rotulo { margin: 0 0 var(--spacing-1, .25rem); font-size: .8125rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--apoio); }
+.pergunta-triagem .rotulo, .resumo-pagina .rotulo { margin: 0 0 var(--spacing-1, .25rem); font-size: .8125rem; font-weight: 700; color: var(--apoio); }
 .pergunta-triagem h2 { margin-top: 0; }
 .pergunta-datas { padding-left: var(--spacing-5, 1.25rem); }
 .pergunta-datas li { margin: 0 0 var(--spacing-2, .5rem); }
@@ -971,5 +975,8 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 }
 
 /* Linha de leitura: no máximo 72 caracteres por linha em parágrafo, item e apoio (o apoio chegava a 159). Fora ficam tabela, dados, fila, barras e lista em grade, onde o limite quebraria o layout. Specificity zero (:where): quem já fixou largura própria mantém. */
-:where(.painel, .ficha-etapa) :where(p, li, .apoio):not(:where(table, .tabela, .dados, dl, .fila, .fila__item, .barras, .numeros-sec, .chips, .grade, .roteiro ul) *):not(:where(.fila__item, .chips > li, .numeros-sec li, .barras li)) { max-width: 72ch; }
+:where(.painel, .ficha-etapa) :where(p, li, .apoio):not(:where(table, .tabela, .dados, dl, .barras, .numeros-sec, .chips, .grade, .roteiro ul) *):not(:where(.fila__item, .chips > li, .numeros-sec li, .barras li)) { max-width: 72ch; }
 @media print { :where(.painel, .ficha-etapa) :where(p, li, .apoio) { max-width: none; } }
+
+/* Nome de empresa que veio todo em maiúsculas: as letras não mudam, o peso e o espaço sim (Texto::classeCaixa). */
+.caixa-alta { font-weight: 600; letter-spacing: .02em; font-size: .95em; }

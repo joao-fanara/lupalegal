@@ -22,7 +22,7 @@ if (!isset($d['por_orgao'][$chave])) {   // só a leitura por órgão: a unidade
     $idOrgao = 'c-orgao';
 ?>
 <p class="trilha"><a href="/painel/orgaos">Órgãos</a></p>
-<h1 class="titulo"><?= e($orgao['sigla'] . ($orgao['nome'] !== '' ? ' - ' . $orgao['nome'] : '')) ?></h1>
+<h1 class="titulo"><?= e($orgao['sigla']) . ($orgao['nome'] !== '' ? ' - ' . Texto::exibir((string) $orgao['nome']) : '') ?></h1>
 <?php require dirname(__DIR__) . '/_leitura_orgao.php'; ?>
 <?php
     $conteudo = ob_get_clean();
@@ -49,7 +49,7 @@ $fmt = static fn (int $n): string => number_format($n, 0, ',', '.');
 $sancionados = array_values(array_filter($d['itens'], static fn ($c) => isset($c['fatores']['sancionada_na_assinatura']) && Empresas::canonico($c['orgao']) === (string) $chave));
 ?>
 <p class="trilha"><a href="<?= e(pn_periodo_url('/painel/orgaos', $periodo)) ?>">Órgãos</a></p>
-<h1 class="titulo"><?= e($p['nome']) ?></h1>
+<h1 class="titulo"><?= Texto::exibir((string) $p['nome']) ?></h1>
 <?= pn_aviso_orgaos() ?>
 <?= pn_periodo_pilulas('/painel/orgao/' . $chave, $periodos, $periodo) ?>
 <p class="apoio">Período: <?= e(pn_periodo_rotulo($periodo)) ?>.</p>

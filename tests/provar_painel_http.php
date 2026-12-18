@@ -163,7 +163,7 @@ try {
         && strpos($gBusca['corpo'], 'Perguntas para investigar') < strpos($gBusca['corpo'], 'Números do painel'));
     foreach (['empresas?q=ALFA', 'contratos?fator=sancionada_na_assinatura'] as $recorte) {
         $lista = $req('/painel/' . $recorte, null, $cookie)['corpo'];
-        preg_match('~id="(item-[a-f0-9]+)"[^>]*>.*?class="fila__nome" href="([^"]+)"~s', $lista, $alvoFila);
+        preg_match('~id="(item-[a-f0-9]+)"[^>]*>.*?class="fila__nome[^"]*" href="([^"]+)"~s', $lista, $alvoFila);
         $fichaFila = $alvoFila ? $req(html_entity_decode($alvoFila[2]), null, $cookie)['corpo'] : '';
         $checa('retorno ao item e filtro de ' . $recorte, $alvoFila && str_contains($fichaFila, 'href="/painel/' . $recorte . '#' . $alvoFila[1] . '"'));
     }
@@ -1114,6 +1114,12 @@ try {
         && str_contains($g['corpo'], 'barras__n') && preg_match_all('~<ol class="barras">(.*?)</ol>~s', $g['corpo'], $bl) && max(array_map(static fn ($b) => substr_count($b, '<li>'), $bl[1])) <= 8);
     // Peças puras: chips (3 + "+N"), tabela do mapa (12 linhas, resto em details, barra por classe) e lista sem município escolhido.
     require_once $alvo . '/app/Views/painel/_pecas.php'; require_once $alvo . '/app/Views/painel/_mapa.php';
+    $pesosT = ['a' => [10, 'Sanção vigente'], 'b' => [0, 'Contexto, não soma pontos: valor alto'], 'c' => [5, 'Sócio em comum'], 'd' => [0, 'Contexto, não soma pontos: rescisão']];
+    $lf = pn_lista_fatores(['fatores' => ['a' => 1, 'b' => 1, 'c' => 1, 'd' => 1]], $pesosT);
+    $checa('fila: fatores em lista (um li cada, ordem mantida, sem " · "), contexto num grupo com o rótulo uma vez só',
+        substr_count($lf, '<li>') === 4 && !str_contains($lf, ' · ') && substr_count($lf, 'Contexto, não soma pontos:') === 1
+        && strpos($lf, 'Sanção vigente') < strpos($lf, 'Sócio em comum') && strpos($lf, 'Sócio em comum') < strpos($lf, 'fila__contexto')
+        && str_contains($lf, '<li>valor alto</li>') && pn_lista_fatores(['fatores' => []], $pesosT) === '<span class="apoio">Nenhum fator ativo</span>');
     $it = ['fatores' => ['a' => 'x', 'b' => 'x', 'c' => 'x', 'd' => 'x', 'e' => 'x']];
     $ps = array_fill_keys(['a', 'b', 'c', 'd', 'e'], [1, 'F']);
     $chips = pn_chips($it, $ps);

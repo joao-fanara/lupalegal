@@ -77,10 +77,10 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
     </div>
   </div>
   <?= pn_aviso_do_get() ?>
-  <p class="ficha-cnpj"><a href="/painel/empresa/<?= e((string) $c['raiz']) ?>"><?= e((string) $c['empresa']) ?></a>
+  <p class="ficha-cnpj"><a<?= Texto::classeCaixa((string) $c['empresa']) !== '' ? ' class="caixa-alta"' : '' ?> href="/painel/empresa/<?= e((string) $c['raiz']) ?>"><?= e((string) $c['empresa']) ?></a>
     <span class="apoio">CNPJ <?= e(Empresas::cnpjFormatado((string) $c['cnpj'])) ?></span>
-    · <?= e((string) $c['orgao_nome']) ?><?= $soSiga ? ' <span class="selo">só no SIGA</span>' : '' ?></p>
-  <p class="ficha-contrato__objeto"><strong>Objeto:</strong> <?= e((string) ($c['objeto'] ?: 'Objeto não lido no extrato')) ?></p>
+    · <?= Texto::exibir((string) $c['orgao_nome']) ?><?= $soSiga ? ' <span class="selo">só no SIGA</span>' : '' ?></p>
+  <p class="ficha-contrato__objeto"><strong>Objeto:</strong> <?= Texto::exibir((string) ($c['objeto'] ?: 'Objeto não lido no extrato')) ?></p>
   <p><strong>Processo:</strong> <?= Contratacoes::processoHtml($c['processo']) ?></p>
 </section>
 
