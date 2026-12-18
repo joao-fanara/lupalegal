@@ -128,7 +128,9 @@ def ler(origem, minimo: int = MINIMO) -> tuple[list[tuple], dict]:
 
 def _baixar(url: str) -> bytes:
     req = urllib.request.Request(url, headers={'User-Agent': 'portal-normas-doerj (carga diaria)'})
-    with urllib.request.urlopen(req, timeout=120) as r:
+    # 18/12/2026: o nome da ALERJ resolve para dois IPv4 e um não responde; o urllib tenta um por vez e espera o timeout
+    # inteiro no morto (com 120 s, a carga do CADIM passou de 15 min). 15 s por tentativa e por leitura pula logo para o outro.
+    with urllib.request.urlopen(req, timeout=15) as r:
         return r.read()
 
 
