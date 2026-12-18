@@ -194,5 +194,32 @@ $v2 = glob($pastaCache . '/interno-prazos-sistema-*.json');
 checa('cache: carga nova do PNCP gera outra versão e apaga a anterior', [count($v1), count($v2), $v1 !== $v2], [1, 1, true]);
 checa('cache: a limpeza de uma pasta não apaga a de outra', count(glob($pastaCache . '/interno-prazos-todas-*.json')), 1);
 
+// A9 (17/12/2026): ata com dois fornecedores no mesmo processo e número; processo com um só fornecedor e aditivo sem fornecedor.
+$ataPrazo = static function (string $id, string $pub, string $num, string $proc, string $fim, string $nome, ?string $cnpj): void {
+    ato($id, $pub, null, 'secretaria-de-estado-de-saude', 'SECRETARIA DE ESTADO DE SAÚDE');
+    inst($id, $num, $proc, null, null, $fim, 'Objeto fictício da ata');
+    Banco::pdo()->prepare("INSERT INTO ato_prazo (ato_id,ordem,instrumento,partes,objeto,valor,processo,fim,como) VALUES (?,0,?,?,?,NULL,?,?,'datas explícitas')")
+        ->execute([$id, 'Ata nº ' . $num, $nome === '' ? 'Pasta Fictícia' : 'Pasta Fictícia e ' . $nome, 'Objeto fictício da ata', $proc, $fim]);
+    if ($nome !== '') {
+        Banco::pdo()->prepare("INSERT INTO contratacao_empresa (ato_id,fonte,ordem,papel,nome,nome_normalizado,cnpj) VALUES (?,'instrumento',0,'contratada',?,?,?)")
+            ->execute([$id, $nome, strtolower($nome), $cnpj]);
+    }
+};
+$pAta = 'SEI-990009/000001/2026';
+$pUni = 'SEI-990009/000002/2026';
+$ataPrazo('pz-adit', '2026-06-01', '70/2026', $pAta, '2026-12-20', '', null);   // aditivo sem fornecedor, mais antigo
+$ataPrazo('pz-a', '2026-10-01', '70/2026', $pAta, '2027-01-10', 'Empresa A', '11111111000191');
+$ataPrazo('pz-b', '2026-10-02', '70/2026', $pAta, '2027-01-20', 'Empresa B', '22222222000191');
+$ataPrazo('pz-c', '2026-05-01', '71/2026', $pUni, '2026-12-10', 'Empresa A', '11111111000191');
+$ataPrazo('pz-c-adit', '2026-08-01', '71/2026', $pUni, '2027-01-05', '', null);   // aditivo sem fornecedor, mais novo: prorroga
+$painelAta = array_values(array_filter(Prazos::calcular('', $hoje)['itens'], static fn ($i) => in_array($i['processo'], [$pAta, $pUni], true)));
+$resumoAta = array_map(static fn ($i) => [$i['numero'], str_contains($i['chave'], '#') ? substr($i['chave'], strrpos($i['chave'], '#') + 1) : '-', $i['fim']], $painelAta);
+sort($resumoAta);
+checa('painel A9: a ata com dois fornecedores dá um contrato por fornecedor; o de um fornecedor, um só, com o fim do aditivo',
+    $resumoAta, [['70/2026', '11111111', '2027-01-10'], ['70/2026', '22222222', '2027-01-20'], ['71/2026', '-', '2027-01-05']]);
+$publico = array_values(array_filter(Interno::prazos('2026-09-04', '2027-03-03', 'governo'), static fn ($l) => in_array($l['processo'], [$pAta, $pUni], true)));
+$resumoPub = array_column($publico, 'ato_id');
+sort($resumoPub);
+checa('público A9: o último prazo de cada fornecedor da ata; no processo de um fornecedor, só o aditivo mais novo', $resumoPub, ['pz-a', 'pz-b', 'pz-c-adit']);
 echo "\n" . ($falhas === 0 ? 'TUDO OK' : $falhas . ' FALHA(S)') . "\n";
 exit($falhas === 0 ? 0 : 1);

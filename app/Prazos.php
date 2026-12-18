@@ -37,7 +37,7 @@ final class Prazos
         // A chave leva o dia: "faltam 12 dias" não pode ser servido de ontem. O nome é saneado por Interno::emCache.
         // Relatório de auditoria de 07/12/2026: a seção do PNCP lia o cache do dia mesmo depois de uma carga nova do PNCP, do SIGA
         // ou da Receita. A chave leva também a data de cada fonte (o Diário já entra pela própria chave de Interno::emCache).
-        $versao = substr(sha1(json_encode(self::fontes())), 0, 10);
+        $versao = substr(sha1(json_encode(self::fontes())), 0, 10) . '-a9';   // a9 (17/12/2026): um contrato por fornecedor; hexadecimal, para Interno::emCache apagar a versão anterior
         $d = Interno::emCache('prazos-' . $chave . '-' . $hoje->format('Ymd') . '-' . $versao, static fn (): array => self::calcular($pasta, $hoje), $forcar, 'prazos-' . $chave);
         $d['calculado'] ??= (new DateTimeImmutable('now', $fuso))->format('d/m/Y H:i');
         return $d;
@@ -97,7 +97,7 @@ final class Prazos
         unset($l);
 
         $itens = [];
-        foreach (Contratacoes::agruparContratos($linhas, $hoje) as $g) {
+        foreach (Contratacoes::agruparPorFornecedor($linhas, $hoje) as $g) {   // A9: a ata de vários fornecedores, um por fornecedor
             $g['continuado'] = self::servicoContinuado($g['objeto'] ?? null);
             $g['obra'] = Empresas::categoriaObjeto($g['objeto'] ?? null) === 'obras';
             $g['inconsistencia'] = self::inconsistenciaDatas($g);

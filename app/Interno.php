@@ -157,6 +157,7 @@ final class Interno
 
         $vistos = [];
         $saida = [];
+        $candidatos = [];
         foreach ($linhas as $l) {
             // Compromisso da SECTI é aquele em que a SECTI ou uma vinculada é
             // PARTE. Matéria que só cita uma vinculada no texto trazia contrato
@@ -179,17 +180,57 @@ final class Interno
                     continue;
                 }
             }
-            $chave = $l['processo'] ? 'p:' . strtoupper(preg_replace('/\W/', '', $l['processo'])) : 'i:' . $l['id'];
-            if (isset($vistos[$chave])) {
+            $candidatos[] = $l;
+        }
+        // O último instrumento de cada processo. A9 (17/12/2026): no processo com 2+ fornecedores (ata de registro de preço), o último
+        // de cada fornecedor; o instrumento sem fornecedor identificado vale para os que ainda não têm um mais novo. Só os processos
+        // com algum prazo na janela consultam o fornecedor.
+        $chaveDe = static fn (array $l): string => $l['processo'] ? 'p:' . strtoupper(preg_replace('/\W/', '', $l['processo'])) : 'i:' . $l['id'];
+        $naJanela = [];
+        foreach ($candidatos as $l) {
+            if ($l['processo'] && $l['fim'] >= $desde && $l['fim'] <= $ate) { $naJanela[$chaveDe($l)] = true; }
+        }
+        $forn = self::fornecedores(array_values(array_unique(array_map(static fn ($l) => $l['ato_id'],
+            array_filter($candidatos, static fn ($l) => isset($naJanela[$chaveDe($l)]))))));
+        $raizes = [];
+        foreach ($candidatos as $l) {
+            if (isset($forn[$l['ato_id'] . '|' . $l['ordem']])) { $raizes[$chaveDe($l)][$forn[$l['ato_id'] . '|' . $l['ordem']]] = true; }
+        }
+        foreach ($candidatos as $l) {
+            $chave = $chaveDe($l);
+            if (count($raizes[$chave] ?? []) < 2) {
+                $abertos = isset($vistos[$chave]) ? [] : [''];
+            } else {
+                $r = $forn[$l['ato_id'] . '|' . $l['ordem']] ?? null;
+                $abertos = array_filter($r !== null ? [$r] : array_keys($raizes[$chave]), static fn ($x) => !isset($vistos[$chave . '#' . $x]));
+            }
+            if (!$abertos) {
                 continue;
             }
-            $vistos[$chave] = true;
+            foreach ($abertos as $x) { $vistos[$x === '' ? $chave : $chave . '#' . $x] = true; }
             if ($l['fim'] >= $desde && $l['fim'] <= $ate) {
                 $saida[] = $l;
             }
         }
         usort($saida, static fn ($x, $y) => [$x['fim'], $x['id']] <=> [$y['fim'], $y['id']]);
         return $saida;
+    }
+
+    /**
+     * Fornecedor de cada instrumento dos atos: ato_id|ordem => raiz do CNPJ. A mesma consulta de Contratacoes::fornecedoresDosInstrumentos,
+     * repetida aqui porque Interno::prazos roda também onde Contratacoes ainda não foi carregado (aquecimento dos Ofícios).
+     */
+    private static function fornecedores(array $atos): array
+    {
+        $forn = [];
+        foreach (array_chunk($atos, 500) as $parte) {
+            foreach (Banco::todos('SELECT e.ato_id, e.ordem, LEFT(COALESCE(e.cnpj, r.cnpj), 8) AS raiz FROM contratacao_empresa e'
+                . ' LEFT JOIN empresa_cnpj_razao r ON r.nome_normalizado = e.nome_normalizado AND e.cnpj IS NULL'
+                . " WHERE e.fonte = 'instrumento' AND e.ato_id IN (" . implode(',', array_fill(0, count($parte), '?')) . ')', $parte) as $e) {
+                if ($e['raiz'] !== null) { $forn[$e['ato_id'] . '|' . $e['ordem']] = (string) $e['raiz']; }
+            }
+        }
+        return $forn;
     }
 
     /**

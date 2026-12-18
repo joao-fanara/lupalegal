@@ -144,9 +144,42 @@ final class Contratacoes
                 'entidade'=>$ultimo['entidade_sistema'],'ultimo'=>$ultimo,'vigencia'=>$vigencia,'fim'=>$fim,
                 'objeto'=>$objeto,'partes'=>$partes,'dias'=>$dias,'situacao'=>$situacao,'historico'=>$historico];
         }
+        usort($saida, [self::class,'ordemContratos']);
+        return $saida;
+    }
+
+    /** A ordem da lista de contratos: situação, fim, número e o último ato. */
+    private static function ordemContratos(array $x, array $y): int
+    {
         $ordem = ['futuro'=>0,'sem_prazo'=>1,'vencido'=>2,'rescindido'=>3];
-        usort($saida, static fn($x,$y) => [$ordem[$x['situacao']],$x['fim'] ?? '9999', $x['numero'], $x['ultimo']['ato_id']]
-            <=> [$ordem[$y['situacao']],$y['fim'] ?? '9999', $y['numero'], $y['ultimo']['ato_id']]);
+        return [$ordem[$x['situacao']],$x['fim'] ?? '9999', $x['numero'], $x['ultimo']['ato_id']]
+            <=> [$ordem[$y['situacao']],$y['fim'] ?? '9999', $y['numero'], $y['ultimo']['ato_id']];
+    }
+
+    /**
+     * `agruparContratos` separando a ata de vários fornecedores (A9, 17/12/2026): a chave com 2+ raízes de CNPJ vira um contrato
+     * por raiz (chave 'base#raiz', como no painel), e o instrumento sem fornecedor identificado entra em todos. Com 0 ou 1
+     * fornecedor, o mesmo de `agruparContratos`. Lê os fornecedores no banco (`fornecedoresDosInstrumentos`).
+     */
+    public static function agruparPorFornecedor(array $linhas, DateTimeImmutable $hoje): array
+    {
+        $forn = self::fornecedoresDosInstrumentos(array_values(array_unique(array_column($linhas,'ato_id'))));
+        $porBase = [];
+        foreach ($linhas as $l) { $porBase[self::chaveGrupo($l)][$forn[$l['ato_id'] . '|' . $l['ordem']] ?? ''][] = $l; }
+        $simples = [];
+        $saida = [];
+        foreach ($porBase as $base => $raizes) {
+            $anonimo = $raizes[''] ?? [];
+            unset($raizes['']);
+            if (count($raizes) < 2) { array_push($simples, ...$anonimo, ...array_merge([], ...array_values($raizes))); continue; }
+            foreach ($raizes as $raiz => $ls) {
+                $g = self::agruparContratos(array_merge($ls, $anonimo), $hoje)[0];
+                $g['chave'] = Empresas::chaveContratoPainel((string)$base, (string)$raiz);
+                $saida[] = $g;
+            }
+        }
+        $saida = array_merge(self::agruparContratos($simples, $hoje), $saida);
+        usort($saida, [self::class,'ordemContratos']);
         return $saida;
     }
 
@@ -168,7 +201,7 @@ final class Contratacoes
      *
      * @return array<string,string> ato_id|ordem => raiz (só os identificados)
      */
-    private static function fornecedoresDosInstrumentos(array $atos): array
+    public static function fornecedoresDosInstrumentos(array $atos): array
     {
         $forn = [];
         foreach (array_chunk($atos, 500) as $parte) {
