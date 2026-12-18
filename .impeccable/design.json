@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T00:00:00-03:00",
+  "title": "Design System: LupaLegal.rio e Portal de Normas do DOERJ",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "sombra-portal",
+        "value": "0 1px 2px rgba(25,40,68,.05), 0 8px 24px rgba(25,40,68,.06)",
+        "purpose": "Cartões e blocos do portal."
+      },
+      {
+        "name": "sombra-vidro",
+        "value": "0 5px 16px rgb(1 10 15 / .13)",
+        "purpose": "Painéis de vidro do painel escuro."
+      },
+      {
+        "name": "sombra-campo",
+        "value": "inset 0 2px 4px rgb(0 0 0 / .25)",
+        "purpose": "Campos no painel escuro."
+      }
+    ],
+    "motion": [
+      {
+        "name": "movimento",
+        "value": "150ms cubic-bezier(.23, 1, .32, 1)",
+        "purpose": "Transição de fundo e sombra nos controles do painel."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "portal-estreito",
+        "value": "52rem"
+      },
+      {
+        "name": "painel-duas-colunas",
+        "value": "760px"
+      },
+      {
+        "name": "painel-tres-colunas",
+        "value": "1200px"
+      },
+      {
+        "name": "painel-menu-compacto",
+        "value": "1480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão do portal",
+      "kind": "button",
+      "refersTo": "portal-botao",
+      "description": "Ação principal no Portal de Normas.",
+      "html": "<button class=\"ds-portal-botao\">Buscar</button>",
+      "css": ".ds-portal-botao { font: inherit; font-family: 'Nunito Sans', system-ui, sans-serif; font-weight: 600; padding: .6rem 1.1rem; border: 1px solid transparent; border-radius: 10px; background: #00508c; color: #fff; cursor: pointer; transition: background-color .15s ease, transform .1s ease; } .ds-portal-botao:hover { background: #24365c; } .ds-portal-botao:active { transform: translateY(1px); } .ds-portal-botao:focus-visible { outline: 2px solid #472774; outline-offset: 3px; }"
+    },
+    {
+      "name": "Campo do portal",
+      "kind": "input",
+      "refersTo": "portal-campo",
+      "description": "Campo com rótulo visível acima.",
+      "html": "<label class=\"ds-portal-campo\"><span>Número do ato</span><input type=\"text\"></label>",
+      "css": ".ds-portal-campo { display: flex; flex-direction: column; gap: .25rem; font-family: 'Nunito Sans', system-ui, sans-serif; } .ds-portal-campo span { font-size: .875rem; font-weight: 700; color: #4b5563; } .ds-portal-campo input { min-height: 2.75rem; font: inherit; font-size: .875rem; padding: .55rem .75rem; border: 1px solid #d2dae7; border-radius: 10px; background: #fff; color: #192844; transition: border-color .15s ease; } .ds-portal-campo input:hover { border-color: #6b7a99; } .ds-portal-campo input:focus-visible { outline: 2px solid #472774; outline-offset: 3px; }"
+    },
+    {
+      "name": "Selo",
+      "kind": "chip",
+      "refersTo": "portal-selo",
+      "description": "Etiqueta em pílula para situação de ato ou fonte.",
+      "html": "<a class=\"ds-selo\" href=\"#\">Revogado</a>",
+      "css": ".ds-selo { display: inline-block; padding: .12rem .55rem; border: 1px solid #d2dae7; border-radius: 999px; font-family: 'Nunito Sans', system-ui, sans-serif; font-size: .75rem; font-weight: 600; color: #4b5563; background: #f6f8fc; text-decoration: none; } .ds-selo:hover { border-color: #00508c; color: #00508c; } .ds-selo:focus-visible { outline: 2px solid #472774; outline-offset: 3px; }"
+    },
+    {
+      "name": "Botão do painel",
+      "kind": "button",
+      "refersTo": "painel-botao",
+      "description": "Ação no painel escuro, em pílula de vidro.",
+      "html": "<button class=\"ds-painel-botao\">Abrir ficha</button>",
+      "css": ".ds-painel-botao { padding: .55rem 1.1rem; font-family: 'Nunito Sans', system-ui, sans-serif; font-weight: 700; color: #ecf4f6; background: #1c4145; border: 1px solid rgb(255 255 255 / .18); border-top-color: rgb(255 255 255 / .28); border-radius: 9999px; cursor: pointer; transition: background 150ms cubic-bezier(.23, 1, .32, 1); } .ds-painel-botao:hover { background: #275259; color: #fff; } .ds-painel-botao:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Painel de vidro",
+      "kind": "card",
+      "refersTo": "painel-cartao",
+      "description": "Contêiner de trabalho do painel escuro.",
+      "html": "<section class=\"ds-painel\"><h2>Fila de conferência</h2><p>Indícios para verificação, não prova de irregularidade.</p></section>",
+      "css": ".ds-painel { padding: 1.1rem 1.1rem 1rem; font-family: 'Nunito Sans', system-ui, sans-serif; color: #ecf4f6; background: rgb(21 39 51 / .95); border: 1px solid #304650; border-top-color: #3a505a; border-radius: .75rem; box-shadow: 0 5px 16px rgb(1 10 15 / .13); } .ds-painel h2 { margin: 0 0 .6rem; font-size: 1.2rem; letter-spacing: -.018em; } .ds-painel p { margin: 0; color: #abc0c8; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Sala de triagem",
+    "overview": "Dois produtos, uma sala. O Portal de Normas é a porta da frente, claro e institucional; o painel LupaLegal.rio é a sala de trabalho atrás dela, em vidro escuro, onde o servidor de controle separa o que merece apuração do que não se sustenta.",
+    "keyCharacteristics": [
+      "Dois mundos irmãos: portal claro e painel escuro com tema claro opcional.",
+      "Uma fonte só, Nunito Sans de 400 a 800.",
+      "Tokens Astryx por baixo; cores e marca próprias por cima.",
+      "Contraste de cada par medido por tools/contraste.py.",
+      "Tudo legível sem JavaScript e sem CSS."
+    ],
+    "rules": [
+      {
+        "name": "The Severity-Only Color Rule",
+        "body": "Vermelho, âmbar e lilás só marcam severidade de indício.",
+        "section": "colors"
+      },
+      {
+        "name": "The Government Palette Rule",
+        "body": "As cores do portal vêm do tema público do rj.gov.br e não mudam sem nova leitura da fonte.",
+        "section": "colors"
+      },
+      {
+        "name": "The Measured Pair Rule",
+        "body": "Par de cor novo só entra depois de medido por tools/contraste.py (WCAG AA).",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Uma família só. Hierarquia vem de peso e tamanho.",
+        "section": "typography"
+      },
+      {
+        "name": "The Breathing Room Rule",
+        "body": "Nenhuma massa de conteúdo sem limite visível. Blocos diferentes ficam separados por pelo menos --spacing-6 (1.5rem) ou por título e filete; itens de uma mesma lista, por pelo menos --spacing-3 (.75rem). Texto corrido não passa de 75ch, com entrelinha de 1.55 ou mais.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Subject Rule",
+        "body": "Um assunto por bloco. Se um painel precisa de dois títulos internos, ele vira dois painéis ou ganha details/summary.",
+        "section": "layout"
+      },
+      {
+        "name": "The Opaque Fallback Rule",
+        "body": "Todo vidro tem uma cor opaca de reserva para impressão e navegador sem filtro.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usar --spacing-* e --radius-* da base Astryx em CSS novo.",
+      "Do medir todo par de cor novo com tools/contraste.py.",
+      "Do fazer menus, filtros e listas expansíveis com details/summary.",
+      "Do dar a todo vidro uma cor opaca para impressão.",
+      "Do respeitar prefers-reduced-motion em toda animação.",
+      "Do separar blocos com espaço, título ou filete, e limitar texto corrido a 75ch."
+    ],
+    "donts": [
+      "Don't trocar a fonte, as cores do portal ou a marca sem decisão do mantenedor.",
+      "Don't usar vermelho, âmbar ou lilás fora da escala de severidade.",
+      "Don't esconder conteúdo atrás de JavaScript ou de opacidade zero sem classe ligada pelo próprio script.",
+      "Don't criar modo escuro no portal.",
+      "Don't pôr nome de pessoa, CPF ou caso real em exemplo, captura ou componente de demonstração.",
+      "Don't empilhar tabelas, listas e parágrafos sem respiro entre eles; densidade sem separação é defeito de legibilidade."
+    ]
+  }
+}
