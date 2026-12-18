@@ -214,6 +214,7 @@ Coluna de leitura com menu lateral no portal; no painel, cabeçalho em três fai
 
 ### Named Rules
 **The Breathing Room Rule.** Nenhuma massa de conteúdo sem limite visível. Blocos diferentes ficam separados por pelo menos `--spacing-6` (1.5rem) ou por título e filete; itens de uma mesma lista, por pelo menos `--spacing-3` (.75rem). Texto corrido não passa de 75ch, com entrelinha de 1.55 ou mais.
+**The Measure Rule.** Toda linha de texto, inclusive item de lista, linha de metadados e sequência de fatores, fica entre 45 e 75 caracteres (de 8 a 12 palavras). Lista não é exceção: sequência de itens emendados por " · " vira lista com um item por linha. O olho que volta ao início da linha seguinte não pode se perder.
 **The One Subject Rule.** Um assunto por bloco. Se um painel precisa de dois títulos internos, ele vira dois painéis ou ganha `details`/`summary`.
 
 ## Elevation & Depth

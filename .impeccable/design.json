@@ -133,6 +133,11 @@
         "name": "The Opaque Fallback Rule",
         "body": "Todo vidro tem uma cor opaca de reserva para impressão e navegador sem filtro.",
         "section": "elevation"
+      },
+      {
+        "name": "The Measure Rule",
+        "body": "Toda linha de texto, inclusive item de lista, linha de metadados e sequência de fatores, fica entre 45 e 75 caracteres (de 8 a 12 palavras). Lista não é exceção: sequência de itens emendados por \" · \" vira lista com um item por linha.",
+        "section": "layout"
       }
     ],
     "dos": [
