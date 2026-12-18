@@ -264,7 +264,7 @@ foreach (['desc', 'asc'] as $dir) {
 $alem = Acervo::buscar(['q' => 'decreto'], Acervo::MAX_PAGINAS + 1);   // 17/12/2026: o robô pedia a página 44 mil e enchia o disco temporário do MySQL
 checa('busca: depois da página MAX_PAGINAS, lista vazia sem consultar a página, e o total continua', [count($alem['itens']), $alem['total'] > 0], [0, true]);
 
-// RNF-14 (17/12/2026): cada ordem roda sobre o seu índice (074, 075), com a data e o id na mesma direção; página 2 não repete a 1.
+// RNF-14 (17/12/2026): cada ordem roda sobre o seu índice (074, 076), com a data e o id na mesma direção; página 2 não repete a 1.
 foreach (array_keys(Acervo::ORDENS) as $ordem) {
     foreach (['desc', 'asc'] as $dir) {
         $p1 = array_column(Acervo::buscar(['ordem' => $ordem, 'dir' => $dir], 1)['itens'], 'id');
