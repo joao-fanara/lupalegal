@@ -4825,6 +4825,18 @@ final class Empresas
         return [$de, $ate];
     }
 
+    /** Mandato de quem foi eleito em $eleicao para o $cargo (maiúsculas, sem acento): [primeiro dia, último dia], ou null se o cargo não é tratado.
+     *  Governador e vice: mandatoGovernador; deputado estadual e federal: 1º/fev do ano seguinte a 31/jan do 5º; senador: até 31/jan do 9º. Puro. */
+    public static function mandatoEleito(string $cargo, int $eleicao): ?array
+    {
+        return match (strtoupper(trim(self::semAcento($cargo)))) {
+            'GOVERNADOR', 'VICE-GOVERNADOR' => self::mandatoGovernador($eleicao),
+            'DEPUTADO ESTADUAL', 'DEPUTADO FEDERAL' => [($eleicao + 1) . '-02-01', ($eleicao + 5) . '-01-31'],
+            'SENADOR' => [($eleicao + 1) . '-02-01', ($eleicao + 9) . '-01-31'],
+            default => null,
+        };
+    }
+
     /**
      * Doações eleitorais do TSE ligadas à raiz (empresa_doacao, migração 051; tools/tse_doacoes.py). FORA do score. Tabela ausente: [].
      * $restrito = false (ficha pública): só ['publico' => frases únicas] ("Doação eleitoral de sócio detectada (2022)"); nome, CPF,

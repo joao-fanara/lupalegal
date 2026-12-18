@@ -1,5 +1,48 @@
 # Registro de mudanças
 
+## Proposta T26: benefício fiscal a empresa que doou a eleito — 18/12/2026
+
+**Só documentação e medição, nada publicado.** Lacuna: benefício (SEFAZ, CPPDE), sócios (Receita) e doações (TSE) já estão
+nas bases, mas nenhuma regra os junta quando a empresa não tem contrato, porque os indícios de doação só valem para contratadas. Tipologia T26 no catálogo (`situacao: lacuna`, sem fator);
+desenho fixado antes de rodar e resultado em `docs/fluxos/18-medicoes.md`: 11 raízes; as duas com renúncia declarada
+têm o mesmo sócio (R$ 52,2 mi somados).
+**Conferido na fonte (18/12/2026), nas 11 raízes:** TSE (doações e eleitos), CPPDE (planilha da CODIN), SEFAZ (consulta pública,
+16 de 16 registros) e entrada de sócio (BrasilAPI); tudo bate. **Pendente:** decisão do usuário sobre cartão na ficha e filtro em
+`/painel/beneficios`.
+`docs/indicios/validar.py` aceita a T26; continua acusando a T25, incompleta desde antes (sem `situacao` e `referencias`).
+
+**Implementada localmente em 18/12/2026, não publicada, fora do score** (decisão do usuário: cartão e filtro; o aviso de sobrenome A1 ficou
+de fora). `Empresas::mandatoEleito` (governador e vice pelo `mandatoGovernador`, deputado 1º/fev a 31/jan do 5º ano, senador até o 9º);
+`CaminhosBeneficios::referenciaBeneficio`, `avaliarDoacao` e `porqueDoacao` (puras) e o cartão `BEN-DOA-01` (trilha restrita) na ficha, antes de
+`BEN-FON-01`; `CaminhosBeneficios::raizesComDoacao` alimenta o filtro `doacao=1` de `/painel/beneficios` (`BeneficiosFiscais::recorteDoacao`),
+com a caixa de seleção rotulada, o filtro preservado nas abas e na paginação e o aviso de que o recorte não é conduta. Regras `BEN-11` e `BEN-12`
+em `docs/fluxos/regras.json`; RF-CAM-9 e RF-CAM-10; manual 1.75. Provas: `tests/provar_caminhos.php` (casos fictícios de gatilho, não gatilho,
+C1, mesmo doador, texto sem nome e vocabulário proibido) e `tests/provar_painel_http.php` (ficha e filtro nas duas abas, 403 sem sessão).
+Números esperados na base real, a conferir após a publicação: 11 raízes no universo de 1.707.
+
+## Busca de benefícios fiscais aceita CNPJ com pontuação — 18/12/2026
+
+**Publicado em produção em 18/12/2026.** Em `/painel/beneficios`, colar o CNPJ no formato usual (pontos, barra
+e hífen) devolvia zero nas duas abas: o termo ia literal para o `LIKE` da coluna `cnpj`, que guarda o número sem
+pontuação. `BeneficiosFiscais::condicoes()` passou a normalizar só o valor comparado com essa coluna, mantendo letras e
+números (para não quebrar CNPJ alfanumérico); os outros campos (nome, processo, norma, resultado etc.) continuam com o
+termo original. Nenhum fator, peso, limiar, fonte ou regra de casamento mudou.
+
+**Provas.** `tests/provar_painel_http.php` ganhou a checagem "benefícios: a busca por CNPJ com pontuação encontra a
+empresa nas duas bases", que falhou antes da correção e passou depois; a suíte HTTP do painel passou inteira (348
+checagens, exit 0) e os 14 testes de `tests.test_beneficios_fiscais` + `tests.test_doerj_beneficios` passaram. Manual
+1.74 e fluxo 19 atualizados; HTML do manual regenerado. Suíte Python inteira: 667 testes, 3 ignorados, OK.
+
+**Produção.** Arquivos enviados por SFTP após conferir os SHA-256; backup prévio em
+`~/doerj-var/backups/busca-cnpj-20261218-1704.tgz` (4 arquivos). Foram ao ar `app/BeneficiosFiscais.php`, a página de
+auditoria do fluxo 19 e seu hash em `autenticacao.json`. A página do manual em produção estava na 1.66; como o HTML local
+(1.74) inclui outras mudanças ainda não publicadas, recebeu só os trechos desta correção e passou a 1.67.
+
+**Conferido no ar.** `php -l`; hashes iguais aos locais; a consulta de `BeneficiosFiscais::listar` com e sem pontuação
+deu os mesmos totais nas duas bases (SEFAZ 2, CPPDE 1). Com acesso temporário, revogado em seguida, as duas abas de
+`/painel/beneficios` com o CNPJ formatado responderam 200 com os registros; `/painel/manual` mostrou a versão 1.67 e a
+frase nova.
+
 ## Mapa: etiquetas de fora do RJ viram link — 18/12/2026, 09:10
 
 **Publicado** (66cadda). As etiquetas "Sede em UF" e "Sede sem município identificado" das camadas de sedes, fracionamento

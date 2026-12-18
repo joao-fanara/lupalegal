@@ -1658,7 +1658,7 @@
   "ancora": "if ($i['tipo'] === 'socio_entrada' && $d >= 0 && $d <= 180) {",
   "regra": "Sócio entrou até 180 dias antes do 1º contrato; abertura ou situação Ativa até 365 dias antes; entrada ou saída de sócio até 180 dias depois do início de uma sanção. Ente público: nenhuma.",
   "efeito": "Fora do score; 'coincidência, a verificar'.",
-  "linha": 5022
+  "linha": 5034
  },
  {
   "id": "FIC-17",
@@ -1669,7 +1669,7 @@
   "ancora": "$de = ($l['ano'] + 1) . '-02-01';",
   "regra": "Deputado estadual ou federal (4 anos) ou senador (8) eleito que já era sócio, e contrato iniciado de 1º/fev do ano seguinte até 31/jan do fim do mandato. Ente público e consórcio: sem indício.",
   "efeito": "Fora do score.",
-  "linha": 4867
+  "linha": 4879
  },
  {
   "id": "FIC-18",
@@ -1680,7 +1680,7 @@
   "ancora": "if (count($pessoas) < 2) { continue; }",
   "regra": "2 ou mais sócios distintos (nome + CPF mascarado), que já eram sócios, doando ao mesmo candidato na mesma eleição.",
   "efeito": "Mesmo sobrenome: avisa 'pode ser família'.",
-  "linha": 4891
+  "linha": 4903
  },
  {
   "id": "FIC-19",
@@ -1691,7 +1691,7 @@
   "ancora": "$primeiro = !array_filter($cts, static fn($o) => $o[1]['entidade'] === $c['entidade'] && $o[0] < $dataDoacao);",
   "regra": "Doação da empresa ou de sócio a candidato ELEITO + contrato iniciado no mandato (governador e vice: qualquer órgão; parlamentar: só a pasta que chefiou) que seja o primeiro com o órgão depois da doação OU direta/emergencial no SIGA.",
   "efeito": "Fora do score.",
-  "linha": 4979
+  "linha": 4991
  },
  {
   "id": "FIC-20",
@@ -1713,7 +1713,7 @@
   "ancora": "$dataDoacao = $g['data'] ?? ($g['ano'] . '-10-01');",
   "regra": "Sem data na prestação de contas, vale 1º de outubro do ano da eleição.",
   "efeito": "",
-  "linha": 4974
+  "linha": 4986
  },
  {
   "id": "FIC-22",
@@ -2725,7 +2725,7 @@
   "ancora": "return $f['base'] === 'cppde' ? self::listarCppde($f) : self::listarSefaz($f);",
   "regra": "A aba escolhe a base (SEFAZ-RJ ou CODIN/CPPDE); a busca filtra empresa, CNPJ, processo, norma e resultado; a rota exige a sessão do painel.",
   "efeito": "Sem sessão, 403; a base é só leitura e não altera score, pesos ou limiares.",
-  "linha": 171
+  "linha": 172
  },
  {
   "id": "BEN-02",
@@ -2802,7 +2802,7 @@
   "ancora": "$saida[] = self::cartao('BEN-CON-01', $que, $links);",
   "regra": "Os cartões nascem de regras determinísticas: contrato ou licitação no período da SEFAZ, sanção no período, outra raiz com benefício na base de vínculos, evento societário próximo, município da CPPDE diferente da matriz, valores declarados e presença nas duas fontes.",
   "efeito": "Sem data de vigência na fonte, o cartão não inventa intervalo; cada cartão traz o que conferir, o que não prova, fonte e links.",
-  "linha": 207
+  "linha": 221
  },
  {
   "id": "BEN-09",
@@ -2824,7 +2824,29 @@
   "ancora": "INSERT INTO caminho_feedback",
   "regra": "O retorno é uma escolha fechada (ajudou, não se aplica, já sabia), com sessão e CSRF, sem texto livre; fica em caminho_feedback e é lido na área interna.",
   "efeito": "A chave única evita contar o mesmo retorno do mesmo acesso duas vezes; o retorno orienta a revisão do método e não decide caso.",
-  "linha": 383
+  "linha": 402
+ },
+ {
+  "id": "BEN-11",
+  "area": "beneficios",
+  "titulo": "Cartão de doação a eleito antes do benefício (T26)",
+  "arquivo": "app/CaminhosBeneficios.php",
+  "simbolo": "avaliarDoacao",
+  "ancora": "Empresas::mandatoEleito((string) ($d['candidato_cargo'] ?? ''), $ano)",
+  "regra": "Doação da empresa, de sócio que já era sócio ou do eleito sócio a candidato eleito, de data até R (a mais antiga entre o início na SEFAZ e o protocolo deferido na CPPDE) e com R dentro do mandato, gera o cartão BEN-DOA-01; data de doação ausente vale 1º/out do ano da eleição.",
+  "efeito": "Só orienta a conferência (uso restrito, sem nome nem CPF no texto); fora do score, dos pesos e dos limiares.",
+  "linha": 753
+ },
+ {
+  "id": "BEN-12",
+  "area": "beneficios",
+  "titulo": "Filtro de doação a eleito em /painel/beneficios",
+  "arquivo": "app/BeneficiosFiscais.php",
+  "simbolo": "recorteDoacao",
+  "ancora": "CaminhosBeneficios::raizesComDoacao()",
+  "regra": "Com doacao=1, as duas abas só listam as raízes com benefício presente que disparam a regra do cartão BEN-DOA-01, calculadas uma vez por requisição.",
+  "efeito": "O filtro segue nas abas e na paginação e a contagem diz que o recorte está ligado; aponta onde conferir, não conduta.",
+  "linha": 181
  },
  {
   "id": "INX-01",

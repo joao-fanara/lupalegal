@@ -18,8 +18,8 @@ $rotulos = [
     'cppde' => 'Pedidos e decisões de incentivo (CODIN/CPPDE)',
 ];
 $baseUrl = '/painel/beneficios';
-$url = static function (string $b, string $q = '') use ($baseUrl): string {
-    $consulta = array_filter(['base' => $b, 'q' => $q], static fn (string $v): bool => $v !== '');
+$url = static function (string $b, string $q = '', string $doacao = '') use ($baseUrl): string {
+    $consulta = array_filter(['base' => $b, 'q' => $q, 'doacao' => $doacao], static fn (string $v): bool => $v !== '');
     return $baseUrl . ($consulta ? '?' . http_build_query($consulta) : '');
 };
 $data = static fn (?string $v): string => $v ? date('d/m/Y', (int) strtotime($v)) : '—';
@@ -35,17 +35,22 @@ não traz CNPJ, então cada linha dela mostra como foi ligada à raiz do CNPJ.</
   <h2 id="b-base">Escolha a base</h2>
   <nav class="abas" aria-label="Bases de benefícios">
 <?php foreach ($rotulos as $k => $r): ?>
-    <a href="<?= e($url($k, $f['q'])) ?>"<?= $base === $k ? ' aria-current="page"' : '' ?>><?= e($r) ?> (<?= number_format($totais[$k] ?? 0, 0, ',', '.') ?>)</a>
+    <a href="<?= e($url($k, $f['q'], $f['doacao'])) ?>"<?= $base === $k ? ' aria-current="page"' : '' ?>><?= e($r) ?> (<?= number_format($totais[$k] ?? 0, 0, ',', '.') ?>)</a>
 <?php endforeach; ?>
   </nav>
   <form class="filtros" action="<?= e($baseUrl) ?>" method="get">
     <input type="hidden" name="base" value="<?= e($base) ?>">
     <label for="b-q">Buscar por empresa, CNPJ, norma ou processo</label>
     <input id="b-q" name="q" type="search" value="<?= e($f['q']) ?>" maxlength="200" placeholder="Ex.: empresa, CNPJ, lei ou SEI">
+    <p><input id="b-doacao" name="doacao" type="checkbox" value="1"<?= $f['doacao'] === '1' ? ' checked' : '' ?>>
+    <label for="b-doacao">Só empresas com doação a eleito antes do benefício (dado restrito)</label></p>
     <button type="submit" class="botao">Buscar</button>
-    <?php if ($f['q'] !== ''): ?><a class="botao" href="<?= e($url($base)) ?>">Limpar</a><?php endif; ?>
+    <?php if ($f['q'] !== '' || $f['doacao'] === '1'): ?><a class="botao" href="<?= e($url($base)) ?>">Limpar</a><?php endif; ?>
   </form>
-  <p class="apoio"><?= e($rotulos[$base]) ?>: <?= number_format($d['total'], 0, ',', '.') ?> <?= $d['total'] === 1 ? 'registro' : 'registros' ?><?= $f['q'] !== '' ? ' encontrados para “' . e($f['q']) . '”' : '' ?>.</p>
+  <p class="apoio"><?= e($rotulos[$base]) ?>: <?= number_format($d['total'], 0, ',', '.') ?> <?= $d['total'] === 1 ? 'registro' : 'registros' ?><?= $f['q'] !== '' ? ' encontrados para “' . e($f['q']) . '”' : '' ?><?= $f['doacao'] === '1' ? ', com o recorte de doação a eleito antes do benefício ligado' : '' ?>.</p>
+<?php if ($f['doacao'] === '1'): ?>
+  <p class="apoio" role="note">Recorte de uso restrito: aponta onde conferir a ordem das datas entre a doação eleitoral e o benefício, não conduta de ninguém. Veja o caminho BEN-DOA-01 em <a href="/painel/caminhos#BEN-DOA-01">Caminhos de verificação</a>.</p>
+<?php endif; ?>
 </section>
 
 <?php $caminhosBase = CaminhosBeneficios::paraBase(); ?>

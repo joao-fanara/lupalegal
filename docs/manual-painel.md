@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.73**, de 18/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.75**, de 18/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -271,7 +271,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Mapa | `/painel/mapa` | Onde ficam as sedes das empresas com indício, por município. A Visão geral permite abrir a lista municipal diretamente |
 | Fornecedores sancionados | `/painel/sancionados` | Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado depois da sanção (Capítulo 24); desde 18/12/2026, também o CADIM da ALERJ, só pessoa jurídica (seção 24.1) |
 | Emendas parlamentares da ALERJ | `/painel/emendas` | Quais entidades privadas (associações e fundações) são beneficiárias de emendas impositivas da ALERJ, com o deputado autor, o órgão que executa, o valor e o pago da emenda, e se a mesma entidade tem contrato no SIGA ou sanção registrada. Leitura de contexto, fora do score; sem sessão, não abre (Capítulo 33) |
-| Benefícios fiscais e incentivos | `/painel/beneficios` | Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. Sem sessão, não abre (Capítulo 28) |
+| Benefícios fiscais e incentivos | `/painel/beneficios` | Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. A busca por CNPJ aceita o número com ou sem pontos, barra e hífen. A caixa **Só empresas com doação a eleito antes do benefício (dado restrito)** reduz as duas abas às empresas em que o cartão do Capítulo 31 (trilha de doação a eleito) aparece, e o recorte aponta onde conferir, não conduta. Sem sessão, não abre (Capítulo 28) |
 | Caminhos de verificação | `/painel/caminhos` | Biblioteca de trilhas para conferir benefícios fiscais e incentivos, com listas expansíveis nas fichas, roteiro copiável e retorno estruturado. Abre pelas listas e pela base de benefícios; não está no menu. Sem sessão, não abre (Capítulo 29) |
 | Tomada de contas | `/painel/tomada-de-contas` | O que o Diário publicou sobre tomadas de contas (instauração, especial, comissão, revogação, avisos), com classificação automática, trecho da menção e link para a publicação |
 | Alertas de contratação | `/painel/inexigibilidade-em-serie` | Listas de contexto, fora do score: quais empresas várias unidades contrataram por inexigibilidade em até 180 dias, somando R$ 5 milhões ou mais, e quais têm R$ 1 milhão ou mais em contratos de uma atividade que só consta entre os CNAEs secundários, além do preço por unidade (Capítulo 29) |
@@ -3397,7 +3397,7 @@ Um benefício fiscal pode ser normal e legítimo: a empresa investe, gera empreg
 
 #### Onde isto aparece no painel
 
-1. **Cruzamentos → Benefícios fiscais** (`/painel/beneficios`): a base consultável. A aba **Benefícios fiscais de ICMS (SEFAZ-RJ)** mostra a situação publicada pela SEFAZ; a aba **Pedidos e decisões de incentivo (CODIN/CPPDE)** mostra as deliberações. A busca aceita empresa, CNPJ, norma ou processo. Cada linha da CODIN informa como foi ligada à raiz do CNPJ.
+1. **Cruzamentos → Benefícios fiscais** (`/painel/beneficios`): a base consultável. A aba **Benefícios fiscais de ICMS (SEFAZ-RJ)** mostra a situação publicada pela SEFAZ; a aba **Pedidos e decisões de incentivo (CODIN/CPPDE)** mostra as deliberações. A busca aceita empresa, CNPJ, norma ou processo. O CNPJ pode ser colado com ou sem pontos, barra e hífen (corrigido em 18/12/2026). Cada linha da CODIN informa como foi ligada à raiz do CNPJ.
 2. **Ficha da empresa, etapa 03:** a seção **Benefícios fiscais e incentivos** traz duas tabelas: a situação na SEFAZ e os pedidos da CPPDE, com norma, resultado, publicação, renúncia estimada, investimento, empregos e processo. Para a SEFAZ, mostra ainda os tipos de desoneração, o início e o fim da fruição e o estabelecimento. A seção diz a data da última carga.
 3. **Ficha da empresa, grafo:** cada benefício da SEFAZ vira um nó em retângulo verde no anel externo de cima. Se a CPPDE tiver decisão deferida no mesmo processo, os valores dela aparecem no título do nó. Um pedido deferido sem benefício correspondente na SEFAZ vira um nó próprio. Pedido indeferido ou baixado em diligência fica na tabela da ficha e não vira nó de incentivo.
 4. **Ficha sem contrato:** uma empresa que só está nas bases de benefícios abre a ficha, marcada com **só nas bases de benefícios**. O cadastro e os sócios vêm da carga local da Receita, cuja lista de CNPJs já inclui as raízes de benefício (28.6); até essa carga, a ficha pode ter só a identidade, os benefícios, o grafo com os nós de benefício e os blocos vazios do restante. Contratos e sanções continuam os das contratadas.
@@ -3420,7 +3420,7 @@ Um benefício fiscal pode ser normal e legítimo: a empresa investe, gera empreg
 #### Um roteiro em cinco passos
 
 1. Abra **Cruzamentos → Benefícios fiscais** e escolha a aba da SEFAZ ou da CODIN.
-2. Busque o CNPJ, o nome ou o processo SEI.
+2. Busque o CNPJ (com ou sem pontos, barra e hífen), o nome ou o processo SEI.
 3. Abra a ficha da empresa e leia **Benefícios fiscais e incentivos**, com as datas de carga e a origem da ligação.
 4. Abra o processo no SEI e a norma; veja quem pediu, o que foi decidido e quais contrapartidas foram prometidas.
 5. Olhe o grafo e o resto da ficha, sem concluir só pelo incentivo: confira contrato, sócio, doação ou sanção separadamente.
@@ -3706,7 +3706,7 @@ Um benefício fiscal pode ser normal e legítimo: a empresa investe, gera empreg
 | Palavra | O que quer dizer |
 | --- | --- |
 | Caminho de verificação | Uma pergunta de conferência ligada a um benefício, com o que comparar, o que isso não prova, a fonte e onde continuar |
-| Biblioteca de caminhos | A página `/painel/caminhos`, que reúne as nove trilhas e explica como usá-las |
+| Biblioteca de caminhos | A página `/painel/caminhos`, que reúne as dez trilhas e explica como usá-las |
 | Trilha | Uma das perguntas catalogadas; a mesma trilha pode gerar um cartão na ficha de uma empresa ou de um contrato |
 | Por que aparece | O fato do registro que acionou o cartão, como o contrato com data compatível ou a outra raiz com benefício |
 | Pergunta | O rótulo usado nos cartões gerais da base de benefícios, que não são de uma empresa específica |
@@ -3716,13 +3716,13 @@ Um benefício fiscal pode ser normal e legítimo: a empresa investe, gera empreg
 | Onde continuar | Os links para a ficha, a fonte ou a trilha completa |
 | Deu retorno? | O formulário opcional do cartão com três respostas: Ajudou, Não se aplica ou Já sabia |
 | Retorno estruturado | A escolha fechada gravada sem texto livre; não guarda nome de pessoa nem CPF |
-| Uso restrito | Marca de uma trilha que só pode ser seguida na área interna, como a de servidores e doações |
+| Uso restrito | Marca de uma trilha que só pode ser seguida na área interna, como a de servidores e doações e a de doação a eleito antes do benefício |
 
 #### Como a biblioteca está organizada
 
 1. **Cabeçalho e aviso.** "Caminhos de verificação" informa que benefício fiscal é contexto, não conclusão, e que nada ali altera o score.
 2. **Como usar.** Três orientações: não é conclusão; a data importa; a fonte importa. Há o link **Abrir a base de benefícios fiscais**.
-3. **Biblioteca.** Nove trilhas em lista expansível, uma por pergunta: o título e a pergunta ficam visíveis e o resumo, o que conferir, o que isso não prova, as fontes e o link abrem ao clicar. Cada trilha tem o formulário **Deu retorno?**.
+3. **Biblioteca.** Dez trilhas em lista expansível, uma por pergunta: o título e a pergunta ficam visíveis e o resumo, o que conferir, o que isso não prova, as fontes e o link abrem ao clicar. Cada trilha tem o formulário **Deu retorno?**.
 4. **Lista nas fichas.** Nas fichas da empresa e do contrato e na base de benefícios, as trilhas aplicáveis aparecem em uma lista expansível; sem JavaScript, todas as linhas começam abertas.
 5. **Roteiro copiável.** A lista traz **Copiar roteiro de verificação**, com as trilhas aplicáveis em texto puro.
 6. **Retornos.** Os retornos são lidos na área interna, na página `/interno/?p=retornos-caminhos`, intitulada **Retornos dos caminhos**.
@@ -3741,6 +3741,10 @@ Um benefício fiscal pode ser normal e legítimo: a empresa investe, gera empreg
 
 *Fictício.* A Empresa Gama tem benefício, mas nenhum contrato no Diário ou no SIGA. O cartão de contrato não aparece. Isso não quer dizer que ela nunca contratou: o painel não lê contratos de municípios, da União ou do Estado fora do acervo. Próximo passo: procure outros contratos na fonte e, se houver, compare as datas com a fruição do benefício.
 
+#### Exemplo 4: doação a eleito antes do benefício
+
+*Fictício.* Um sócio da Empresa Delta, que já era sócio em 2022, doou à campanha de um candidato que se elegeu deputado federal naquele ano. Em setembro de 2024, dentro do mandato, a empresa recebeu o benefício. A ficha mostra o cartão **Doação a eleito antes do benefício**, marcado como **uso restrito**, que cita só o ano, o cargo e o tipo da ligação, sem nome nem CPF. O cartão não prova que a doação tenha relação com o benefício: a doação é permitida, o deputado em geral não concede benefício (quem decide é o Executivo, pela CPPDE e pela SEFAZ) e empresas grandes doam a muitos candidatos. Próximo passo: confirme as datas no TSE e no processo, veja o papel do eleito na concessão e abra as outras raízes que o cartão liga ao mesmo doador. Em **Benefícios fiscais e incentivos**, a caixa **Só empresas com doação a eleito antes do benefício** lista todas as empresas com esse cartão.
+
 #### Um roteiro em seis passos
 
 1. Abra a **base de benefícios fiscais** e busque a empresa, o CNPJ ou o processo.
@@ -3752,9 +3756,9 @@ Um benefício fiscal pode ser normal e legítimo: a empresa investe, gera empreg
 
 As seções a seguir explicam as trilhas, as regras, a acessibilidade, o retorno e os limites, para quem precisa conferir os números.
 
-### 31.1 A biblioteca e as nove trilhas
+### 31.1 A biblioteca e as dez trilhas
 
-A biblioteca tem nove trilhas. Seis aparecem também como cartões gerais na base de benefícios; todas podem aparecer contextualizadas na ficha da empresa quando a regra se aplica. A ficha do contrato usa a trilha de contrato.
+A biblioteca tem dez trilhas. Seis aparecem também como cartões gerais na base de benefícios; todas podem aparecer contextualizadas na ficha da empresa quando a regra se aplica. A ficha do contrato usa a trilha de contrato.
 
 | Trilha | O que compara |
 | --- | --- |
@@ -3767,6 +3771,7 @@ A biblioteca tem nove trilhas. Seis aparecem também como cartões gerais na bas
 | Renúncia e contrapartidas declaradas | Renúncia, investimento e empregos declarados na CPPDE com porte, capital social e contratos |
 | SEFAZ e CPPDE: a mesma empresa em duas fontes | Processo, norma, tipo, resultado e datas nas duas bases |
 | Dados restritos: servidores e doações | Sócios de beneficiárias com servidores e doações eleitorais, na área interna |
+| Doação a eleito antes do benefício (uso restrito) | Doações eleitorais da empresa, de sócio que já era sócio ou do eleito sócio, com a data de referência do benefício e o mandato |
 
 ### 31.2 Regras determinísticas
 
@@ -3780,6 +3785,7 @@ Os cartões não são gerados por texto livre nem por modelo de linguagem. Eles 
 - **Licitação:** publicação de licitação ligada à empresa em data dentro do período do benefício.
 - **Valores:** linha da CPPDE com renúncia, investimento ou empregos em número.
 - **Fontes:** empresa presente nas duas bases.
+- **Doação a eleito (uso restrito, fora do score; tipologia T26 do catálogo):** a data de referência R é a mais antiga entre o início de fruição na SEFAZ e o protocolo deferido na CPPDE. O cartão aparece quando a empresa, sócio que já era sócio (`era_socio` "sim") ou o eleito sócio consta em `empresa_doacao` como doador a candidato **eleito**, a doação é de data até R (sem data, vale 1º de outubro do ano da eleição; para o eleito sócio a data é ignorada) e R cai dentro do mandato: governador e vice pelo `Empresas::mandatoGovernador`, deputado estadual e federal de 1º de fevereiro do ano seguinte a 31 de janeiro do quinto ano, senador até 31 de janeiro do nono ano. Dois contextos só acrescentam frase: sócio que entrou entre 1º de outubro da eleição e R, e o mesmo doador (nome, CPF mascarado, ano e candidato) em outra raiz com benefício, listada em até cinco links. Medido em 18/12/2026 na base real: 11 raízes em 1.707 com benefício. O aviso de sobrenome igual ao do eleito não foi implementado.
 
 A SEFAZ-RJ fornece o período do benefício. A CPPDE não traz vigência; quando só há CPPDE, o cartão diz que a comparação de datas fica limitada. Quando a base não tem data de início, o cartão não inventa intervalo.
 
@@ -4141,7 +4147,7 @@ Nenhum código de terceiros foi copiado sem licença compatível (`AGENTS.md`). 
 | Incentivo fiscal | Tratamento tributário especial que pode vir com contrapartidas, como investimento e empregos; no painel, também fica fora do score | 28 |
 | Renúncia estimada | Estimativa da planilha da CODIN para o prazo indicado; não é o valor efetivamente deixado de arrecadar | 28 |
 | Caminho de verificação | Pergunta de conferência ligada a um benefício, com o que comparar, onde olhar e o que não se pode concluir; não é pontuação nem decisão | 31 |
-| Biblioteca de caminhos | Página `/painel/caminhos` com as nove trilhas de conferência; abre pelos cartões e pela base de benefícios | 31 |
+| Biblioteca de caminhos | Página `/painel/caminhos` com as dez trilhas de conferência; abre pelos cartões e pela base de benefícios | 31 |
 | Trilha | Uma das perguntas da biblioteca de caminhos, com passos, fontes e limites | 31 |
 | Retorno estruturado | Escolha fechada (ajudou, não se aplica ou já sabia) enviada em um cartão, sem texto livre; lida na área interna | 31 |
 | Aditivo | Documento que altera um contrato assinado (prazo, quantidade, condições) | 3 |

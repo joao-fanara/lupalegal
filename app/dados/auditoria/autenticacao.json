@@ -28,7 +28,7 @@
   "archify/painel-funcoes.html": "5e98626bda4383c40a71af13d969b6e9a86a73eab60581bc43487e9222acc512",
   "archify/painel-visao-geral.html": "3fb34247b017b787749bd1e4c887b03009e4d63fd38ca3e705b612471dca83ae",
   "cobertura.json": "6e779de5cb7ca8bb07eb35caad0fdd02aa7d899b1358ff16b7338ce5c9489476",
-  "desenhos.json": "1377770a375e37ba94baca57aad3e1b90eddf9c88fc084a9b43b5c593c3a1778",
+  "desenhos.json": "531de5dfae528ab52bc5971a3a402b7972d00f4de060bd8c0b7268e52bc7c582",
   "docs/01-acesso.html": "a9815ad42df7ac8b859e5045b56575edb53ff99776f0976edccad264bb152b6b",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
   "docs/03-fatores-empresa.html": "26dd53ee62d45184234c20fffcae40458733b28544351eb9024ad63794ccc8c3",
@@ -46,15 +46,15 @@
   "docs/15-busca.html": "12affdd08edcfe4469402811bb09aa1587d170b95a8a409984f558e13cf24ee9",
   "docs/16-pastas.html": "adcc572f7097c5d07c38d701293e7206030a649a18eef98fa9f575241cd2603b",
   "docs/17-coletores.html": "54383a10fb23687e9672ff1cb6e17fca87e3742e57d1fcccdc85070410683ee8",
-  "docs/18-medicoes.html": "f7490a1f0567fdb04668d8d8c869801ab24d5e672f7f800c0753519cf594fb48",
-  "docs/19-beneficios.html": "3f4599002532622bbad778577d2ee9258275ea8859670907821a21d151c6ded5",
+  "docs/18-medicoes.html": "6d1e7f5e2d62f052e791ec677f89a27e270e0930c08b9d1fc0b79bd6e15b14b6",
+  "docs/19-beneficios.html": "1894fe8917e68d2980da94a75adfba5978c8f62ccfc2933e5e4b71e95f653e3a",
   "docs/20-inexigibilidade-serie.html": "72e6a50311c8d20d652407526a7b50f525c1d1c6ebe50ee952bb511cefab63c1",
   "docs/21-leitura-de-caso.html": "51c456704bf90bef14a60c1afc19b8a2593c2482ff95cd5c1fbe75dac34644fe",
   "docs/22-boletim-siga.html": "5f99a3b19a86a6b812d933bf97f4f6df435f1f8c4eb0d4e5e4d8c427e8c7f9a8",
   "docs/23-emendas.html": "36bcd9ef08fd39d4b4b009a08d311e033bc47b7b971e221eed686e8d33c9122d",
   "docs/24-cadim.html": "5aa3e3e113e6bea137f32aaad36869579e1df873f25aa991c41d956b8b0a8451",
-  "docs/leia-me.html": "a90a71127e216be87820af353b028fbd88069d70bd306bd03b907d604657a006",
+  "docs/leia-me.html": "3afb1a06e344aed02c988480cde41fec8ef5c4b1acbafa550e2747e46f932174",
   "indice.json": "9f41b980f25a11834028daa237a10b23d0f6cf8b08d3cdd4c21614fe1d479d99",
-  "regras.json": "a7789b16ed73aa431ca039a2da7b6b5495266c16331ca8c0476e287c36d69693"
+  "regras.json": "06f28f8706fddbeecc390babc54c5cd96db76b666c38d2234c5595e793c942ad"
  }
 }

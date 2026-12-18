@@ -128,6 +128,14 @@ esse quadro sem mudar o score das contratadas. Prova: `test_exportacao_para_a_re
 em `tests/test_beneficios_fiscais.py`. A migração 064 e as duas bases foram publicadas em produção em 15/12/2026;
 a carga local da Receita que traz cadastro e sócios das novas raízes continua operacional, fora deste checkout.
 
+**AD-BEN-7. A busca por CNPJ ignora a pontuação.** `BeneficiosFiscais::condicoes()` monta as condições `LIKE` das
+duas abas da base de benefícios. Só para a coluna `cnpj`, o termo é reduzido a letras e números: o banco guarda o
+CNPJ sem pontos, barra e hífen, e a busca literal não o encontrava quando o número era colado formatado. Os demais
+campos continuam comparando o texto como digitado. A regra preserva CNPJ alfanumérico e não altera score, pesos,
+fatores, limites, fontes ou cargas. Prova: `tests/provar_painel_http.php` procura pelo CNPJ fictício formatado nas
+duas abas; manual 1.74 e fluxo 19 atualizados em 18/12/2026. Publicado em produção em 18/12/2026; a página do manual
+em produção recebeu só os trechos desta correção e passou de 1.66 para 1.67.
+
 ## Tabela em cartões no celular — 13/12/2026
 
 **AD-UI-4. Melhoria progressiva, sem trocar a tabela.** `public/assets/css/tabela-cartoes.css` traz a regra de cartão dentro de `@media (max-width: 760px)`; `public/assets/js/tabela-cartoes.js` lê o `<thead>` e copia o texto de cada coluna para `data-label` nas células, adiciona a classe `tabela-cartoes` e libera a rolagem do contêiner. O HTML continua uma tabela de verdade: o `<thead>` é recortado, não removido, e os `role` explícitos preservam a semântica quando o `display` muda. Sem JS, nada acontece e a tabela continua legível. O JS pula tabelas sem `<thead>`, as de Créditos (`.tabela-creditos-card`/`.tabela-credito-zoom`, que têm cartão próprio) e as com `rowspan`/`colspan` no corpo, para não deslocar rótulo. Os dois layouts (`app/Views/layout.php` e `app/Views/painel/_layout.php`) carregam os dois arquivos. Trava: `tests/test_tabela_cartoes.py` e verificação em navegador no celular e no desktop.

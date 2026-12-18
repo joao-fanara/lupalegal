@@ -1863,6 +1863,8 @@ try {
     $limpaBen = static function () use ($pdo): void {
         $pdo->exec("DELETE FROM beneficio_fiscal WHERE raiz = '78200001'");
         $pdo->exec("DELETE FROM beneficio_cppde WHERE raiz = '78200001'");
+        $pdo->exec("DELETE FROM beneficio_fiscal WHERE raiz = '78200002'");
+        $pdo->exec("DELETE FROM empresa_doacao WHERE raiz = '78200001'");
     };
     $limpaBen();
     $insBef = $pdo->prepare('INSERT INTO beneficio_fiscal (chave,cnpj,raiz,nome,nome_chave,inscricao_estadual,processo,legislacao,legislacoes,tipos,desoneracoes,inicio,fim,status,presente,coletado_em,atualizado_em) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)');
@@ -1899,6 +1901,11 @@ try {
         $bl['status'] === 200 && str_contains($bl['corpo'], 'BENEFICIO SINTETICO LTDA') && str_contains($bl['corpo'], 'Lei nº 9.025/2020')
         && $bc['status'] === 200 && str_contains($bc['corpo'], 'Lei nº 9.025/2020') && str_contains($bc['corpo'], 'Deferido')
         && $req('/painel/beneficios')['status'] === 403);
+    $blCnpj = $req('/painel/beneficios?base=sefaz&q=' . rawurlencode('78.200.001/0001-00'), null, $cookie);
+    $bcCnpj = $req('/painel/beneficios?base=cppde&q=' . rawurlencode('78.200.001/0001-00'), null, $cookie);
+    $checa('benefícios: a busca por CNPJ com pontuação encontra a empresa nas duas bases',
+        $blCnpj['status'] === 200 && str_contains($blCnpj['corpo'], 'BENEFICIO SINTETICO LTDA') && str_contains($blCnpj['corpo'], 'Lei nº 9.025/2020')
+        && $bcCnpj['status'] === 200 && str_contains($bcCnpj['corpo'], 'BENEFICIO SINTETICO LTDA') && str_contains($bcCnpj['corpo'], 'Indeferido'));
     $checa('caminhos: ficha com benefício mostra lista expansível, cartões de valores e fontes, roteiro e retorno',
         str_contains($bf['corpo'], 'Caminhos de verificação a partir dos benefícios') && str_contains($bf['corpo'], 'data-caminhos')
         && str_contains($bf['corpo'], 'caminho-BEN-VAL-01') && str_contains($bf['corpo'], 'caminho-BEN-FON-01')
@@ -1910,6 +1917,27 @@ try {
         str_contains($bl['corpo'], 'Caminhos de verificação a partir desta base') && str_contains($bl['corpo'], 'data-caminhos')
         && str_contains($bl['corpo'], 'caminho-BEN-CON-01') && str_contains($bl['corpo'], 'class="caminho__abertura" open')
         && str_contains($bl['corpo'], 'Ver a biblioteca de caminhos de verificação'));
+    // T26 (18/12/2026): doação a eleito antes do benefício, fora do score. Cartão na ficha e filtro em /painel/beneficios.
+    $pdo->prepare('INSERT INTO empresa_doacao (raiz,ano,tipo,origem,doador_nome,cpf_mascarado,era_socio,candidato_nome,candidato_cargo,eleito,data) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+        ->execute(['78200001', 2022, 'socio', 'direta', 'DOADOR FICTICIO', '***000001**', 'sim', 'CANDIDATO FICTICIO', 'DEPUTADO FEDERAL', 1, '2022-09-01']);
+    $insBef->execute(['b-sint-2', '78200002000100', '78200002', 'OUTRA EMPRESA SINTETICA', 'outraempresasintetica', '124', 'SEI-7/9/2026', 'Lei nº 9.025/2020', '[]', 'Isenção', '[]', '2026-01-01', '2030-12-31', 'ENQUADRADO', '2026-12-14 23:00:00', '2026-12-14 23:00:00']);
+    $bfd = $req('/painel/empresa/78200001', null, $cookie);
+    $semFiltro = $req('/painel/beneficios?base=sefaz&q=SINTETIC', null, $cookie);
+    $comFiltro = $req('/painel/beneficios?base=sefaz&q=SINTETIC&doacao=1', null, $cookie);
+    $comFiltroC = $req('/painel/beneficios?base=cppde&doacao=1', null, $cookie);
+    $checa('T26: a ficha mostra o cartão BEN-DOA-01 como uso restrito, sem nome de pessoa nem CPF no cartão',
+        str_contains($bfd['corpo'], 'caminho-BEN-DOA-01') && str_contains($bfd['corpo'], 'Doação a eleito antes do benefício')
+        && str_contains($bfd['corpo'], 'sócio que já era sócio doou a candidato eleito a deputado federal')
+        && str_contains($bfd['corpo'], 'início de fruição na SEFAZ') && str_contains($bfd['corpo'], 'uso restrito') && !str_contains($bfd['corpo'], 'Warning')
+        && !str_contains(explode('</article>', explode('id="caminho-BEN-DOA-01"', $bfd['corpo'])[1] ?? '')[0], 'FICTICIO'));
+    $checa('T26: sem o filtro as duas empresas aparecem; com doacao=1 só a que dispara, nas duas abas, e o filtro segue nas abas e na contagem',
+        str_contains($semFiltro['corpo'], 'OUTRA EMPRESA SINTETICA') && str_contains($semFiltro['corpo'], 'BENEFICIO SINTETICO LTDA')
+        && $comFiltro['status'] === 200 && str_contains($comFiltro['corpo'], 'BENEFICIO SINTETICO LTDA') && !str_contains($comFiltro['corpo'], 'OUTRA EMPRESA SINTETICA')
+        && str_contains($comFiltro['corpo'], 'name="doacao" type="checkbox" value="1" checked') && str_contains($comFiltro['corpo'], '<label for="b-doacao">Só empresas com doação a eleito antes do benefício (dado restrito)</label>')
+        && str_contains($comFiltro['corpo'], 'base=cppde&amp;q=SINTETIC&amp;doacao=1') && str_contains($comFiltro['corpo'], 'recorte de doação a eleito antes do benefício ligado')
+        && str_contains($comFiltro['corpo'], 'não conduta de ninguém')
+        && $comFiltroC['status'] === 200 && str_contains($comFiltroC['corpo'], 'Lei nº 9.025/2020') && !str_contains($comFiltroC['corpo'], 'Lei nº 6.979/2015 </td>')
+        && !str_contains($semFiltro['corpo'], 'recorte de doação') && $req('/painel/beneficios?doacao=1')['status'] === 403);
     $limpaBen();
     $checa('benefícios: sem as linhas sintéticas, a empresa volta a não existir no painel',
         $req('/painel/empresa/78200001', null, $cookie)['status'] === 404);
@@ -1917,12 +1945,13 @@ try {
     // Caminhos de verificação: biblioteca, rota, feedback estruturado e cartão em contrato.
     $lib = $req('/painel/caminhos', null, $cookie);
     $libSem = $req('/painel/caminhos');
-    $checa('caminhos: biblioteca exige sessão e lista as nove trilhas, com retorno e limite',
+    $checa('caminhos: biblioteca exige sessão e lista as dez trilhas, com retorno e limite',
         $libSem['status'] === 403 && $lib['status'] === 200
         && str_contains($lib['corpo'], 'Benefício e contrato no mesmo período')
         && str_contains($lib['corpo'], 'Dados restritos: servidores e doações')
         && str_contains($lib['corpo'], 'class="caminho__abertura" open')
-        && str_contains($lib['corpo'], 'uso restrito') && substr_count($lib['corpo'], 'caminho__retorno') === 9
+        && str_contains($lib['corpo'], 'uso restrito') && substr_count($lib['corpo'], 'caminho__retorno') === 10
+        && str_contains($lib['corpo'], 'Doação a eleito antes do benefício')
         && str_contains($lib['corpo'], 'O que isso não prova'));
     preg_match('/name="csrf" value="([0-9a-f]{64})"/', $lib['corpo'], $mCam);
     $csrfCam = $mCam[1] ?? '';
