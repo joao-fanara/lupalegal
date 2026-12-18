@@ -293,7 +293,9 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 
 /* Filas. */
 .fila { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: 0; counter-reset: fila; }
-.fila__item { display: grid; grid-template-columns: minmax(0, 72ch) auto; justify-content: space-between; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--filete); }
+.fila__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--filete); }
+/* A nota fica logo à direita da coluna de leitura (72ch), e não na borda da tela. No celular a fila continua em uma coluna mais a nota. */
+@media (min-width: 760px) { .fila__item { grid-template-columns: minmax(0, 72ch) 6.5rem; justify-content: start; gap: var(--spacing-6); } }
 .fila__corpo { display: grid; gap: .1rem; min-width: 0; max-width: 72ch; overflow-wrap: anywhere; }
 .fila__fatores { margin: .35rem 0 0; padding-left: 1.1rem; }
 .fila__fatores li { margin: 0 0 .2rem; }
@@ -303,6 +305,7 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 .fila__nota { text-align: right; display: grid; gap: .1rem; align-content: start; }
 .fila__nota strong { font-size: 1.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .fila--resumo .fila__item { grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: start; }
+@media (min-width: 760px) { .fila--resumo .fila__item { grid-template-columns: 2rem minmax(0, 72ch) 6.5rem; justify-content: start; } }
 .fila__pos { color: var(--apoio); font-size: .9375rem; font-variant-numeric: tabular-nums; padding-top: .2rem; }
 .fila--resumo .fila__nota strong { font-size: 1.75rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem .5rem; margin: .25rem 0 0; padding: 0; }
