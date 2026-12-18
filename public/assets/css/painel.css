@@ -969,3 +969,7 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
   .caminhos--biblioteca { background: transparent; border: 0; padding: 0; }
   .caminho { break-inside: avoid; }
 }
+
+/* Linha de leitura: no máximo 72 caracteres por linha em parágrafo, item e apoio (o apoio chegava a 159). Fora ficam tabela, dados, fila, barras e lista em grade, onde o limite quebraria o layout. Specificity zero (:where): quem já fixou largura própria mantém. */
+:where(.painel, .ficha-etapa) :where(p, li, .apoio):not(:where(table, .tabela, .dados, dl, .fila, .fila__item, .barras, .numeros-sec, .chips, .grade, .roteiro ul) *):not(:where(.fila__item, .chips > li, .numeros-sec li, .barras li)) { max-width: 72ch; }
+@media print { :where(.painel, .ficha-etapa) :where(p, li, .apoio) { max-width: none; } }
