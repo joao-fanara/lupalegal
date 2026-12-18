@@ -99,7 +99,7 @@ def cnpjs(conexao) -> list[str]:
         if cur.fetchone():
             beneficios += (" UNION SELECT cnpj FROM beneficio_cppde WHERE presente = 1 AND cnpj IS NOT NULL"
                            " AND cnpj REGEXP '^[0-9]{14}$'")
-        # Beneficiários das emendas da ALERJ com CNPJ válido (migração 074, 17/12/2026), para a Receita trazer cadastro e sócios.
+        # Beneficiários das emendas da ALERJ com CNPJ válido (migração 075, 17/12/2026), para a Receita trazer cadastro e sócios.
         cur.execute("SHOW TABLES LIKE 'alerj_emenda'")
         if cur.fetchone():
             beneficios += " UNION SELECT cnpj FROM alerj_emenda WHERE cnpj IS NOT NULL"
