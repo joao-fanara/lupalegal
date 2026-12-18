@@ -156,7 +156,7 @@ if (!function_exists('pn_mapa_url')) {
                 $h .= '<li class="fila__item"><div class="fila__corpo"><a class="fila__nome" href="/painel/contrato?' . e(http_build_query(['chave' => $i['chave']])) . '">' . e($i['rotulo']) . ' · ' . e($i['empresa']) . '</a>'
                     . '<span class="apoio">' . e($extra) . '</span></div><div class="fila__nota"><strong>' . (int) $i['pontos'] . '</strong> ' . pn_nivel($i['nivel']) . '</div></li>';
             } else {
-                $h .= '<li class="fila__item"><div class="fila__corpo"><a class="fila__nome" href="/painel/empresa/' . e($i['raiz']) . '">' . e($i['nome']) . '</a></div>'
+                $h .= '<li class="fila__item"><div class="fila__corpo"><a class="fila__nome' . Texto::classeCaixa((string) $i['nome']) . '" href="/painel/empresa/' . e($i['raiz']) . '">' . e($i['nome']) . '</a></div>'
                     . '<div class="fila__nota"><strong>' . (int) $i['pontos'] . '</strong> ' . pn_nivel($i['nivel']) . '</div></li>';
             }
         }

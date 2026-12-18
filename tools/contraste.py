@@ -27,6 +27,7 @@ import sys
 from pathlib import Path
 
 CSS = Path(__file__).resolve().parent.parent / "public" / "assets" / "css" / "base.css"
+CSS_PAINEL = CSS.with_name("painel.css")
 
 # (frente, fundo, mínimo exigido, onde aparece)
 #
@@ -88,6 +89,30 @@ PARES = [
 ]
 
 
+# Painel restrito (painel.css): tema escuro no :root e tema claro em html[data-tema="claro"].
+# (frente, fundo, mínimo, onde). Texto normal 4.5; elemento gráfico 3.
+PARES_PAINEL = [
+    *[(f"--orienta-{n}", fundo, 4.5, f"rótulo da etapa {n} sobre {fundo}") for n in (1, 2, 3, 4) for fundo in ("--painel", "--fundo")],
+    *[(f"--orienta-{n}", fundo, 3.0, f"número e filete da etapa {n} sobre {fundo}") for n in (1, 2, 3, 4) for fundo in ("--painel", "--fundo")],
+    ("--tinta", "--fundo", 4.5, "texto da página"),
+    ("--apoio", "--fundo", 4.5, "texto de apoio"),
+    ("--apoio", "--painel", 4.5, "texto de apoio sobre o painel"),
+    ("--link", "--fundo", 4.5, "link"),
+    ("--link", "--painel", 4.5, "link sobre o painel"),
+    ("--alto", "--fundo", 4.5, "nível alto"),
+    ("--medio", "--fundo", 4.5, "nível médio"),
+    ("--baixo", "--fundo", 4.5, "nível baixo"),
+    ("--apoio", "--fundo-2", 4.5, "apoio sobre o fundo 2"),
+    ("--link", "--fundo-2", 4.5, "link sobre o fundo 2"),
+]
+
+
+def tokens_bloco(css: str, abre: str) -> dict[str, str]:
+    i = css.index(abre)
+    corpo = css[css.index("{", i) + 1 : css.index("}", i)]
+    return {m.group(1): m.group(2).strip() for m in re.finditer(r"(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\s*;", corpo)}
+
+
 def tokens(css: str) -> dict[str, str]:
     raiz = re.search(r":root\s*\{(.*?)\}", css, re.S)
     if not raiz:
@@ -141,6 +166,19 @@ def main() -> int:
         print(f"  {marca} {razao:5.2f}:1  (mín {minimo})  {onde}")
         if not passa:
             reprovados.append((onde, frente, fundo, razao, minimo))
+
+    painel = CSS_PAINEL.read_text(encoding="utf-8")
+    for tema, abre in (("escuro", ":root {"), ("claro", 'html[data-tema="claro"] {')):
+        t = tokens_bloco(painel, abre)
+        if tema == "claro":
+            t = {**tokens_bloco(painel, ":root {"), **t}
+        print(f"\npainel, tema {tema}: {len(PARES_PAINEL)} pares")
+        for frente, fundo, minimo, onde in PARES_PAINEL:
+            razao = contraste(t[frente], t[fundo])
+            passa = razao >= minimo
+            print(f"  {'ok  ' if passa else 'FALHA'} {razao:5.2f}:1  (mín {minimo})  {onde} [{t[frente]} sobre {t[fundo]}]")
+            if not passa:
+                reprovados.append((f"{onde} ({tema})", frente, fundo, razao, minimo))
 
     print()
     if reprovados:

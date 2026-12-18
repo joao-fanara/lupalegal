@@ -17,6 +17,26 @@ if (!function_exists('pn_nivel')) {
         return '<span class="nivel nivel--' . e($nivel) . '"><span aria-hidden="true">' . $forma . '</span> ' . e($rotulo) . '</span>';
     }
 
+    /**
+     * Seção da ficha sem nenhum registro: uma linha só (título e resumo), com a explicação da ausência recolhida em details.
+     * $corpoHtml já vem escapado. Funciona sem JavaScript.
+     */
+    function pn_vazio(string $id, string $titulo, string $resumo, string $corpoHtml): string
+    {
+        return '<section class="painel painel--vazio" aria-labelledby="' . e($id) . '"><h2 id="' . e($id) . '">' . e($titulo) . ' <span class="apoio">(0)</span></h2>'
+            . '<details class="vazio"><summary>' . e($resumo) . '</summary>' . $corpoHtml . '</details></section>';
+    }
+
+    /** Índice das etapas no topo da ficha: links âncora para #etapa-NN, na ordem do HTML. @param list<string> $titulos */
+    function pn_indice_etapas(array $titulos): string
+    {
+        $h = '<nav class="ficha-indice nao-imprimir" aria-label="Etapas desta ficha"><ol>';
+        foreach (array_values($titulos) as $i => $t) {
+            $h .= '<li><a href="#etapa-' . sprintf('%02d', $i + 1) . '">' . e($t) . '</a></li>';
+        }
+        return $h . '</ol></nav>';
+    }
+
     /** Pontuação mínima de cada nível, lida de Empresas::nivelRisco (a fonte da verdade): ['alto' => 50, 'medio' => 25, 'baixo' => 0]. */
     function pn_limites(): array
     {
@@ -291,10 +311,22 @@ if (!function_exists('pn_nivel')) {
         return $h . '<p class="nao-imprimir"><a href="' . e(pn_url_resumo_contrato((string) $c['chave'])) . '">Resumo para outra pessoa (1 página)</a></p></section>';
     }
 
-    /** Os nomes dos fatores de um item, em texto curto, para as filas. */
-    function pn_nomes_fatores(array $item, array $pesos): string
+    /**
+     * Os fatores de um item da fila como lista (um por li, na ordem do score, texto de cada um intacto).
+     * Os de contexto ("Contexto, não soma pontos: ...") vão para um grupo à parte, com o rótulo uma vez só.
+     */
+    function pn_lista_fatores(array $item, array $pesos): string
     {
-        return implode(' · ', array_map(static fn ($k) => $pesos[$k][1], array_keys($item['fatores'])));
+        $prefixo = 'Contexto, não soma pontos:';
+        $soma = []; $contexto = [];
+        foreach (array_keys($item['fatores']) as $k) {
+            $n = (string) $pesos[$k][1];
+            if (str_starts_with($n, $prefixo)) { $contexto[] = ltrim(substr($n, strlen($prefixo))); } else { $soma[] = $n; }
+        }
+        if (!$soma && !$contexto) { return '<span class="apoio">Nenhum fator ativo</span>'; }
+        $lista = static fn (array $nomes): string => '<ul class="fila__fatores">' . implode('', array_map(static fn ($n) => '<li>' . e($n) . '</li>', $nomes)) . '</ul>';
+        return ($soma ? $lista($soma) : '')
+            . ($contexto ? '<div class="fila__contexto"><p class="apoio">' . e($prefixo) . '</p>' . $lista($contexto) . '</div>' : '');
     }
 
     /** Etiquetas dos fatores: no máximo 3 e "+N" (texto, não só cor). */
@@ -334,9 +366,9 @@ if (!function_exists('pn_nivel')) {
             $siglas = e(implode(', ', array_map([Empresas::class, 'sigla'], array_slice($e['orgaos'], 0, 4))))
                 . (($e['origem'] ?? 'diario') === 'siga' ? ($e['orgaos'] ? '' : e(implode('; ', $e['unidades_siga'] ?? []))) . ' <span class="selo">só no SIGA</span>' : '');
             $h .= '<li class="fila__item"' . ($fila ? ' id="' . pn_item_fila((string) $e['raiz']) . '"' : '') . '>' . ($resumo ? '<span class="fila__pos">' . ($primeiro + $i) . '</span>' : '')
-                . '<div class="fila__corpo"><a class="fila__nome" href="/painel/empresa/' . e((string) $e['raiz']) . ($fila ? '?' . e(http_build_query(['fila' => $fila])) : '') . '">' . e((string) $e['nome']) . '</a>'
+                . '<div class="fila__corpo"><a class="fila__nome' . Texto::classeCaixa((string) $e['nome']) . '" href="/painel/empresa/' . e((string) $e['raiz']) . ($fila ? '?' . e(http_build_query(['fila' => $fila])) : '') . '">' . e((string) $e['nome']) . '</a>'
                 . '<span class="apoio">' . e(Empresas::cnpjFormatado((string) $e['cnpj'])) . ' · ' . $siglas . '</span>'
-                . ($resumo ? pn_chips($e, Empresas::PESOS) : '<span class="apoio">' . e(pn_nomes_fatores($e, Empresas::PESOS) ?: 'Nenhum fator ativo') . '</span>') . '</div>'
+                . ($resumo ? pn_chips($e, Empresas::PESOS) : pn_lista_fatores($e, Empresas::PESOS)) . '</div>'
                 . '<div class="fila__nota">' . pn_nota((int) $e['pontos']) . ' ' . pn_nivel((string) $e['nivel']) . '</div></li>';
         }
         return $h . '</ol>';
@@ -347,10 +379,10 @@ if (!function_exists('pn_nivel')) {
         $h = '<ol class="fila' . ($resumo ? ' fila--resumo' : '') . '" start="' . $primeiro . '">';
         foreach ($itens as $i => $c) {
             $h .= '<li class="fila__item"' . ($fila ? ' id="' . pn_item_fila((string) $c['chave']) . '"' : '') . '>' . ($resumo ? '<span class="fila__pos">' . ($primeiro + $i) . '</span>' : '')
-                . '<div class="fila__corpo"><a class="fila__nome" href="/painel/contrato?' . e(http_build_query(['chave' => $c['chave'], 'fila' => $fila])) . '">'
+                . '<div class="fila__corpo"><a class="fila__nome' . Texto::classeCaixa((string) $c['empresa']) . '" href="/painel/contrato?' . e(http_build_query(['chave' => $c['chave'], 'fila' => $fila])) . '">'
                 . e(ucfirst((string) $c['tipo']) . ' ' . $c['numero']) . ' · ' . e((string) $c['empresa']) . '</a>'
-                . '<span class="apoio">' . e((string) $c['orgao_nome']) . (($c['origem'] ?? 'diario') === 'siga' ? ' <span class="selo">só no SIGA</span>' : '') . ' · ' . e(mb_strimwidth((string) $c['objeto'], 0, $resumo ? 90 : 110, '…')) . '</span>'
-                . ($resumo ? pn_chips($c, Empresas::PESOS_CONTRATO) : '<span class="apoio">' . e(pn_nomes_fatores($c, Empresas::PESOS_CONTRATO) ?: 'Nenhum fator ativo') . '</span>') . '</div>'
+                . '<span class="apoio">' . Texto::exibir((string) $c['orgao_nome']) . (($c['origem'] ?? 'diario') === 'siga' ? ' <span class="selo">só no SIGA</span>' : '') . ' · ' . Texto::exibir(mb_strimwidth((string) $c['objeto'], 0, $resumo ? 90 : 110, '…')) . '</span>'
+                . ($resumo ? pn_chips($c, Empresas::PESOS_CONTRATO) : pn_lista_fatores($c, Empresas::PESOS_CONTRATO)) . '</div>'
                 . '<div class="fila__nota">' . pn_nota((int) $c['pontos']) . ' ' . pn_nivel((string) $c['nivel']) . '</div></li>';
         }
         return $h . '</ol>';

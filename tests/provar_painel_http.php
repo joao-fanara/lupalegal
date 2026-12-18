@@ -163,7 +163,7 @@ try {
         && strpos($gBusca['corpo'], 'Perguntas para investigar') < strpos($gBusca['corpo'], 'Números do painel'));
     foreach (['empresas?q=ALFA', 'contratos?fator=sancionada_na_assinatura'] as $recorte) {
         $lista = $req('/painel/' . $recorte, null, $cookie)['corpo'];
-        preg_match('~id="(item-[a-f0-9]+)"[^>]*>.*?class="fila__nome" href="([^"]+)"~s', $lista, $alvoFila);
+        preg_match('~id="(item-[a-f0-9]+)"[^>]*>.*?class="fila__nome[^"]*" href="([^"]+)"~s', $lista, $alvoFila);
         $fichaFila = $alvoFila ? $req(html_entity_decode($alvoFila[2]), null, $cookie)['corpo'] : '';
         $checa('retorno ao item e filtro de ' . $recorte, $alvoFila && str_contains($fichaFila, 'href="/painel/' . $recorte . '#' . $alvoFila[1] . '"'));
     }
@@ -941,6 +941,8 @@ try {
         && str_contains($pgEmp['corpo'], $mensagemSemFator) && !str_contains($pgEmp['corpo'], 'sem sinal nesta pergunta')
         && str_contains($ct['corpo'], 'As três perguntas') && str_contains($ct['corpo'], 'B. Quem está por trás?') && str_contains($ct['corpo'], $mensagemSemFator) && !str_contains($ct['corpo'], 'sem sinal nesta pergunta')
         && str_contains($pgEmp['corpo'], 'id="ficha-etapa-01"') && str_contains($pgEmp['corpo'], 'id="ficha-etapa-07"')
+        && preg_match_all('~<section class="ficha-etapa[^"]*" id="etapa-0\d" data-etapa="[1-4]"~', $pgEmp['corpo']) === 7 && str_contains($pgEmp['corpo'], 'data-etapa="4" aria')
+        && str_contains($pgEmp['corpo'], '<nav class="ficha-indice nao-imprimir" aria-label="Etapas desta ficha">') && str_contains($pgEmp['corpo'], 'href="#etapa-07"') && str_contains($pgEmp['corpo'], '<footer class="rodape-painel">')
         && str_contains($pgEmp['corpo'], 'Identidade da empresa') && str_contains($pgEmp['corpo'], 'O que já foi encontrado nas fontes?')
         && str_contains($pgEmp['corpo'], 'Que relações precisam de contexto?') && str_contains($pgEmp['corpo'], 'Como a composição societária mudou?')
         && str_contains($pgEmp['corpo'], 'O que foi contratado?') && str_contains($pgEmp['corpo'], 'O que conferir agora?')
@@ -1114,6 +1116,12 @@ try {
         && str_contains($g['corpo'], 'barras__n') && preg_match_all('~<ol class="barras">(.*?)</ol>~s', $g['corpo'], $bl) && max(array_map(static fn ($b) => substr_count($b, '<li>'), $bl[1])) <= 8);
     // Peças puras: chips (3 + "+N"), tabela do mapa (12 linhas, resto em details, barra por classe) e lista sem município escolhido.
     require_once $alvo . '/app/Views/painel/_pecas.php'; require_once $alvo . '/app/Views/painel/_mapa.php';
+    $pesosT = ['a' => [10, 'Sanção vigente'], 'b' => [0, 'Contexto, não soma pontos: valor alto'], 'c' => [5, 'Sócio em comum'], 'd' => [0, 'Contexto, não soma pontos: rescisão']];
+    $lf = pn_lista_fatores(['fatores' => ['a' => 1, 'b' => 1, 'c' => 1, 'd' => 1]], $pesosT);
+    $checa('fila: fatores em lista (um li cada, ordem mantida, sem " · "), contexto num grupo com o rótulo uma vez só',
+        substr_count($lf, '<li>') === 4 && !str_contains($lf, ' · ') && substr_count($lf, 'Contexto, não soma pontos:') === 1
+        && strpos($lf, 'Sanção vigente') < strpos($lf, 'Sócio em comum') && strpos($lf, 'Sócio em comum') < strpos($lf, 'fila__contexto')
+        && str_contains($lf, '<li>valor alto</li>') && pn_lista_fatores(['fatores' => []], $pesosT) === '<span class="apoio">Nenhum fator ativo</span>');
     $it = ['fatores' => ['a' => 'x', 'b' => 'x', 'c' => 'x', 'd' => 'x', 'e' => 'x']];
     $ps = array_fill_keys(['a', 'b', 'c', 'd', 'e'], [1, 'F']);
     $chips = pn_chips($it, $ps);
@@ -1869,9 +1877,10 @@ try {
         && str_contains($bf['corpo'], 'Isenção') && str_contains($bf['corpo'], 'R$ 1.000.000,00')
         && str_contains($bf['corpo'], 'Indeferido') && str_contains($bf['corpo'], 'não é, por si, indício')
         && !str_contains($bf['corpo'], 'Warning') && !str_contains($bf['corpo'], 'Notice'));
-    $checa('benefícios: grafo da ficha ganha nó e aresta e a legenda',
-        substr_count($bf['corpo'], 'g-no--beneficio') === 2 && str_contains($bf['corpo'], 'g-beneficio')
-        && str_contains($bf['corpo'], 'g-aresta--beneficio') && substr_count($bf['corpo'], 'lg--beneficio') === 2);
+    // Com a empresa e um só benefício são 2 nós: o grafo não é desenhado e a ficha diz isso (o nó segue no JSON, conferido abaixo).
+    $checa('benefícios: com 2 nós o grafo da ficha não é desenhado e a frase explica; sem botão nem diálogo',
+        str_contains($bf['corpo'], 'O grafo não é desenhado: com só 2 nós') && !str_contains($bf['corpo'], 'g-no--beneficio')
+        && !str_contains($bf['corpo'], 'id="grafo-grande"') && !str_contains($bf['corpo'], 'data-abre="grafo-grande"'));
     $bj = $req('/painel/empresa/78200001?grafo=json', null, $cookie);
     $bjd = json_decode($bj['corpo'], true);
     $nodesBen = array_values(array_filter($bjd['nos'] ?? [], static fn (array $n): bool => ($n['tipo'] ?? '') === 'beneficio_fiscal'));

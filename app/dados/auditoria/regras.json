@@ -1394,7 +1394,7 @@
   "ancora": "if (Empresas::ehAdministracaoPublica($r['natureza'] === null ? null : (string) $r['natureza'])) { $publicas[$r['raiz']] = true; }",
   "regra": "Natureza 1xxx.",
   "efeito": "Não entra no mapa.",
-  "linha": 193
+  "linha": 200
  },
  {
   "id": "MAP-03",
@@ -1416,7 +1416,7 @@
   "ancora": "if (!$locais) { $precisao = 'objeto'; $locais = self::municipiosNoTexto((string) $c['objeto']); }",
   "regra": "Contratos de risco alto ou médio: município na unidade do contrato do SIGA casado; sem ele, no objeto; sem nenhum, fora do mapa.",
   "efeito": "",
-  "linha": 227
+  "linha": 234
  },
  {
   "id": "MAP-05",
@@ -1427,7 +1427,7 @@
   "ancora": "WHERE tipo = 'endereco' AND raiz_a IN (",
   "regra": "Pares com vínculo de endereço em que as duas empresas estão na fila do score (qualquer nível).",
   "efeito": "",
-  "linha": 206
+  "linha": 213
  },
  {
   "id": "MAP-06",
@@ -1537,7 +1537,7 @@
   "ancora": "$vig = array_values(array_filter($t['sancoes'], static fn ($s) => !empty($s['vigente'])));",
   "regra": "Só fatos com fonte, sem pontos: situação na Receita, sanções (vigentes, anteriores, a primeira vigente), até 12 órgãos contratantes, valor no SIGA, número de fatores e de vínculos.",
   "efeito": "O mesmo texto vai para o resumo copiável.",
-  "linha": 553
+  "linha": 585
  },
  {
   "id": "FIC-06",
@@ -1548,7 +1548,7 @@
   "ancora": "if ($base === $c || str_starts_with($base, $c . '-')) { return true; }",
   "regra": "?orgao=SIGLA (2 a 20 caracteres): casa sigla igual, equivalente cadastrada ou com hífen depois (PESAGRO casa PESAGRO-RIO).",
   "efeito": "Contratos desse órgão sobem para o topo; nada some da lista.",
-  "linha": 495
+  "linha": 527
  },
  {
   "id": "FIC-07",
@@ -1559,7 +1559,7 @@
   "ancora": "return ['SETRAM' => 'SETRANS', 'SEE' => 'SEEDUC'];",
   "regra": "Só pares provados na bateria de denúncias: SETRAM = SETRANS, SEE = SEEDUC (SECID NÃO é SEIOP).",
   "efeito": "Unir órgãos diferentes inventaria contrato.",
-  "linha": 486
+  "linha": 518
  },
  {
   "id": "FIC-08",
@@ -1581,7 +1581,7 @@
   "ancora": "if (empty($n['contratos'])) { continue; }",
   "regra": "Diário (só entidades com contrato) e SIGA (unidade 'SIGLA - NOME') somados pela sigla, do que mais contratou ao que menos.",
   "efeito": "",
-  "linha": 515
+  "linha": 547
  },
  {
   "id": "FIC-10",
@@ -1603,7 +1603,7 @@
   "ancora": "(em recuperacao judicial|em liquidacao(?: extrajudicial)?|massa falida|falida)",
   "regra": "A razão social na Receita contém recuperação judicial, liquidação ou falência.",
   "efeito": "Aviso no topo; não é fator.",
-  "linha": 255
+  "linha": 256
  },
  {
   "id": "FIC-12",
@@ -1834,7 +1834,7 @@
   "ancora": "if (!$porCnpj && mb_strlen($q) < 3) { return []; }",
   "regra": "Nome com 3 caracteres ou mais, ou 8 dígitos ou mais; Diário (CNPJ escrito ou pela razão, sem o aproximado) até 30 e SIGA (CNPJ de 14 dígitos) até 30, sem repetir a fila.",
   "efeito": "Ente público marcado.",
-  "linha": 729
+  "linha": 761
  },
  {
   "id": "BUS-05",
@@ -1845,7 +1845,7 @@
   "ancora": "usort($linhas, static fn ($x, $y) => [(int) $y['vigente'], (string) $y['inicio']]",
   "regra": "Só pessoa jurídica (CNPJ de 14 dígitos) do CEIS, CNEP e SIGA, cuja raiz não está na fila nem no acervo listado.",
   "efeito": "Vigentes primeiro, depois as mais recentes; até 30.",
-  "linha": 812
+  "linha": 844
  },
  {
   "id": "BUS-06",
@@ -1856,7 +1856,7 @@
   "ancora": "if ($d <= 2 && ($melhor === null || $d < $melhor)) { $melhor = $d; }",
   "regra": "Só quando nada foi achado: cada palavra contida no nome ou, com 5 letras ou mais, a até 2 letras de diferença; ao menos uma aproximada.",
   "efeito": "Até 5 sugestões, uma por raiz.",
-  "linha": 861
+  "linha": 893
  },
  {
   "id": "BUS-07",
@@ -1878,7 +1878,7 @@
   "ancora": "sem indício na fila</span>';",
   "regra": "Cada empresa achada mostra o nível da fila, ou 'sem indício na fila'.",
   "efeito": "",
-  "linha": 913
+  "linha": 945
  },
  {
   "id": "BUS-09",
@@ -2087,7 +2087,7 @@
   "ancora": "if (isset($item['em_duvida'][$k])) {",
   "regra": "Cada fator mostra nome, peso, detalhe, fonte e fundamento; em dúvida mostra motivo, autor e data; senão o formulário de dúvida; falso positivo aparece riscado com motivo.",
   "efeito": "Link para o pacote de IA em todos.",
-  "linha": 201
+  "linha": 221
  },
  {
   "id": "REV-10",

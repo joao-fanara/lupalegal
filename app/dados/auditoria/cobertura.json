@@ -309,6 +309,12 @@
   "Empresas::semAcento": {
    "apresentacao": "tira acento para comparar texto"
   },
+  "Texto::classeCaixa": {
+   "apresentacao": "devolve a classe CSS de peso para nome todo em maiúsculas; não muda as letras"
+  },
+  "Texto::exibir": {
+   "apresentacao": "escapa o texto legível e guarda o original em title; só exibição"
+  },
   "Empresas::sigla": {
    "apresentacao": "iniciais da pasta para rótulo curto"
   },
@@ -431,6 +437,9 @@
   },
   "Mapa::malha": {
    "apresentacao": "contornos dos 92 municípios para o desenho"
+  },
+  "Mapa::ufValida": {
+   "apresentacao": "valida o parâmetro uf da URL (duas letras ou sem); não pontua"
   },
   "Mapa::municipioValido": {
    "apresentacao": "valida o município pedido na URL"
@@ -880,8 +889,14 @@
   "pn_nivel": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
   },
-  "pn_nomes_fatores": {
-   "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
+  "pn_indice_etapas": {
+   "apresentacao": "monta o índice de links âncora das etapas da ficha; não decide o que entra"
+  },
+  "pn_vazio": {
+   "apresentacao": "monta a linha única de uma seção sem registro, com a explicação da ausência recolhida; não decide o que entra"
+  },
+  "pn_lista_fatores": {
+   "apresentacao": "monta a lista dos fatores de um item da fila, com o contexto à parte; não decide o que entra nem a ordem"
   },
   "pn_nota": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"

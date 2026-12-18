@@ -14,6 +14,7 @@ define('RAIZ', dirname(__DIR__));
 
 require RAIZ . '/app/Banco.php';
 require RAIZ . '/app/Acervo.php';
+require RAIZ . '/app/Texto.php';
 
 /** @return array<string,mixed> */
 function config(): array
