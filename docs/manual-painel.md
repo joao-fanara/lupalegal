@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.63**, de 17/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.64**, de 18/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -267,7 +267,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | PNCP | `/painel/pncp` | Se o órgão publicou o contrato no prazo legal (Capítulo 20) |
 | Fluxos de contratação | `/painel/fluxos` | Quais fornecedores ganharam participação na unidade, qual o valor registrado e quais instrumentos explicam a variação? Ver capítulo 26. |
 | Mapa | `/painel/mapa` | Onde ficam as sedes das empresas com indício, por município. A Visão geral permite abrir a lista municipal diretamente |
-| Fornecedores sancionados | `/painel/sancionados` | Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado depois da sanção (Capítulo 24) |
+| Fornecedores sancionados | `/painel/sancionados` | Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado depois da sanção (Capítulo 24); desde 18/12/2026, também o CADIM da ALERJ, só pessoa jurídica (seção 24.1) |
 | Emendas parlamentares da ALERJ | `/painel/emendas` | Quais entidades privadas (associações e fundações) são beneficiárias de emendas impositivas da ALERJ, com o deputado autor, o órgão que executa, o valor e o pago da emenda, e se a mesma entidade tem contrato no SIGA ou sanção registrada. Leitura de contexto, fora do score; sem sessão, não abre (Capítulo 33) |
 | Benefícios fiscais e incentivos | `/painel/beneficios` | Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. Sem sessão, não abre (Capítulo 28) |
 | Caminhos de verificação | `/painel/caminhos` | Biblioteca de trilhas para conferir benefícios fiscais e incentivos, com listas expansíveis nas fichas, roteiro copiável e retorno estruturado. Abre pelas listas e pela base de benefícios; não está no menu. Sem sessão, não abre (Capítulo 29) |
@@ -3017,6 +3017,52 @@ coluna “alcança o Estado?” existe: sanção federal de outro ente entra com
 e o efeito de uma sanção sobre contrato em vigor depende de análise jurídica. Também não substitui a consulta ao processo:
 o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.
 
+### 24.1 CADIM da ALERJ (desde 18/12/2026)
+
+#### Em palavras simples: o que é o CADIM
+
+Pense no quadro de avisos da portaria de outro prédio, o da Assembleia Legislativa (ALERJ), com os nomes dos fornecedores que ela puniu. O **CADIM** é esse quadro: o Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência dela. A seção "CADIM da ALERJ", logo abaixo da lista federal, confere esse quadro contra o Portal de Compras do Estado. Pergunta que ela responde: **alguma empresa punida pela ALERJ tem contrato com o Estado, e a punição vale para o Estado?**
+
+#### Por que isso importa
+
+Cada ente cuida do seu cadastro, e a punição de um nem sempre vale para os outros. Ver os dois quadros lado a lado, o federal e o da ALERJ, evita que um fornecedor punido passe despercebido, mas também evita acusar à toa: **suspensão vale para o órgão que puniu**; só **inidoneidade e proibição de contratar** alcançam o Estado. A seção é contexto, **fora do score**.
+
+#### O que a seção não é
+
+Não acusa ninguém e não muda o score, a fila nem os padrões. Não mostra pessoa física: a página da ALERJ traz, sob o rótulo "CNPJ", também CPF de pessoas físicas, e o painel **não guarda esses registros** (nem o nome, nem o documento). A página da ALERJ também pode mudar ou falhar: sem dados confiáveis, a carga é recusada e fica a anterior.
+
+#### As palavras que aparecem na seção
+
+| Palavra | O que quer dizer |
+| --- | --- |
+| CADIM | Cadastro de Inadimplentes da ALERJ, com as sanções que ela aplicou a empresas |
+| Tipo da sanção | Como a ALERJ escreve: inidoneidade, proibição de contratar, suspensão, advertência, multa |
+| Situação | "Vigente" ou "Encerrada", como a página mostrava no dia da carga; com data de fim, vale a data |
+| Alcança o Estado? | **Sim** para inidoneidade e proibição de contratar; **Não** para suspensão, advertência e multa, que valem para o órgão que puniu |
+| Contrato durante a sanção | Contrato assinado depois do início de uma sanção que alcança o Estado e dentro da vigência dela |
+
+#### Como a seção está organizada
+
+1. **Aviso.** "Sanções do Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência da Assembleia, lido em (data da carga). Só pessoa jurídica: a página da ALERJ também traz pessoas físicas, que o Lupa não guarda. Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado. Fora do score."
+2. **Resumo e filtros.** Quantos registros de pessoa jurídica há no CADIM, quantas empresas têm contrato no SIGA, quantas têm sanção que alcança o Estado e em quantas há contrato durante a sanção. Os filtros são links (`?cadim=`): Todas, Só as que alcançam o Estado, Só as com contrato durante a sanção. Lista vazia diz o motivo: base não carregada ou filtro sem resultado.
+3. **A tabela.** Uma linha por empresa, ordenada pelo valor contratado, com a empresa ligada à ficha, contratos, valor e todas as sanções do CNPJ (tipo, vigência, processo).
+4. **Na ficha da empresa**, etapa 03, o bloco "CADIM da ALERJ" só aparece quando há registro, com tipo, situação, processo, vigência, se alcança o Estado e o link da página da ALERJ.
+
+#### Exemplo: a suspensão que não alcança o Estado
+
+*Os nomes são fictícios.* A Empresa Gama aparece no CADIM com suspensão temporária vigente e tem contrato com uma secretaria do Rio. Parece grave, mas a tela diz **Não** em "Alcança o Estado?": a suspensão vale para o órgão que puniu, no caso a ALERJ. **Próximo passo:** leia o tipo e o órgão antes de qualquer conclusão. Já uma proibição de contratar vigente, com contrato assinado depois do início, merece abrir a ficha e conferir o extrato.
+
+#### Um roteiro em quatro passos
+
+1. Abra **Fornecedores sancionados** e role até "CADIM da ALERJ".
+2. Use o filtro "Só as que alcançam o Estado".
+3. Em cada empresa, leia o tipo da sanção, a vigência e o processo; abra a ficha.
+4. Antes de afirmar qualquer coisa, confira o processo na ALERJ (link no bloco da ficha) e o extrato do contrato.
+
+**Como os dados chegam.** `tools/doerj_alerj_cadim.py --carregar`, no cron diário depois das emendas, lê a página `licitacoes/empresas-sancionadas` do portal de transparência da ALERJ. A paginação do site falha (as páginas seguintes respondem 200 com o aviso "Não foi possível consultar o CADIM"), então o coletor pede um tipo de sanção por vez, com os valores do filtro do próprio site, e pausa 2 s entre pedidos. **200 não é sucesso:** a carga inteira é recusada, e a tabela anterior continua, se alguma página tem o aviso de erro ou não é a do portal, se há registro sem nome, documento ou tipo, ou se o total lido é menor que 30 ou que 80% da carga anterior. Medido em 18/12/2026: 48 registros, dos quais 22 de pessoa jurídica (CNPJ com dígito verificador válido) e 26 de pessoa física, descartados.
+
+**Limites.** O CNPJ é o do registro, sem agrupar filiais. A situação "Vigente" é a do dia da carga; para o fim da vigência o painel usa a data. A data do contrato no SIGA pode ser a de um termo aditivo. O CADIM não entra em fator, peso, score, padrão nem rede; levá-lo aos fatores de sanção só depois de medir o efeito.
+
 ## 25. Prazos críticos
 
 ### Em palavras simples: para que serve a tela de Prazos críticos
@@ -3857,7 +3903,7 @@ Não acusa ninguém, **não muda o score, a fila nem os padrões** e não afirma
 | Pago (da emenda) | O pago da execução da emenda, somado das linhas de execução; **não prova o repasse à entidade** (pode ter ido por convênio ou fundo) |
 | Emendas impedidas | Quantas emendas da entidade constam como "Impedida" |
 | Contratos no SIGA | Contratos do Portal de Compras com a mesma raiz de CNPJ, sem os cancelados ou rejeitados; mostra quantos, o valor e as unidades |
-| Sanção | A mais recente do CEIS ou CNEP (pessoa jurídica) ou do SIGA, de qualquer vigência, com a fonte e a data |
+| Sanção | A mais recente do CEIS ou CNEP (pessoa jurídica), do SIGA ou do CADIM da ALERJ, de qualquer vigência, com a fonte e a data |
 | Sem cadastro da Receita | A raiz do CNPJ não está na base da Receita carregada; só entra na lista se alguma emenda é da modalidade "5 - OSC" |
 
 #### Como a tela está organizada

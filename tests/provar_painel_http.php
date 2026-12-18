@@ -1089,6 +1089,11 @@ try {
     $htmls[] = $mun['corpo'];
     $checa('mapa: ?municipio= destaca o município e lista as empresas dele com link para o cartão', $mun['status'] === 200 && str_contains($mun['corpo'], 'mun--sel') && str_contains($mun['corpo'], 'href="/painel/empresa/29962016"')
         && !str_contains($mun['corpo'], '/painel/empresa/75555555'));
+    $ufp = $req('/painel/mapa?camada=sedes&uf=SP', null, $cookie);
+    $htmls[] = $ufp['corpo'];
+    $checa('mapa: a etiqueta "Sede em SP" é link e ?uf=SP lista as empresas de SP com link para o cartão, sem as do RJ', str_contains($sed['corpo'], '<a class="chip" href="/painel/mapa?camada=sedes&amp;uf=SP#municipio">')
+        && $ufp['status'] === 200 && str_contains($ufp['corpo'], 'Sede em SP <span class="apoio">(fora do mapa)</span>') && str_contains($ufp['corpo'], 'aria-current="true"')
+        && str_contains($ufp['corpo'], 'href="/painel/empresa/39726824"') && !str_contains($ufp['corpo'], 'href="/painel/empresa/29962016"'));
     $exe = $req('/painel/mapa?camada=execucao&municipio=3302403', null, $cookie);
     $htmls[] = $exe['corpo'];
     $checa('mapa execução: o contrato localizado pela unidade aparece com link para o contrato e a precisão; a incerteza diz quantos ficaram sem local', str_contains($exe['corpo'], 'href="/painel/contrato?chave=')
@@ -2022,6 +2027,49 @@ try {
         && $fSem['status'] === 200 && !str_contains($fSem['corpo'], 'c-emd') && $req('/painel/empresa/90000001')['status'] === 403);
     $limparEmd();
     $checa('ficha: sem a emenda a raiz volta a dar 404', $req('/painel/empresa/90000001', null, $cookie)['status'] === 404);
+
+    // CADIM da ALERJ (RF-CAD-5, 18/12/2026): seção em /painel/sancionados com aviso, filtros em <a href>, e bloco na ficha só quando há registro.
+    $limparCad = static function () use ($pdo): void {
+        $pdo->exec("DELETE FROM alerj_sancao WHERE id_alerj IN (990001, 990002, 990003)"); $pdo->exec("DELETE FROM siga_contrato WHERE codigo IN (9701, 9702)");
+        $pdo->exec("DELETE FROM siga_extracao WHERE arquivo = 'ALERJ-CADIM'");
+    };
+    $limparCad();
+    $rCadVazia = $req('/painel/sancionados', null, $cookie);
+    $checa('cadim: base não carregada diz por quê, sem tabela da seção', $rCadVazia['status'] === 200 && str_contains($rCadVazia['corpo'], 'id="s-cadim"') && str_contains($rCadVazia['corpo'], 'CADIM da ALERJ ainda não foi carregada'));
+    $isc = $pdo->prepare('INSERT INTO alerj_sancao (id_alerj,cnpj,nome,tipo,situacao,processo,inicio,fim) VALUES (?,?,?,?,?,?,?,?)');
+    $isc->execute([990001, '91000001000191', 'EMPRESA CADIM HTTP UM', 'Declaração de Inidoneidade', 'Vigente', 'PROC-CAD-1/2024', '2024-01-01', '2999-01-01']);
+    $isc->execute([990002, '91000002000136', 'EMPRESA CADIM HTTP DOIS', 'Suspensão temporária', 'Vigente', 'PROC-CAD-2/2024', '2024-01-01', '2999-01-01']);
+    $isc->execute([990003, '91000003000181', 'EMPRESA CADIM SEM CONTRATO', 'Proibição de contratar', 'Vigente', 'PROC-CAD-3/2024', '2024-01-01', '2999-01-01']);
+    $pdo->exec("INSERT INTO siga_contrato (codigo,processo,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total) VALUES (9701,'SEI-97/001/2025','970012025','UNID TESTE','EMPRESA CADIM HTTP UM','x','91000001000191','Ativo','2025-03-01',12345),(9702,'SEI-97/002/2025','970022025','UNID TESTE','EMPRESA CADIM HTTP DOIS','x','91000002000136','Ativo','2025-03-01',500)");
+    $pdo->exec("REPLACE INTO siga_extracao VALUES ('ALERJ-CADIM','2026-12-18',9,'2026-12-18 03:00:00')");
+    $avisoCad = 'Sanções do Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência da Assembleia, lido em 18/12/2026. Só pessoa jurídica: a página da ALERJ também traz pessoas físicas, que o Lupa não guarda. Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado. Fora do score.';
+    $rCad = $req('/painel/sancionados', null, $cookie);
+    $rCadA = $req('/painel/sancionados?cadim=alcanca', null, $cookie);
+    $rCadP = $req('/painel/sancionados?cadim=posterior', null, $cookie);
+    array_push($htmls, $rCad['corpo'], $rCadA['corpo']);
+    $checa('cadim: sem sessão dá 403 e não vaza; com sessão 200 com o aviso e a seção depois da lista federal',
+        $req('/painel/sancionados')['status'] === 403 && !str_contains($req('/painel/sancionados')['corpo'], 'CADIM HTTP')
+        && $rCad['status'] === 200 && str_contains($rCad['corpo'], htmlspecialchars($avisoCad, ENT_QUOTES)) && strpos($rCad['corpo'], 'id="s-lista"') < strpos($rCad['corpo'], 'id="s-cadim"'));
+    $checa('cadim: tabela no HTML cru com as duas empresas com contrato, ligadas à ficha; a sem contrato não entra; valor e processo aparecem',
+        str_contains($rCad['corpo'], 'href="/painel/empresa/91000001"') && str_contains($rCad['corpo'], 'href="/painel/empresa/91000002"') && str_contains($rCad['corpo'], 'EMPRESA CADIM HTTP UM')
+        && !str_contains($rCad['corpo'], 'EMPRESA CADIM SEM CONTRATO') && str_contains($rCad['corpo'], "R$\u{a0}12.345,00") && str_contains($rCad['corpo'], 'PROC-CAD-1/2024')
+        && str_contains($rCad['corpo'], '<th scope="col">Sanções no CADIM</th>') && str_contains($rCad['corpo'], '3 registros de pessoa jurídica'));
+    $checa('cadim: filtros são links <a href> com âncora; alcança mostra só a inidoneidade; posterior idem (contrato de 2025 dentro da vigência)',
+        str_contains($rCad['corpo'], 'href="/painel/sancionados?cadim=alcanca#cadim"') && str_contains($rCad['corpo'], 'href="/painel/sancionados?cadim=posterior#cadim"')
+        && str_contains($rCadA['corpo'], 'aria-current="page"') && str_contains($rCadA['corpo'], 'EMPRESA CADIM HTTP UM') && !str_contains($rCadA['corpo'], 'EMPRESA CADIM HTTP DOIS')
+        && str_contains($rCadP['corpo'], 'EMPRESA CADIM HTTP UM') && !str_contains($rCadP['corpo'], 'EMPRESA CADIM HTTP DOIS')
+        && !preg_match('/\sstyle\s*=|\sonclick\s*=|<script(?![^>]*\ssrc=)/i', $rCad['corpo']));
+    $fCad = $req('/painel/empresa/91000001', null, $cookie);
+    $fCad2 = $req('/painel/empresa/91000003', null, $cookie);
+    $fSemCad = $req('/painel/empresa/29962016000167', null, $cookie);
+    array_push($htmls, $fCad['corpo']);
+    $checa('cadim: a ficha da empresa traz o bloco na etapa 03 com tipo, situação, processo, vigência, alcance, link da ALERJ e o aviso; ficha sem registro não tem o bloco',
+        $fCad['status'] === 200 && str_contains($fCad['corpo'], 'id="c-cadim"') && str_contains($fCad['corpo'], 'Declaração de Inidoneidade') && str_contains($fCad['corpo'], 'PROC-CAD-1/2024')
+        && str_contains($fCad['corpo'], 'alcança o Estado') && str_contains($fCad['corpo'], 'transparencia.alerj.rj.gov.br/licitacoes/empresas-sancionadas') && str_contains($fCad['corpo'], htmlspecialchars($avisoCad, ENT_QUOTES))
+        && strpos($fCad['corpo'], 'id="ficha-etapa-03"') < strpos($fCad['corpo'], 'id="c-cadim"') && strpos($fCad['corpo'], 'id="c-cadim"') < strpos($fCad['corpo'], 'id="ficha-etapa-04"')
+        && $fSemCad['status'] === 200 && !str_contains($fSemCad['corpo'], 'c-cadim') && $req('/painel/empresa/91000001')['status'] === 403);
+    $limparCad();
+    $checa('cadim: sem os registros a seção volta a dizer que a base não foi carregada', str_contains($req('/painel/sancionados', null, $cookie)['corpo'], 'CADIM da ALERJ ainda não foi carregada'));
 
     // A lista e a lista de acessos no serviço.
     $lista = array_column(PainelAcesso::lista(), 'situacao', 'nome');

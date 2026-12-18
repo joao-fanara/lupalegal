@@ -1,0 +1,18 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>tools/doerj_alerj_cadim.py</code> (coleta), <code>Sancionados::cadim</code> e <code>Sancionados::cadimPorRaiz</code> (<code>app/Sancionados.php</code>). Tela: <code>/painel/sancionados?cadim=todos|alcanca|posterior</code>, seção "CADIM da ALERJ" depois da lista federal; bloco "CADIM da ALERJ" na etapa 03 da ficha da empresa.
+<strong>Leitura pura</strong>: não cria fator nem muda score [<a class="regra-id" href="/painel/auditoria?doc=catalogo#CAD-08">CAD-08</a>]. A página da ALERJ traz CPF de pessoa física sob o rótulo "CNPJ": só pessoa jurídica é gravada.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/24-cadim-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/24-cadim-1.svg" alt="Fluxograma 1 de 24 · CADIM da ALERJ (sanções)" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/24-cadim-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    P([&quot;Página da ALERJ: um pedido por tipo de sanção&quot;]) --&gt; OK{&quot;Página do portal, sem aviso de erro,&lt;br/&gt;registros completos, total lido ≥ 30 e ≥ 80% da carga anterior? [CAD-03]&quot;}
+    OK -- não --&gt; R[&quot;Recusa a carga inteira; a tabela fica como estava&quot;]
+    OK -- sim --&gt; D{&quot;Documento&quot;}
+    D -- &quot;14 dígitos com DV válido [CAD-01]&quot; --&gt; G[&quot;grava em alerj_sancao&quot;]
+    D -- &quot;11 dígitos (CPF) [CAD-02]&quot; --&gt; X[&quot;descarta o registro, só conta&quot;]
+    D -- outro --&gt; I[&quot;descarta e conta como inválido&quot;]
+    G --&gt; C{&quot;Há contrato válido no SIGA com o mesmo CNPJ? [CAD-07]&quot;}
+    C -- não --&gt; F[&quot;fora da lista (a ficha mostra o registro) [CAD-09]&quot;]
+    C -- sim --&gt; A{&quot;Tipo casa inidoneidade ou proibição? [CAD-04]&quot;}
+    A -- não --&gt; N[&quot;alcanca = não: suspensão, advertência e multa valem para o órgão que puniu&quot;]
+    A -- sim --&gt; V{&quot;Contrato assinado depois do início&lt;br/&gt;e dentro da vigência? [CAD-05, CAD-06]&quot;}
+    V -- sim --&gt; PS[&quot;posterior = sim&quot;]
+    V -- não --&gt; PN[&quot;posterior = não&quot;]</code></pre></details></figure>
+<p>O resumo (empresas, quantas alcançam, quantas têm contrato durante a sanção, valor, total de registros PJ no CADIM, data da carga) é calculado antes do filtro. Sem a tabela (migração 077), a seção diz que a base não foi carregada, sem quebrar.</p>

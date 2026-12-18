@@ -27,8 +27,8 @@
  "publicados": {
   "archify/painel-funcoes.html": "350ba64d1e83045457b4a7579ba6758ef033d3c405421470e1437c14c7d2b1f4",
   "archify/painel-visao-geral.html": "04028f273a83a081d3053f6a20a171826ac41376ed486027fa4a16d678ba80ab",
-  "cobertura.json": "750618770381237c91fe5f920b74ec17937b6d169b0d81dcfbea6a196ee6b68b",
-  "desenhos.json": "0cb61ace69601ee8fce8363dd9880fafc6285e28e9d2e244c1d334bc8d881b22",
+  "cobertura.json": "a8e8c566c41c28b305400da48c350aa7239f13b86f9f42f47677f52531fadb80",
+  "desenhos.json": "1377770a375e37ba94baca57aad3e1b90eddf9c88fc084a9b43b5c593c3a1778",
   "docs/01-acesso.html": "a9815ad42df7ac8b859e5045b56575edb53ff99776f0976edccad264bb152b6b",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
   "docs/03-fatores-empresa.html": "26dd53ee62d45184234c20fffcae40458733b28544351eb9024ad63794ccc8c3",
@@ -52,8 +52,9 @@
   "docs/21-leitura-de-caso.html": "51c456704bf90bef14a60c1afc19b8a2593c2482ff95cd5c1fbe75dac34644fe",
   "docs/22-boletim-siga.html": "5f99a3b19a86a6b812d933bf97f4f6df435f1f8c4eb0d4e5e4d8c427e8c7f9a8",
   "docs/23-emendas.html": "36bcd9ef08fd39d4b4b009a08d311e033bc47b7b971e221eed686e8d33c9122d",
-  "docs/leia-me.html": "ecfbe26452340559cc743e2f0c086a97ea024fc25c8d65cfe4a64a879912e18a",
-  "indice.json": "979934824b1efac8262b7e109868b82df377108a4b834e60d1eb2f0966e413c6",
-  "regras.json": "0be7fa072693a3446505f71b59462ef3ea288954d1c43b30a9afdefb0b837a71"
+  "docs/24-cadim.html": "5aa3e3e113e6bea137f32aaad36869579e1df873f25aa991c41d956b8b0a8451",
+  "docs/leia-me.html": "a90a71127e216be87820af353b028fbd88069d70bd306bd03b907d604657a006",
+  "indice.json": "9f41b980f25a11834028daa237a10b23d0f6cf8b08d3cdd4c21614fe1d479d99",
+  "regras.json": "ff87f71c7ecf1d8a1fa93ac7e6107c7a3a80d6cb26d89d2feee4ffeb963859d5"
  }
 }

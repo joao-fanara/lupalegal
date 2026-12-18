@@ -1,5 +1,9 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## CADIM da ALERJ como fonte de sanções — 18/12/2026
+
+Desenho em `docs/superpowers/plans/2026-12-18-cadim-alerj.md`. `tools/doerj_alerj_cadim.py --carregar` (cron, depois das emendas) lê o HTML de `transparencia.alerj.rj.gov.br/licitacoes/empresas-sancionadas` um tipo de sanção por vez (`?sancao=<valor>`, valores do `<select>`; a paginação do site devolve 200 com aviso de erro), recusa a carga inteira se alguma página não é do portal, traz o aviso de erro, tem registro incompleto ou se o total lido cai abaixo de 30 ou de 80% do anterior, descarta pessoa física (CPF sob o rótulo "CNPJ") sem gravar nem imprimir e troca `alerj_sancao` (migração 077) numa transação, mais `siga_extracao` 'ALERJ-CADIM' (total lido). `Sancionados::cadim` cruza com `siga_contrato`, `cadimPorRaiz` alimenta o bloco da etapa 03 da ficha e `Emendas::lista` passa a ler o CADIM na coluna e no filtro de sanção. Alcance pelo tipo: inidoneidade e proibição de contratar alcançam o Estado; suspensão, advertência e multa, não. Leitura pura: fora de fator, peso, score, padrão e rede.
+
 ## Emendas parlamentares da ALERJ — proposto em 17/12/2026 (não implementado)
 
 Desenho em `docs/superpowers/plans/2026-12-17-emendas-alerj.md`. Fluxo pretendido: `tools/doerj_alerj_emendas.py --carregar` (cron, depois da CGU) lê o JSON aberto de `cgpof.alerj.rj.gov.br` (`anos.json`, `emendas-<ano>.json` e a execução do índice diário ou fixo), valida contra a contagem declarada e grava `alerj_emenda` (migração 075) por ano numa transação, mais `siga_extracao` 'ALERJ-EMENDAS'. `app/Emendas.php` lê a tabela com `empresa_receita`, `siga_contrato` e as sanções, sem cache, para `/painel/emendas` e o bloco na etapa 03 da ficha da empresa. Leitura pura: fora de fator, score e padrão. Os CNPJs entram no `doerj_vinculos.py --exportar` para a carga da Receita.

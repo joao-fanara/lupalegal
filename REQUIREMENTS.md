@@ -986,9 +986,25 @@ Leitura pura, como `Sancionados`: não cria fator, não muda peso, score nem pad
 | RF-EMD-5 | `/painel/emendas` (restrita, no menu depois de "Sanções") e bloco na etapa 03 da ficha da empresa, com o aviso: pago é da emenda e não prova repasse; "Impedida" é impedimento técnico; receber emenda não é indício | P1 |
 | RF-EMD-6 | Provas: `tests/test_alerj_emendas.py` (fixtures fictícias), `tests/provar_emendas.php`, rotas em `provar_painel_http.php`; manual do painel | P1 |
 | RF-EMD-7 | Sinais candidatos, medidos antes de virar regra: emenda e contrato no mesmo órgão e ano; sócio em comum com fornecedor; entidade recém-aberta; concentração de um autor | P2 |
-| RF-EMD-8 | CADIM da ALERJ como fonte de `Sancionados`, só pessoa jurídica (a página traz CPF de pessoa física no campo "CNPJ") | P2 |
+| RF-EMD-8 | CADIM da ALERJ como fonte de sanções: passou a RF-CAD-1 a RF-CAD-6 (18/12/2026) | — |
 
 Pendente de verificação: acesso da hospedagem a `cgpof.alerj.rj.gov.br` (se falhar, carga pela máquina local com `--arquivos`).
+
+### CADIM da ALERJ como fonte de sanções (docs/superpowers/plans/2026-12-18-cadim-alerj.md) — especificado em 18/12/2026
+
+Página HTML do portal da ALERJ. A paginação do site falha (200 com aviso de erro); o filtro por tipo traz tudo (48 registros). 26 dos 48
+trazem CPF sob o rótulo "CNPJ": pessoa física nunca é gravada. 22 PJ, 21 raízes, 7 com contrato no SIGA (medido em produção).
+Leitura pura: fora de fator, score, padrão e rede.
+
+| Id | Requisito | Prioridade |
+|---|---|---|
+| RF-CAD-1 | Migração 077 `alerj_sancao`, só pessoa jurídica com DV válido | P1 |
+| RF-CAD-2 | Coletor `tools/doerj_alerj_cadim.py --carregar [--arquivos PASTA]`, por tipo de sanção; recusa a carga inteira com aviso de erro, página fora do formato, total < 30 ou < 80% do anterior; CPF descartado sem gravar nem imprimir; `siga_extracao` 'ALERJ-CADIM' | P1 |
+| RF-CAD-3 | Passo no cron depois das emendas | P1 |
+| RF-CAD-4 | `Sancionados::cadim` e `cadimPorRaiz`; alcance pelo tipo (inidoneidade e proibição alcançam o Estado; suspensão só o órgão); `posterior`; `Emendas` filtro sanção inclui o CADIM | P1 |
+| RF-CAD-5 | Seção "CADIM da ALERJ" em `/painel/sancionados` e bloco na etapa 03 da ficha, com o aviso; manual | P1 |
+| RF-CAD-6 | Provas: `tests/test_alerj_cadim.py` (fixtures fictícias, CPF ausente da saída), prova PHP de `Sancionados`, rotas em `provar_painel_http.php` | P1 |
+| RF-CAD-7 | CADIM nos fatores de sanção, depois de medir o efeito | P2 |
 
 ## Atualização semanal dos benefícios — 16/12/2026
 

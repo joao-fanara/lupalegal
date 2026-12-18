@@ -91,10 +91,14 @@ final class Emendas
                 $linhas[$c['raiz']]['unidades'][(string) $c['unidade']] = true;
             }
         }
-        // Sanção federal (PJ) ou do SIGA, de qualquer vigência: fica a mais recente, com a fonte e a data.
-        foreach (Banco::todos("SELECT LEFT(cnpj, 8) AS raiz, 'CGU' AS fonte, inicio AS data FROM sancao_federal WHERE tipo_pessoa = 'J' AND cnpj IS NOT NULL"
+        // Sanção federal (PJ), do SIGA ou do CADIM da ALERJ, de qualquer vigência: fica a mais recente, com a fonte e a data.
+        $sancoes = Banco::todos("SELECT LEFT(cnpj, 8) AS raiz, 'CGU' AS fonte, inicio AS data FROM sancao_federal WHERE tipo_pessoa = 'J' AND cnpj IS NOT NULL"
             . ' AND LEFT(cnpj, 8) IN (' . $raizes . ')'
-            . " UNION ALL SELECT LEFT(cnpj, 8), 'Estado (SIGA)', COALESCE(efetivacao, inicio) FROM siga_sancao WHERE LEFT(cnpj, 8) IN (" . $raizes . ')') as $s) {
+            . " UNION ALL SELECT LEFT(cnpj, 8), 'Estado (SIGA)', COALESCE(efetivacao, inicio) FROM siga_sancao WHERE LEFT(cnpj, 8) IN (" . $raizes . ')');
+        // CADIM da ALERJ (migração 077): sem a tabela, só ele fica de fora e a lista segue.
+        $sancoes = array_merge($sancoes, self::tolerante(static fn (): array => Banco::todos(
+            "SELECT LEFT(cnpj, 8) AS raiz, 'CADIM (ALERJ)' AS fonte, inicio AS data FROM alerj_sancao WHERE LEFT(cnpj, 8) IN (" . $raizes . ')'), []));
+        foreach ($sancoes as $s) {
             if (isset($linhas[$s['raiz']]) && ($linhas[$s['raiz']]['sancao'] === null || (string) $s['data'] > (string) $linhas[$s['raiz']]['sancao']['data'])) {
                 $linhas[$s['raiz']]['sancao'] = ['fonte' => (string) $s['fonte'], 'data' => $s['data']];
             }

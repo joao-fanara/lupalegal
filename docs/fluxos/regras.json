@@ -1482,7 +1482,7 @@
   "ancora": "executar([\"php\", ferramentas / \"aquecer_interno.php\"]",
   "regra": "Por último, com a edição nova carregada.",
   "efeito": "",
-  "linha": 551
+  "linha": 554
  },
  {
   "id": "FIC-01",
@@ -1493,7 +1493,7 @@
   "ancora": "if (!$ficha && !$risco && empty($siga['nome']) && !$soBeneficio && !$soEmenda) {",
   "regra": "Chave de 8 ou 14 dígitos; a empresa precisa estar no Diário (ficha), na fila do score, no SIGA com CNPJ de 14 dígitos, nas bases de benefícios fiscais e incentivos ou nas emendas da ALERJ.",
   "efeito": "Senão, 404 explicando a cobertura (Diário desde 2019, SIGA desde 2011, benefícios carregados).",
-  "linha": 32
+  "linha": 33
  },
  {
   "id": "FIC-02",
@@ -1504,7 +1504,7 @@
   "ancora": "$soSiga = !$soBeneficio && !$soEmenda && (($risco['origem'] ?? '') === 'siga' || !$ficha);",
   "regra": "Origem 'siga' na fila, ou sem contrato lido no Diário, exceto quando a empresa só aparece nas bases de benefícios.",
   "efeito": "A ficha avisa e mostra os contratos do SIGA; a empresa só de benefícios recebe o selo 'só nas bases de benefícios'.",
-  "linha": 39
+  "linha": 40
  },
  {
   "id": "FIC-03",
@@ -1526,7 +1526,7 @@
   "ancora": "if (!$risco || $valorSiga === null) {",
   "regra": "Valor e contagem vêm da fila; fora da fila, soma de todos os contratos do SIGA da raiz com CNPJ de 14 dígitos.",
   "efeito": "",
-  "linha": 103
+  "linha": 104
  },
  {
   "id": "FIC-05",
@@ -1592,7 +1592,7 @@
   "ancora": "$mostrados = array_slice($escolhidos, 0, 10);",
   "regra": "?resumo=1: até 10 contratos (só os do órgão citado, ou os mais recentes; Diário e SIGA juntos) e todas as sanções.",
   "efeito": "O texto copiável leva só a instituição de quem consultou, nunca o nome da pessoa.",
-  "linha": 136
+  "linha": 137
  },
  {
   "id": "FIC-11",
@@ -1603,7 +1603,7 @@
   "ancora": "(em recuperacao judicial|em liquidacao(?: extrajudicial)?|massa falida|falida)",
   "regra": "A razão social na Receita contém recuperação judicial, liquidação ou falência.",
   "efeito": "Aviso no topo; não é fator.",
-  "linha": 254
+  "linha": 255
  },
  {
   "id": "FIC-12",
@@ -1614,7 +1614,7 @@
   "ancora": "usort($vinculos, static fn ($x, $y) => [$y['dono'], count($y['comuns'])] <=> [$x['dono'], count($x['comuns'])]);",
   "regra": "Todos os pares da raiz no cálculo do governo inteiro (EMP-14..17).",
   "efeito": "Dono em comum primeiro, depois mais órgãos em comum.",
-  "linha": 61
+  "linha": 62
  },
  {
   "id": "FIC-13",
@@ -1625,7 +1625,7 @@
   "ancora": "foreach (['servidor_mesmo', 'servidor', 'ex_servidor'] as $k) {",
   "regra": "A seção só aparece quando o fator de servidor existe no score da empresa.",
   "efeito": "",
-  "linha": 63
+  "linha": 64
  },
  {
   "id": "FIC-14",
@@ -3206,9 +3206,9 @@
   "titulo": "Sanção de qualquer vigência",
   "arquivo": "app/Emendas.php",
   "simbolo": "montar",
-  "ancora": "// Sanção federal (PJ) ou do SIGA, de qualquer vigência",
-  "regra": "Sanção federal de pessoa jurídica (CEIS/CNEP) ou do SIGA na mesma raiz, vigente ou não; fica a mais recente, com a fonte e a data.",
-  "efeito": "Preenche 'sancao'; pessoa física não conta.",
+  "ancora": "// Sanção federal (PJ), do SIGA ou do CADIM da ALERJ, de qualquer vigência",
+  "regra": "Sanção federal de pessoa jurídica (CEIS/CNEP), do SIGA ou do CADIM da ALERJ (alerj_sancao) na mesma raiz, vigente ou não; fica a mais recente, com a fonte e a data.",
+  "efeito": "Preenche 'sancao'; pessoa física não conta. Sem a tabela do CADIM (migração 077), só ele fica de fora.",
   "linha": 94
  },
  {
@@ -3220,7 +3220,7 @@
   "ancora": "usort($saida, static fn (array $x, array $y): int => $y['valor'] <=> $x['valor']);",
   "regra": "Maior valor de emendas primeiro, até 300 entidades; filtros todos, contrato, sancao e impedida (?f=). O resumo é calculado antes do filtro.",
   "efeito": "Filtro desconhecido vale 'todos'.",
-  "linha": 111
+  "linha": 115
  },
  {
   "id": "EMD-05",
@@ -3243,5 +3243,104 @@
   "regra": "Emendas da raiz (8 dígitos), do exercício mais recente ao mais antigo; o bloco da ficha só aparece quando há emenda.",
   "efeito": "Sem a tabela (migração 074), volta vazio.",
   "linha": 37
+ },
+ {
+  "id": "CAD-01",
+  "area": "cadim",
+  "titulo": "Só pessoa jurídica com DV válido",
+  "arquivo": "tools/doerj_alerj_cadim.py",
+  "simbolo": "ler",
+  "ancora": "if len(doc) == 14 and cnpj_valido(doc):",
+  "regra": "Documento com 14 dígitos e dígito verificador válido é pessoa jurídica e é gravado (id da página, nome, tipo, situação, processo, vigência).",
+  "efeito": "Entra em alerj_sancao.",
+  "linha": 116
+ },
+ {
+  "id": "CAD-02",
+  "area": "cadim",
+  "titulo": "CPF descartado sem rastro",
+  "arquivo": "tools/doerj_alerj_cadim.py",
+  "simbolo": "ler",
+  "ancora": "elif len(doc) == 11:",
+  "regra": "A página traz CPF sob o rótulo \"CNPJ\". Documento com 11 dígitos é pessoa física: o registro inteiro é descartado, só contado; outro tamanho conta como inválido.",
+  "efeito": "Nenhum CPF, nome de pessoa física ou documento inválido é gravado nem impresso.",
+  "linha": 119
+ },
+ {
+  "id": "CAD-03",
+  "area": "cadim",
+  "titulo": "200 com erro recusa a carga",
+  "arquivo": "tools/doerj_alerj_cadim.py",
+  "simbolo": "_pagina",
+  "ancora": "if 'Não foi possível consultar' in pagina:",
+  "regra": "Página com o aviso do portal, ou sem o filtro de tipo, não é sucesso; registro sem nome, documento ou tipo, ou total lido abaixo de 30 (ou de 80% da carga anterior), também recusa.",
+  "efeito": "A carga inteira é recusada e a tabela fica como estava; o cron segue.",
+  "linha": 60
+ },
+ {
+  "id": "CAD-04",
+  "area": "cadim",
+  "titulo": "Alcance pelo tipo da sanção",
+  "arquivo": "app/Sancionados.php",
+  "simbolo": "cadimAlcanca",
+  "ancora": "return preg_match('/inidon|proibi/i', $tipo) === 1;",
+  "regra": "Inidoneidade e proibição de contratar alcançam o Estado; suspensão, advertência e multa valem só para o órgão que puniu.",
+  "efeito": "alcanca = sim ou não.",
+  "linha": 111
+ },
+ {
+  "id": "CAD-05",
+  "area": "cadim",
+  "titulo": "Vigência",
+  "arquivo": "app/Sancionados.php",
+  "simbolo": "cadimVigente",
+  "ancora": "return $fim !== null && $fim !== '' ? substr($fim, 0, 10) >= date('Y-m-d')",
+  "regra": "Vigente se o fim é hoje ou depois; sem fim, vale a situação \"Vigente\" da página no dia da carga.",
+  "efeito": "Marca a sanção como vigente.",
+  "linha": 126
+ },
+ {
+  "id": "CAD-06",
+  "area": "cadim",
+  "titulo": "Contrato durante a sanção",
+  "arquivo": "app/Sancionados.php",
+  "simbolo": "cadimPosterior",
+  "ancora": "return $fim !== null && $fim !== '' ? substr((string) $contrato, 0, 10) <= substr($fim, 0, 10)",
+  "regra": "Contrato assinado depois do início de uma sanção que alcança o Estado e ainda dentro da vigência (fim, ou situação \"Vigente\" quando não há fim).",
+  "efeito": "posterior = sim; conta o contrato em depois.",
+  "linha": 135
+ },
+ {
+  "id": "CAD-07",
+  "area": "cadim",
+  "titulo": "Cruza com o SIGA",
+  "arquivo": "app/Sancionados.php",
+  "simbolo": "montarCadim",
+  "ancora": "JOIN siga_contrato c ON c.cnpj = a.cnpj WHERE ",
+  "regra": "Só empresas com registro no CADIM e contrato válido no SIGA (mesmo CNPJ), uma linha por CNPJ, ordenadas pelo valor; até 300.",
+  "efeito": "Lista de /painel/sancionados (seção CADIM).",
+  "linha": 178
+ },
+ {
+  "id": "CAD-08",
+  "area": "cadim",
+  "titulo": "Fora do score",
+  "arquivo": "app/Sancionados.php",
+  "simbolo": null,
+  "ancora": "Empresas com registro no CADIM da ALERJ (alerj_sancao)",
+  "regra": "Seção e bloco da ficha são de leitura: o CADIM não entra em fator, peso, score, padrão nem rede.",
+  "efeito": "Não altera nenhum score.",
+  "linha": 139
+ },
+ {
+  "id": "CAD-09",
+  "area": "cadim",
+  "titulo": "Sanções do CNPJ na ficha",
+  "arquivo": "app/Sancionados.php",
+  "simbolo": "cadimPorRaiz",
+  "ancora": "ORDER BY inicio DESC, id_alerj DESC",
+  "regra": "Sanções do CADIM da raiz (8 dígitos), da mais recente à mais antiga; o bloco da ficha só aparece quando há registro.",
+  "efeito": "Sem a tabela (migração 077), volta vazio.",
+  "linha": 159
  }
 ]

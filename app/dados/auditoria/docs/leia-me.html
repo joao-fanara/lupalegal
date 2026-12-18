@@ -1,6 +1,6 @@
 <!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
 <p>Tradução da lógica do painel em fluxogramas, para que pessoas e outros sistemas possam auditar <strong>como o painel decide</strong>: quem entra, que regra marca cada fator, quanto ele pesa e o que tira um caso da fila.</p>
-<p>Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (<code>EMP-23</code>, <code>CON-15</code>...) que aponta o arquivo, a função, o trecho literal e a linha no <a href="/painel/auditoria/regras.json">catálogo <code>regras.json</code></a> (295 regras).</p>
+<p>Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (<code>EMP-23</code>, <code>CON-15</code>...) que aponta o arquivo, a função, o trecho literal e a linha no <a href="/painel/auditoria/regras.json">catálogo <code>regras.json</code></a> (304 regras).</p>
 <h2 id="mapa-dos-documentos">Mapa dos documentos</h2>
 <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
 <thead>
@@ -149,6 +149,12 @@
 <td>Emendas impositivas da ALERJ a entidades privadas, cruzadas com contratos do SIGA e sanções; leitura pura</td>
 <td><code>/painel/emendas</code></td>
 <td><a class="regra-id" href="/painel/auditoria?doc=catalogo#EMD-01">EMD-01</a>..06</td>
+</tr>
+<tr>
+<td><a href="/painel/auditoria?doc=24-cadim">24-cadim</a></td>
+<td>CADIM da ALERJ: sanções de empresas (só pessoa jurídica), alcance pelo tipo e contrato durante a sanção; leitura pura</td>
+<td><code>/painel/sancionados</code>, ficha</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CAD-01">CAD-01</a>..09</td>
 </tr>
 </tbody>
 </table></div>
