@@ -514,4 +514,4 @@ Publicado em produção em 17/12/2026 (patch sobre os arquivos de produção, c�
 
 **Feito.** Desempate por `id` na mesma direção da ordem (`Acervo::ordem`), índice `ix_data_numero (data_pub, numero)` (migração 074, online) e limite de 500 páginas (`Acervo::MAX_PAGINAS`; `/busca` além disso dá 404 com a explicação; a lista avisa quando há mais resultados). Teste em `provar_pessoal.php`.
 
-**Pendente.** Aplicar a 074 em produção e conferir com EXPLAIN que a página 2 não faz filesort; as ordens Espécie, Órgão e Status sem filtro continuam ordenando em disco (sem índice que as cubra).
+**Publicado em 17/12/2026.** Código em produção (cópia em `~/doerj-var/backups/busca-pagina-20261217-213214.tgz`) e 074 aplicada (7 s, online). EXPLAIN da página 2: `ix_data_numero`, `Using index`, sem filesort, nas duas direções. Medido: páginas 100, 250 e 500 em 0,07 s cada, sem passada de ordenação em disco (antes: 973 passadas e erro); `/busca?pagina=500` 200, `?pagina=44799` 404. **Pendente.** As ordens Espécie, Órgão e Status sem filtro continuam ordenando em disco (sem índice que as cubra).
