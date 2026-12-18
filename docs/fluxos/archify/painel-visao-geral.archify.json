@@ -9,7 +9,7 @@
   "repository": {
    "url": "https://github.com/joao-fanara/lupalegal.git",
    "provider": "github",
-   "revision": "4fbf09ec1d71e6b610a8b372a1453eb88ae3edbf"
+   "revision": "d358ba758c899ac79eb0b057473771c339ea6ff1"
   }
  },
  "layout": {
@@ -106,8 +106,8 @@
    "sources": [
     {
      "path": "tools/doerj_siga.py",
-     "line": 338,
-     "end_line": 368,
+     "line": 344,
+     "end_line": 374,
      "label": "ligar_cnpj"
     },
     {
