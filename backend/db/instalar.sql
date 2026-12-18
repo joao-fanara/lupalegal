@@ -143,7 +143,6 @@ CREATE TABLE atos (
   KEY ix_numero (numero),
   KEY ix_ano (ano),
   KEY ix_data_pub (data_pub),
-  KEY ix_data_numero (data_pub, numero),
   KEY ix_orgao (orgao_slug),
   KEY ix_status (status),
   KEY ix_edicao (edicao_id),
@@ -2221,7 +2220,16 @@ CREATE TABLE IF NOT EXISTS siga_boletim (
 
 
 -- ========================================================================
--- 074-alerj-emenda.sql
+-- 074-atos-indice-data-numero.sql
+-- ========================================================================
+-- Índice da ordem padrão da busca (17/12/2026): data de publicação, número e id (o id vem junto, é a chave primária).
+-- Sem ele, toda página depois da primeira ordenava os ~900 mil atos em arquivo temporário, e o disco temporário do MySQL da
+-- hospedagem enchia ("Error writing file '/var/mysqltmp/...' (Errcode: 28 - No space left on device)"). Ver Acervo::ordem.
+ALTER TABLE atos ADD INDEX ix_data_numero (data_pub, numero), ALGORITHM=INPLACE, LOCK=NONE;
+
+
+-- ========================================================================
+-- 075-alerj-emenda.sql
 -- ========================================================================
 -- Emendas impositivas da ALERJ (RF-EMD-1, 17/12/2026): portal de transparência novo da ALERJ, JSON aberto, com o CNPJ do beneficiário.
 -- Carregada por tools/doerj_alerj_emendas.py (cron diário). Leitura pura na ficha da empresa e em /painel/emendas: não entra em
