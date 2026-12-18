@@ -2,6 +2,15 @@
 
 ## Proposta T26: benefício fiscal a empresa que doou a eleito — 18/12/2026
 
+**Publicado em produção em 18/12/2026, 20h26** (commit 4d5aedc, branch `feat/t26-beneficio-doacao`). Treze arquivos, com merge de
+três vias sobre a cópia de produção (Empresas.php, BeneficiosFiscais.php, manual e auditoria divergem do repositório) e backup em
+`~/doerj-var/backups/t26-20261218-2026.tgz`. Hashes em produção iguais aos locais e `php -l` limpo. O manual em produção recebeu só
+os trechos da T26 e passou a 1.68. Os números de linha em conflito no catálogo da auditoria ficaram com os do repositório, e
+os hashes de `autenticacao.json` foram recalculados para os arquivos alterados. **Conferido no ar, pelo PHP do servidor:** 11
+raízes no recorte; aba SEFAZ com 18 registros (de 2.266) e aba CPPDE com 5 (de 1.260); a busca por CNPJ com pontuação segue
+funcionando; `/painel/beneficios`, `/painel/caminhos` e `/painel/manual` respondem 403 sem sessão; a home responde 200.
+**Falta:** abrir a ficha e o recorte logado no navegador.
+
 **Só documentação e medição, nada publicado.** Lacuna: benefício (SEFAZ, CPPDE), sócios (Receita) e doações (TSE) já estão
 nas bases, mas nenhuma regra os junta quando a empresa não tem contrato, porque os indícios de doação só valem para contratadas. Tipologia T26 no catálogo (`situacao: lacuna`, sem fator);
 desenho fixado antes de rodar e resultado em `docs/fluxos/18-medicoes.md`: 11 raízes; as duas com renúncia declarada
