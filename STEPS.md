@@ -13,8 +13,16 @@
   contratação em 2026 (58 em dezembro). Os outros 3.473 são contratos de 2012 a 2018, quase metade cancelados. Quando
   entrarem, o boletim como está os listaria como "novos". "Novo" precisa olhar também a data de contratação, e o que é
   antigo e aparece agora vai para uma lista à parte.
-- `siga_contrato_visto` segue com os 128.357 da semeadura (`primeira_carga` nula). Nada foi publicado nem alterado no
-  banco nesta conferência.
+- `siga_contrato_visto` segue com os 128.357 da semeadura (`primeira_carga` nula).
+
+**Corrigido e publicado no mesmo dia, 14h45 (`boletim-2`).** Carga com extração igual ou mais velha que a anterior não
+marca ninguém em `siga_contrato_visto`, e o boletim do dia diz "o SIGA não publicou extração nova (última: dd/mm)".
+"Novo" passou a exigir data de contratação a até 30 dias do boletim (`Boletim::DIAS_NOVO`); o resto é "entrada tardia",
+listado à parte e fora das regras. Na revisão, o dia padrão do `boletim_siga.php` passou a ser o da última carga
+(`siga_extracao.carregado_em`): com a maior `ultima_carga`, o dia de zip parado não teria boletim. Em produção: backup
+`~/doerj-antes-boletim2-20261218-1445.tgz`; a marcação de `ultima_carga` feita hoje sobre o zip parado foi desfeita
+(128.357 linhas voltaram a 17/12, nenhuma era novo nem reaparição) e o boletim de 18/12 foi regerado como "sem extração
+nova". Falta: ver a tela logado e conferir o primeiro boletim com extração nova, que deve trazer a entrada tardia.
 
 ## Mapa: etiquetas de fora do RJ viram link — 18/12/2026, 09:10
 
