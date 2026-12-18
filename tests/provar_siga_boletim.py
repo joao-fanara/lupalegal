@@ -8,12 +8,14 @@ import os
 from pathlib import Path
 import sys
 import unittest
+from unittest import mock
 
 import pymysql
 from banco_teste import criar as criar_banco_teste
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
+import tools.doerj_siga as siga
 from tools.doerj_siga import registrar_visto
 
 
@@ -26,6 +28,10 @@ class BoletimVistoTest(unittest.TestCase):
             banco = criar_banco_teste(cur, 'doerj_siga_boletim_teste')
             cur.execute(f'USE {banco}')
             cur.execute((RAIZ / 'backend/db/073-siga-boletim.sql').read_text(encoding='utf-8').split('-- Um boletim por dia')[0])
+            sql038 = '\n'.join(l for l in (RAIZ / 'backend/db/038-siga.sql').read_text(encoding='utf-8').splitlines() if not l.startswith('--'))
+            for comando in sql038.split(';'):
+                if 'CREATE TABLE' in comando:   # siga_contrato e siga_extracao, para a prova da carga com arquivo parado
+                    cur.execute(comando)
         cls.c.commit()
 
     @classmethod
@@ -77,6 +83,37 @@ class BoletimVistoTest(unittest.TestCase):
         self.rodar([1, 2], '2026-12-01')
         self.rodar([1, 2], '2026-12-01')
         self.assertEqual(self.linhas(), [(1, None, '2026-12-01', None), (2, None, '2026-12-01', None)])
+
+    # Zip do SIGA que não avançou (18/12/2026) não é "dia sem contrato novo": a carga regrava os contratos, mas não marca visto.
+    def carga(self, data_extracao, visto):
+        with mock.patch.object(siga, 'abrir', return_value=[{'data_extracao': data_extracao}]), \
+             mock.patch.object(siga, 'contratos', return_value=[]), \
+             mock.patch.object(siga, 'ligar_cnpj', return_value=0), \
+             mock.patch.object(siga, 'conferir_cnpj_texto', return_value=0), \
+             mock.patch.object(siga, 'registrar_visto', visto):
+            return siga.carregar(self.c, {'CONTRATOS': Path('CONTRATOS.zip')})
+
+    def test_mesma_data_ou_mais_velha_nao_registra_visto(self):
+        c = self.c
+        with c.cursor() as cur:
+            cur.execute('DELETE FROM siga_extracao')
+            cur.execute('DELETE FROM siga_contrato_visto')
+            cur.execute("INSERT INTO siga_contrato_visto (codigo, primeira_carga, ultima_carga) VALUES (1, NULL, '2026-12-17')")
+        c.commit()
+        visto = mock.Mock(return_value={'semeados': 0, 'novos': 0, 'reaparecidos': 0})
+        r = self.carga('17/12/2026', visto)                       # primeira carga: caminho normal
+        self.assertEqual((visto.call_count, r['boletim']), (1, {'semeados': 0, 'novos': 0, 'reaparecidos': 0}))
+        r = self.carga('17/12/2026', visto)                       # mesma extração: parada
+        self.assertEqual((visto.call_count, r['boletim']), (1, {'sem_extracao_nova': '2026-12-17'}))
+        r = self.carga('16/12/2026', visto)                       # extração mais velha: parada
+        self.assertEqual((visto.call_count, r['boletim']), (1, {'sem_extracao_nova': '2026-12-16'}))
+        with c.cursor() as cur:
+            cur.execute('SELECT data_extracao FROM siga_extracao WHERE arquivo = %s', ('CONTRATOS',))
+            self.assertEqual(cur.fetchone()[0].isoformat(), '2026-12-16')   # os contratos continuam sendo regravados como antes
+            cur.execute('SELECT ultima_carga FROM siga_contrato_visto')
+            self.assertEqual(cur.fetchone()[0].isoformat(), '2026-12-17')    # ultima_carga não mexeu
+        r = self.carga('18/12/2026', visto)                       # extração nova: volta ao normal
+        self.assertEqual(visto.call_count, 2)
 
 
 if __name__ == '__main__':

@@ -2263,7 +2263,7 @@
   "ancora": "if ts and not any(nome_confere(nome, t) for t in ts):",
   "regra": "O nome publicado não confere com nenhum titular conhecido do CNPJ (razão na Receita ou fornecedor no SIGA). Sem titular conhecido, o CNPJ fica.",
   "efeito": "Sai de cnpj e vai para cnpj_divergente; base do fator cnpj_divergente [EMP-20].",
-  "linha": 311
+  "linha": 317
  },
  {
   "id": "COL-13",
@@ -2274,7 +2274,7 @@
   "ancora": "if comuns(a, b) / min(len(a), len(b)) >= 0.5:",
   "regra": "Metade das palavras não genéricas em comum (abreviação conta); ou iniciais iguais à sigla; ou mesmo fornecedor; ou mesma marca na frente.",
   "efeito": "",
-  "linha": 282
+  "linha": 288
  },
  {
   "id": "COL-14",
@@ -2483,7 +2483,7 @@
   "ancora": "return reconferir_sem_siga()",
   "regra": "Se o download do SIGA falha, os dados anteriores ficam e a conferência do CNPJ escrito no Diário (COL-12) roda com os titulares já guardados (Receita e SIGA).",
   "efeito": "O número de outro titular regravado pela carga do dia volta para cnpj_divergente mesmo sem SIGA novo.",
-  "linha": 404
+  "linha": 410
  },
  {
   "id": "COL-32",
@@ -2494,7 +2494,7 @@
   "ancora": "velhos = obsoletos(sem, ligados)",
   "regra": "Nome do Diário que segue sem CNPJ e não tem vencedor único no SIGA desta rodada (COL-10) perde o vínculo de origem 'siga' gravado antes; 'manual' nunca é tocado.",
   "efeito": "Vínculo automático antigo não sobrevive quando o SIGA novo deixa o nome ambíguo.",
-  "linha": 355
+  "linha": 361
  },
  {
   "id": "COL-34",
@@ -3104,68 +3104,101 @@
  {
   "id": "BOL-01",
   "area": "boletim",
-  "titulo": "Semeadura: a primeira carga nÃ£o gera novos",
+  "titulo": "Semeadura: a primeira carga não gera novos",
   "arquivo": "tools/doerj_siga.py",
   "simbolo": "registrar_visto",
   "ancora": "VALUES (%s, NULL, %s)",
-  "regra": "Com siga_contrato_visto vazia, todos os cÃ³digos entram com primeira_carga NULL (jÃ¡ existiam quando o boletim comeÃ§ou) e nunca sÃ£o listados como novos.",
-  "efeito": "O primeiro dia nÃ£o vira avalanche de contratos novos.",
+  "regra": "Com siga_contrato_visto vazia, todos os códigos entram com primeira_carga NULL (já existiam quando o boletim começou) e nunca são listados como novos.",
+  "efeito": "O primeiro dia não vira avalanche de contratos novos.",
   "linha": 213
  },
  {
   "id": "BOL-02",
   "area": "boletim",
-  "titulo": "Novo, recarga e reapariÃ§Ã£o",
+  "titulo": "Novo, recarga e reaparição",
   "arquivo": "tools/doerj_siga.py",
   "simbolo": "registrar_visto",
   "ancora": "SET v.reapareceu_em = %s, v.ultima_carga = %s",
-  "regra": "CÃ³digo nunca visto Ã© novo (primeira_carga = hoje); visto na carga anterior Ã© sÃ³ recarga; visto antes e ausente na carga anterior Ã© reapariÃ§Ã£o (reapareceu_em). Idempotente no mesmo dia.",
-  "efeito": "ReapariÃ§Ã£o e recarga ficam fora dos sinais do boletim.",
+  "regra": "Código nunca visto é novo (primeira_carga = hoje); visto na carga anterior é só recarga; visto antes e ausente na carga anterior é reaparição (reapareceu_em). Idempotente no mesmo dia. Com a extração do SIGA parada (mesma data_extracao da carga anterior, ou mais velha), a carga não chama registrar_visto: ver BOL-07.",
+  "efeito": "Reaparição e recarga ficam fora dos sinais do boletim.",
   "linha": 227
  },
  {
   "id": "BOL-03",
   "area": "boletim",
-  "titulo": "ConcentraÃ§Ã£o do dia",
+  "titulo": "Concentração do dia (só contratos novos recentes)",
   "arquivo": "app/Boletim.php",
   "simbolo": "avaliar",
   "ancora": "$r['valor'] >= self::CONCENTRACAO_PARTE * $total",
-  "regra": "Com 5 ou mais contratos novos no dia, o fornecedor (raiz do CNPJ) que soma 50% ou mais do valor novo do dia e pelo menos R$ 1 milhÃ£o.",
-  "efeito": "Sinal do boletim, fora do score; a explicaÃ§Ã£o legÃ­tima (compra grande num sÃ³ contrato) vai ao lado.",
-  "linha": 76
+  "regra": "Com 5 ou mais contratos novos (recentes, ver BOL-09) no dia, o fornecedor (raiz do CNPJ) que soma 50% ou mais do valor novo do dia e pelo menos R$ 1 milhão.",
+  "efeito": "Sinal do boletim, fora do score; a explicação legítima (compra grande num só contrato) vai ao lado.",
+  "linha": 86
  },
  {
   "id": "BOL-04",
   "area": "boletim",
-  "titulo": "RepetiÃ§Ã£o no mesmo dia",
+  "titulo": "Repetição no mesmo dia",
   "arquivo": "app/Boletim.php",
   "simbolo": "avaliar",
   "ancora": "if ($processos >= 2) { $sinais[] = $linha; }",
-  "regra": "Mesma raiz, mesma unidade e mesma data de contrataÃ§Ã£o com 3 ou mais contratos novos; sÃ³ Ã© sinal com 2 ou mais processos distintos (um Ãºnico processo Ã© provÃ¡vel certame com vÃ¡rios itens e sÃ³ Ã© listado).",
+  "regra": "Mesma raiz, mesma unidade e mesma data de contratação com 3 ou mais contratos novos (recentes, ver BOL-09); só é sinal com 2 ou mais processos distintos (um único processo é provável certame com vários itens e só é listado).",
   "efeito": "Sinal do boletim, fora do score.",
-  "linha": 92
+  "linha": 102
  },
  {
   "id": "BOL-05",
   "area": "boletim",
-  "titulo": "PreÃ§o acima da mediana nos contratos novos",
+  "titulo": "Preço acima da mediana nos contratos novos recentes",
   "arquivo": "app/Boletim.php",
   "simbolo": "gerar",
   "ancora": "' AND ' . Empresas::SIGA_ACIMA_MEDIANA",
-  "regra": "Itens dos contratos novos que atendem ao mesmo critÃ©rio Ãºnico do alerta existente (Empresas::SIGA_ACIMA_MEDIANA, inclui suspeita_unidade = 0 e quantidade maior que 1); itens nÃ£o carregados sÃ£o ditos como tal.",
+  "regra": "Itens das contratações dos contratos novos recentes (entrada tardia fica de fora, ver BOL-09) que atendem ao mesmo critério único do alerta existente (Empresas::SIGA_ACIMA_MEDIANA, inclui suspeita_unidade = 0 e quantidade maior que 1); itens não carregados são ditos como tal.",
   "efeito": "Sinal do boletim com a frase \"confira a unidade de fornecimento antes de comparar\"; fora do score.",
-  "linha": 148
+  "linha": 206
  },
  {
   "id": "BOL-06",
   "area": "boletim",
-  "titulo": "GravaÃ§Ã£o sÃ³ depois de calcular",
+  "titulo": "Gravação só depois de calcular",
   "arquivo": "app/Boletim.php",
   "simbolo": "gerar",
   "ancora": "REPLACE INTO siga_boletim",
-  "regra": "LÃª, avalia e sÃ³ entÃ£o grava o boletim do dia com REPLACE; falha em qualquer ponto deixa o anterior intacto. Dia com carga e sem novos grava \"nenhum\"; dia sem carga nÃ£o grava.",
+  "regra": "Lê, avalia e só então grava o boletim do dia com REPLACE; falha em qualquer ponto deixa o anterior intacto. Dia com carga e sem novos grava \"nenhum\"; dia sem carga não grava; dia sem extração nova do SIGA grava o aviso (BOL-08).",
   "efeito": "Um boletim por dia de carga.",
-  "linha": 152
+  "linha": 217
+ },
+ {
+  "id": "BOL-07",
+  "area": "boletim",
+  "titulo": "Extração do SIGA que não avançou não é dia sem contrato novo",
+  "arquivo": "tools/doerj_siga.py",
+  "simbolo": "carregar",
+  "ancora": "totais['boletim'] = {'sem_extracao_nova': extracao}",
+  "regra": "Se a data_extracao do CONTRATOS.zip é igual ou mais velha que a gravada em siga_extracao, a carga regrava os contratos como antes, mas não chama registrar_visto: não mexe em ultima_carga nem marca novos ou reaparições sobre arquivo parado. Primeira carga (sem extração anterior) segue o caminho normal.",
+  "efeito": "O zip parado de 18/12/2026 não vira \"0 contratos novos\" nem mascara a próxima carga.",
+  "linha": 256
+ },
+ {
+  "id": "BOL-08",
+  "area": "boletim",
+  "titulo": "Dia sem extração nova grava o aviso, sem avaliar regras",
+  "arquivo": "app/Boletim.php",
+  "simbolo": "gerar",
+  "ancora": "'sem_extracao_nova' => true",
+  "regra": "Se nenhum contrato tem ultima_carga igual ao dia, o boletim grava sem_extracao_nova, a data da última extração do CONTRATOS e zeros; nenhuma regra (concentração, repetição, preço) é avaliada. O script diz que o SIGA não publicou extração nova e sai com 0.",
+  "efeito": "Tela e histórico mostram \"sem extração nova\" no lugar de \"0 novos\".",
+  "linha": 191
+ },
+ {
+  "id": "BOL-09",
+  "area": "boletim",
+  "titulo": "Entrada tardia: o novo olha a data de contratação",
+  "arquivo": "app/Boletim.php",
+  "simbolo": "separarTardios",
+  "ancora": "if ($valida && substr($d, 0, 10) < $corte)",
+  "regra": "Contrato visto pela primeira vez no dia cuja data de contratação é anterior a 30 dias (Boletim::DIAS_NOVO) do dia do boletim é entrada tardia: listado à parte (total, valor, por ano e os 50 de maior valor) e fora das três regras. Data nula, inválida ou dentro dos 30 dias fica em novos.",
+  "efeito": "Contrato antigo que só agora entrou no arquivo do SIGA não gera sinal nem infla a contagem de novos.",
+  "linha": 142
  },
  {
   "id": "CON-37",

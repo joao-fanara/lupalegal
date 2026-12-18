@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.64**, de 18/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.65**, de 18/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -3818,7 +3818,9 @@ Não é acusação e **não muda o score nem a fila**. Não usa inteligência ar
 
 | Palavra | O que quer dizer |
 | --- | --- |
-| Contrato novo | Código de contrato que apareceu **pela primeira vez** na carga do dia. Não é a data de contratação: um contrato de meses atrás pode ser "novo" se só agora entrou no SIGA |
+| Contrato novo | Código de contrato que apareceu **pela primeira vez** na carga do dia **e** cuja data de contratação é de até 30 dias antes do boletim (ou não tem data válida) |
+| Entrada tardia | Código visto pela primeira vez, mas com data de contratação de mais de 30 dias antes do boletim: contrato antigo que só agora apareceu no arquivo aberto do SIGA. Fica numa lista à parte e **não entra nas regras nem gera sinal** |
+| Sem extração nova | O SIGA não atualizou o arquivo de contratos naquele dia (a data de extração é a mesma da véspera). O boletim diz isso em vez de "nenhum contrato novo", porque o zero seria falso |
 | Recarga | O contrato já estava na carga anterior e continua. Não aparece no boletim |
 | Reaparição | O contrato já tinha sido visto, faltou em uma carga e voltou. Fica numa lista à parte e **não gera sinal**; costuma ser instabilidade da fonte |
 | Concentração do dia | Um único fornecedor soma metade ou mais do valor dos contratos novos do dia (regra abaixo) |
@@ -3829,13 +3831,14 @@ Não é acusação e **não muda o score nem a fila**. Não usa inteligência ar
 
 #### Como a tela está organizada
 
-1. **Abertura e aviso.** O título, o aviso de que os sinais são pistas e o lembrete de que "novo" é primeira aparição, não data de contratação. O primeiro dia só marca a base: nenhum contrato que já existia entra como novo.
+1. **Abertura e aviso.** O título, o aviso de que os sinais são pistas e o lembrete de que "novo" é primeira aparição com data de contratação recente; contrato antigo vai para a entrada tardia. O primeiro dia só marca a base: nenhum contrato que já existia entra como novo.
 2. **Quatro números.** Contratos novos, valor dos contratos novos, sinais para verificar e reaparições.
 3. **Concentração do dia.** Só olha dias com cinco ou mais contratos novos. Mostra o fornecedor que soma **50% ou mais** do valor novo do dia **e pelo menos R$ 1 milhão**, com a parcela, o valor e o total do dia.
 4. **Repetição no mesmo dia.** Mesmo fornecedor (raiz do CNPJ), mesma unidade e mesma data de contratação, com **três ou mais** contratos novos. Com dois ou mais processos distintos é sinal. Com um só processo é apenas listado, como "mesmo processo, provável itens de um único certame".
 5. **Preço acima da mediana do Estado.** Os itens dos contratos novos que atendem exatamente ao critério do alerta existente: cinco ou mais compras no ano, três vezes a mediana ou mais, excesso de R$ 1 milhão ou mais, sem suspeita de unidade e quantidade maior que 1. Cada linha traz descrição, quantidade, valor unitário, mediana, razão e número de compras, e a frase **confira a unidade de fornecimento antes de comparar**.
 6. **Reaparições.** A lista dos contratos que voltaram, sem sinais.
-7. **Últimos boletins.** Os 30 boletins mais recentes, cada um com link; `?dia=AAAA-MM-DD` abre um dia específico, e um dia inválido abre o mais recente.
+7. **Entrada tardia.** Quantos contratos antigos só agora apareceram no arquivo do SIGA, o valor, a contagem por ano da contratação e os 50 de maior valor. Não entram nas regras acima.
+8. **Últimos boletins.** Os 30 boletins mais recentes (dia sem extração nova aparece como "sem extração nova"), cada um com link; `?dia=AAAA-MM-DD` abre um dia específico, e um dia inválido abre o mais recente.
 
 ![O boletim separa o contrato novo da recarga e da reaparição; só o novo passa pelas três regras](/assets/manual/cap32-boletim.svg)
 
@@ -3860,20 +3863,25 @@ Não é acusação e **não muda o score nem a fila**. Não usa inteligência ar
 
 ### 32.1 Como "novo" é decidido
 
-A carga do SIGA apaga e regrava a tabela de contratos todos os dias, então a data de contratação não diz quando o contrato entrou. O painel guarda, para cada código de contrato, o dia da primeira carga em que ele apareceu, o dia da última e, se houver, o dia em que reapareceu. O **primeiro dia** do boletim só semeia essa base: todos os contratos que já existiam ficam marcados como "já existia" e nunca são listados como novos. Depois disso: código nunca visto é novo; código visto na carga anterior é recarga; código visto antes, mas ausente na carga anterior, é reaparição. Rodar a carga duas vezes no mesmo dia não muda nada.
+A carga do SIGA apaga e regrava a tabela de contratos todos os dias, então a data de contratação sozinha não diz quando o contrato entrou. O painel guarda, para cada código de contrato, o dia da primeira carga em que ele apareceu, o dia da última e, se houver, o dia em que reapareceu. O **primeiro dia** do boletim só semeia essa base: todos os contratos que já existiam ficam marcados como "já existia" e nunca são listados como novos. Depois disso: código nunca visto é novo; código visto na carga anterior é recarga; código visto antes, mas ausente na carga anterior, é reaparição. Rodar a carga duas vezes no mesmo dia não muda nada.
+
+**Extração parada (sem extração nova).** O arquivo de contratos do SIGA às vezes não é atualizado no dia: a carga baixa o mesmo zip da véspera (mesma data de extração, ou mais velha). Nesse caso a carga regrava os contratos como sempre, mas **não marca nada como visto**: não há novo, reaparição nem mudança de última carga sobre arquivo parado. O boletim do dia grava "o SIGA não publicou extração nova", com a data da última extração, e **nenhuma regra é avaliada**. Isso não quer dizer que não houve contratos: quer dizer que não há fato novo para olhar. Em 18/12/2026 foi o que aconteceu, e o boletim antigo dizia "0 contratos novos", o que era falso.
+
+**Novo e entrada tardia.** Só é "novo" o contrato visto pela primeira vez cuja data de contratação está a até **30 dias** antes do dia do boletim (ou não tem data válida). O resto é **entrada tardia**: contrato antigo que só agora apareceu no arquivo aberto do SIGA (na carga de 18/12/2026, milhares de contratos de 2012 a 2018). Entrada tardia é listada à parte, com o total, o valor, a contagem por ano e os 50 de maior valor, e **não conta para nenhuma regra**: um lote de contratos de anos atrás não é a concentração nem a repetição de um dia.
 
 ### 32.2 As três regras e a versão
 
-As regras são fixas e têm versão (`boletim-1`); mudar um limite sobe a versão. Os limites são: concentração com **cinco ou mais** contratos novos no dia, parcela de **50%** ou mais e pelo menos **R$ 1 milhão**; repetição com **três ou mais** contratos novos de mesma raiz, unidade e data, sendo sinal só com **dois ou mais processos**; preço pelo critério único do alerta de Alertas de contratação (capítulo 29). Cada sinal sai com o fato, o número e a explicação legítima possível, na mesma linguagem do painel: pista, nunca acusação.
+As regras são fixas e têm versão (`boletim-2`, desde 18/12/2026, quando entrou a separação da entrada tardia); mudar um limite sobe a versão. As três regras olham só os contratos novos recentes. Os limites são: concentração com **cinco ou mais** contratos novos no dia, parcela de **50%** ou mais e pelo menos **R$ 1 milhão**; repetição com **três ou mais** contratos novos de mesma raiz, unidade e data, sendo sinal só com **dois ou mais processos**; preço pelo critério único do alerta de Alertas de contratação (capítulo 29). Cada sinal sai com o fato, o número e a explicação legítima possível, na mesma linguagem do painel: pista, nunca acusação.
 
 ### 32.3 Geração e falha
 
-Um boletim por dia de carga, gravado por `tools/boletim_siga.php` no fim da rotina diária. O cálculo termina antes de qualquer gravação: se algo falhar, o script sai com erro e o boletim anterior continua como estava. Dia com carga e sem contratos novos grava um boletim "nenhum contrato novo"; dia sem carga não grava nada. Não há envio por e-mail (decisão de 16/12/2026).
+Um boletim por dia de carga, gravado por `tools/boletim_siga.php` no fim da rotina diária. O cálculo termina antes de qualquer gravação: se algo falhar, o script sai com erro e o boletim anterior continua como estava. Dia com carga e sem contratos novos grava um boletim "nenhum contrato novo"; dia com o zip do SIGA parado grava "sem extração nova"; dia sem carga não grava nada. Não há envio por e-mail (decisão de 16/12/2026).
 
 ### 32.4 Limites e o que conferir
 
 - Os primeiros boletins ainda não foram conferidos em produção (17/12/2026); os limites vêm do desenho e não foram calibrados com casos apurados.
-- "Novo" é primeira aparição na carga: um contrato antigo que só agora entrou no SIGA aparece como novo.
+- "Novo" é primeira aparição na carga com data de contratação de até 30 dias antes do boletim; o corte de 30 dias é uma escolha do desenho, não um dado do SIGA. Contrato antigo que só agora entrou vai para a entrada tardia, sem sinal: se um deles importa, só se vê na lista à parte.
+- Dia com "sem extração nova" não diz nada sobre o que o Estado contratou naquele dia; o fato novo só será visto quando o SIGA publicar a extração seguinte, junto com os contratos acumulados.
 - Itens ainda não carregados escondem o preço: a ausência de sinal de preço não é atestado.
 - A raiz do CNPJ agrupa matriz e filiais; fornecedores do mesmo grupo econômico com raízes diferentes não se somam.
 - A origem é o SIGA, que o IOERJ marca como sem valor legal; vale o PDF e o registro oficial.

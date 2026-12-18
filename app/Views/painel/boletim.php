@@ -22,7 +22,7 @@ ob_start();
 ?>
 <h1 class="titulo">Boletim diário do SIGA</h1>
 <p class="prosa">Contratos que apareceram <strong>pela primeira vez</strong> na carga do dia no Portal de Compras do Estado (SIGA), lidos com regras fixas, sem inteligência artificial. Os dados são os do SIGA na data da carga. <strong>Os sinais são pistas para verificação, não irregularidade</strong>; vale o PDF e o registro oficial. O boletim não muda a pontuação nem a fila.</p>
-<p class="apoio">&ldquo;Novo&rdquo; quer dizer primeira aparição na carga, não data de contratação. O primeiro dia só marca a base: contratos que já existiam nunca entram como novos. Contrato que sumiu de uma carga e voltou aparece à parte, como reaparição.</p>
+<p class="apoio">&ldquo;Novo&rdquo; quer dizer primeira aparição na carga <strong>com data de contratação de até <?= Boletim::DIAS_NOVO ?> dias antes do boletim</strong> (ou sem data válida). Contrato antigo que só agora apareceu no arquivo do SIGA vai para a entrada tardia. O primeiro dia só marca a base: contratos que já existiam nunca entram como novos. Contrato que sumiu de uma carga e voltou aparece à parte, como reaparição.</p>
 
 <?php if ($b === null): ?>
 <section class="painel" aria-labelledby="bo-vazio">
@@ -38,10 +38,13 @@ ob_start();
   <div class="painel numero numero--grande"><strong><?= Boletim::contarSinais($d) ?></strong><span>sinais para verificar</span></div>
   <div class="painel numero numero--grande"><strong><?= count($d['reaparicoes'] ?? []) ?></strong><span>reaparições</span></div>
 </section>
-<?php if ((int) ($d['novos'] ?? 0) === 0): ?>
+<?php if (!empty($d['sem_extracao_nova'])): ?>
+<p><strong>O SIGA não publicou extração nova neste dia</strong> (última extração <?= !empty($d['extracao']) ? e(data_br((string) $d['extracao'])) : 'sem registro' ?>). Nada de novo para avaliar: isso não quer dizer que não houve contratos, e sim que o arquivo aberto do SIGA não mudou.</p>
+<?php elseif ((int) ($d['novos'] ?? 0) === 0): ?>
 <p><strong>Nenhum contrato novo nesta carga.</strong> <?= count($d['reaparicoes'] ?? []) ? 'Houve reaparições, listadas abaixo.' : '' ?></p>
 <?php endif; ?>
 
+<?php if (empty($d['sem_extracao_nova'])): ?>
 <section class="painel" aria-labelledby="bo-conc">
   <h2 id="bo-conc">Concentração do dia</h2>
   <p class="apoio">Com <?= Boletim::CONCENTRACAO_MIN_CONTRATOS ?> ou mais contratos novos no dia: o fornecedor que soma <?= (int) (Boletim::CONCENTRACAO_PARTE * 100) ?>% ou mais do valor novo do dia e pelo menos <?= e($brl(Boletim::CONCENTRACAO_VALOR_MIN)) ?>. <?= e(Boletim::EXPLICA_CONCENTRACAO) ?></p>
@@ -131,6 +134,34 @@ ob_start();
 <?php if (count($d['reaparicoes']) > 100): ?><p class="apoio">Mostradas as 100 primeiras de <?= count($d['reaparicoes']) ?>.</p><?php endif; ?>
 <?php endif; ?>
 </section>
+<?php $tard = $d['tardios'] ?? ['total' => 0, 'valor' => 0, 'por_ano' => [], 'lista' => []]; ?>
+<section class="painel" aria-labelledby="bo-tardio">
+  <h2 id="bo-tardio">Entrada tardia</h2>
+  <p class="apoio">Contratos vistos pela primeira vez nesta carga, mas com data de contratação anterior a <?= Boletim::DIAS_NOVO ?> dias do boletim: contratos antigos que só agora apareceram no arquivo aberto do SIGA. Não são fatos novos e <strong>não entram nas regras</strong> (concentração, repetição e preço); ficam listados para consulta.</p>
+<?php if (!(int) $tard['total']): ?>
+  <p>Nenhuma entrada tardia neste dia.</p>
+<?php else: ?>
+  <p><strong><?= (int) $tard['total'] ?></strong> contrato(s) de entrada tardia, somando <?= e($brl((float) $tard['valor'])) ?>.</p>
+  <h3>Por ano da contratação</h3>
+  <ul class="lista">
+<?php foreach ($tard['por_ano'] as $ano => $n): ?>
+    <li><?= e((string) $ano) ?>: <?= (int) $n ?> contrato(s)</li>
+<?php endforeach; ?>
+  </ul>
+  <h3>Os <?= count($tard['lista']) ?> de maior valor</h3>
+  <div class="tabela-rolagem"><table class="tabela">
+    <caption class="oculto-visualmente">Contratos de entrada tardia de maior valor</caption>
+    <thead><tr><th scope="col">Código SIGA</th><th scope="col">Fornecedor</th><th scope="col">Unidade</th><th scope="col">Data da contratação</th><th scope="col" class="num">Valor</th></tr></thead>
+    <tbody>
+<?php foreach ($tard['lista'] as $l): ?>
+      <tr><td><?= (int) $l['codigo'] ?></td><td><?= $ficha($l) ?></td><td><?= e($l['unidade']) ?></td><td><?= e(data_br($l['data_contratacao'])) ?></td><td class="num"><?= e($brl((float) $l['valor_total'])) ?></td></tr>
+<?php endforeach; ?>
+    </tbody>
+  </table></div>
+<?php if ((int) $tard['total'] > count($tard['lista'])): ?><p class="apoio">Mostradas as <?= count($tard['lista']) ?> de maior valor, de <?= (int) $tard['total'] ?>.</p><?php endif; ?>
+<?php endif; ?>
+</section>
+<?php endif; ?>
 <?php endif; ?>
 
 <section class="painel" aria-labelledby="bo-hist">
@@ -141,7 +172,7 @@ ob_start();
   <ul class="lista">
 <?php foreach ($historico as $h): ?>
     <li><a href="/painel/boletim?<?= e(http_build_query(['dia' => $h['dia']])) ?>"<?= $h['dia'] === $dia ? ' aria-current="page"' : '' ?>><?= e(data_br($h['dia'])) ?></a>
-      <span class="apoio"><?= $h['novos'] ?> contrato(s) novo(s) · <?= $h['sinais'] ?> sinal(is)</span></li>
+      <span class="apoio"><?= $h['sem_extracao_nova'] ? 'sem extração nova' : $h['novos'] . ' contrato(s) novo(s) · ' . $h['sinais'] . ' sinal(is)' ?></span></li>
 <?php endforeach; ?>
   </ul>
 <?php endif; ?>
