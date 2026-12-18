@@ -15,6 +15,13 @@ foreach ($cppde as $c) {
         $ligacoes[$c['cnpj_origem']] = BeneficiosFiscais::LIGACOES[$c['cnpj_origem']] ?? $c['cnpj_origem'];
     }
 }
+$dataCarga = static fn (?string $c): string => $c ? ' (última carga em ' . data_br(substr((string) $c, 0, 10)) . ')' : '';
+if (!$sefaz && !$cppde) {   // nada a mostrar: uma linha só, a explicação da ausência recolhida
+    echo pn_vazio('c-ben', 'Benefícios fiscais e incentivos', 'Nenhum benefício fiscal ou pedido de incentivo localizado',
+        '<p class="apoio">Nenhum benefício fiscal tributário de ICMS de caráter não geral localizado na consulta pública da SEFAZ-RJ para esta raiz' . e($dataCarga($coletaSefaz)) . '. A ausência nesta base não prova que a empresa nunca recebeu benefício: o recorte é de caráter não geral e a consulta é uma fotografia.</p>'
+        . '<p class="apoio">Nenhum pedido localizado na planilha de resultados da CPPDE para esta raiz' . e($dataCarga($coletaCppde)) . '. Pedidos que a CODIN não permitiu ligar de forma unívoca a esta raiz não entram aqui. Essa ausência não encerra a verificação.</p>');
+    return;
+}
 ?>
 <section class="painel" aria-labelledby="c-ben">
   <h2 id="c-ben">Benefícios fiscais e incentivos <span class="apoio">(<?= count($sefaz) ?> + <?= count($cppde) ?>)</span></h2>

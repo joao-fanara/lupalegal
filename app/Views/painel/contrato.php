@@ -66,8 +66,9 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
 ?>
 <div class="ficha-narrativa">
 <nav class="trilha" aria-label="Voltar"><a href="<?= e(pn_volta_fila('/painel/contratos', (string) $c['chave'])) ?>">← Contratos</a></nav>
+<?= pn_indice_etapas(['Identidade', 'Por que está na fila', 'O que as fontes mostram', 'Custo e comparação', 'O que mudou', 'O que conferir']) ?>
 
-<section class="ficha-etapa ficha-etapa--identidade" aria-labelledby="ficha-etapa-01">
+<section class="ficha-etapa ficha-etapa--identidade" id="etapa-01" data-etapa="1" aria-labelledby="ficha-etapa-01">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">01</span>
     <div>
@@ -77,14 +78,14 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
     </div>
   </div>
   <?= pn_aviso_do_get() ?>
-  <p class="ficha-cnpj"><a href="/painel/empresa/<?= e((string) $c['raiz']) ?>"><?= e((string) $c['empresa']) ?></a>
+  <p class="ficha-cnpj"><a<?= Texto::classeCaixa((string) $c['empresa']) !== '' ? ' class="caixa-alta"' : '' ?> href="/painel/empresa/<?= e((string) $c['raiz']) ?>"><?= e((string) $c['empresa']) ?></a>
     <span class="apoio">CNPJ <?= e(Empresas::cnpjFormatado((string) $c['cnpj'])) ?></span>
-    · <?= e((string) $c['orgao_nome']) ?><?= $soSiga ? ' <span class="selo">só no SIGA</span>' : '' ?></p>
-  <p class="ficha-contrato__objeto"><strong>Objeto:</strong> <?= e((string) ($c['objeto'] ?: 'Objeto não lido no extrato')) ?></p>
+    · <?= Texto::exibir((string) $c['orgao_nome']) ?><?= $soSiga ? ' <span class="selo">só no SIGA</span>' : '' ?></p>
+  <p class="ficha-contrato__objeto"><strong>Objeto:</strong> <?= Texto::exibir((string) ($c['objeto'] ?: 'Objeto não lido no extrato')) ?></p>
   <p><strong>Processo:</strong> <?= Contratacoes::processoHtml($c['processo']) ?></p>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-02">
+<section class="ficha-etapa" id="etapa-02" data-etapa="2" aria-labelledby="ficha-etapa-02">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">02</span>
     <div>
@@ -110,7 +111,7 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
 <?php if ($calculado): ?><p class="so-impressao apoio">Pontuação calculada em <?= data_br($calculado) ?>.</p><?php endif; ?>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-03">
+<section class="ficha-etapa" id="etapa-03" data-etapa="3" aria-labelledby="ficha-etapa-03">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">03</span>
     <div>
@@ -142,7 +143,7 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
 <?php endif; ?>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-04">
+<section class="ficha-etapa" id="etapa-04" data-etapa="4" aria-labelledby="ficha-etapa-04">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">04</span>
     <div>
@@ -169,7 +170,7 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
 <?php endif; ?>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-05">
+<section class="ficha-etapa" id="etapa-05" data-etapa="1" aria-labelledby="ficha-etapa-05">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">05</span>
     <div>
@@ -189,7 +190,7 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
   </section>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-06">
+<section class="ficha-etapa" id="etapa-06" data-etapa="2" aria-labelledby="ficha-etapa-06">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">06</span>
     <div>
