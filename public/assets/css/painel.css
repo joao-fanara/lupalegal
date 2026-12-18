@@ -715,7 +715,7 @@ html[data-tema="claro"] {
 [data-icone="relogio"] { --glifo: 13; }
 [data-icone="alto"] { --glifo: 14; }
 [data-icone="medio"] { --glifo: 15; }
-[data-icone="fluxos"], [data-icone="emendas"], [data-icone="inexigibilidade-em-serie"], [data-icone="relatorios"], [data-icone="boletim"], [data-icone="barras"] { --glifo: 16; }
+[data-icone="fluxos"], [data-icone="emendas"], [data-icone="alerj-contratos"], [data-icone="inexigibilidade-em-serie"], [data-icone="relatorios"], [data-icone="boletim"], [data-icone="barras"] { --glifo: 16; }
 [data-icone="sol"] { --glifo: 17; }
 [data-icone="lua"] { --glifo: 18; }
 [data-icone="escudo"] { --glifo: 19; }

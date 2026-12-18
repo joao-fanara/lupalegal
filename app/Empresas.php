@@ -1735,6 +1735,17 @@ final class Empresas
         return Interno::emCache('riscos-' . substr(sha1(self::versaoRiscos()), 0, 12), static fn () => self::riscos(), $forcar, 'riscos');
     }
 
+    /** O score por empresa só se já estiver em cache (não dispara o cálculo de minutos); null se não estiver. */
+    public static function riscosSeEmCache(): ?array
+    {
+        if (self::$corte !== null) { return null; }
+        try {
+            return Interno::doCache('riscos-' . substr(sha1(self::versaoRiscos()), 0, 12));
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     /** O que, se mudar, invalida o score por empresa (e o por contrato, que parte dele). */
     public static function versaoRiscos(): string
     {

@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.66**, de 18/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.67**, de 18/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -269,6 +269,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Mapa | `/painel/mapa` | Onde ficam as sedes das empresas com indício, por município. A Visão geral permite abrir a lista municipal diretamente |
 | Fornecedores sancionados | `/painel/sancionados` | Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado depois da sanção (Capítulo 24); desde 18/12/2026, também o CADIM da ALERJ, só pessoa jurídica (seção 24.1) |
 | Emendas parlamentares da ALERJ | `/painel/emendas` | Quais entidades privadas (associações e fundações) são beneficiárias de emendas impositivas da ALERJ, com o deputado autor, o órgão que executa, o valor e o pago da emenda, e se a mesma entidade tem contrato no SIGA ou sanção registrada. Leitura de contexto, fora do score; sem sessão, não abre (Capítulo 33) |
+| Contratos da ALERJ | `/painel/alerj-contratos` | Quais empresas têm contrato em vigor com a Assembleia Legislativa, o que o Executivo contratou das mesmas empresas no SIGA e quais têm sanção ou vínculo com outra empresa. Leitura de contexto, fora do score: a ALERJ é o Poder Legislativo, contratar com ela não é indício, e a página dela não traz data de início nem de fim (Capítulo 34). Sem sessão, não abre |
 | Benefícios fiscais e incentivos | `/painel/beneficios` | Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. Sem sessão, não abre (Capítulo 28) |
 | Caminhos de verificação | `/painel/caminhos` | Biblioteca de trilhas para conferir benefícios fiscais e incentivos, com listas expansíveis nas fichas, roteiro copiável e retorno estruturado. Abre pelas listas e pela base de benefícios; não está no menu. Sem sessão, não abre (Capítulo 29) |
 | Tomada de contas | `/painel/tomada-de-contas` | O que o Diário publicou sobre tomadas de contas (instauração, especial, comissão, revogação, avisos), com classificação automática, trecho da menção e link para a publicação |
@@ -3957,6 +3958,77 @@ Só entidade privada: natureza jurídica 2xxx ou 3xxx na Receita, ou, sem cadast
 - O contrato no SIGA é da raiz do CNPJ; o valor de entidade grande não diz nada sobre a emenda.
 - Não é sinal novo: nada muda no score, na fila nem nos padrões. Cruzamentos adicionais (mesmo órgão, sócio em comum, concentração por autor) só entram depois de medidos.
 - O Diário e o SIGA marcam o próprio conteúdo como sem valor legal quando for o caso; vale o registro oficial.
+
+## 34. Fonte: contratos da ALERJ
+
+### Em palavras simples: o que é a tela de Contratos da ALERJ
+
+Pense no mural da portaria de um prédio vizinho, o da Assembleia Legislativa (ALERJ), com a lista das empresas que prestam serviço a ele hoje: quem limpa, quem faz a manutenção, quem fornece o café. A pergunta que o painel faz é: **essa mesma empresa também presta serviço ao nosso prédio, o Executivo do Estado? E o que mais sabemos dela?** A tela junta o mural da ALERJ com os contratos do Executivo (o SIGA), as sanções e os vínculos que o painel já conhece.
+
+#### Por que isso importa
+
+Quem fornece a dois Poderes ao mesmo tempo aparece em mais de uma base, e a ficha da empresa não mostrava o lado da ALERJ. Ver os dois lados ajuda a escolher o que conferir primeiro. **Contratar com a ALERJ não é indício** de nada: é contratação pública comum. A tela é contexto.
+
+#### O que a tela não é
+
+Não acusa ninguém, **não muda o score, a fila nem os padrões**, e **não diz se o contrato foi assinado durante uma sanção**: a página da ALERJ não traz data de início nem de fim (vêm "-" em todos os contratos lidos em 18/12/2026), então essa conta não dá para fazer. Também não é o histórico: a página mostra só os contratos em vigor.
+
+#### As palavras que aparecem na tela
+
+| Palavra | O que quer dizer |
+| --- | --- |
+| Contrato em vigor | O que a página de transparência da ALERJ mostra no dia da carga. Em 18/12/2026, todos vinham com a situação "Em Vigor" |
+| Em vigor na última carga | Quantos contratos da empresa a página ainda mostrava na última leitura. O que sai da lista não é apagado: fica no painel, marcado como "não aparece mais" |
+| Contratos no SIGA | Contratos do Portal de Compras do Estado com a mesma raiz de CNPJ, sem os cancelados ou rejeitados: quantos e quanto valem |
+| Sanções | Quantas sanções a empresa tem, de qualquer fonte (SIGA, CEIS, CNEP, CADIM) e de qualquer vigência, e se alguma está vigente |
+| Vínculos | Quantas outras empresas têm par de vínculo com esta (sócio em comum, endereço, telefone, e-mail), como na ficha |
+| Nível no score | O nível da empresa no score por empresa, só se o score já estava calculado; a tela nunca dispara o cálculo |
+
+#### Como a tela está organizada
+
+1. **Título e aviso.** O aviso: "Contratos em vigor publicados pela ALERJ, lidos em (data da carga). A ALERJ é o Poder Legislativo: contratar com ela não é indício e não entra no score. A página da ALERJ não traz data de início nem de fim; por isso não dá para saber se um contrato foi assinado durante uma sanção." O mesmo aviso aparece no bloco da ficha.
+2. **O que o cruzamento mostra.** Quantas empresas, contratos e valor; quantas têm contrato no SIGA, sanção ou vínculo; quantos contratos da última carga ficaram de fora por não terem CNPJ válido. Os filtros são links: Todas, Com contrato no Executivo (SIGA), Com sanção registrada, Com vínculo societário ou de contato, Fora da última carga (`?f=`).
+3. **A tabela.** Uma linha por empresa, em ordem do valor dos contratos, com a empresa ligada à ficha. Lista vazia diz o motivo: base não carregada ou filtro sem resultado.
+4. **Na ficha da empresa**, etapa 03, o bloco "Contratos com a ALERJ" só aparece quando há contrato: número, valor, objeto, modalidade, situação e se ainda aparece na página, com o link da consulta da ALERJ. Uma empresa que só aparece nos contratos da ALERJ também abre a ficha, marcada "só nos contratos da ALERJ".
+
+![A mesma empresa fornece à ALERJ e ao Executivo; a tela junta os dois lados, com sanções e vínculos, e não diz se o contrato foi assinado durante uma sanção](/assets/manual/cap34-alerj-contratos.svg)
+
+#### Exemplo 1: a empresa dos dois lados
+
+*Os nomes e valores abaixo são fictícios.* A Empresa Modelo Alfa tem dois contratos em vigor com a ALERJ, somando R$ 6 mil, e um contrato de R$ 7 mil numa secretaria do Executivo. A tela mostra tudo na mesma linha. Isso não diz que há problema: fornecer a dois Poderes é comum. **Próximo passo:** abra a ficha e confira se os objetos fazem sentido juntos.
+
+#### Exemplo 2: a sanção sem data de contrato
+
+*Fictício.* A Empresa Modelo Beta tem contrato com a ALERJ e uma suspensão registrada no CADIM. A tela mostra "1 sanção". Ela **não** diz se o contrato é anterior ou posterior à suspensão, porque a ALERJ não publica as datas do contrato. **Próximo passo:** se importa, peça à ALERJ a data de assinatura (pedido de acesso à informação) e compare com a vigência da sanção na ficha.
+
+#### Exemplo 3: o contrato que sumiu da lista
+
+*Fictício.* Um contrato aparecia na carga de ontem e não aparece na de hoje. A tela o mostra como "não aparece mais (visto por último em ...)". Isso **não** diz que foi encerrado ou rescindido: só que a página deixou de mostrá-lo. **Próximo passo:** trate como pergunta, não como fato.
+
+#### Um roteiro em quatro passos
+
+1. Abra a lista e escolha o filtro (por exemplo, "Com contrato no Executivo (SIGA)").
+2. Leia as colunas: contratos na ALERJ, contratos no SIGA, sanções e vínculos.
+3. Abra a ficha da empresa e confira objetos, sanções e vínculos.
+4. Só o que a conferência não explicar segue para quem decide; a tela não decide nada.
+
+### 34.1 De onde vêm os dados
+
+Portal de transparência da ALERJ, HTML aberto, sem login (`orcamento-e-financas/contratos/dados`). A página mostra 25 contratos por vez e o total ("N contratos encontrados"); a paginação funciona por `?contratos=2`, `?contratos=3`. `tools/doerj_alerj_contratos.py --carregar`, no cron diário depois do CADIM, lê todas as páginas, com pausa de 2 s entre os pedidos e 15 s de limite por tentativa (um dos dois endereços da ALERJ não responde). **200 não é sucesso:** a carga inteira é recusada, e a tabela fica como estava, se faltar o total declarado, se uma página vier sem os contratos, se um cartão sair do formato (sem número, sem nome, valor ilegível), se a soma dos cartões for diferente do total declarado ou se o total for menor que 20 ou que 80% do da carga anterior. Os CNPJs entram na exportação para a Receita, que traz cadastro e sócios.
+
+Em 18/12/2026: 56 contratos, todos "Em Vigor" e do tipo "Despesa", R$ 124,5 milhões, 55 com CNPJ válido (40 raízes) e 1 descartado. Das 40 raízes, 26 têm contrato no SIGA (R$ 1,73 bilhão no Executivo), 5 têm sanção de alguma fonte e nenhuma é beneficiária de emenda.
+
+### 34.2 Quem entra na lista
+
+Só contrato com documento de 14 dígitos e dígito verificador válido. Qualquer outro documento (pessoa física, número curto ou ausente) é descartado sem gravar nem mostrar nome ou documento, e só entra na contagem de "ficaram de fora". Data de início, data de fim, fiscal e documento do contrato vêm "-" na origem: quando a ALERJ passar a publicá-los, o painel os grava.
+
+### 34.3 Limites e o que conferir
+
+- A página só mostra os contratos em vigor; o histórico dos encerrados não está disponível. O que sai da lista fica no painel com o `visto_ultimo` antigo ("não aparece mais"), sem afirmar encerramento.
+- Sem data de início, não há como saber se o contrato foi assinado durante uma sanção: por isso não há fator novo no score.
+- A raiz do CNPJ agrupa matriz e filiais; o contrato no SIGA e a sanção são da raiz.
+- Não é sinal novo: nada muda no score, na fila nem nos padrões.
+- Contratos encerrados, datas e as licitações da ALERJ dependem de pedido à ALERJ (acesso à informação) e ficam para depois.
 
 # Apêndices
 

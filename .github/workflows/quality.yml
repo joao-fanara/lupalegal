@@ -119,6 +119,8 @@ jobs:
           php tests/provar_boletim.php
           php -l app/Emendas.php && php -l app/Views/painel/emendas.php && php -l tests/provar_emendas.php
           php tests/provar_emendas.php
+          php -l app/AlerjContratos.php && php -l app/Views/painel/alerj-contratos.php && php -l tests/provar_alerj_contratos.php
+          php tests/provar_alerj_contratos.php
           php -l app/Sancionados.php && php -l tests/provar_sancionados.php
           php tests/provar_sancionados.php
           python tests/provar_confirmar_cnpj.py

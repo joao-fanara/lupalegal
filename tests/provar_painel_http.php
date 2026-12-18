@@ -2071,6 +2071,48 @@ try {
     $limparCad();
     $checa('cadim: sem os registros a seção volta a dizer que a base não foi carregada', str_contains($req('/painel/sancionados', null, $cookie)['corpo'], 'CADIM da ALERJ ainda não foi carregada'));
 
+    // Contratos da ALERJ (RF-ACT-5, 18/12/2026): lista restrita, aviso, filtros em <a href> e bloco na ficha só quando há contrato.
+    $limparAct = static function () use ($pdo): void {
+        $pdo->exec("DELETE FROM alerj_contrato WHERE numero LIKE 'ACTH-%'"); $pdo->exec("DELETE FROM siga_extracao WHERE arquivo = 'ALERJ-CONTRATOS'");
+    };
+    $limparAct();
+    $rActVazia = $req('/painel/alerj-contratos', null, $cookie);
+    $checa('alerj-contratos: base não carregada diz por quê, sem tabela de linhas', $rActVazia['status'] === 200 && str_contains($rActVazia['corpo'], 'ainda não foi carregada') && !str_contains($rActVazia['corpo'], '<tbody>'));
+    $iac = $pdo->prepare('INSERT INTO alerj_contrato (numero,cnpj,contratado,valor,objeto,modalidade,situacao,tipo,visto_primeiro,visto_ultimo) VALUES (?,?,?,?,?,?,?,?,?,?)');
+    $iac->execute(['ACTH-1', '90000001000129', 'EMPRESA ALERJ HTTP UM', 12345.67, 'Objeto <b>de teste</b>', 'Pregão', 'Em Vigor', 'Despesa', '2026-12-01', '2026-12-18']);
+    $iac->execute(['ACTH-2', '90000002000173', 'EMPRESA ALERJ HTTP DOIS', 500, 'Outro objeto', 'Dispensa', 'Em Vigor', 'Despesa', '2026-12-01', '2026-12-01']);
+    $pdo->exec("REPLACE INTO siga_extracao VALUES ('ALERJ-CONTRATOS','2026-12-18',3,'2026-12-18 03:00:00')");
+    $avisoAct = 'Contratos em vigor publicados pela ALERJ, lidos em 18/12/2026. A ALERJ é o Poder Legislativo: contratar com ela não é indício e não entra no score.';
+    $rAct = $req('/painel/alerj-contratos', null, $cookie);
+    $rActF = $req('/painel/alerj-contratos?f=fora', null, $cookie);
+    $rActS = $req('/painel/alerj-contratos?f=sancao', null, $cookie);
+    array_push($htmls, $rAct['corpo'], $rActF['corpo'], $rActS['corpo']);
+    $checa('alerj-contratos: sem sessão dá 403 e não vaza; com sessão 200 com o aviso e a data da carga',
+        $req('/painel/alerj-contratos')['status'] === 403 && !str_contains($req('/painel/alerj-contratos')['corpo'], 'ALERJ HTTP')
+        && $rAct['status'] === 200 && str_contains($rAct['corpo'], $avisoAct) && str_contains($rAct['corpo'], 'não dá para saber se um contrato foi assinado durante uma sanção'));
+    $checa('alerj-contratos: tabela no HTML cru, com cabeçalhos, as duas empresas ligadas à ficha e o valor; HTML do objeto não entra',
+        str_contains($rAct['corpo'], '<table class="tabela">') && str_contains($rAct['corpo'], '<th scope="col">Empresa</th>') && str_contains($rAct['corpo'], '<th scope="col">Contratos no SIGA</th>')
+        && str_contains($rAct['corpo'], 'href="/painel/empresa/90000001"') && str_contains($rAct['corpo'], 'href="/painel/empresa/90000002"') && str_contains($rAct['corpo'], 'EMPRESA ALERJ HTTP UM')
+        && str_contains($rAct['corpo'], 'R$ 12.345,67') && !str_contains($rAct['corpo'], '<b>de teste</b>'));
+    $checa('alerj-contratos: filtros são links <a href> (?f=); fora mostra só a empresa fora da última carga; sanção vazia diz que a base está carregada; o link do menu existe',
+        str_contains($rAct['corpo'], 'href="/painel/alerj-contratos?f=executivo"') && str_contains($rAct['corpo'], 'href="/painel/alerj-contratos?f=fora"') && str_contains($rActF['corpo'], 'aria-current="page"')
+        && str_contains($rActF['corpo'], 'EMPRESA ALERJ HTTP DOIS') && !str_contains($rActF['corpo'], 'EMPRESA ALERJ HTTP UM')
+        && str_contains($rActS['corpo'], 'A base está carregada; o filtro é que não tem resultado') && !preg_match('/\sstyle\s*=|\sonclick\s*=|<script(?![^>]*\ssrc=)/i', $rAct['corpo'])
+        && str_contains($rAct['corpo'], '>Contratos da ALERJ</a>'));
+    $fAct = $req('/painel/empresa/90000001', null, $cookie);
+    $fAct2 = $req('/painel/empresa/90000002', null, $cookie);
+    $fSemAct = $req('/painel/empresa/29962016000167', null, $cookie);
+    array_push($htmls, $fAct['corpo'], $fAct2['corpo']);
+    $checa('ficha: empresa só nos contratos da ALERJ abre (não dá 404) com o bloco, o aviso, número, valor, objeto, modalidade e o link da ALERJ; fica na etapa 03',
+        $fAct['status'] === 200 && str_contains($fAct['corpo'], 'id="c-alc"') && str_contains($fAct['corpo'], 'Contratos com a ALERJ') && str_contains($fAct['corpo'], 'EMPRESA ALERJ HTTP UM')
+        && str_contains($fAct['corpo'], 'ACTH-1') && str_contains($fAct['corpo'], 'R$ 12.345,67') && str_contains($fAct['corpo'], 'Pregão') && str_contains($fAct['corpo'], 'ainda aparece')
+        && str_contains($fAct['corpo'], 'transparencia.alerj.rj.gov.br') && str_contains($fAct['corpo'], $avisoAct) && str_contains($fAct['corpo'], 'só nos contratos da ALERJ')
+        && strpos($fAct['corpo'], 'id="ficha-etapa-03"') < strpos($fAct['corpo'], 'id="c-alc"') && strpos($fAct['corpo'], 'id="c-alc"') < strpos($fAct['corpo'], 'id="ficha-etapa-04"'));
+    $checa('ficha: contrato que saiu da lista diz que não aparece mais; ficha sem contrato não tem o bloco; sem sessão dá 403',
+        $fAct2['status'] === 200 && str_contains($fAct2['corpo'], 'não aparece mais') && $fSemAct['status'] === 200 && !str_contains($fSemAct['corpo'], 'c-alc') && $req('/painel/empresa/90000001')['status'] === 403);
+    $limparAct();
+    $checa('ficha: sem o contrato a raiz volta a dar 404', $req('/painel/empresa/90000001', null, $cookie)['status'] === 404);
+
     // A lista e a lista de acessos no serviço.
     $lista = array_column(PainelAcesso::lista(), 'situacao', 'nome');
     $checa('serviço: lista traz situação ativo, expirado e revogado, sem o hash', ($lista['Maria Teste'] ?? '') === 'ativo' && ($lista['Pedro Expirado'] ?? '') === 'expirado' && ($lista['Rita Revogada'] ?? '') === 'revogado'

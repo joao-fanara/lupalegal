@@ -43,8 +43,7 @@ final class Interno
      */
     public static function emCache(string $nome, callable $calcular, bool $forcar = false, string $familia = ''): mixed
     {
-        $pasta = is_dir(dirname(RAIZ) . '/doerj-var') ? dirname(RAIZ) . '/doerj-var/cache' : sys_get_temp_dir() . '/doerj-cache';
-        $arquivo = $pasta . '/interno-' . preg_replace('/[^a-z0-9-]/', '', $nome) . '-' . sha1((string) Acervo::ultimaEdicao()) . '.json';
+        [$pasta, $arquivo] = self::arquivoCache($nome);
         if (!$forcar && is_file($arquivo)) {
             $lido = json_decode((string) file_get_contents($arquivo), true);
             if (is_array($lido)) {
@@ -61,6 +60,21 @@ final class Interno
             @file_put_contents($arquivo, json_encode(['v' => $valor]), LOCK_EX);
         }
         return $valor;
+    }
+
+    /** Pasta e arquivo do cache de $nome para a última edição do acervo. */
+    private static function arquivoCache(string $nome): array
+    {
+        $pasta = is_dir(dirname(RAIZ) . '/doerj-var') ? dirname(RAIZ) . '/doerj-var/cache' : sys_get_temp_dir() . '/doerj-cache';
+        return [$pasta, $pasta . '/interno-' . preg_replace('/[^a-z0-9-]/', '', $nome) . '-' . sha1((string) Acervo::ultimaEdicao()) . '.json'];
+    }
+
+    /** O valor já em cache, ou null: nunca calcula nem grava (para quem só quer aproveitar o que a área interna já calculou). */
+    public static function doCache(string $nome): mixed
+    {
+        $arquivo = self::arquivoCache($nome)[1];
+        $lido = is_file($arquivo) ? json_decode((string) file_get_contents($arquivo), true) : null;
+        return is_array($lido) ? $lido['v'] : null;
     }
 
     /** As contagens de um painel (100 Dias ou Regimento), do cache. */

@@ -498,6 +498,9 @@ def rodar_pipeline(
         # ALERJ: CADIM (sanções do cadastro de inadimplentes, 18/12/2026), um pedido por tipo de sanção, só pessoa jurídica.
         # Página de erro com 200 ou queda grande no total recusa a carga e mantém a anterior; não derruba o cron.
         ("doerj_alerj_cadim.py", ["--carregar"]),
+        # ALERJ: contratos em vigor (18/12/2026), com o CNPJ do contratado; só leitura, fora do score. Total ausente, soma diferente
+        # do total declarado ou queda grande recusa a carga e mantém a anterior; não derruba o cron.
+        ("doerj_alerj_contratos.py", ["--carregar"]),
         # Responsabilização de empresas (Lei 12.846), rótulo de fraude do teste retroativo (09/12/2026): atos do Diário todo dia.
         # Mantém os dados anteriores se falhar e não derruba o cron.
         ("doerj_responsabilizacao.py", ["--doerj"]),
