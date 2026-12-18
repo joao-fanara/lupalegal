@@ -94,6 +94,7 @@ PARES = [
 PARES_PAINEL = [
     *[(f"--orienta-{n}", fundo, 4.5, f"rótulo da etapa {n} sobre {fundo}") for n in (1, 2, 3, 4) for fundo in ("--painel", "--fundo")],
     *[(f"--orienta-{n}", fundo, 3.0, f"número e filete da etapa {n} sobre {fundo}") for n in (1, 2, 3, 4) for fundo in ("--painel", "--fundo")],
+    *[(f"--orienta-{n}", fundo, 4.5, f"título de seção da Visão geral {n} sobre {fundo}") for n in (1, 2, 3, 4) for fundo in ("--painel", "--fundo")],
     ("--tinta", "--fundo", 4.5, "texto da página"),
     ("--apoio", "--fundo", 4.5, "texto de apoio"),
     ("--apoio", "--painel", 4.5, "texto de apoio sobre o painel"),
