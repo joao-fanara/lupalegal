@@ -666,7 +666,7 @@ origem de cada número fica a um clique.
 | RNF-11 | Nenhum CPF, documento de identidade, ID funcional ou endereço residencial no banco | LGPD, e minimização: o que não se guarda não vaza | **implementado** | **Exceção (DP-20, 2026-10-20):** o observatório de pessoal, área restrita de trabalho, guarda o ID funcional em tabelas próprias (`pessoal_*`); CPF, RG e endereço continuam proibidos.
 | RNF-12 | `robots.txt`, `<meta robots>` e `X-Robots-Tag` recusando indexação | mesma razão do RNF-11 | **implementado** — falta subir |
 | RNF-13 | Uma execução automática não concorre com outra e mantém backup anterior à carga | cron escreve em produção sem operador | **implementado** — trava exclusiva, backup gzip antes da carga e estado atômico |
-| RNF-14 | A busca pública não ordena o acervo em arquivo temporário: cada ordem (data, espécie, órgão, status) vem do seu índice (migrações 074 e 075) e a lista vai até a página 500 (`Acervo::MAX_PAGINAS`); depois dela, `/busca` dá 404 explicando como filtrar | o disco temporário do MySQL da hospedagem é dividido e enchia com o robô da Meta pedindo a página 44 mil (66 erros em 17/12/2026) | **implementado em 17/12/2026** |
+| RNF-14 | A busca pública não ordena o acervo em arquivo temporário: cada ordem (data, espécie, órgão, status) vem do seu índice (migrações 074 e 076) e a lista vai até a página 500 (`Acervo::MAX_PAGINAS`); depois dela, `/busca` dá 404 explicando como filtrar | o disco temporário do MySQL da hospedagem é dividido e enchia com o robô da Meta pedindo a página 44 mil (66 erros em 17/12/2026) | **implementado em 17/12/2026** |
 
 **RNF-09 é o que separa esta ferramenta de uma planilha.** Se a tela diz que a
 SECTI aplicou determinado valor num programa, tem que haver o caminho até o

@@ -2261,7 +2261,7 @@ CREATE TABLE IF NOT EXISTS alerj_emenda (
 
 SET FOREIGN_KEY_CHECKS = 1;
 
--- 075-atos-indices-ordens.sql
+-- 076-atos-indices-ordens.sql
 -- Índices das ordens Espécie, Órgão e Status da busca (17/12/2026, RNF-14). Sem eles, a lista sem filtro nessas ordens ordenava os
 -- ~900 mil atos em arquivo temporário, que enchia o disco do MySQL da hospedagem. A espécie é COALESCE(tipo, rotulo) (o tipo é nulo
 -- nas matérias sem número, migração 002): vira coluna gerada VIRTUAL, que não ocupa espaço na linha, para poder ter índice.

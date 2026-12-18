@@ -152,7 +152,7 @@ final class Acervo
 
     public const ORDENS = [
         'data'    => ['Data', 'a.data_pub %s, a.numero %s'],
-        // Cada ordem tem índice (migrações 074 e 075) e a data desempata na mesma direção: com direção mista o MySQL 5.7 não usa
+        // Cada ordem tem índice (migrações 074 e 076) e a data desempata na mesma direção: com direção mista o MySQL 5.7 não usa
         // o índice e ordena o acervo inteiro em arquivo temporário (RNF-14). `especie` é a coluna gerada COALESCE(tipo, rotulo).
         'especie' => ['Espécie e número', 'a.especie %s, a.numero %s, a.data_pub %s'],
         'orgao'   => ['Órgão', 'a.orgao %s, a.data_pub %s'],
