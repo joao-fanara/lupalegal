@@ -14,21 +14,21 @@
   "origem": "https://github.com/tt-a1i/archify",
   "comando": "python tools/archify_painel.py"
  },
- "revisao_do_codigo": "15496eb3635ed1fdc402dbebfae7e1070efa7bb1",
- "gerado_em": "2026-12-18T14:56:14-03:00",
+ "revisao_do_codigo": "4fc98f0b7e03adaeec1ebb94e1f08f1d5717390c",
+ "gerado_em": "2026-12-18T15:14:02-03:00",
  "arquivos": {
-  "painel-visao-geral.html": "54de144f7a2a74f0f97179bad8af265747fb9edb290615c369d505c6811c79df",
-  "painel-funcoes.html": "69d51533ff2836128ab96e59cda9150aa57ec2042dda613acf5e414396119fe4",
-  "painel-visao-geral.archify.json": "0dec81f87e64e39d1b482feb9049956e795f9743a48687449370eb2360f98508",
-  "painel-funcoes.archify.json": "84860134d0123c5330c087b5e53b4ced03492c6b7187d2ced3c52f3392a95ebc",
+  "painel-visao-geral.html": "75d54a31451409c63a4dd9eac9291690a705b616157919e595dcab0351fa4d93",
+  "painel-funcoes.html": "fe356c4117daebe552c37b29b17303647e1c820eb492b91ea55e4fe2009a2c94",
+  "painel-visao-geral.archify.json": "b4b484bf44852720f0e95f0f2b38971ba0cd5cd08b7ccd120045f0f779d9f7b4",
+  "painel-funcoes.archify.json": "9c429ad69a078966671274b9017045e81ae3d101f0727f2be756ca2805b6d11e",
   "ancoras.json": "d8448143a552bab679dcd7b0bd22303ec1af53d8b7ceb6940075bc15fab049b1",
   "pt-BR.json": "ae2713a9fad39df4e78929e2f5e95868d65d2523647cdb8952ec4f2bdedc530d"
  },
  "publicados": {
-  "archify/painel-funcoes.html": "69d51533ff2836128ab96e59cda9150aa57ec2042dda613acf5e414396119fe4",
-  "archify/painel-visao-geral.html": "54de144f7a2a74f0f97179bad8af265747fb9edb290615c369d505c6811c79df",
+  "archify/painel-funcoes.html": "fe356c4117daebe552c37b29b17303647e1c820eb492b91ea55e4fe2009a2c94",
+  "archify/painel-visao-geral.html": "75d54a31451409c63a4dd9eac9291690a705b616157919e595dcab0351fa4d93",
   "cobertura.json": "80ce91bfbdb46d5ad1e1fbaf47aaa8de3ce991410e65e0ace880ff42c364a397",
-  "desenhos.json": "e6c73968fd82550a093516830bcab8657c74664701d3de5c710d050fd99d7d1f",
+  "desenhos.json": "02e19fc3eedac75073035d69240d9836b6cb288c887354fbd60e5a45bc69884f",
   "docs/01-acesso.html": "a9815ad42df7ac8b859e5045b56575edb53ff99776f0976edccad264bb152b6b",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
   "docs/03-fatores-empresa.html": "77bce3f3da2f21cde5446bb47e2fd863be68ce448a04358f857f53439be46f45",
@@ -50,11 +50,11 @@
   "docs/19-beneficios.html": "3f4599002532622bbad778577d2ee9258275ea8859670907821a21d151c6ded5",
   "docs/20-inexigibilidade-serie.html": "72e6a50311c8d20d652407526a7b50f525c1d1c6ebe50ee952bb511cefab63c1",
   "docs/21-leitura-de-caso.html": "51c456704bf90bef14a60c1afc19b8a2593c2482ff95cd5c1fbe75dac34644fe",
-  "docs/22-boletim-siga.html": "5f99a3b19a86a6b812d933bf97f4f6df435f1f8c4eb0d4e5e4d8c427e8c7f9a8",
+  "docs/22-boletim-siga.html": "1cc6b3911f98f9c9e873a1e5725924fe874f7eef294d39393d7ee9aed7a8e9f4",
   "docs/23-emendas.html": "36bcd9ef08fd39d4b4b009a08d311e033bc47b7b971e221eed686e8d33c9122d",
   "docs/24-cadim.html": "7644b332c23be0c2cc955a149ccdf98e87c8973bcb9fb6849c20bd51babaf123",
-  "docs/leia-me.html": "de75a8b6fbd86155771cd05738b84006b55e36f20f07d6b86f00253435cd757d",
+  "docs/leia-me.html": "77453b09e7b16b2e32869b063a40e026cb0b3642e421225ddd17ba7d01c2526b",
   "indice.json": "9f41b980f25a11834028daa237a10b23d0f6cf8b08d3cdd4c21614fe1d479d99",
-  "regras.json": "95993d6903b9dfd5f84c778ecc69376d0b221cf2e31ad19eff09488551f9359a"
+  "regras.json": "cf95353db7ffdff2da3704509c06b957e3a4a27fa584d800988dd2099255b4ee"
  }
 }
