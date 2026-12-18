@@ -1006,6 +1006,21 @@ Leitura pura: fora de fator, score, padrão e rede.
 | RF-CAD-6 | Provas: `tests/test_alerj_cadim.py` (fixtures fictícias, CPF ausente da saída), prova PHP de `Sancionados`, rotas em `provar_painel_http.php` | P1 |
 | RF-CAD-7 | CADIM nos fatores de sanção (especificado em 18/12/2026, seção RF-CAD-7 da especificação): inidoneidade e proibição vigentes → `sancao_vigente` e `sancionada_na_assinatura`; o resto → `sancao_anterior`; suspensão da ALERJ não impede (decisão do usuário); CADIM em `sancoesDe`, selo e `sucede_sancionada`. Medido: nenhum score muda hoje. **Implementado e publicado em 18/12/2026**; em produção, nenhum score mudou | P1 |
 
+### Contratos da ALERJ na leitura por empresa (docs/superpowers/plans/2026-12-18-contratos-alerj.md) — especificado em 18/12/2026
+
+Página HTML do portal da ALERJ, paginada por GET. 56 contratos em vigor, 40 raízes, sem data de início nem de fim. Leitura pura: fora de
+fator, score e padrão (a ALERJ é outro Poder).
+
+| Id | Requisito | Prioridade |
+|---|---|---|
+| RF-ACT-1 | Migração 078 `alerj_contrato`, só CNPJ com DV válido, com `visto_primeiro` e `visto_ultimo` | P1 |
+| RF-ACT-2 | Coletor `tools/doerj_alerj_contratos.py --carregar [--arquivos PASTA]`; recusa a carga inteira sem o total declarado, com soma diferente do total, cartão fora do formato, total < 20 ou < 80% do anterior; documento que não é CNPJ descartado sem gravar nem imprimir | P1 |
+| RF-ACT-3 | Passo no cron depois do CADIM; CNPJs no `doerj_vinculos.py --exportar` | P1 |
+| RF-ACT-4 | `AlerjContratos::lista` e `porRaiz` com o cruzamento (SIGA, sanções, vínculos, score em cache) e filtros todos, executivo, sancao, vinculo, fora | P1 |
+| RF-ACT-5 | Página `/painel/alerj-contratos`, menu, bloco na etapa 03 da ficha, aviso; manual 33.1 e fluxo 25 | P1 |
+| RF-ACT-6 | Provas: `tests/test_alerj_contratos.py` (fixtures fictícias), `tests/provar_alerj_contratos.php`, rotas e menu | P1 |
+| RF-ACT-7 | Contratos encerrados e datas (LAI à ALERJ); licitações da ALERJ | P2 |
+
 ## Atualização semanal dos benefícios — 16/12/2026
 
 RF-BEN-8 (P1, implementado). As duas fontes têm execução semanal e mantêm a base anterior se a coleta falha ou perde mais de 10% das chaves ativas. A SEFAZ depende de sessão Windows ativa para iniciar o navegador.
