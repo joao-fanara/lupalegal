@@ -14,20 +14,20 @@
   "origem": "https://github.com/tt-a1i/archify",
   "comando": "python tools/archify_painel.py"
  },
- "revisao_do_codigo": "b9e80939828c52b391387e58625ef7885f4e21b0",
- "gerado_em": "2026-12-18T09:02:33-03:00",
+ "revisao_do_codigo": "4fbf09ec1d71e6b610a8b372a1453eb88ae3edbf",
+ "gerado_em": "2026-12-18T09:31:44-03:00",
  "arquivos": {
-  "painel-visao-geral.html": "e01eb2d72c70c108aebc808896cb5041b3d2c33dbe15bc2e47f3534a951c371b",
-  "painel-funcoes.html": "e4b9129491ecb58563c93541d6291c5478bc938d87f127cc4bf04d4dd2542313",
-  "painel-visao-geral.archify.json": "cd0b399c10d8da765c9263642bd5737d09f69e30b580358806cb8dea799687a1",
-  "painel-funcoes.archify.json": "d2eae91a6119ddf53b7d50b763836f5e925d5e3d100d88e506368af29fdf5036",
+  "painel-visao-geral.html": "3fb34247b017b787749bd1e4c887b03009e4d63fd38ca3e705b612471dca83ae",
+  "painel-funcoes.html": "5e98626bda4383c40a71af13d969b6e9a86a73eab60581bc43487e9222acc512",
+  "painel-visao-geral.archify.json": "818434346450f4918dc44152ed40d00ca4d1a4c916ff3e9e7f0d2fd5219ebc2a",
+  "painel-funcoes.archify.json": "1dd597a2547b064daf6d68a6b7683a829b17617327b8fe02aea2bb5693e794b5",
   "ancoras.json": "d8448143a552bab679dcd7b0bd22303ec1af53d8b7ceb6940075bc15fab049b1",
   "pt-BR.json": "ae2713a9fad39df4e78929e2f5e95868d65d2523647cdb8952ec4f2bdedc530d"
  },
  "publicados": {
-  "archify/painel-funcoes.html": "e4b9129491ecb58563c93541d6291c5478bc938d87f127cc4bf04d4dd2542313",
-  "archify/painel-visao-geral.html": "e01eb2d72c70c108aebc808896cb5041b3d2c33dbe15bc2e47f3534a951c371b",
-  "cobertura.json": "a8e8c566c41c28b305400da48c350aa7239f13b86f9f42f47677f52531fadb80",
+  "archify/painel-funcoes.html": "5e98626bda4383c40a71af13d969b6e9a86a73eab60581bc43487e9222acc512",
+  "archify/painel-visao-geral.html": "3fb34247b017b787749bd1e4c887b03009e4d63fd38ca3e705b612471dca83ae",
+  "cobertura.json": "278e1c188a9349ca455d049e1b1faa0b2b5a4b42966089d40105110e0c4749dd",
   "desenhos.json": "1377770a375e37ba94baca57aad3e1b90eddf9c88fc084a9b43b5c593c3a1778",
   "docs/01-acesso.html": "a9815ad42df7ac8b859e5045b56575edb53ff99776f0976edccad264bb152b6b",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
@@ -55,6 +55,6 @@
   "docs/24-cadim.html": "5aa3e3e113e6bea137f32aaad36869579e1df873f25aa991c41d956b8b0a8451",
   "docs/leia-me.html": "a90a71127e216be87820af353b028fbd88069d70bd306bd03b907d604657a006",
   "indice.json": "9f41b980f25a11834028daa237a10b23d0f6cf8b08d3cdd4c21614fe1d479d99",
-  "regras.json": "ff87f71c7ecf1d8a1fa93ac7e6107c7a3a80d6cb26d89d2feee4ffeb963859d5"
+  "regras.json": "11ed374797ed9fdca1b919273e3bf50229a049532ef5fc586339799aa20323e0"
  }
 }
