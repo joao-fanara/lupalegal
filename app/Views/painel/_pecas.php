@@ -17,6 +17,26 @@ if (!function_exists('pn_nivel')) {
         return '<span class="nivel nivel--' . e($nivel) . '"><span aria-hidden="true">' . $forma . '</span> ' . e($rotulo) . '</span>';
     }
 
+    /**
+     * Seção da ficha sem nenhum registro: uma linha só (título e resumo), com a explicação da ausência recolhida em details.
+     * $corpoHtml já vem escapado. Funciona sem JavaScript.
+     */
+    function pn_vazio(string $id, string $titulo, string $resumo, string $corpoHtml): string
+    {
+        return '<section class="painel painel--vazio" aria-labelledby="' . e($id) . '"><h2 id="' . e($id) . '">' . e($titulo) . ' <span class="apoio">(0)</span></h2>'
+            . '<details class="vazio"><summary>' . e($resumo) . '</summary>' . $corpoHtml . '</details></section>';
+    }
+
+    /** Índice das etapas no topo da ficha: links âncora para #etapa-NN, na ordem do HTML. @param list<string> $titulos */
+    function pn_indice_etapas(array $titulos): string
+    {
+        $h = '<nav class="ficha-indice nao-imprimir" aria-label="Etapas desta ficha"><ol>';
+        foreach (array_values($titulos) as $i => $t) {
+            $h .= '<li><a href="#etapa-' . sprintf('%02d', $i + 1) . '">' . e($t) . '</a></li>';
+        }
+        return $h . '</ol></nav>';
+    }
+
     /** Pontuação mínima de cada nível, lida de Empresas::nivelRisco (a fonte da verdade): ['alto' => 50, 'medio' => 25, 'baixo' => 0]. */
     function pn_limites(): array
     {

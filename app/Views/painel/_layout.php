@@ -113,6 +113,14 @@ $validade = !empty($acesso['expira']) ? date('d/m/Y H:i', (int) strtotime((strin
 <main id="conteudo" class="miolo">
 <?= $conteudo ?>
 </main>
+<footer class="rodape-painel">
+  <div class="miolo">
+    <p>LupaLegal.rio · site independente, não oficial. Não é canal do Governo do Estado do Rio de Janeiro nem da Imprensa Oficial. Indícios para verificação, não prova de irregularidade; a consulta não substitui a publicação oficial.</p>
+<?php if ($acesso): ?>
+    <p><a href="/painel/manual">Manual do painel</a> · <a href="/painel/como-funciona">Como funciona</a></p>
+<?php endif; ?>
+  </div>
+</footer>
 <script src="<?= e(ativo('/assets/js/copiar.js')) ?>" defer></script>
 <script src="<?= e(ativo('/assets/js/tabela-cartoes.js')) ?>" defer></script>
 <?php foreach ($scripts ?? [] as $js): ?>

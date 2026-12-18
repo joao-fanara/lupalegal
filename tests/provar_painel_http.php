@@ -942,6 +942,7 @@ try {
         && str_contains($ct['corpo'], 'As três perguntas') && str_contains($ct['corpo'], 'B. Quem está por trás?') && str_contains($ct['corpo'], $mensagemSemFator) && !str_contains($ct['corpo'], 'sem sinal nesta pergunta')
         && str_contains($pgEmp['corpo'], 'id="ficha-etapa-01"') && str_contains($pgEmp['corpo'], 'id="ficha-etapa-07"')
         && preg_match_all('~<section class="ficha-etapa[^"]*" id="etapa-0\d" data-etapa="[1-4]"~', $pgEmp['corpo']) === 7 && str_contains($pgEmp['corpo'], 'data-etapa="4" aria')
+        && str_contains($pgEmp['corpo'], '<nav class="ficha-indice nao-imprimir" aria-label="Etapas desta ficha">') && str_contains($pgEmp['corpo'], 'href="#etapa-07"') && str_contains($pgEmp['corpo'], '<footer class="rodape-painel">')
         && str_contains($pgEmp['corpo'], 'Identidade da empresa') && str_contains($pgEmp['corpo'], 'O que já foi encontrado nas fontes?')
         && str_contains($pgEmp['corpo'], 'Que relações precisam de contexto?') && str_contains($pgEmp['corpo'], 'Como a composição societária mudou?')
         && str_contains($pgEmp['corpo'], 'O que foi contratado?') && str_contains($pgEmp['corpo'], 'O que conferir agora?')
@@ -1876,9 +1877,10 @@ try {
         && str_contains($bf['corpo'], 'Isenção') && str_contains($bf['corpo'], 'R$ 1.000.000,00')
         && str_contains($bf['corpo'], 'Indeferido') && str_contains($bf['corpo'], 'não é, por si, indício')
         && !str_contains($bf['corpo'], 'Warning') && !str_contains($bf['corpo'], 'Notice'));
-    $checa('benefícios: grafo da ficha ganha nó e aresta e a legenda',
-        substr_count($bf['corpo'], 'g-no--beneficio') === 2 && str_contains($bf['corpo'], 'g-beneficio')
-        && str_contains($bf['corpo'], 'g-aresta--beneficio') && substr_count($bf['corpo'], 'lg--beneficio') === 2);
+    // Com a empresa e um só benefício são 2 nós: o grafo não é desenhado e a ficha diz isso (o nó segue no JSON, conferido abaixo).
+    $checa('benefícios: com 2 nós o grafo da ficha não é desenhado e a frase explica; sem botão nem diálogo',
+        str_contains($bf['corpo'], 'O grafo não é desenhado: com só 2 nós') && !str_contains($bf['corpo'], 'g-no--beneficio')
+        && !str_contains($bf['corpo'], 'id="grafo-grande"') && !str_contains($bf['corpo'], 'data-abre="grafo-grande"'));
     $bj = $req('/painel/empresa/78200001?grafo=json', null, $cookie);
     $bjd = json_decode($bj['corpo'], true);
     $nodesBen = array_values(array_filter($bjd['nos'] ?? [], static fn (array $n): bool => ($n['tipo'] ?? '') === 'beneficio_fiscal'));

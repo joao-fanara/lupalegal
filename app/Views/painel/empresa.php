@@ -235,6 +235,7 @@ if ($modoResumo) {
 ?>
 <div class="ficha-narrativa">
 <nav class="trilha" aria-label="Voltar"><a href="<?= e(pn_volta_fila('/painel/empresas', (string) $raiz)) ?>">← Empresas</a></nav>
+<?= pn_indice_etapas(['Identidade', 'Por que está na fila', 'O que as fontes mostram', 'Relações', 'Composição societária', 'Contratos', 'O que conferir']) ?>
 
 <section class="ficha-etapa ficha-etapa--identidade" id="etapa-01" data-etapa="1" aria-labelledby="ficha-etapa-01">
   <div class="ficha-etapa__cabeca">
@@ -397,8 +398,14 @@ $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $c
 $temCand = pn_grafo_candidatos($indDoacao) !== [];
 $grafoDados = [['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? null], $socios, $vinculos, $sancoes, $orgaosGrafo];
 ?>
+<?php $nosGrafo = 1 + count($socios) + count($vinculos) + count($sancoes) + count($orgaosGrafo) + count(pn_grafo_candidatos($indDoacao)) + count($tomadas) + count($beneficios['grafo']);
+$grafoVale = $nosGrafo > 2;   // com 1 ou 2 nós não há relação a mostrar: o grafo seria só espaço vazio ?>
+<?php if ($grafoVale): ?>
 <div class="grafo--mini"><?= pn_grafo_empresa(...$grafoDados, ...['gm', $indDoacao, false, $tomadas, $beneficios['grafo']]) ?></div>
 <?= pn_grafo_legenda($temCand, $tomadas !== [], $beneficios['grafo'] !== []) ?>
+<?php else: ?>
+    <p class="apoio">O grafo não é desenhado: com só <?= $nosGrafo ?> <?= $nosGrafo === 1 ? 'nó' : 'nós' ?> (a empresa<?= $nosGrafo === 2 ? ' e mais um registro' : '' ?>), não há relação para mostrar. Quando houver mais ligações nas bases, ele aparece aqui.</p>
+<?php endif; ?>
 <?php if ($tomadas): ?>
     <p class="grafo-tomadas apoio">Tomadas de contas que citam a empresa:</p>
     <ul class="lista lista--fina">
@@ -408,16 +415,20 @@ $grafoDados = [['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? 
 <?php endforeach; ?>
     </ul>
 <?php endif; ?>
-    <p class="grafo-acoes"><button type="button" class="botao" data-abre="grafo-grande" hidden>Ampliar o grafo</button> <a class="apoio" href="?grafo=json" download>Baixar JSON</a> <a class="apoio" href="?grafo=graphml" download>GraphML</a></p>
+    <p class="grafo-acoes"><?php if ($grafoVale): ?><button type="button" class="botao" data-abre="grafo-grande" hidden>Ampliar o grafo</button> <?php endif; ?><a class="apoio" href="?grafo=json" download>Baixar JSON</a> <a class="apoio" href="?grafo=graphml" download>GraphML</a></p>
     <p class="apoio">JSON e GraphML para outros programas: nós e arestas completos, sem CPF; requer sessão; uso restrito à fiscalização (LGPD).</p>
+<?php if ($grafoVale): ?>
     <dialog class="grafo-dialogo" id="grafo-grande" aria-label="Grafo de relações ampliado">
       <div class="grafo-dialogo__topo"><h2>Grafo de relações de <?= e($nome) ?></h2><span class="grafo-dialogo__botoes"><button type="button" class="botao" data-reorganiza hidden>Reorganizar</button> <button type="button" class="botao" data-fecha>Fechar</button></span></div>
 <div class="grafo--grande"><?= pn_grafo_empresa(...$grafoDados, ...['gg', $indDoacao, true, $tomadas, $beneficios['grafo']]) ?></div>
 <?= pn_grafo_legenda($temCand, $tomadas !== [], $beneficios['grafo'] !== []) ?>
     </dialog>
+<?php endif; ?>
   </section>
+<?php if (!$vinculos): ?>
+  <?= pn_vazio('c-vin', 'Vínculos com outras contratadas', 'Nenhum vínculo detectado', '<p class="apoio">Nenhum vínculo detectado nas bases: sócio ou administrador em comum, ligação societária, mesmo endereço, telefone ou e-mail. Essa ausência não encerra a verificação.</p>') ?>
+<?php else: ?>
   <section class="painel" aria-labelledby="c-vin"><h2 id="c-vin">Vínculos com outras contratadas <span class="apoio">(<?= count($vinculos) ?>)</span></h2>
-<?php if ($vinculos): ?>
   <p class="apoio">Sócio ou administrador em comum, ligação societária, mesmo endereço, telefone ou e-mail. Indício para verificação: homônimos e endereços compartilhados acontecem. A pergunta documental é em qual processo, item, órgão e período as empresas participaram.</p>
   <ul class="lista">
 <?php foreach ($vinculos as $v): ?>
@@ -428,10 +439,8 @@ $grafoDados = [['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? 
 <?php endif; ?></li>
 <?php endforeach; ?>
   </ul>
-<?php else: ?>
-  <p class="apoio">Nenhum vínculo detectado.</p>
-<?php endif; ?>
   </section>
+<?php endif; ?>
 <?php if ($servidores): ?>
   <section class="painel" aria-labelledby="c-srv"><h2 id="c-srv">Servidores com nome igual ao de sócio</h2>
   <p class="aviso" role="note">Nome igual não é a mesma pessoa: homônimos acontecem. Confira antes de qualquer conclusão.</p>
@@ -474,18 +483,18 @@ $grafoDados = [['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? 
       <p class="apoio">Sócios atuais, mudanças ao longo do tempo e doações aparecem juntos para contexto.</p>
     </div>
   </div>
+<?php if (!$socios): ?>
+  <?= pn_vazio('c-soc', 'Sócios', 'Nenhum sócio carregado para esta raiz', '<p class="apoio">Dado pessoal da base aberta da Receita, com CPF mascarado como ela publica. Uso restrito à fiscalização (LGPD). Nenhum sócio foi carregado para esta raiz; essa ausência não encerra a verificação.</p>') ?>
+<?php else: ?>
   <section class="painel" aria-labelledby="c-soc"><h2 id="c-soc">Sócios <span class="apoio">(<?= count($socios) ?>)</span></h2>
     <p class="apoio">Dado pessoal da base aberta da Receita, com CPF mascarado como ela publica. Uso restrito à fiscalização (LGPD).</p>
-<?php if ($socios): ?>
     <ul class="lista">
 <?php foreach ($socios as $s): ?>
       <li><strong><?= e((string) $s['nome']) ?></strong> <span class="apoio">CPF <?= e((string) ($s['cpf_mascarado'] ?: '—')) ?> · <?= e((string) ($s['qualificacao'] ?: 'qualificação não informada')) ?><?= $s['entrada'] ? ' · desde ' . data_br($s['entrada']) : '' ?></span></li>
 <?php endforeach; ?>
     </ul>
-<?php else: ?>
-    <p class="apoio">Nenhum sócio carregado para esta raiz.</p>
-<?php endif; ?>
   </section>
+<?php endif; ?>
 <?php
 $coinc = Empresas::coincidenciasTempo($lt, $cad['natureza'] ?? null);
 $edicoesLt = Empresas::edicoesComparadas();
@@ -523,8 +532,11 @@ $edicoesLt = Empresas::edicoesComparadas();
       <p class="apoio">Leve a pergunta da triagem aos instrumentos e processos correspondentes.</p>
     </div>
   </div>
+<?php if (!$contratosDiario): ?>
+  <?= pn_vazio('c-con', 'Contratos e atas', 'Nenhum contrato ou ata no acervo', '<p class="apoio">Nenhum contrato ou ata no acervo do Diário (desde 2019). Essa ausência não encerra a verificação: confira também o SIGA, o PNCP e os autos.</p>') ?>
+<?php else: ?>
   <section class="painel" aria-labelledby="c-con"><h2 id="c-con">Contratos e atas <span class="apoio">(<?= count($contratosDiario) ?>)</span></h2>
-<?php if ($contratosDiario):
+<?php
     $itemDiario = static function (array $c) use ($orgao): void { ?>
     <li>
       <p class="contratos-ficha__titulo"><strong><?= e(($c['tipo'] === 'ata' ? 'Ata ' : 'Contrato ') . ($c['numero'] ?: 'sem número lido')) ?></strong> <span class="apoio">· <?= Texto::exibir(Empresas::rotuloOrgao((string) $c['entidade'])) ?></span><?= pn_orgao_casa(pn_sigla_diario((string) $c['entidade']), $orgao) ? ' <span class="selo">órgão citado</span>' : '' ?></p>
@@ -544,10 +556,8 @@ $edicoesLt = Empresas::edicoesComparadas();
     </ul>
   </details>
 <?php endif; ?>
-<?php else: ?>
-  <p class="apoio">Nenhum contrato ou ata no acervo.</p>
-<?php endif; ?>
   </section>
+<?php endif; ?>
 <?php if ($soSiga || $sigaContratos): ?>
   <section class="painel" aria-labelledby="c-siga"><h2 id="c-siga">Contratos no Portal de Compras (SIGA) <span class="apoio">(<?= count($sigaContratos) ?><?= count($sigaContratos) === 100 ? ' mais recentes' : '' ?>)</span></h2>
 <?php if (!$soSiga): ?>

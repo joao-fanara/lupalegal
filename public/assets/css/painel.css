@@ -994,3 +994,19 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 
 /* Nome de empresa que veio todo em maiúsculas: as letras não mudam, o peso e o espaço sim (Texto::classeCaixa). */
 .caixa-alta { font-weight: 600; letter-spacing: .02em; font-size: .95em; }
+
+/* Seção sem registro: uma linha só; a explicação da ausência fica recolhida em details. */
+.painel--vazio { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--spacing-2) var(--spacing-6); }
+.painel--vazio h2 { margin: 0; font-size: 1rem; }
+.painel--vazio .vazio { flex: 1 1 18rem; }
+.painel--vazio .vazio summary { cursor: pointer; color: var(--link); font-size: .9375rem; }
+.painel--vazio .vazio p { margin: var(--spacing-2) 0 0; }
+/* Índice das etapas no topo da ficha. */
+.ficha-indice { margin: 0 0 var(--spacing-6); }
+.ficha-indice ol { display: flex; flex-wrap: wrap; gap: var(--spacing-2) var(--spacing-4); margin: 0; padding: 0; list-style: none; counter-reset: etapa; }
+.ficha-indice li { counter-increment: etapa; font-size: .9375rem; }
+.ficha-indice li::before { content: counter(etapa, decimal-leading-zero) " "; color: var(--apoio); font-variant-numeric: tabular-nums; }
+/* Rodapé do painel. */
+.rodape-painel { margin-top: var(--spacing-12); padding: var(--spacing-6) 0; border-top: 1px solid var(--filete); color: var(--apoio); font-size: .9375rem; }
+.rodape-painel p { max-width: 72ch; margin: 0 0 var(--spacing-2); }
+@media print { .rodape-painel { display: none; } }

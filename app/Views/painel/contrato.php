@@ -66,6 +66,7 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
 ?>
 <div class="ficha-narrativa">
 <nav class="trilha" aria-label="Voltar"><a href="<?= e(pn_volta_fila('/painel/contratos', (string) $c['chave'])) ?>">← Contratos</a></nav>
+<?= pn_indice_etapas(['Identidade', 'Por que está na fila', 'O que as fontes mostram', 'Custo e comparação', 'O que mudou', 'O que conferir']) ?>
 
 <section class="ficha-etapa ficha-etapa--identidade" id="etapa-01" data-etapa="1" aria-labelledby="ficha-etapa-01">
   <div class="ficha-etapa__cabeca">

@@ -27,7 +27,7 @@
  "publicados": {
   "archify/painel-funcoes.html": "e4b9129491ecb58563c93541d6291c5478bc938d87f127cc4bf04d4dd2542313",
   "archify/painel-visao-geral.html": "e01eb2d72c70c108aebc808896cb5041b3d2c33dbe15bc2e47f3534a951c371b",
-  "cobertura.json": "0bdf30c2107debee0e50ddf9b28f995aeee9f99d3744ce7410e2b291f3593a26",
+  "cobertura.json": "6f9cd123fb4efc82bcedc3430658bd77695598dce80cdc4d06b19447db3241bb",
   "desenhos.json": "1377770a375e37ba94baca57aad3e1b90eddf9c88fc084a9b43b5c593c3a1778",
   "docs/01-acesso.html": "a9815ad42df7ac8b859e5045b56575edb53ff99776f0976edccad264bb152b6b",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
@@ -55,6 +55,6 @@
   "docs/24-cadim.html": "5aa3e3e113e6bea137f32aaad36869579e1df873f25aa991c41d956b8b0a8451",
   "docs/leia-me.html": "a90a71127e216be87820af353b028fbd88069d70bd306bd03b907d604657a006",
   "indice.json": "9f41b980f25a11834028daa237a10b23d0f6cf8b08d3cdd4c21614fe1d479d99",
-  "regras.json": "af7ddd9add22c373a397fdced89bebb9f02859de9a7e5b99b36f72f34e16b675"
+  "regras.json": "a7789b16ed73aa431ca039a2da7b6b5495266c16331ca8c0476e287c36d69693"
  }
 }
