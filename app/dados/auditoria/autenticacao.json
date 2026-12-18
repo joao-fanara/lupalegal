@@ -14,19 +14,19 @@
   "origem": "https://github.com/tt-a1i/archify",
   "comando": "python tools/archify_painel.py"
  },
- "revisao_do_codigo": "4cd5e5a2f48868c6b4df4f816ca5c3f0dc9f812b",
- "gerado_em": "2026-12-17T21:07:12-03:00",
+ "revisao_do_codigo": "f48814b4e6b7760e3542147ff89dc695cd45a9ff",
+ "gerado_em": "2026-12-17T21:08:34-03:00",
  "arquivos": {
-  "painel-visao-geral.html": "7d66306e9155e507f4ac94da1b824711d92cc2936b85907fa19ca71370257405",
-  "painel-funcoes.html": "684913ea27832c47c825ff1e4a974772affabc5a83573493cc7740d25118b8db",
-  "painel-visao-geral.archify.json": "40744804ea39fc1ed806168099a5778caf0562e99f4bff62e2462a83047fbfd9",
-  "painel-funcoes.archify.json": "b1cedd4eebdcf1dc7e8de3f7a428ea7ffee4c9eadde8f72bb0715d67a702a042",
+  "painel-visao-geral.html": "5ab0768f447164fffd88de998f936fbb2c145139db36d197362390a88533133f",
+  "painel-funcoes.html": "b924a9a768eb955c72613d5874123f0ad435daffb67ddc493191762ff086390d",
+  "painel-visao-geral.archify.json": "a4f8e317033f65172c99907e74d983b89a50bdbaa2436486e5a941a54b552516",
+  "painel-funcoes.archify.json": "0d6d8bb8e94cb5f42269c90cb54e7cc51be40453e7b1d36ac03770895833e1e7",
   "ancoras.json": "d8448143a552bab679dcd7b0bd22303ec1af53d8b7ceb6940075bc15fab049b1",
   "pt-BR.json": "ae2713a9fad39df4e78929e2f5e95868d65d2523647cdb8952ec4f2bdedc530d"
  },
  "publicados": {
-  "archify/painel-funcoes.html": "684913ea27832c47c825ff1e4a974772affabc5a83573493cc7740d25118b8db",
-  "archify/painel-visao-geral.html": "7d66306e9155e507f4ac94da1b824711d92cc2936b85907fa19ca71370257405",
+  "archify/painel-funcoes.html": "b924a9a768eb955c72613d5874123f0ad435daffb67ddc493191762ff086390d",
+  "archify/painel-visao-geral.html": "5ab0768f447164fffd88de998f936fbb2c145139db36d197362390a88533133f",
   "cobertura.json": "165c580c174e0e2e3a4373295e859e97dbe83a4f5ea66491568ac67f4316771d",
   "desenhos.json": "bae5775b0c08d9399c39c653edecccf8119132796c1ac8c2a149ebd9a7d0f125",
   "docs/01-acesso.html": "a9815ad42df7ac8b859e5045b56575edb53ff99776f0976edccad264bb152b6b",
@@ -53,6 +53,6 @@
   "docs/22-boletim-siga.html": "5f99a3b19a86a6b812d933bf97f4f6df435f1f8c4eb0d4e5e4d8c427e8c7f9a8",
   "docs/leia-me.html": "f4a1e83ea0944e4ca712826dcdcb205f4cf61584d16ebd979af5e5aca922d97c",
   "indice.json": "6a4dab155765b21262e452c1e0bcc27a11087583bf56ee417d09961c4eaf7919",
-  "regras.json": "280334c18aff35e61dc1da4eb2ca28bfb04df71c19d3205ff7e0326356829349"
+  "regras.json": "1949e4b1c122f40ecbab6c8f341c6c657a6a7df0beeb52dbf20293e9d57fa7f3"
  }
 }

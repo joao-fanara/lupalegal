@@ -2073,7 +2073,7 @@
   "titulo": "Cache refeito com fonte nova",
   "arquivo": "app/Prazos.php",
   "simbolo": "dados",
-  "ancora": "$versao = substr(sha1(json_encode(self::fontes())), 0, 10);",
+  "ancora": "$versao = substr(sha1(json_encode(self::fontes())), 0, 10) . '-a9';",
   "regra": "A chave do cache da tela leva a pasta, o dia, a edição do Diário e as datas das cargas do SIGA, do PNCP e da Receita; a gravação apaga as versões antigas da mesma pasta.",
   "efeito": "Carga nova do PNCP no mesmo dia aparece na próxima visita.",
   "linha": 40
