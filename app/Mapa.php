@@ -152,12 +152,13 @@ final class Mapa
     }
 
     /**
-     * Agrupa itens ([raiz, nome, nivel, pontos]) pela sede. Devolve por_mun (contagens por nível e a lista), fora_uf, sem_sede e total.
+     * Agrupa itens ([raiz, nome, nivel, pontos]) pela sede. Devolve por_mun (contagens por nível e a lista), fora_uf, sem_sede, total
+     * e fora_itens (a lista de quem ficou fora do mapa, por UF ou 'sem', para as etiquetas virarem links).
      * @param array<string, array> $sedes raiz => resultado de ondeFicaASede
      */
     private static function agruparPorSede(array $itens, array $sedes): array
     {
-        $r = ['por_mun' => [], 'fora_uf' => [], 'sem_sede' => 0, 'total' => count($itens)];
+        $r = ['por_mun' => [], 'fora_uf' => [], 'sem_sede' => 0, 'total' => count($itens), 'fora_itens' => []];
         foreach ($itens as $i) {
             $s = $sedes[$i['raiz']] ?? [];
             if (isset($s['mun'])) {
@@ -169,11 +170,17 @@ final class Mapa
                 unset($g);
             } elseif (isset($s['uf'])) {
                 $r['fora_uf'][$s['uf']] = ($r['fora_uf'][$s['uf']] ?? 0) + 1;
+                $r['fora_itens'][$s['uf']][] = $i;
             } else {
                 $r['sem_sede']++;
+                $r['fora_itens']['sem'][] = $i;
             }
         }
-        foreach ($r['por_mun'] as &$g) { usort($g['itens'], static fn ($a, $b) => [$b['pontos'], $a['nome']] <=> [$a['pontos'], $b['nome']]); }
+        $ordem = static fn ($a, $b) => [$b['pontos'], $a['nome']] <=> [$a['pontos'], $b['nome']];
+        foreach ($r['por_mun'] as &$g) { usort($g['itens'], $ordem); }
+        unset($g);
+        foreach ($r['fora_itens'] as &$l) { usort($l, $ordem); }
+        unset($l);
         arsort($r['fora_uf']);
         return $r;
     }
@@ -263,7 +270,7 @@ final class Mapa
     /** As cinco camadas em cache, na versão dos riscos (sem isso, a visão geral calcularia tudo a cada pedido). */
     public static function dados(bool $forcar = false): array
     {
-        return Interno::emCache('mapa-' . substr(sha1(Empresas::versaoRiscos() . '|' . json_encode(Empresas::PESOS_CONTRATO) . '|mapa-2'), 0, 12), static fn () => self::calcular(), $forcar, 'mapa');
+        return Interno::emCache('mapa-' . substr(sha1(Empresas::versaoRiscos() . '|' . json_encode(Empresas::PESOS_CONTRATO) . '|mapa-3'), 0, 12), static fn () => self::calcular(), $forcar, 'mapa');
     }
 
     /** Camada pedida na URL, validada. */
@@ -276,6 +283,12 @@ final class Mapa
     public static function municipioValido(mixed $m): ?int
     {
         return is_string($m) && preg_match('/^\d{7}$/D', $m) && isset(self::malha()['municipios'][(int) $m]) ? (int) $m : null;
+    }
+
+    /** UF pedida na URL (duas letras maiúsculas ou 'sem', sede sem município), ou null. Se a camada a tem, visao() decide. */
+    public static function ufValida(mixed $u): ?string
+    {
+        return is_string($u) && preg_match('/^(?:[A-Z]{2}|sem)$/D', $u) ? $u : null;
     }
 
     private static function pct(int $parte, int $todo): int
@@ -294,20 +307,21 @@ final class Mapa
         return $c['k'] . ($c['k'] === 1 ? ' município concentra ' : ' municípios concentram ') . $c['pct'] . '% ' . $o . ' ' . $total . ' ' . $rotulo . ': ' . self::juntar($c['nomes']) . '.';
     }
 
-    /** O que vem de fora do mapa: sede em outro estado e sede sem município. @return list<array{0: string, 1: int}> */
+    /** O que vem de fora do mapa: sede em outro estado e sede sem município; o terceiro valor é a chave da lista (?uf=). @return list<array{0: string, 1: int, 2: string}> */
     private static function fora(array $g): array
     {
         $r = [];
-        foreach ($g['fora_uf'] ?? [] as $uf => $n) { $r[] = ['Sede em ' . $uf, (int) $n]; }
-        if (($g['sem_sede'] ?? 0) > 0) { $r[] = ['Sede sem município identificado', (int) $g['sem_sede']]; }
+        foreach ($g['fora_uf'] ?? [] as $uf => $n) { $r[] = ['Sede em ' . $uf, (int) $n, (string) $uf]; }
+        if (($g['sem_sede'] ?? 0) > 0) { $r[] = ['Sede sem município identificado', (int) $g['sem_sede'], 'sem']; }
         return $r;
     }
 
     /**
-     * O que a página desenha e escreve para uma camada. $d: Mapa::dados(); $municipio: o escolhido (ou null).
+     * O que a página desenha e escreve para uma camada. $d: Mapa::dados(); $municipio: o escolhido (ou null); $uf: a etiqueta de
+     * fora do mapa escolhida (UF ou 'sem'), usada só sem município e só se a camada tem essa lista.
      * @return array<string, mixed>
      */
-    public static function visao(array $d, string $camada, ?int $municipio = null): array
+    public static function visao(array $d, string $camada, ?int $municipio = null, ?string $uf = null): array
     {
         $camada = self::camadaValida($camada);
         $meta = self::CAMADAS[$camada];
@@ -382,6 +396,9 @@ final class Mapa
         if ($municipio !== null) {
             $g = $porMun[$municipio] ?? null;
             $sel = ['ibge' => $municipio, 'nome' => (string) $malha[$municipio]['nome'], 'regiao' => (string) $malha[$municipio]['regiao'], 'n' => $g['n'] ?? 0, 'itens' => $g['itens'] ?? []];
+        } elseif ($uf !== null && isset($c['fora_itens'][$uf])) {
+            $l = $c['fora_itens'][$uf];
+            $sel = ['ibge' => null, 'uf' => $uf, 'nome' => $uf === 'sem' ? 'Sede sem município identificado' : 'Sede em ' . $uf, 'regiao' => null, 'n' => count($l), 'itens' => $l];
         }
         return ['camada' => $camada, 'meta' => $meta, 'pontos' => $pontos, 'linhas' => $camada === 'longe' ? $c['linhas'] : [], 'max' => $max, 'faixas' => self::faixasDeRaio($max),
             'achados' => $achados, 'incerteza' => $incerteza, 'fora' => $fora, 'niveis' => $niveis, 'total' => $total, 'selecionado' => $sel];

@@ -7,9 +7,9 @@
 declare(strict_types=1);
 
 if (!function_exists('pn_mapa_url')) {
-    function pn_mapa_url(string $camada, ?int $municipio = null): string
+    function pn_mapa_url(string $camada, ?int $municipio = null, ?string $uf = null): string
     {
-        return '/painel/mapa?' . http_build_query(array_filter(['camada' => $camada, 'municipio' => $municipio], static fn ($v) => $v !== null));
+        return '/painel/mapa?' . http_build_query(array_filter(['camada' => $camada, 'municipio' => $municipio, 'uf' => $uf], static fn ($v) => $v !== null));
     }
 
     function pn_mapa_n(int $n, string $unidade): string
@@ -142,7 +142,8 @@ if (!function_exists('pn_mapa_url')) {
     {
         $s = $v['selecionado'];
         if ($s === null) { return ''; }   // sem município escolhido não há painel: a dica fica na lateral do mapa
-        $h = '<section class="painel" id="municipio" aria-labelledby="mun-t"><h3 id="mun-t">' . e($s['nome']) . ' <span class="apoio">(região imediata de ' . e($s['regiao']) . ')</span></h3>';
+        $h = '<section class="painel" id="municipio" aria-labelledby="mun-t"><h3 id="mun-t">' . e($s['nome'])
+            . ($s['regiao'] !== null ? ' <span class="apoio">(região imediata de ' . e($s['regiao']) . ')</span>' : ' <span class="apoio">(fora do mapa)</span>') . '</h3>';
         if (!$s['itens']) {
             return $h . '<p class="apoio">Nenhum item neste município nesta camada. <a href="' . e(pn_mapa_url($v['camada'])) . '">Limpar a escolha</a></p></section>';
         }
@@ -168,7 +169,13 @@ if (!function_exists('pn_mapa_url')) {
         $h = '';
         if ($v['fora']) {
             $h .= '<p class="chips">';
-            foreach ($v['fora'] as [$rotulo, $n]) { $h .= '<span class="chip">' . e($rotulo) . ' <strong>' . (int) $n . '</strong></span>'; }
+            $escolhida = $v['selecionado']['uf'] ?? null;
+            foreach ($v['fora'] as $f) {
+                [$rotulo, $n] = $f;
+                $miolo = e($rotulo) . ' <strong>' . (int) $n . '</strong>';
+                $h .= isset($f[2]) ? '<a class="chip" href="' . e(pn_mapa_url($v['camada'], null, $f[2])) . '#municipio"' . ($f[2] === $escolhida ? ' aria-current="true"' : '') . '>' . $miolo . '</a>'
+                    : '<span class="chip">' . $miolo . '</span>';
+            }
             $h .= '</p>';
         }
         foreach ($v['incerteza'] as $texto) { $h .= '<p class="apoio">' . e($texto) . '</p>'; }

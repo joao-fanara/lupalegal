@@ -10,7 +10,7 @@ require_once __DIR__ . '/_pecas.php';
 require_once __DIR__ . '/_mapa.php';
 ob_start();
 $camada = Mapa::camadaValida($_GET['camada'] ?? null);
-$v = Mapa::visao(Mapa::dados(), $camada, Mapa::municipioValido($_GET['municipio'] ?? null));
+$v = Mapa::visao(Mapa::dados(), $camada, Mapa::municipioValido($_GET['municipio'] ?? null), Mapa::ufValida($_GET['uf'] ?? null));
 ?>
 <h1 class="titulo">Mapa do Estado do Rio de Janeiro</h1>
 <?= pn_mapa_abas($camada) ?>

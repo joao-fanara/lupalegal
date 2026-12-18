@@ -289,6 +289,8 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 .chips { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin: .25rem 0 0; padding: 0; }
 .chip { display: inline-block; padding: 0 .5rem; border: 1px solid var(--vidro-borda); border-radius: 9999px; background: var(--veu-chip); color: var(--tinta); font-size: .9375rem; line-height: 1.5; }
 .chip--mais { color: var(--apoio); font-weight: 700; }
+a.chip { text-decoration: underline; text-underline-offset: .15em; }
+a.chip:hover, a.chip[aria-current] { border-color: currentColor; }
 
 /* Barras dos fatores: cada linha inteira é o link (rótulo | contagem, com o trilho embaixo). O texto fica na tinta e a
    cor fica só no dado, para o rótulo não competir com a barra. O comprimento carrega o dado; o número vem escrito. */

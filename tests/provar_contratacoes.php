@@ -1014,6 +1014,12 @@ $vi = Mapa::visao($mp, 'sedes', 3300704);
 checa('mapa visão: achados escritos (concentração e fora do RJ), município escolhido com a lista, camada e município inválidos caem no padrão', [count($vi['achados']) >= 3,
     str_contains(implode(' ', $vi['achados']), 'sede fora do RJ (SP)'), array_column($vi['selecionado']['itens'], 'raiz'), Mapa::camadaValida('x; DROP'), Mapa::municipioValido('3304557'), Mapa::municipioValido('9999999'), Mapa::municipioValido(['x'])],
     [true, true, ['75555555'], 'sedes', 3304557, null, null]);
+$vu = Mapa::visao($mp, 'sedes', null, 'SP');
+checa('mapa fora do RJ: a etiqueta "Sede em SP" abre a lista de SP; UF sem lista ou inválida não escolhe nada; município vence a UF',
+    [$vu['selecionado']['nome'], $vu['selecionado']['n'], array_column($vu['selecionado']['itens'], 'raiz') === array_column($mp['sedes']['fora_itens']['SP'], 'raiz'), $vu['fora'][0][2],
+     Mapa::visao($mp, 'sedes', null, 'AM')['selecionado'], Mapa::ufValida('sp'), Mapa::ufValida('SP'), Mapa::ufValida('sem'), Mapa::ufValida(['SP']), Mapa::visao($mp, 'sedes', 3300704, 'SP')['selecionado']['ibge'],
+     Mapa::visao($mp, 'fracionamento', null, 'sem')['selecionado']['n'] === $mp['fracionamento']['sem_sede']],
+    ['Sede em SP', 1, true, 'SP', null, null, 'SP', 'sem', null, 3300704, true]);
 // A3: aditivo publicado sem número volta ao contrato principal (mesmo processo e raiz); com dois contratos numerados no processo, não junta.
 ato('a3p', '2025-03-01'); instr('a3p', 'A3C/2025', 'SEI-260001/003001/2025', '2025-03-01', null, '2025-12-31', 'Contrato nº A3C/2025');
 ato('a3a', '2026-02-20'); instr('a3a', null, 'SEI-260001/003001/2025', '2026-02-09', null, '2026-12-31', 'Termo Aditivo ao Contrato de 2025');   // 40 dias depois do fim, sem número

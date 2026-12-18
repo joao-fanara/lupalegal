@@ -1126,7 +1126,7 @@ try {
     $checa('mapa: "Como ler" é details fechado; sem município há a dica e nenhum painel "Município escolhido"; com município o painel aparece e a dica some; incerteza em etiquetas',
         str_contains($sed['corpo'], '<details class="painel painel--nota como-ler"><summary>Como ler este mapa') && !str_contains($sed['corpo'], 'como-ler" open') && str_contains($sed['corpo'], 'class="aviso dica"')
         && !str_contains($sed['corpo'], 'Município escolhido') && !str_contains($sed['corpo'], 'id="municipio"') && str_contains($sed['corpo'], 'tabela__barra fatia-')
-        && str_contains($mun['corpo'], 'id="municipio"') && !str_contains($mun['corpo'], 'class="aviso dica"') && str_contains($sed['corpo'], '<p class="chips"><span class="chip">Sede em SP <strong>'));
+        && str_contains($mun['corpo'], 'id="municipio"') && !str_contains($mun['corpo'], 'class="aviso dica"') && str_contains($sed['corpo'], '<p class="chips"><a class="chip" href="/painel/mapa?camada=sedes&amp;uf=SP#municipio">Sede em SP <strong>'));
 
     // Aba Órgãos.
     $proibidas = '/mandato|governador|governo de|risco do órgão|órgão suspeito/iu';
