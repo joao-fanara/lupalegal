@@ -13,6 +13,11 @@
   --alto: #ff8a7a;
   --medio: #ffc857;
   --baixo: #b9a8ff;
+  /* Cor de orientação: família fria e dessaturada, só para dizer em que etapa se está. Vermelho, âmbar e lilás seguem exclusivos de severidade. */
+  --orienta-1: #8ab4f8;
+  --orienta-2: #6fd0c4;
+  --orienta-3: #a4c47f;
+  --orienta-4: #a9b9cf;
   --raio: 4px;
   /* Vidro fosco (referencia: Glin UI). O painel segue escuro: o vidro e tinta escura translucida sobre o fundo de luz difusa. */
   --vidro-base: rgb(21 39 51 / .95);
@@ -215,7 +220,7 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
   -webkit-backdrop-filter: var(--vidro-filtro);
   backdrop-filter: var(--vidro-filtro);
   border: 1px solid var(--vidro-borda);
-  border-top-color: var(--vidro-topo);
+  border-top: 3px solid var(--orienta, var(--vidro-topo));
   border-radius: .9rem;
   box-shadow: var(--vidro-sombra);
 }
@@ -224,8 +229,12 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 .ficha-etapa > .painel { margin: 0 0 var(--spacing-6); padding: var(--spacing-5) 0 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; border-top: 1px solid var(--filete); border-radius: 0; }
 .ficha-etapa > .painel:last-child { margin-bottom: 0; }
 .ficha-etapa__cabeca { display: flex; align-items: flex-start; gap: .8rem; margin: 0 0 1rem; }
-.ficha-etapa__numero { display: grid; place-items: center; flex: 0 0 2rem; width: 2rem; height: 2rem; border: 1px solid var(--ciano); border-radius: .55rem; color: var(--ciano); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-.ficha-etapa__rotulo { margin: 0 0 .2rem; color: var(--ciano); font-size: .8125rem; font-weight: 800; }
+.ficha-etapa[data-etapa="1"] { --orienta: var(--orienta-1); }
+.ficha-etapa[data-etapa="2"] { --orienta: var(--orienta-2); }
+.ficha-etapa[data-etapa="3"] { --orienta: var(--orienta-3); }
+.ficha-etapa[data-etapa="4"] { --orienta: var(--orienta-4); }
+.ficha-etapa__numero { display: grid; place-items: center; flex: 0 0 2rem; width: 2rem; height: 2rem; border: 1px solid var(--orienta, var(--ciano)); border-radius: .55rem; color: var(--orienta, var(--ciano)); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.ficha-etapa__rotulo { margin: 0 0 .2rem; color: var(--orienta, var(--ciano)); font-size: .8125rem; font-weight: 800; }
 .ficha-etapa__cabeca h1, .ficha-etapa__cabeca h2 { margin-bottom: .25rem; }
 .ficha-etapa__cabeca .apoio { margin: 0; max-width: 72ch; }
 .ficha-contrato__objeto { max-width: 78ch; margin: .35rem 0 .5rem; line-height: 1.55; }
@@ -245,6 +254,7 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
   .ficha-narrativa { max-width: none; }
   .ficha-etapa { margin: 0 0 1rem; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   .ficha-etapa__cabeca { break-after: avoid; page-break-after: avoid; margin-bottom: .5rem; color: #111; }
+  .ficha-etapa { border-top: 0; }
   .ficha-etapa__numero { border-color: #555; color: #111; }
   .ficha-etapa__rotulo { color: #333; }
   .ficha-etapa + .ficha-etapa { margin-top: 0; }
@@ -637,8 +647,8 @@ a.g-no:focus-visible .g-rot { fill: var(--foco); }
 html[data-tema="claro"] {
   color-scheme: light;
   --marca-aro: #0A1F66; --marca-legal: #0B5FFF; --marca-mapa: #0B5FFF; --marca-lima: #8BBF00; --marca-rio: #4F7A00;
-  --fundo: #edf3f3;
-  --fundo-2: #f4f8f7;
+  --fundo: #f5f3ee;
+  --fundo-2: #faf8f4;
   --painel: #ffffff;
   --linha: #becfce;
   --ciano: #1b8b80;
@@ -649,13 +659,17 @@ html[data-tema="claro"] {
   --alto: #b42318;
   --medio: #855400;
   --baixo: #5b3fd0;
+  --orienta-1: #2a5fb8;
+  --orienta-2: #11705f;
+  --orienta-3: #4e6b25;
+  --orienta-4: #4d6075;
   --vidro-base: rgb(255 255 255 / .96);
   --vidro-brilho: linear-gradient(120deg, rgb(255 255 255 / .55), transparent 70%);
   --vidro-borda: #cbdad9;
   --vidro-topo: #cbdad9;
   --vidro-sombra: 0 4px 14px rgb(32 64 66 / .055);
   --vidro-campo: #fff;
-  --fundo-cor: #edf3f3;
+  --fundo-cor: #f5f3ee;
   --luz-1: rgb(128 202 191 / .12);
   --luz-2: rgb(175 201 223 / .12);
   --luz-3: transparent;

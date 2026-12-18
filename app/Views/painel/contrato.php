@@ -67,7 +67,7 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
 <div class="ficha-narrativa">
 <nav class="trilha" aria-label="Voltar"><a href="<?= e(pn_volta_fila('/painel/contratos', (string) $c['chave'])) ?>">← Contratos</a></nav>
 
-<section class="ficha-etapa ficha-etapa--identidade" aria-labelledby="ficha-etapa-01">
+<section class="ficha-etapa ficha-etapa--identidade" id="etapa-01" data-etapa="1" aria-labelledby="ficha-etapa-01">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">01</span>
     <div>
@@ -84,7 +84,7 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
   <p><strong>Processo:</strong> <?= Contratacoes::processoHtml($c['processo']) ?></p>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-02">
+<section class="ficha-etapa" id="etapa-02" data-etapa="2" aria-labelledby="ficha-etapa-02">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">02</span>
     <div>
@@ -110,7 +110,7 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
 <?php if ($calculado): ?><p class="so-impressao apoio">Pontuação calculada em <?= data_br($calculado) ?>.</p><?php endif; ?>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-03">
+<section class="ficha-etapa" id="etapa-03" data-etapa="3" aria-labelledby="ficha-etapa-03">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">03</span>
     <div>
@@ -142,7 +142,7 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
 <?php endif; ?>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-04">
+<section class="ficha-etapa" id="etapa-04" data-etapa="4" aria-labelledby="ficha-etapa-04">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">04</span>
     <div>
@@ -169,7 +169,7 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
 <?php endif; ?>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-05">
+<section class="ficha-etapa" id="etapa-05" data-etapa="1" aria-labelledby="ficha-etapa-05">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">05</span>
     <div>
@@ -189,7 +189,7 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
   </section>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-06">
+<section class="ficha-etapa" id="etapa-06" data-etapa="2" aria-labelledby="ficha-etapa-06">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">06</span>
     <div>

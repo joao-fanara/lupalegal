@@ -236,7 +236,7 @@ if ($modoResumo) {
 <div class="ficha-narrativa">
 <nav class="trilha" aria-label="Voltar"><a href="<?= e(pn_volta_fila('/painel/empresas', (string) $raiz)) ?>">← Empresas</a></nav>
 
-<section class="ficha-etapa ficha-etapa--identidade" aria-labelledby="ficha-etapa-01">
+<section class="ficha-etapa ficha-etapa--identidade" id="etapa-01" data-etapa="1" aria-labelledby="ficha-etapa-01">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">01</span>
     <div>
@@ -257,7 +257,7 @@ if ($modoResumo) {
   <?php endif; ?>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-02">
+<section class="ficha-etapa" id="etapa-02" data-etapa="2" aria-labelledby="ficha-etapa-02">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">02</span>
     <div>
@@ -293,7 +293,7 @@ $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $c
 <?php if (!empty($calculado)): ?><p class="so-impressao apoio">Pontuação calculada em <?= data_br($calculado) ?>.</p><?php endif; ?>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-03">
+<section class="ficha-etapa" id="etapa-03" data-etapa="3" aria-labelledby="ficha-etapa-03">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">03</span>
     <div>
@@ -382,7 +382,7 @@ $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $c
   <?php endif; ?>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-04">
+<section class="ficha-etapa" id="etapa-04" data-etapa="4" aria-labelledby="ficha-etapa-04">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">04</span>
     <div>
@@ -465,7 +465,7 @@ $grafoDados = [['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? 
 <?php endif; ?>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-05">
+<section class="ficha-etapa" id="etapa-05" data-etapa="1" aria-labelledby="ficha-etapa-05">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">05</span>
     <div>
@@ -514,7 +514,7 @@ $edicoesLt = Empresas::edicoesComparadas();
 <?php endif; ?>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-06">
+<section class="ficha-etapa" id="etapa-06" data-etapa="2" aria-labelledby="ficha-etapa-06">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">06</span>
     <div>
@@ -574,7 +574,7 @@ $edicoesLt = Empresas::edicoesComparadas();
 <?php if ($preco = Empresas::precosUnidade($raiz)) { $idPreco = 'c-preco-unidade'; require dirname(__DIR__) . '/_preco_unidade.php'; } ?>
 </section>
 
-<section class="ficha-etapa" aria-labelledby="ficha-etapa-07">
+<section class="ficha-etapa" id="etapa-07" data-etapa="3" aria-labelledby="ficha-etapa-07">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">07</span>
     <div>
