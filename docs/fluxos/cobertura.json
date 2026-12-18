@@ -444,6 +444,9 @@
   "Mapa::municipioValido": {
    "apresentacao": "valida o município pedido na URL"
   },
+  "Mapa::ufValida": {
+   "apresentacao": "valida a UF pedida na URL (etiqueta de sede fora do mapa)"
+  },
   "Mapa::visao": {
    "regras": [
     "MAP-07",

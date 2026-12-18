@@ -852,7 +852,7 @@ if (!function_exists('pn_nivel')) {
         $h = '<ul class="lista lista--blocos">';
         foreach ($r['linhas'] as $l) {
             $h .= '<li><strong>' . e($l['nome']) . '</strong> <span class="apoio">' . e(Empresas::cnpjFormatado($l['cnpj'])) . ' · ' . e($l['fonte']) . ' · ' . e($l['tipo'] ?: 'sanção')
-                . ($l['orgao'] !== '' ? ' · ' . e($l['orgao']) : '') . ' · ' . ($l['inicio'] ? 'de ' . e(data_br($l['inicio'])) : 'início não informado') . ($l['fim'] ? ' a ' . e(data_br($l['fim'])) : ', sem data de fim')
+                . ($l['orgao'] !== '' ? ' · ' . Texto::exibir((string) $l['orgao']) : '') . ' · ' . ($l['inicio'] ? 'de ' . e(data_br($l['inicio'])) : 'início não informado') . ($l['fim'] ? ' a ' . e(data_br($l['fim'])) : ', sem data de fim')
                 . ($l['processo'] !== '' ? ' · processo ' . e($l['processo']) : '') . '</span> '
                 . ($l['vigente'] ? '<span class="selo">vigente hoje</span>' : '<span class="apoio">não vigente hoje</span>') . '</li>';
         }

@@ -193,7 +193,7 @@ if ($modoResumo) {
   <ul class="lista lista--fina">
 <?php foreach ($sancoes as $s): ?>
     <li><strong><?= e((string) $s['tipo']) ?></strong> <?= $s['vigente'] ? '<span class="selo">vigente</span>' : '<span class="apoio">(' . e((string) $s['status']) . ')</span>' ?>
-      <span class="apoio"><?= e((string) ($s['fonte'] ?? 'Estado (SIGA)')) ?> · <?= e((string) $s['orgao']) ?> · <?= e(pn_intervalo_sancao($s['inicio'], $s['fim'])) ?></span></li>
+      <span class="apoio"><?= e((string) ($s['fonte'] ?? 'Estado (SIGA)')) ?> · <?= Texto::exibir((string) $s['orgao']) ?> · <?= e(pn_intervalo_sancao($s['inicio'], $s['fim'])) ?></span></li>
 <?php endforeach; ?>
   </ul>
 <?php else: ?>
@@ -322,7 +322,7 @@ $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $c
   <ul class="lista">
 <?php foreach ($sancoes as $s): ?>
     <li><strong><?= e((string) $s['tipo']) ?></strong> <?= $s['vigente'] ? '<span class="selo">vigente</span>' : '<span class="apoio">(' . e((string) $s['status']) . ')</span>' ?>
-      <span class="apoio"><?= e((string) ($s['fonte'] ?? 'Estado (SIGA)')) ?> · <?= e((string) $s['orgao']) ?> · <?= $s['efetivacao'] ? 'aplicada em ' . data_br($s['efetivacao']) . ' · ' : '' ?><?= e(pn_intervalo_sancao($s['inicio'], $s['fim'])) ?></span>
+      <span class="apoio"><?= e((string) ($s['fonte'] ?? 'Estado (SIGA)')) ?> · <?= Texto::exibir((string) $s['orgao']) ?> · <?= $s['efetivacao'] ? 'aplicada em ' . data_br($s['efetivacao']) . ' · ' : '' ?><?= e(pn_intervalo_sancao($s['inicio'], $s['fim'])) ?></span>
       <span class="apoio"><?= e((string) $s['motivo']) ?> · <?= Contratacoes::processoHtml($s['processo'], '') ?></span></li>
 <?php endforeach; ?>
   </ul>
@@ -357,8 +357,8 @@ $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $c
           <td><?= $em['numero'] !== null ? (int) $em['numero'] : '—' ?></td>
           <td><?= e((string) $em['autor']) ?></td>
           <td class="num">R$ <?= number_format((float) $em['valor'], 2, ',', '.') ?></td>
-          <td><?= e((string) ($em['objeto'] ?: '—')) ?></td>
-          <td><?= e((string) ($em['orgao'] ?: '—')) ?></td>
+          <td><?= $em['objeto'] ? Texto::exibir((string) $em['objeto']) : '—' ?></td>
+          <td><?= $em['orgao'] ? Texto::exibir((string) $em['orgao']) : '—' ?></td>
           <td class="num"><?= $em['empenhado'] !== null ? 'R$ ' . number_format((float) $em['empenhado'], 2, ',', '.') : '—' ?></td>
           <td class="num"><?= $em['pago'] !== null ? 'R$ ' . number_format((float) $em['pago'], 2, ',', '.') : '—' ?></td>
           <td><?= e((string) ($em['categoria'] ?: '—')) ?></td>
@@ -411,7 +411,7 @@ $grafoVale = $nosGrafo > 2;   // com 1 ou 2 nós não há relação a mostrar: o
     <ul class="lista lista--fina">
 <?php foreach ($tomadas as $t): ?>
       <li><a href="<?= e(portal('/ato/' . rawurlencode((string) $t['id']))) ?>"><strong><?= e((string) $t['no']) ?></strong></a>
-        <span class="apoio"><?= data_br((string) $t['data_pub']) ?> · <?= e((string) $t['orgao']) ?> · <a class="apoio" href="<?= e(portal('/ato/' . rawurlencode((string) $t['id']))) ?>">Abrir a publicação no Diário</a></span></li>
+        <span class="apoio"><?= data_br((string) $t['data_pub']) ?> · <?= Texto::exibir((string) $t['orgao']) ?> · <a class="apoio" href="<?= e(portal('/ato/' . rawurlencode((string) $t['id']))) ?>">Abrir a publicação no Diário</a></span></li>
 <?php endforeach; ?>
     </ul>
 <?php endif; ?>

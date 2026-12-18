@@ -283,6 +283,13 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 .corpo { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .corpo__principal, .corpo__lateral { display: grid; gap: 1.5rem; min-width: 0; align-content: start; }
 .corpo .painel { margin: 0; }
+/* Visão geral: cada seção ganha a cor de orientação (mesmos tons frios das etapas da ficha) no filete de cima e no título. Nada de faixa lateral; severidade segue com vermelho, âmbar e lilás. */
+.corpo .painel[data-orienta] { border-top: 3px solid var(--orienta); }
+.corpo .painel[data-orienta] > h2, .corpo .painel[data-orienta] .bloco-titulo h2 { color: var(--orienta); }
+.painel[data-orienta="1"] { --orienta: var(--orienta-1); }
+.painel[data-orienta="2"] { --orienta: var(--orienta-2); }
+.painel[data-orienta="3"] { --orienta: var(--orienta-3); }
+.painel[data-orienta="4"] { --orienta: var(--orienta-4); }
 @media (min-width: 1200px) { .corpo { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
 
 /* Nível de risco: cor própria + forma + rótulo escrito. */
@@ -293,8 +300,10 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 
 /* Filas. */
 .fila { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: 0; counter-reset: fila; }
-.fila__item { display: grid; grid-template-columns: minmax(0, 72ch) auto; justify-content: space-between; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--filete); }
-.fila__corpo { display: grid; gap: .1rem; min-width: 0; max-width: 72ch; overflow-wrap: anywhere; }
+.fila__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; padding: var(--spacing-5) 0; border-top: 1px solid var(--filete); }
+/* A nota fica logo à direita da coluna de leitura (72ch), e não na borda da tela. No celular a fila continua em uma coluna mais a nota. */
+@media (min-width: 760px) { .fila__item { grid-template-columns: minmax(0, 72ch) 6.5rem; justify-content: start; gap: var(--spacing-6); } }
+.fila__corpo { display: grid; gap: var(--spacing-1-5); min-width: 0; max-width: 72ch; overflow-wrap: anywhere; }
 .fila__fatores { margin: .35rem 0 0; padding-left: 1.1rem; }
 .fila__fatores li { margin: 0 0 .2rem; }
 .fila__contexto { margin: .5rem 0 0; }
@@ -303,6 +312,7 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 .fila__nota { text-align: right; display: grid; gap: .1rem; align-content: start; }
 .fila__nota strong { font-size: 1.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .fila--resumo .fila__item { grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: start; }
+@media (min-width: 760px) { .fila--resumo .fila__item { grid-template-columns: 2rem minmax(0, 72ch) 6.5rem; justify-content: start; } }
 .fila__pos { color: var(--apoio); font-size: .9375rem; font-variant-numeric: tabular-nums; padding-top: .2rem; }
 .fila--resumo .fila__nota strong { font-size: 1.75rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem .5rem; margin: .25rem 0 0; padding: 0; }

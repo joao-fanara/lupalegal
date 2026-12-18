@@ -54,7 +54,7 @@ $mais20 = array_sum(array_column($unidades, 'mais20'));
     <tbody>
 <?php foreach ($lista as $c): ?>
       <tr><th scope="row"><?= $c['link'] ? '<a href="' . e($c['link']) . '" rel="noopener noreferrer" target="_blank">' . e($c['numero_controle']) . '</a>' : e($c['numero_controle']) ?></th>
-        <td><?= e((string) ($c['processo'] ?? '—')) ?></td><td><?= e((string) ($c['fornecedor'] ?? '—')) ?></td><td><?= e($c['objeto']) ?></td>
+        <td><?= e((string) ($c['processo'] ?? '—')) ?></td><td<?= Texto::classeCaixa((string) ($c['fornecedor'] ?? '')) !== '' ? ' class="caixa-alta"' : '' ?>><?= e((string) ($c['fornecedor'] ?? '—')) ?></td><td><?= Texto::exibir((string) $c['objeto']) ?></td>
         <td><?= data_br($c['assinatura']) ?></td><td><?= data_br($c['publicacao']) ?></td><td class="num"><?= (int) $c['dias'] ?></td></tr>
 <?php endforeach; ?>
     </tbody></table></div>

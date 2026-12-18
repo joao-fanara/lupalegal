@@ -507,7 +507,7 @@ recebeu o ajuste, a regeneração de archify/auditoria e as correções de migra
 **Emendas parlamentares da ALERJ (RF-EMD-1 a RF-EMD-6), implementado e publicado em 17/12/2026.** Especificação em `docs/superpowers/plans/2026-12-17-emendas-alerj.md`; commits `3125db0` (código, provas, manual cap. 33, fluxo 23) e os de regeração do archify e da auditoria. Feito: migração 075 (`alerj_emenda`; renumerada: a 074 é o índice da busca), `tools/doerj_alerj_emendas.py --carregar [--arquivos PASTA]` (timeout de 120 s: no servidor algumas respostas levam ~30 s para começar), passo no cron depois da CGU, CNPJs no `doerj_vinculos.py --exportar`, `app/Emendas.php`, `/painel/emendas` (menu depois de "Sanções"), bloco na etapa 03 da ficha e ficha aberta para entidade só com emenda. Provas: `tests/test_alerj_emendas.py` (19, com carga em banco de teste), `tests/provar_emendas.php` (16), rotas em `provar_painel_http.php`, `provar_menu_painel.php`; suíte unittest inteira 651 OK. Parser conferido com os arquivos reais fora do repositório: 2026 com 1.182 emendas, 310 CNPJs, 0 inválidos, execução em 1.182, pago R$ 118,4 mi; 2025 com 856, 165, 0, 856. A hospedagem alcança `cgpof.alerj.rj.gov.br` (curl e Python, 17/12/2026). **Produção (17/12/2026):** arquivos por merge de três vias sobre os de produção (que tinham mudanças próprias em 14 dos 23; no cron, mantida a remoção do passo de responsabilização feita lá; no `doerj_vinculos.py`, mantido o CNPJ alfanumérico), CRLF preservado, cópia em `~/doerj-var/backups/emendas-alerj-20261217-222143.tgz`; 075 aplicada; primeira carga pelo coletor no servidor: 2026 com 1.182 emendas (310 CNPJs, execução em todas, pago R$ 118,4 mi) e 2025 com 856 (165, pago R$ 151,2 mi), 0 CNPJ inválido. `Emendas::lista` em produção: 263 entidades privadas, 385 emendas, R$ 61,3 mi; 34 com contrato no SIGA; 23 com emenda impedida; 0 com sanção; 221 sem cadastro da Receita. **Falta:** ler `/painel/emendas` e uma ficha com sessão (curl do servidor recebe 406 do filtro da hospedagem); a próxima exportação de CNPJs para a Receita já inclui as emendas, e as 221 entidades ganham cadastro e sócios na carga seguinte.
 
 
-**CADIM da ALERJ (RF-CAD-1 a RF-CAD-6), implementado em 18/12/2026, publicação pendente.** Especificação em `docs/superpowers/plans/2026-12-18-cadim-alerj.md`. Medido: paginação do site quebrada (página 2 em diante dá 200 com aviso de erro); filtro por tipo traz os 48 registros; 26 com CPF sob o rótulo "CNPJ"; 22 PJ (21 raízes, 11 vigentes); 7 raízes com contrato no SIGA, 5 já no CEIS/CNEP, 6 nas sanções do SIGA. **Feito:** migração 077 (`alerj_sancao`), `tools/doerj_alerj_cadim.py --carregar [--arquivos PASTA]` (um pedido por tipo, pausa de 2 s, recusa a carga inteira com aviso de erro, página fora do formato, registro incompleto, total < 30 ou < 80% do anterior; CPF descartado sem gravar nem imprimir), passo no cron depois das emendas, `Sancionados::cadim`/`cadimPorRaiz` (alcance pelo tipo), seção "CADIM da ALERJ" em `/painel/sancionados`, bloco na etapa 03 da ficha, `Emendas::lista` com o CADIM na sanção, manual (seção 24.1, v1.64) e fluxo 24 (CAD-01..09). Provas: `tests/test_alerj_cadim.py` (15), `tests/provar_sancionados.php` (23), blocos em `provar_painel_http.php`; parser conferido com as cópias reais fora do repositório: 48 registros, 22 PJ, 26 PF descartados, 0 inválidos. **Próximo:** publicar (aplicar a 077, primeira carga) e conferir `SELECT COUNT(*) FROM alerj_sancao WHERE LENGTH(cnpj) <> 14` = 0.
+**CADIM da ALERJ (RF-CAD-1 a RF-CAD-6), implementado e publicado em 18/12/2026.** Especificação em `docs/superpowers/plans/2026-12-18-cadim-alerj.md`. Medido: paginação do site quebrada (página 2 em diante dá 200 com aviso de erro); filtro por tipo traz os 48 registros; 26 com CPF sob o rótulo "CNPJ"; 22 PJ (21 raízes, 11 vigentes); 7 raízes com contrato no SIGA, 5 já no CEIS/CNEP, 6 nas sanções do SIGA. **Feito:** migração 077 (`alerj_sancao`), `tools/doerj_alerj_cadim.py --carregar [--arquivos PASTA]` (um pedido por tipo, pausa de 2 s, recusa a carga inteira com aviso de erro, página fora do formato, registro incompleto, total < 30 ou < 80% do anterior; CPF descartado sem gravar nem imprimir), passo no cron depois das emendas, `Sancionados::cadim`/`cadimPorRaiz` (alcance pelo tipo), seção "CADIM da ALERJ" em `/painel/sancionados`, bloco na etapa 03 da ficha, `Emendas::lista` com o CADIM na sanção, manual (seção 24.1, v1.64) e fluxo 24 (CAD-01..09). Provas: `tests/test_alerj_cadim.py` (15), `tests/provar_sancionados.php` (23), blocos em `provar_painel_http.php`; parser conferido com as cópias reais fora do repositório: 48 registros, 22 PJ, 26 PF descartados, 0 inválidos. **Próximo:** publicar (aplicar a 077, primeira carga) e conferir `SELECT COUNT(*) FROM alerj_sancao WHERE LENGTH(cnpj) <> 14` = 0. **Produção (18/12/2026):** arquivos por merge de três vias sobre os de produção (no cron, mantida a remoção do passo de responsabilização feita lá; `instalar.sql` inteiro), CRLF preservado, cópia em `~/doerj-var/backups/cadim-alerj-20261218-090904.tgz`; 077 aplicada. A primeira carga passou de 15 min e foi interrompida sem gravar: o nome da ALERJ resolve para dois IPv4 e um (177.222.182.15) não responde, e o urllib esperava os 120 s no morto a cada pedido. Corrigido em `4fbf09e` (timeout de 15 s nos dois coletores da ALERJ; antes a nota dizia IPv6, o que estava errado). Carga em 191 s: 48 lidos, 22 PJ, 26 PF descartados, 0 inválidos, 11 tipos; tabela com 22 linhas, **0 documentos que não têm 14 dígitos**, 21 raízes, 11 vigentes. `Sancionados::cadim`: 7 empresas com contrato no SIGA (R$ 173,6 mi), 1 com sanção que alcança o Estado, 0 com contrato posterior; nenhuma emenda para entidade do CADIM. **Falta:** ler `/painel/sancionados` e uma ficha com sessão (curl do servidor recebe 406 do filtro da hospedagem).
 
 ## Atualização semanal dos benefícios — 16/12/2026
 
@@ -534,3 +534,72 @@ Publicado em produção em 17/12/2026 (patch sobre os arquivos de produção, c�
 **Feito.** Desempate por `id` na mesma direção da ordem (`Acervo::ordem`), índice `ix_data_numero (data_pub, numero)` (migração 074, online) e limite de 500 páginas (`Acervo::MAX_PAGINAS`; `/busca` além disso dá 404 com a explicação; a lista avisa quando há mais resultados). Teste em `provar_pessoal.php`.
 
 **Publicado em 17/12/2026.** Código em produção (cópia em `~/doerj-var/backups/busca-pagina-20261217-213214.tgz`) e 074 aplicada (7 s, online). EXPLAIN da página 2: `ix_data_numero`, `Using index`, sem filesort, nas duas direções. Medido: páginas 100, 250 e 500 em 0,07 s cada, sem passada de ordenação em disco (antes: 973 passadas e erro); `/busca?pagina=500` 200, `?pagina=44799` 404. **Robô bloqueado (17/12/2026).** `public/.htaccess` responde 403 ao `meta-externalagent` em tudo, menos no `robots.txt` (cópia do anterior em `~/doerj-var/backups/htaccess-meta-20261217-221348`). Conferido em produção: robô 403 na busca e em lupalegal.rio, 200 no robots.txt; navegador 200 na busca, na home e em lupalegal.rio. **Índices das outras ordens (18/12/2026, migração 076; criada como 075 e renumerada porque a 075 é a das emendas).** Coluna gerada virtual `especie` = COALESCE(tipo, rotulo) e índices `ix_especie (especie, numero, data_pub)`, `ix_orgao_data` e `ix_status_data` (saem `ix_tipo` e `ix_status`, prefixos dos novos); nas ordens Espécie, Órgão e Status a data desempata na mesma direção. Aplicada em produção (130 s, online): as quatro ordens nas duas direções usam o índice (`Using index`), sem passada de ordenação em disco, página 500 em até 0,03 s; `/busca` nas oito combinações, página 2, 200 com 20 linhas (cópia do Acervo.php anterior em `~/doerj-var/backups/acervo-ordens-20261218-080527.php`). Efeito colateral: `Acervo::ato` (SELECT a.*) passa a trazer o campo `especie`, também na API de um ato.
+
+## Atos de órgãos diferentes colados na mesma matéria — 18/12/2026
+
+**Problema.** Na conferência dos dossiês apareceu um falso indício: uma empresa parecia citada numa sindicância de
+um órgão, mas o trecho era de uma portaria de designação de gestores e fiscais de outro órgão, publicada na mesma
+página. Dois casos de produção, reproduzidos com os PDFs baixados da origem (200, `application/pdf`, assinatura `%PDF`):
+
+1. **Tabela de três colunas partida em células.** Os atos do órgão A ocupam as colunas 0 e 1; um ato do órgão B
+   começa na coluna 2, tem uma tabela de gestores e fiscais que **corta as três colunas** e termina embaixo, nas
+   colunas 0 e 1. O PDF parte a tabela numa caixa por célula, e nenhuma delas sozinha é "largura total". Lida por
+   coluna, a coluna 0 levava o cabeçalho da tabela e a primeira célula (com o nome da contratada) para dentro do ato
+   de A; o `Id:` de B, na coluna 1, fechava a matéria de A; e o ato de B saía grudado no seguinte, de outro órgão.
+   Por isso o ato de B não existia como ato próprio no acervo.
+2. **Fecho de matéria larga.** A matéria larga do órgão C (tabela e artigos na largura da página) era reconhecida,
+   mas o fecho dela — a assinatura centralizada numa faixa de uma coluna só e o `Id:` sozinho — era lido como coluna
+   comum. O texto de C seguia para dentro do primeiro ato do órgão D na coluna 0 e fechava com o `Id:` dele.
+
+**Causa.** Uma só: `ordenar` (em `tools/doerj_extrair.py`, chamada por `blocos_da_pagina`, que todo caminho usa —
+`extrair`, `doerj_recarga.py`, `doerj_pessoal.py`, `doerj_leis_acervo.py`) só reconhecia matéria larga quando um bloco
+sozinho atravessava as duas divisas de coluna, e não tratava o fecho centralizado.
+
+**Feito.** `larga_em_celulas`: uma faixa é larga também quando células da mesma linha (topo alinhado em 1 pt) encostam
+umas nas outras (vão de até 15 pt) e, juntas, cruzam as duas divisas. As duas condições vieram de falsos positivos
+medidos na mesma edição: matéria em duas colunas largas cruza as duas divisas sem topo alinhado; dois decretos lado a
+lado têm títulos na mesma altura com 140 pt de vão. Em `ordenar`, a faixa de uma coluna só logo depois de uma faixa
+larga, seguida de faixa só com `Id:`, também é dela. Casos sintéticos no `--autoteste` (que roda no `quality.yml`),
+sem nome real; o teste novo falha com a lógica antiga.
+
+**Provas (18/12/2026).** Reextração local dos dois casos: o ato de B sai como matéria própria, com o `Id:` dele, e os
+atos de A ficam juntos; a matéria de C termina no próprio anexo e o ato de D sai sozinho. Comparação entre o extrator
+anterior e o novo em 11 edições (2011, 2014, 2016, 2018, 2020, 2022, 2023, 2024, 2025 e duas de 2026): nenhuma
+matéria perdida; uma recuperada (anexo que vivia dentro de um decreto de nomeação); 13 matérias com texto diferente,
+conferidas: corrigem mistura ou ordem (também uma matéria que tinha 23 caracteres e um edital com o início de outro
+edital dentro).
+
+**Resíduos conhecidos, não corrigidos.** Em páginas de diagramação irregular ainda há órgão A dentro de matéria do
+órgão B (a data e a assinatura de uma portaria presas a uma resolução conjunta; uma deliberação dentro de uma
+resolução de outro órgão). Uma versão mais solta da regra corrigia os dois, mas quebrava as duas colunas largas e os
+decretos lado a lado; ficou a estrita.
+
+**Medição no acervo (produção, só leitura, 18/12/2026, 897.963 atos com corpo).** Varredura de `atos` × `ato_corpo`
+por script com transação somente leitura (~2 min). Sinais:
+
+| Sinal | O que é | Atos | Leitura da amostra |
+|---|---|---:|---|
+| B | dois atos com título de autoridade próprio ("ATO DO <cargo>") e siglas sem termo em comum | 2.534 | quase sempre mistura real (órgão A dentro de matéria do órgão B); 419 têm resolução conjunta num dos lados, a descontar |
+| A | duas secretarias diferentes como cabeçalho de seção | 2.279 | mistura real em boa parte, concentrada em 2008–2014 |
+| E | dois blocos "órgão + ATO/DESPACHO" com órgãos diferentes | 23.663 | ruidoso: conta subunidades do mesmo órgão; contém misturas reais (pega o caso 2) |
+| D | cargo da assinatura não bate com o título do ato | 8.444 | ruidoso (resolução conjunta, plural); pega o caso 1 |
+| C | "Secretário de Estado de X" assina ato da secretaria Y | 2.701 | ruidoso (secretário-chefe assinando por outra pasta) |
+
+Algum sinal: 34.857 atos (3,9%), em 4.495 datas; dois ou mais sinais: 4.039. **Estimativa defensável de atos
+misturados: entre ~2.100 (B sem resolução conjunta) e ~4.000 (dois ou mais sinais).** Por ano, B cai de 290–410 por ano
+em 2010–2013 para 20–60 em 2015–2023 e sobe para 99 (2024) e 79 (2025). Nas edições de 2008 a 2014 há outro padrão,
+que esta correção não trata: blocos inteiros de várias entidades dentro de uma matéria só.
+
+**Reprocessamento.** `doerj_recarga.py` atualiza o ato pela dupla `edicao_id` + `id_ioerj` e mantém o `id`.
+Consequência: quando a correção move um texto para outro `id_ioerj` (caso 1), o endereço antigo, que tem tipo e
+número no nome, passa a mostrar o outro ato; o tipo e o número na tabela ficam certos. A última recarga (216 edições)
+levou 35 min, ~10 s por edição com os derivados. Acervo inteiro (5.310 edições): ~15 h. Só as datas com algum sinal
+desde 2015 (2.854): ~8 h. Os derivados que leem o texto (relações, contratações, acordos, entidade do cargo, prazos)
+são refeitos pela própria recarga, mês a mês.
+
+**Publicado e recarga iniciada (18/12/2026, decisão do usuário: só datas com sinal).** `tools/doerj_extrair.py` copiado
+para produção (cópia do anterior em backup; autoteste OK no servidor). Das 2.902 datas com edição desde 2015, 2.854 têm
+algum sinal: filtrar não economiza, e a recarga só aceita intervalo, então rodou o intervalo contínuo de 2015-01-01 a
+2026-12-17 (3.585 edições, ~10 h). No teste de um dia, o caso 1 saiu dos sinais de mistura (os nomes dos endereços
+ficam velhos, como previsto). **Falta:** conferir o fim da recarga, o caso 2 e a nova medição dos sinais de 2015 em
+diante.

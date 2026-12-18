@@ -79,13 +79,13 @@ regra da ficha da empresa. Contrato assinado <strong>antes</strong> da punição
 <?php foreach ($linhas as $l): ?>
 <?php $ss = $l['sancoes']; usort($ss, static fn (array $x, array $y): int => $y['alcanca'] <=> $x['alcanca']); $s = $ss[0] ?? null; ?>
       <tr>
-        <td><a href="/painel/empresa/<?= e($l['raiz']) ?>"><?= e($l['nome']) ?></a><br><small><?= e($l['cnpj']) ?></small></td>
+        <td><a<?= Texto::classeCaixa((string) $l['nome']) !== '' ? ' class="caixa-alta"' : '' ?> href="/painel/empresa/<?= e($l['raiz']) ?>"><?= e($l['nome']) ?></a><br><small><?= e($l['cnpj']) ?></small></td>
         <td class="num"><?= (int) $l['n_contratos'] ?></td>
         <td class="num"><?= e($brl((float) $l['valor'])) ?></td>
         <td>
 <?php if ($s): ?>
           <?= e($s['categoria'] ?: 'Sanção') ?> · <?= e($s['cadastro']) ?><br>
-          <small><?= e($s['orgao']) ?> · <?= e(pn_intervalo_sancao($s['inicio'], $s['fim'])) ?></small>
+          <small><?= Texto::exibir((string) $s['orgao']) ?> · <?= e(pn_intervalo_sancao($s['inicio'], $s['fim'])) ?></small>
 <?php if (count($ss) > 1): ?><br><small>e mais <?= count($ss) - 1 ?> <?= count($ss) > 2 ? 'sanções vigentes' : 'sanção vigente' ?> (ver a ficha)</small><?php endif; ?>
 <?php endif; ?>
         </td>
@@ -137,7 +137,7 @@ regra da ficha da empresa. Contrato assinado <strong>antes</strong> da punição
     <tbody>
 <?php foreach ($cd['linhas'] as $l): ?>
       <tr>
-        <td><a href="/painel/empresa/<?= e($l['raiz']) ?>"><?= e($l['nome']) ?></a><br><small><?= e($l['cnpj']) ?></small></td>
+        <td><a<?= Texto::classeCaixa((string) $l['nome']) !== '' ? ' class="caixa-alta"' : '' ?> href="/painel/empresa/<?= e($l['raiz']) ?>"><?= e($l['nome']) ?></a><br><small><?= e($l['cnpj']) ?></small></td>
         <td class="num"><?= (int) $l['n_contratos'] ?></td>
         <td class="num"><?= e($brl((float) $l['valor'])) ?></td>
         <td>

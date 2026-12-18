@@ -117,14 +117,14 @@ $secundarios = [
 </ul>
 <div class="corpo">
   <div class="corpo__principal">
-    <section class="painel" aria-labelledby="g-emp"><div class="bloco-titulo">
+    <section class="painel" data-orienta="1" aria-labelledby="g-emp"><div class="bloco-titulo">
       <div><h2 id="g-emp" class="com-icone" data-icone="empresas">Empresas em evidência</h2>
       <p class="apoio">As 10 de maior pontuação.</p></div>
       <a class="ver-fila" href="/painel/empresas">Ver todas (<?= $fmt(count($emp['itens'])) ?>) <span aria-hidden="true">→</span></a>
     </div>
       <?= $emp['itens'] ? pn_fila_empresas(array_slice($emp['itens'], 0, 10), 1, true) : '<p class="apoio">Nenhum item na fila de empresas.</p>' ?>
     </section>
-    <section class="painel" aria-labelledby="g-con"><div class="bloco-titulo">
+    <section class="painel" data-orienta="2" aria-labelledby="g-con"><div class="bloco-titulo">
       <div><h2 id="g-con" class="com-icone" data-icone="contratos">Contratos em evidência</h2>
       <p class="apoio">Os 10 de maior pontuação.</p></div>
       <a class="ver-fila" href="/painel/contratos">Ver todos (<?= $fmt(count($con['itens'])) ?>) <span aria-hidden="true">→</span></a>
@@ -133,7 +133,7 @@ $secundarios = [
     </section>
   </div>
   <div class="corpo__lateral">
-    <section class="painel" aria-labelledby="g-fe"><h2 id="g-fe" class="com-icone" data-icone="barras">Fatores mais frequentes</h2>
+    <section class="painel" data-orienta="3" aria-labelledby="g-fe"><h2 id="g-fe" class="com-icone" data-icone="barras">Fatores mais frequentes</h2>
       <h3 class="subtitulo">Nas empresas</h3>
       <p class="apoio">Quantas empresas têm cada fator; clique para filtrar a lista.</p>
       <?= pn_barras($porFatorE, Empresas::PESOS, '/painel/empresas') ?>
@@ -141,7 +141,7 @@ $secundarios = [
       <p class="apoio">Quantos contratos têm cada fator; clique para filtrar a lista.</p>
       <?= pn_barras($porFatorC, Empresas::PESOS_CONTRATO, '/painel/contratos') ?>
     </section>
-    <section class="painel" aria-labelledby="g-org"><h2 id="g-org" class="com-icone" data-icone="orgaos">Órgãos</h2>
+    <section class="painel" data-orienta="4" aria-labelledby="g-org"><h2 id="g-org" class="com-icone" data-icone="orgaos">Órgãos</h2>
       <p class="apoio"><?= e(pn_periodo_rotulo($perOrg)) ?>. Pastas (com <?= (int) $expo['minimo'] ?> contratos avaliados ou mais) com maior proporção de contratos com empresa sancionada na data da assinatura.</p>
 <?php if ($topSancao): ?>
       <ol class="lista lista--blocos">
@@ -155,7 +155,7 @@ $secundarios = [
       <p><a href="<?= e(pn_periodo_url('/painel/orgaos', $perOrg)) ?>">Ver todos os órgãos</a></p>
       <p class="apoio"><?= e(PN_ORGAOS_AVISO) ?></p>
     </section>
-    <section class="painel" aria-labelledby="g-mapa"><h2 id="g-mapa" class="com-icone" data-icone="mapa"><?= e($mapa['meta']['pergunta']) ?></h2>
+    <section class="painel" data-orienta="1" aria-labelledby="g-mapa"><h2 id="g-mapa" class="com-icone" data-icone="mapa"><?= e($mapa['meta']['pergunta']) ?></h2>
       <ul class="lista lista--blocos achados">
 <?php foreach (array_slice($mapa['achados'], 0, 3) as $a): ?>
         <li><?= e($a) ?></li>

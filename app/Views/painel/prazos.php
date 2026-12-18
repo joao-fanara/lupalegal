@@ -194,8 +194,8 @@ if ($vencidosA + $venceB + $semC + $invertD === (int) $r['total']): ?>
             <td><strong><?= e($rotuloDias($dias)) ?></strong><?php if (!empty($i['inconsistencia'])): ?><br><span class="selo">data inconsistente</span><?php endif; ?></td>
             <td><a href="<?= e($urlContrato($i)) ?>"><?= e(ucfirst((string) $i['tipo']) . ' ' . (($i['numero'] ?? '') !== '' ? $i['numero'] : 'sem número')) ?></a>
               <?php if (!empty($i['processo'])): ?><br><span class="apoio"><?= e((string) $i['processo']) ?></span><?php endif; ?></td>
-            <td><?= e(pn_sigla_diario((string) $i['entidade'])) ?><br><span class="apoio"><?= e(Empresas::rotuloOrgao((string) $i['entidade'])) ?></span></td>
-            <td><?= e(mb_strimwidth((string) $i['objeto'], 0, 160, '…')) ?>
+            <td><?= e(pn_sigla_diario((string) $i['entidade'])) ?><br><span class="apoio"><?= Texto::exibir(Empresas::rotuloOrgao((string) $i['entidade'])) ?></span></td>
+            <td><?= Texto::exibir(mb_strimwidth((string) $i['objeto'], 0, 160, '…')) ?>
               <?php if (!empty($i['continuado'])): ?><br><span class="chip">serviço continuado (texto do objeto)</span><?php endif; ?>
               <?php if (!empty($i['obra'])): ?><br><span class="chip">obra (texto do objeto)</span><?php endif; ?>
               <?php if (!empty($i['inconsistencia'])): ?><br><span class="apoio"><?= e((string) $i['inconsistencia']) ?></span><?php endif; ?></td>
@@ -223,7 +223,7 @@ if ($vencidosA + $venceB + $semC + $invertD === (int) $r['total']): ?>
       <ul class="lista lista--blocos">
 <?php foreach (array_slice($d['inconsistencias'], 0, 20) as $i): ?>
         <li><a href="<?= e($urlContrato($i)) ?>"><?= e(ucfirst((string) $i['tipo']) . ' ' . (($i['numero'] ?? '') !== '' ? $i['numero'] : 'sem número')) ?></a>
-          — <?= e((string) $i['inconsistencia']) ?> · <?= e(Empresas::rotuloOrgao((string) $i['entidade'])) ?>
+          — <?= e((string) $i['inconsistencia']) ?> · <?= Texto::exibir(Empresas::rotuloOrgao((string) $i['entidade'])) ?>
           <span class="apoio">Diário de <a href="<?= e($urlAto((string) $i['ultimo']['ato_id'])) ?>"><?= e(data_br($i['ultimo']['data_pub'])) ?></a></span></li>
 <?php endforeach; ?>
       </ul>
@@ -237,8 +237,8 @@ if ($vencidosA + $venceB + $semC + $invertD === (int) $r['total']): ?>
       <ul class="lista lista--blocos">
 <?php foreach ($d['pncp_inconsistentes'] as $p): ?>
 <?php $lp = PncpPublicacao::link((string) $p['numero_controle']); ?>
-        <li><strong><?= e((string) (($p['fornecedor_nome'] ?? '') !== '' ? $p['fornecedor_nome'] : 'fornecedor não informado')) ?></strong>
-          <span class="apoio"><?= e(mb_strimwidth((string) ($p['objeto'] ?? ''), 0, 130, '…')) ?> · assinatura <?= e(data_br($p['assinatura'])) ?> · publicação <?= e(data_br($p['publicacao'])) ?><?= !empty($p['unidade_nome']) ? ' · ' . e((string) $p['unidade_nome']) : '' ?></span>
+        <li><strong<?= Texto::classeCaixa((string) ($p['fornecedor_nome'] ?? '')) !== '' ? ' class="caixa-alta"' : '' ?>><?= e((string) (($p['fornecedor_nome'] ?? '') !== '' ? $p['fornecedor_nome'] : 'fornecedor não informado')) ?></strong>
+          <span class="apoio"><?= Texto::exibir(mb_strimwidth((string) ($p['objeto'] ?? ''), 0, 130, '…')) ?> · assinatura <?= e(data_br($p['assinatura'])) ?> · publicação <?= e(data_br($p['publicacao'])) ?><?= !empty($p['unidade_nome']) ? ' · ' . Texto::exibir((string) $p['unidade_nome']) : '' ?></span>
           <?php if ($lp): ?><a href="<?= e($lp) ?>" target="_blank" rel="noopener noreferrer">Ver no PNCP</a><?php endif; ?></li>
 <?php endforeach; ?>
       </ul>
@@ -270,7 +270,7 @@ if ($vencidosA + $venceB + $semC + $invertD === (int) $r['total']): ?>
       <ul class="lista lista--blocos">
 <?php foreach ($listaContinuados as $i): ?>
         <li><a href="<?= e($urlContrato($i)) ?>"><?= e(ucfirst((string) $i['tipo']) . ' ' . (($i['numero'] ?? '') !== '' ? $i['numero'] : 'sem número')) ?></a>
-          <span class="apoio"><?= e($rotuloDias($i['dias'] === null ? null : (int) $i['dias'])) ?> · <?= e(Empresas::rotuloOrgao((string) $i['entidade'])) ?></span></li>
+          <span class="apoio"><?= e($rotuloDias($i['dias'] === null ? null : (int) $i['dias'])) ?> · <?= Texto::exibir(Empresas::rotuloOrgao((string) $i['entidade'])) ?></span></li>
 <?php endforeach; ?>
       </ul>
 <?php else: ?><p class="apoio">Nenhum serviço continuado na janela.</p><?php endif; ?>
@@ -284,7 +284,7 @@ if ($vencidosA + $venceB + $semC + $invertD === (int) $r['total']): ?>
       <ul class="lista lista--blocos">
 <?php foreach ($listaObras as $i): ?>
         <li><a href="<?= e($urlContrato($i)) ?>"><?= e(ucfirst((string) $i['tipo']) . ' ' . (($i['numero'] ?? '') !== '' ? $i['numero'] : 'sem número')) ?></a>
-          <span class="apoio"><?= e($rotuloDias($i['dias'] === null ? null : (int) $i['dias'])) ?> · <?= e(Empresas::rotuloOrgao((string) $i['entidade'])) ?></span></li>
+          <span class="apoio"><?= e($rotuloDias($i['dias'] === null ? null : (int) $i['dias'])) ?> · <?= Texto::exibir(Empresas::rotuloOrgao((string) $i['entidade'])) ?></span></li>
 <?php endforeach; ?>
       </ul>
 <?php else: ?><p class="apoio">Nenhuma obra na janela.</p><?php endif; ?>
