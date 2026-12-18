@@ -27,8 +27,8 @@
  "publicados": {
   "archify/painel-funcoes.html": "c8eb7be4e2657da825f3e5e6b0e0c9ed88b9bc733c74dcac184a98816f034b9f",
   "archify/painel-visao-geral.html": "e10fad0816ffa4dec0037bbb035664b210da13a4620f43b30de60603549fca17",
-  "cobertura.json": "79d66aa8acf545b50f977abd76d0c2123bafcc0d9bc6b16279756985b7c554ae",
-  "desenhos.json": "d3133f4b9a975aa097b13c9faeddce023db3573012e376e8e002a6d1940dc94c",
+  "cobertura.json": "43bd6f8157303548b4f3ab9c2b6bd7d37c38652946d24e66632952a8f3c9606f",
+  "desenhos.json": "8bef8375db5e58106cefedc144eb6ae5d0e47b45dbe2e2f6e065c52171b89083",
   "docs/01-acesso.html": "a9815ad42df7ac8b859e5045b56575edb53ff99776f0976edccad264bb152b6b",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
   "docs/03-fatores-empresa.html": "77bce3f3da2f21cde5446bb47e2fd863be68ce448a04358f857f53439be46f45",
@@ -54,8 +54,9 @@
   "docs/23-emendas.html": "36bcd9ef08fd39d4b4b009a08d311e033bc47b7b971e221eed686e8d33c9122d",
   "docs/24-cadim.html": "7644b332c23be0c2cc955a149ccdf98e87c8973bcb9fb6849c20bd51babaf123",
   "docs/25-contratos-alerj.html": "8a62d32e48f67a68f549cf15d006c63968f36254c348c85e27868fe8e8004329",
-  "docs/leia-me.html": "3e6eb0e41a3c61a04d22cab2ee6f8333554a972380c5bdf3e7001772d14b6407",
-  "indice.json": "40907ceb252a58cb221d5b14e9bd01fe9bde8540e257292d27bea8d79af7620b",
-  "regras.json": "04a70106828c1e04e2ffc34003841d7cba29f29ce0cdd48bdf9a2efab9aa7614"
+  "docs/26-licitacoes-alerj.html": "3616749e8cb3170ad382a4ef431ee7229f13ec6c40b5e36c166cc62b335922a6",
+  "docs/leia-me.html": "bce1f28f14f03d61a76ff7928a14ef9512e9a23e3ca79b92f803fec381fb018e",
+  "indice.json": "0c72240cdd2e4124f146578425857135f30e60d4ba01fd25a24ddff92cbbc359",
+  "regras.json": "2cd33dbe810d92362703085079ab83ed55025879c6c455d73e3e8f642bee5774"
  }
 }

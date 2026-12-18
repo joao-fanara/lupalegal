@@ -2113,6 +2113,36 @@ try {
     $limparAct();
     $checa('ficha: sem o contrato a raiz volta a dar 404', $req('/painel/empresa/90000001', null, $cookie)['status'] === 404);
 
+    // Licitações da ALERJ (RF-ALI-5, 18/12/2026): lista restrita, aviso, filtros em <a href>, documentos que abrem na ALERJ.
+    $limparAli = static function () use ($pdo): void {
+        $pdo->exec("DELETE FROM alerj_licitacao WHERE id_scl >= 990000000"); $pdo->exec("DELETE FROM siga_extracao WHERE arquivo = 'ALERJ-LICITACOES'");
+    };
+    $limparAli();
+    $rAliVazia = $req('/painel/alerj-licitacoes', null, $cookie);
+    $checa('alerj-licitacoes: base não carregada diz por quê, sem tabela de linhas', $rAliVazia['status'] === 200 && str_contains($rAliVazia['corpo'], 'ainda não foi carregada') && !str_contains($rAliVazia['corpo'], '<tbody>'));
+    $ial = $pdo->prepare('INSERT INTO alerj_licitacao (id_scl,modalidade,situacao,titulo,processo,sessao,objeto,valor_estimado,documentos,visto_primeiro,visto_ultimo) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
+    $ial->execute([990000001, 'E', 'Ativa', 'Licitação ALI HTTP UM', '1/2026', '2099-01-10 11:00:00', 'Objeto <b>de teste</b>', 12345.67,
+        json_encode([['arquivo' => 7001, 'nome' => 'EDITAL ALI HTTP']]), '2026-12-01', '2026-12-18']);
+    $ial->execute([990000002, 'C', 'Suspensa', 'Licitação ALI HTTP DOIS', null, '2020-05-01 10:00:00', 'Outro objeto', null, '[]', '2026-12-01', '2026-12-18']);
+    $pdo->exec("REPLACE INTO siga_extracao VALUES ('ALERJ-LICITACOES','2026-12-18',2,'2026-12-18 03:00:00')");
+    $avisoAli = 'Licitações publicadas pela ALERJ no Sistema de Controle de Licitações, lidas em 18/12/2026.';
+    $rAli = $req('/painel/alerj-licitacoes', null, $cookie);
+    $rAliS = $req('/painel/alerj-licitacoes?f=suspensas', null, $cookie);
+    $rAliA = $req('/painel/alerj-licitacoes?f=ativas', null, $cookie);
+    array_push($htmls, $rAli['corpo'], $rAliS['corpo'], $rAliA['corpo']);
+    $checa('alerj-licitacoes: sem sessão dá 403 e não vaza; com sessão 200 com o aviso, a data da carga e o nome inferido',
+        $req('/painel/alerj-licitacoes')['status'] === 403 && !str_contains($req('/painel/alerj-licitacoes')['corpo'], 'ALI HTTP')
+        && $rAli['status'] === 200 && str_contains($rAli['corpo'], $avisoAli) && str_contains($rAli['corpo'], 'O nome da modalidade é inferido') && str_contains($rAli['corpo'], 'Pregão eletrônico'));
+    $checa('alerj-licitacoes: tabela no HTML cru com cabeçalhos, a aberta, o valor e o documento como link para a ALERJ; HTML do objeto não entra; a suspensa fica de fora',
+        str_contains($rAli['corpo'], '<table class="tabela">') && str_contains($rAli['corpo'], '<th scope="col" class="num">Valor estimado</th>') && str_contains($rAli['corpo'], 'Licitação ALI HTTP UM')
+        && str_contains($rAli['corpo'], 'R$ 12.345,67') && str_contains($rAli['corpo'], 'href="https://transparencia.alerj.rj.gov.br/licitacoes/scl/arquivos/7001"') && str_contains($rAli['corpo'], 'rel="noopener"')
+        && !str_contains($rAli['corpo'], '<b>de teste</b>') && !str_contains($rAli['corpo'], 'Licitação ALI HTTP DOIS'));
+    $checa('alerj-licitacoes: filtros são links <a href> (?f=); suspensas mostra só a suspensa; o link do menu existe; sem estilo nem script embutido',
+        str_contains($rAli['corpo'], 'href="/painel/alerj-licitacoes?f=suspensas"') && str_contains($rAli['corpo'], 'href="/painel/alerj-licitacoes?f=todas"') && str_contains($rAliS['corpo'], 'aria-current="page"')
+        && str_contains($rAliS['corpo'], 'Licitação ALI HTTP DOIS') && !str_contains($rAliS['corpo'], 'Licitação ALI HTTP UM') && !preg_match('/\sstyle\s*=|\sonclick\s*=|<script(?![^>]*\ssrc=)/i', $rAli['corpo'])
+        && str_contains($rAli['corpo'], '>Licitações da ALERJ</a>'));
+    $limparAli();
+
     // A lista e a lista de acessos no serviço.
     $lista = array_column(PainelAcesso::lista(), 'situacao', 'nome');
     $checa('serviço: lista traz situação ativo, expirado e revogado, sem o hash', ($lista['Maria Teste'] ?? '') === 'ativo' && ($lista['Pedro Expirado'] ?? '') === 'expirado' && ($lista['Rita Revogada'] ?? '') === 'revogado'

@@ -19,7 +19,7 @@
   "ancora": "$a = $metodo === 'GET' ? PainelAcesso::entrar($token) : null;",
   "regra": "/painel/entrar aceita GET (/painel/entrar/TOKEN) e POST com o campo codigo (link inteiro ou só o código), com Origin do próprio site; qualquer outra coisa é 403.",
   "efeito": "Sucesso: sessão nova (id regenerado), csrf de 32 bytes, log sem o token e 303 para /painel/ (o token sai da barra).",
-  "linha": 142
+  "linha": 143
  },
  {
   "id": "ACE-03",
@@ -30,7 +30,7 @@
   "ancora": "if (!isset($_COOKIE['doerj_painel']) || !is_string($_COOKIE['doerj_painel'])) {",
   "regra": "Qualquer rota além de /painel/entrar exige o cookie doerj_painel.",
   "efeito": "Sem cookie: 403.",
-  "linha": 166
+  "linha": 167
  },
  {
   "id": "ACE-04",
@@ -52,7 +52,7 @@
   "ancora": "if (!preg_match('/^[0-9a-f]{64}$/D', $csrf)) {",
   "regra": "A sessão tem de ter csrf de 64 hex.",
   "efeito": "Sem csrf válido: 403.",
-  "linha": 180
+  "linha": 181
  },
  {
   "id": "ACE-06",
@@ -63,7 +63,7 @@
   "ancora": "if (!in_array($acao, ['duvida', 'parecer_ia', 'caminho_feedback'], true)) {",
   "regra": "POST exige csrf igual ao da sessão (hash_equals) e ação em {duvida, parecer_ia, caminho_feedback}.",
   "efeito": "Falso positivo e decisão de dúvida nunca são aceitos pelo link: 403. O retorno de caminho grava em caminho_feedback e não altera o score.",
-  "linha": 200
+  "linha": 201
  },
  {
   "id": "ACE-07",
@@ -74,7 +74,7 @@
   "ancora": "$autor = PainelAcesso::autor($acesso);",
   "regra": "Autor = 'NOME (INSTITUIÇÃO) via link', em até 100 caracteres.",
   "efeito": "Marcações gravam esse autor.",
-  "linha": 204
+  "linha": 205
  },
  {
   "id": "ACE-08",
@@ -85,7 +85,7 @@
   "ancora": "if (strlen($volta) <= 2000 && preg_match('~^(/painel",
   "regra": "Campo volta só é aceito se for caminho /painel/... com consulta de caracteres comuns.",
   "efeito": "Senão, 303 para /painel/ com aviso=ok|invalido.",
-  "linha": 222
+  "linha": 223
  },
  {
   "id": "ACE-09",
@@ -96,7 +96,7 @@
   "ancora": "http_response_code(405);",
   "regra": "Além de POST, só GET e HEAD.",
   "efeito": "Outro método: 405.",
-  "linha": 232
+  "linha": 233
  },
  {
   "id": "ACE-10",
@@ -107,7 +107,7 @@
   "ancora": "if (!in_array($para, ['claro', 'escuro'], true)) {",
   "regra": "/painel/tema aceita para=claro|escuro.",
   "efeito": "Grava cookie painel_tema (1 ano, path /painel) e volta; valor inválido: 400.",
-  "linha": 240
+  "linha": 241
  },
  {
   "id": "ACE-11",
@@ -118,7 +118,7 @@
   "ancora": "if ($d === 14 || ($d === 8 && !$barra)) {",
   "regra": "Termo com 14 dígitos, ou 8 sem barra → busca por CNPJ; com barra, começando por SEI/E- ou com 10+ dígitos → processo; resto → nome.",
   "efeito": "303 para /painel/empresas; o termo não é gravado no log.",
-  "linha": 88
+  "linha": 89
  },
  {
   "id": "ACE-12",
@@ -129,7 +129,7 @@
   "ancora": "unset($reg['t'], $reg['q'], $reg['processo'], $reg['aviso']);",
   "regra": "O caminho gravado tira t, q, processo e aviso.",
   "efeito": "Termos de busca (que podem ter nome de pessoa) não vão para o log.",
-  "linha": 274
+  "linha": 275
  },
  {
   "id": "ACE-13",
@@ -162,7 +162,7 @@
   "ancora": "preg_match('~^/painel/empresa/(\\d{8}|\\d{14})$~D'",
   "regra": "Rotas fixas; /painel/empresa/ aceita 8 ou 14 dígitos; /painel/orgao/ aceita [a-z0-9-]{1,200}.",
   "efeito": "Qualquer outra: 404.",
-  "linha": 300
+  "linha": 301
  },
  {
   "id": "ACE-16",
@@ -173,7 +173,7 @@
   "ancora": "'Algo falhou aqui do nosso lado.'",
   "regra": "Exceção não tratada.",
   "efeito": "500 com mensagem genérica (a do erro só com debug ligado).",
-  "linha": 349
+  "linha": 352
  },
  {
   "id": "EMP-01",
@@ -1482,7 +1482,7 @@
   "ancora": "executar([\"php\", ferramentas / \"aquecer_interno.php\"]",
   "regra": "Por último, com a edição nova carregada.",
   "efeito": "",
-  "linha": 557
+  "linha": 560
  },
  {
   "id": "FIC-01",
@@ -2527,7 +2527,7 @@
   "ancora": "if (preg_match('~^/painel/auditoria/desenho/([a-z0-9-]{1,80})\\.svg$~D', $caminho, $m)) {",
   "regra": "Desenhos, regras.json, cobertura.json, autenticacao.json e as duas páginas do archify só saem com sessão válida, por nome de uma lista fechada, sem entrar no log de páginas vistas.",
   "efeito": "Cada tipo sai com a sua CSP: o SVG não roda script; o archify só roda o próprio script, sem rede nem formulário.",
-  "linha": 261
+  "linha": 262
  },
  {
   "id": "EMP-41",
@@ -3572,6 +3572,149 @@
   "ancora": "Leitura pura, como Emendas: não",
   "regra": "Tela e bloco da ficha são de leitura. A ALERJ é o Poder Legislativo: contratar com ela não é indício. Sem data de início e de fim, não dá para saber se o contrato foi assinado durante uma sanção.",
   "efeito": "Não altera nenhum score.",
+  "linha": 6
+ },
+ {
+  "id": "ALI-01",
+  "area": "alerj-licitacoes",
+  "titulo": "Erro do SCL com 200 recusa",
+  "arquivo": "tools/doerj_alerj_licitacoes.py",
+  "simbolo": "cartoes",
+  "ancora": "if ERRO_SCL in texto:",
+  "regra": "A página que traz \"Não foi possível consultar o SCL\" (o site responde 200 com essa frase no lugar dos cartões) recusa a carga inteira.",
+  "efeito": "Carga inteira recusada: nada gravado, motivo impresso, saída 0.",
+  "linha": 71
+ },
+ {
+  "id": "ALI-02",
+  "area": "alerj-licitacoes",
+  "titulo": "Seção \"Licitações publicadas\" obrigatória",
+  "arquivo": "tools/doerj_alerj_licitacoes.py",
+  "simbolo": "cartoes",
+  "ancora": "if 'Licitações publicadas' not in texto:",
+  "regra": "A página sem a seção \"Licitações publicadas\" recusa a carga: o formato mudou.",
+  "efeito": "Carga inteira recusada: nada gravado, motivo impresso, saída 0.",
+  "linha": 73
+ },
+ {
+  "id": "ALI-03",
+  "area": "alerj-licitacoes",
+  "titulo": "Filtro de modalidade obrigatório",
+  "arquivo": "tools/doerj_alerj_licitacoes.py",
+  "simbolo": "letras_da_pagina",
+  "ancora": "if not m:",
+  "regra": "A página sem o <select name=\"modalidade\"> recusa a carga. Letra nova no filtro só gera aviso impresso; não recusa.",
+  "efeito": "Carga inteira recusada: nada gravado, motivo impresso, saída 0.",
+  "linha": 62
+ },
+ {
+  "id": "ALI-04",
+  "area": "alerj-licitacoes",
+  "titulo": "Cartão fora do formato",
+  "arquivo": "tools/doerj_alerj_licitacoes.py",
+  "simbolo": "cartoes",
+  "ancora": "if not (h3 and ls and titulo and datas):",
+  "regra": "Cartão sem id (licitacao-<id>), sem letra e situação, sem título ou com data ilegível recusa a carga.",
+  "efeito": "Carga inteira recusada: nada gravado, motivo impresso, saída 0.",
+  "linha": 82
+ },
+ {
+  "id": "ALI-05",
+  "area": "alerj-licitacoes",
+  "titulo": "Letra do cartão = letra do filtro",
+  "arquivo": "tools/doerj_alerj_licitacoes.py",
+  "simbolo": "cartoes",
+  "ancora": "if ls.group(1) != letra:",
+  "regra": "Cartão com letra diferente da do filtro pedido recusa a carga: o filtro deixou de funcionar como se conhece.",
+  "efeito": "Carga inteira recusada: nada gravado, motivo impresso, saída 0.",
+  "linha": 84
+ },
+ {
+  "id": "ALI-06",
+  "area": "alerj-licitacoes",
+  "titulo": "Total mínimo",
+  "arquivo": "tools/doerj_alerj_licitacoes.py",
+  "simbolo": "ler",
+  "ancora": "if len(unicas) < minimo:",
+  "regra": "Menos de 50 licitações distintas no total recusa a carga: a página provavelmente mudou.",
+  "efeito": "Carga inteira recusada: nada gravado, motivo impresso, saída 0.",
+  "linha": 118
+ },
+ {
+  "id": "ALI-07",
+  "area": "alerj-licitacoes",
+  "titulo": "Queda em relação à carga anterior",
+  "arquivo": "tools/doerj_alerj_licitacoes.py",
+  "simbolo": "carregar",
+  "ancora": "if anterior and resumo['distintas'] < QUEDA_MAXIMA * anterior[0]:",
+  "regra": "Total distinto abaixo de 80% do da carga anterior (siga_extracao) recusa a carga e mantém a tabela.",
+  "efeito": "Nada gravado; motivo impresso; a carga anterior segue valendo.",
+  "linha": 163
+ },
+ {
+  "id": "ALI-08",
+  "area": "alerj-licitacoes",
+  "titulo": "O mesmo id conta uma vez",
+  "arquivo": "tools/doerj_alerj_licitacoes.py",
+  "simbolo": "ler",
+  "ancora": "if c['id'] not in unicas:",
+  "regra": "Uma licitação com o mesmo id em duas modalidades entra uma só vez no total e na gravação.",
+  "efeito": "Uma linha por id_scl.",
+  "linha": 112
+ },
+ {
+  "id": "ALI-09",
+  "area": "alerj-licitacoes",
+  "titulo": "Grava por id; visto_primeiro só na inserção",
+  "arquivo": "tools/doerj_alerj_licitacoes.py",
+  "simbolo": "carregar",
+  "ancora": "ON DUPLICATE KEY UPDATE modalidade=VALUES(modalidade)",
+  "regra": "Insere ou atualiza por id_scl numa transação; atualiza os campos e visto_ultimo, mas visto_primeiro só na inserção. O que sai da página fica com visto_ultimo antigo.",
+  "efeito": "Falha do banco desfaz tudo; a tela chama de \"não aparece mais na página\", não de encerrada.",
+  "linha": 176
+ },
+ {
+  "id": "ALI-10",
+  "area": "alerj-licitacoes",
+  "titulo": "Abertas",
+  "arquivo": "app/AlerjLicitacoes.php",
+  "simbolo": "montar",
+  "ancora": "$aberta = static fn (array $l): bool => $l['situacao'] === 'Ativa'",
+  "regra": "Aberta é a licitação Ativa com sessão de hoje em diante; a ordem é a das sessões mais próximas primeiro. Nos outros filtros, as mais recentes primeiro.",
+  "efeito": "O filtro desconhecido vale 'abertas'; o resumo é calculado antes do filtro.",
+  "linha": 80
+ },
+ {
+  "id": "ALI-11",
+  "area": "alerj-licitacoes",
+  "titulo": "Suspensas ou canceladas",
+  "arquivo": "app/AlerjLicitacoes.php",
+  "simbolo": "montar",
+  "ancora": "'suspensas' => array_filter(",
+  "regra": "O filtro suspensas traz as licitações Suspensa ou Cancelada.",
+  "efeito": "As ativas e todas seguem os seus filtros.",
+  "linha": 92
+ },
+ {
+  "id": "ALI-12",
+  "area": "alerj-licitacoes",
+  "titulo": "Nome da modalidade é inferido",
+  "arquivo": "app/AlerjLicitacoes.php",
+  "simbolo": null,
+  "ancora": "o nome vem do prefixo dos arquivos",
+  "regra": "A letra é o que a ALERJ mostra; o nome (convite, pregão eletrônico, concorrência, pregão presencial, tomada de preços, chamamento público) vem do prefixo dos documentos. A tela diz que é inferido.",
+  "efeito": "Letra desconhecida vira 'Não identificada'.",
+  "linha": 19
+ },
+ {
+  "id": "ALI-13",
+  "area": "alerj-licitacoes",
+  "titulo": "Sem vencedor, sem CNPJ, fora do score",
+  "arquivo": "app/AlerjLicitacoes.php",
+  "simbolo": null,
+  "ancora": "Lista de acompanhamento: objeto",
+  "regra": "A tela é de leitura e não se liga às empresas, à ficha, ao score nem aos padrões: a página não traz vencedor nem CNPJ.",
+  "efeito": "Não altera nenhum score. Sem a tabela (migração 079), a lista volta vazia.",
   "linha": 6
  }
 ]

@@ -1021,7 +1021,7 @@ fator, score e padrão (a ALERJ é outro Poder).
 | RF-ACT-6 | Provas: `tests/test_alerj_contratos.py` (fixtures fictícias), `tests/provar_alerj_contratos.php`, rotas e menu | P1 |
 | RF-ACT-7 | Contratos encerrados e datas (LAI à ALERJ); licitações da ALERJ | P2 |
 
-### Licitações da ALERJ: coletor de editais (docs/superpowers/plans/2026-12-18-licitacoes-alerj.md) — especificado em 18/12/2026
+### Licitações da ALERJ: coletor de editais (docs/superpowers/plans/2026-12-18-licitacoes-alerj.md) — especificado e implementado em 18/12/2026 (RF-ALI-1 a 6; falta publicar)
 
 Página HTML do SCL da ALERJ. A paginação do site falha (200 com erro); o filtro por modalidade traz as 20 primeiras de cada (107 de ~840).
 Sem vencedor nem CNPJ: acompanhamento, fora de score, ficha e padrão. Decisão do usuário: coletor de editais, sem LAI.

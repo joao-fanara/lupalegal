@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.67**, de 18/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.68**, de 18/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -270,6 +270,7 @@ O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado
 | Fornecedores sancionados | `/painel/sancionados` | Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado depois da sanção (Capítulo 24); desde 18/12/2026, também o CADIM da ALERJ, só pessoa jurídica (seção 24.1) |
 | Emendas parlamentares da ALERJ | `/painel/emendas` | Quais entidades privadas (associações e fundações) são beneficiárias de emendas impositivas da ALERJ, com o deputado autor, o órgão que executa, o valor e o pago da emenda, e se a mesma entidade tem contrato no SIGA ou sanção registrada. Leitura de contexto, fora do score; sem sessão, não abre (Capítulo 33) |
 | Contratos da ALERJ | `/painel/alerj-contratos` | Quais empresas têm contrato em vigor com a Assembleia Legislativa, o que o Executivo contratou das mesmas empresas no SIGA e quais têm sanção ou vínculo com outra empresa. Leitura de contexto, fora do score: a ALERJ é o Poder Legislativo, contratar com ela não é indício, e a página dela não traz data de início nem de fim (Capítulo 34). Sem sessão, não abre |
+| Licitações da ALERJ | `/painel/alerj-licitacoes` | Quais editais a ALERJ publica no Sistema de Controle de Licitações: objeto, data da sessão, valor estimado, situação e documentos. Lista de acompanhamento, fora do score e da ficha: a página não traz vencedor nem CNPJ, só mostra as 20 primeiras de cada modalidade, e o nome da modalidade é inferido (Capítulo 35). Sem sessão, não abre |
 | Benefícios fiscais e incentivos | `/painel/beneficios` | Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. Sem sessão, não abre (Capítulo 28) |
 | Caminhos de verificação | `/painel/caminhos` | Biblioteca de trilhas para conferir benefícios fiscais e incentivos, com listas expansíveis nas fichas, roteiro copiável e retorno estruturado. Abre pelas listas e pela base de benefícios; não está no menu. Sem sessão, não abre (Capítulo 29) |
 | Tomada de contas | `/painel/tomada-de-contas` | O que o Diário publicou sobre tomadas de contas (instauração, especial, comissão, revogação, avisos), com classificação automática, trecho da menção e link para a publicação |
@@ -4029,6 +4030,87 @@ Só contrato com documento de 14 dígitos e dígito verificador válido. Qualque
 - A raiz do CNPJ agrupa matriz e filiais; o contrato no SIGA e a sanção são da raiz.
 - Não é sinal novo: nada muda no score, na fila nem nos padrões.
 - Contratos encerrados, datas e as licitações da ALERJ dependem de pedido à ALERJ (acesso à informação) e ficam para depois.
+
+## 35. Fonte: licitações da ALERJ
+
+### Em palavras simples: o que é a tela de Licitações da ALERJ
+
+Pense no quadro de editais na entrada da Assembleia Legislativa (ALERJ): cada cartaz diz o que ela vai comprar, quando será a sessão, quanto ela estima gastar e onde pegar o edital. A tela de Licitações da ALERJ copia esse quadro todo dia e guarda o que já viu. A pergunta que ela ajuda a responder é: **o que a ALERJ está para comprar, e quando?**
+
+#### Por que isso importa
+
+Acompanhar as compras que a ALERJ abre ajuda a saber, com antecedência, qual contrato pode aparecer depois. A lista mostra o objeto, a data da sessão, o valor estimado e os documentos (edital, termo de referência, planta), que abrem no próprio site da ALERJ.
+
+#### O que a tela não é
+
+Não acusa ninguém. **Não traz vencedor nem CNPJ**: a página da ALERJ não publica nem um nem outro, então a lista **não se liga às empresas, à ficha nem ao score**. É uma lista de acompanhamento. O contrato que resulta de uma licitação aparece, se aparecer, em Contratos da ALERJ (capítulo 34), sem ligação explícita. Também não é o histórico completo: a página só deixa ler as 20 primeiras licitações de cada modalidade.
+
+#### As palavras que aparecem na tela
+
+| Palavra | O que quer dizer |
+| --- | --- |
+| Licitação aberta | No painel: situação "Ativa" e sessão de hoje em diante. É um critério do painel; a ALERJ não usa a palavra "aberta" |
+| Sessão | A data e a hora que o cartão mostra como "Data:", em geral a da abertura das propostas |
+| Valor estimado | O valor que a ALERJ estima para a compra. Nem toda licitação traz (100 de 107 em 18/12/2026) |
+| Modalidade (letra) | A letra que a ALERJ mostra (C, E, L, O, P, R ou T). O nome ao lado é inferido pelo painel (veja a tabela abaixo) |
+| Documentos | Arquivos ZIP com o edital e os anexos, hospedados pela ALERJ. O painel só liga para eles; não os guarda |
+| Não aparece mais na página | A licitação foi vista antes e a página deixou de mostrá-la. Não diz que foi encerrada |
+
+#### Como a tela está organizada
+
+1. **Título e aviso.** O aviso: "Licitações publicadas pela ALERJ no Sistema de Controle de Licitações, lidas em (data da carga). A página só deixa ler as 20 primeiras de cada modalidade (a paginação do site responde com erro); o Lupa guarda o que já viu. Não traz vencedor nem CNPJ: é acompanhamento, sem ligação com as empresas nem com o score. O nome da modalidade é inferido do prefixo dos documentos."
+2. **O que a lista mostra.** Quantas licitações estão guardadas, quantas estão abertas, o valor estimado das abertas e a contagem por modalidade. Os filtros são links: Abertas (ativas, sessão de hoje em diante), Ativas, Suspensas ou canceladas e Todas (`?f=`).
+3. **A tabela.** Sessão, licitação (título e processo), modalidade, situação, objeto, valor estimado e documentos. Em "Abertas" as sessões mais próximas vêm primeiro; nos outros filtros, as mais recentes. Lista vazia diz o motivo: base não carregada ou filtro sem resultado.
+
+![A página da ALERJ mostra só as 20 primeiras licitações de cada modalidade; o Lupa guarda o que já viu e mostra a lista de editais, sem vencedor, sem CNPJ e fora do score](/assets/manual/cap35-alerj-licitacoes.svg)
+
+#### Exemplo 1: a licitação que abre na semana que vem
+
+*Os dados abaixo são fictícios.* Um pregão eletrônico de limpeza, com sessão na próxima terça e valor estimado de R$ 1,2 milhão, aparece em "Abertas". **Próximo passo:** abra o edital (o link leva ao site da ALERJ) e leia o objeto e as exigências. A tela não diz quem vai ganhar.
+
+#### Exemplo 2: a licitação que sumiu
+
+*Fictício.* Uma licitação aparecia na carga de ontem e não aparece na de hoje. A tela a mostra com "não aparece mais na página". Isso **não** diz que foi encerrada: a página mostra só as 20 primeiras de cada modalidade, e uma licitação nova pode empurrar outra para fora da janela. **Próximo passo:** trate como pergunta, não como fato.
+
+#### Exemplo 3: a letra que parece um nome
+
+*Fictício.* A coluna mostra "E · Pregão eletrônico". A ALERJ mostra só a letra E; o nome vem do prefixo dos documentos (PE). **Próximo passo:** se o nome importa, confirme no edital.
+
+#### Um roteiro em quatro passos
+
+1. Abra a lista em "Abertas" e veja as sessões mais próximas.
+2. Leia o objeto e o valor estimado de cada uma.
+3. Abra o edital pelo link, que leva ao site da ALERJ.
+4. Só o que a conferência não explicar segue para quem decide; a tela não decide nada.
+
+### 35.1 De onde vêm os dados
+
+Portal de transparência da ALERJ (`transparencia.alerj.rj.gov.br/licitacoes`), HTML aberto e renderizado no servidor, sem login, com a seção "Licitações publicadas" e a mensagem "Dados oficiais do Sistema de Controle de Licitações (SCL)". Cada licitação é um cartão com a letra e a situação, o título, o processo, a data da sessão, o objeto, o valor estimado (quando há) e os documentos (quando há). Em 18/12/2026 **a paginação não funcionava**: `?licitacoes=2` em diante responde 200 com "Não foi possível consultar o SCL neste momento" e nenhum cartão, e `page=` e `per_page=` são ignorados. O filtro `?modalidade=<letra>` funciona e traz as 20 primeiras de cada modalidade: C 20, E 20, L 5, O 2, P 20, R 20 e T 20, **107 licitações distintas de umas 840** (a página anuncia 42 páginas). O formulário só mostra as letras; o painel lê as recentes em E, L e O (2025 e 2026) e as antigas em C, P, R e T (2013 a 2024).
+
+`tools/doerj_alerj_licitacoes.py --carregar`, no cron diário depois dos contratos da ALERJ, faz um pedido por letra, com pausa de 2 s entre os pedidos e 15 s de limite por tentativa, e grava `alerj_licitacao` (migração 079) numa transação, atualizando o que já existe pelo id do SCL. **200 não é sucesso:** a carga inteira é recusada, e a tabela fica como estava, se alguma página trouxer "Não foi possível consultar o SCL", se faltar a seção "Licitações publicadas" ou o filtro de modalidade, se um cartão sair do formato (sem id, sem letra e situação, sem título ou com data ilegível), se um cartão tiver letra diferente da do filtro, ou se o total distinto for menor que 50 ou que 80% do da carga anterior. Letra nova no filtro só gera um aviso impresso. Os arquivos não são baixados.
+
+### 35.2 O que significam as letras
+
+A ALERJ não explica as letras. O painel as mostra e dá o nome provável, inferido do prefixo dos nomes dos documentos:
+
+| Letra | Nome provável (inferido) | Prefixo observado nos documentos |
+| --- | --- | --- |
+| C | Convite | CV |
+| E | Pregão eletrônico | PE |
+| L | Não identificada | sem prefixo conclusivo (termos de referência; o título é "Processo") |
+| O | Chamamento público | arquivo "Chamamento" |
+| P | Concorrência | CP, CC |
+| R | Pregão presencial | PP |
+| T | Tomada de preços | TP |
+
+### 35.3 Limites e o que conferir
+
+- Só as 20 primeiras de cada modalidade: o histórico cresce pelo que o Lupa vai vendo. Se a paginação do site voltar a funcionar, o coletor passa a seguir as páginas (o formato do cartão é o mesmo).
+- O nome da modalidade é inferência. Confirme no edital.
+- Sem vencedor e sem CNPJ: não há cruzamento com as empresas, com o SIGA, com as sanções nem com o score. A lista é fora do score, da ficha e dos padrões.
+- O valor estimado não é o valor contratado.
+- A licitação que sai da página fica no painel, marcada, sem afirmar encerramento.
+- A decisão de montar um coletor, e não pedir os dados à ALERJ (acesso à informação), é do usuário do projeto, de 18/12/2026.
 
 # Apêndices
 

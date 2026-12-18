@@ -22,6 +22,17 @@
     "ACT-11"
    ]
   },
+  "AlerjLicitacoes::aviso": {
+   "apresentacao": "monta o texto do aviso com a data da carga; não decide o que entra nem a ordem"
+  },
+  "AlerjLicitacoes::lista": {
+   "regras": [
+    "ALI-10",
+    "ALI-11",
+    "ALI-12",
+    "ALI-13"
+   ]
+  },
   "Banco::todos": {
    "regras": [
     "FIC-01",

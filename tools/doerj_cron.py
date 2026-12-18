@@ -501,6 +501,9 @@ def rodar_pipeline(
         # ALERJ: contratos em vigor (18/12/2026), com o CNPJ do contratado; só leitura, fora do score. Total ausente, soma diferente
         # do total declarado ou queda grande recusa a carga e mantém a anterior; não derruba o cron.
         ("doerj_alerj_contratos.py", ["--carregar"]),
+        # ALERJ: licitações (editais do SCL, 18/12/2026), um pedido por modalidade (a paginação do site não funciona); só leitura, fora do
+        # score. Erro do SCL com 200, página fora do formato, letra trocada ou queda grande recusa a carga e mantém a anterior; não derruba o cron.
+        ("doerj_alerj_licitacoes.py", ["--carregar"]),
         # Responsabilização de empresas (Lei 12.846), rótulo de fraude do teste retroativo (09/12/2026): atos do Diário todo dia.
         # Mantém os dados anteriores se falhar e não derruba o cron.
         ("doerj_responsabilizacao.py", ["--doerj"]),

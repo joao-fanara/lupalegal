@@ -29,6 +29,7 @@ require RAIZ . '/app/PncpPublicacao.php';
 require RAIZ . '/app/Prazos.php';
 require RAIZ . '/app/Emendas.php';
 require RAIZ . '/app/AlerjContratos.php';
+require RAIZ . '/app/AlerjLicitacoes.php';
 require RAIZ . '/app/Sancionados.php';
 require RAIZ . '/app/TomadasContas.php';
 
@@ -313,6 +314,8 @@ try {
         ver('painel/emendas', $dados);
     } elseif ($caminho === '/painel/alerj-contratos') {
         ver('painel/alerj-contratos', $dados);
+    } elseif ($caminho === '/painel/alerj-licitacoes') {
+        ver('painel/alerj-licitacoes', $dados);
     } elseif ($caminho === '/painel/tomada-de-contas') {
         ver('painel/tomada-de-contas', $dados);
     } elseif ($caminho === '/painel/inexigibilidade-em-serie') {

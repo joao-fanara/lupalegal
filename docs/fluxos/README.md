@@ -2,7 +2,7 @@
 
 Tradução da lógica do painel em fluxogramas, para que pessoas e outros sistemas possam auditar **como o painel decide**: quem entra, que regra marca cada fator, quanto ele pesa e o que tira um caso da fila.
 
-Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`EMP-23`, `CON-15`...) que aponta o arquivo, a função, o trecho literal e a linha no [catálogo `regras.json`](regras.json) (325 regras).
+Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`EMP-23`, `CON-15`...) que aponta o arquivo, a função, o trecho literal e a linha no [catálogo `regras.json`](regras.json) (338 regras).
 
 ## Mapa dos documentos
 
@@ -33,6 +33,7 @@ Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`
 | [23-emendas](23-emendas.md) | Emendas impositivas da ALERJ a entidades privadas, cruzadas com contratos do SIGA e sanções; leitura pura | `/painel/emendas` | EMD-01..06 |
 | [24-cadim](24-cadim.md) | CADIM da ALERJ: sanções de empresas (só pessoa jurídica), alcance pelo tipo e contrato durante a sanção; leitura pura | `/painel/sancionados`, ficha | CAD-01..09 |
 | [25-contratos-alerj](25-contratos-alerj.md) | Contratos em vigor da ALERJ por empresa, cruzados com o SIGA, sanções e vínculos; leitura pura | `/painel/alerj-contratos`, ficha | ACT-01..12 |
+| [26-licitacoes-alerj](26-licitacoes-alerj.md) | Editais das licitações da ALERJ (uma página por modalidade, só as 20 primeiras de cada); lista de acompanhamento, sem vencedor nem CNPJ | `/painel/alerj-licitacoes` | ALI-01..13 |
 
 Rotas cobertas (uma por linha da tabela de [01-acesso](01-acesso.md#14-rotas)): `/painel`, `/painel/empresas`, `/painel/empresa/`, `/painel/contratos`, `/painel/contrato`, `/painel/orgaos`, `/painel/orgao/`, `/painel/prazos`, `/painel/sancionados`, `/painel/pncp`, `/painel/fluxos`, `/painel/tomada-de-contas`, `/painel/inexigibilidade-em-serie`, `/painel/relatorios`, `/painel/mapa`, `/painel/consulta-ia`, `/painel/como-funciona`, `/painel/manual`, `/painel/auditoria`, `/painel/auditoria/`, `/painel/tema`, `/painel/busca`, `/painel/beneficios`, `/painel/caminhos`.
 

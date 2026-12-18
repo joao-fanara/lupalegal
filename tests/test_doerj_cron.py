@@ -145,6 +145,7 @@ class PipelineTest(TestCase):
                 "doerj_alerj_emendas.py",
                 "doerj_alerj_cadim.py",
                 "doerj_alerj_contratos.py",
+                "doerj_alerj_licitacoes.py",
                 "doerj_responsabilizacao.py",
                 "doerj_tcerj.py",
                 "doerj_tcerj_dispositivo.py",
@@ -194,6 +195,7 @@ class PipelineTest(TestCase):
         self.assertEqual(comandos["doerj_alerj_emendas.py"], ["--carregar"])
         self.assertEqual(comandos["doerj_alerj_cadim.py"], ["--carregar"])
         self.assertEqual(comandos["doerj_alerj_contratos.py"], ["--carregar"])
+        self.assertEqual(comandos["doerj_alerj_licitacoes.py"], ["--carregar"])
         # Responsabilização de empresas: só os atos do Diário (o CGU-PJ foi descartado em 09/12/2026).
         self.assertEqual(responsabilizacao, [["--doerj"]])
         # TCE-RJ: lote de 600 raízes e no máximo 25 minutos por rodada, para caber no tempo do cron.
