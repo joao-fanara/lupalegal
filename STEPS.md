@@ -733,3 +733,15 @@ algum sinal: filtrar não economiza, e a recarga só aceita intervalo, então ro
 2026-12-17 (3.585 edições, ~10 h). No teste de um dia, o caso 1 saiu dos sinais de mistura (os nomes dos endereços
 ficam velhos, como previsto). **Falta:** conferir o fim da recarga, o caso 2 e a nova medição dos sinais de 2015 em
 diante.
+
+**Conferência da recarga (19/12/2026, só leitura).** A recarga **não terminou**: parou em 18/12 às 14h32, 46 min
+depois de começar, com o estado em `ultimo_dia` 2016-02-10 (274 PDFs). Em 2016-02-11 o caderno "Parte IB (Tribunal
+de Contas)" veio como `text/html` de 57 bytes em vez de PDF; `doerj_download.py` saiu com código 1 (a Parte I foi
+baixada) e `doerj_recarga.py` abortou, porque `rodar()` chama `subprocess.run(..., check=True)` e qualquer falha de
+caderno derruba a recarga inteira. Só 2015-01-01 a 2016-02-10 foram reprocessados; o caso 2 (2024) não foi alcançado
+e não foi conferido. Medição de novo em 19/12 (`medicao4.txt`): B=2.531, A=2.279, E=23.647, D=8.456, C=2.701,
+algum=34.852 (antes 2.534, 2.279, 23.663, 8.444, 2.701, 34.857). B por ano, 2015 a 2026: 30, 27, 20, 23, 39, 30, 48,
+57, 64, 99, 77, 59 (antes 31, 27, 20, 23, 39, 30, 48, 57, 64, 99, 79, 59): o trecho reprocessado quase não mudou o
+sinal B, e as pequenas diferenças em 2025 e em D/E vêm da carga diária, não da recarga. **Falta:** decidir como a
+recarga trata falha de um caderno que não é o do Poder Executivo (seguir e registrar, em vez de abortar) e retomá-la
+de 2016-02-11.
