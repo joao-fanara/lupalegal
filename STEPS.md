@@ -759,14 +759,15 @@ Parte I inválida ao lado de outra válida, dia sem edição, os códigos 1/2 do
 subprocesso (sucesso, auxiliar, principal e listagem). Outra regressão prova que o cron continua abortando com saída 2.
 Passaram **30 testes de recarga/cron (1 ignorado)**, os autotestes de download e recarga e **2 testes de integração**
 no MySQL descartável.
-A suíte completa atual executou **714 testes, com 1 ignorado e 2 falhas**, ambas no archify: o código citado da recarga
-ainda difere do último commit e os artefatos não foram regenerados. A trava não foi contornada; portanto, o pacote está
-**bloqueado para publicação**. A marca intermediária anterior de 709 testes verdes não representa o estado final.
+A correção foi versionada em `069ab12`. Depois do commit, archify e auditoria foram regenerados sem contornar a trava de
+rastreabilidade e versionados em `b38d6cf`: 34 documentos e 88 desenhos, ambos os `--verificar` verdes. A suíte completa
+final passou com **714 testes, 1 ignorado e nenhuma falha**. Também passaram 13 testes do modelo retroativo, os seis
+autotestes Python, LGPD, vocabulário, 45 pares de contraste do portal e 68 do painel, textos PHP, menu, fluxos, PLOA,
+auditoria e os 2 testes de integração da recarga. Log: `working files/reconciliacao-local/unittest-recarga-final.log`.
 
-O relatório `docs/revisao-recarga-historica.md` reúne o diff esperado, as provas, os limites e as perguntas para revisão
+O relatório `docs/revisao-recarga-historica.md` reúne o diff, as provas, os limites e as perguntas para revisão
 independente pelo Claude, com pareceres complementares recomendados de Codex e DeepSeek. O arquivo
 `docs/consolidado-sessoes-2026-12-19.md` foi lido: é um consolidado anterior, confirma o diagnóstico, mas não analisa a
-correção e não constitui aprovação. **Falta:** revisão independente, commit autorizado, regeneração de
-archify/auditoria, suíte e CI verdes, deploy seletivo, janela real mínima de 11–12/02/2016, conferência do caso de
-2024, retomada completa e avaliação dos incidentes. Não houve push, deploy, recarga real, escrita em produção ou commit
-da correção.
+correção e não constitui aprovação. **Falta:** revisão independente, CI verde, deploy seletivo com backup, janela real
+mínima de 11–12/02/2016, conferência do caso de 2024, retomada completa e avaliação dos incidentes. Até este registro,
+não houve push, deploy, recarga real ou escrita em produção.
