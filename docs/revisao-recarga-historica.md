@@ -3,7 +3,7 @@
 **Data:** 19/12/2026
 **Branch local:** `feat/t26-beneficio-doacao`
 **Destino da revisão:** Claude, com pareceres complementares de Codex e DeepSeek antes de qualquer publicação
-**Estado:** correção commitada e quality gate local verde; revisão externa, CI e publicação pendentes
+**Estado:** correção publicada e validada em produção em 19/12/2026; recarga real ainda não executada
 
 ## 1. Resumo executivo
 
@@ -11,17 +11,19 @@ A recarga histórica de 2015 a 2026 parou após 46 minutos, com `ultimo_dia=2016
 
 A correção local diferencia falhas de cadernos principais e auxiliares. Somente falhas exclusivamente auxiliares podem ser toleradas pela recarga histórica, e apenas se uma Parte I válida estiver disponível. Falha na Parte I ou na listagem do dia continua obrigatória. O cron diário não foi flexibilizado.
 
-Os testes focados, a integração local e a suíte completa passaram. As duas divergências anteriores do `archify` foram resolvidas sem contornar sua trava: primeiro a correção foi commitada, depois os artefatos foram regenerados e verificados. Revisão externa e CI em Linux continuam sendo portões para a publicação.
+Os testes focados, a integração local, a suíte completa e o CI em Linux passaram. As duas divergências anteriores do `archify` foram resolvidas sem contornar sua trava: primeiro a correção foi commitada, depois os artefatos foram regenerados e verificados. O deploy seletivo dos dois scripts foi feito com backup e validado no servidor; a recarga real não foi iniciada.
 
 ## 2. Limites do trabalho já feito
 
 - Nenhuma recarga real foi executada depois da correção.
-- Nenhum acesso de escrita à produção foi feito.
-- Nenhum deploy ou push foi feito.
-- A correção foi commitada em `069ab12`; os artefatos de rastreabilidade, em `b38d6cf`.
-- A produção permanece inalterada.
-- A pasta `artigos/` permanece não rastreada e fora do pacote.
+- A branch foi enviada ao GitHub; o workflow `Qualidade` `50502560521` terminou com sucesso.
+- O deploy foi seletivo: somente `tools/doerj_download.py` e `tools/doerj_recarga.py`.
+- Os hashes anteriores de produção eram idênticos ao pai de `069ab12`; não houve divergência nesses arquivos.
+- O backup `~/doerj-var/backups/recarga-codigo-20261219-121723` preserva os dois scripts anteriores e o estado histórico.
+- Autotestes e ensaio de 11–12/02/2016 passaram no Python 3.9.25 do servidor; o estado histórico manteve o mesmo hash.
+- A pasta `artigos/` permaneceu não rastreada e fora do pacote.
 - Os testes de integração usaram somente MySQL local e descartável.
+- O parecer externo sobre o diff continua pendente: o consolidado fornecido não analisava a correção.
 
 Commits já existentes na branch:
 
@@ -117,6 +119,15 @@ Também passaram:
 
 Log final: `working files/reconciliacao-local/unittest-recarga-final.log`. As duas falhas anteriores do archify ocorreram porque o código citado ainda não estava commitado; foram resolvidas pelo commit e pela regeneração, sem desabilitar a verificação.
 
+### Validação de produção — aprovada
+
+- CI `Qualidade` `50502560521`: sucesso em Ubuntu 24.04/Python 3.9.
+- Hashes instalados: `0aa6ade5…` no downloader e `bf30871f…` na recarga, iguais ao commit `069ab12`.
+- Autotestes do downloader e da recarga no servidor: OK.
+- Ensaio de 11–12/02/2016: plano correto, sem escrita no banco.
+- Estado histórico preservado; backup anterior disponível para rollback.
+- `https://doerj.rio/` e `https://lupalegal.rio/`: HTTP 200; `/painel/` sem sessão: HTTP 403.
+
 ## 6. Revisão solicitada ao Claude
 
 Favor revisar o diff real dos três arquivos de código/teste e responder de forma objetiva:
@@ -168,8 +179,8 @@ Os três pareceres devem ser reconciliados antes do deploy. Discordância sobre 
 2. **Prova de CLI por subprocesso — concluída.** O entrypoint real foi exercitado com a rede simulada e confirmou sucesso 0, falha auxiliar 2 e falhas principal/de listagem 1. Também foi provado que o cron diário aborta com saída 2.
 3. **Falha de listagem — coberta.** O caso explícito entrou na prova de subprocesso e retorna código 1, sem ser rebaixado a falha auxiliar.
 4. **Archify e suíte — concluídos localmente.** Depois do commit autorizado, archify/auditoria foram regenerados e a suíte completa passou com 714 testes, 1 ignorado e nenhuma falha.
-5. **Exigir CI verde em Linux.** O teste de trava ignorado no Windows precisa ser validado no ambiente em que realmente executa.
-6. **Fazer deploy seletivo.** Enviar somente os artefatos necessários da correção, sem arrastar `artigos/`, dados locais ou mudanças não relacionadas.
+5. **CI em Linux — concluído.** O workflow `50502560521` passou, incluindo o teste de trava que o Windows ignora.
+6. **Deploy seletivo — concluído.** Somente os dois scripts foram enviados, com backup e sem arrastar `artigos/`, dados locais ou mudanças não relacionadas.
 7. **Executar primeiro uma janela real mínima.** Validar 11–12/02/2016 em ambiente controlado, conferindo PDF, texto, carga, código de saída, incidente e continuação para o dia seguinte.
 8. **Validar separadamente o caso de 2024.** Conferir as duas Partes I, inclusive a hipótese de uma válida e outra inválida; uma não pode mascarar a falha da outra.
 9. **Só então retomar 2015–2026.** Preservar o estado existente, acompanhar logs e revisar todos os incidentes antes de declarar o intervalo concluído.
@@ -183,12 +194,12 @@ Os três pareceres devem ser reconciliados antes do deploy. Discordância sobre 
 - [x] Correção e documentação versionadas em commit autorizado (`069ab12`).
 - [x] Archify e auditoria regenerados sem contornar a trava de commit (`b38d6cf`).
 - [x] Suíte completa local verde: 714 testes, 1 ignorado e nenhuma falha.
-- [ ] Pipeline de qualidade em Linux verde.
-- [ ] Pacote de deploy e rollback revisados.
+- [x] Pipeline de qualidade em Linux verde (`50502560521`).
+- [x] Pacote seletivo, backup e rollback revisados; deploy validado no servidor.
 - [ ] Janela real mínima de 11–12/02/2016 validada.
 - [ ] Caso de 2024 validado.
 - [ ] Recarga completa e incidentes revisados antes do encerramento.
 
 ## 10. Decisão recomendada agora
 
-**Aguardar CI e revisão externa antes do deploy.** A correção está commitada e o quality gate local está verde, incluindo suíte completa, CLI, listagem, cron, archify e auditoria. O próximo passo é validar o pipeline em Linux e obter o parecer independente do diff. O deploy deve ser seletivo e com backup; a recarga real deve começar por uma janela mínima, não pelo intervalo inteiro.
+**Correção publicada; não iniciar a recarga completa automaticamente.** O deploy e as validações de código terminaram. A próxima etapa é obter o parecer externo do diff e, com autorização operacional, executar primeiro a janela real de 11–12/02/2016, conferir os incidentes e o caso de 2024, e só então retomar o intervalo completo.

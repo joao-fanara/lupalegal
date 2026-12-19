@@ -746,7 +746,7 @@ sinal B, e as pequenas diferenças em 2025 e em D/E vêm da carga diária, não 
 recarga trata falha de um caderno que não é o do Poder Executivo (seguir e registrar, em vez de abortar) e retomá-la
 de 2016-02-11.
 
-**Correção local da recarga (19/12/2026), sem execução real nem publicação.** O commit documental `ca5be26` foi
+**Correção da recarga publicada em produção em 19/12/2026, sem execução real da recarga.** O commit documental `ca5be26` foi
 incorporado como `96ac5ea`. `tools/doerj_download.py` passou a devolver 0 sem falhas, 1 para falha na Parte I ou na
 listagem e 2 para falhas exclusivamente auxiliares. `tools/doerj_recarga.py` tolera somente a saída 2 e apenas quando
 `pdfs_da_janela` confirma Parte I disponível. Nesse caso, o dia segue e o estado grava `incidentes` (dia, etapa, saída
@@ -768,6 +768,13 @@ auditoria e os 2 testes de integração da recarga. Log: `working files/reconcil
 O relatório `docs/revisao-recarga-historica.md` reúne o diff, as provas, os limites e as perguntas para revisão
 independente pelo Claude, com pareceres complementares recomendados de Codex e DeepSeek. O arquivo
 `docs/consolidado-sessoes-2026-12-19.md` foi lido: é um consolidado anterior, confirma o diagnóstico, mas não analisa a
-correção e não constitui aprovação. **Falta:** revisão independente, CI verde, deploy seletivo com backup, janela real
-mínima de 11–12/02/2016, conferência do caso de 2024, retomada completa e avaliação dos incidentes. Até este registro,
-não houve push, deploy, recarga real ou escrita em produção.
+correção e não constitui aprovação. A revisão externa permanece pendente.
+
+A branch foi enviada ao GitHub e o workflow `Qualidade` `50502560521` passou em Linux/Python 3.9. Antes do deploy, os
+hashes remotos dos dois scripts eram idênticos ao pai de `069ab12`; não havia divergência a mesclar. O backup
+`~/doerj-var/backups/recarga-codigo-20261219-121723` guarda os dois scripts anteriores e o estado histórico. O envio foi
+seletivo: somente `tools/doerj_download.py` e `tools/doerj_recarga.py`, com hashes iguais aos blobs do commit e sem
+`artigos/`, dados locais ou migração. No servidor Python 3.9.25, os dois autotestes e o ensaio de 11–12/02/2016 passaram;
+o estado histórico manteve o mesmo hash. `doerj.rio/` e `lupalegal.rio/` responderam 200 e `/painel/` sem sessão, 403.
+**Falta:** revisão externa, autorização e execução da janela real mínima, conferência do caso de 2024, retomada completa
+e avaliação dos incidentes. Nenhuma recarga real foi executada nesta publicação.
