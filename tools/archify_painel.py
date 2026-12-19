@@ -27,6 +27,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -250,6 +251,14 @@ def _git(*args):
     return subprocess.run(["git", *args], cwd=RAIZ, capture_output=True, text=True, check=True).stdout.strip()
 
 
+def _node():
+    """Resolve também launchers .CMD no Windows; CreateProcess não aplica PATHEXT ao nome solto."""
+    executavel = shutil.which("node")
+    if executavel is None:
+        raise Erro("Node não encontrado no PATH; instale o Node para gerar as páginas")
+    return executavel
+
+
 def _archify():
     base = Path(os.environ.get("ARCHIFY_DIR", Path.home() / ".claude" / "skills" / "archify"))
     pacote = base / "package.json"
@@ -293,7 +302,7 @@ def gerar(revisao):
             fonte["meta"]["translations"] = traducao
             entrada.write_text(json.dumps(fonte, ensure_ascii=False), encoding="utf-8")
             saida = Path(tmp) / f"{d}.html"
-            r = subprocess.run(["node", str(base / "bin" / "archify.mjs"), "finalize", "architecture", str(entrada), str(saida),
+            r = subprocess.run([_node(), str(base / "bin" / "archify.mjs"), "finalize", "architecture", str(entrada), str(saida),
                                 "--repo-root", str(RAIZ), "--quality", "showcase", "--no-update-notice", "--json"],
                                capture_output=True, text=True)
             if r.returncode != 0 or not saida.is_file():

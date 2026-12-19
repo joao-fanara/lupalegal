@@ -2,7 +2,7 @@
 
 ## Transição do LupaLegal: narrativa, tarefas e módulos — 18/12/2026
 
-Guia completo em [Transição do LupaLegal](docs/transicao-lupalegal.md). **Status da primeira fase: publicada em produção em 18/12/2026.** Nenhuma rota, tabela, coleta, funcionalidade, regra de casamento, fator, peso, limiar ou fonte foi removida ou alterada. A produção tem **21 destinos e manual 1.79**. Em 19/12/2026, este checkout foi reconciliado localmente com esses **21 destinos e o manual 1.79**, sem deploy, commit, push ou alteração da produção. O HTML do manual local ficou byte a byte idêntico ao publicado. O archify permanece pendente de regeneração após futuro commit do código.
+Guia completo em [Transição do LupaLegal](docs/transicao-lupalegal.md). **Status da primeira fase: publicada em produção em 18/12/2026.** Nenhuma rota, tabela, coleta, funcionalidade, regra de casamento, fator, peso, limiar ou fonte foi removida ou alterada. A produção tem **21 destinos e manual 1.79**. Em 19/12/2026, este checkout foi reconciliado localmente com esses **21 destinos e o manual 1.79**, sem deploy, push ou alteração da produção; a reconciliação foi depois versionada no commit `4da49cf`. O HTML do manual local ficou byte a byte idêntico ao publicado. O archify foi regenerado sobre o código commitado, a auditoria foi sincronizada e a suíte Python final passou com **706 testes e 1 ignorado, sem falhas**.
 
 | Id | Prio | Requisito | Aceite | Status |
 |---|---|---|---|---|

@@ -1,8 +1,8 @@
 # Transição do LupaLegal: de painel de indícios a infraestrutura de trabalho público
 
-**Versão:** 1.5, de 19/12/2026
+**Versão:** 1.6, de 19/12/2026
 
-**Status:** fase 1 publicada em produção; checkout reconciliado localmente; mecanismo de administração de módulos ainda especificado, não implementado
+**Status:** fase 1 publicada em produção; checkout reconciliado e versionado localmente; archify em dia; mecanismo de administração de módulos ainda especificado, não implementado
 
 **Público deste documento:** pessoas e agentes responsáveis pela mudança conceitual, editorial, de arquitetura e de interface
 
@@ -10,7 +10,7 @@
 
 **Regra de confidencialidade:** este documento não reproduz relatos de demonstrações, manifestações, investigações ou casos reais compartilhados reservadamente.
 
-> **Estado que futuras sessões devem preservar:** produção e checkout têm 21 destinos e manual 1.79. A reconciliação de 19/12/2026 foi exclusivamente local, sem deploy, commit, push ou alteração da produção; o HTML do manual local é byte a byte idêntico ao publicado. O archify ainda depende de regeneração após futuro commit e não está verde. Não regredir a produção nem publicar artefatos de auditoria como se estivessem atualizados.
+> **Estado que futuras sessões devem preservar:** produção e checkout têm 21 destinos e manual 1.79. A reconciliação de 19/12/2026 foi versionada no commit `4da49cf`, sem deploy, push ou alteração da produção; o HTML do manual local é byte a byte idêntico ao publicado. O archify foi regenerado, está em dia com o código e as cópias públicas da auditoria foram sincronizadas. A suíte Python final passou com 706 testes, 1 ignorado e nenhuma falha. Não regredir a produção.
 
 ## 1. Decisão de produto
 
@@ -293,19 +293,19 @@ A primeira validação autenticada encontrou os sete arquivos no servidor, mas n
 
 ### 6.7 Reconciliação local do checkout — 19/12/2026
 
-A reconciliação foi feita **somente no checkout**, sem novo deploy, commit, push, alteração de banco de produção ou publicação de artefatos. A produção não foi regredida nem modificada.
+A etapa de reconciliação foi feita **somente no checkout**, inicialmente sem novo deploy, commit, push, alteração de banco de produção ou publicação de artefatos. Em 19/12, o resultado foi versionado no commit `4da49cf`; a produção não foi regredida nem modificada.
 
 - **Paridade:** checkout e produção têm 21 destinos e manual 1.79. O HTML local foi regenerado e ficou byte a byte idêntico ao publicado. A exceção pública local de `/painel/` foi preservada.
 - **Conteúdo incorporado:** as telas, os coletores, as migrações e os testes de Contratos e Licitações da ALERJ; CADIM/RF-CAD-7; boletim-2; cache/exportação; e os passos `doerj_alerj_contratos.py` e `doerj_alerj_licitacoes.py` no cron. `doerj_siga_lances.py` e `doerj_responsabilizacao.py` continuam fora do cron, como na produção.
 - **RF-CAD-7:** inidoneidade e proibição vigentes entram em `sancao_vigente`; os demais registros, em `sancao_anterior`; CADIM também alimenta `sancionada_na_assinatura`, `sucede_sancionada`, `sancoesDe` e o selo. Suspensão da ALERJ não impede contrato com o Executivo.
 - **Fluxos e auditoria:** 340 regras conferidas com o código; 34 documentos e 88 desenhos; menu com 21 destinos e nenhuma falha.
 - **Correção de regressão:** a ficha da empresa não preservava filtro, página e âncora no retorno à lista. O link passou a usar `pn_volta_fila`, como o da ficha do contrato.
-- **Provas concluídas:** 618 verificações em `provar_contratacoes.php` e 360 em `provar_painel_http.php`, sem falhas; provas de ALERJ, sancionados, boletim e auditoria aprovadas; suíte Python completa com 705 testes: 702 aprovados, 1 ignorado no Windows e 2 falhas, ambas no archify bloqueado; seleção Python com 75 testes, 1 ignorado e nenhuma falha; 16 testes de fluxos, auditoria e manual aprovados.
+- **Provas concluídas:** 618 verificações em `provar_contratacoes.php` e 360 em `provar_painel_http.php`, sem falhas; provas de ALERJ, sancionados, boletim e auditoria aprovadas; seleção Python com 75 testes, 1 ignorado e nenhuma falha; 16 testes de fluxos, auditoria e manual aprovados. Depois da regeneração do archify, a suíte Python final passou com **706 testes, 1 ignorado no Windows e nenhuma falha**.
 - **Qualidade complementar:** 13 testes de modelo retroativo, seis autotestes Python, LGPD, vocabulário, 45 pares de contraste WCAG 2.1 AA, 38 verificações de leis, menu, fluxos, PLOA, auditoria PHP, textos PHP e lint aprovados. Pessoal, caminhos, créditos, exportações, downloads HTTP e telas de créditos também passaram.
 - **Lote final de contratações e integrações:** concluído com código 0 e sem falhas no log, incluindo lint amplo, cargas, boletim, emendas, sancionados, CNPJ, prazos, HTTP público/interno, PNCP, preço, tomadas, leitura, eventos, acordos, TAC, família, entidade/cargo, pessoal público e recarga. As provas de carga de entidade/cargo e de janela de recarga executaram 2 testes cada, ambas com resultado `OK`.
 - **Esquema e instalador:** o banco local descartável aplicou 79 migrações e passou nas consultas de validação. O instalador foi regenerado com essas 79 migrações; uma segunda geração reproduziu o mesmo arquivo, confirmando o resultado determinístico.
 - **Manual:** o Apêndice C da versão 1.79 preserva “nove trilhas” para manter a paridade com o HTML publicado, embora o capítulo 31 liste dez, incluindo T26. Corrigir o glossário para “dez” somente numa futura versão 1.80, com regeneração e testes.
-- **Archify:** os dois `.archify.json` foram mesclados, mas os HTML e `autenticacao.json` não foram regenerados. O gerador exige código commitado e valida as linhas contra o HEAD; sem commit, `tools/archify_painel.py --verificar` falha. Não contornar essa trava nem publicar esses artefatos como atualizados.
+- **Archify:** os dois `.archify.json` foram mesclados durante a reconciliação. Depois do commit `4da49cf`, as páginas e a autenticação foram regeneradas sem contornar a trava. O gerador ganhou resolução de `node.CMD` por `shutil.which` e uma prova de regressão; a geração usou o Chrome instalado para o browser-check. `python tools/archify_painel.py --verificar` passou, os 7 testes do archify passaram e `tools/auditoria_painel.py` sincronizou as cópias públicas.
 - **Limite da evidência:** os números de 3.043 empresas e 13.886 contratos sem mudança de score são a medição histórica do RF-CAD-7, não uma nova conferência de produção. A leitura autenticada de uma ficha CADIM continua pendente.
 
 ## 7. Estrutura editorial das fichas
@@ -449,10 +449,10 @@ Nenhum relato reservado deve ser copiado para este documento, para testes ou par
 
 ### Fase 0 — estabilização
 
-- reconciliação de código e artefatos principais concluída localmente em 19/12/2026; regeneração do archify continua bloqueada até futuro commit;
+- reconciliação de código e artefatos principais concluída localmente em 19/12/2026 e versionada no commit `4da49cf`; archify regenerado e em dia;
 - antes de qualquer publicação futura, comparar novamente produção e checkout e fazer backup;
 - inventariar rotas, POST, crons e diferenças de produção;
-- rodar a suíte atual antes de publicar, registrando separadamente o archify pendente.
+- rodar a suíte atual antes de publicar; a referência local atual é de 706 testes, 1 ignorado e nenhuma falha.
 
 ### Fase 1 — narrativa e navegação
 
