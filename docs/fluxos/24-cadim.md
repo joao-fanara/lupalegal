@@ -1,7 +1,7 @@
 # 24 · CADIM da ALERJ (sanções)
 
-Código: `tools/doerj_alerj_cadim.py` (coleta), `Sancionados::cadim` e `Sancionados::cadimPorRaiz` (`app/Sancionados.php`). Tela: `/painel/sancionados?cadim=todos|alcanca|posterior`, seção "CADIM da ALERJ" depois da lista federal; bloco "CADIM da ALERJ" na etapa 03 da ficha da empresa.
-**Leitura pura**: não cria fator nem muda score [CAD-08]. A página da ALERJ traz CPF de pessoa física sob o rótulo "CNPJ": só pessoa jurídica é gravada.
+Código: `tools/doerj_alerj_cadim.py` (coleta), `Sancionados::cadim` e `Sancionados::cadimPorRaiz` (`app/Sancionados.php`). Tela: `/painel/sancionados?cadim=todos|alcanca|posterior`, seção "CADIM da ALERJ" depois da lista federal; na ficha da empresa o CADIM sai na lista comum de sanções da etapa 03 (`Empresas::sancoesDe`, [CAD-13]).
+**No score desde 18/12/2026 (RF-CAD-7)** [CAD-08]: inidoneidade e proibição vigentes viram `sancao_vigente` e as demais `sancao_anterior` [CAD-10]; contrato assinado durante inidoneidade ou proibição ganha `sancionada_na_assinatura` [CAD-11]; todo registro conta para `sucede_sancionada` [CAD-12]; o selo acende com o vigente que alcança [CAD-14]. Suspensão da ALERJ não impede contrato com o Executivo. Vigência e corte: [CAD-15]. A seção de `/painel/sancionados` continua de leitura. A página da ALERJ traz CPF de pessoa física sob o rótulo "CNPJ": só pessoa jurídica é gravada.
 
 ```mermaid
 flowchart TD
@@ -19,5 +19,7 @@ flowchart TD
     V -- sim --> PS["posterior = sim"]
     V -- não --> PN["posterior = não"]
 ```
+
+Aviso da seção: "No score: inidoneidade e proibição vigentes contam como sanção vigente; as demais, como sanção anterior. Suspensão aplicada pela ALERJ não impede contrato com o Executivo."
 
 O resumo (empresas, quantas alcançam, quantas têm contrato durante a sanção, valor, total de registros PJ no CADIM, data da carga) é calculado antes do filtro. Sem a tabela (migração 077), a seção diz que a base não foi carregada, sem quebrar.

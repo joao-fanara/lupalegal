@@ -59,8 +59,42 @@ final class Empresas
 
     public static function cnpjFormatado(?string $c): string
     {
-        return $c && strlen($c) === 14 ? substr($c, 0, 2) . '.' . substr($c, 2, 3) . '.' . substr($c, 5, 3) . '/'
-            . substr($c, 8, 4) . '-' . substr($c, 12) : '';
+        $s = self::cnpjNormalizar($c);
+        return strlen($s) === 14 ? substr($s, 0, 2) . '.' . substr($s, 2, 3) . '.' . substr($s, 5, 3) . '/'
+            . substr($s, 8, 4) . '-' . substr($s, 12) : '';
+    }
+
+    /** CNPJ em maiúsculas, sem pontuação; aceita o formato numérico e o alfanumérico (12 caracteres + 2 dígitos). */
+    public static function cnpjNormalizar(?string $c): string
+    {
+        return strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', (string) $c));
+    }
+
+    /**
+     * CNPJ válido: 12 caracteres alfanuméricos e 2 dígitos verificadores.
+     * O cálculo é o mesmo do CNPJ numérico, com A=17, B=18... no lugar do dígito (valor ASCII - 48).
+     */
+    public static function cnpjValido(?string $c): bool
+    {
+        $s = self::cnpjNormalizar($c);
+        if (!preg_match('/^[A-Z0-9]{12}\d{2}$/D', $s)) {
+            return false;
+        }
+        $dv1 = self::cnpjDigito(substr($s, 0, 12));
+        $dv2 = self::cnpjDigito(substr($s, 0, 12) . $dv1);
+        return substr($s, 12, 2) === (string) $dv1 . (string) $dv2;
+    }
+
+    /** Primeiro ou segundo dígito verificador do CNPJ; $base tem 12 ou 13 caracteres. */
+    private static function cnpjDigito(string $base): int
+    {
+        $pesos = strlen($base) === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+        $soma = 0;
+        foreach ($pesos as $i => $peso) {
+            $soma += (ord($base[$i]) - 48) * $peso;
+        }
+        $digito = 11 - ($soma % 11);
+        return $digito >= 10 ? 0 : $digito;
     }
 
     /** Nome escrito de cada pasta (orgao_slug), lido das linhas consultadas. */
@@ -198,14 +232,31 @@ final class Empresas
     {
         self::$canonico = null;
         self::$grupos = [];
+        self::$reconhecida = [];
+    }
+
+    /** @var array<string,bool> memo de pastaReconhecida por slug; depende dos grupos, então esquecerPastas() o limpa */
+    private static array $reconhecida = [];
+
+    /**
+     * As linhas (slug, nome, n) por órgão que alimentam o agrupamento. Em cache (Interno::emCache) com a versão = contagem e maior id de
+     * contratacao_empresa (barato, muda quando a tabela muda); com corte (teste retroativo) nunca lê nem grava o cache.
+     */
+    public static function linhasPastas(bool $direto = false, bool $forcar = false): array
+    {
+        $consulta = static fn (): array => Banco::todos('SELECT a.orgao_slug AS slug, MIN(a.orgao) AS nome, COUNT(*) AS n FROM contratacao_empresa e JOIN atos a ON a.id = e.ato_id'
+            . ' WHERE a.orgao_slug IS NOT NULL AND a.entidade_sistema IS NULL GROUP BY a.orgao_slug');
+        if ($direto || self::$corte !== null) { return $consulta(); }
+        if (!class_exists('Interno', false)) { require_once RAIZ . '/app/Interno.php'; }
+        $versao = (string) Banco::valor("SELECT CONCAT(COUNT(*), '-', COALESCE(MAX(id), 0)) FROM contratacao_empresa");
+        return Interno::emCache('pastas-' . substr(sha1($versao), 0, 12), $consulta, $forcar, 'pastas');
     }
 
     private static function gruposPastas(): void
     {
         if (self::$canonico !== null) { return; }
         self::$canonico = [];
-        $linhas = Banco::todos('SELECT a.orgao_slug AS slug, MIN(a.orgao) AS nome, COUNT(*) AS n FROM contratacao_empresa e JOIN atos a ON a.id = e.ato_id'
-            . ' WHERE a.orgao_slug IS NOT NULL AND a.entidade_sistema IS NULL GROUP BY a.orgao_slug');
+        $linhas = self::linhasPastas();
         foreach (self::agruparPastas($linhas) as $g) {
             self::$grupos[$g['slug']] = $g;
             self::$nomesOrgao[$g['slug']] = $g['nome'];
@@ -253,14 +304,15 @@ final class Empresas
         if (isset(Acervo::ENTIDADES[$o])) { return true; }
         if (!preg_match('/^(?:secretaria|gabinete|procuradoria|controladoria|defensoria|governadoria|vice-governadoria|fundacao|instituto)-/', $o)
             || substr_count($o, 'secretaria-de-estado') > 1) { return false; }
+        if (isset(self::$reconhecida[$o])) { return self::$reconhecida[$o]; }
         self::gruposPastas();
         // Cortado no meio de uma palavra de outra pasta ("…de inf" em "…de Infraestrutura e Obras", "…policia p" em "…Polícia Penal").
         // Não basta a chave ser prefixo: ela tira conectivos e plurais, e "Transportes" pareceria o começo de "Transporte e Mobilidade".
         $nome = str_replace('-', ' ', $o);
         foreach (self::$grupos as $g) {
-            if (self::nomeCortado($nome, (string)$g['nome'])) { return false; }
+            if (self::nomeCortado($nome, (string)$g['nome'])) { return self::$reconhecida[$o] = false; }
         }
-        return true;
+        return self::$reconhecida[$o] = true;
     }
 
     /** O 'por_orgao' só com as pastas reconhecidas, e quantos contratos do período ficaram de fora. */
@@ -552,7 +604,7 @@ final class Empresas
         $r['diario'] = array_values($r['diario']);
         $vistos = [];
         foreach (Banco::todos('SELECT fornecedor, cnpj FROM siga_contrato WHERE processo_digitos = :d ORDER BY fornecedor LIMIT 200', ['d' => $d]) as $s) {
-            if (!preg_match('/^\d{14}$/D', (string)$s['cnpj']) || isset($vistos[$s['cnpj']]) || count($vistos) >= 30) { continue; }
+            if (!preg_match('/^[A-Za-z0-9]{12}\d{2}$/D', (string)$s['cnpj']) || isset($vistos[$s['cnpj']]) || count($vistos) >= 30) { continue; }
             $vistos[$s['cnpj']] = 1;
             $r['siga'][] = ['fornecedor' => $s['fornecedor'], 'cnpj' => $s['cnpj'], 'ficha' => self::temFicha($s['cnpj'])];
         }
@@ -579,7 +631,7 @@ final class Empresas
         $saida = [];
         foreach (Banco::todos('SELECT processo_digitos AS d, fornecedor, cnpj FROM siga_contrato WHERE processo_digitos IN (' . implode(',', array_fill(0, count($ds), '?'))
             . ') ORDER BY processo_digitos, fornecedor LIMIT 1000', $ds) as $s) {
-            if (!preg_match('/^\d{14}$/D', (string)$s['cnpj'])) { continue; }
+            if (!preg_match('/^[A-Za-z0-9]{12}\d{2}$/D', (string)$s['cnpj'])) { continue; }
             $x = &$saida[$s['cnpj']];
             $x ??= ['cnpj' => $s['cnpj'], 'fornecedor' => $s['fornecedor'], 'processos' => [], 'de' => count($procs)];
             $x['processos'][$s['d']] = $procs[$s['d']];
@@ -594,7 +646,7 @@ final class Empresas
     /** A empresa pela chave do endereço; null se não houver nada publicado com ela no acervo carregado. */
     public static function ficha(string $chave, DateTimeImmutable $hoje): ?array
     {
-        if (preg_match('/^\d{14}$/D', $chave)) {
+        if (preg_match('/^[A-Za-z0-9]{12}\d{2}$/D', $chave)) {
             // Sem COALESCE no filtro: com ele o banco varria a tabela inteira a cada ficha (relatório de 38 s em 25/11/2026).
             // A raiz inteira (matriz e filiais); LIKE com prefixo usa o índice de cnpj.
             $onde = '(e.cnpj LIKE :cnpj OR (e.cnpj IS NULL AND e.nome_normalizado IN (SELECT nome_normalizado FROM empresa_cnpj_razao WHERE cnpj LIKE :cnpj2)))';
@@ -750,6 +802,9 @@ final class Empresas
         foreach (Banco::todos('SELECT LEFT(cnpj, 8) AS raiz, enquadramento, COALESCE(efetivacao, inicio) AS quando, orgao FROM siga_sancao') as $s) {
             $sancionadas[$s['raiz']][] = self::tipoSancao((string)$s['enquadramento']) . ($s['quando'] ? ' em ' . self::dataBr($s['quando']) : '')
                 . ($s['orgao'] ? ' (' . $s['orgao'] . ')' : '');
+        }
+        foreach (self::cadimRegistros() as $s) {   // RF-CAD-7: todo registro do CADIM conta, como as outras fontes
+            $sancionadas[$s['raiz']][] = $s['tipo'] . ($s['inicio'] ? ' em ' . self::dataBr($s['inicio']) : '') . ' (ALERJ, CADIM)';
         }
         $info = [];
         foreach (Banco::todos('SELECT LEFT(COALESCE(e.cnpj, r.cnpj), 8) AS raiz, MIN(COALESCE(e.cnpj, r.cnpj)) AS cnpj, MIN(e.nome) AS nome,'
@@ -1146,12 +1201,12 @@ final class Empresas
      * indício para priorizar a verificação, e a página mostra a tabela. Ajustar aqui muda o score de todas as empresas.
      */
     public const PESOS = [
-        'sancao_vigente'   => [30, 'Sanção vigente (Estado ou federal)', 'Portal de Compras (SIGA) e CGU (CEIS e CNEP)'],
+        'sancao_vigente'   => [30, 'Sanção vigente (Estado ou federal)', 'Portal de Compras (SIGA), CGU (CEIS e CNEP) e ALERJ (CADIM)'],
         'condenada_lei_12846' => [25, 'Condenada por ato lesivo à administração pública (Lei 12.846, PAR)', 'CGU (CNEP)'],
         'sancao_outro_ente' => [15, 'Sanção vigente de outro ente (município, outro estado ou União) que, em regra, não alcança o Estado', 'CGU (CEIS e CNEP)'],
-        'sancao_anterior'  => [10, 'Sanção anterior (Estado ou federal)', 'Portal de Compras (SIGA) e CGU (CEIS e CNEP)'],
+        'sancao_anterior'  => [10, 'Sanção anterior (Estado ou federal)', 'Portal de Compras (SIGA), CGU (CEIS e CNEP) e ALERJ (CADIM)'],
         'socio_sancionado' => [20, 'Sócio pessoa física sancionado no CEIS ou CNEP', 'Receita (sócios) e CGU (CEIS e CNEP)'],
-        'sucede_sancionada' => [30, 'Possível sucessora de empresa sancionada (CNPJ novo, mesmos donos ou endereço)', 'Receita (sócios, endereço) e SIGA (sanções)'],
+        'sucede_sancionada' => [30, 'Possível sucessora de empresa sancionada (CNPJ novo, mesmos donos ou endereço)', 'Receita (sócios, endereço), SIGA e ALERJ (CADIM) (sanções)'],
         // Decisões 8 e 9 do usuário (08/12/2026): sucessão sem sanção, ex-servidor, CNPJ divergente, risco da empresa herdado pelo contrato e rescisão
         // têm explicação legítima frequente (ou contam duas vezes o mesmo fato); ficam como contexto, peso 0, como valor_alto.
         'sucessao'         => [0, 'Contexto, não soma pontos: possível sucessão de outra contratada (CNPJ novo, mesmos donos ou endereço)', 'Receita (sócios, endereço, abertura) e Diário'],
@@ -1417,7 +1472,7 @@ final class Empresas
         $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
         try {
             $q = $pdo->query('SELECT codigo, LEFT(cnpj, 8) AS raiz, unidade, processo, processo_digitos AS p, data_contratacao AS d, inicio, fim, regime, valor_total AS v, LEFT(objeto, 300) AS objeto'
-                . " FROM siga_contrato WHERE tipo_aquisicao = 'Dispensa - Especial' AND cnpj REGEXP '^[0-9]{14}\$' AND " . self::sigaValido());
+                . " FROM siga_contrato WHERE tipo_aquisicao = 'Dispensa - Especial' AND cnpj REGEXP '^[A-Za-z0-9]{12}[0-9]{2}\$' AND " . self::sigaValido());
             foreach ($q as $r) {
                 $r['p'] = (string)$r['p'];
                 $porRaiz[$r['raiz']][] = $r;
@@ -1729,12 +1784,51 @@ final class Empresas
     public static function riscosEmCache(bool $forcar = false): array
     {
         if (self::$corte !== null) { return self::riscos(); }   // corte: nunca lê nem grava o cache
-        return Interno::emCache('riscos-' . substr(sha1(self::versaoRiscos()), 0, 12), static fn () => self::riscos(), $forcar, 'riscos');
+        return self::emCacheMemo('riscos', 'riscos-' . substr(sha1(self::versaoRiscos()), 0, 12), static fn () => self::riscos(), $forcar);
+    }
+
+    /**
+     * O valor decodificado de um cache pesado (riscos 5x e riscos-contratos 3x por pedido, 36 MB e 160 a 250 ms cada) fica em memória, indexado
+     * pela chave do cache (o nome já leva a versão, que continua sendo calculada a cada chamada: marcar falso positivo vale na hora).
+     * Um elemento por família: só a última chave, para não segurar duas versões de dezenas de MB.
+     */
+    private static function emCacheMemo(string $familia, string $nome, callable $calcular, bool $forcar): array
+    {
+        $chave = $nome . '|' . Acervo::ultimaEdicao();
+        if (!$forcar && isset(self::$memoCache[$familia]) && self::$memoCache[$familia][0] === $chave) { return self::$memoCache[$familia][1]; }
+        $valor = Interno::emCache($nome, $calcular, $forcar, $familia);
+        self::$memoCache = [$familia => [$chave, $valor]] + self::$memoCache;
+        return $valor;
+    }
+
+    /** @var array<string,array{0:string,1:array}> família => [chave, valor decodificado] */
+    private static array $memoCache = [];
+
+    /** O score por empresa só se já estiver em cache (não dispara o cálculo de minutos); null se não estiver. */
+    public static function riscosSeEmCache(): ?array
+    {
+        if (self::$corte !== null) { return null; }
+        try {
+            return Interno::doCache('riscos-' . substr(sha1(self::versaoRiscos()), 0, 12));
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /** O que, se mudar, invalida o score por empresa (e o por contrato, que parte dele). */
     public static function versaoRiscos(): string
     {
+        // Memo só em pedido web (o POST que marca revisão sempre redireciona para outro pedido). No CLI não: as provas e o cron mudam os dados
+        // (e a revisão) no mesmo processo e esperam ver a versão nova na hora. As gravações de revisão também limpam o memo.
+        if (PHP_SAPI === 'cli') { return self::calcularVersaoRiscos(); }
+        return self::$versaoMemo ??= self::calcularVersaoRiscos();
+    }
+
+    private static ?string $versaoMemo = null;
+
+    private static function calcularVersaoRiscos(): string
+    {
+        // cadim-1 (18/12/2026): o CADIM da ALERJ entra nos fatores de sanção (inidoneidade e proibição vigentes = sancao_vigente; demais = sancao_anterior; sancionada_na_assinatura e sucede_sancionada); muda o resultado sem mudar os dados.
         // chave-contrato-1 (17/12/2026): o item do contrato leva a chave qualificada pela raiz (A9) e chave_contrato; só identidade, pontos e níveis iguais.
         // 'em_duvida-1': o formato do item mudou com a migração 045; sem isto, o cache antigo (sem a chave) seria servido depois da publicação.
         // 'regras-fp-2': fracionamento de obras, aditivo sem número e casamento do prazo curto (A2, A3, A6) mudam o resultado sem mudar os dados.
@@ -1760,7 +1854,7 @@ final class Empresas
         // 'regras-fp-4' (26/11/2026): emergencial recontratado só pelo mesmo objeto e com prazo total acima do legal (ADI 6890).
         // 'regras-fp-3' (26/11/2026): calibragens 1 a 5 (situação com data de referência, vigência por regime, emergencial irregular, heterogêneo com
         // mínimo de 20, sócio sancionado só administrador) mudam o resultado sem mudar os dados. O score por contrato usa esta mesma versão.
-        return implode('|', ['em_duvida-1', 'natureza-1', 'datas-1', self::VERSAO_REGRAS, 'chave-contrato-1', 'narrativa-1', 'orgaos-2',Banco::valor('SELECT MAX(edicao) FROM empresa_receita'), Banco::valor('SELECT MAX(data_extracao) FROM siga_extracao'),
+        return implode('|', ['em_duvida-1', 'natureza-1', 'datas-1', self::VERSAO_REGRAS, 'chave-contrato-1', 'narrativa-1', 'orgaos-2', 'cadim-1', Banco::valor('SELECT MAX(edicao) FROM empresa_receita'), Banco::valor('SELECT MAX(data_extracao) FROM siga_extracao'),
             Banco::valor("SELECT MAX(carregado_em) FROM siga_extracao WHERE arquivo = 'LICITACOES'"),
             Banco::valor('SELECT COUNT(*) FROM empresa_vinculo'), Banco::valor('SELECT COUNT(*) FROM empresa_socio'), sha1(json_encode(self::PESOS)),
             // Marcar ou desfazer um falso positivo vale na hora, sem esperar o cron.
@@ -1791,7 +1885,7 @@ final class Empresas
     {
         if (!isset(self::REVISAO_FATORES[$alvo])) { throw new InvalidArgumentException('Alvo inválido.'); }
         $chave = trim($chave);
-        if ($alvo === 'empresa' ? !preg_match('/^\d{8}$/', $chave) : ($chave === '' || mb_strlen($chave) > 191)) { throw new InvalidArgumentException('Chave inválida.'); }
+        if ($alvo === 'empresa' ? !preg_match('/^[A-Za-z0-9]{8}$/', $chave) : ($chave === '' || mb_strlen($chave) > 191)) { throw new InvalidArgumentException('Chave inválida.'); }
         if (!isset(self::REVISAO_FATORES[$alvo][$fator])) { throw new InvalidArgumentException('Fator inexistente.'); }
         return [$chave, self::motivoValido($motivo), self::autorValido($autor)];
     }
@@ -1799,7 +1893,7 @@ final class Empresas
     /** A marcação ativa (falso positivo ou dúvida) do alvo e fator, ou null. */
     private static function revisaoAtiva(string $alvo, string $chave, string $fator): ?array
     {
-        return Banco::um("SELECT * FROM risco_revisao WHERE alvo = ? AND chave = ? AND fator = ? AND revogado IS NULL ORDER BY decisao = 'falso_positivo' DESC, id DESC", [$alvo, $chave, $fator]);
+        return Banco::um("SELECT * FROM risco_revisao WHERE alvo = ? AND chave = ? AND fator = ? AND revogado IS NULL ORDER BY decisao = 'falso_positivo' DESC, decisao = 'duvida' DESC, id DESC", [$alvo, $chave, $fator]);
     }
 
     /**
@@ -1873,6 +1967,7 @@ final class Empresas
                     ->execute([$alvo, $chave, $fator, $decisao, self::VERSAO_REGRAS, $amostra, $motivo, $autor]);
                 $id = (int)Banco::pdo()->lastInsertId();
             });
+            self::$versaoMemo = null;
             return $id;
         });
     }
@@ -1945,6 +2040,7 @@ final class Empresas
                     ->execute([$d['alvo'], $d['chave'], $d['fator'], $decisao, self::VERSAO_REGRAS, $amostra, $motivo, $autor, $d['parecer_ia'], $d['parecer_ferramenta'], $d['parecer_em'], $d['parecer_por']]);
             }
         }));
+        self::$versaoMemo = null;
     }
 
     /**
@@ -1965,6 +2061,7 @@ final class Empresas
             Banco::pdo()->prepare('UPDATE risco_revisao SET parecer_ia = ?, parecer_ferramenta = ?, parecer_em = NOW(), parecer_por = ? WHERE id = ?')
                 ->execute([$parecer, $ferramenta, $autor, $id]);
         }));
+        self::$versaoMemo = null;
     }
 
     /** Desfaz um falso positivo ativo. A linha nunca é apagada: só ganha data, autor e motivo da revogação. A dúvida se encerra em decidirDuvida. */
@@ -1975,6 +2072,7 @@ final class Empresas
         $q = Banco::pdo()->prepare("UPDATE risco_revisao SET revogado = NOW(), revogado_por = ?, motivo_revogacao = ? WHERE id = ? AND decisao = 'falso_positivo' AND revogado IS NULL");
         $q->execute([$autor, $motivo, $id]);
         if ($q->rowCount() !== 1) { throw new InvalidArgumentException('Marcação inexistente ou já desfeita.'); }
+        self::$versaoMemo = null;
     }
 
     /**
@@ -3225,7 +3323,7 @@ final class Empresas
      * e usa os índices de siga_participante (raiz; licitação e item); STRAIGHT_JOIN fixa a ordem (a licitação por último, só nos itens já em comum: metade do tempo na base local).
      * Linhas compactas (HostGator, 512 MB): [a, b, lic, item, va, vb (quem venceu), ca, cb (CNPJs)], uma por par e item; os dados da licitação vão à parte, por id.
      * @return array{0: list<array>, 1: array<int, array{0:string,1:string,2:string}>} [linhas, licitação => [numero, unidade, data Y-m-d]]
-     * Tabela ausente (migração 058 ainda não aplicada): sem disputas, o score segue sem os fatores novos.
+     * Tabela ausente (migração 056 ainda não aplicada): sem disputas, o score segue sem os fatores novos.
      */
     private static function disputasLigadas(): array
     {
@@ -3400,7 +3498,7 @@ final class Empresas
         // "unidade" em texto livre, sem mapa para o órgão canônico; fica `orgaos` vazio e `unidades_siga` (até 3) para exibir. Ente público sai adiante (A1).
         foreach (Banco::todos('SELECT LEFT(cnpj, 8) AS raiz, MIN(cnpj) AS cnpj, MIN(fornecedor) AS nome, MIN(data_contratacao) AS primeira,'
             . " GROUP_CONCAT(DISTINCT unidade ORDER BY unidade SEPARATOR '|') AS unidades FROM siga_contrato"
-            . " WHERE cnpj REGEXP '^[0-9]{14}$' AND " . self::sigaValido() . ' GROUP BY LEFT(cnpj, 8)') as $x) {
+            . " WHERE cnpj REGEXP '^[A-Za-z0-9]{12}[0-9]{2}$' AND " . self::sigaValido() . ' GROUP BY LEFT(cnpj, 8)') as $x) {
             if (isset($empresas[$x['raiz']])) { continue; }
             $info(['raiz' => $x['raiz'], 'cnpj' => $x['cnpj'], 'nome' => $x['nome'], 'orgaos' => '', 'secti' => 0, 'primeira' => $x['primeira']]);
             $empresas[$x['raiz']]['origem'] = 'siga';
@@ -3452,6 +3550,13 @@ final class Empresas
             $texto = self::tipoSancao((string)$s['enquadramento']) . ($s['quando'] ? ' em ' . self::dataBr($s['quando']) : '') . ($s['orgao'] ? ' (' . $s['orgao'] . ')' : '');
             $vig = self::sancaoVigente($s, self::$corte);
             $marcar($s['raiz'], $vig ? 'sancao_vigente' : 'sancao_anterior', $texto, self::datasSancao($s['quando'], $s['fim'], $vig));
+        }
+        // CADIM da ALERJ (RF-CAD-7, 18/12/2026): inidoneidade ou proibição vigente = sancao_vigente; qualquer outro registro = sancao_anterior. Vigentes primeiro (o marcar não sobrescreve).
+        $cadimR = self::cadimRegistros();
+        usort($cadimR, static fn($a, $b) => ($b['alcanca'] && $b['vigente']) <=> ($a['alcanca'] && $a['vigente']));
+        foreach ($cadimR as $s) {
+            $vig = $s['alcanca'] && $s['vigente'];
+            $marcar($s['raiz'], $vig ? 'sancao_vigente' : 'sancao_anterior', $s['tipo'] . ($s['inicio'] ? ' em ' . self::dataBr($s['inicio']) : '') . ' (ALERJ, CADIM)', self::datasSancao($s['inicio'], $s['fim'], $vig));
         }
         $naturezas = [];
         foreach (Banco::todos('SELECT raiz, abertura, situacao, data_situacao, razao_social, natureza FROM empresa_receita') as $r) {
@@ -3557,6 +3662,7 @@ final class Empresas
                 unset($e['fatores']['recem_aberta'], $e['fatores']['sucessao'], $e['fatores']['sucede_sancionada']);
             }
             [$e['descartados'], $e['em_duvida'], $e['conferidos']] = self::descartar($e['fatores'], $rev['empresa'][$raiz] ?? []);
+            if (!$e['conferidos']) { unset($e['conferidos']); }
             if (!$e['fatores'] && !$e['descartados']) { continue; }
             if (self::$corte !== null) { $e['brutos'] = $e['fatores']; }   // antes de agrupar: o teste retroativo refaz o score sem uma família de fatores
             $e['fatores'] = self::fatoresQueContam($e['fatores']);
@@ -3580,7 +3686,7 @@ final class Empresas
      * priorizar a verificação, nunca prova. Grupos (em GRUPOS_CONTRATO): só o mais grave de cada um conta.
      */
     public const PESOS_CONTRATO = [
-        'sancionada_na_assinatura' => [50, 'Empresa com sanção que impede contratar com o Estado na data da assinatura', 'Portal de Compras (SIGA), CGU (CEIS e CNEP) e Diário'],
+        'sancionada_na_assinatura' => [50, 'Empresa com sanção que impede contratar com o Estado na data da assinatura', 'Portal de Compras (SIGA), CGU (CEIS e CNEP), ALERJ (CADIM) e Diário'],
         // Decisões 8 e 9 do usuário (08/12/2026): o risco da empresa herdado contava duas vezes o mesmo fato; rescisão tem explicação legítima frequente. Contexto, peso 0.
         'empresa_alto'      => [0, 'Contexto, não soma pontos: empresa contratada com risco alto no score por empresa', 'Score por empresa'],
         'empresa_medio'     => [0, 'Contexto, não soma pontos: empresa contratada com risco médio no score por empresa', 'Score por empresa'],
@@ -3726,10 +3832,11 @@ final class Empresas
     /** O score de contratos em cache: refeito quando muda a versão do score por empresa ou os pesos de contrato. */
     public static function riscosContratosEmCache(bool $forcar = false): array
     {
-        return Interno::emCache('riscos-contratos-' . substr(sha1(self::versaoRiscos() . '|' . json_encode(self::PESOS_CONTRATO)
+        $nome = 'riscos-contratos-' . substr(sha1(self::versaoRiscos() . '|' . json_encode(self::PESOS_CONTRATO)
             // O PNCP é carregado no mesmo dia do SIGA, então a data da extração não muda: vale a contagem e a última coleta.
-            . '|' . Banco::valor("SELECT CONCAT(COUNT(*), '-', COALESCE(MAX(coletado), '')) FROM pncp_compra")), 0, 12),
-            static fn () => self::riscosContratos(), $forcar, 'riscos-contratos');
+            . '|' . Banco::valor("SELECT CONCAT(COUNT(*), '-', COALESCE(MAX(coletado), '')) FROM pncp_compra")), 0, 12);
+        if (self::$corte !== null) { return Interno::emCache($nome, static fn () => self::riscosContratos(), $forcar, 'riscos-contratos'); }   // corte: sem memo
+        return self::emCacheMemo('riscos-contratos', $nome, static fn () => self::riscosContratos(), $forcar);
     }
 
     /**
@@ -3969,6 +4076,12 @@ final class Empresas
                 $sancoes['r' . $s['raiz']][] = ['tipo' => $tipo, 'fonte' => 'Estado (SIGA)', 'orgao' => (string)$s['orgao'], 'inicio' => $s['inicio'], 'fim' => $s['fim']];
             }
         }
+        foreach (self::cadimRegistros() as $s) {
+            // Só inidoneidade e proibição alcançam o Estado; sem data final, só a vigente (mesma regra do SIGA).
+            if ($s['alcanca'] && ($s['fim'] || $s['vigente'])) {
+                $sancoes['r' . $s['raiz']][] = ['tipo' => $s['tipo'], 'fonte' => 'ALERJ (CADIM)', 'orgao' => 'ALERJ', 'inicio' => $s['inicio'], 'fim' => $s['fim']];
+            }
+        }
         foreach (Banco::todos("SELECT * FROM sancao_federal WHERE tipo_pessoa = 'J'") as $s) {
             $r = 'r' . substr((string)$s['cnpj'], 0, 8);
             if (!self::alcancaEstado($s)) { continue; }
@@ -4116,6 +4229,7 @@ final class Empresas
                     'instrumentos' => count($h), 'siga' => $sg['codigo'] ?? null, 'valor' => $sg ? (float)$sg['valor_total'] : null,
                     'fatores' => $fatores, 'descartados' => $descartados, 'em_duvida' => $duvidas, 'conferidos' => $conferidos, 'pontos' => $pontos, 'nivel' => $nivel,
                     'perguntas' => self::letrasPerguntas($fatores, 'contrato')];
+                if ($conferidos) { $item['conferidos'] = $conferidos; }
                 if ($sancaoAssinatura !== null) { $item['sancao_assinatura'] = $sancaoAssinatura; }
                 if ($semFila) { $contexto[$chaveQ] = $item; } else { $itens[] = $item; }
             }
@@ -4130,7 +4244,7 @@ final class Empresas
         $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
         try {
             $q = $pdo->query('SELECT codigo, processo_digitos AS p, LEFT(cnpj, 8) AS raiz, data_contratacao AS d FROM siga_contrato WHERE ' . self::sigaValido()
-                . " AND processo_digitos IS NOT NULL AND processo_digitos <> '' AND cnpj REGEXP '^[0-9]{14}\$'");
+                . " AND processo_digitos IS NOT NULL AND processo_digitos <> '' AND cnpj REGEXP '^[A-Za-z0-9]{12}[0-9]{2}\$'");
             foreach ($q as $r) {
                 $k = $r['p'] . '|' . $r['raiz'];
                 if (isset($chavesDiario[$k]) || isset($qualifica[$k])) { continue; }
@@ -4229,6 +4343,7 @@ final class Empresas
                 'instrumentos' => 0, 'siga' => (string)$s['codigo'], 'valor' => (float)$s['valor_total'],
                 'fatores' => $fatores, 'descartados' => $descartados, 'em_duvida' => $duvidas, 'conferidos' => $conferidos, 'pontos' => $pontos, 'nivel' => $nivel,
                 'perguntas' => self::letrasPerguntas($fatores, 'contrato'), 'origem' => 'siga'];
+            if ($conferidos) { $item['conferidos'] = $conferidos; }
             if ($sancaoAssinatura !== null) { $item['sancao_assinatura'] = $sancaoAssinatura; }
             if ($semFila) { $contexto[$chave] = $item; } else { $itens[] = $item; }
             unset($soSiga[$k]);
@@ -4369,6 +4484,33 @@ final class Empresas
         return (string)stream_get_contents($h);
     }
 
+    /** Sanção do CADIM que alcança o Estado: inidoneidade e proibição de contratar. Suspensão, advertência e multa valem para o órgão que puniu (decisão de 18/12/2026). */
+    public static function cadimAlcanca(string $tipo): bool
+    {
+        return preg_match('/inidon|proibi/i', $tipo) === 1;
+    }
+
+    /**
+     * Registros do CADIM da ALERJ (alerj_sancao, só pessoa jurídica) com `raiz`, `alcanca` (inidoneidade ou proibição) e `vigente` em T (corte) ou hoje.
+     * No corte, só o que começou até T. Sem a tabela (migração 077), vazio.
+     */
+    private static function cadimRegistros(?string $raiz = null): array
+    {
+        $em = self::$corte ?? date('Y-m-d');
+        try {
+            $linhas = Banco::todos('SELECT LEFT(cnpj, 8) AS raiz, tipo, situacao, processo, inicio, fim FROM alerj_sancao WHERE ' . self::ate('inicio')
+                . ($raiz !== null ? ' AND cnpj LIKE :r' : '') . ' ORDER BY inicio DESC, id_alerj DESC', $raiz !== null ? ['r' => $raiz . '%'] : []);
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '42S02') { throw $e; }
+            return [];
+        }
+        foreach ($linhas as &$l) {
+            $l['alcanca'] = self::cadimAlcanca((string)$l['tipo']);
+            $l['vigente'] = $l['fim'] ? substr((string)$l['fim'], 0, 10) >= $em : strcasecmp(trim((string)$l['situacao']), 'Vigente') === 0;
+        }
+        return $linhas;
+    }
+
     /**
      * Sanções da raiz do CNPJ, as mais recentes primeiro: do Estado (Portal de Compras/SIGA) e federais da CGU (CEIS e
      * CNEP, migração 041; só pessoa jurídica aqui). Mesmo formato para as duas fontes; dado público.
@@ -4378,13 +4520,16 @@ final class Empresas
         $estado = array_map(static fn($s) => $s + ['fonte' => 'Estado (SIGA)', 'tipo' => self::tipoSancao((string)$s['enquadramento']), 'vigente' => self::sancaoVigente($s)],
             Banco::todos('SELECT * FROM siga_sancao WHERE cnpj LIKE :r', ['r' => $raiz . '%']));
         $federal = array_map(static fn($s) => self::sancaoFederal($s), Banco::todos("SELECT * FROM sancao_federal WHERE tipo_pessoa = 'J' AND cnpj LIKE :r", ['r' => $raiz . '%']));
-        $todas = array_merge($estado, $federal);
+        $cadim = array_map(static fn($s) => ['fonte' => 'ALERJ (CADIM)', 'tipo' => $s['tipo'], 'orgao' => 'ALERJ', 'efetivacao' => $s['inicio'], 'inicio' => $s['inicio'], 'fim' => $s['fim'],
+            'processo' => $s['processo'], 'status' => $s['situacao'], 'vigente' => $s['alcanca'] && $s['vigente'],
+            'motivo' => $s['alcanca'] ? 'Alcança o Estado (inidoneidade ou proibição de contratar)' : 'Vale para o órgão que puniu; não impede contrato com o Executivo'], self::cadimRegistros($raiz));
+        $todas = array_merge($estado, $federal, $cadim);
         usort($todas, static fn($x, $y) => (string)($y['efetivacao'] ?? $y['inicio']) <=> (string)($x['efetivacao'] ?? $x['inicio']));
         return $todas;
     }
 
     /**
-     * Votos e acórdãos do TCE-RJ que citam o CNPJ da raiz (migração 055, tools/doerj_tcerj.py), do mais recente ao mais antigo, e a
+     * Votos e acórdãos do TCE-RJ que citam o CNPJ da raiz (migração 061, tools/doerj_tcerj.py), do mais recente ao mais antigo, e a
      * última consulta da raiz. Contexto para verificação, FORA DO SCORE. Sem a migração (tabela inexistente) volta vazio, sem quebrar.
      * @return array{consulta:?array,votos:list<array>}
      */
@@ -4421,7 +4566,7 @@ final class Empresas
     /**
      * Cobertura da coleta do TCE-RJ (RF-TCE-4), leitura pura. Raízes elegíveis: as mesmas de `raizes()` em tools/doerj_tcerj.py (contratacao_empresa
      * e siga_contrato, CNPJ de 14 caracteres, por LEFT(cnpj, 8)); as que não têm 8 dígitos (CNPJ alfanumérico) ficam fora da fila e só são contadas.
-     * Sem a migração 055 (tabela inexistente) volta null; sem a 056, volta o núcleo com migracao_056 = false.
+     * Sem a migração 061 (tabela inexistente) volta null; sem a 062, volta o núcleo com migracao_056 = false.
      * @return array<string,mixed>|null
      */
     public static function coberturaTcerj(): ?array
@@ -4444,7 +4589,7 @@ final class Empresas
             if ($e->getCode() !== '42S02') { throw $e; }
             return null;
         }
-        try {   // colunas da migração 056: sem elas a página mostra o núcleo e avisa
+        try {   // colunas da migração 062: sem elas a página mostra o núcleo e avisa
             $num = "r.raiz REGEXP '^[0-9]{8}$'";
             $idades = array_map('intval', array_column(Banco::todos("SELECT DATEDIFF(CURDATE(), DATE(c.ultima_ok_em)) AS d FROM $elegiveis r JOIN tcerj_consulta c ON c.raiz = r.raiz"
                 . " WHERE $num AND c.ultima_ok_em IS NOT NULL ORDER BY d"), 'd'));
@@ -4457,7 +4602,7 @@ final class Empresas
                 'idade_p95' => $n ? $idades[(int) ceil(0.95 * $n) - 1] : null,   // nearest-rank
                 'erro_com_valida' => (int) $x['erro_com_valida'], 'quedas' => (int) $x['quedas'], 'descartados_formato' => (int) $x['d_formato'], 'descartados_sem_cnpj' => (int) $x['d_sem_cnpj']];
         } catch (PDOException $e) {
-            if ($e->getCode() !== '42S22') { throw $e; }   // só "coluna desconhecida": a migração 056 não foi aplicada
+            if ($e->getCode() !== '42S22') { throw $e; }   // só "coluna desconhecida": a migração 062 não foi aplicada
             return $c + ['migracao_056' => false];
         }
     }
@@ -4725,6 +4870,7 @@ final class Empresas
         foreach (Banco::todos("SELECT cnpj, fim, categoria FROM sancao_federal WHERE tipo_pessoa = 'J'") as $s) {
             if (self::sancaoFederalVigente($s)) { $r[substr($s['cnpj'], 0, 8)] = true; }
         }
+        foreach (self::cadimRegistros() as $s) { if ($s['alcanca'] && $s['vigente']) { $r[$s['raiz']] = true; } }
         return $r;
     }
 

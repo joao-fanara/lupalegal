@@ -247,9 +247,15 @@ def carregar(conexao, zips: dict[str, Path]) -> dict:
                 for i in range(0, len(linhas), 2000):
                     cur.executemany('INSERT INTO siga_contrato VALUES (' + ','.join(['%s'] * 19) + ')', linhas[i:i + 2000])
                 extracao = data((lidos['CONTRATOS'][0].get('data_extracao') or '').strip()) or date.today().isoformat()
+                cur.execute("SELECT data_extracao FROM siga_extracao WHERE arquivo = 'CONTRATOS'")
+                anterior = cur.fetchone()
                 cur.execute('REPLACE INTO siga_extracao VALUES (%s,%s,%s,%s)', ('CONTRATOS', extracao, len(linhas), hoje))
                 totais['contratos'] = len(linhas)
-                totais['boletim'] = registrar_visto(cur, [int(l[0]) for l in linhas], date.today().isoformat())
+                if anterior is not None and extracao <= anterior[0].isoformat():
+                    # O zip do SIGA às vezes não é atualizado no dia: arquivo parado não é "dia sem contrato novo" (boletim 18/12/2026).
+                    totais['boletim'] = {'sem_extracao_nova': extracao}
+                else:
+                    totais['boletim'] = registrar_visto(cur, [int(l[0]) for l in linhas], date.today().isoformat())
             if 'SANCOES' in lidos:
                 linhas = sancoes(lidos['SANCOES'])
                 cur.execute('DELETE FROM siga_sancao')

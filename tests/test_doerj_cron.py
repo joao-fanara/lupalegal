@@ -88,14 +88,11 @@ class PipelineTest(TestCase):
     def test_ordena_etapas_e_faz_backup_antes_da_carga(self):
         chamadas = []
         comandos = {}
-        responsabilizacao = []
 
         def executar(comando, **_):
             nome = Path(comando[1]).name
             chamadas.append(nome)
             comandos[nome] = [str(x) for x in comando[2:]]
-            if nome == "doerj_responsabilizacao.py":
-                responsabilizacao.append(comandos[nome])
             if nome == "doerj_download.py":
                 pdf = (
                     contexto.dados
@@ -139,12 +136,12 @@ class PipelineTest(TestCase):
                 "doerj_siga.py",
                 "doerj_siga_itens.py",
                 "doerj_siga_licitacoes.py",
-                "doerj_siga_lances.py",
                 "doerj_confirmar_cnpj.py",
                 "doerj_cgu.py",
                 "doerj_alerj_emendas.py",
                 "doerj_alerj_cadim.py",
-                "doerj_responsabilizacao.py",
+                "doerj_alerj_contratos.py",
+                "doerj_alerj_licitacoes.py",
                 "doerj_tcerj.py",
                 "doerj_tcerj_dispositivo.py",
                 "doerj_pncp.py",
@@ -187,13 +184,14 @@ class PipelineTest(TestCase):
         # Licitações e participantes do SIGA: carga em fatias, que só roda se a última tem 6 dias ou mais.
         self.assertEqual(comandos["doerj_siga_itens.py"], ["--carregar", "--zip", str(contexto.trabalho / "siga" / "CONTRATOS.zip")])
         self.assertEqual(comandos["doerj_siga_licitacoes.py"], ["--carregar", "--trabalho", str(contexto.trabalho / "siga-licitacoes")])
-        # Lances do SIGA: 600 licitações por dia, depois da lista de licitações.
-        self.assertEqual(comandos["doerj_siga_lances.py"], ["--coletar", "--limite", "600"])
+        # A produção retirou estes dois passos; a reconciliação não os reintroduz.
+        self.assertNotIn("doerj_siga_lances.py", chamadas)
+        self.assertNotIn("doerj_responsabilizacao.py", chamadas)
         self.assertEqual(comandos["doerj_cgu.py"], ["--carregar", "--trabalho", str(contexto.trabalho / "cgu")])
         self.assertEqual(comandos["doerj_alerj_emendas.py"], ["--carregar"])
         self.assertEqual(comandos["doerj_alerj_cadim.py"], ["--carregar"])
-        # Responsabilização de empresas: só os atos do Diário (o CGU-PJ foi descartado em 09/12/2026).
-        self.assertEqual(responsabilizacao, [["--doerj"]])
+        self.assertEqual(comandos["doerj_alerj_contratos.py"], ["--carregar"])
+        self.assertEqual(comandos["doerj_alerj_licitacoes.py"], ["--carregar"])
         # TCE-RJ: lote de 600 raízes e no máximo 25 minutos por rodada, para caber no tempo do cron.
         self.assertEqual(comandos["doerj_tcerj.py"], ["--carregar", "--lote", "600", "--minutos", "25"])
         # Leitura do dispositivo: teto de 50 chamadas ao modelo por execução; chave em arquivo fora do git, na pasta de trabalho.

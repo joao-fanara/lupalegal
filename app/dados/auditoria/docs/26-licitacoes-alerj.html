@@ -1,0 +1,20 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>tools/doerj_alerj_licitacoes.py</code> (coleta), <code>AlerjLicitacoes::lista</code> (<code>app/AlerjLicitacoes.php</code>). Tela: <code>/painel/alerj-licitacoes?f=abertas|ativas|suspensas|todas</code>.
+<strong>Lista de acompanhamento</strong>: a página da ALERJ não traz vencedor nem CNPJ, então não há ligação com as empresas, a ficha, o score nem os padrões [<a class="regra-id" href="/painel/auditoria?doc=catalogo#ALI-13">ALI-13</a>]. O nome da modalidade (a letra que a ALERJ mostra) é inferido do prefixo dos documentos [<a class="regra-id" href="/painel/auditoria?doc=catalogo#ALI-12">ALI-12</a>].</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/26-licitacoes-alerj-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/26-licitacoes-alerj-1.svg" alt="Fluxograma 1 de 26 · Licitações da ALERJ" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/26-licitacoes-alerj-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    P([&quot;Um pedido por letra: ?modalidade=C, E, L, O, P, R, T&quot;]) --&gt; E1{&quot;Erro do SCL, seção ou filtro ausente?&lt;br/&gt;[ALI-01, ALI-02, ALI-03]&quot;}
+    E1 -- sim --&gt; R[&quot;Recusa a carga inteira; a tabela fica como estava&quot;]
+    E1 -- não --&gt; C1{&quot;Cartão com id, letra e situação, título e data legíveis?&lt;br/&gt;[ALI-04]&quot;}
+    C1 -- não --&gt; R
+    C1 -- sim --&gt; L1{&quot;Letra do cartão = letra do filtro? [ALI-05]&quot;}
+    L1 -- não --&gt; R
+    L1 -- sim --&gt; U[&quot;O mesmo id em duas letras conta uma vez [ALI-08]&quot;]
+    U --&gt; M{&quot;Distintas ≥ 50 [ALI-06] e ≥ 80% da carga anterior? [ALI-07]&quot;}
+    M -- não --&gt; R
+    M -- sim --&gt; G[&quot;Grava ou atualiza por id_scl; visto_primeiro só na inserção [ALI-09]&quot;]
+    G --&gt; F{&quot;filtro ?f=&quot;}
+    F -- abertas --&gt; A[&quot;Ativa com sessão de hoje em diante, a mais próxima primeiro [ALI-10]&quot;]
+    F -- ativas --&gt; A2[&quot;Ativa&quot;]
+    F -- suspensas --&gt; A3[&quot;Suspensa ou Cancelada [ALI-11]&quot;]
+    F -- todas --&gt; A4[&quot;todas&quot;]</code></pre></details></figure>
+<p>A página só deixa ler as 20 primeiras de cada modalidade (a paginação do site responde com erro): a licitação que sai da página fica no banco com o <code>visto_ultimo</code> antigo e a tela a marca "não aparece mais na página", sem afirmar encerramento [<a class="regra-id" href="/painel/auditoria?doc=catalogo#ALI-09">ALI-09</a>]. O resumo (total, abertas, valor estimado das abertas, por modalidade, data da carga) é calculado antes do filtro. Sem a tabela (migração 079), a tela diz que a base não foi carregada, sem quebrar [<a class="regra-id" href="/painel/auditoria?doc=catalogo#ALI-13">ALI-13</a>].</p>

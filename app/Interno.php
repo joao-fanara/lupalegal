@@ -33,6 +33,29 @@ final class Interno
         return $c;
     }
 
+    /** Leituras de arquivo de cache feitas neste processo (a prova confere que o memo de Empresas não relê o arquivo). */
+    public static int $leituras = 0;
+
+    /** Só para a prova: deixa o processo CLI receber o cache velho durante o marcador, como um pedido web. */
+    public static bool $velhoNoCli = false;
+
+    /** O cache de um arquivo, ou null se não existe ou não decodifica. */
+    /** O valor já em cache, ou null: nunca calcula nem grava (para quem só quer aproveitar o que a área interna já calculou). */
+    public static function doCache(string $nome): mixed
+    {
+        $pasta = is_dir(dirname(RAIZ) . '/doerj-var') ? dirname(RAIZ) . '/doerj-var/cache' : sys_get_temp_dir() . '/doerj-cache';
+        $lido = self::lerCache($pasta . '/interno-' . preg_replace('/[^a-z0-9-]/', '', $nome) . '-' . sha1((string) Acervo::ultimaEdicao()) . '.json');
+        return $lido['v'] ?? null;
+    }
+
+    private static function lerCache(string $arquivo): ?array
+    {
+        if (!is_file($arquivo)) { return null; }
+        self::$leituras++;
+        $lido = json_decode((string) file_get_contents($arquivo), true);
+        return is_array($lido) ? $lido : null;
+    }
+
     /**
      * Cache da área interna, válido até entrar edição nova no acervo (a chave leva a última edição carregada).
      * As buscas de texto do 100 Dias e do Regimento varriam as 880 mil matérias a cada visita: 34 s e 67 s em
@@ -40,27 +63,53 @@ final class Interno
      * Fica em doerj-var/cache, pasta 0700 fora da web; só números e listas de matérias públicas, nada pessoal.
      * $familia: o começo de nome comum às versões do mesmo cálculo (ex.: 'prazos-todas' para 'prazos-todas-20261207-ab12'),
      * para a gravação apagar as versões antigas; sem ela, só sai o arquivo de nome igual de outra edição (auditoria de 07/12/2026).
+     *
+     * Janela fria depois da carga (18/12/2026): a carga das 09:15 muda a chave de todos os caches e o aquecimento só termina ~10:05; nesse
+     * intervalo cada visitante recalculava na hora. Enquanto o cron mantém o marcador `<pasta>/aquecendo` (com menos de 3 h), um cache
+     * que ainda não existe devolve o valor da versão mais recente da família (sem calcular nem gravar). $aceitaVelho = false recusa isso
+     * (Prazos: o prazo do dia não pode vir de ontem). Quem vai calcular pega a trava `<arquivo>.lock`, e confere de novo se outro pedido
+     * calculou enquanto esperava.
      */
-    public static function emCache(string $nome, callable $calcular, bool $forcar = false, string $familia = ''): mixed
+    public static function emCache(string $nome, callable $calcular, bool $forcar = false, string $familia = '', bool $aceitaVelho = true): mixed
     {
         $pasta = is_dir(dirname(RAIZ) . '/doerj-var') ? dirname(RAIZ) . '/doerj-var/cache' : sys_get_temp_dir() . '/doerj-cache';
         $arquivo = $pasta . '/interno-' . preg_replace('/[^a-z0-9-]/', '', $nome) . '-' . sha1((string) Acervo::ultimaEdicao()) . '.json';
-        if (!$forcar && is_file($arquivo)) {
-            $lido = json_decode((string) file_get_contents($arquivo), true);
-            if (is_array($lido)) {
+        $prefixo = preg_replace('/[^a-z0-9-]/', '', $familia !== '' ? $familia : $nome);
+        // Depois do prefixo, só segmentos de dígitos hexadecimais (versão, data, edição): 'riscos' não apaga 'riscos-contratos'.
+        $daFamilia = static fn (string $f): bool => (bool) preg_match('/^interno-' . preg_quote($prefixo, '/') . '(-[0-9a-f]+)+\.json$/', basename($f));
+        if (!$forcar && ($lido = self::lerCache($arquivo)) !== null) {
+            return $lido['v'];
+        }
+        $marcador = $pasta . '/aquecendo';
+        // Só pedido web recebe o cache velho: o cron e o aquecimento (CLI) calculam sempre, para nenhum cache novo ser montado sobre um velho.
+        if (!$forcar && $aceitaVelho && (PHP_SAPI !== 'cli' || self::$velhoNoCli) && is_file($marcador) && time() - (int) @filemtime($marcador) < 10800) {
+            $velho = null;
+            $mais = -1;
+            foreach (glob($pasta . '/interno-' . $prefixo . '-*.json') ?: [] as $f) {
+                if ($daFamilia($f) && ($t = (int) @filemtime($f)) > $mais) { $mais = $t; $velho = $f; }
+            }
+            if ($velho !== null && ($lido = self::lerCache($velho)) !== null) {
                 return $lido['v'];
             }
         }
-        $valor = $calcular();
-        if (is_dir($pasta) || @mkdir($pasta, 0700, true)) {
-            $prefixo = preg_replace('/[^a-z0-9-]/', '', $familia !== '' ? $familia : $nome);
-            // Depois do prefixo, só segmentos de dígitos hexadecimais (versão, data, edição): 'riscos' não apaga 'riscos-contratos'.
-            foreach (glob($pasta . '/interno-' . $prefixo . '-*.json') ?: [] as $velho) {
-                if ($velho !== $arquivo && preg_match('/^interno-' . preg_quote($prefixo, '/') . '(-[0-9a-f]+)+\.json$/', basename($velho))) { @unlink($velho); }
+        $dirOk = is_dir($pasta) || @mkdir($pasta, 0700, true);
+        $trava = $dirOk ? @fopen($arquivo . '.lock', 'c') : false;
+        if ($trava && !flock($trava, LOCK_EX)) { fclose($trava); $trava = false; }
+        try {
+            if ($trava && !$forcar && ($lido = self::lerCache($arquivo)) !== null) {
+                return $lido['v'];   // outro pedido calculou enquanto esperávamos a trava
             }
-            @file_put_contents($arquivo, json_encode(['v' => $valor]), LOCK_EX);
+            $valor = $calcular();
+            if ($dirOk) {
+                foreach (glob($pasta . '/interno-' . $prefixo . '-*.json') ?: [] as $velho) {
+                    if ($velho !== $arquivo && $daFamilia($velho)) { @unlink($velho); }
+                }
+                @file_put_contents($arquivo, json_encode(['v' => $valor]), LOCK_EX);
+            }
+            return $valor;
+        } finally {
+            if ($trava) { flock($trava, LOCK_UN); fclose($trava); @unlink($arquivo . '.lock'); }
         }
-        return $valor;
     }
 
     /** As contagens de um painel (100 Dias ou Regimento), do cache. */

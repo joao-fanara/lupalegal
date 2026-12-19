@@ -1,6 +1,6 @@
 ---
 name: LupaLegal.rio e Portal de Normas do DOERJ
-description: Sala de triagem de indícios e leitura do Diário Oficial do RJ
+description: Mesa de verificação documental e leitura do Diário Oficial do RJ
 colors:
   portal-noite: "#192844"
   portal-noite-fim: "#472774"
@@ -145,11 +145,11 @@ components:
 
 ## Overview
 
-**Creative North Star: "Sala de triagem"**
+**Creative North Star: "Mesa de verificação documental"**
 
-Dois produtos, uma sala. O Portal de Normas (doerj.rio) é a porta da frente: claro, institucional, com as cores lidas do tema do portal rj.gov.br, feito para ler e buscar atos do Diário Oficial. O painel LupaLegal.rio é a sala de trabalho atrás dela: vidro escuro, filas, fichas e mapa, onde o servidor de controle separa o que merece apuração do que não se sustenta. Os dois dividem a mesma fonte (Nunito Sans, servida do próprio site), a mesma base Astryx de espaçamento, raios e foco, e a mesma regra de leitura sem JavaScript.
+Dois produtos, uma mesa de trabalho. O Portal de Normas (doerj.rio) é a porta da frente: claro, institucional, com as cores lidas do tema do portal rj.gov.br, feito para ler e buscar atos do Diário Oficial. O painel LupaLegal.rio é a mesa documental atrás dela: vidro escuro, busca, tarefas, fichas e relações, onde o servidor reúne as peças de uma demanda, abre as fontes e constrói a própria verificação. A metáfora não é uma sala de suspeitos nem uma fila de acusações. Os dois dividem a mesma fonte (Nunito Sans, servida do próprio site), a mesma base Astryx de espaçamento, raios e foco, e a mesma regra de leitura sem JavaScript.
 
-A densidade é de ferramenta, não de vitrine. Cada tela serve a uma tarefa de conferência: o dado, a fonte, a data, o fundamento e o que aquilo não prova. Cor serve para estado e severidade, nunca para decoração.
+A densidade é de ferramenta, não de vitrine. Cada tela serve a uma tarefa de conferência: o dado, a fonte, a data, o fundamento e o que aquilo não prova. A abertura tem uma ação principal e no máximo quatro percursos; recursos analíticos continuam disponíveis sem competir com a pesquisa. Cor serve para estado e severidade, nunca para decoração ou conclusão.
 
 **Key Characteristics:**
 - Dois mundos irmãos: portal claro (`base.css`) e painel escuro com tema claro opcional (`painel.css`, `html[data-tema="claro"]`).
@@ -210,12 +210,15 @@ O portal é azul-marinho institucional sobre fundo frio; o painel é petróleo e
 
 ## Layout
 
-Coluna de leitura com menu lateral no portal; no painel, cabeçalho em três faixas (marca e acesso, aviso permanente, navegação) e grade de painéis de 1, 2 e 3 colunas em 760px e 1200px. Abaixo de 1480px a navegação do painel vira um botão "Menu" feito com `details`/`summary`, sem JavaScript. Grades usam `minmax(min(100%, 15rem), 1fr)` para nunca estourar no telefone. Respiro padrão de 1.25rem; espaçamento novo usa `--spacing-*`.
+Coluna de leitura com menu lateral no portal; no painel, cabeçalho em três faixas (marca e acesso, aviso permanente, navegação) e grade de painéis de 1, 2 e 3 colunas em 760px e 1200px. Abaixo de 1480px a navegação do painel vira um botão "Menu" feito com `details`/`summary`, sem JavaScript. A Visão geral abre pela busca e por quatro tarefas; o percurso é uma região contígua, sem cartão dentro de cartão, e não há bloco final repetindo destinos. Na prévia pública, os quatro grupos dos 21 destinos usam `details`/`summary`, com o primeiro aberto. Grades usam `minmax(min(100%, 15rem), 1fr)` para nunca estourar no telefone. Respiro padrão de 1.25rem; espaçamento novo usa `--spacing-*`. Títulos de ferramenta têm escala estável, sem a grande variação tipográfica de uma página promocional.
 
 ### Named Rules
 **The Breathing Room Rule.** Nenhuma massa de conteúdo sem limite visível. Blocos diferentes ficam separados por pelo menos `--spacing-6` (1.5rem) ou por título e filete; itens de uma mesma lista, por pelo menos `--spacing-3` (.75rem). Texto corrido não passa de 75ch, com entrelinha de 1.55 ou mais.
 **The Measure Rule.** Toda linha de texto, inclusive item de lista, linha de metadados e sequência de fatores, fica entre 45 e 75 caracteres (de 8 a 12 palavras). Lista não é exceção: sequência de itens emendados por " · " vira lista com um item por linha. O olho que volta ao início da linha seguinte não pode se perder.
 **The One Subject Rule.** Um assunto por bloco. Se um painel precisa de dois títulos internos, ele vira dois painéis ou ganha `details`/`summary`.
+**The Task Before Module Rule.** A primeira hierarquia é a pergunta e a tarefa do servidor, não o inventário técnico. Uma abertura de ferramenta tem uma ação principal e até quatro atalhos explicados.
+**The Progressive Disclosure Rule.** Complexidade secundária pode ser recolhida com `details`/`summary`, desde que o conteúdo permaneça no HTML, o teclado opere e o estado atual continue identificável. Nada depende de JavaScript para aparecer.
+**The Flat Region Rule.** Um cartão não contém outro cartão para simular hierarquia. Regiões internas usam proximidade, espaço e filete; cartão só marca um limite semântico real.
 
 ## Elevation & Depth
 

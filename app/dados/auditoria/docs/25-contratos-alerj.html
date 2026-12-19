@@ -1,0 +1,23 @@
+<!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
+<p>Código: <code>tools/doerj_alerj_contratos.py</code> (coleta), <code>AlerjContratos::lista</code> e <code>AlerjContratos::porRaiz</code> (<code>app/AlerjContratos.php</code>). Tela: <code>/painel/alerj-contratos?f=todos|executivo|sancao|vinculo|fora</code>; bloco "Contratos com a ALERJ" na etapa 03 da ficha da empresa.
+<strong>Leitura pura</strong>: não cria fator nem muda score [<a class="regra-id" href="/painel/auditoria?doc=catalogo#ACT-12">ACT-12</a>]. A ALERJ é o Poder Legislativo: contratar com ela não é indício. A página da ALERJ não traz data de início nem de fim, por isso não dá para saber se um contrato foi assinado durante uma sanção.</p>
+<figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/25-contratos-alerj-1.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/25-contratos-alerj-1.svg" alt="Fluxograma 1 de 25 · Contratos da ALERJ" loading="lazy"></a><figcaption>Fluxograma 1. <a href="/painel/auditoria/desenho/25-contratos-alerj-1.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
+    P([&quot;Páginas da ALERJ: ?contratos=1, 2, 3...&quot;]) --&gt; OK{&quot;Total declarado presente, páginas com cartão,&lt;br/&gt;soma dos cartões = total, total ≥ 20&lt;br/&gt;e ≥ 80% da carga anterior? [ACT-02, ACT-03, ACT-04]&quot;}
+    OK -- não --&gt; R[&quot;Recusa a carga inteira; a tabela fica como estava&quot;]
+    OK -- sim --&gt; D{&quot;Documento do contratado&quot;}
+    D -- &quot;14 dígitos com DV válido [ACT-01]&quot; --&gt; G[&quot;grava ou atualiza em alerj_contrato [ACT-05]&quot;]
+    D -- &quot;outro (CPF, curto, ausente) [ACT-01]&quot; --&gt; X[&quot;descarta, só conta&quot;]
+    G --&gt; RZ[&quot;Agrupa por raiz do CNPJ&quot;]
+    RZ --&gt; C[&quot;Contratos válidos do SIGA na mesma raiz [ACT-06]&quot;]
+    C --&gt; S[&quot;Sanções de qualquer fonte e vigência [ACT-07]&quot;]
+    S --&gt; V[&quot;Pares de vínculo [ACT-08]&quot;]
+    V --&gt; N[&quot;Nível no score, só se já estava em cache [ACT-09]&quot;]
+    N --&gt; ORD[&quot;Ordena pelo valor; filtro ?f= [ACT-10]&quot;]
+    ORD --&gt; FI{&quot;filtro&quot;}
+    FI -- todos --&gt; T[&quot;todas&quot;]
+    FI -- executivo --&gt; T2[&quot;com contrato no SIGA&quot;]
+    FI -- sancao --&gt; T3[&quot;com sanção&quot;]
+    FI -- vinculo --&gt; T4[&quot;com par de vínculo&quot;]
+    FI -- fora --&gt; T5[&quot;nenhum contrato visto na última carga&quot;]</code></pre></details></figure>
+<p>A página só mostra os contratos em vigor: o contrato que sai da lista fica no banco com o <code>visto_ultimo</code> antigo e a tela o chama de "fora da última carga", não de encerrado [<a class="regra-id" href="/painel/auditoria?doc=catalogo#ACT-05">ACT-05</a>]. O resumo (empresas, contratos, valor, com contrato no SIGA e valor, com sanção, com vínculo, data da carga, descartados) é calculado antes do filtro. Sem a tabela (migração 078), a tela diz que a base não foi carregada, sem quebrar.</p>
+<p>Na ficha da empresa, <code>AlerjContratos::porRaiz</code> traz os contratos da raiz, os vistos na última carga primeiro [<a class="regra-id" href="/painel/auditoria?doc=catalogo#ACT-11">ACT-11</a>]; sem contrato, o bloco não aparece. Empresa que só consta nos contratos da ALERJ também abre a ficha (não dá 404) [<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-01">FIC-01</a>].</p>

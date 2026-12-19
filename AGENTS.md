@@ -1,5 +1,59 @@
 # Instruções do projeto
 
+## Leia primeiro: mudança de abordagem do LupaLegal
+
+**Decisão vigente (transição v1.3, 18/12/2026; roadmap aprovado em
+23/10/2026).** O LupaLegal deixa de se apresentar como painel de risco e passa
+a ser **infraestrutura de pesquisa, cruzamento e verificação documental para o
+serviço público** — “Do documento à verificação”. O servidor é protagonista, o
+documento é a base e a fonte oficial fecha o percurso.
+
+Leia por inteiro, antes de planejar, implementar, escrever texto de interface
+ou avaliar o produto:
+
+- [docs/transicao-lupalegal.md](docs/transicao-lupalegal.md) — decisão de
+  produto, princípios, vocabulário, módulos (funcionamento × apresentação),
+  IA como camada de pesquisa, fases e critérios de aceite;
+- [docs/roadmap-observatorio.md](docs/roadmap-observatorio.md) — roadmap do
+  observatório de decisões públicas de CT&I, aprovado para execução incremental,
+  com fases, modelo de evidência e decisões pendentes;
+- [PRODUCT.md](PRODUCT.md) e [DESIGN.md](DESIGN.md) — direção editorial e
+  “mesa de verificação documental”.
+
+Regras que valem para toda sessão:
+
+- **Utilidade antes de suspeita; fatos antes de pontuações.** Score, grafos,
+  mapas e IA são auxiliares, nunca desfecho. Indício é para verificação, nunca
+  culpa; falsos positivos seguem a regra própria deste arquivo.
+- **Preservar antes de mudar.** Nada de apagar rota, tabela, dado, cache,
+  coleta, histórico ou módulo por decisão editorial. Funcionamento
+  (`ligado`/`desligado`) e visibilidade (`destaque`/`sob_demanda`/`oculto`) são
+  controles distintos; um módulo ligado pode ficar oculto. Não reabrir decisões
+  registradas na transição (IA em lote no SEI, Neo4j, e-mail de boletim, peso
+  por setor, entre outras).
+- **Evidência acima de afirmação.** Distinguir texto publicado, dado extraído,
+  relação inferida e conclusão revisada. Toda afirmação factual volta à fonte;
+  ausência é desconhecida, nunca regularidade, zero ou prova negativa.
+  Publicação não comprova execução, pagamento ou impacto científico; não somar
+  contrato, aditivo e crédito como despesa executada; comparar períodos só com
+  cobertura equivalente. A API, os textos e a interface não podem prometer
+  cobertura ou vigência que o dado não sustenta.
+- **IA é apoio, não autoridade nem revisão humana.** Citação verificável,
+  pseudonimização antes de envio externo, sem CPF completo, sem dossiê nominal
+  publicado sem revisão humana.
+- **O roadmap está autorizado, mas “em andamento” não é “concluído”.** Só
+  declarar frente implementada ou publicada com prova, registro em
+  `REQUIREMENTS.md`, `ARCHITECTURE.md` e `STEPS.md` e pipeline observado; não
+  publicar automaticamente nem alterar banco de produção. Sem inventário
+  oficial, mostrar presença observada, nunca completude.
+- **Casos reais não viram exemplo público.** Exemplos fictícios em docs, testes
+  e fixtures; sem CPF real, relato reservado ou estudo de caso nominal.
+- **Vocabulário:** evitar como apresentação principal “empresa suspeita”,
+  “fila de risco”, “detector de fraude”, “alerta de irregularidade” e “a IA
+  concluiu”; a tabela do §7 da transição traz os substitutos. Isso não é
+  eufemismo: onde o score continuar, sua natureza experimental e seus limites
+  devem ficar claros.
+
 ## Padrão de trabalho: UFFdevPatterns
 
 Em qualquer trabalho de software, siga a skill **UFFdevPatterns**: documentar

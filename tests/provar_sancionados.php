@@ -12,6 +12,8 @@ $cfg = ['host' => getenv('DOERJ_HOST') ?: '127.0.0.1', 'porta' => (int) (getenv(
     'nome' => '', 'usuario' => getenv('DOERJ_USER') ?: 'root', 'senha' => getenv('DOERJ_SENHA') ?: ''];
 function config_valor(string $k, mixed $padrao = null): mixed { global $cfg; return $k === 'banco' ? $cfg : $padrao; }
 require RAIZ . '/app/Banco.php';
+require RAIZ . '/app/Acervo.php';
+require RAIZ . '/app/Contratacoes.php';
 require RAIZ . '/app/Empresas.php';
 require RAIZ . '/app/Emendas.php';
 require RAIZ . '/app/Sancionados.php';
@@ -94,7 +96,7 @@ $p = Sancionados::cadimPorRaiz('90000001');
 checa('porRaiz: da mais recente à mais antiga, com vigente e alcanca', [array_column($p, 'id_alerj'), array_column($p, 'vigente'), array_column($p, 'alcanca')], [[1, 2], [true, false], [true, false]]);
 checa('porRaiz: raiz sem registro ou malformada devolve vazio', [Sancionados::cadimPorRaiz('90000009'), Sancionados::cadimPorRaiz("9000' OR 1=1")], [[], []]);
 checa('aviso: o texto da especificação com a data da carga', Sancionados::cadimAviso('2026-12-18'),
-    'Sanções do Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência da Assembleia, lido em 18/12/2026. Só pessoa jurídica: a página da ALERJ também traz pessoas físicas, que o Lupa não guarda. Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado. Fora do score.');
+    'Sanções do Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência da Assembleia, lido em 18/12/2026. Só pessoa jurídica: a página da ALERJ também traz pessoas físicas, que o Lupa não guarda. Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado. No score: inidoneidade e proibição vigentes contam como sanção vigente; as demais, como sanção anterior. Suspensão aplicada pela ALERJ não impede contrato com o Executivo.');
 
 // Emendas: o filtro e a coluna "sanção" passam a considerar o CADIM; sem a tabela da 077 a lista de emendas segue.
 $pdo->prepare('INSERT INTO alerj_emenda (identificador,ano,numero,autor,valor,orgao,objeto,beneficiario,cnpj,modalidade,categoria) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
@@ -107,4 +109,6 @@ checa('Emendas: filtro sanção traz a entidade só com sanção do CADIM, com a
 $pdo->exec('DROP TABLE alerj_sancao');
 checa('Emendas sem a tabela do CADIM: a lista segue, sem sanção', [count(Emendas::lista()['linhas']), Emendas::lista('sancao')['linhas']], [2, []]);
 checa('Sancionados::cadim sem a tabela (depois de existir) volta vazio', Sancionados::cadim()['resumo']['carregada'], false);
+checa('RF-CAD-7: sem a tabela do CADIM, sancoesDe, o selo e o score seguem sem o CADIM e sem exceção',
+    [Empresas::sancoesDe('90000001'), isset(Empresas::raizesSancionadas()['90000001']), is_array(Empresas::riscos()['itens'])], [[], false, true]);
 exit($falhas ? 1 : 0);

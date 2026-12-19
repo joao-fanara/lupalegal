@@ -77,7 +77,7 @@ $checa('autenticação: SHA-256 confere com os arquivos gerados', !array_filter(
 $h = render(['doc' => '../../config/config']);
 $checa('doc desconhecido cai na introdução', str_contains($h, '<h2>Como auditar</h2>'));
 $h = render([]);
-$checa('menu: Auditoria no grupo Ajuda, acesa nesta tela', str_contains($h, '<a href="/painel/auditoria" aria-current="page">Auditoria</a>'));
+$checa('menu: Auditoria no grupo Entender, acesa nesta tela', str_contains($h, '<a href="/painel/auditoria" aria-current="page">Auditoria</a>'));
 $checa('arquivos: catálogo, cobertura e visão interativa', str_contains($h, 'href="/painel/auditoria/regras.json"')
     && str_contains($h, 'href="/painel/auditoria/cobertura.json"') && str_contains($h, 'href="/painel/auditoria/archify/painel-visao-geral.html"'));
 foreach (glob($base . '/desenhos/*.svg') as $svg) {

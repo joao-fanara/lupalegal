@@ -34,7 +34,7 @@ $cinco = [nc(1, $A, 6000000), nc(2, $B, 1000000), nc(3, $C, 1000000), nc(4, $B, 
 $r = Boletim::avaliar($cinco, []);
 checa('concentração: 5 contratos e 60% em um fornecedor dispara', count($r['concentracao']), 1);
 checa('concentração: traz a parcela, o valor e o total do dia', [$r['concentracao'][0]['raiz'], $r['concentracao'][0]['parte'], $r['concentracao'][0]['valor'], $r['concentracao'][0]['total_dia']], ['11111111', 60.0, 6000000.0, 10000000.0]);
-checa('totais: contagem e valor novo do dia', [$r['novos'], $r['valor_novo'], $r['regras']], [5, 10000000.0, 'boletim-1']);
+checa('totais: contagem e valor novo do dia', [$r['novos'], $r['valor_novo'], $r['regras']], [5, 10000000.0, 'boletim-2']);
 checa('concentração: com 4 contratos não dispara', count(Boletim::avaliar(array_slice($cinco, 0, 4), [])['concentracao']), 0);
 $r49 = Boletim::avaliar([nc(1, $A, 4900000), nc(2, $B, 1275000), nc(3, $C, 1275000), nc(4, $B, 1275000), nc(5, $C, 1275000)], []);
 checa('concentração: 49% não dispara', count($r49['concentracao']), 0);
@@ -85,10 +85,10 @@ $adm = new PDO(sprintf('mysql:host=%s;port=%d', $cfg['host'], $cfg['porta']), $c
 $cfg['nome'] = banco_teste_criar($adm, 'doerj_boletim_teste');
 foreach (glob(RAIZ . '/backend/db/[0-9]*.sql') as $arquivo) { Banco::pdo()->exec(file_get_contents($arquivo)); }
 $pdo = Banco::pdo();
-function sc(int $codigo, string $contratacao, string $cnpj, float $valor, string $proc, string $dataCarga, ?string $primeira, ?string $reapareceu = null): void {
+function sc(int $codigo, string $contratacao, string $cnpj, float $valor, string $proc, string $dataCarga, ?string $primeira, ?string $reapareceu = null, ?string $dataContr = '2026-12-10'): void {
     global $pdo;
     $pdo->prepare('INSERT INTO siga_contrato (codigo,contratacao,processo,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,data_contratacao,valor_total) VALUES (?,?,?,?,?,?,?,?,?,?)')
-        ->execute([$codigo, $contratacao, $proc, preg_replace('/\D/', '', $proc), 'SECRETARIA A', 'FORNECEDOR ' . substr($cnpj, 0, 2), 'fornecedor', $cnpj, '2026-12-10', $valor]);
+        ->execute([$codigo, $contratacao, $proc, preg_replace('/\D/', '', $proc), 'SECRETARIA A', 'FORNECEDOR ' . substr($cnpj, 0, 2), 'fornecedor', $cnpj, $dataContr, $valor]);
     $pdo->prepare('INSERT INTO siga_contrato_visto (codigo, primeira_carga, ultima_carga, reapareceu_em) VALUES (?,?,?,?)')->execute([$codigo, $primeira, $dataCarga, $reapareceu]);
 }
 function item(string $contratacao, int $idItem, string $desc, float $qtde, float $vl, float $mediana, int $n, float $razao, float $excesso, int $suspeita): void {
@@ -118,7 +118,7 @@ checa('gerar: 5 novos (não entram o já existente, a reaparição nem o novo de
 checa('gerar: preço só com o critério do alerta existente e só dos contratos novos do dia', array_column($d['precos'], 'descricao'), ['ITEM QUE ENTRA']);
 checa('gerar: concentração de A (60%) e contratações sem item carregado na lista própria', [count($d['concentracao']), $d['sem_itens']], [1, ['K2', 'K3', 'K4', 'K5']]);
 $lido = Boletim::ler($dia);
-checa('gerar: grava um boletim por dia, com a versão das regras', [$lido['regras'], $lido['dados']['novos'], (int) Banco::valor('SELECT COUNT(*) FROM siga_boletim')], ['boletim-1', 5, 1]);
+checa('gerar: grava um boletim por dia, com a versão das regras', [$lido['regras'], $lido['dados']['novos'], (int) Banco::valor('SELECT COUNT(*) FROM siga_boletim')], ['boletim-2', 5, 1]);
 Boletim::gerar($dia);
 checa('gerar: de novo no mesmo dia substitui, não duplica', (int) Banco::valor('SELECT COUNT(*) FROM siga_boletim'), 1);
 
@@ -142,5 +142,28 @@ checa('dia com carga e sem novos grava boletim "nenhum"', [$d11['novos'], Boleti
 checa('dia padrão do script é o da última carga; dia sem carga nada grava', [Boletim::diaPadrao(), (int) Banco::valor("SELECT COUNT(*) FROM siga_boletim WHERE dia = '2026-12-12'")], ['2026-12-11', 0]);
 checa('escolha do dia: inválido, inexistente e vazio caem no mais recente; válido é respeitado', [Boletim::diaEscolhido('lixo'), Boletim::diaEscolhido('2020-01-01'), Boletim::diaEscolhido(null), Boletim::diaEscolhido($dia)], ['2026-12-11', '2026-12-11', '2026-12-11', $dia]);
 checa('histórico: do mais recente ao mais antigo, com novos e sinais', array_map(static fn ($h) => [$h['dia'], $h['novos'], $h['sinais']], Boletim::historico()), [['2026-12-11', 0, 0], [$dia, 5, 2]]);
+
+// --- entrada tardia (RF-CGE-5, boletim-2): o "novo" olha a data de contratação
+[$rec, $tar] = Boletim::separarTardios([nc(1, $A, 1, 'P1', 'S', '2026-11-20'), nc(2, $A, 1, 'P1', 'S', '2026-11-19'), nc(3, $A, 1, 'P1', 'S', ''), nc(4, $A, 1, 'P1', 'S', 'lixo'), nc(5, $A, 1, 'P1', 'S', '2026-12-25')], '2026-12-20');
+checa('tardio: limite exato de 30 dias é novo, 31 é tardio; data vazia, inválida e futura ficam em novos', [array_column($rec, 'codigo'), array_column($tar, 'codigo')], [[1, 3, 4, 5], [2]]);
+
+$dt = '2026-12-20';
+for ($i = 0; $i < 5; $i++) { sc(30 + $i, 'T' . $i, $A, 6000000, 'SEI-T' . $i . '/2013', $dt, $dt, null, '2013-05-05'); }   // 5 contratos de 2013, 3+ processos: dispararia concentração e repetição se fossem novos
+sc(40, 'T5', $B, 7, 'SEI-T5/2026', $dt, $dt, null, '2026-11-19');   // 31 dias: tardio
+sc(41, 'T6', $B, 7, 'SEI-T6/2026', $dt, $dt, null, '2026-11-20');   // 30 dias: novo
+sc(42, 'T7', $B, 7, 'SEI-T7/2026', $dt, $dt, null, null);           // sem data: novo
+item('T0', 90, 'TARDIO COM PRECO ALTO', 100, 50, 10, 8, 5, 4000000, 0);
+$g = Boletim::gerar($dt);
+checa('tardio: só contratos recentes e sem data viram novos; os antigos vão para tardios', [$g['novos'], $g['valor_novo'], $g['tardios']['total'], $g['tardios']['valor'], $g['tardios']['por_ano']], [2, 14.0, 6, 30000007.0, ['2013' => 5, '2026' => 1]]);
+checa('tardio não conta sinal: nem concentração, nem repetição, nem preço', [Boletim::contarSinais($g), $g['precos'], count($g['repeticao']['mesmo_processo'])], [0, [], 0]);
+checa('tardio: a lista vem pelo maior valor, com data e fornecedor', [$g['tardios']['lista'][0]['valor_total'], $g['tardios']['lista'][0]['data_contratacao'], count($g['tardios']['lista']), end($g['tardios']['lista'])['codigo']], [6000000.0, '2013-05-05', 6, 40]);
+checa('tardio: o boletim gravado traz as versões e a lista', [Boletim::ler($dt)['dados']['tardios']['total'], Boletim::ler($dt)['regras']], [6, 'boletim-2']);
+
+// --- dia sem extração nova: ninguém foi marcado na carga do dia; grava o aviso e não avalia regra nenhuma
+$pdo->exec("INSERT INTO siga_extracao VALUES ('CONTRATOS', '2026-12-20', 10, '2026-12-21 09:21:00')");
+checa('dia padrão: o da última carga dos contratos, mesmo sem ninguém marcado nela (zip parado)', Boletim::diaPadrao(), '2026-12-21');
+$s = Boletim::gerar('2026-12-21');
+checa('sem extração nova: grava o aviso com a data da última extração e nada avaliado', [$s['sem_extracao_nova'], $s['extracao'], $s['novos'], $s['tardios']['total'], $s['reaparicoes'], Boletim::contarSinais($s), $s['regras']], [true, '2026-12-20', 0, 0, [], 0, 'boletim-2']);
+checa('sem extração nova: o histórico marca o dia; os outros não', array_map(static fn ($h) => [$h['dia'], $h['sem_extracao_nova']], array_slice(Boletim::historico(), 0, 3)), [['2026-12-21', true], [$dt, false], ['2026-12-11', false]]);
 
 exit($falhas ? 1 : 0);

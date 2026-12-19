@@ -144,23 +144,26 @@ try {
 
     // Busca única da Visão geral (/painel/busca): decide o destino, 303, sem sessão 403, termo fora do log.
     $gBusca = $req('/painel/', null, $cookie);
-    $checa('busca: a Visão geral abre com o formulário GET para /painel/busca, com o rótulo, o campo termo e o apoio ligado por aria-describedby',
+    $checa('busca: a Visão geral abre com o formulário GET para /painel/busca, com rótulo visível, campo termo e apoio ligado por aria-describedby',
         $gBusca['status'] === 200 && preg_match('~<form class="filtros" action="/painel/busca" method="get">~', $gBusca['corpo']) === 1
-        && str_contains($gBusca['corpo'], 'Empresa, CNPJ ou número do processo citado na denúncia')
+        && str_contains($gBusca['corpo'], '<label class="busca-rotulo" for="g-termo">Empresa, CNPJ ou processo</label>')
         && str_contains($gBusca['corpo'], 'name="termo"') && str_contains($gBusca['corpo'], 'aria-describedby="g-termo-apoio"') && str_contains($gBusca['corpo'], 'id="g-termo-apoio"'));
-    $checa('mapa da abertura: atalhos municipais e alternativa por nome',
-        str_contains($gBusca['corpo'], 'id="sedes-rj-t"') && str_contains($gBusca['corpo'], 'name="municipio"')
-        && preg_match('~href="/painel/mapa\?camada=sedes&amp;municipio=([0-9]+)#municipio"~', $gBusca['corpo'], $munInicio)
-        && str_contains($gBusca['corpo'], '<option value="' . $munInicio[1] . '">'));
-    $checa('entrada por tarefa e quatro perguntas antes dos indicadores',
-        str_contains($gBusca['corpo'], 'O que você precisa verificar hoje?')
-        && str_contains($gBusca['corpo'], 'href="#g-termo">Recebi uma denúncia</a>')
-        && str_contains($gBusca['corpo'], 'href="/painel/orgaos"')
-        && str_contains($gBusca['corpo'], 'href="/painel/contratos?fator=sancionada_na_assinatura"')
-        && str_contains($gBusca['corpo'], 'href="/painel/prazos?continuado=1"')
+    $checa('entrada por tarefa e perguntas antes do panorama factual',
+        str_contains($gBusca['corpo'], 'O que você precisa pesquisar hoje?')
+        && str_contains($gBusca['corpo'], 'href="#g-termo"><strong>Partir de uma denúncia ou manifestação</strong>')
+        && str_contains($gBusca['corpo'], 'href="/painel/empresas"><strong>Pesquisar fornecedor e histórico</strong>')
+        && str_contains($gBusca['corpo'], 'href="/painel/contratos"><strong>Examinar contratos e aditivos</strong>')
+        && str_contains($gBusca['corpo'], 'href="/painel/prazos"><strong>Acompanhar prazos e publicações</strong>')
+        && str_contains($gBusca['corpo'], 'href="/painel/pncp"')
         && str_contains($gBusca['corpo'], 'href="/painel/fluxos"')
         && str_contains($gBusca['corpo'], 'href="/painel/empresas?fator=socio_mesmo_orgao"')
-        && strpos($gBusca['corpo'], 'Perguntas para investigar') < strpos($gBusca['corpo'], 'Números do painel'));
+        && strpos($gBusca['corpo'], 'Perguntas para conferir') < strpos($gBusca['corpo'], 'O acervo em números'));
+    $checa('abertura sem filas de risco, ranking ou mapa de sedes',
+        !str_contains($gBusca['corpo'], 'Empresas em evidência')
+        && !str_contains($gBusca['corpo'], 'Contratos em evidência')
+        && !str_contains($gBusca['corpo'], 'Panorama da triagem')
+        && !str_contains($gBusca['corpo'], 'id="sedes-rj-t"')
+        && !str_contains($gBusca['corpo'], 'Contratos com risco alto ou médio'));
     foreach (['empresas?q=ALFA', 'contratos?fator=sancionada_na_assinatura'] as $recorte) {
         $lista = $req('/painel/' . $recorte, null, $cookie)['corpo'];
         preg_match('~id="(item-[a-f0-9]+)"[^>]*>.*?class="fila__nome[^"]*" href="([^"]+)"~s', $lista, $alvoFila);
@@ -247,10 +250,15 @@ try {
     $htmls[] = $g['corpo'];
     $checa('visão geral: 200, com o nome, a instituição, a validade e o aviso permanente', $g['status'] === 200 && str_contains($g['corpo'], 'Acesso de Maria Teste (Tribunal de Contas Fictício)')
         && preg_match('~válido até <time[^>]*>\d{2}/\d{2}/\d{4} \d{2}:\d{2}</time>~', $g['corpo']) === 1
-        && str_contains($g['corpo'], 'Indícios para verificação, não prova de irregularidade. Dados pessoais protegidos pela LGPD: uso restrito à fiscalização.'));
-    $checa('visão geral: números, as duas filas e o mapa das sedes', str_contains($g['corpo'], 'empresas avaliadas') && str_contains($g['corpo'], 'marcações de falso positivo em vigor') && str_contains($g['corpo'], 'Contratos com risco alto ou médio') && !str_contains($g['corpo'], 'Contratos com indício')
-        && str_contains($g['corpo'], 'Empresas em evidência') && str_contains($g['corpo'], 'Contratos em evidência') && str_contains($g['corpo'], 'Onde ficam as sedes das empresas com indício?')
-        && str_contains($g['corpo'], 'href="/painel/empresas"') && str_contains($g['corpo'], 'href="/painel/contratos"') && str_contains($g['corpo'], 'ALFA'));
+        && str_contains($g['corpo'], 'Pesquisa e verificação documental. Indícios não provam irregularidade. Dados pessoais protegidos pela LGPD: uso restrito à fiscalização.'));
+    $checa('visão geral: panorama factual e percursos, sem filas, mapa, cartão aninhado ou bloco final redundante', str_contains($g['corpo'], 'Empresas avaliadas com CNPJ')
+        && str_contains($g['corpo'], 'Contratos avaliados') && str_contains($g['corpo'], 'Empresas com sanção vigente')
+        && str_contains($g['corpo'], '<section class="abertura__percurso" aria-labelledby="g-percurso">')
+        && str_contains($g['corpo'], '<ol class="percurso">') && str_contains($g['corpo'], 'Da pergunta à fonte')
+        && !str_contains($g['corpo'], 'Um acervo, diferentes trabalhos')
+        && !str_contains($g['corpo'], 'Empresas em evidência') && !str_contains($g['corpo'], 'Contratos em evidência')
+        && !str_contains($g['corpo'], 'Onde ficam as sedes das empresas com indício?')
+        && str_contains($g['corpo'], 'href="/painel/empresas"') && str_contains($g['corpo'], 'href="/painel/contratos"'));
     $checa('cabeçalhos: CSP, no-referrer, no-store e noindex', str_contains($g['cab'], "default-src 'self'") && stripos($g['cab'], 'Referrer-Policy: no-referrer') !== false
         && stripos($g['cab'], 'Cache-Control: no-store, private') !== false && stripos($g['cab'], 'X-Robots-Tag: noindex') !== false && substr_count(strtolower($g['cab']), 'referrer-policy') === 1);
     $checa('tema: só painel.css (não o base.css) e nenhum JS embutido', str_contains($g['corpo'], '/assets/css/painel.css') && !str_contains($g['corpo'], '/css/base.css') && !preg_match('~<script(?![^>]*\bsrc=)~', $g['corpo']));
@@ -507,7 +515,7 @@ try {
         && str_contains($cf['corpo'], 'Ele não acusa ninguém') && str_contains($cf['corpo'], 'valor legal'));
     $checa('como funciona: sem style, <script> inline nem onclick; link no menu com aria-current', !preg_match('/\sstyle\s*=/i', $cf['corpo']) && !preg_match('~<script(?![^>]*\ssrc=)~i', $cf['corpo'])
         && !preg_match('/\sonclick\s*=/i', $cf['corpo']) && preg_match('~<a href="/painel/como-funciona" aria-current="page">Como funciona~', $cf['corpo']) === 1
-        && str_contains($g['corpo'], 'href="/painel/como-funciona"') && str_contains($g['corpo'], 'Pontuação não é acusação'));
+        && str_contains($g['corpo'], 'href="/painel/como-funciona"') && str_contains($g['corpo'], 'não medem culpa'));
     $checa('como funciona: seção das doações eleitorais com os indícios A, B e D, fora da pontuação, e o glossário remete a ela', str_contains($cf['corpo'], 'id="cf-doa"')
         && str_contains($cf['corpo'], 'não entram na pontuação') && str_contains($cf['corpo'], 'A · Doação a eleito') && str_contains($cf['corpo'], 'B · Doação em bloco')
         && str_contains($cf['corpo'], 'D · Parlamentar sócio') && str_contains($cf['corpo'], 'href="#cf-doa"'));
@@ -547,10 +555,11 @@ try {
         && str_contains($empT['corpo'], 'href="/ato/tc-teste"') && str_contains($empT['corpo'], 'lg--tomada'));
     $pdo->exec("DELETE FROM atos WHERE id = 'tc-teste'");
     $pdo->exec("DELETE FROM ato_corpo WHERE ato_id = 'tc-teste'");
-    $checa('visão geral: proporção pt-BR e base em cada destaque',
-        preg_match_all('~<article class="painel numero.*?</article>~s', $g['corpo'], $cards) === 3
-        && count(array_filter($cards[0], static fn ($h) => preg_match('~<b>\d+,\d%</b>.*avaliad.*\([\d.]+\)~s', $h) === 1)) === 3
-        && str_contains($g['corpo'], 'listadas (com ao menos um fator)'));
+    $checa('visão geral: números no formato pt-BR e explicação da base em cada cartão factual',
+        preg_match_all('~<article class="painel numero">.*?</article>~s', $g['corpo'], $cards) === 3
+        && count(array_filter($cards[0], static fn ($h) =>
+            preg_match('~<strong>[\d.]+</strong>.*<p class="numero__base">[^<]+</p>~s', $h) === 1)) === 3
+        && str_contains($g['corpo'], 'não medem culpa'));
     $checa('pn_corte: o corte de cada nível vem de Empresas::nivelRisco', pn_corte('alto') === 'a partir de 50, com dois tipos de sinal ou violação objetiva' && pn_corte('medio') === 'de 25 a 49' && pn_corte('baixo') === 'abaixo de 25'
         && Empresas::nivelRisco(50) === 'alto' && Empresas::nivelRisco(49) === 'medio' && Empresas::nivelRisco(25) === 'medio' && Empresas::nivelRisco(24) === 'baixo');
     $checa('listas: rótulo da busca certo (empresas: nome ou CNPJ; contratos: inclui nº, processo e objeto)', str_contains($le['corpo'], '>Empresa, CNPJ ou número do processo citado na denúncia</label>')
@@ -1104,16 +1113,18 @@ try {
     $checa('mapa longe: tem linhas entre municípios e a ressalva de que é contexto', str_contains($lg['corpo'], '<line class="liga') && str_contains($lg['corpo'], 'não entra no score'));
     $inv = $req('/painel/mapa?camada=xx&municipio=999', null, $cookie);
     $checa('mapa: camada e município inválidos caem na camada padrão, sem município escolhido', $inv['status'] === 200 && str_contains($inv['corpo'], 'Onde ficam as sedes') && !str_contains($inv['corpo'], 'mun--sel'));
-    $checa('visão geral: um mapa compacto de sedes na abertura, traz os achados em texto, o link "Abrir o mapa", e o menu tem Mapa', substr_count($g['corpo'], '<svg class="mapa-svg"') === 1 && str_contains($g['corpo'], 'aria-labelledby="sedes-rj-t sedes-rj-d"') && str_contains($g['corpo'], 'Abrir o mapa')
-        && str_contains($g['corpo'], 'class="lista lista--blocos achados"') && str_contains($g['corpo'], 'href="/painel/mapa"'));
-    $checa('visão geral: 3 cartões grandes (alto, médio, contratos) e a linha secundária com 3 números', substr_count($g['corpo'], 'numero--grande') === 3 && str_contains($g['corpo'], 'numero--alto')
-        && str_contains($g['corpo'], 'numero--medio') && str_contains($g['corpo'], 'numero--contrato') && substr_count($g['corpo'], '<ul class="numeros-sec"') === 1
-        && preg_match('~<ul class="numeros-sec".*?</ul>~s', $g['corpo'], $sec) === 1 && substr_count($sec[0], '<li>') === 3 && str_contains($sec[0], 'marcações de falso positivo em vigor (contagem, não taxa de erro)'));
-    $checa('visão geral: duas colunas (principal e lateral); filas com no máximo 10, posição, etiquetas (até 3 e "+N") e sem parágrafo de fatores',
-        str_contains($g['corpo'], 'corpo__principal') && str_contains($g['corpo'], 'corpo__lateral') && str_contains($g['corpo'], 'fila--resumo') && str_contains($g['corpo'], 'class="fila__pos"')
-        && str_contains($g['corpo'], 'class="chips"') && substr_count($g['corpo'], 'fila__item') <= 20 && !str_contains($g['corpo'], 'As 20 de maior') && str_contains($g['corpo'], 'As 10 de maior'));
-    $checa('visão geral: fatores como rótulo | trilho com barra .fatia-N | número, até 8 por lista', str_contains($g['corpo'], 'class="trilho"') && preg_match('~class="barra fatia-\d+"~', $g['corpo']) === 1
-        && str_contains($g['corpo'], 'barras__n') && preg_match_all('~<ol class="barras">(.*?)</ol>~s', $g['corpo'], $bl) && max(array_map(static fn ($b) => substr_count($b, '<li>'), $bl[1])) <= 8);
+    $checa('visão geral: mapa sob demanda, sem mapa compacto na abertura, e o menu tem Mapa',
+        !str_contains($g['corpo'], '<svg class="mapa-svg"') && !str_contains($g['corpo'], 'sedes-rj-t')
+        && str_contains($g['corpo'], 'href="/painel/mapa"') && str_contains($g['corpo'], '>Mapa</a>'));
+    $checa('visão geral: 3 cartões factuais, sem classes de risco nem linha secundária de falsos positivos',
+        substr_count($g['corpo'], '<article class="painel numero">') === 3 && str_contains($g['corpo'], 'Empresas avaliadas com CNPJ')
+        && str_contains($g['corpo'], 'Contratos avaliados') && str_contains($g['corpo'], 'Empresas com sanção vigente')
+        && !str_contains($g['corpo'], 'numero--alto') && !str_contains($g['corpo'], 'numero--medio')
+        && !str_contains($g['corpo'], 'numero--contrato') && !str_contains($g['corpo'], '<ul class="numeros-sec"'));
+    $checa('visão geral: sem as duas colunas de rankings, filas-resumo ou barras de fatores na abertura',
+        !str_contains($g['corpo'], 'corpo__principal') && !str_contains($g['corpo'], 'corpo__lateral')
+        && !str_contains($g['corpo'], 'fila--resumo') && !str_contains($g['corpo'], 'class="fila__pos"')
+        && !str_contains($g['corpo'], 'class="trilho"') && !str_contains($g['corpo'], '<ol class="barras">'));
     // Peças puras: chips (3 + "+N"), tabela do mapa (12 linhas, resto em details, barra por classe) e lista sem município escolhido.
     require_once $alvo . '/app/Views/painel/_pecas.php'; require_once $alvo . '/app/Views/painel/_mapa.php';
     $pesosT = ['a' => [10, 'Sanção vigente'], 'b' => [0, 'Contexto, não soma pontos: valor alto'], 'c' => [5, 'Sócio em comum'], 'd' => [0, 'Contexto, não soma pontos: rescisão']];
@@ -1187,9 +1198,9 @@ try {
     $checa('ficha: chave desconhecida ou malformada dá 404 do painel; sem sessão, 403', $f404['status'] === 404 && str_contains($f404['corpo'], 'Página não encontrada') && $f404b['status'] === 404
         && $req('/painel/orgaos')['status'] === 403 && $req('/painel/orgao/fundacao-aurora')['status'] === 403);
     $g2 = $req('/painel/', null, $cookie);
-    $checa('visão geral: cartão Órgãos com o bloco mais recente (rotulado com os anos), a proporção e o n, link "Ver todos os órgãos", sem rótulo de pior',
-        str_contains($g2['corpo'], '>Órgãos</h2>') && str_contains($g2['corpo'], '2023–2026.') && str_contains($g2['corpo'], 'href="/painel/orgao/instituto-boreal?periodo=2023-2026"') && str_contains($g2['corpo'], '6,5% (2 de 31)')
-        && str_contains($g2['corpo'], 'href="/painel/orgaos?periodo=2023-2026">Ver todos os órgãos') && !preg_match('/\bpior/iu', $g2['corpo']));
+    $checa('visão geral: panorama factual não reintroduz cartão de Órgãos ou recorte de maior exposição',
+        !str_contains($g2['corpo'], '>Órgãos</h2>') && !str_contains($g2['corpo'], 'Ver todos os órgãos')
+        && !preg_match('~\d+,\d% \(\d+ de \d+\)~', $g2['corpo']) && str_contains($g2['corpo'], 'href="/painel/orgaos"'));
     $todos = $oa['corpo'] . $oc['corpo'] . $o20['corpo'] . $o24['corpo'] . $fa['corpo'] . $fp2['corpo'] . $fp3['corpo'] . $fs['corpo'] . $g2['corpo'];
     $checa('órgãos: nenhuma página usa as palavras proibidas ("mandato", "governador", "governo de", "risco do órgão", "órgão suspeito")', preg_match($proibidas, $todos) === 0);
     $checa('órgãos: menu com a aba Órgãos marcada na lista e na ficha', preg_match('~<a href="/painel/orgaos" aria-current="page">Órgãos~', $oa['corpo']) === 1 && preg_match('~<a href="/painel/orgaos" aria-current="page">Órgãos~', $fa['corpo']) === 1);
@@ -1467,9 +1478,9 @@ try {
     // r0 ok com 2 documentos e descartes 1/2; r1 parcial; r2 erro com consulta válida anterior; r3 ok que caiu de 3 documentos para 0 (descartes 4/0); r4 a r19 ok.
     $pdo->exec('DELETE FROM tcerj_voto'); $pdo->exec('DELETE FROM tcerj_consulta');
     $elegiveis = $pdo->query("SELECT DISTINCT r FROM (SELECT LEFT(cnpj, 8) r FROM contratacao_empresa WHERE cnpj <> '' AND CHAR_LENGTH(cnpj) = 14 UNION SELECT LEFT(cnpj, 8) FROM siga_contrato WHERE CHAR_LENGTH(cnpj) = 14) x WHERE r REGEXP '^[0-9]{8}$' ORDER BY r")->fetchAll(PDO::FETCH_COLUMN);
-    $rOk = $elegiveis[0]; $hoje = date('Y-m-d H:i:s');
+    $rOk = $elegiveis[0]; $hoje = (string) $pdo->query('SELECT NOW()')->fetchColumn();
     foreach (array_slice($elegiveis, 0, 20) as $i => $r) {
-        $st = [1 => 'parcial', 2 => 'erro'][$i] ?? 'ok'; $valida = date('Y-m-d H:i:s', strtotime('-' . ($i + 1) . ' days'));
+        $st = [1 => 'parcial', 2 => 'erro'][$i] ?? 'ok'; $valida = date('Y-m-d H:i:s', strtotime($hoje . ' -' . ($i + 1) . ' days'));
         [$antes, $docsN, $df, $dc] = [0 => [2, 2, 1, 2], 3 => [3, 0, 4, 0]][$i] ?? [0, 0, 0, 0];
         $pdo->exec("INSERT INTO tcerj_consulta (raiz, consultado_em, total, status, ultima_ok_em, documentos, documentos_antes, descartados_formato, descartados_sem_cnpj)"
             . " VALUES ('$r', '" . ($st === 'erro' ? $hoje : $valida) . "', 2, '$st', '$valida', $docsN, $antes, $df, $dc)");
@@ -1485,9 +1496,15 @@ try {
         $sCob['status'] === 200 && substr_count($sCob['corpo'], '<h1') === 1 && str_contains($sCob['corpo'], 'Leitura pura: nada aqui muda score, fila ou classificação.')
         && $celula('Elegíveis') === (string) $n && $celula('Nunca consultadas') === (string) ($n - 20) && $celula('Consulta completa (ok)') === '18'
         && $celula('Consulta parcial') === '1' && $celula('Última consulta com erro') === '1');
-    $checa('cobertura TCE-RJ: última tentativa (hoje) e última consulta válida (1 dia atrás) separadas; idade: mediana 10,5, P95 19 (nearest-rank), máxima 20',
-        $celula('Última tentativa') === data_br($hoje) && $celula('Última consulta válida') === data_br(date('Y-m-d H:i:s', strtotime('-1 day')))
-        && $celula('Idade da consulta válida: mediana') === '10,5 dias' && $celula('Idade da consulta válida: percentil 95') === '19 dias' && $celula('Idade da consulta válida: máxima') === '20 dias');
+    $coberturaIdades = [
+        'ultima_tentativa' => $celula('Última tentativa'), 'ultima_valida' => $celula('Última consulta válida'),
+        'mediana' => $celula('Idade da consulta válida: mediana'), 'p95' => $celula('Idade da consulta válida: percentil 95'),
+        'maxima' => $celula('Idade da consulta válida: máxima'),
+    ];
+    $coberturaIdadesOk = $celula('Última tentativa') === data_br($hoje) && $celula('Última consulta válida') === data_br(date('Y-m-d H:i:s', strtotime($hoje . ' -1 day')))
+        && $celula('Idade da consulta válida: mediana') === '10,5 dias' && $celula('Idade da consulta válida: percentil 95') === '19 dias' && $celula('Idade da consulta válida: máxima') === '20 dias';
+    $checa('cobertura TCE-RJ: última tentativa (hoje) e última consulta válida (1 dia atrás) separadas; idade: mediana 10,5, P95 19 (nearest-rank), máxima 20'
+        . ($coberturaIdadesOk ? '' : ' — obtido: ' . json_encode($coberturaIdades, JSON_UNESCAPED_UNICODE)), $coberturaIdadesOk);
     $checa('cobertura TCE-RJ: 1 raiz com erro e consulta válida anterior, 1 que caiu para zero documentos (com o aviso de mudança brusca), descartes somados 5 por formato e 2 sem CNPJ',
         $celula('Raízes com erro na última tentativa e consulta válida anterior') === '1' && $celula('Raízes que caíram para zero documentos na última consulta') === '1'
         && preg_match('~<p class="aviso" role="note">Mudança brusca: confira se a fonte mudou de formato\.</p>~', $sCob['corpo'])
@@ -1730,12 +1747,15 @@ try {
         && !str_contains($r0['corpo'], ' style=') && $r0['cookie'] === '' && !str_contains($r0['cab'], 'Set-Cookie'));
     $checa('lupalegal.rio: home é página própria: um h1, sem style= nem script embutido, 4 passos (h3 em ol.passos), form, #entrar, lupa.css e lupa.js (que existem)',
         substr_count($r0['corpo'], '<h1') === 1 && !preg_match('~\sstyle\s*=~i', $r0['corpo']) && !preg_match('~<style|<script(?![^>]*src=)~i', $r0['corpo'])
-        && substr_count($r0['corpo'], '<ol class="passos">') === 1 && preg_match('~<ol class="passos">(?:(?!</ol>).)*O Diário publica(?:(?!</ol>).)*O painel lê tudo(?:(?!</ol>).)*Cruza com bases públicas(?:(?!</ol>).)*Aponta o que merece um olhar~s', $r0['corpo'])
+        && substr_count($r0['corpo'], '<ol class="passos">') === 1 && preg_match('~<ol class="passos">(?:(?!</ol>).)*Uma publicação abre o caminho(?:(?!</ol>).)*O acervo reúne as peças(?:(?!</ol>).)*As relações ampliam o contexto(?:(?!</ol>).)*Você confere e decide~s', $r0['corpo'])
         && preg_match_all('~<h3>~', preg_replace('~^.*?<ol class="passos">|</ol>.*$~s', '', $r0['corpo'])) === 4 && str_contains($r0['corpo'], 'id="entrar"') && str_contains($r0['corpo'], 'href="#entrar"') && str_contains($r0['corpo'], 'id="como-funciona"')
         && str_contains($r0['corpo'], '/assets/css/lupa.css') && str_contains($r0['corpo'], '/assets/js/lupa.js') && !str_contains($r0['corpo'], '_layout')
         && $req('/assets/css/lupa.css', null, '', $lupa)['status'] === 200 && $req('/assets/js/lupa.js', null, '', $lupa)['status'] === 200 && $req('/assets/painel/lupa.svg', null, '', $lupa)['status'] === 200);
-    $checa('lupalegal.rio: dobra "O que você encontra no painel" com os 4 grupos do menu e as 14 telas, e a ilustração de segurança vazia em HTML (desenho só por CSS)',
-        str_contains($r0['corpo'], 'id="por-dentro"') && substr_count($r0['corpo'], '<div class="menu-grupo">') === 4 && substr_count($r0['corpo'], '<li><strong>') === 14
+    $checa('lupalegal.rio: dobra "O acervo acompanha a sua tarefa" tem 4 grupos expansíveis sem JavaScript e as 21 telas no HTML, e a ilustração de segurança vazia em HTML (desenho só por CSS)',
+        str_contains($r0['corpo'], 'id="por-dentro"') && str_contains($r0['corpo'], '<h2 id="titulo-dentro">O acervo acompanha a sua tarefa</h2>')
+        && str_contains($r0['corpo'], '<h1 id="titulo-hero">Do documento à <em class="serifa">verificação</em>.</h1>')
+        && substr_count($r0['corpo'], '<details class="menu-grupo"') === 4 && substr_count($r0['corpo'], '<details class="menu-grupo" open>') === 1
+        && substr_count($r0['corpo'], '<summary><strong>') === 4 && substr_count($r0['corpo'], '<li><strong>') === 21
         && preg_match('~<div class="cofre" aria-hidden="true"><div class="cofre-cena">(?:<i class="cofre-[a-z]+(?: [a-z0-9]+)?"></i>)+</div></div>~', $r0['corpo']) === 1);
     // Cena 3D do hero: decorativa (aria-hidden), com fallback estático e script do próprio site (CSP), sem style inline.
     $cj = $req('/assets/js/cena-rj.js', null, '', $lupa);
@@ -1750,9 +1770,9 @@ try {
         && strpos($r0['corpo'], 'id="entrar"') < strpos($r0['corpo'], 'class="cena"') && strpos($r0['corpo'], 'class="cena"') < strpos($r0['corpo'], 'id="como-funciona"'));
     // Seção das fontes: HTML real (sem JS), 7 siglas na ordem, entre o hero e "Como funciona"; palco flutuante em fontes.js (próprio, sem style inline).
     $fj = $req('/assets/js/fontes.js', null, '', $lupa);
-    $checa('lupalegal.rio: seção "As fontes que o painel cruza": section com aria-labelledby, h2, 8 siglas na ordem em ul.fontes, ícones aria-hidden sem link, entre o hero e Como funciona, e fontes.js 200',
-        preg_match('~<section id="fontes" class="fontes-secao" aria-labelledby="titulo-fontes">~', $r0['corpo']) === 1 && str_contains($r0['corpo'], '<h2 id="titulo-fontes">As fontes que o painel cruza</h2>')
-        && str_contains($r0['corpo'], 'Oito bases públicas, cruzadas no mesmo painel.') && substr_count($r0['corpo'], '<li class="fonte">') === 8
+    $checa('lupalegal.rio: seção "Um acervo, várias fontes públicas": section com aria-labelledby, h2, 8 siglas na ordem em ul.fontes, ícones aria-hidden sem link, entre o hero e Como funciona, e fontes.js 200',
+        preg_match('~<section id="fontes" class="fontes-secao" aria-labelledby="titulo-fontes">~', $r0['corpo']) === 1 && str_contains($r0['corpo'], '<h2 id="titulo-fontes">Um acervo, várias fontes públicas</h2>')
+        && str_contains($r0['corpo'], 'O LupaLegal reúne oito bases para você pesquisar as peças do mesmo caso sem recomeçar a busca em cada portal.') && substr_count($r0['corpo'], '<li class="fonte">') === 8
         && preg_match('~<ul class="fontes">(?:(?!</ul>).)*>IOERJ<(?:(?!</ul>).)*>SIGA<(?:(?!</ul>).)*>CGU<(?:(?!</ul>).)*>PNCP<(?:(?!</ul>).)*>RFB<(?:(?!</ul>).)*>TSE<(?:(?!</ul>).)*>BPS<(?:(?!</ul>).)*>IBGE<(?:(?!</ul>).)*</ul>~s', $r0['corpo']) === 1
         && substr_count($r0['corpo'], 'class="fonte-ico"') === 8 && substr_count($r0['corpo'], 'aria-hidden="true" focusable="false"><path') >= 8
         && preg_match('~<ul class="fontes">(?:(?!</ul>).)*(href=|onclick)~s', $r0['corpo']) === 0
@@ -2080,7 +2100,7 @@ try {
     $isc->execute([990003, '91000003000181', 'EMPRESA CADIM SEM CONTRATO', 'Proibição de contratar', 'Vigente', 'PROC-CAD-3/2024', '2024-01-01', '2999-01-01']);
     $pdo->exec("INSERT INTO siga_contrato (codigo,processo,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total) VALUES (9701,'SEI-97/001/2025','970012025','UNID TESTE','EMPRESA CADIM HTTP UM','x','91000001000191','Ativo','2025-03-01',12345),(9702,'SEI-97/002/2025','970022025','UNID TESTE','EMPRESA CADIM HTTP DOIS','x','91000002000136','Ativo','2025-03-01',500)");
     $pdo->exec("REPLACE INTO siga_extracao VALUES ('ALERJ-CADIM','2026-12-18',9,'2026-12-18 03:00:00')");
-    $avisoCad = 'Sanções do Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência da Assembleia, lido em 18/12/2026. Só pessoa jurídica: a página da ALERJ também traz pessoas físicas, que o Lupa não guarda. Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado. Fora do score.';
+    $avisoCad = 'Sanções do Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência da Assembleia, lido em 18/12/2026. Só pessoa jurídica: a página da ALERJ também traz pessoas físicas, que o Lupa não guarda. Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado. No score: inidoneidade e proibição vigentes contam como sanção vigente; as demais, como sanção anterior. Suspensão aplicada pela ALERJ não impede contrato com o Executivo.';
     $rCad = $req('/painel/sancionados', null, $cookie);
     $rCadA = $req('/painel/sancionados?cadim=alcanca', null, $cookie);
     $rCadP = $req('/painel/sancionados?cadim=posterior', null, $cookie);
@@ -2101,13 +2121,85 @@ try {
     $fCad2 = $req('/painel/empresa/91000003', null, $cookie);
     $fSemCad = $req('/painel/empresa/29962016000167', null, $cookie);
     array_push($htmls, $fCad['corpo']);
-    $checa('cadim: a ficha da empresa traz o bloco na etapa 03 com tipo, situação, processo, vigência, alcance, link da ALERJ e o aviso; ficha sem registro não tem o bloco',
-        $fCad['status'] === 200 && str_contains($fCad['corpo'], 'id="c-cadim"') && str_contains($fCad['corpo'], 'Declaração de Inidoneidade') && str_contains($fCad['corpo'], 'PROC-CAD-1/2024')
-        && str_contains($fCad['corpo'], 'alcança o Estado') && str_contains($fCad['corpo'], 'transparencia.alerj.rj.gov.br/licitacoes/empresas-sancionadas') && str_contains($fCad['corpo'], htmlspecialchars($avisoCad, ENT_QUOTES))
-        && strpos($fCad['corpo'], 'id="ficha-etapa-03"') < strpos($fCad['corpo'], 'id="c-cadim"') && strpos($fCad['corpo'], 'id="c-cadim"') < strpos($fCad['corpo'], 'id="ficha-etapa-04"')
-        && $fSemCad['status'] === 200 && !str_contains($fSemCad['corpo'], 'c-cadim') && $req('/painel/empresa/91000001')['status'] === 403);
+    $checa('cadim (RF-CAD-7): a ficha mostra o CADIM na lista comum de sanções da etapa 03 (tipo, fonte ALERJ (CADIM), processo, alcance, vigente) e não tem mais o bloco separado; ficha sem registro não o traz',
+        $fCad['status'] === 200 && !str_contains($fCad['corpo'], 'id="c-cadim"') && str_contains($fCad['corpo'], 'Declaração de Inidoneidade') && str_contains($fCad['corpo'], 'ALERJ (CADIM)') && str_contains($fCad['corpo'], 'PROC-CAD-1/2024')
+        && str_contains($fCad['corpo'], 'Alcança o Estado') && !str_contains($fCad['corpo'], 'CADIM da ALERJ</h2>')
+        && ($e3 = strpos($fCad['corpo'], 'id="ficha-etapa-03"')) !== false && ($c3 = strpos($fCad['corpo'], 'ALERJ (CADIM)', $e3)) !== false && $c3 < strpos($fCad['corpo'], 'id="ficha-etapa-04"')
+        && $fSemCad['status'] === 200 && !str_contains($fSemCad['corpo'], 'ALERJ (CADIM)') && $req('/painel/empresa/91000001')['status'] === 403);
     $limparCad();
     $checa('cadim: sem os registros a seção volta a dizer que a base não foi carregada', str_contains($req('/painel/sancionados', null, $cookie)['corpo'], 'CADIM da ALERJ ainda não foi carregada'));
+
+    // Contratos da ALERJ (RF-ACT-5, 18/12/2026): lista restrita, aviso, filtros em <a href> e bloco na ficha só quando há contrato.
+    $limparAct = static function () use ($pdo): void {
+        $pdo->exec("DELETE FROM alerj_contrato WHERE numero LIKE 'ACTH-%'"); $pdo->exec("DELETE FROM siga_extracao WHERE arquivo = 'ALERJ-CONTRATOS'");
+    };
+    $limparAct();
+    $rActVazia = $req('/painel/alerj-contratos', null, $cookie);
+    $checa('alerj-contratos: base não carregada diz por quê, sem tabela de linhas', $rActVazia['status'] === 200 && str_contains($rActVazia['corpo'], 'ainda não foi carregada') && !str_contains($rActVazia['corpo'], '<tbody>'));
+    $iac = $pdo->prepare('INSERT INTO alerj_contrato (numero,cnpj,contratado,valor,objeto,modalidade,situacao,tipo,visto_primeiro,visto_ultimo) VALUES (?,?,?,?,?,?,?,?,?,?)');
+    $iac->execute(['ACTH-1', '90000001000129', 'EMPRESA ALERJ HTTP UM', 12345.67, 'Objeto <b>de teste</b>', 'Pregão', 'Em Vigor', 'Despesa', '2026-12-01', '2026-12-18']);
+    $iac->execute(['ACTH-2', '90000002000173', 'EMPRESA ALERJ HTTP DOIS', 500, 'Outro objeto', 'Dispensa', 'Em Vigor', 'Despesa', '2026-12-01', '2026-12-01']);
+    $pdo->exec("REPLACE INTO siga_extracao VALUES ('ALERJ-CONTRATOS','2026-12-18',3,'2026-12-18 03:00:00')");
+    $avisoAct = 'Contratos em vigor publicados pela ALERJ, lidos em 18/12/2026. A ALERJ é o Poder Legislativo: contratar com ela não é indício e não entra no score.';
+    $rAct = $req('/painel/alerj-contratos', null, $cookie);
+    $rActF = $req('/painel/alerj-contratos?f=fora', null, $cookie);
+    $rActS = $req('/painel/alerj-contratos?f=sancao', null, $cookie);
+    array_push($htmls, $rAct['corpo'], $rActF['corpo'], $rActS['corpo']);
+    $checa('alerj-contratos: sem sessão dá 403 e não vaza; com sessão 200 com o aviso e a data da carga',
+        $req('/painel/alerj-contratos')['status'] === 403 && !str_contains($req('/painel/alerj-contratos')['corpo'], 'ALERJ HTTP')
+        && $rAct['status'] === 200 && str_contains($rAct['corpo'], $avisoAct) && str_contains($rAct['corpo'], 'não dá para saber se um contrato foi assinado durante uma sanção'));
+    $checa('alerj-contratos: tabela no HTML cru, com cabeçalhos, as duas empresas ligadas à ficha e o valor; HTML do objeto não entra',
+        str_contains($rAct['corpo'], '<table class="tabela">') && str_contains($rAct['corpo'], '<th scope="col">Empresa</th>') && str_contains($rAct['corpo'], '<th scope="col">Contratos no SIGA</th>')
+        && str_contains($rAct['corpo'], 'href="/painel/empresa/90000001"') && str_contains($rAct['corpo'], 'href="/painel/empresa/90000002"') && str_contains($rAct['corpo'], 'EMPRESA ALERJ HTTP UM')
+        && str_contains($rAct['corpo'], 'R$ 12.345,67') && !str_contains($rAct['corpo'], '<b>de teste</b>'));
+    $checa('alerj-contratos: filtros são links <a href> (?f=); fora mostra só a empresa fora da última carga; sanção vazia diz que a base está carregada; o link do menu existe',
+        str_contains($rAct['corpo'], 'href="/painel/alerj-contratos?f=executivo"') && str_contains($rAct['corpo'], 'href="/painel/alerj-contratos?f=fora"') && str_contains($rActF['corpo'], 'aria-current="page"')
+        && str_contains($rActF['corpo'], 'EMPRESA ALERJ HTTP DOIS') && !str_contains($rActF['corpo'], 'EMPRESA ALERJ HTTP UM')
+        && str_contains($rActS['corpo'], 'A base está carregada; o filtro é que não tem resultado') && !preg_match('/\sstyle\s*=|\sonclick\s*=|<script(?![^>]*\ssrc=)/i', $rAct['corpo'])
+        && str_contains($rAct['corpo'], '>Contratos da ALERJ</a>'));
+    $fAct = $req('/painel/empresa/90000001', null, $cookie);
+    $fAct2 = $req('/painel/empresa/90000002', null, $cookie);
+    $fSemAct = $req('/painel/empresa/29962016000167', null, $cookie);
+    array_push($htmls, $fAct['corpo'], $fAct2['corpo']);
+    $checa('ficha: empresa só nos contratos da ALERJ abre (não dá 404) com o bloco, o aviso, número, valor, objeto, modalidade e o link da ALERJ; fica na etapa 03',
+        $fAct['status'] === 200 && str_contains($fAct['corpo'], 'id="c-alc"') && str_contains($fAct['corpo'], 'Contratos com a ALERJ') && str_contains($fAct['corpo'], 'EMPRESA ALERJ HTTP UM')
+        && str_contains($fAct['corpo'], 'ACTH-1') && str_contains($fAct['corpo'], 'R$ 12.345,67') && str_contains($fAct['corpo'], 'Pregão') && str_contains($fAct['corpo'], 'ainda aparece')
+        && str_contains($fAct['corpo'], 'transparencia.alerj.rj.gov.br') && str_contains($fAct['corpo'], $avisoAct) && str_contains($fAct['corpo'], 'só nos contratos da ALERJ')
+        && strpos($fAct['corpo'], 'id="ficha-etapa-03"') < strpos($fAct['corpo'], 'id="c-alc"') && strpos($fAct['corpo'], 'id="c-alc"') < strpos($fAct['corpo'], 'id="ficha-etapa-04"'));
+    $checa('ficha: contrato que saiu da lista diz que não aparece mais; ficha sem contrato não tem o bloco; sem sessão dá 403',
+        $fAct2['status'] === 200 && str_contains($fAct2['corpo'], 'não aparece mais') && $fSemAct['status'] === 200 && !str_contains($fSemAct['corpo'], 'c-alc') && $req('/painel/empresa/90000001')['status'] === 403);
+    $limparAct();
+    $checa('ficha: sem o contrato a raiz volta a dar 404', $req('/painel/empresa/90000001', null, $cookie)['status'] === 404);
+
+    // Licitações da ALERJ (RF-ALI-5, 18/12/2026): lista restrita, aviso, filtros em <a href>, documentos que abrem na ALERJ.
+    $limparAli = static function () use ($pdo): void {
+        $pdo->exec("DELETE FROM alerj_licitacao WHERE id_scl >= 990000000"); $pdo->exec("DELETE FROM siga_extracao WHERE arquivo = 'ALERJ-LICITACOES'");
+    };
+    $limparAli();
+    $rAliVazia = $req('/painel/alerj-licitacoes', null, $cookie);
+    $checa('alerj-licitacoes: base não carregada diz por quê, sem tabela de linhas', $rAliVazia['status'] === 200 && str_contains($rAliVazia['corpo'], 'ainda não foi carregada') && !str_contains($rAliVazia['corpo'], '<tbody>'));
+    $ial = $pdo->prepare('INSERT INTO alerj_licitacao (id_scl,modalidade,situacao,titulo,processo,sessao,objeto,valor_estimado,documentos,visto_primeiro,visto_ultimo) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
+    $ial->execute([990000001, 'E', 'Ativa', 'Licitação ALI HTTP UM', '1/2026', '2099-01-10 11:00:00', 'Objeto <b>de teste</b>', 12345.67,
+        json_encode([['arquivo' => 7001, 'nome' => 'EDITAL ALI HTTP']]), '2026-12-01', '2026-12-18']);
+    $ial->execute([990000002, 'C', 'Suspensa', 'Licitação ALI HTTP DOIS', null, '2020-05-01 10:00:00', 'Outro objeto', null, '[]', '2026-12-01', '2026-12-18']);
+    $pdo->exec("REPLACE INTO siga_extracao VALUES ('ALERJ-LICITACOES','2026-12-18',2,'2026-12-18 03:00:00')");
+    $avisoAli = 'Licitações publicadas pela ALERJ no Sistema de Controle de Licitações, lidas em 18/12/2026.';
+    $rAli = $req('/painel/alerj-licitacoes', null, $cookie);
+    $rAliS = $req('/painel/alerj-licitacoes?f=suspensas', null, $cookie);
+    $rAliA = $req('/painel/alerj-licitacoes?f=ativas', null, $cookie);
+    array_push($htmls, $rAli['corpo'], $rAliS['corpo'], $rAliA['corpo']);
+    $checa('alerj-licitacoes: sem sessão dá 403 e não vaza; com sessão 200 com o aviso, a data da carga e o nome inferido',
+        $req('/painel/alerj-licitacoes')['status'] === 403 && !str_contains($req('/painel/alerj-licitacoes')['corpo'], 'ALI HTTP')
+        && $rAli['status'] === 200 && str_contains($rAli['corpo'], $avisoAli) && str_contains($rAli['corpo'], 'O nome da modalidade é inferido') && str_contains($rAli['corpo'], 'Pregão eletrônico'));
+    $checa('alerj-licitacoes: tabela no HTML cru com cabeçalhos, a aberta, o valor e o documento como link para a ALERJ; HTML do objeto não entra; a suspensa fica de fora',
+        str_contains($rAli['corpo'], '<table class="tabela">') && str_contains($rAli['corpo'], '<th scope="col" class="num">Valor estimado</th>') && str_contains($rAli['corpo'], 'Licitação ALI HTTP UM')
+        && str_contains($rAli['corpo'], 'R$ 12.345,67') && str_contains($rAli['corpo'], 'href="https://transparencia.alerj.rj.gov.br/licitacoes/scl/arquivos/7001"') && str_contains($rAli['corpo'], 'rel="noopener"')
+        && !str_contains($rAli['corpo'], '<b>de teste</b>') && !str_contains($rAli['corpo'], 'Licitação ALI HTTP DOIS'));
+    $checa('alerj-licitacoes: filtros são links <a href> (?f=); suspensas mostra só a suspensa; o link do menu existe; sem estilo nem script embutido',
+        str_contains($rAli['corpo'], 'href="/painel/alerj-licitacoes?f=suspensas"') && str_contains($rAli['corpo'], 'href="/painel/alerj-licitacoes?f=todas"') && str_contains($rAliS['corpo'], 'aria-current="page"')
+        && str_contains($rAliS['corpo'], 'Licitação ALI HTTP DOIS') && !str_contains($rAliS['corpo'], 'Licitação ALI HTTP UM') && !preg_match('/\sstyle\s*=|\sonclick\s*=|<script(?![^>]*\ssrc=)/i', $rAli['corpo'])
+        && str_contains($rAli['corpo'], '>Licitações da ALERJ</a>'));
+    $limparAli();
 
     // A lista e a lista de acessos no serviço.
     $lista = array_column(PainelAcesso::lista(), 'situacao', 'nome');

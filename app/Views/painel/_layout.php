@@ -28,39 +28,42 @@ $validade = !empty($acesso['expira']) ? date('d/m/Y H:i', (int) strtotime((strin
 <link rel="icon" href="<?= e(ativo('/assets/painel/lupa.svg')) ?>" type="image/svg+xml">
 <link rel="stylesheet" href="<?= e(ativo('/assets/css/astryx-base.css')) ?>">
 <link rel="stylesheet" href="<?= e(ativo('/assets/css/painel.css')) ?>">
-<link rel="stylesheet" href="<?= e(ativo('/assets/css/tabela-cartoes.css')) ?>">
+<link rel="stylesheet" href="/assets/css/tabela-cartoes.css">
 </head>
 <body>
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 <header class="cab">
 <?php if ($acesso): ?>
   <?php
-  // Quatro grupos, na ordem da triagem (docs/ux-discovery/2026-12-03-menu-painel-revisao.md). O padrão de ativo é
-  // prefixo, menos a Visão geral, que é exata: /painel/empresa/... acende Empresas, /painel/contrato acende Contratos.
+  // Quatro grupos, na ordem do trabalho: pesquisar, acompanhar, explorar e entender.
+  // Todos os destinos existentes permanecem. O padrão de ativo é prefixo, menos a Visão geral,
+  // que é exata: /painel/empresa/... acende Empresas, /painel/contrato acende Contratos.
   $grupos = [
-      'Triagem' => [
+      'Pesquisar' => [
           ['/painel/', 'Visão geral', '/painel'],
           ['/painel/empresas', 'Empresas', '/painel/empresa'],
           ['/painel/contratos', 'Contratos', '/painel/contrato'],
-      ],
-      'Cruzamentos' => [
-          ['/painel/fluxos', 'Fluxos', '/painel/fluxos'],
+          ['/painel/alerj-contratos', 'Contratos da ALERJ', '/painel/alerj-contratos'],
+          ['/painel/alerj-licitacoes', 'Licitações da ALERJ', '/painel/alerj-licitacoes'],
           ['/painel/sancionados', 'Sanções', '/painel/sancionados'],
-          ['/painel/emendas', 'Emendas', '/painel/emendas'],
-          ['/painel/beneficios', 'Benefícios fiscais', '/painel/beneficios'],
-          ['/painel/prazos', 'Prazos críticos', '/painel/prazos'],
-          ['/painel/tomada-de-contas', 'Tomada de contas', '/painel/tomada-de-contas'],
-          ['/painel/inexigibilidade-em-serie', 'Alertas de contratação', '/painel/inexigibilidade-em-serie'],
-          ['/painel/boletim', 'Boletim SIGA', '/painel/boletim'],
-          ['/painel/relatorios', 'Relatórios', '/painel/relatorios'],
-          ['/painel/pncp', 'PNCP', '/painel/pncp'],
-      ],
-      'Recortes' => [
           ['/painel/orgaos', 'Órgãos', '/painel/orgao'],
           ['/painel/mapa', 'Mapa', '/painel/mapa'],
+      ],
+      'Acompanhar' => [
+          ['/painel/prazos', 'Prazos críticos', '/painel/prazos'],
+          ['/painel/pncp', 'PNCP', '/painel/pncp'],
+          ['/painel/boletim', 'Boletim SIGA', '/painel/boletim'],
+          ['/painel/fluxos', 'Fluxos', '/painel/fluxos'],
+          ['/painel/inexigibilidade-em-serie', 'Alertas de contratação', '/painel/inexigibilidade-em-serie'],
+      ],
+      'Explorar' => [
+          ['/painel/beneficios', 'Benefícios fiscais', '/painel/beneficios'],
+          ['/painel/emendas', 'Emendas', '/painel/emendas'],
+          ['/painel/tomada-de-contas', 'Tomada de contas', '/painel/tomada-de-contas'],
+          ['/painel/relatorios', 'Relatórios', '/painel/relatorios'],
           ['/painel/dossies', 'Dossiês', '/painel/dossies'],
       ],
-      'Ajuda' => [
+      'Entender' => [
           ['/painel/como-funciona', 'Como funciona', '/painel/como-funciona'],
           ['/painel/manual', 'Manual', '/painel/manual'],
           ['/painel/auditoria', 'Auditoria', '/painel/auditoria'],
@@ -71,7 +74,7 @@ $validade = !empty($acesso['expira']) ? date('d/m/Y H:i', (int) strtotime((strin
       foreach ($grupos as $nome => $itens) {
           $id = 'cab-grupo-' . $sufixo . '-' . $i++;
           ?>
-          <div class="cab__grupo<?= $nome === 'Ajuda' ? ' cab__grupo--ajuda' : '' ?>">
+          <div class="cab__grupo<?= $nome === 'Entender' ? ' cab__grupo--ajuda' : '' ?>">
             <p class="cab__grupo-nome" id="<?= e($id) ?>"><?= e($nome) ?></p>
             <ul aria-labelledby="<?= e($id) ?>">
               <?php foreach ($itens as [$href, $rotulo, $padrao]): ?>
@@ -101,7 +104,7 @@ $validade = !empty($acesso['expira']) ? date('d/m/Y H:i', (int) strtotime((strin
     <?php require __DIR__ . '/_marca.php'; ?>
   </span></div>
 <?php endif; ?>
-  <p class="cab__aviso">Indícios para verificação, não prova de irregularidade. Dados pessoais protegidos pela LGPD: uso restrito à fiscalização.</p>
+  <p class="cab__aviso">Pesquisa e verificação documental. Indícios não provam irregularidade. Dados pessoais protegidos pela LGPD: uso restrito à fiscalização.</p>
 <?php if ($acesso): ?>
   <div class="cab__linha">
     <nav class="cab__nav" aria-label="Painel">
@@ -115,16 +118,16 @@ $validade = !empty($acesso['expira']) ? date('d/m/Y H:i', (int) strtotime((strin
 </main>
 <footer class="rodape-painel">
   <div class="miolo">
-    <p>LupaLegal.rio · site independente, não oficial. Não é canal do Governo do Estado do Rio de Janeiro nem da Imprensa Oficial. Indícios para verificação, não prova de irregularidade; a consulta não substitui a publicação oficial.</p>
+    <p>LupaLegal.rio · site independente, não oficial. Não é canal do Governo do Estado do Rio de Janeiro nem da Imprensa Oficial. Informação pública organizada para pesquisa e verificação; indícios não provam irregularidade, e a consulta não substitui a publicação oficial.</p>
 <?php if ($acesso): ?>
     <p><a href="/painel/manual">Manual do painel</a> · <a href="/painel/como-funciona">Como funciona</a></p>
 <?php endif; ?>
   </div>
 </footer>
 <script src="<?= e(ativo('/assets/js/copiar.js')) ?>" defer></script>
-<script src="<?= e(ativo('/assets/js/tabela-cartoes.js')) ?>" defer></script>
 <?php foreach ($scripts ?? [] as $js): ?>
 <script src="<?= e(ativo($js)) ?>" defer></script>
 <?php endforeach; ?>
+<script src="/assets/js/tabela-cartoes.js" defer></script>
 </body>
 </html>

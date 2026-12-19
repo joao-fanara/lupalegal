@@ -28,6 +28,8 @@ require RAIZ . '/app/PainelAcesso.php';
 require RAIZ . '/app/PncpPublicacao.php';
 require RAIZ . '/app/Prazos.php';
 require RAIZ . '/app/Emendas.php';
+require RAIZ . '/app/AlerjContratos.php';
+require RAIZ . '/app/AlerjLicitacoes.php';
 require RAIZ . '/app/Sancionados.php';
 require RAIZ . '/app/TomadasContas.php';
 
@@ -296,8 +298,8 @@ try {
         ver('painel/boletim', $dados);
     } elseif ($caminho === '/painel/prazos') {
         ver('painel/prazos', $dados);
-    } elseif (preg_match('~^/painel/empresa/(\d{8}|\d{14})$~D', $caminho, $m)) {
-        ver('painel/empresa', $dados + ['chave' => $m[1]]);
+    } elseif (preg_match('~^/painel/empresa/([A-Za-z0-9]{8}|[A-Za-z0-9]{12}\d{2})$~D', $caminho, $m)) {
+        ver('painel/empresa', $dados + ['chave' => strtoupper($m[1])]);
     } elseif ($caminho === '/painel/contrato') {
         ver('painel/contrato', $dados);
     } elseif ($caminho === '/painel/pncp') {
@@ -310,6 +312,10 @@ try {
         ver('painel/sancionados', $dados);
     } elseif ($caminho === '/painel/emendas') {
         ver('painel/emendas', $dados);
+    } elseif ($caminho === '/painel/alerj-contratos') {
+        ver('painel/alerj-contratos', $dados);
+    } elseif ($caminho === '/painel/alerj-licitacoes') {
+        ver('painel/alerj-licitacoes', $dados);
     } elseif ($caminho === '/painel/tomada-de-contas') {
         ver('painel/tomada-de-contas', $dados);
     } elseif ($caminho === '/painel/inexigibilidade-em-serie') {

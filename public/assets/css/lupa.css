@@ -146,23 +146,28 @@ h3 { font-size: 1.25rem; line-height: 1.25; }
 .flutua-card { position: absolute; left: 0; top: 0; min-height: 0; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .6); will-change: transform, filter; pointer-events: none; }
 @media (min-width: 768px) { .flutua { height: min(80svh, 720px); } }
 
-/* Por dentro: o menu do painel, aberto, numa janela estilizada */
+/* Por dentro: índice expansível do painel. Todos os 19 destinos chegam no HTML; sem JS, details/summary abre cada grupo. */
 .por-dentro { border-top: 1px solid var(--linha); padding-block: clamp(3rem, 8vw, 6rem); }
 .por-dentro .lide { max-width: 40rem; color: var(--apoio); font-size: 1.1875rem; margin: var(--spacing-4) 0 0; }
 .janela { margin-top: var(--spacing-8); border: 1px solid var(--linha); border-radius: 12px; background: var(--fundo-2); overflow: hidden; box-shadow: 0 30px 80px -40px rgba(86, 206, 183, .25); }
 .janela-barra { display: flex; align-items: center; gap: var(--spacing-4); min-height: 3.25rem; padding-inline: var(--spacing-5); border-bottom: 1px solid var(--linha); background: #0d1c27; }
 .janela-barra::before { content: ""; width: 52px; height: 12px; flex: none; background: radial-gradient(circle 6px at 6px 6px, #37515d 98%, transparent) 0 0 / 20px 12px repeat-x; }
 .janela-barra::after { content: "LupaLegal.rio  ·  Menu"; font-family: var(--mono); font-size: .8125rem; letter-spacing: .08em; color: var(--apoio); white-space: pre; }
-.janela-menu { display: grid; gap: var(--spacing-6); padding: var(--spacing-6) var(--spacing-5); }
-.menu-grupo h3 { font-family: var(--mono); font-size: .8125rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--acento); padding-bottom: var(--spacing-3); border-bottom: 1px solid var(--linha); }
-.menu-grupo ul { list-style: none; margin: 0; padding: 0; }
-.menu-grupo li { display: grid; gap: var(--spacing-1); padding: var(--spacing-3) var(--spacing-3); margin-inline: calc(-1 * var(--spacing-3)); border-radius: var(--raio); transition: background-color .2s var(--curva); }
-.menu-grupo li:hover { background: rgba(86, 206, 183, .07); }
-.menu-grupo strong { color: var(--tinta); font-size: 1.0625rem; }
-.menu-grupo span { color: var(--apoio); font-size: .9375rem; line-height: 1.5; }
-@media (min-width: 640px) { .janela-menu { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1024px) { .janela-menu { grid-template-columns: repeat(4, 1fr); padding: var(--spacing-7) var(--spacing-6); } }
-.menu-grupo:first-child li:first-child { background: rgba(86, 206, 183, .08); box-shadow: inset 2px 0 0 var(--acento); }
+.janela-menu { display: grid; padding: 0 var(--spacing-5); }
+.menu-grupo { border-top: 1px solid var(--linha); }
+.menu-grupo:first-child { border-top: 0; }
+.menu-grupo summary { display: flex; align-items: center; gap: var(--spacing-3); min-height: 56px; padding: var(--spacing-3) 0; cursor: pointer; list-style: none; }
+.menu-grupo summary::-webkit-details-marker { display: none; }
+.menu-grupo summary::after { content: ""; flex: none; width: .55rem; height: .55rem; border-right: 2px solid var(--apoio); border-bottom: 2px solid var(--apoio); transform: rotate(45deg); transition: transform .2s var(--curva); }
+.menu-grupo[open] summary::after { transform: rotate(225deg); }
+.menu-grupo summary > span { margin-left: auto; color: var(--apoio); font-family: var(--mono); font-size: .8125rem; }
+.menu-grupo summary > strong { color: var(--tinta); font-size: 1.125rem; }
+.menu-grupo summary:hover > strong { color: var(--acento); }
+.menu-grupo ul { display: grid; gap: 0 var(--spacing-8); list-style: none; margin: 0; padding: 0 0 var(--spacing-5); }
+.menu-grupo li { display: grid; gap: var(--spacing-1); padding: var(--spacing-3) 0; border-top: 1px solid var(--linha); }
+.menu-grupo li strong { color: var(--tinta); font-size: 1.0625rem; }
+.menu-grupo li span { color: var(--apoio); font-size: .9375rem; line-height: 1.5; }
+@media (min-width: 768px) { .menu-grupo ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Quem tem acesso: ilustração de segurança em linhas, em camadas 3D. Só enfeite: os desenhos vêm do CSS, então sem CSS nada aparece. */
 .cofre { display: none; }

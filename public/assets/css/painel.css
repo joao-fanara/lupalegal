@@ -123,7 +123,7 @@ h2, h3 { font-size: 1.2rem; letter-spacing: -.018em; }   /* um tamanho só para 
 
 /* Cabeçalho em três faixas: marca e acesso no topo, o aviso permanente no meio e a navegação embaixo, depois de
    um filete. Largo (>= 1600): rótulo em cima de cada grupo. De 1480 a 1599: sem rótulo visível, mesma ordem.
-   Abaixo de 1480 (17 destinos em 17/12/2026, com Alertas de contratação, Relatórios e Dossiês): botão "Menu" com os mesmos grupos, sem
+   Abaixo de 1480 (16 destinos em 15/12/2026, com Alertas de contratação e Relatórios): botão "Menu" com os mesmos grupos, sem
    JavaScript (details/summary). A barra acima de 1480 usa espaçamento enxuto e quebra os itens em linhas dentro
    de cada grupo (ul com flex-wrap), sem abrir rolagem horizontal na página. */
 .cab { position: relative; z-index: 10; padding: .85rem max(1.25rem, calc((100% - 92rem) / 2)) 0; background: var(--vidro-opaco); border-bottom: 1px solid var(--vidro-borda); box-shadow: var(--sombra-cab); }
@@ -462,6 +462,7 @@ textarea { resize: vertical; }
 .mun { fill: var(--mun); stroke: var(--traco-svg); stroke-width: 1; stroke-linejoin: round; }
 .mun--dado { fill: var(--mun-dado); stroke: var(--mun-dado-traco); }
 .mun--sel { fill: var(--mun-sel); stroke: var(--foco); stroke-width: 3; }
+.mapa-rot { fill: var(--tinta); font-size: 20px; font-family: inherit; paint-order: stroke; stroke: var(--painel); stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
 .mun-link { cursor: pointer; }
 .mun-link:hover .mun--dado { fill: var(--mun-sel); }
 .mun-link:focus-visible { outline: none; }
@@ -499,15 +500,6 @@ textarea { resize: vertical; }
 .grafico-mes svg { display: block; width: 100%; min-width: 620px; height: auto; margin-top: .5rem; }
 .grafico-mes .eixo { fill: var(--apoio); font-size: 12px; font-variant-numeric: tabular-nums; }
 .grafico-mes .grade { stroke: var(--filete); stroke-width: 1; }
-/* Narrativa: as barras crescem quando o gráfico entra na tela. Só melhoria: sem suporte ou com movimento reduzido, as barras já estão lá.
-   A linha do tempo fica na figura, não no .grafico-mes__rolagem (contêiner de rolagem horizontal, onde ela ficaria inativa). */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .grafico-mes { view-timeline: --grafico-mes block; }
-    .grafico-mes .seg-mes { transform-box: fill-box; transform-origin: 50% 100%; animation: seg-mes-sobe linear both; animation-timeline: --grafico-mes; animation-range: entry 10% entry 100%; }
-    @keyframes seg-mes-sobe { from { transform: scaleY(0); } to { transform: none; } }
-  }
-}
 .seg-mes--vencido { fill: var(--alto); }
 .seg-mes--alerta { fill: var(--medio); }
 .seg-mes--medio { fill: var(--link); }
@@ -551,13 +543,16 @@ textarea { resize: vertical; }
 }
 
 /* Aba Órgãos: radar de cinco eixos (percentis) em SVG; cor por classe, geometria por atributo. */
-.radar { display: block; width: 100%; max-width: 34rem; height: auto; margin: 0 auto .75rem; }
+.radar { display: block; width: 100%; max-width: 38rem; height: auto; margin: 0 auto .75rem; }
 .radar-anel { fill: none; stroke: var(--traco-svg); stroke-width: 1; }
 .radar-eixo { stroke: var(--traco-svg); stroke-width: 1; }
 .radar-rotulo { fill: var(--tinta); font-size: 13px; font-family: inherit; }
 .radar-escala { fill: var(--apoio); font-size: 10px; font-family: inherit; }
 .radar-pasta { fill: rgba(11, 187, 239, .28); stroke: var(--ciano); stroke-width: 2.5; stroke-linejoin: round; }
 .radar-mediana { fill: none; stroke: var(--apoio); stroke-width: 2; stroke-dasharray: 6 4; stroke-linejoin: round; }
+.radar-legenda { justify-content: center; margin: 0 0 .5rem; }
+.radar-legenda__cheia { color: var(--ciano); }
+.radar-legenda__tracejada { color: var(--apoio); }
 .tabela-rolagem:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 
 /* Grafo de relações da ficha da empresa: SVG do servidor (forma e cor por classe, posição por atributo) e a cópia grande no <dialog>. */
@@ -574,7 +569,7 @@ textarea { resize: vertical; }
 .g-n-medio { fill: var(--medio); }
 .g-n-baixo { fill: var(--baixo); }
 .g-n-neutro, .g-mais { fill: var(--apoio); }
-.g-socio { fill: var(--ciano); }
+.g-socio { fill: var(--painel); stroke: var(--ciano); stroke-width: 3; }   /* círculo vazado: não repete o círculo cheio do risco baixo */
 .g-orgao { fill: var(--orgao); }
 .g-candidato { fill: var(--doacao); }
 .g-sancao { fill: var(--alto); }
@@ -590,6 +585,8 @@ a.g-no:hover .g-rot { fill: var(--link); text-decoration: underline; }
 a.g-no:focus-visible { outline: none; }
 a.g-no:focus-visible .g-forma { stroke: var(--foco); stroke-width: 4; }
 a.g-no:focus-visible .g-rot { fill: var(--foco); }
+.grafo-legenda__titulo { margin: .5rem 0 0; font-size: .875rem; font-weight: 600; color: var(--tinta); }
+.grafo-legenda-grupos .grafo-legenda { margin-top: .15rem; }
 .grafo-legenda { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .5rem 0 0; padding: 0; list-style: none; font-size: .875rem; color: var(--apoio); }
 .lg--alto { color: var(--alto); } .lg--medio { color: var(--medio); } .lg--baixo { color: var(--baixo); }
 .lg--candidato { color: var(--doacao); }
@@ -748,7 +745,7 @@ html[data-tema="claro"] {
 [data-icone="relogio"] { --glifo: 13; }
 [data-icone="alto"] { --glifo: 14; }
 [data-icone="medio"] { --glifo: 15; }
-[data-icone="fluxos"], [data-icone="emendas"], [data-icone="inexigibilidade-em-serie"], [data-icone="relatorios"], [data-icone="boletim"], [data-icone="barras"] { --glifo: 16; }
+[data-icone="fluxos"], [data-icone="emendas"], [data-icone="alerj-contratos"], [data-icone="alerj-licitacoes"], [data-icone="inexigibilidade-em-serie"], [data-icone="relatorios"], [data-icone="boletim"], [data-icone="barras"] { --glifo: 16; }
 [data-icone="sol"] { --glifo: 17; }
 [data-icone="lua"] { --glifo: 18; }
 [data-icone="escudo"] { --glifo: 19; }
@@ -771,19 +768,25 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 .com-icone { display: inline-flex; align-items: center; gap: .5em; }
 .com-icone::before { color: var(--link); }
 
-.abertura { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(15rem, 1fr); gap: 0; overflow: hidden; border: 1px solid var(--vidro-borda); background: var(--painel); border-radius: 1.1rem; box-shadow: var(--vidro-sombra); }
+.abertura { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 1fr); gap: 0; overflow: hidden; border: 1px solid var(--vidro-borda); background: var(--painel); border-radius: var(--radius-container); box-shadow: var(--vidro-sombra); }
 .abertura__busca { padding: clamp(1.25rem, 2.6vw, 2.35rem); }
-.secao-rotulo { color: var(--link); font-size: .8125rem; font-weight: 800; margin: 0 0 .25rem; }
-.abertura h1 { text-wrap: balance; font-size: clamp(2.15rem, 4.2vw, 3.65rem); line-height: 1.06; letter-spacing: -.055em; }
-.abertura__descricao { max-width: 64ch; line-height: 1.5; margin: .55rem 0 1.15rem; color: var(--apoio); }
-.abertura .filtros { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: .45rem; margin: 0; max-width: 44rem; }
+.abertura h1 { max-width: 20ch; text-wrap: balance; font-size: 2.5rem; line-height: 1.1; letter-spacing: -.035em; }
+.abertura .lide { max-width: 62ch; margin: var(--spacing-3) 0 0; color: var(--apoio); line-height: 1.55; }
+.busca-rotulo { display: block; margin: var(--spacing-6) 0 var(--spacing-2); font-weight: 700; }
+.abertura .filtros { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: var(--spacing-2); margin: 0; max-width: 44rem; }
 .busca-entrada { display: flex; position: relative; align-items: center; min-width: 0; }
 .busca-entrada::before { position: absolute; left: .9rem; font-size: 1.2rem; color: var(--apoio); pointer-events: none; }
-.busca-entrada input { padding: .68rem .65rem .68rem 2.6rem; border-radius: .65rem; }
+.busca-entrada input { min-height: 48px; padding: .68rem .65rem .68rem 2.6rem; border-radius: .65rem; }
 .busca-entrada input::placeholder { color: var(--apoio); opacity: 1; }
-.abertura .botao { padding-inline: 1.5rem; border: 1px solid transparent; border-radius: .65rem; color: var(--sobre-chamada); background: var(--chamada); box-shadow: none; }
+.abertura .botao { min-height: 48px; padding-inline: 1.5rem; border: 1px solid transparent; border-radius: .65rem; color: var(--sobre-chamada); background: var(--chamada); box-shadow: none; }
 .abertura .botao:hover { filter: brightness(1.08); }
-#g-termo-apoio { margin: .6rem 0 0; }
+#g-termo-apoio { margin: var(--spacing-2) 0 0; }
+.abertura__percurso { min-width: 0; padding: clamp(1.25rem, 2.6vw, 2.35rem); background: var(--fundo-2); border-inline-start: 1px solid var(--filete); }
+.abertura__percurso > .apoio { margin: var(--spacing-4) 0 0; }
+.percurso { counter-reset: percurso; margin: var(--spacing-4) 0 0; padding: 0; list-style: none; }
+.percurso li { counter-increment: percurso; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--spacing-3); padding: var(--spacing-3) 0; border-top: 1px solid var(--filete); }
+.percurso li::before { content: counter(percurso); display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--ativo-borda); border-radius: var(--radius-inner); color: var(--link); font-size: .875rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.percurso strong { display: block; margin-bottom: var(--spacing-1); color: var(--tinta); }
 .atlas { display: grid; min-width: 0; padding: 1.2rem 1.5rem; gap: .55rem; background: var(--atlas-fundo); align-content: center; }
 .atlas h2, .atlas p { margin: 0; }
 .atlas .mapa-svg { max-height: 13rem; }
@@ -804,6 +807,8 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 .fila--resumo .fila__pos { display: grid; place-items: center; border: 1px solid var(--vidro-borda); border-radius: .45rem; padding: .1rem; font-weight: 700; }
 @media (max-width: 759px) {
   .abertura { grid-template-columns: minmax(0, 1fr); }
+  .abertura h1 { font-size: 2rem; }
+  .abertura__percurso { border-inline-start: 0; border-top: 1px solid var(--filete); }
   .atlas { padding: 1rem 1.15rem; }
   .fontes-resumo { column-gap: .85rem; }
   .fontes-resumo__calculo { margin-left: 0; }
@@ -827,7 +832,7 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 }
 @media print {
   .atlas, .cab__tema, .secao-rotulo, #g-termo-apoio { display: none; }
-  .abertura, .fontes-resumo, .numero__base, .fontes-resumo b, .marca-nome, .marca-legal, .marca-rio { color: #000; background: #fff; }
+  .abertura, .abertura__percurso, .fontes-resumo, .numero__base, .fontes-resumo b, .marca-nome, .marca-legal, .marca-rio { color: #000; background: #fff; }
   .abertura { display: block; box-shadow: none; }
   .abertura__busca { padding: .6rem; }
 }
@@ -869,7 +874,7 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 
 .fluxo-unidade { margin:0 0 var(--spacing-1); font-weight:700; overflow-wrap:anywhere; }
 .fluxo-halteres { margin:0; padding:0; list-style:none; }
-.fluxo-haltere { display:grid; grid-template-columns:minmax(12rem,1.1fr) minmax(12rem,2fr) 9rem 6.5rem; align-items:center; gap:var(--spacing-2) var(--spacing-4); padding:var(--spacing-2) 0; border-bottom:1px solid var(--filete); }
+.fluxo-haltere { display:grid; grid-template-columns:minmax(12rem,1.1fr) minmax(12rem,2fr) 11rem 9rem; align-items:center; gap:var(--spacing-2) var(--spacing-4); padding:var(--spacing-2) 0; border-bottom:1px solid var(--filete); }
 .fluxo-haltere--cabeca { padding-top:var(--spacing-3); font-size:.85rem; color:var(--apoio); }
 .fluxo-haltere--demais { color:var(--apoio); }
 .fluxo-haltere__nome { display:flex; flex-direction:column; overflow-wrap:anywhere; }
@@ -883,6 +888,7 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 .fluxo-haltere__agora { fill:var(--ciano); stroke:var(--painel); stroke-width:2; }
 .fluxo-haltere__pct, .fluxo-haltere__var { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .fluxo-haltere__var { font-weight:700; }
+.fluxo-haltere--cabeca .fluxo-haltere__var { font-weight:400; white-space:normal; }
 .fluxo-legenda { display:flex; align-items:center; gap:var(--spacing-1); flex-wrap:wrap; }
 .fluxo-legenda svg { overflow:visible; }
 .fluxo-escala { display:flex; justify-content:space-between; padding:0 0 0 2px; font-variant-numeric:tabular-nums; }
@@ -927,8 +933,12 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 .decisao-analista__texto { padding: var(--spacing-3, .75rem); border: 1px solid var(--vidro-borda); border-radius: var(--radius-element, .5rem); }
 .resumo-pagina fieldset { border: 1px solid var(--vidro-borda); border-radius: var(--radius-element, .5rem); margin: 0 0 var(--spacing-3, .75rem); }
 
-/* Entrada por tarefa e retorno ao item da fila. */
-.tarefas { display: flex; flex-wrap: wrap; gap: .65rem 1.35rem; margin: 1.25rem 0; font-weight: 650; }
+/* Entrada por tarefa e retorno ao item da fila. Quatro escolhas explicadas, sem uma segunda ação primária. */
+.tarefas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--spacing-5); margin: var(--spacing-5) 0 0; }
+.tarefas a { position: relative; display: block; min-height: 44px; padding: var(--spacing-3) 0; border-top: 1px solid var(--filete); color: var(--tinta); text-decoration: none; }
+.tarefas a:hover strong { color: var(--link); text-decoration: underline; text-underline-offset: .18em; }
+.tarefas strong { display: block; padding-inline-end: var(--spacing-2); line-height: 1.35; }
+.tarefas span { display: block; margin-top: var(--spacing-1); color: var(--apoio); font-size: .9375rem; font-weight: 400; line-height: 1.45; }
 .roteiro { margin: 1.8rem 0; }
 .roteiro ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; list-style: none; margin: 0; padding: 0; }
 .roteiro li { position: relative; border-top: 1px solid var(--filete); padding: 1rem 1.6rem 1rem 0; }
@@ -941,7 +951,7 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 #g-termo, #f-q { scroll-margin-top: 25vh; }
 @media (max-width: 48rem) {
   .roteiro ul { grid-template-columns: 1fr; }
-  .tarefas { flex-direction: column; align-items: start; }
+  .tarefas { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Caminhos de verificação: perguntas de conferência, não conclusão. Cada trilha é uma linha expansível

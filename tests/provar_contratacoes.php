@@ -427,7 +427,7 @@ checa('minutas (F3): as três começam com o aviso e levam o CNPJ; TCE cita o TC
      str_contains($mGama['tce'], 'TCMRio'), str_contains($mGama['mp'], 'PGJ')], array_fill(0, 8, true));
 checa('minutas (F3): sem nome de sócio nem CPF no caso real; fatos com a fonte e pedido do roteiro',
     [stripos($tudo, 'cicrano') !== false, stripos($tudo, 'fulana') !== false, preg_match($cpfRx, $tudo),
-     str_contains($mGama['lai'], 'Sanção vigente (Estado ou federal) (fonte: Portal de Compras (SIGA) e CGU (CEIS e CNEP))'), str_contains($mGama['lai'], 'documentos acima')],
+     str_contains($mGama['lai'], 'Sanção vigente (Estado ou federal) (fonte: Portal de Compras (SIGA), CGU (CEIS e CNEP) e ALERJ (CADIM))'), str_contains($mGama['lai'], 'documentos acima')],
     [false, false, 0, true, true]);
 // Pseudonimização: se o detalhe do fator trouxer o nome do sócio e o CPF mascarado, a minuta troca por "Pessoa A" e some o CPF.
 $rsNome = $rs;
@@ -1444,7 +1444,7 @@ checa('cge-4: a conferência grava a versão das regras e a amostra', [$linhaE1[
 $antes3 = $riscoE($e3[0]);
 Empresas::marcarFalsoPositivo('empresa', $e3[0], $e3[1], $motivoOk, 'ana', 'a-20261217-abc123');
 $dep3 = $riscoE($e3[0]);
-checa('cge-4 falso positivo: o fator sai dos fatores e entra em descartados; conferidos vazio', [isset($dep3['fatores'][$e3[1]]), isset($dep3['descartados'][$e3[1]]), $dep3['conferidos'], isset($antes3['fatores'][$e3[1]])], [false, true, [], true]);
+checa('cge-4 falso positivo: o fator sai dos fatores e entra em descartados; conferidos vazio ou omitido', [isset($dep3['fatores'][$e3[1]]), isset($dep3['descartados'][$e3[1]]), $dep3['conferidos'] ?? [], isset($antes3['fatores'][$e3[1]])], [false, true, [], true]);
 // substituição: confirmado -> inconclusivo -> falso positivo deixa só a última ativa; as antigas ficam revogadas com motivo
 [$r3, $f3] = [$e2[0], $e2[1]];   // e2 já tem um inconclusivo ativo
 $idCf = (int)Banco::valor("SELECT id FROM risco_revisao WHERE alvo = 'empresa' AND chave = ? AND fator = ? AND revogado IS NULL", [$r3, $f3]);
@@ -2512,6 +2512,48 @@ Banco::pdo()->exec('DELETE FROM siga_licitacao WHERE id >= 770000');
 Banco::pdo()->exec("DELETE FROM empresa_vinculo WHERE raiz_a LIKE '7700%'"); Banco::pdo()->exec("DELETE FROM empresa_vinculo_detalhe WHERE raiz_a LIKE '7700%'");
 Banco::pdo()->exec("DELETE FROM siga_sancao WHERE cnpj LIKE '7700%'"); Banco::pdo()->exec("DELETE FROM sancao_federal WHERE cnpj LIKE '7700%'");
 Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7700%'"); Banco::pdo()->exec("DELETE FROM empresa_receita WHERE raiz LIKE '7700%'");
+// CADIM da ALERJ nos fatores de sanção (RF-CAD-7, 18/12/2026). Raízes 7900xxxx: 01 inidoneidade vigente, 02 suspensão vigente, 03 proibição sem fim e Vigente a partir de 2023-06,
+// 04 inidoneidade encerrada, 05 proibição desde 2022-01 sem fim e Vigente. Todas com contrato no SIGA; 03 e 05 também com contrato de 2022 (para o corte de 2023-01-01).
+$cdIns = Banco::pdo()->prepare('INSERT INTO alerj_sancao (id_alerj,cnpj,nome,tipo,situacao,processo,inicio,fim) VALUES (?,?,?,?,?,?,?,?)');
+foreach ([[791001, '79000001000100', 'Declaração de Inidoneidade', 'Vigente', '2024-01-01', '2999-01-01'], [791002, '79000002000100', 'Suspensão temporária', 'Vigente', '2024-01-01', '2999-01-01'],
+    [791003, '79000003000100', 'Proibição de contratar', 'Vigente', '2023-06-01', null], [791004, '79000004000100', 'Declaração de Inidoneidade', 'Encerrada', '2020-01-01', '2021-01-01'],
+    [791005, '79000005000100', 'Proibição de contratar', 'Vigente', '2022-01-01', null]] as [$cdId, $cdCnpj, $cdTipo, $cdSit, $cdIni, $cdFim]) {
+    $cdIns->execute([$cdId, $cdCnpj, 'EMPRESA MODELO CADIM', $cdTipo, $cdSit, 'P-' . $cdId, $cdIni, $cdFim]);
+}
+$cdCt = Banco::pdo()->prepare("INSERT INTO siga_contrato (codigo,processo,processo_digitos,unidade,fornecedor,nome_normalizado,cnpj,status,data_contratacao,valor_total,tipo_aquisicao) VALUES (?,?,?,'UNID CADIM',?,?,?,'Ativo',?,100000,'Pregão')");
+foreach ([[79101, '79000001', '2025-03-01'], [79102, '79000002', '2025-03-01'], [79103, '79000003', '2025-03-01'], [79104, '79000004', '2025-03-01'], [79105, '79000005', '2025-03-01'],
+    [79113, '79000003', '2022-06-01'], [79115, '79000005', '2022-06-01']] as [$cdCod, $cdRz, $cdDt]) {
+    $cdCt->execute([$cdCod, 'SEI-' . $cdCod . '/000001/2025', $cdCod . '0000012025', 'EMPRESA MODELO CADIM', 'x', $cdRz . '000100', $cdDt]);
+}
+$cdRs = Empresas::riscos();
+$cdE = array_column($cdRs['itens'], null, 'raiz');
+$cdRc = Empresas::riscosContratos($cdRs, $hoje);
+$cdC = array_column(array_merge($cdRc['itens'], array_values($cdRc['contexto'])), null, 'chave');
+$cdF = static fn(array $m, string $k): array => array_keys($m[$k]['fatores'] ?? []);
+$cdSan = static fn(array $m, string $r): array => array_values(array_intersect($cdF($m, $r), ['sancao_vigente', 'sancao_anterior']));
+checa('cadim: inidoneidade vigente = sancao_vigente, com o tipo, o início e a fonte; suspensão vigente e inidoneidade encerrada = sancao_anterior; nenhum dos dois vira vigente por engano',
+    [$cdE['79000001']['fatores']['sancao_vigente'] ?? null, $cdSan($cdE, '79000001'), $cdSan($cdE, '79000002'), $cdSan($cdE, '79000004'), $cdSan($cdE, '79000003')],
+    ['Declaração de Inidoneidade em 01/01/2024 (ALERJ, CADIM)', ['sancao_vigente'], ['sancao_anterior'], ['sancao_anterior'], ['sancao_vigente']]);
+checa('cadim: o rótulo de fonte dos quatro fatores cita a ALERJ (CADIM)',
+    array_map(static fn($k) => str_contains(Empresas::PESOS[$k][2] ?? Empresas::PESOS_CONTRATO[$k][2], 'ALERJ (CADIM)'), ['sancao_vigente', 'sancao_anterior', 'sucede_sancionada', 'sancionada_na_assinatura']), [true, true, true, true]);
+$cdSa = static function (string $raiz) use ($cdC): bool {   // algum contrato da raiz com sancionada_na_assinatura (a chave do SIGA termina em #raiz)
+    foreach ($cdC as $c) { if (str_contains((string)$c['chave'], '#' . $raiz) && isset($c['fatores']['sancionada_na_assinatura'])) { return true; } }
+    return false;
+};
+checa('cadim: contrato assinado durante inidoneidade/proibição do CADIM ganha sancionada_na_assinatura; durante suspensão e depois do fim, não',
+    [$cdSa('79000001'), $cdSa('79000002'), $cdSa('79000004'), $cdSa('79000003')], [true, false, false, true]);
+checa('cadim: sancoesDe traz o CADIM com a fonte, o órgão, o início e o alcance; suspensão não é vigente; o selo acende só com a que alcança e está vigente',
+    [array_map(static fn($s) => [$s['fonte'], $s['tipo'], $s['orgao'], $s['efetivacao'], $s['vigente'], $s['processo']], Empresas::sancoesDe('79000001')),
+     Empresas::sancoesDe('79000002')[0]['vigente'], str_contains(Empresas::sancoesDe('79000002')[0]['motivo'], 'não impede'),
+     array_map(static fn($r) => isset(Empresas::raizesSancionadas()[$r]), ['79000001', '79000002', '79000003', '79000004'])],
+    [[['ALERJ (CADIM)', 'Declaração de Inidoneidade', 'ALERJ', '2024-01-01', true, 'P-791001']], false, true, [true, false, true, false]]);
+checa('cadim: a lista de alertas da ficha vê o CADIM (sanção vigente, fonte ALERJ)', Empresas::alertasSancao(Empresas::sancoesDe('79000001'))[0]['texto'], 'Sanção vigente, ALERJ (CADIM): Declaração de Inidoneidade até 01/01/2999');
+// Corte de 2023-01-01: 03 (início em 2023-06) não conta; 05 (desde 2022-01, sem fim, Vigente) conta, vigente em T pela regra "sem fim, situação Vigente".
+$cdT = array_column(Empresas::comCorte('2023-01-01', true, static fn() => Empresas::riscos())['itens'], null, 'raiz');
+checa('cadim: no corte só entra o registro com início até T (03 fora, 05 vigente); sem corte as duas são vigentes',
+    [$cdSan($cdT, '79000003'), $cdSan($cdT, '79000005'), $cdSan($cdE, '79000003'), $cdSan($cdE, '79000005')], [[], ['sancao_vigente'], ['sancao_vigente'], ['sancao_vigente']]);
+Banco::pdo()->exec("DELETE FROM alerj_sancao WHERE id_alerj BETWEEN 791001 AND 791005"); Banco::pdo()->exec("DELETE FROM siga_contrato WHERE cnpj LIKE '7900%'");
+checa('cadim: apagados os registros, os fatores de sanção somem das raízes (nada fica em cache)', Empresas::sancoesDe('79000001'), []);
 // Método de leitura de casos (RF-MET-3 a RF-MET-6, AD-MET-1): raízes 7800xxxx. A 78000001 é ME com R$ 6 milhões em 2025, contrato com valor diferente no SIGA, no PNCP e no Diário,
 // e um sócio que entra 10 dias antes do contrato; as outras dez só dão base ao universo.
 $M = Banco::pdo();

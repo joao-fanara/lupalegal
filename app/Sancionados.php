@@ -27,6 +27,28 @@ final class Sancionados
     }
 
     /**
+     * Onde o contrato cai em relação ao intervalo da sanção: antes, durante ou depois.
+     * Sem fim declarado, contrato a partir do início conta como durante (a sanção segue).
+     * Datas ausentes ou fora do formato AAAA-MM-DD devolvem 'indefinido'.
+     */
+    public static function periodoContrato(?string $contrato, ?string $inicio, ?string $fim): string
+    {
+        $c = substr((string) $contrato, 0, 10);
+        $i = substr((string) $inicio, 0, 10);
+        $f = substr((string) $fim, 0, 10);
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $c) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $i)) {
+            return 'indefinido';
+        }
+        if ($c < $i) {
+            return 'antes';
+        }
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $f) && $c > $f) {
+            return 'depois';
+        }
+        return 'durante';
+    }
+
+    /**
      * Empresas com sanção federal vigente e ao menos um contrato no SIGA.
      *
      * @param string $filtro todos|alcanca|posterior
@@ -52,7 +74,7 @@ final class Sancionados
             if (!isset($alvo)) {
                 $alvo = ['cnpj' => $cnpj, 'raiz' => substr($cnpj, 0, 8), 'nome' => (string) $r['fornecedor'],
                     'valor' => 0.0, 'contratos' => [], 'sancoes' => [], 'alcanca' => false, 'posterior' => false,
-                    'depois' => 0, 'orgaos' => []];
+                    'depois' => 0, 'periodo' => [], 'orgaos' => []];
             }
             $chaveContrato = (string) $r['processo'] . '|' . (string) $r['data_contratacao'] . '|' . (string) $r['valor_total'];
             if (!isset($alvo['contratos'][$chaveContrato])) {
@@ -71,9 +93,14 @@ final class Sancionados
             }
             if ($alvo['sancoes'][$chaveSancao]['alcanca']) {
                 $alvo['alcanca'] = true;
-                if (self::posterior($r['data_contratacao'], $r['inicio'])) {
+                $periodo = self::periodoContrato($r['data_contratacao'], $r['inicio'], $r['fim']);
+                $ordem = ['indefinido' => 0, 'antes' => 1, 'durante' => 2, 'depois' => 3];
+                $atual = $alvo['periodo'][$chaveContrato] ?? 'indefinido';
+                if ($ordem[$periodo] > $ordem[$atual]) {
+                    $alvo['periodo'][$chaveContrato] = $periodo;
+                }
+                if ($periodo === 'depois') {
                     $alvo['posterior'] = true;
-                    $alvo['depois']++;
                 }
             }
             unset($alvo);
@@ -84,7 +111,9 @@ final class Sancionados
             $a['n_contratos'] = count($a['contratos']);
             $a['orgaos'] = array_keys($a['orgaos']);
             $a['sancoes'] = array_values($a['sancoes']);
-            unset($a['contratos']);
+            $a['periodos'] = array_count_values(array_values($a['periodo']));
+            $a['depois'] = $a['periodos']['depois'] ?? 0;
+            unset($a['contratos'], $a['periodo']);
             $linhas[] = $a;
         }
         usort($linhas, static fn (array $x, array $y): int => $y['valor'] <=> $x['valor']);
@@ -108,7 +137,7 @@ final class Sancionados
     /** Sanção do CADIM da ALERJ que alcança o Estado: inidoneidade e proibição de contratar. Suspensão, advertência e multa valem para o órgão que puniu. */
     public static function cadimAlcanca(string $tipo): bool
     {
-        return preg_match('/inidon|proibi/i', $tipo) === 1;
+        return Empresas::cadimAlcanca($tipo);
     }
 
     /** Aviso da seção e do bloco da ficha. $carga: data (AAAA-MM-DD) da última carga, ou null. */
@@ -117,7 +146,8 @@ final class Sancionados
         return 'Sanções do Cadastro de Inadimplentes da ALERJ, publicado no portal de transparência da Assembleia, lido em '
             . ($carga ? date('d/m/Y', (int) strtotime($carga)) : 'data não carregada')
             . '. Só pessoa jurídica: a página da ALERJ também traz pessoas físicas, que o Lupa não guarda.'
-            . ' Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado. Fora do score.';
+            . ' Suspensão vale para o órgão que puniu; inidoneidade e proibição de contratar alcançam o Estado.'
+            . ' No score: inidoneidade e proibição vigentes contam como sanção vigente; as demais, como sanção anterior. Suspensão aplicada pela ALERJ não impede contrato com o Executivo.';
     }
 
     /** Vigente hoje: fim >= hoje; sem fim, vale a situação "Vigente" que a página mostrava no dia da carga. */

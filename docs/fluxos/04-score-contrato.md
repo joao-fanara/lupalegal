@@ -8,7 +8,7 @@ Cada `[CON-nn]` está no [catálogo](regras.json).
 
 | Fator | Peso | Grupo | Fonte declarada no código | Regras |
 |---|---|---|---|---|
-| `sancionada_na_assinatura` | +50 | — | SIGA, CGU e Diário | CON-06, CON-07 |
+| `sancionada_na_assinatura` | +50 | — | SIGA, CGU, ALERJ (CADIM) e Diário | CON-06, CON-07, CAD-11 |
 | `empresa_alto` | +0 | empresa | score por empresa | CON-08 |
 | `empresa_medio` | +0 | empresa | score por empresa | CON-08 |
 | `emergencial_irregular` | +25 | contratação | SIGA e Diário | CON-10..CON-14 |

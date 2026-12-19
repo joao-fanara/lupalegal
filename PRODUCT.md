@@ -12,29 +12,36 @@ web
 
 ## Users
 
-- **Painel lupalegal.rio (acesso restrito).** Servidor público de controle,
-  interno ou externo, que tria indícios em contratos, licitações e empresas
-  fornecedoras do Estado do Rio de Janeiro. Ele abre a fila, lê a ficha, confere
-  a fonte e decide se o caso merece apuração. Entra por link pessoal.
+- **Painel lupalegal.rio (acesso restrito).** Servidores de ouvidorias,
+  corregedorias, compras, licitações, gestão de contratos e controle interno ou
+  externo. Cada um parte de uma pergunta profissional: pesquisar uma empresa,
+  examinar uma contratação, acompanhar prazos ou compreender relações. O painel
+  reúne os documentos, liga cada informação à fonte e apoia a verificação;
+  a interpretação e a decisão continuam humanas. Entra por link pessoal.
 - **Portal doerj.rio (público).** Qualquer pessoa que procura um ato do Diário
   Oficial do Estado do Rio de Janeiro, Poder Executivo: cidadão, jornalista,
   pesquisador, servidor. Lê, busca e baixa.
 
 ## Product Purpose
 
-- Painel: reduzir o tempo entre a publicação de um ato e a pergunta certa sobre
-  ele, mostrando indícios para verificação, sempre com fonte, data e fundamento.
-  Sucesso é o servidor chegar mais rápido à fonte primária e descartar com
-  segurança o que não se sustenta.
+- Painel: reduzir o tempo entre uma demanda e a verificação documental. A
+  promessa é “Do documento à verificação”: reunir a vida pública das
+  contratações, mostrar relações e devolver cada afirmação à fonte. Sucesso é o
+  servidor localizar as peças com menos esforço, chegar mais rápido à fonte
+  primária, reconhecer o que falta e registrar uma decisão fundamentada —
+  inclusive descartar com segurança o que não se sustenta.
 - Portal: tornar o Diário Oficial legível e pesquisável, ato por ato, sem
   substituir a publicação oficial.
 
 ## Positioning
 
-O painel cruza o Diário Oficial com bases públicas (Receita Federal, sanções da
-CGU, TSE, PNCP, compras do Estado) e mostra cada indício junto com o que ele
-**não** prova. A ferramenta oferece método e fontes; não acusa, não classifica
-conduta e não emite parecer.
+Documentos públicos reunidos para quem precisa entender, conferir e decidir.
+O LupaLegal organiza a informação; o servidor constrói a verificação. O painel
+cruza o Diário Oficial com bases públicas (Receita Federal, sanções da CGU,
+TSE, PNCP, compras do Estado e outras fontes já documentadas), reconstituindo
+a vida pública da contratação. Score, grafos, mapas e IA são recursos auxiliares
+sob demanda, não o desfecho. A ferramenta oferece acervo, método e fontes; não
+acusa, não classifica conduta e não emite parecer.
 
 ## Operating Context
 
@@ -72,6 +79,7 @@ conduta e não emite parecer.
 ## Evidence on Hand
 
 - Manual conceitual do painel: `docs/manual-painel.md` (servido em `/painel/manual`).
+- Transição de produto, narrativa, navegação e interface: `docs/transicao-lupalegal.md`.
 - Fluxos e regras: `docs/fluxos/`.
 - Não há depoimentos, números de uso ou casos publicáveis. Não inventar.
 - Casos com nome de empresa ou pessoa ficam fora do repositório e nunca entram
@@ -79,12 +87,16 @@ conduta e não emite parecer.
 
 ## Product Principles
 
-1. Fonte antes de conclusão: todo dado mostrado leva à fonte primária.
-2. Indício não é prova: cada sinal diz o que ele não demonstra.
-3. Ler sem JavaScript: o conteúdo inteiro chega no HTML.
-4. Privacidade por padrão: CPF mascarado, dado pessoal só no painel restrito.
-5. Método aberto: regras determinísticas, documentadas e testadas.
-6. Respiro antes de densidade: mostrar menos por vez, bem separado, vale mais
+1. Tarefa antes de módulo: a abertura pergunta o que o servidor precisa fazer;
+   a arquitetura técnica não dita a ordem da apresentação.
+2. Fonte antes de conclusão: todo dado mostrado leva à fonte primária.
+3. Indício não é prova: cada sinal diz o que ele não demonstra.
+4. Contexto sob demanda: grafo, mapa, fluxos e IA aparecem quando ajudam a
+   pergunta em curso, sem deixar de existir.
+5. Ler sem JavaScript: o conteúdo inteiro chega no HTML.
+6. Privacidade por padrão: CPF mascarado, dado pessoal só no painel restrito.
+7. Método aberto: regras determinísticas, documentadas e testadas.
+8. Respiro antes de densidade: mostrar menos por vez, bem separado, vale mais
    que caber tudo numa tela.
 
 ## Accessibility & Inclusion

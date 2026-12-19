@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">A mesma empresa fornece à ALERJ e ao Executivo</title>
+  <desc id="d">A ALERJ publica os contratos em vigor com o CNPJ do contratado. O painel junta, na mesma empresa, o que o Executivo contratou no SIGA, as sanções e os vínculos. Contratar com a ALERJ não é indício e não entra no score.</desc>
+  <rect width="1200" height="560" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#17323a">Uma empresa, dois clientes públicos</text>
+  <text x="40" y="86" font-size="20" fill="#4a646d">Exemplo fictício. Contratar com a ALERJ não é indício: é contexto para conferir.</text>
+
+  <rect x="40" y="150" width="300" height="110" rx="12" fill="#a8d8d2"/>
+  <text x="190" y="196" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">ALERJ (Legislativo)</text>
+  <text x="190" y="228" font-size="20" fill="#17323a" text-anchor="middle">contrato em vigor</text>
+  <rect x="450" y="150" width="300" height="110" rx="12" fill="#1b8b80"/>
+  <text x="600" y="196" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">Empresa (CNPJ)</text>
+  <text x="600" y="228" font-size="20" fill="#ffffff" text-anchor="middle">a mesma raiz nas duas bases</text>
+  <rect x="860" y="150" width="300" height="110" rx="12" fill="#c9d3d4"/>
+  <text x="1010" y="196" font-size="22" font-weight="700" fill="#17323a" text-anchor="middle">Executivo (SIGA)</text>
+  <text x="1010" y="228" font-size="20" fill="#17323a" text-anchor="middle">contratos do Estado</text>
+  <g stroke="#4a646d" stroke-width="3" fill="none"><path d="M340 205 L450 205"/><path d="M750 205 L860 205"/></g>
+
+  <path d="M600 260 L600 330" stroke="#4a646d" stroke-width="3" fill="none"/>
+  <rect x="340" y="330" width="520" height="100" rx="12" fill="#f4f8f7" stroke="#d3dfde"/>
+  <text x="360" y="370" font-size="21" font-weight="700" fill="#17323a">Na mesma empresa o painel mostra:</text>
+  <text x="360" y="402" font-size="20" fill="#17323a">sanções, vínculos e o nível no score, se já calculado</text>
+
+  <rect x="40" y="460" width="1120" height="70" rx="12" fill="#ffffff" stroke="#b4532a" stroke-width="2"/>
+  <text x="60" y="490" font-size="21" font-weight="700" fill="#b4532a">Cuidado com as datas</text>
+  <text x="60" y="518" font-size="20" fill="#17323a">A página da ALERJ não traz início nem fim: não dá para saber se o contrato foi assinado durante uma sanção.</text>
+</svg>

@@ -27,20 +27,22 @@ $beneficios = BeneficiosFiscais::daEmpresa($raiz);
 $siga = !$ficha && !$risco ? (Banco::todos('SELECT MIN(fornecedor) AS nome, MIN(cnpj) AS cnpj FROM siga_contrato WHERE cnpj LIKE ? AND CHAR_LENGTH(cnpj) = 14', [$raiz . '%'])[0] ?? null) : null;
 $soBeneficio = !$ficha && !$risco && empty($siga['nome']) && ($beneficios['sefaz'] || $beneficios['cppde']);
 $emendas = Emendas::porRaiz($raiz);   // emendas impositivas da ALERJ: contexto, fora do score
-$cadim = Sancionados::cadimPorRaiz($raiz);   // CADIM da ALERJ (só pessoa jurídica): contexto, fora do score
 // Entidade que só aparece nas emendas (a lista /painel/emendas liga a esta ficha): abre, sem contrato, licitação ou sanção lida.
 $soEmenda = !$ficha && !$risco && empty($siga['nome']) && !$soBeneficio && $emendas;
-if (!$ficha && !$risco && empty($siga['nome']) && !$soBeneficio && !$soEmenda) {
+$alerjContratos = AlerjContratos::porRaiz($raiz);   // contratos em vigor da ALERJ: contexto, fora do score
+// Empresa que só aparece nos contratos da ALERJ (a lista /painel/alerj-contratos liga a esta ficha): abre, sem contrato do Executivo, licitação ou sanção lida.
+$soAlerj = !$ficha && !$risco && empty($siga['nome']) && !$soBeneficio && !$soEmenda && $alerjContratos;
+if (!$ficha && !$risco && empty($siga['nome']) && !$soBeneficio && !$soEmenda && !$soAlerj) {
     http_response_code(404);
     $mensagem = 'Esta empresa não aparece nos contratos e licitações do acervo (Diário a partir de 2019 e Portal de Compras, o SIGA, a partir de 2011) nem nas bases de benefícios fiscais e incentivos carregadas. Isso não quer dizer que ela nunca tenha contratado ou recebido benefício: confira o CNPJ ou busque pelo nome em Empresas.';
     require __DIR__ . '/erro.php';
     return;
 }
-$cnpj ??= $beneficios['sefaz'][0]['cnpj'] ?? $beneficios['cppde'][0]['cnpj'] ?? $siga['cnpj'] ?? $emendas[0]['cnpj'] ?? null;
-$soSiga = !$soBeneficio && !$soEmenda && (($risco['origem'] ?? '') === 'siga' || !$ficha);
+$cnpj ??= $beneficios['sefaz'][0]['cnpj'] ?? $beneficios['cppde'][0]['cnpj'] ?? $siga['cnpj'] ?? $emendas[0]['cnpj'] ?? $alerjContratos[0]['cnpj'] ?? null;
+$soSiga = !$soBeneficio && !$soEmenda && !$soAlerj && (($risco['origem'] ?? '') === 'siga' || !$ficha);
 ob_start();
 $nome = (string) ($ficha['nome'] ?? $risco['nome'] ?? $siga['nome'] ?? $beneficios['sefaz'][0]['nome']
-    ?? $beneficios['cppde'][0]['empresa'] ?? $emendas[0]['beneficiario'] ?? 'Empresa sem nome');
+    ?? $beneficios['cppde'][0]['empresa'] ?? $emendas[0]['beneficiario'] ?? $alerjContratos[0]['contratado'] ?? 'Empresa sem nome');
 // Empresa só no SIGA não tem ficha do Diário, mas tem cadastro na Receita: sem isto o bloco da triagem dizia "sem cadastro" enquanto o
 // fator recém-aberta citava a abertura (bateria 2, 28/11/2026).
 $cad = $ficha['cadastro'] ?? Banco::um('SELECT * FROM empresa_receita WHERE raiz = ?', [$raiz]);
@@ -234,7 +236,7 @@ if ($modoResumo) {
 }
 ?>
 <div class="ficha-narrativa">
-<nav class="trilha" aria-label="Voltar"><a href="<?= e(pn_volta_fila('/painel/empresas', (string) $raiz)) ?>">← Empresas</a></nav>
+<nav class="trilha" aria-label="Voltar"><a href="<?= e(pn_volta_fila('/painel/empresas', $raiz)) ?>">← Empresas</a></nav>
 <?= pn_indice_etapas(['Identidade', 'Por que está na fila', 'O que as fontes mostram', 'Relações', 'Composição societária', 'Contratos', 'O que conferir']) ?>
 
 <section class="ficha-etapa ficha-etapa--identidade" id="etapa-01" data-etapa="1" aria-labelledby="ficha-etapa-01">
@@ -252,7 +254,8 @@ if ($modoResumo) {
   <?php if ($ficha): ?> · <a href="<?= e(portal('/empresas/' . (string) $cnpj)) ?>">Ficha pública</a><?php endif; ?>
   <?php if ($soSiga): ?> · <span class="selo">só no SIGA</span> <span class="apoio">sem contrato lido no Diário; contratos do Portal de Compras abaixo</span><?php endif; ?>
   <?php if ($soBeneficio): ?> · <span class="selo">só nas bases de benefícios</span> <span class="apoio">sem contrato, licitação ou sanção lida no acervo; a ficha ainda é contexto para conferência</span><?php endif; ?>
-  <?php if ($soEmenda): ?> · <span class="selo">só nas emendas da ALERJ</span> <span class="apoio">sem contrato, licitação ou sanção lida no acervo; receber emenda não é indício</span><?php endif; ?></p>
+  <?php if ($soEmenda): ?> · <span class="selo">só nas emendas da ALERJ</span> <span class="apoio">sem contrato, licitação ou sanção lida no acervo; receber emenda não é indício</span><?php endif; ?>
+  <?php if ($soAlerj): ?> · <span class="selo">só nos contratos da ALERJ</span> <span class="apoio">sem contrato do Executivo, licitação ou sanção lida no acervo; contratar com a ALERJ não é indício</span><?php endif; ?></p>
   <?php if ($cad && preg_match('/\b(em recuperacao judicial|em liquidacao(?: extrajudicial)?|massa falida|falida)\b/', Empresas::semAcento((string) $cad['razao_social']), $situacaoNome)): ?>
   <p class="aviso" role="note"><span class="selo"><?= e(mb_strtoupper($situacaoNome[1])) ?></span> consta na razão social da Receita: <?= e((string) $cad['razao_social']) ?>. Não pontua no score; confira a situação nas certidões e no processo.</p>
   <?php endif; ?>
@@ -331,18 +334,6 @@ $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $c
   <p class="apoio">Nenhuma sanção registrada.</p>
 <?php endif; ?>
   </section>
-<?php if ($cadim): ?>
-  <section class="painel" aria-labelledby="c-cadim"><h2 id="c-cadim">CADIM da ALERJ <span class="apoio">(<?= count($cadim) ?>)</span></h2>
-    <p class="apoio"><?= e(Sancionados::cadimAviso((Sancionados::cadimCarga()['data_extracao'] ?? null))) ?></p>
-    <ul class="lista">
-<?php foreach ($cadim as $c): ?>
-      <li><strong><?= e((string) $c['tipo']) ?></strong> <?= $c['vigente'] ? '<span class="selo">vigente</span>' : '<span class="apoio">(' . e((string) ($c['situacao'] ?: 'encerrada')) . ')</span>' ?>
-        <span class="apoio"><?= e(pn_intervalo_sancao($c['inicio'], $c['fim'])) ?><?= (string) $c['processo'] !== '' ? ' · processo ' . e((string) $c['processo']) : '' ?> · <?= $c['alcanca'] ? 'alcança o Estado' : 'vale para o órgão que puniu' ?></span></li>
-<?php endforeach; ?>
-    </ul>
-    <p class="apoio"><a href="https://transparencia.alerj.rj.gov.br/licitacoes/empresas-sancionadas" rel="noopener">Consultar o CADIM no portal de transparência da ALERJ</a>.</p>
-  </section>
-<?php endif; ?>
 <?php if ($emendas): ?>
   <section class="painel" aria-labelledby="c-emd"><h2 id="c-emd">Emendas parlamentares (ALERJ) <span class="apoio">(<?= count($emendas) ?>)</span></h2>
     <p class="apoio"><?= e(Emendas::aviso((Emendas::carga()['data_extracao'] ?? null))) ?> Fora do score.</p>
@@ -368,6 +359,30 @@ $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $c
     </table>
     </div>
     <p class="apoio"><a href="https://transparencia.alerj.rj.gov.br/section/report/121" rel="noopener">Consultar as emendas no portal de transparência da ALERJ</a>. Empenhado e pago são da emenda (execução do órgão), não do pagamento a esta entidade.</p>
+  </section>
+<?php endif; ?>
+<?php if ($alerjContratos): ?>
+  <section class="painel" aria-labelledby="c-alc"><h2 id="c-alc">Contratos com a ALERJ <span class="apoio">(<?= count($alerjContratos) ?>)</span></h2>
+    <p class="apoio"><?= e(AlerjContratos::aviso((AlerjContratos::carga()['data_extracao'] ?? null))) ?> Fora do score.</p>
+    <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Contratos da ALERJ com esta empresa, tabela com rolagem horizontal">
+    <table class="tabela">
+      <caption class="oculto-visualmente">Contratos da ALERJ em que esta empresa consta como contratada.</caption>
+      <thead><tr><th scope="col">Número</th><th scope="col" class="num">Valor</th><th scope="col">Objeto</th><th scope="col">Modalidade</th><th scope="col">Situação</th><th scope="col">Na página da ALERJ</th></tr></thead>
+      <tbody>
+<?php foreach ($alerjContratos as $ac): ?>
+        <tr>
+          <td><?= e((string) $ac['numero']) ?></td>
+          <td class="num"><?= $ac['valor'] !== null ? 'R$ ' . number_format((float) $ac['valor'], 2, ',', '.') : '—' ?></td>
+          <td><?= e((string) ($ac['objeto'] ?: '—')) ?></td>
+          <td><?= e((string) ($ac['modalidade'] ?: '—')) ?></td>
+          <td><?= e((string) ($ac['situacao'] ?: '—')) ?></td>
+          <td><?= $ac['vigente'] ? 'ainda aparece' : 'não aparece mais (visto por último em ' . e(data_br((string) $ac['visto_ultimo'])) . ')' ?></td>
+        </tr>
+<?php endforeach; ?>
+      </tbody>
+    </table>
+    </div>
+    <p class="apoio"><a href="https://transparencia.alerj.rj.gov.br/orcamento-e-financas/contratos/dados" rel="noopener">Consultar os contratos no portal de transparência da ALERJ</a>. A página só mostra os contratos em vigor; "não aparece mais" quer dizer que saiu da lista, não que foi encerrado ou rescindido.</p>
   </section>
 <?php endif; ?>
   <?php require __DIR__ . '/_beneficios.php'; ?>
@@ -401,8 +416,8 @@ $grafoDados = [['raiz' => $raiz, 'nome' => $nome, 'nivel' => $risco['nivel'] ?? 
 <?php $nosGrafo = 1 + count($socios) + count($vinculos) + count($sancoes) + count($orgaosGrafo) + count(pn_grafo_candidatos($indDoacao)) + count($tomadas) + count($beneficios['grafo']);
 $grafoVale = $nosGrafo > 2;   // com 1 ou 2 nós não há relação a mostrar: o grafo seria só espaço vazio ?>
 <?php if ($grafoVale): ?>
-<div class="grafo--mini"><?= pn_grafo_empresa(...$grafoDados, ...['gm', $indDoacao, false, $tomadas, $beneficios['grafo']]) ?></div>
 <?= pn_grafo_legenda($temCand, $tomadas !== [], $beneficios['grafo'] !== []) ?>
+<div class="grafo--mini"><?= pn_grafo_empresa(...$grafoDados, ...['gm', $indDoacao, false, $tomadas, $beneficios['grafo']]) ?></div>
 <?php else: ?>
     <p class="apoio">O grafo não é desenhado: com só <?= $nosGrafo ?> <?= $nosGrafo === 1 ? 'nó' : 'nós' ?> (a empresa<?= $nosGrafo === 2 ? ' e mais um registro' : '' ?>), não há relação para mostrar. Quando houver mais ligações nas bases, ele aparece aqui.</p>
 <?php endif; ?>
@@ -420,8 +435,8 @@ $grafoVale = $nosGrafo > 2;   // com 1 ou 2 nós não há relação a mostrar: o
 <?php if ($grafoVale): ?>
     <dialog class="grafo-dialogo" id="grafo-grande" aria-label="Grafo de relações ampliado">
       <div class="grafo-dialogo__topo"><h2>Grafo de relações de <?= e($nome) ?></h2><span class="grafo-dialogo__botoes"><button type="button" class="botao" data-reorganiza hidden>Reorganizar</button> <button type="button" class="botao" data-fecha>Fechar</button></span></div>
-<div class="grafo--grande"><?= pn_grafo_empresa(...$grafoDados, ...['gg', $indDoacao, true, $tomadas, $beneficios['grafo']]) ?></div>
 <?= pn_grafo_legenda($temCand, $tomadas !== [], $beneficios['grafo'] !== []) ?>
+<div class="grafo--grande"><?= pn_grafo_empresa(...$grafoDados, ...['gg', $indDoacao, true, $tomadas, $beneficios['grafo']]) ?></div>
     </dialog>
 <?php endif; ?>
   </section>

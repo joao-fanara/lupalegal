@@ -1,6 +1,38 @@
 {
  "sobre": "Cobertura das telas do /painel: cada chamada a classe (Classe::metodo) e cada função definida nas views do painel ou em public/painel/index.php aparece aqui uma vez. 'regras' aponta os códigos do catálogo regras.json que a cobrem; 'apresentacao' diz por que ela só desenha a tela. tests/test_fluxos.py falha se surgir chamada ou função sem entrada, se uma regra citada não existir ou se uma entrada não for mais usada.",
  "chamadas": {
+  "AlerjContratos::aviso": {
+   "apresentacao": "monta o texto do aviso com a data da carga; não decide o que entra nem a ordem"
+  },
+  "AlerjContratos::carga": {
+   "apresentacao": "lê a data da última carga em siga_extracao só para mostrá-la no aviso"
+  },
+  "AlerjContratos::lista": {
+   "regras": [
+    "ACT-06",
+    "ACT-07",
+    "ACT-08",
+    "ACT-09",
+    "ACT-10",
+    "ACT-12"
+   ]
+  },
+  "AlerjContratos::porRaiz": {
+   "regras": [
+    "ACT-11"
+   ]
+  },
+  "AlerjLicitacoes::aviso": {
+   "apresentacao": "monta o texto do aviso com a data da carga; não decide o que entra nem a ordem"
+  },
+  "AlerjLicitacoes::lista": {
+   "regras": [
+    "ALI-10",
+    "ALI-11",
+    "ALI-12",
+    "ALI-13"
+   ]
+  },
   "Banco::todos": {
    "regras": [
     "FIC-01",
@@ -265,6 +297,7 @@
   "Empresas::riscos": {
    "regras": [
     "EMP-01",
+    "CAD-10",
     "EMP-29",
     "EMP-33",
     "EMP-34"
@@ -303,17 +336,12 @@
   "Empresas::sancoesDe": {
    "regras": [
     "EMP-04",
-    "EMP-08"
+    "EMP-08",
+    "CAD-13"
    ]
   },
   "Empresas::semAcento": {
    "apresentacao": "tira acento para comparar texto"
-  },
-  "Texto::classeCaixa": {
-   "apresentacao": "devolve a classe CSS de peso para nome todo em maiúsculas; não muda as letras"
-  },
-  "Texto::exibir": {
-   "apresentacao": "escapa o texto legível e guarda o original em title; só exibição"
   },
   "Empresas::sigla": {
    "apresentacao": "iniciais da pasta para rótulo curto"
@@ -348,7 +376,8 @@
     "EMP-14",
     "EMP-15",
     "EMP-16",
-    "FIC-12"
+    "FIC-12",
+    "CAD-12"
    ]
   },
   "Empresas::votosTcerj": {
@@ -437,9 +466,6 @@
   },
   "Mapa::malha": {
    "apresentacao": "contornos dos 92 municípios para o desenho"
-  },
-  "Mapa::ufValida": {
-   "apresentacao": "valida o parâmetro uf da URL (duas letras ou sem); não pontua"
   },
   "Mapa::municipioValido": {
    "apresentacao": "valida o município pedido na URL"
@@ -546,14 +572,6 @@
   },
   "Sancionados::cadimAviso": {
    "apresentacao": "monta o texto do aviso com a data da carga; não decide o que entra nem a ordem"
-  },
-  "Sancionados::cadimCarga": {
-   "apresentacao": "lê a data da última carga em siga_extracao só para mostrá-la no aviso"
-  },
-  "Sancionados::cadimPorRaiz": {
-   "regras": [
-    "CAD-09"
-   ]
   },
   "Sancionados::lista": {
    "regras": [
@@ -664,6 +682,12 @@
    "regras": [
     "BOL-06"
    ]
+  },
+  "Texto::classeCaixa": {
+   "apresentacao": "devolve a classe CSS de peso para nome todo em maiúsculas; não muda as letras"
+  },
+  "Texto::exibir": {
+   "apresentacao": "escapa o texto legível e guarda o original em title; só exibição"
   }
  },
  "funcoes_das_telas": {
