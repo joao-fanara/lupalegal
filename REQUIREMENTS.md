@@ -2,7 +2,7 @@
 
 ## Transição do LupaLegal: narrativa, tarefas e módulos — 18/12/2026
 
-Guia completo em [Transição do LupaLegal](docs/transicao-lupalegal.md). **Status da primeira fase: publicada em produção em 18/12/2026.** Nenhuma rota, tabela, coleta, funcionalidade, regra de casamento, fator, peso, limiar ou fonte foi removida ou alterada. A produção tem **21 destinos e manual 1.79**. Em 19/12/2026, este checkout foi reconciliado localmente com esses **21 destinos e o manual 1.79**, sem deploy, push ou alteração da produção; a reconciliação foi depois versionada no commit `4da49cf`. O HTML do manual local ficou byte a byte idêntico ao publicado. O archify foi regenerado sobre o código commitado, a auditoria foi sincronizada e a suíte Python final passou com **706 testes e 1 ignorado, sem falhas**.
+Guia completo em [Transição do LupaLegal](docs/transicao-lupalegal.md). **Status da primeira fase: publicada em produção em 18/12/2026.** Nenhuma rota, tabela, coleta, funcionalidade, regra de casamento, fator, peso, limiar ou fonte foi removida ou alterada. A produção tem **21 destinos e manual 1.79**. Em 19/12/2026, este checkout foi reconciliado localmente com esses **21 destinos e o manual 1.79**, sem deploy, push ou alteração da produção; a reconciliação foi depois versionada no commit `4da49cf`. O HTML do manual local ficou byte a byte idêntico ao publicado. O archify foi regenerado sobre o código então commitado e a auditoria foi sincronizada. A correção local da recarga passou nas provas focadas, mas o estado atual ainda não fecha o quality gate: a suíte completa executou **714 testes, com 1 ignorado e 2 falhas de archify**, porque o código citado da recarga ainda não foi commitado e os artefatos não foram regenerados. Publicação bloqueada até revisão independente, commit autorizado, regeneração e nova suíte verde.
 
 | Id | Prio | Requisito | Aceite | Status |
 |---|---|---|---|---|
@@ -13,6 +13,13 @@ Guia completo em [Transição do LupaLegal](docs/transicao-lupalegal.md). **Stat
 | RF-TR-5 | P1 | Reconhecer o fluxo institucional demanda → processo/documentos → conferência → retorno → desfecho, evidenciado pelo relato da CGE-RJ, sem prometer capacidade inexistente. | Requisitos próprios antes de análise documental; retorno confirmado/rejeitado/inconclusivo e rastreio de desfecho quando houver alertas documentais. | futuro; não reabre a decisão de não usar IA em lote no SEI |
 | RF-TR-6 | P1 | Tratar canal de contestação/correção, retenção e base legal por tratamento como governança necessária, não como texto promocional. | Política, responsáveis, prazos, registros e testes definidos em entrega própria. | pendente |
 | RF-TR-7 | P1 | Aplicar hierarquia de ferramenta de trabalho e divulgação progressiva sem retirar conteúdo: uma ação principal, quatro tarefas compreensíveis, percurso sem cartões aninhados e grupos da prévia pública expansíveis sem JavaScript. | Busca tem rótulo visível; os quatro atalhos explicam seu uso; os 21 destinos permanecem no HTML de produção; não há bloco redundante ao final da Visão geral; testes de conteúdo, responsividade, teclado e contraste verdes. | publicado; conteúdo, responsividade, contraste, impressão e captura pública validados; falta prova física de teclado e captura autenticada |
+
+## Recarga histórica do IOERJ — 19/12/2026
+
+| Id | Prio | Requisito | Aceite | Status |
+|---|---|---|---|---|
+| RF-REC-1 | P0 | Somente falha exclusivamente auxiliar pode ser tolerada pela recarga histórica, e apenas quando a Parte I do Poder Executivo está disponível; falha principal, de listagem, código desconhecido ou ausência da Parte I continua obrigatória. O cron diário permanece inalterado. | O downloader devolve 0/1/2; testes cobrem 11/02/2016 e o dia seguinte, ausência e falha parcial de Parte I, dia sem edição, preservação de `incidentes`, CLI real em subprocesso, listagem e rejeição da saída 2 pelo cron; revisão independente, archify, suíte completa e CI verdes antes da publicação. | implementado localmente; provas focadas verdes, quality gate e publicação pendentes |
+| RF-REC-2 | P0 | Retomar a recarga real de 2015–2026 a partir de 11/02/2016, conferir seu término, o caso de 2024 e a nova medição dos sinais. | Revisão do código publicado, execução acompanhada, estado final concluído, incidentes avaliados e nova medição registrada. | pendente; exige publicação e execução reais autorizadas |
 
 ## Fontes da CGE-RJ — 16/12/2026 · desejado, sem alteração em produção
 

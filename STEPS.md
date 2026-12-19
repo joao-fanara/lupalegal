@@ -745,3 +745,28 @@ algum=34.852 (antes 2.534, 2.279, 23.663, 8.444, 2.701, 34.857). B por ano, 2015
 sinal B, e as pequenas diferenças em 2025 e em D/E vêm da carga diária, não da recarga. **Falta:** decidir como a
 recarga trata falha de um caderno que não é o do Poder Executivo (seguir e registrar, em vez de abortar) e retomá-la
 de 2016-02-11.
+
+**Correção local da recarga (19/12/2026), sem execução real nem publicação.** O commit documental `ca5be26` foi
+incorporado como `96ac5ea`. `tools/doerj_download.py` passou a devolver 0 sem falhas, 1 para falha na Parte I ou na
+listagem e 2 para falhas exclusivamente auxiliares. `tools/doerj_recarga.py` tolera somente a saída 2 e apenas quando
+`pdfs_da_janela` confirma Parte I disponível. Nesse caso, o dia segue e o estado grava `incidentes` (dia, etapa, saída
+e detalhe), preservados na retomada. Saída 1, código desconhecido ou ausência de Parte I continuam abortando; uma Parte
+I válida não esconde a falha de outra. O cron diário não mudou e continua rejeitando qualquer código diferente de zero.
+
+A regressão `tests/test_doerj_recarga.py` foi escrita antes da correção e reproduziu a parada de 11/02/2016. Na versão
+final local, 7 testes cobrem o caso auxiliar e o dia seguinte, a retomada dos incidentes, a ausência de Parte I, uma
+Parte I inválida ao lado de outra válida, dia sem edição, os códigos 1/2 do downloader e o entrypoint real em
+subprocesso (sucesso, auxiliar, principal e listagem). Outra regressão prova que o cron continua abortando com saída 2.
+Passaram **30 testes de recarga/cron (1 ignorado)**, os autotestes de download e recarga e **2 testes de integração**
+no MySQL descartável.
+A suíte completa atual executou **714 testes, com 1 ignorado e 2 falhas**, ambas no archify: o código citado da recarga
+ainda difere do último commit e os artefatos não foram regenerados. A trava não foi contornada; portanto, o pacote está
+**bloqueado para publicação**. A marca intermediária anterior de 709 testes verdes não representa o estado final.
+
+O relatório `docs/revisao-recarga-historica.md` reúne o diff esperado, as provas, os limites e as perguntas para revisão
+independente pelo Claude, com pareceres complementares recomendados de Codex e DeepSeek. O arquivo
+`docs/consolidado-sessoes-2026-12-19.md` foi lido: é um consolidado anterior, confirma o diagnóstico, mas não analisa a
+correção e não constitui aprovação. **Falta:** revisão independente, commit autorizado, regeneração de
+archify/auditoria, suíte e CI verdes, deploy seletivo, janela real mínima de 11–12/02/2016, conferência do caso de
+2024, retomada completa e avaliação dos incidentes. Não houve push, deploy, recarga real, escrita em produção ou commit
+da correção.

@@ -5,6 +5,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -263,6 +264,25 @@ class PipelineTest(TestCase):
 
         self.assertEqual(chamadas, ["doerj_download.py"])
         self.assertEqual(resultado.pdfs, 0)
+    def test_falha_auxiliar_do_download_continua_obrigatoria_no_cron(self):
+        chamadas = []
+
+        def falhar(comando, **_):
+            chamadas.append(Path(comando[1]).name)
+            raise subprocess.CalledProcessError(2, comando)
+
+        with TemporaryDirectory() as tmp:
+            contexto = contexto_de_teste(Path(tmp))
+            with self.assertRaises(subprocess.CalledProcessError) as erro:
+                rodar_pipeline(
+                    contexto,
+                    executar=falhar,
+                    backup=lambda _: self.fail("backup não deve rodar"),
+                    contagens=lambda _: self.fail("contagem não deve rodar"),
+                )
+
+        self.assertEqual(erro.exception.returncode, 2)
+        self.assertEqual(chamadas, ["doerj_download.py"])
 
 
 class OperacaoSeguraTest(TestCase):

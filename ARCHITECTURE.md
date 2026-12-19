@@ -453,6 +453,19 @@ IOERJ  --download-->  dados/AAAA/MM/*.pdf  (+ .json com guid e sha256)
 O PDF fica de fora do git e do banco: o portal guarda **só o texto extraído**, e
 aponta para o PDF na origem, como faz o portal de normas da UFF.
 
+### Recarga histórica
+
+`tools/doerj_recarga.py` processa um dia por vez, guarda `ultimo_dia` em
+`estado/recarga-<inicio>-<fim>.json` e retoma no dia seguinte. O downloader valida o conteúdo e classifica a saída:
+0 para sucesso; 1 para falha na Parte I do Poder Executivo ou na listagem; 2 quando somente cadernos auxiliares falharam.
+`Recarga.um_dia` tolera exclusivamente a saída 2 e somente quando `pdfs_da_janela` confirma uma Parte I disponível.
+Nesse caso, o dia é extraído e carregado, e o incidente entra no estado com dia, etapa, código de saída e detalhe.
+Saída 1, qualquer código desconhecido e saída 2 sem Parte I continuam abortando: uma Parte I válida não mascara a falha
+de outra. Os incidentes sobrevivem à retomada. Dia sem edição e download bem-sucedido continuam casos normais. O cron
+diário não foi alterado e continua rejeitando todo código diferente de zero. A regressão está em
+`tests/test_doerj_recarga.py`; a integração das janelas mensais permanece em `tests/provar_recarga_janela.py`.
+A revisão independente e os portões de publicação estão em `docs/revisao-recarga-historica.md`.
+
 ### O que se sabe da origem
 
 Detalhado no [CLAUDE.md](CLAUDE.md). O resumo de arquitetura:
