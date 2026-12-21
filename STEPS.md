@@ -1,5 +1,28 @@
 # Registro de mudanças
 
+## Boletim SIGA de 21/12/2026 conferido: não foi gerado, porque o cron parou antes — 21/12/2026, 19h
+
+Conferência só de leitura em produção; nada foi publicado nem gravado.
+
+- **O boletim do dia não existe.** O cron das 9h15 terminou em falha às 10h02: `tools/aquecer_interno.php` estourou os
+  512 MB de memória ao gravar um cache (`Interno.php:107`), logo depois de "mapa do painel ok". O pico já era de 394 MB no
+  passo do risco por contrato. O último sucesso foi 18/12, 10h11.
+- **O que ficou sem rodar:** tudo depois desse passo, isto é, `aquecer_alertas.php`, a leitura de casos (com o relatório
+  semanal de segunda-feira), a IA redatora e o boletim. As cargas do dia (atos, SIGA, CGU, ALERJ, TCE, PNCP) terminaram antes.
+- **A extração avançou:** `CONTRATOS` de 21/12, 128.442 contratos com CNPJ válido, zip com Last-Modified de 21/12, 06h29 GMT.
+  Foram marcados 86 códigos com `primeira_carga` de 21/12; 1 código deixou de vir e nenhum reapareceu.
+- **O que o boletim traria** (`Boletim::gerar` numa transação desfeita): 86 novos, R$ 77,5 milhões, todos contratados entre
+  15 e 19/12; 0 entrada tardia; 0 concentração (o maior contrato é 31,5% do dia); 0 preço; 1 repetição para revisão.
+- **A repetição se apoia num contrato cancelado.** São 3 contratos da mesma empresa, unidade e data, conferidos com o CSV, mas um
+  está Cancelado e sem processo. Restam 2, abaixo do mínimo de 3. As regras do boletim não olham o status do contrato.
+- **Correção do registro de 18/12:** os cerca de 3.500 contratos "antigos" do CSV não são entrada tardia. O CSV de 21/12 tem
+  3.545 códigos fora da base: 2.187 com CPF mascarado e 1.358 com número que não passa como CNPJ. O carregador os descarta por
+  regra, e eles não vão entrar. O manual (cap. 32) ainda os cita como exemplo de entrada tardia.
+- **`error_log`:** além do estouro, 18 "Too many connections" entre 17h e 19h de 21/12, no horário gravado pelo log.
+
+Pendências a decidir: (1) memória do aquecimento, sem o que o cron pode falhar de novo; (2) rodar os passos perdidos de 21/12;
+(3) deixar contratos cancelados fora das regras do boletim; (4) corrigir o exemplo no manual.
+
 ## Boletim SIGA de 18/12/2026 conferido: zero por arquivo parado, não por falta de contrato — 18/12/2026, 14h
 
 **Conferido, com dois problemas a corrigir antes de dar o RF-CGE-5 por pronto.** O cron rodou sem erro e o boletim de
