@@ -23,6 +23,20 @@ Conferência só de leitura em produção; nada foi publicado nem gravado.
 Pendências a decidir: (1) memória do aquecimento, sem o que o cron pode falhar de novo; (2) rodar os passos perdidos de 21/12;
 (3) deixar contratos cancelados fora das regras do boletim; (4) corrigir o exemplo no manual.
 
+**Corrigido e retomado no mesmo dia, 19h49.** Causa do estouro: desde 18/12 os riscos por contrato (~130 MB) ficam na memória do
+processo (memo de `Empresas`), e o cálculo dos prazos, que vinha depois, usa ~280 MB. `tools/aquecer_interno.php` agora aquece os
+prazos **antes** dos riscos; o limite de 512 MB não mudou. Testado em produção em arquivo separado: terminou com pico de 442 MB, 16 s de CPU
+e as mesmas contagens da manhã (3.044 empresas e 13.893 contratos com fator). Cópia anterior em
+`~/doerj-var/backups/aquecer_interno-antes-memoria-20261221.php`. O código está no commit local `39c9b79` (branch
+`fix/aquecer-memoria`, sobre o `main` local, que tem o trabalho de desempenho ainda não enviado); aqui ainda não está.
+
+Os passos perdidos rodaram na ordem do cron: alertas, leitura diária, IA redatora (30 casos, 60 chamadas), semanal 2026-W51 e
+boletim. `preco-unidade` foi encerrado uma vez pelo servidor (SIGKILL, causa não identificada) e terminou ao ser repetido (50 s de CPU,
+204 MB). Boletim de 21/12 gravado: 86 novos, 0 entrada tardia, 1 repetição (a do contrato cancelado, acima).
+
+Das pendências, (1) e (2) estão feitas; (3) e (4) seguem abertas. Observar: a folga de memória é de só 70 MB, e um SIGKILL num
+alerta derruba o resto do cron, inclusive o boletim.
+
 ## Boletim SIGA de 18/12/2026 conferido: zero por arquivo parado, não por falta de contrato — 18/12/2026, 14h
 
 **Conferido, com dois problemas a corrigir antes de dar o RF-CGE-5 por pronto.** O cron rodou sem erro e o boletim de
