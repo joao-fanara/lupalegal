@@ -801,6 +801,73 @@ def id_sem_marcador(caminho: Path) -> str:
     return f"sem-id-{digest}"
 
 
+def tem_rotulo_de_ato(texto: str) -> bool:
+    """O bloco abre com "ATO DO...", "DESPACHO DO...", "EXTRATO DE...", em caixa alta."""
+    rotulo = achar_rotulo(texto)
+    return bool(rotulo) and em_caixa_alta(rotulo)
+
+
+# Coluna de ato tem parágrafo; página de anúncio só tem frase solta. Medido em
+# duas edições extras: o maior bloco do anúncio tem 169 caracteres, e
+# toda página com ato tem bloco acima de 490 ou rótulo.
+MINIMO_DE_PROSA = 300
+
+
+def materias_por_rotulo(
+    blocos: list[tuple[int, str, str | None]], id_fallback: str
+) -> list[dict]:
+    """A edição extra que não imprime nenhum `Id:` nem traz ato numerado.
+
+    Só nomeação, despacho e extrato: sem isto ela saía vazia, com código 0, e a
+    recarga dava o dia por feito. Sem o `Id:`, quem separa é o próprio Diário: o
+    órgão e o rótulo que abre cada matéria. Trecho sem rótulo em caixa alta não
+    vira matéria, e página só de anúncio (a de crianças desaparecidas traz nomes
+    de menores) fica de fora com aviso.
+    """
+    # Há `Id:` impresso, só que em forma que o MARCADOR não lê ("Id: 1000001.
+    # A faturar por empenho", comum até 2014): separar por rótulo juntaria matérias.
+    if any(re.search(r"\bId:\s*\d{6,7}\b", t) for _, t, _ in blocos):
+        return []
+
+    com_ato = {p for p, t, o in blocos if o and (tem_rotulo_de_ato(t) or len(t) >= MINIMO_DE_PROSA)}
+    fora = sorted({p for p, _, _ in blocos} - com_ato)
+
+    grupos: list[dict] = []
+    for pagina, texto, orgao in blocos:
+        if not orgao or pagina not in com_ato:
+            continue
+        # Número de página, código de barras e o letreiro da seção não são texto de ato.
+        if not re.search(r"[^\W\d_]{2}", texto) or texto.strip() == "ADMINISTRAÇÃO VINCULADA":
+            continue
+        rotulo = tem_rotulo_de_ato(texto)
+        atual = grupos[-1] if grupos else None
+        # Dois rótulos seguidos ("ATO DO GOVERNADOR", "DECRETO DE 1 DE JANEIRO")
+        # abrem a mesma matéria: só há matéria nova depois de haver corpo.
+        if atual is None or atual["orgao"] != orgao or (rotulo and atual["corpo"]):
+            atual = {"orgao": orgao, "pagina": pagina, "partes": [], "rotulo": False, "corpo": False}
+            grupos.append(atual)
+        atual["partes"].append(texto.strip())
+        atual["rotulo"] = atual["rotulo"] or rotulo
+        if atual["rotulo"] and (not rotulo or len(texto) >= MINIMO_DE_PROSA):
+            atual["corpo"] = True
+
+    materias = []
+    for g in grupos:
+        if not (g["rotulo"] and g["corpo"]):
+            continue
+        # A coluna `id_ioerj` tem 16 caracteres, todos já usados por
+        # "sem-id-" + 9: a segunda matéria ganha outro resumo, e não um sufixo.
+        n = len(materias) + 1
+        ident = id_fallback if n == 1 else (
+            "sem-id-" + hashlib.sha256(f"{id_fallback}#{n}".encode("utf-8")).hexdigest()[:9])
+        materias.append({"id_ioerj": ident, "pagina": g["pagina"], "orgao": g["orgao"],
+                         "texto": "\n".join(g["partes"])})
+    if materias and fora:
+        print(f"  sem Id: página(s) {', '.join(map(str, fora))} sem ato reconhecível ficaram de fora",
+              file=sys.stderr)
+    return materias
+
+
 def separar_materias(
     blocos: list[tuple[int, str, str | None]], id_fallback: str
 ) -> list[dict]:
@@ -809,6 +876,7 @@ def separar_materias(
     Edições extraordinárias podem terminar logo após o ato, sem imprimir o
     identificador do IOERJ. Só o texto residual que contém cabeçalho de ato
     publicado em caixa alta vira matéria; capa, anúncio e rodapé não viram.
+    Se a edição inteira não tem `Id:` nem ato numerado, ver `materias_por_rotulo`.
     """
 
     materias = []
@@ -853,6 +921,8 @@ def separar_materias(
             "orgao": orgao_atual,
             "texto": corpo_final,
         })
+    elif corpo_final and not materias:
+        materias = materias_por_rotulo(blocos, id_fallback)
 
     return materias
 
@@ -1309,6 +1379,43 @@ def autoteste() -> int:
 
     # Texto residual sem ato reconhecível não vira matéria inventada.
     assert separar_materias([(1, "Endereços", None)], id_local) == []
+
+    # Edição extra sem nenhum `Id:` e só com atos sem número (nomeação,
+    # despacho, extrato): saía vazia, com código 0. Cada rótulo abre uma
+    # matéria, órgãos não se misturam e a página de anúncio fica de fora.
+    prosa = "NOMEAR FULANO DE TAL para exercer o cargo fictício. " * 8
+    so_rotulos = [
+        (1, "AVISO: O Diário Oficial circula hoje em um só caderno", None),
+        (1, "O GOVERNADOR DO ESTADO, no uso das atribuições legais,", "Atos do Governador"),
+        (1, "ATO DO GOVERNADOR", "Atos do Governador"),
+        (1, "DECRETO DE 1 DE JANEIRO DE 2020", "Atos do Governador"),
+        (1, prosa, "Atos do Governador"),
+        (1, "ATOS DO SECRETÁRIO\n\nDE 1 DE JANEIRO DE 2020\n\n" + prosa, "Secretaria A"),
+        (2, prosa, "Secretaria A"),
+        (2, "\x01\x02 \x03", "Secretaria A"),
+        (2, "ADMINISTRAÇÃO VINCULADA", "Secretaria A"),
+        (2, "AUTARQUIA FICTÍCIA\n\nDESPACHO DO PRESIDENTE\n" + prosa, "Secretaria A"),
+        (4, "Nome de Criança\nRio de Janeiro", "Secretaria A"),
+        (4, "DESAPARECIDAS", "Secretaria A"),
+    ]
+    achadas = separar_materias(so_rotulos, id_local)
+    assert [(m["orgao"], m["pagina"], achar_rotulo(m["texto"])) for m in achadas] == [
+        ("Atos do Governador", 1, "ATO DO GOVERNADOR"),
+        ("Secretaria A", 1, "ATOS DO SECRETÁRIO"),
+        ("Secretaria A", 2, "DESPACHO DO PRESIDENTE"),
+    ], achadas
+    assert achadas[0]["texto"].startswith("O GOVERNADOR"), achadas[0]
+    assert achadas[1]["texto"].count("NOMEAR") == 16, "a matéria segue na página seguinte"
+    assert not any("\x01" in m["texto"] or "VINCULADA" in m["texto"] for m in achadas)
+    assert not any("Criança" in m["texto"] or "AVISO:" in m["texto"] for m in achadas)
+    ids = [m["id_ioerj"] for m in achadas]
+    assert ids[0] == id_local and len(set(ids)) == 3 and max(map(len, ids)) <= 16, ids
+    assert ids == [m["id_ioerj"] for m in separar_materias(so_rotulos, id_local)]
+    # `Id:` impresso em forma não lida: não adivinha a separação.
+    assert separar_materias(so_rotulos + [(5, "Id: 1000001. A faturar", "Secretaria A")], id_local) == []
+    # Com um `Id:` na edição, a sobra sem número continua de fora, como sempre.
+    com_id = [(1, "ATO DO DIRETOR\n" + prosa + "\nId: 1000001", "Secretaria A")]
+    assert len(separar_materias(com_id + so_rotulos, id_local)) == 1
 
     print("autoteste: tudo certo")
     return 0

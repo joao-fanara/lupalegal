@@ -1,5 +1,179 @@
 # Registro de mudanças
 
+## Recarga histórica: ensaio no backup real e lotes reversíveis — 22/12/2026
+
+**Provado fora da produção; recarga, conciliação e publicação não executadas.** A trava por GUID, a transação por dia e o
+extrator de edição sem `Id:` foram trazidos para cima do `main`. Entraram também o lote por mês com reversão
+(`tools/doerj_lote.py`), `--parar-em`, `--reter` e o incidente de edição sem matéria.
+
+- **Linux, Python 3.9, MySQL 8.4:** 795 testes passaram, 8 foram ignorados (7 sem PHP, 1 sem a base da Receita) e 1 falhou:
+  `test_narrativa_css.py`, que já falhava no `main` sem este conjunto. As provas PHP com banco ficam para o CI.
+- **Backup real:** restaurado em MySQL 5.7.44 isolado. Resultados, limites, plano em lotes e critérios em
+  [docs/recarga-retomada-segura.md](docs/recarga-retomada-segura.md).
+- **Integração (22/12/2026):** revisado e refeito em ramo limpo. No MySQL 5.7.44 com o `sql_mode` do servidor, as provas
+  de recarga, GUID, fluxo integrado e lotes passaram. Em 36 edições reais de 2015 em diante, o extrator novo deu saída
+  idêntica à do anterior em 34; as 2 diferentes são extras sem `Id:`, que saíam vazias e agora têm 1 e 5 matérias.
+  Os scripts que o cron também usa ainda não foram trocados no servidor.
+- **Pendente:** autorização para a recarga, para remover as cópias sem edição e para corrigir a identidade de seis datas;
+  prova documental da sétima. O marcador de 2008 a 2014 está em branch própria, porque muda outro período.
+
+## Trava do intervalo e transação única por dia — 21/12/2026
+
+**Integrado e validado localmente, sem publicação.** Quarto worktree:
+`worktree t26-recarga-transacional`, branch `integracao/t26-recarga-transacional`,
+sobre `c2effbfe30f003c23e0dc19dccbe5a1b3205f67b`. Os três worktrees anteriores e o checkout principal não foram
+alterados. Nada foi publicado, enviado ou executado contra produção, SSH, configuração, credenciais ou backups reais.
+
+- **Trava do intervalo inteiro:** `Recarga.tudo()` agora mantém `recarga.lock` na pasta de trabalho durante toda a
+  chamada `_tudo()` (estado, dias, derivados, prazos e créditos). `msvcrt.locking` no Windows e `fcntl.flock` no
+  POSIX são não bloqueantes; outra recarga histórica recebe `RecargaEmAndamento` antes de ler ou alterar estado/banco,
+  e o CLI devolve 75. `com_trava()` continua pegando `cron.lock` somente ao redor de cada dia/etapa; o cron diário
+  não foi alterado.
+- **Transação do dia:** o caminho histórico chama `carregar_historico()`: uma conexão, leitura/validação de todos os
+  JSONLs com `SELECT … FOR UPDATE` nas linhas existentes, gravação de todos os arquivos pelo mesmo cursor e um único
+  `commit`. Exceção em qualquer arquivo faz `rollback` total antes de imprimir sucesso. O caminho diário sem a trava
+  continua por arquivo; `conferir_lote_historico()` ficou apenas como diagnóstico somente leitura e não é usado pelo
+  carregador.
+- **Concorrência:** o teste integrado pausa a primeira `Recarga.tudo()` nos derivados depois de o dia já estar
+  gravado e com o checkpoint escrito. A segunda, no mesmo trabalho, recebe `RecargaEmAndamento`; não baixa, não
+  deriva, não altera snapshot nem checkpoint. A primeira é liberada, conclui e uma terceira chamada não repete o dia.
+  A trava também foi exercitada entre dois processos reais e sua liberação após exceção foi testada.
+- **Conflito e rollback:** os cenários existentes de ordem trocada, colisão, GUID sintético e ausência continuam
+  recusados pelo preflight dentro da transação. Um gatilho MySQL fez o segundo arquivo falhar no `UPDATE atos` depois
+  de o primeiro já ter escrito na mesma transação: código 1, mensagem de transação revertida e snapshot anterior
+  (edições, atos, corpos, naturezas e ramos) integralmente preservado. Sem o gatilho, a primeira tentativa atualizou
+  os dois arquivos e uma segunda repetição manteve exatamente duas linhas em `edicoes`, `atos` e `ato_corpo`.
+- **Suíte:** o grupo focado de recarga, GUID, fluxo integrado e cron passou com **60 testes, 1 ignorado**; o arquivo
+  integrado tem **7 testes** (os 6 anteriores mais a concorrência); a suíte completa terminou com **744 testes,
+  1 ignorado (`fcntl`) no Windows, 0 falhas**. `tests/test_doerj_recarga_guid.py` tem 7 testes, incluindo o
+  rollback; `tests/test_doerj_recarga.py` tem a prova de trava mesma-pasta, entre processos e pós-exceção. Archify,
+  auditoria e fluxos seguem verdes sem regeneração porque as linhas citadas não mudaram. Os `ResourceWarning` de
+  testes alheios já existiam na base.
+- **Limites de teste em Linux:** a execução local inteira foi Windows/Python 3.14 com `msvcrt.locking`. O ramo
+  `fcntl.flock` não foi executado, o teste existente de `fcntl` do cron foi ignorado e o CI Linux/Python 3.9 não foi
+  acionado porque não houve push. O MySQL foi o descartável local; as provas integradas substituem a rede do
+  downloader, usam PDFs sintéticos e, na retomada, substituem derivados/finais. O teste de concorrência entre
+  `Recarga.tudo()` usa duas threads no mesmo processo, além do teste separado de trava entre dois processos; não é
+  uma medição de locks de um dia real nem de deadlocks do MySQL. Os bancos descartáveis foram removidos.
+- **Riscos remanescentes:** a trava é por `--trabalho`; worktrees/pastas diferentes contra o mesmo banco não a
+  compartilham. O cron diário pode rodar nos intervalos entre etapas, como antes. `FOR UPDATE` e índices únicos
+  protegem a transação histórica contra outro escritor que não siga o mesmo protocolo apenas por bloqueio/erro do
+  InnoDB, sem retentativa automática; o custo/tempo dos locks de um dia inteiro não foi medido no acervo real.
+  Commit do banco e gravação atômica do checkpoint são separados: queda entre ambos reexecuta o dia (idempotente,
+  mas sem transação distribuída). Os temporários continuam sem cópia forense e podem sobrar após encerramento
+  abrupto. Permanecem os portões de produção de [docs/recarga-retomada-segura.md](docs/recarga-retomada-segura.md).
+- **Decisão documentada:** `docs/superpowers/specs/2026-12-21-recarga-trava-transacao-design.md`.
+
+## Integração local das duas entregas da recarga — 21/12/2026
+
+**Integrado e validado localmente, sem publicação.** O terceiro worktree é
+`worktree t26-integracao-recarga`, branch `integracao/t26-recarga-guid`, criado
+sobre `83fb7cfeb4e771e6c4d4771c0707525646896878`. O cherry-pick de
+`00178892562d412d3fa8a7127e575b5649ebea01` produziu `ccc246fab6f027e497ab4931060c3bd24d2faa3b` como filho de
+`83fb7cf…`. Os worktrees entregues em `83fb7cf…` e `0017889…` e o checkout principal em `9c3a86b…` não foram
+alterados. Nada foi publicado, enviado ou executado contra produção.
+
+- **Conciliação:** `tools/doerj_recarga.py` mantém os diretórios temporários novos por tentativa, a validação da
+  ficha/conteúdo baixado, o checkpoint atômico e a retomada de derivados, e passa a chamar obrigatoriamente
+  `doerj_carregar.py … --pdf <temporário> --trava-guid-oficial`. O cron diário não mudou. Os testes de retomada foram
+  preservados; o teste de encaminhamento foi adaptado para escrever no diretório temporário recebido, exigir a trava e
+  confirmar que não sobram arquivos da tentativa. `tests/test_doerj_recarga_guid.py` e `tools/doerj_carregar.py`
+  seguem com o preflight integral antes da escrita e o `UPDATE` sem atribuir `guid`.
+- **Fluxo completo em MySQL descartável:** o novo `tests/test_doerj_recarga_integrada.py` tem **6 testes**. Só a rede
+  do downloader é falsa; `doerj_download.baixar` real grava PDFs/fichas em diretório novo, `doerj_extrair.py`,
+  `doerj_temas.py` e `doerj_carregar.py` reais rodam em subprocesso e usam o banco descartável com todas as migrações.
+  Os PDFs são sintéticos, acima do tamanho mínimo, com um ato fictício reconhecido pelo extrator. No Windows,
+  `com_trava` é chamado diretamente porque não há `fcntl`; na retomada de mês, os derivados do mês e os dois passos
+  finais são substituídos, pois não pertencem a este recorte.
+- **Recusas preservam estado e banco:** com duas Parte I em ordem trocada, colisão de GUID com outra edição, GUID
+  sintético no banco e ficha nova sem GUID, a recarga para antes da escrita. Em cada caso foram conferidos os bytes do
+  checkpoint, o snapshot de `edicoes`, `atos`, `ato_corpo`, `ato_natureza` e `ato_ramo`, e os resíduos antigos que
+  ficaram nas pastas continuaram iguais. Os diretórios temporários da tentativa foram removidos. Os logs mostraram as
+  mensagens seguras do carregador (`GUID e sequência divergem`, `colisão de GUID` ou `sem GUID oficial`).
+- **Caminho aceito e retomada:** o reprocessamento coerente atualizou ementas e corpos dos dois atos, preservou os
+  GUIDs e os `id_ioerj` (9100001 e 9100002) e não deixou temporários. Na janela 31/01/2024–01/02/2024, uma interrupção
+  forçada antes dos derivados de janeiro deixou o checkpoint em 31/01 com um PDF e sem a marca `derivados`. A nova
+  execução refez os derivados de janeiro, não baixou novamente 31/01, processou 01/02, gravou `derivados=2024-02`,
+  `pdfs=2`, `concluido=true` e, chamada outra vez, não baixou nem derivou nada. As edições ficaram em 31/01=GUID A,
+  01/02=GUID B, uma matéria/corpo em cada dia.
+- **Suíte e verificadores:** `tests.test_doerj_recarga tests.test_doerj_recarga_guid tests.test_doerj_recarga_integrada
+  tests.test_doerj_cron` = **56 testes, 1 ignorado, OK**; `tests.test_doerj_recarga_integrada` = **6 testes, OK**;
+  suíte completa = **740 testes, 1 ignorado (`fcntl`), 0 falhas**; `archify_painel.py --verificar`, `auditoria_painel.py
+  --verificar` e `conferir_fluxos.py` verdes. A integração não alterou linhas citadas pelo Archify; não foi necessária
+  nova regeneração. Os `ResourceWarning` de testes alheios já existiam na base.
+- **Riscos remanescentes:** `com_trava` continua sendo uma trava por dia/etapa, não uma exclusão mútua do intervalo
+  histórico inteiro; outro processo histórico pode intercalar. O preflight valida em uma conexão de leitura e a carga
+  escreve em conexões/transações por arquivo, revalidando antes de cada escrita, sem `SELECT … FOR UPDATE` nem trava
+  consultiva; há intervalo entre validação e escrita e falha concorrente posterior pode ocorrer depois de arquivos
+  anteriores confirmados. A recusa apaga os temporários (não há cópia forense automática), e encerramento abrupto pode
+  deixar temporários. O lock de arquivo não foi exercitado no Windows e o CI Linux/Python 3.9 não foi acionado. Esses
+  riscos e os portões de backup/restauração, identidade real, checkpoint original e pós-carga estão consolidados em
+  `docs/recarga-retomada-segura.md`.
+
+## Patch candidato da retomada segura da recarga — 21/12/2026
+
+**Aplicado, regenerado e validado localmente, sem publicação.** Como o worktree da trava de GUID já tinha alterações
+nos mesmos arquivos, o patch foi aplicado em worktree separado: `worktree t26-patch-f8a1fd1`,
+branch `rev/t26-patch-f8a1fd1`, criado de `9c3a86b7a07c5d5358231bd94f1e9c3763e55f27`. O trabalho de GUID em
+`t26-bloqueio-guid` foi preservado e não foi mesclado. Nada foi publicado, enviado ou executado contra produção.
+
+- **Integridade do patch:** a seção `From` até o fim foi extraída com bytes UTF-8 e LF, quebra final preservada e
+  SHA-256 `926c85df41e4b5c3e55a788a03dc864607bd280dea3229238f1b3160a8882c41`; `git apply --check` passou. Aplicado
+  integralmente com `git am` como commit local `2d2f18b72f2c698e0f137723bd2a7a0a5c394886` (pai `9c3a86b…`, autor
+  Codex), 5 arquivos, +457/−47: `docs/recarga-retomada-segura.md`, `tests/test_doerj_recarga.py`,
+  `tools/doerj_calendario.py`, `tools/doerj_download.py`, `tools/doerj_recarga.py`.
+- **Provas do patch:** `python -m unittest tests.test_doerj_recarga tests.test_doerj_cron -v` → 43 testes, 1 ignorado
+  (`fcntl`), OK. A suíte completa, antes de regenerar, executou 727 testes e falhou exatamente em
+  `Archify.test_em_dia_com_o_codigo` e `Archify.test_linha_de_comando`: a caixa `coletaDiario` ainda apontava para as
+  linhas antigas de `doerj_download.baixar` e a página pública estava atrasada.
+- **Regeneração oficial:** com Node 24.20.0, Archify 3.3.5 e Chrome 159.0.8154.108, rodei
+  `ARCHIFY_CHROME='C:/Program Files/Google/Chrome/Application/chrome.exe' python tools/archify_painel.py` e depois
+  `python tools/auditoria_painel.py`. O primeiro regravou as duas páginas e a autenticação sob `docs/fluxos/archify`;
+  o segundo sincronizou 34 arquivos e 88 desenhos em `app/dados/auditoria`. As citações de `baixar` passaram de
+  245–319 para 274–350 e a revisão gravada é a do commit do patch. Os 8 artefatos gerados foram versionados no commit
+  local `d225d0291e32d0ba6d9b0145cab7faa8d27b9b39`. Nenhuma checagem foi desabilitada.
+- **Suíte final:** `DOERJ_HOST=127.0.0.1 DOERJ_PORT=3307 DOERJ_USER=root DOERJ_SENHA= PYTHONUTF8=1 python -m unittest
+  discover -s tests` → **727 testes, 1 ignorado (`fcntl`) no Windows, 0 falhas**. `archify_painel.py --verificar` →
+  archify em dia; `auditoria_painel.py --verificar` → 34 arquivos e 88 desenhos; `conferir_fluxos.py` → 340 regras.
+  A suíte emite os mesmos avisos de recursos em testes alheios já observados na base; não houve falha.
+- **Limites:** recarga real, push, CI Linux/Python 3.9, deploy e qualquer acesso a produção não foram executados. A
+  condição preexistente do console Windows exige `PYTHONUTF8=1` para o teste de subprocesso decodificar UTF-8. Os
+  portões abertos de identidade, backup/restauração, checkpoint original, concorrência e pós-carga estão registrados
+  em `docs/recarga-retomada-segura.md`; a trava de GUID é entrega local separada e não substitui esses portões.
+
+## Trava de identidade no reprocessamento histórico — 21/12/2026
+
+**Implementado e provado localmente, sem publicação.** Trabalho feito no worktree isolado
+`worktree t26-bloqueio-guid`, branch `fix/t26-bloqueio-guid`, criado da revisão pública
+`9c3a86b7a07c5d5358231bd94f1e9c3763e55f27` da `feat/t26-beneficio-doacao`; o checkout principal e o cron diário
+não foram alterados. Não houve push, deploy, conexão a produção, leitura de configuração de produção nem recarga real.
+
+- **Problema:** a recarga histórica baixa em pasta limpa; o nome do arquivo (e portanto `sequencia` no JSONL) segue a
+  ordem da listagem. O carregador procurava a edição por `(data_pub, caderno_slug, sequencia)` e podia atualizar a
+  linha de outra Parte I com `COALESCE(guid_novo, guid)`, trocando o GUID oficial existente e associando os atos ao
+  `edicao_id` errado.
+- **Decisão:** trava opt-in `--trava-guid-oficial` no carregador, passada somente por `Recarga.um_dia()`. A ficha
+  lateral precisa ter GUID oficial; o lote inteiro é conferido contra o banco antes da primeira escrita. Para cada
+  `(data_pub, caderno_slug)` já cadastrado, GUID e sequência precisam coincidir; colisão, divergência ou GUID ausente
+  (inclusive o sintético `sem-guid-…`) termina com código 1, sem escrita e sem avançar `ultimo_dia`. No caminho aceito,
+  o `UPDATE edicoes` não inclui `guid`; não há migração. Sem a opção, o caminho diário continua como estava.
+- **Patch candidato:** `f8a1fd1` não existe no objeto local (`git cat-file -t f8a1fd1` falhou com código 128). Não foi
+  buscado, aplicado nem reimplementado; a entrega cobre apenas o bloqueio independente de identidade.
+- **Provas novas:** `tests/test_doerj_recarga_guid.py` usa MySQL local descartável, PDFs/fichas/JSONLs sintéticos e
+  GUIDs inventados no formato oficial. Passaram 6 testes de integração: as duas Parte I de 15/01/2024 em ordem trocada
+  (snapshot de `edicoes`, `atos` e `ato_corpo` inalterado), colisão de GUID com outra edição antes de escrever o
+  primeiro arquivo do lote, ficha sem GUID antes de escrever, legado com GUID sintético preservado sem adoção,
+  reprocessamento coerente atualizando corpos sem trocar GUID e inserção de sequência nova com os pares existentes
+  coerentes. `test_recarga_entrega_a_trava_de_guid_ao_carregador` prova o encaminhamento pela recarga histórica.
+  O `doerj_cron.py` não aparece no diff; o teste existente do pipeline diário continua verde.
+- **Suíte e ferramentas:** `python -m unittest discover -s tests` terminou com **721 testes, 1 ignorado no Windows
+  (`fcntl`), 0 falhas**. Os testes focados de recarga/cron/novo arquivo passaram com 37 testes e 1 ignorado. A primeira
+  execução sem `PYTHONUTF8=1` falhou em um teste preexistente de subprocesso por decodificar saída cp1252 como UTF-8;
+  com UTF-8 a execução foi verde e essa condição do Windows não foi mascarada por mudança de teste. `doerj_recarga.py
+  --autoteste` e `doerj_carregar.py --autoteste`: OK. `python tools/archify_painel.py --verificar`: archify em dia;
+  Node 24.20.0, archify 3.3.5 e Chrome 159.0.8154.108 foram localizados sem desabilitar a checagem. Nenhuma recarga
+  real foi executada e a recarga completa continua bloqueada pelos portões já registrados no relatório da revisão.
+
 ## Sanções: o filtro "posterior" passa a achar contratos (22/12/2026)
 
 Em `/painel/sancionados`, o filtro e a contagem da lista federal procuravam contrato assinado depois do **fim** da sanção, mas a lista só
@@ -959,6 +1133,20 @@ tem de rodar `tools/aquecer_interno.php` e `tools/aquecer_alertas.php <lista>` l
 
 **Grafo da empresa: órgãos e sanções em coluna, publicado em 19/12/2026 às 00:21.** Visto em produção, numa ficha com muitos órgãos e sanções: os nós perto do eixo vertical ficavam lado a lado, os rótulos de duas linhas se cobriam e duas pastas apareciam como "SES". Correção (`e8ef338`, `11ca5e1`): `pn_grafo_coluna` põe órgãos à direita e sanções à esquerda em faixas de altura iguais; a segunda linha dos rótulos usa `.g-rot--sub` (12,5 px, `--apoio`); sigla repetida vira o nome sem "Secretaria de Estado de". Provas: `provar_painel_http` 354 ok (uma nova, para a coluna), pytest 690, fluxos, archify e auditoria em dia; conferido no navegador local com 8 órgãos e 8 sanções fictícios. Produção: só `_grafo.php` e `painel.css`, por junção de três vias (o `painel.css` já tinha as mudanças da transição; a única diferença foi a regra nova), md5 conferido antes e depois, cópia em cópia de segurança privada. Manual sem mudança de texto (continua certo); a versão não subiu porque o manual está dividido entre produção (1.79), `main` (1.74) e o checkout principal. **Falta:** ver a ficha com sessão em produção.
 
+## Extrator: edição extra sem nenhum `Id:` — 21/12/2026
+
+**Só neste branch (`fix/extrator-edicao-sem-id`), não publicado.** Edição que não imprime `Id:` e só traz atos sem número
+(nomeação, despacho, extrato) saía com zero matérias e código 0; a recarga dava o dia por feito sem gravar a edição.
+`materias_por_rotulo()` passa a abrir uma matéria por órgão e rótulo em caixa alta. Só age quando nenhuma matéria foi
+fechada, não há ato numerado e não existe `Id:` em forma alguma; página só de anúncio fica de fora, com aviso.
+
+- **Provas:** autoteste novo, que falhava antes; em 5.326 edições locais, 4 não têm `Id:` e só mudam as 2 que saíam vazias
+  (5 matérias e 1); 670 edições (109.663 matérias) comparadas por inteiro com o extrator anterior, sem outra mudança depois
+  de restringir a regra; `Recarga.um_dia` em banco descartável grava as duas, e repetir não altera nada.
+- **Limite:** a separação é inferida pelo rótulo; vários atos sob o mesmo rótulo ficam numa matéria só.
+- **Continua aberto:** edição que rende zero matérias ainda sai com código 0. E, de 2008 a 2014, cerca de 31% dos `Id:`
+  (amostra de 1 em 8 edições) vêm seguidos de "A faturar por empenho" e não fecham a matéria: causa provável dos blocos de
+  várias entidades nesse período. Não corrigido aqui.
 ## Metodologia dos gabaritos (22/12/2026)
 
 `docs/indicios/gabaritos-metodologia.md` define como medir se o sistema teria mostrado, com dado público anterior, um fato

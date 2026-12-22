@@ -236,3 +236,96 @@ O workflow definitivo `Qualidade` `50524201761` terminou com sucesso. Em produç
 O backup anterior está em cópia de segurança privada. O estado histórico manteve o SHA-256 `08e96312a2a27911f392899e3df86d73bb994ab52bf50661d98ac75b5898e463` antes e depois do deploy. `doerj.rio/` e `lupalegal.rio/` responderam HTTP 200; `/painel/` redirecionou para `https://lupalegal.rio/painel/` e terminou em 403 sem sessão.
 
 O rollback de código é restaurar o extrator desse backup, sem apagar dados ou incidentes. Não houve execução da recarga histórica, escrita no banco de produção ou alteração do cron diário. A revisão externa independente deste diff continua pendente: o consolidado anterior do Claude não analisou estas mudanças, e `claude`, `codex`, `deepseek` e `gh` não estavam disponíveis nesta sessão.
+
+## 13. Bloqueio independente da identidade por GUID — 21/12/2026
+
+**Feito localmente em worktree isolado, sem publicação.** O worktree
+`worktree t26-bloqueio-guid` (branch `fix/t26-bloqueio-guid`) parte de
+`9c3a86b7a07c5d5358231bd94f1e9c3763e55f27`; checkout principal, cron diário, produção e o patch candidato `f8a1fd1`
+ficaram intocados. O patch não está no objeto local (a consulta a `git cat-file` falhou com código 128), não foi
+buscado e não foi reimplementado.
+
+A recarga baixa em pasta limpa e o nome do PDF, de onde sai `sequencia`, segue a ordem da listagem. O carregador
+procurava a edição por `(data_pub, caderno_slug, sequencia)` e atualizava `guid` com `COALESCE(guid_novo, guid)`.
+Com duas Parte I de 15/01/2024 em ordem trocada, isso poderia sobrescrever o GUID oficial e pendurar os atos no
+`edicao_id` errado.
+
+A trava `--trava-guid-oficial` é acionada somente por `Recarga.um_dia()`. Ela exige ficha lateral com GUID no formato
+oficial, confere todos os JSONLs do lote contra o banco antes da primeira escrita e só aceita linha existente quando
+o par GUID × sequência coincide. Divergência, colisão, GUID ausente na ficha ou GUID sintético legado param o lote
+com código 1, sem escrita e sem avançar `ultimo_dia`; o caminho autorizado atualiza `edicoes` sem atribuir `guid`.
+Não houve migração. O desenho e as alternativas estão em
+`docs/superpowers/specs/2026-12-21-trava-guid-recarga-design.md`.
+
+As provas novas estão em `tests/test_doerj_recarga_guid.py`, com MySQL local descartável e fixtures sem dados
+pessoais: duas Parte I de 15/01/2024 em ordem trocada e snapshot inalterado; colisão de GUID antes de escrever o
+restante do lote; ficha sem GUID e legado com GUID sintético; atualização coerente preservando o GUID; inserção de
+sequência nova. `tests/test_doerj_recarga.py` prova que a recarga histórica entrega a opção ao carregador.
+
+Resultados da rodada: **721 testes, 1 ignorado no Windows (`fcntl`), 0 falhas**; **6 testes de integração** da trava;
+**37 testes focados** de recarga, cron e trava; autotestes da recarga e do carregador OK; `python
+tools/archify_painel.py --verificar` respondeu “archify em dia com o código”; Node 24.20.0, archify 3.3.5 e Chrome
+159.0.8154.108 presentes. A primeira execução sem `PYTHONUTF8=1` reproduziu uma falha preexistente de decodificação
+em teste de subprocesso do Windows; com UTF-8 passou, sem alterar o teste para esconder a condição. **Não executado:**
+recarga real, deploy, push, escrita em produção ou qualquer alteração do cron diário. A revisão externa e os demais
+portões de produção da seção 9 continuam pendentes.
+
+## 14. Integração local da trava de GUID à retomada segura — 21/12/2026
+
+As duas entregas locais foram integradas no terceiro worktree
+`worktree t26-integracao-recarga` (branch `integracao/t26-recarga-guid`), filho da
+base `83fb7cfeb4e771e6c4d4771c0707525646896878`; o cherry-pick de `0017889…` produziu `ccc246f…`. Os worktrees
+anteriores e o checkout principal não foram alterados.
+
+`Recarga.um_dia()` mantém os diretórios temporários novos por tentativa, a conferência integral de PDF/ficha,
+checkpoint atômico, leitura validada e retomada de derivados, agora chamando obrigatoriamente o carregador com
+`--trava-guid-oficial`. Um conflito de identidade levanta `CalledProcessError` antes da escrita; os temporários são
+removidos pelo contexto e resíduos antigos das pastas não são reutilizados. O cron diário segue sem a trava.
+
+O novo `tests/test_doerj_recarga_integrada.py` executa o fluxo completo em MySQL descartável (seis testes): duas
+Partes I em ordem trocada, colisão, GUID sintético legado e ficha nova sem GUID, todos sem alterar bytes do
+checkpoint nem o snapshot de edições/atos/corpos/classificações; caminho aceito com atualização de ementas/corpos e
+GUIDs preservados; e retomada de mês que refaz os derivados de janeiro, não repete o dia concluído, processa fevereiro
+e fica idempotente depois de concluída. O teste substitui apenas a rede do downloader; extrator, classificador e
+carregador são os processos reais. Na retomada, os derivados do mês e os dois passos finais são substituídos por
+serem outro recorte; no Windows, `com_trava` é chamado diretamente porque `fcntl` não existe.
+
+Resultado: **740 testes, 1 ignorado (`fcntl`), 0 falhas**; 6 testes integrados novos e 56 nos grupos focados;
+Archify, auditoria e fluxos verdes, sem regeneração porque as linhas citadas não mudaram. Riscos remanescentes estão
+em `docs/recarga-retomada-segura.md`: não há exclusão mútua da recarga inteira, o preflight e a escrita usam conexões
+e transações diferentes com revalidação por arquivo, uma falha concorrente pode surgir depois de escritas anteriores,
+e a recusa não guarda cópia forense dos temporários. Produção, recarga real, push, deploy, CI Linux e leitura de
+configuração/backups de produção não foram acionados.
+
+## 15. Trava do intervalo e transação única por dia — 21/12/2026
+
+As duas pendências da seção anterior foram fechadas localmente no quarto worktree
+`worktree t26-recarga-transacional`, branch `integracao/t26-recarga-transacional`,
+sobre `c2effbfe30f003c23e0dc19dccbe5a1b3205f67b`; os três worktrees anteriores e o checkout principal não foram
+alterados.
+
+`Recarga.tudo()` mantém `recarga.lock` durante toda a execução histórica (`msvcrt.locking` no Windows,
+`fcntl.flock` no POSIX). A segunda recarga na mesma pasta recebe `RecargaEmAndamento` (CLI 75) antes de estado ou
+banco; `com_trava()` e `cron.lock` continuam por dia/etapa e o cron diário não foi alterado. Na carga histórica,
+`carregar_historico()` usa uma conexão e uma transação: valida todos os JSONLs com `SELECT … FOR UPDATE`, grava todos
+pelo mesmo cursor e faz um único `commit`; qualquer exceção executa `rollback` do dia inteiro. O caminho diário sem
+`--trava-guid-oficial` continua por arquivo e `conferir_lote_historico()` ficou apenas como diagnóstico somente leitura.
+
+Provas novas: a primeira `Recarga.tudo()` foi pausada nos derivados depois de gravar o dia e o checkpoint; a segunda
+recebeu `RecargaEmAndamento`, não baixou/derivou e não mudou snapshot nem checkpoint; a primeira concluiu e a chamada
+seguinte não repetiu o dia. A trava também foi testada entre dois processos reais e após exceção. Um gatilho MySQL
+forçou o segundo arquivo a falhar no `UPDATE atos` depois de o primeiro já ter escrito na transação: código 1,
+mensagem de reversão e snapshot anterior (edições, atos, corpos, naturezas e ramos) intacto. Removido o gatilho, duas
+tentativas seguidas atualizaram os dois arquivos e mantiveram exatamente duas linhas em `edicoes`, `atos` e
+`ato_corpo`. Os cenários de ordem trocada, colisão, GUID sintético e GUID ausente continuam recusados.
+
+Resultado local: **744 testes, 1 ignorado (`fcntl`), 0 falhas**; grupo focado de recarga/GUID/fluxo/cron com
+**60 testes, 1 ignorado**; `tests.test_doerj_recarga_integrada` com **7 testes**; Archify, auditoria e fluxos verdes
+sem regeneração (linhas citadas inalteradas). Limites: execução Windows/Python 3.14 pelo ramo `msvcrt.locking`; o ramo
+`fcntl.flock`, o teste de trava POSIX e o CI Linux/Python 3.9 não foram executados. A trava é por `--trabalho`, não
+global entre pastas diferentes no mesmo banco; o cron diário pode rodar nos intervalos entre etapas. `FOR UPDATE` e
+índices únicos protegem a transação histórica contra outros escritores por bloqueio/erro do InnoDB, sem retentativa
+automática; o custo de locks de um dia inteiro não foi medido no acervo real. Queda entre commit do banco e gravação
+do checkpoint reexecuta o dia (idempotente, sem transação distribuída). Permanecem os portões de produção e os riscos
+detalhados em `docs/recarga-retomada-segura.md`; a decisão técnica e as fontes consultadas estão em
+`docs/superpowers/specs/2026-12-21-recarga-trava-transacao-design.md`.
