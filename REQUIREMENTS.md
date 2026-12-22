@@ -517,7 +517,7 @@ dígitos, são códigos do artigo da CGE-RJ, não deste projeto.
 | RF-COL-10 | Banco com busca por texto | **implementado** |
 | RF-COL-11 | Ligar um ato ao que ele altera ou revoga | parcial — o declarado, com parcial x total |
 | RF-COL-12 | Busca por número, data, órgão e assunto | pendente |
-| RF-COL-18 | Achar o ato pelo número do processo em qualquer grafia (SEI com ou sem prefixo, hífen ou espaço; antigo com ou sem hífen e ponto), sem trazer processo parecido | **implementado em 21/12/2026, falta publicar** — `tests/provar_busca_processo.php`; número pela metade continua literal |
+| RF-COL-18 | Achar o ato pelo número do processo em qualquer grafia (SEI com ou sem prefixo, hífen ou espaço; antigo com ou sem hífen e ponto), sem trazer processo parecido | **publicado em 21/12/2026** — `tests/provar_busca_processo.php`; número pela metade continua literal |
 | RF-COL-14 | Dizer de onde veio e quando foi coletado | pendente |
 | RF-COL-16 | Dizer que o PDF não tem valor legal | **implementado** — aviso acima do texto de cada ato (DP-07) |
 | RF-COL-17 | Identificar a vinculada que publicou | **implementado** |

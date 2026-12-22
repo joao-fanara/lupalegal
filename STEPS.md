@@ -18,9 +18,13 @@ ano, algarismo a mais, lei). Acervo sintético de 200 mil atos, MySQL 8.4 local:
 consulta), contra 64 a 122 ms na grafia com hífen antes; formato antigo com 333 atos, cerca de 60 ms, contra 46 ms. `EXPLAIN`:
 entra por `ft_texto` e lê `atos` pela chave primária.
 
-**Falta.** (1) Publicar `app/Acervo.php`; (2) repetir a medida em produção, que é MySQL 5.7 e tem mais atos: a prova local só
-cobriu o 8.4; (3) decidir a correção na extração, não aplicada: manter o hífen quando a linha seguinte começa por algarismo.
-O mesmo defeito atinge o CNPJ quebrado antes dos dígitos finais e deixa sem `processo` o ato antigo que ficou "ENN/...".
+**Publicado em 21/12/2026.** `app/Acervo.php` em produção é idêntico ao do commit `ba8437f`. Conferido na API pública: o ato do
+defeito aparece com hífen, sem hífen, com espaços e só com os números, em cerca de 0,5 s; também na página `/busca`, com hífen.
+Processo inexistente dá zero. No MySQL 5.7 a consulta entra por `ft_texto`. O formato antigo leva cerca de 1,1 s, mas chegou a 4 e
+9 s em primeiras consultas.
+
+**Falta.** Decidir a correção na extração, não aplicada: manter o hífen quando a linha seguinte começa por algarismo. O mesmo
+defeito atinge o CNPJ quebrado antes dos dígitos finais e deixa sem `processo` o ato antigo que ficou "ENN/...".
 
 ## Boletim SIGA de 21/12/2026 conferido: não foi gerado, porque o cron parou antes — 21/12/2026, 19h
 
