@@ -699,7 +699,7 @@ tipologias:
     situacao: parcial
     referencias:
       - {ref: "CGE-RJ, ação coordenada de 2026 (Decreto 50.254): inviabilidade de competição frágil em ~17 relatórios; mesmo evento com valores diferentes em órgãos diferentes", url: null, grau: auditoria, conferido: true}
-      - {ref: "Resolução SEGOV 206/2026 e Resolução SETRAB 1086/2026 (DOERJ 15/12 e 07/12/2026): tomadas de contas sobre a Empresa A", url: null, grau: auditoria, conferido: true}
+      - {ref: "Duas resoluções estaduais de dezembro de 2026 (DOERJ) que instauram tomadas de contas; números só no registro privado", url: null, grau: auditoria, conferido: true}
     nota: >-
       Medição e validação em docs/indicios/casos/empresa_a.md. Pega Empresa A, Empresa B e Empresa E; a Empresa F só com janela de 365 dias.
   - id: T25
@@ -720,6 +720,8 @@ tipologias:
     evidencia: auditoria
     validacao: fraca
     fatores: []
+    situacao: parcial
+    referencias: []
 
   - id: T26
     nome: Benefício fiscal a empresa que doou a eleito (ou de que o eleito é sócio)

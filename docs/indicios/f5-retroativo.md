@@ -16,7 +16,7 @@ Nada disto é condenação. O teste mede se o painel acharia o caso, não se o c
 ## O que os dados do Lupa têm
 
 - **Iebas**: raiz **90000001**. Na Receita a razão social hoje é "Instituto Ebas Saúde" (trocou de nome). No SIGA, 11 contratos, R$ 849,8 milhões. Dez são de 03/04/2020 no mesmo processo (SEI-080001/007073, com sufixos A a I) e um é de 11/03/2020. Tipo no SIGA: "Lei Fed. 13.979/20 art. 4º - Combate Corona Vírus" e "Dispensa - Especial". No Diário, as cinco publicações não têm CNPJ.
-- **Empresa S**: são duas raízes do mesmo dono, **90000002** (Serviços Terceirizados) e **90000003** (Segurança e Vigilância). Na Fundação Saúde (FSERJ) há 14 contratos, todos "Dispensa - Especial", de 10/2021 a 10/2023. Os da Serviços Terceirizados são quatro, um a cada seis meses: 30/03/2022, 28/09/2022, 27/03/2023 e 28/09/2023, de R$ 3,3 a 3,7 milhões cada. O contrato 146/2021 citado pelo MPRJ está no Diário e no SIGA (SEI-080007/006484/2021).
+- **Empresa S**: são duas raízes do mesmo dono, **90000002** (Serviços Terceirizados) e **90000003** (Segurança e Vigilância). Na Fundação Saúde (FSERJ) há 14 contratos, todos "Dispensa - Especial", de 10/2021 a 10/2023. Os da Serviços Terceirizados são quatro, um a cada seis meses, de valor parecido. O contrato citado pelo MPRJ está no Diário e no SIGA.
 
 ## Onde o score os põe
 

@@ -36,7 +36,7 @@ Prorrogar contrato é lícito. A Lei 14.133 admite serviço continuado por até 
 
 ## Lacuna achada no caminho: o IDEAS não aparece
 
-O Contrato de Gestão 007 (SEI-080001/023994/2021) tem seis prorrogações curtas seguidas no Diário: do 4º ao 9º aditivo, de 30, 30, 60, 23, 31 e 61 dias. O sinal não o pega porque o Diário não traz o CNPJ. O nome gravado é "Organização Social de Saúde Instituto de Desenvolvimento, Ensino e Assistência à Saúde", e o prefixo "Organização Social de Saúde" impede o casamento com a razão social da Receita.
+Um contrato de gestão da saúde tem seis prorrogações curtas seguidas no Diário: do 4º ao 9º aditivo, de 30, 30, 60, 23, 31 e 61 dias. O sinal não o pega porque o Diário não traz o CNPJ. O nome gravado é "Organização Social de Saúde Instituto de Desenvolvimento, Ensino e Assistência à Saúde", e o prefixo "Organização Social de Saúde" impede o casamento com a razão social da Receita.
 
 - 38 nomes, em 203 registros de contratada sem CNPJ, começam com "Organização Social" ou "OS".
 - Sem o prefixo, **10** casariam com uma única raiz, entre eles o **Iebas**, que o teste retroativo F5 não alcançava com os dados atuais.

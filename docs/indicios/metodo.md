@@ -17,7 +17,7 @@ Um achado tem quatro partes. Achado sem as quatro não é publicado (teste autom
 |---|---|---|
 | Fato | o que a fonte diz, com números, data e link para a fonte | SEGOV, item de catálogo 73478, 2.158 vagas a R$ 9.265,32 em 27/02/2026; o mesmo item a R$ 2.115,00 em 09/12/2025 |
 | Raridade | taxa de base medida no acervo, recalculada a cada execução: "N de M fornecedores (X%)" | salto de 2 vezes ou mais no mesmo item: N de M fornecedores |
-| Explicações legítimas e documento que decide | do `Empresas::ROTEIRO` (fatores) ou do roteiro dos alertas | curso diferente, carga horária maior; resolve o Termo de Referência do processo SEI-420001/001851/2026 |
+| Explicações legítimas e documento que decide | do `Empresas::ROTEIRO` (fatores) ou do roteiro dos alertas | curso diferente, carga horária maior; resolve o Termo de Referência do processo |
 | Família | a natureza do sinal, para medir convergência | preço |
 
 ## 2. Famílias

@@ -136,10 +136,10 @@ para `lupalegal.rio`. A primeira execução devolveu 301 em tudo e zero empresas
 
 | Caso | Busca | Ficha |
 |---|---|---|
-| T01 Empresa P (SEIOP, contrato 054/2022, asfalto fino) | "empresa p": 1º lugar; "empresa p asfalto campos": nenhum nome igual | 14 contratos com a SEIOP; 4 sanções (multa FAETEC 09/05/2025 no fator) |
-| T02 Empresa Q (SEPM, rádios não instalados nos blindados) | "empresa q": 1 resultado, a empresa; com "blindado": nenhum nome igual | 11 contratos com a SEPM; impedimento pela própria SEPM em 28/04/2023; Receita: inapta desde 06/07/2026 |
+| T01 Empresa P (obra de asfalto) | "empresa p": 1º lugar; "empresa p asfalto campos": nenhum nome igual | 14 contratos com o mesmo órgão; 4 sanções (uma multa no fator) |
+| T02 Empresa Q (equipamento não instalado) | "empresa q": 1 resultado, a empresa; com "blindado": nenhum nome igual | 11 contratos com o mesmo órgão, que também aplicou o impedimento; Receita: inapta |
 
-O gabarito de T02 (raiz 33101177) saiu do acervo, não do acórdão: razão social idêntica e contratos com a SEPM.
+O gabarito de T02 saiu do acervo, não do acórdão: razão social idêntica e contratos com o mesmo órgão.
 As duas falhas de busca têm a mesma causa: termo da denúncia que não está no nome ("asfalto", "blindado") zera o resultado.
 Achado do TCE é de execução (medição, entrega), que nenhum fator do painel mede; o que a ficha entrega é o contrato com o órgão e a sanção.
 
