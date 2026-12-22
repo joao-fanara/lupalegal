@@ -6,6 +6,16 @@ Junta em uma versão só o `main`, a T26, o desempenho e o grafo em coluna, o aq
 servidor. Sem migração, recarga ou mudança de score. Conteúdo, decisões e reversão em
 [docs/conciliacao-2026-12-21.md](docs/conciliacao-2026-12-21.md).
 
+**Publicado em 22/12/2026 às 10h00**, depois do cron do dia: 48 arquivos de código, documentação interna e gerados (PR 3, `35e6588`; o
+catálogo com o ajuste do PR 4, `1853267`). Nenhum tinha mudado no servidor desde a comparação. Cópia de segurança com SHA-256 e reversão
+específica guardadas em pasta privada.
+
+- **Conferido:** hash dos 48 depois da troca; páginas públicas com as mesmas respostas de antes; `/painel/` sem sessão em 403; nenhum erro
+  novo no registro do site; seção do TCE-RJ montada para 400 empresas reais.
+- **Prazos:** depois de reaquecer, a seção do PNCP passou de zero para 63 registros com data a conferir.
+- **Atenção:** o aquecimento chegou a 442 MB de um limite de 512 MB.
+- **Falta:** ler o painel no ar com sessão. Com sessão, só foi visto na prévia local, com dados fictícios.
+
 ## Publicação e fechamento do ajuste do extrator do IOERJ — 19/12/2026
 
 **Concluído o deploy seletivo do código; não executada a recarga histórica nem qualquer escrita no banco de produção.** A branch `feat/t26-beneficio-doacao` foi enviada até `58f48a43564261c8e7af6aca4530ec43c3583655`.
