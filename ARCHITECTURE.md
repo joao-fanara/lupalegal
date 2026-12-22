@@ -466,6 +466,52 @@ diário não foi alterado e continua rejeitando todo código diferente de zero. 
 `tests/test_doerj_recarga.py`; a integração das janelas mensais permanece em `tests/provar_recarga_janela.py`.
 A revisão independente e os portões de publicação estão em `docs/revisao-recarga-historica.md`.
 
+**Retomada segura do patch candidato `f8a1fd1` (21/12/2026, local, não publicada).** A recarga passou a usar diretórios
+temporários novos por tentativa (`Recarga.um_dia`), conferir a ficha e o conteúdo da Parte I recém-baixada e apagar os
+temporários ao fim. `Recarga.retomar` valida o estado e interrompe diante de arquivo inválido; `marcar` grava em
+temporário com `fsync` e troca atômica, preservando incidentes e o progresso do checkpoint legado. O controle de mês
+inclui `derivados` no estado e refaz os derivados do mês que terminou sem essa marcação antes de seguir.
+`Ioerj` ganhou `listagem_estrita` e `sem_edicao_confirmada`: no modo histórico, vazio ou link parcial não é ausência,
+tipo HTTP é comparado sem caixa e a ausência exige a página esperada mais `doerj_calendario.sem_edicao_confirmada`
+com SHA-256 da cópia e cobertura de todos os dias. Os defaults do caminho diário continuam não estritos; o cron não
+foi alterado. A prova está em `tests/test_doerj_recarga.py`; os portões de produção e os limites conhecidos estão em
+`docs/recarga-retomada-segura.md`. O trabalho independente da trava de GUID foi produzido no worktree
+`t26-bloqueio-guid` e integrado localmente no worktree `t26-integracao-recarga` (branch
+`integracao/t26-recarga-guid`).
+
+**Trava de GUID no reprocessamento histórico (21/12/2026, integrada localmente, ainda não publicada).** Na integração,
+o carregador é chamado por `Recarga.um_dia()` com `--trava-guid-oficial` depois de extrair/classificar os JSONLs dos
+diretórios temporários da tentativa; o cron diário continua chamando o mesmo script sem a opção. Com a trava, todos os
+JSONLs não vazios do lote precisam de ficha lateral `.json` com GUID oficial, os registros de cada arquivo precisam
+declarar a mesma data/caderno/sequência e os pares GUID × sequência não podem colidir entre si. Antes de qualquer
+escrita, o carregador também compara o lote com todas as linhas já cadastradas de cada `(data_pub, caderno_slug)`:
+elas precisam ter GUID oficial e o mesmo par GUID × sequência; sequência nova só entra se o GUID não pertencer a outra
+edição. No caminho autorizado, o `UPDATE` de `edicoes` não atribui `guid`, de modo que o valor existente permanece.
+Conflito devolve código 1 antes de `UPDATE`/`INSERT`/`REPLACE`/`extraido_em`; a recarga não avança `ultimo_dia` nem
+marca derivados, e os diretórios temporários da tentativa são removidos pelo contexto. Resíduos de tentativas antigas
+não são reutilizados para validar ou carregar. Não há migração nem mudança de esquema. Provas em
+`tests/test_doerj_recarga.py`, `tests/test_doerj_recarga_guid.py` e `tests/test_doerj_recarga_integrada.py` (fluxo
+completo em MySQL descartável); decisão em
+`docs/superpowers/specs/2026-12-21-trava-guid-recarga-design.md`.
+
+**Trava do intervalo e transação única por dia (21/12/2026, local, ainda não publicada).** `Recarga.tudo()` mantém
+`recarga.lock` durante toda a execução — estado, dias, derivados, prazos e créditos — usando `msvcrt.locking` no
+Windows e `fcntl.flock` no POSIX. Outra recarga histórica na mesma pasta recebe `RecargaEmAndamento` antes de tocar
+estado ou banco (o CLI devolve 75). `com_trava()` continua usando o `cron.lock` somente por dia/etapa e
+`tools/doerj_cron.py` não foi alterado. No carregador histórico, `carregar_historico()` abre uma conexão, verifica
+todo o lote com `SELECT … FOR UPDATE` nas linhas existentes e grava todos os JSONLs pelo mesmo cursor na mesma
+transação, com um único `commit`; qualquer exceção faz `rollback` do dia inteiro. O caminho diário sem a opção
+continua arquivo a arquivo, e `conferir_lote_historico()` fica apenas como diagnóstico somente leitura. As provas
+estão em `tests/test_doerj_recarga.py`, `tests/test_doerj_recarga_guid.py` e
+`tests/test_doerj_recarga_integrada.py`; decisão em
+`docs/superpowers/specs/2026-12-21-recarga-trava-transacao-design.md`.
+
+**Lotes por mês e reversão (22/12/2026, não publicada).** `tools/doerj_lote.py` guarda as linhas do mês em `edicoes`,
+`atos` e nas dez tabelas filhas que a recarga e os derivados escrevem, e depois a impressão de cada ato. `reverter`
+trabalha por ato: devolve o que ainda está como a recarga deixou e preserva o ato inteiro se alguma linha mudou depois
+ou foi conferida por pessoa. Status é recalculado; prazos são refeitos por `doerj_prazos.py`. As imagens contêm texto
+de atos, ficam em `recarga/lotes` na pasta de trabalho (modo 600) e não vão ao repositório.
+
 ### O que se sabe da origem
 
 Detalhado no [CLAUDE.md](CLAUDE.md). O resumo de arquitetura:

@@ -55,6 +55,15 @@ except ImportError:  # pragma: no cover
 
 BASE_DO_PDF = "https://www.ioerj.com.br/portal/modules/conteudoonline/mostra_edicao.php?k="
 
+GUID_OFICIAL = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+)
+
+
+class ConflitoDeEdicao(ValueError):
+    """A trava histórica recusou o lote antes de qualquer escrita."""
+
 
 def ligar():
     return pymysql.connect(
@@ -115,7 +124,196 @@ def ano_de(registro: dict) -> int | None:
     return int(data[:4]) if data else None
 
 
-def gravar_edicao(cursor, registro: dict, pdf: Path | None) -> int | None:
+def _guid_oficial(valor) -> str | None:
+    """Forma canônica para comparar; o GUID gravado não é reescrito por causa disto."""
+    if not isinstance(valor, str):
+        return None
+    guid = valor.strip()
+    return guid.upper() if GUID_OFICIAL.fullmatch(guid) else None
+
+
+def _ler_registros(caminho: Path) -> list[dict]:
+    return [
+        json.loads(linha)
+        for linha in caminho.read_text(encoding="utf-8").split("\n")  # não splitlines: \x0c e  no texto não encerram registro
+        if linha.strip()
+    ]
+
+
+def _localizar_pdf(caminho: Path, pasta_pdf: Path | None) -> Path | None:
+    if not pasta_pdf:
+        return None
+    candidatos = list(pasta_pdf.rglob(f"{caminho.stem}.pdf"))
+    return candidatos[0] if candidatos else None
+
+
+def _entrada_historica(caminho: Path, registros: list[dict], pdf: Path | None) -> dict:
+    """Valida a identidade oficial de um JSONL antes de o banco ser consultado."""
+    primeiro = registros[0]
+    data, caderno = primeiro.get("data_pub"), primeiro.get("caderno")
+    sequencia = primeiro.get("sequencia") or 1
+    origem = caminho.name
+    if not isinstance(data, str) or not data or not isinstance(caderno, str) or not caderno:
+        raise ConflitoDeEdicao(
+            f"{origem}: JSONL sem data_pub/caderno; a trava histórica exige a identidade completa"
+        )
+    if isinstance(sequencia, bool) or not isinstance(sequencia, int) or sequencia < 1:
+        raise ConflitoDeEdicao(f"{origem}: sequência inválida na trava histórica: {sequencia!r}")
+    for r in registros[1:]:
+        if (r.get("data_pub"), r.get("caderno"), r.get("sequencia") or 1) != (data, caderno, sequencia):
+            raise ConflitoDeEdicao(
+                f"{origem}: registros misturam data/caderno/sequência; "
+                "a trava histórica exige uma edição por JSONL"
+            )
+    if pdf is None or not pdf.is_file():
+        raise ConflitoDeEdicao(
+            f"{origem}: PDF não encontrado em --pdf; sem a ficha lateral não há GUID oficial"
+        )
+    ficha = pdf.with_suffix(".json")
+    if not ficha.is_file():
+        raise ConflitoDeEdicao(
+            f"{origem}: ficha {ficha.name} ausente; GUID oficial desconhecido"
+        )
+    try:
+        dados = json.loads(ficha.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise ConflitoDeEdicao(f"{origem}: ficha {ficha.name} ilegível: {e}") from e
+    if not isinstance(dados, dict):
+        raise ConflitoDeEdicao(f"{origem}: ficha {ficha.name} não é um objeto JSON")
+    valor = dados.get("guid")
+    guid = _guid_oficial(valor)
+    if guid is None:
+        raise ConflitoDeEdicao(
+            f"{origem}: GUID oficial ausente ou inválido na ficha {ficha.name}: {valor!r}"
+        )
+    return {
+        "origem": origem,
+        "caminho": caminho,
+        "pdf": pdf,
+        "registros": registros,
+        "data_pub": data,
+        "caderno": caderno,
+        "sequencia": sequencia,
+        "guid": guid,
+    }
+
+
+def _conferir_uma_contra_banco(cursor, entrada: dict, *, trancar: bool = False) -> None:
+    data, caderno = entrada["data_pub"], entrada["caderno"]
+    sequencia, guid = entrada["sequencia"], entrada["guid"]
+    sufixo = " FOR UPDATE" if trancar else ""
+    cursor.execute(
+        "SELECT id, guid FROM edicoes"
+        " WHERE data_pub=%s AND caderno_slug=%s AND sequencia=%s" + sufixo,
+        (data, caderno, sequencia),
+    )
+    achado = cursor.fetchone()
+    if achado is not None:
+        guid_banco = _guid_oficial(achado[1])
+        if guid_banco is None:
+            raise ConflitoDeEdicao(
+                f"{data} {caderno} sequência {sequencia}: edição já cadastrada está sem "
+                f"GUID oficial ({achado[1]!r}); a trava não adivinha nem sobrescreve GUID"
+            )
+        if guid_banco != guid:
+            raise ConflitoDeEdicao(
+                f"{data} {caderno}: GUID e sequência divergem; banco tem sequência "
+                f"{sequencia} = {guid_banco}; {entrada['origem']} tem sequência {sequencia} = {guid}"
+            )
+
+    cursor.execute(
+        "SELECT data_pub, caderno_slug, sequencia FROM edicoes WHERE guid=%s" + sufixo,
+        (guid,),
+    )
+    for data_banco, caderno_banco, sequencia_banco in cursor.fetchall():
+        identidade = (str(data_banco), caderno_banco, int(sequencia_banco))
+        if identidade != (data, caderno, sequencia):
+            raise ConflitoDeEdicao(
+                f"{entrada['origem']}: colisão de GUID {guid}; ele já pertence a "
+                f"{data_banco} {caderno_banco} sequência {sequencia_banco}"
+            )
+
+
+def _coletar_entradas_historicas(caminhos, pasta_pdf: Path | None) -> list[dict]:
+    entradas: list[dict] = []
+    por_slot: dict[tuple[str, str, int], dict] = {}
+    por_guid: dict[str, dict] = {}
+    for caminho in map(Path, caminhos):
+        registros = _ler_registros(caminho)
+        if not registros:
+            continue
+        entrada = _entrada_historica(caminho, registros, _localizar_pdf(caminho, pasta_pdf))
+        slot = (entrada["data_pub"], entrada["caderno"], entrada["sequencia"])
+        if slot in por_slot:
+            raise ConflitoDeEdicao(
+                f"{entrada['origem']}: duas entradas para {slot[0]} {slot[1]} sequência {slot[2]}"
+            )
+        if entrada["guid"] in por_guid:
+            raise ConflitoDeEdicao(
+                f"{entrada['origem']}: colisão de GUID {entrada['guid']} repetido em "
+                f"{por_guid[entrada['guid']]['origem']}"
+            )
+        por_slot[slot] = entrada
+        por_guid[entrada["guid"]] = entrada
+        entradas.append(entrada)
+    return entradas
+
+
+def _conferir_contra_banco(cursor, entradas: list[dict], *, trancar: bool = False) -> None:
+    for entrada in entradas:
+        _conferir_uma_contra_banco(cursor, entrada, trancar=trancar)
+
+    grupos: dict[tuple[str, str], list[dict]] = {}
+    for entrada in entradas:
+        grupos.setdefault((entrada["data_pub"], entrada["caderno"]), []).append(entrada)
+    for (data, caderno), lista in grupos.items():
+        cursor.execute(
+            "SELECT sequencia, guid FROM edicoes"
+            " WHERE data_pub=%s AND caderno_slug=%s ORDER BY sequencia"
+            + (" FOR UPDATE" if trancar else ""),
+            (data, caderno),
+        )
+        existentes = cursor.fetchall()
+        entradas_por_seq = {e["sequencia"]: e for e in lista}
+        for sequencia_banco, guid_banco in existentes:
+            sequencia = int(sequencia_banco)
+            guid = _guid_oficial(guid_banco)
+            if guid is None:
+                raise ConflitoDeEdicao(
+                    f"{data} {caderno} sequência {sequencia}: edição já cadastrada está sem "
+                    f"GUID oficial ({guid_banco!r}); a trava não adivinha nem sobrescreve GUID"
+                )
+            entrada = entradas_por_seq.get(sequencia)
+            if entrada is None:
+                raise ConflitoDeEdicao(
+                    f"{data} {caderno}: edição já cadastrada na sequência {sequencia} "
+                    f"(GUID {guid}) não está no lote; carga interrompida"
+                )
+            if entrada["guid"] != guid:
+                raise ConflitoDeEdicao(
+                    f"{data} {caderno}: GUID e sequência divergem; banco tem sequência "
+                    f"{sequencia} = {guid}; {entrada['origem']} tem sequência {sequencia} = {entrada['guid']}"
+                )
+
+
+def conferir_lote_historico(caminhos, pasta_pdf: Path | None) -> int:
+    """Diagnóstico somente leitura; o carregamento histórico não usa esta conexão."""
+    entradas = _coletar_entradas_historicas(caminhos, pasta_pdf)
+    if not entradas:
+        return 0
+    ligacao = ligar()
+    try:
+        with ligacao.cursor() as c:
+            _conferir_contra_banco(c, entradas)
+        ligacao.rollback()
+    finally:
+        ligacao.close()
+    return len(entradas)
+
+
+def gravar_edicao(
+    cursor, registro: dict, pdf: Path | None, *, trava_guid_oficial: bool = False
+) -> int | None:
     """Garante a linha de `edicoes` e devolve o id. Sem PDF em mãos, devolve o
     que já estiver gravado, porque a edição pode ter vindo de outra execução."""
     data, caderno = registro.get("data_pub"), registro.get("caderno")
@@ -125,7 +323,8 @@ def gravar_edicao(cursor, registro: dict, pdf: Path | None) -> int | None:
 
     cursor.execute(
         "SELECT id, guid FROM edicoes"
-        " WHERE data_pub=%s AND caderno_slug=%s AND sequencia=%s",
+        " WHERE data_pub=%s AND caderno_slug=%s AND sequencia=%s"
+        + (" FOR UPDATE" if trava_guid_oficial else ""),
         (data, caderno, sequencia),
     )
     achado = cursor.fetchone()
@@ -169,16 +368,37 @@ def gravar_edicao(cursor, registro: dict, pdf: Path | None) -> int | None:
         except Exception:
             print(f"  ficha ilegível: {ficha.name}", file=sys.stderr)
 
+    if trava_guid_oficial:
+        guid_validado = _guid_oficial(guid)
+        if guid_validado is None:
+            raise ConflitoDeEdicao(
+                f"{pdf.name}: GUID oficial ausente ou inválido na ficha: {guid!r}"
+            )
+        _conferir_uma_contra_banco(cursor, {
+            "origem": pdf.name,
+            "data_pub": str(data),
+            "caderno": str(caderno),
+            "sequencia": int(sequencia),
+            "guid": guid_validado,
+        }, trancar=True)
+
     # Edição que já existe é **atualizada**, e não ignorada. Ela pode ter sido
     # gravada antes de a ficha do downloader existir, e sem isto ficaria para
     # sempre sem o endereço do PDF: recarregar não consertaria o que está velho,
     # que é exatamente o que recarregar deveria servir para fazer.
     if achado:
-        cursor.execute(
-            "UPDATE edicoes SET guid=COALESCE(%s, guid), url_pdf=%s, paginas=%s,"
-            " bytes=%s, sha256=%s, sha256_texto=%s, caracteres=%s WHERE id=%s",
-            (guid, url, paginas, len(bytes_), sha, sha_texto, caracteres, achado[0]),
-        )
+        if trava_guid_oficial:
+            cursor.execute(
+                "UPDATE edicoes SET url_pdf=%s, paginas=%s,"
+                " bytes=%s, sha256=%s, sha256_texto=%s, caracteres=%s WHERE id=%s",
+                (url, paginas, len(bytes_), sha, sha_texto, caracteres, achado[0]),
+            )
+        else:
+            cursor.execute(
+                "UPDATE edicoes SET guid=COALESCE(%s, guid), url_pdf=%s, paginas=%s,"
+                " bytes=%s, sha256=%s, sha256_texto=%s, caracteres=%s WHERE id=%s",
+                (guid, url, paginas, len(bytes_), sha, sha_texto, caracteres, achado[0]),
+            )
         return achado[0]
 
     cursor.execute(
@@ -192,108 +412,117 @@ def gravar_edicao(cursor, registro: dict, pdf: Path | None) -> int | None:
     return cursor.lastrowid
 
 
-def carregar(caminho: Path, pasta_pdf: Path | None) -> tuple[int, int, int]:
-    registros = [
-        json.loads(linha)
-        for linha in caminho.read_text(encoding="utf-8").split("\n")  # não splitlines: \x0c e   no texto não encerram registro
-        if linha.strip()
-    ]
+def _gravar_registros(
+    cursor, registros: list[dict], pdf: Path | None, *, trava_guid_oficial: bool
+) -> tuple[int, int, int]:
+    """Grava uma edição na transação corrente; quem chama decide quando confirmar."""
+    novos = atualizados = pulados = 0
+    edicao_id = gravar_edicao(
+        cursor, registros[0], pdf, trava_guid_oficial=trava_guid_oficial
+    )
+
+    for r in registros:
+        if not r.get("id_ioerj"):
+            pulados += 1
+            continue
+
+        cursor.execute(
+            "SELECT id FROM atos WHERE edicao_id=%s AND id_ioerj=%s",
+            (edicao_id, r["id_ioerj"]),
+        )
+        ja = cursor.fetchone()
+        ident = ja[0] if ja else identificador_disponivel(cursor, r)
+
+        campos = (
+            edicao_id, r["id_ioerj"], r.get("tipo"), r.get("numero"),
+            ano_de(r), r.get("data_ato"), r["data_pub"],
+            r.get("orgao"), apelido(r.get("orgao")),
+            r.get("unidade"), apelido(r.get("unidade")),
+            1 if r.get("e_cti") else 0, r.get("confianca"),
+            (r.get("porque_cti") or "")[:80] or None,
+            r.get("entidade_sistema"), r.get("processo"),
+            r.get("ementa"), 1 if r.get("ementa_inferida") else 0,
+            r.get("cabecalho"), r.get("rotulo"), 1 if r.get("reconhecido") else 0,
+            r.get("atos_no_texto") or 0,
+            str(r.get("pagina") or "")[:8],
+            r.get("documentos_ocultados") or 0,
+        )
+
+        if ja:
+            cursor.execute(
+                "UPDATE atos SET edicao_id=%s, id_ioerj=%s, tipo=%s, numero=%s,"
+                " ano=%s, data_ato=%s, data_pub=%s, orgao=%s, orgao_slug=%s,"
+                " unidade=%s, unidade_slug=%s,"
+                " e_cti=%s, confianca=%s, porque_cti=%s, entidade_sistema=%s,"
+                " processo=%s,"
+                " ementa=%s, ementa_inferida=%s, cabecalho=%s, rotulo=%s, reconhecido=%s,"
+                " atos_no_texto=%s, pagina=%s, documentos_ocultados=%s WHERE id=%s",
+                campos + (ident,),
+            )
+            atualizados += 1
+        else:
+            cursor.execute(
+                "INSERT INTO atos (edicao_id, id_ioerj, tipo, numero, ano,"
+                " data_ato, data_pub, orgao, orgao_slug, unidade,"
+                " unidade_slug, e_cti, confianca, porque_cti,"
+                " entidade_sistema, processo, ementa,"
+                " ementa_inferida, cabecalho, rotulo, reconhecido, atos_no_texto,"
+                " pagina, documentos_ocultados, id)"
+                " VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,"
+                "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                campos + (ident,),
+            )
+            novos += 1
+
+        # O corpo mora à parte, e `REPLACE` resolve os dois casos: a
+        # primeira carga e a recarga depois de a extração melhorar.
+        cursor.execute(
+            "REPLACE INTO ato_corpo (ato_id, texto) VALUES (%s, %s)",
+            (ident, r.get("texto") or ""),
+        )
+
+        # A classificação é refeita a cada carga, então as linhas
+        # automáticas saem e voltam. As conferidas por pessoa ficam:
+        # recarregar o JSONL não pode apagar curadoria.
+        for tabela, coluna, valores in (
+            ("ato_natureza", "natureza", r.get("naturezas") or []),
+            ("ato_ramo", "ramo", r.get("ramos") or []),
+        ):
+            cursor.execute(
+                f"DELETE FROM {tabela} WHERE ato_id=%s AND origem='automatico'",
+                (ident,),
+            )
+            for valor in valores:
+                cursor.execute(
+                    f"INSERT IGNORE INTO {tabela} (ato_id, {coluna})"
+                    " VALUES (%s, %s)",
+                    (ident, valor),
+                )
+
+    if edicao_id:
+        cursor.execute(
+            "UPDATE edicoes SET extraido_em = NOW() WHERE id = %s", (edicao_id,)
+        )
+    return novos, atualizados, pulados
+
+
+def carregar(
+    caminho: Path, pasta_pdf: Path | None, *, trava_guid_oficial: bool = False
+) -> tuple[int, int, int]:
+    registros = _ler_registros(caminho)
     if not registros:
         return 0, 0, 0
 
-    pdf = None
-    if pasta_pdf:
-        candidatos = list(pasta_pdf.rglob(f"{caminho.stem}.pdf"))
-        pdf = candidatos[0] if candidatos else None
+    pdf = _localizar_pdf(caminho, pasta_pdf)
+    if trava_guid_oficial:
+        _coletar_entradas_historicas([caminho], pasta_pdf)
 
     ligacao = ligar()
-    novos = atualizados = pulados = 0
     try:
         with ligacao.cursor() as c:
-            edicao_id = gravar_edicao(c, registros[0], pdf)
-
-            for r in registros:
-                if not r.get("id_ioerj"):
-                    pulados += 1
-                    continue
-
-                c.execute(
-                    "SELECT id FROM atos WHERE edicao_id=%s AND id_ioerj=%s",
-                    (edicao_id, r["id_ioerj"]),
-                )
-                ja = c.fetchone()
-                ident = ja[0] if ja else identificador_disponivel(c, r)
-
-                campos = (
-                    edicao_id, r["id_ioerj"], r.get("tipo"), r.get("numero"),
-                    ano_de(r), r.get("data_ato"), r["data_pub"],
-                    r.get("orgao"), apelido(r.get("orgao")),
-                    r.get("unidade"), apelido(r.get("unidade")),
-                    1 if r.get("e_cti") else 0, r.get("confianca"),
-                    (r.get("porque_cti") or "")[:80] or None,
-                    r.get("entidade_sistema"), r.get("processo"),
-                    r.get("ementa"), 1 if r.get("ementa_inferida") else 0,
-                    r.get("cabecalho"), r.get("rotulo"), 1 if r.get("reconhecido") else 0,
-                    r.get("atos_no_texto") or 0,
-                    str(r.get("pagina") or "")[:8],
-                    r.get("documentos_ocultados") or 0,
-                )
-
-                if ja:
-                    c.execute(
-                        "UPDATE atos SET edicao_id=%s, id_ioerj=%s, tipo=%s, numero=%s,"
-                        " ano=%s, data_ato=%s, data_pub=%s, orgao=%s, orgao_slug=%s,"
-                        " unidade=%s, unidade_slug=%s,"
-                        " e_cti=%s, confianca=%s, porque_cti=%s, entidade_sistema=%s,"
-                        " processo=%s,"
-                        " ementa=%s, ementa_inferida=%s, cabecalho=%s, rotulo=%s, reconhecido=%s,"
-                        " atos_no_texto=%s, pagina=%s, documentos_ocultados=%s WHERE id=%s",
-                        campos + (ident,),
-                    )
-                    atualizados += 1
-                else:
-                    c.execute(
-                        "INSERT INTO atos (edicao_id, id_ioerj, tipo, numero, ano,"
-                        " data_ato, data_pub, orgao, orgao_slug, unidade,"
-                        " unidade_slug, e_cti, confianca, porque_cti,"
-                        " entidade_sistema, processo, ementa,"
-                        " ementa_inferida, cabecalho, rotulo, reconhecido, atos_no_texto,"
-                        " pagina, documentos_ocultados, id)"
-                        " VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,"
-                        "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
-                        campos + (ident,),
-                    )
-                    novos += 1
-
-                # O corpo mora à parte, e `REPLACE` resolve os dois casos: a
-                # primeira carga e a recarga depois de a extração melhorar.
-                c.execute(
-                    "REPLACE INTO ato_corpo (ato_id, texto) VALUES (%s, %s)",
-                    (ident, r.get("texto") or ""),
-                )
-
-                # A classificação é refeita a cada carga, então as linhas
-                # automáticas saem e voltam. As conferidas por pessoa ficam:
-                # recarregar o JSONL não pode apagar curadoria.
-                for tabela, coluna, valores in (
-                    ("ato_natureza", "natureza", r.get("naturezas") or []),
-                    ("ato_ramo", "ramo", r.get("ramos") or []),
-                ):
-                    c.execute(
-                        f"DELETE FROM {tabela} WHERE ato_id=%s AND origem='automatico'",
-                        (ident,),
-                    )
-                    for valor in valores:
-                        c.execute(
-                            f"INSERT IGNORE INTO {tabela} (ato_id, {coluna})"
-                            " VALUES (%s, %s)",
-                            (ident, valor),
-                        )
-
-            if edicao_id:
-                c.execute(
-                    "UPDATE edicoes SET extraido_em = NOW() WHERE id = %s", (edicao_id,)
-                )
+            resultado = _gravar_registros(
+                c, registros, pdf, trava_guid_oficial=trava_guid_oficial
+            )
         ligacao.commit()
     except Exception:
         # Meia edição no banco é pior que nenhuma: quem consultasse veria um
@@ -302,8 +531,31 @@ def carregar(caminho: Path, pasta_pdf: Path | None) -> tuple[int, int, int]:
         raise
     finally:
         ligacao.close()
+    return resultado
 
-    return novos, atualizados, pulados
+
+def carregar_historico(
+    caminhos, pasta_pdf: Path | None
+) -> list[tuple[int, int, int]]:
+    """Valida e grava todos os JSONLs do dia na mesma transação, com um só commit."""
+    caminhos = [Path(caminho) for caminho in caminhos]
+    entradas = _coletar_entradas_historicas(caminhos, pasta_pdf)
+    resultados: dict[Path, tuple[int, int, int]] = {}
+    ligacao = ligar()
+    try:
+        with ligacao.cursor() as c:
+            _conferir_contra_banco(c, entradas, trancar=True)
+            for entrada in entradas:
+                resultados[entrada["caminho"]] = _gravar_registros(
+                    c, entrada["registros"], entrada["pdf"], trava_guid_oficial=True
+                )
+        ligacao.commit()
+    except Exception:
+        ligacao.rollback()
+        raise
+    finally:
+        ligacao.close()
+    return [resultados.get(caminho, (0, 0, 0)) for caminho in caminhos]
 
 
 def autoteste() -> int:
@@ -355,6 +607,11 @@ def main() -> int:
     p.add_argument("--pdf", type=Path, default=None,
                    help="pasta dos PDFs, para preencher páginas e impressão digital")
     p.add_argument("--autoteste", action="store_true")
+    p.add_argument(
+        "--trava-guid-oficial", action="store_true",
+        help="recarga histórica: exige GUID oficial igual ao já cadastrado para a mesma sequência e "
+             "valida e grava o lote numa única transação; divergência, colisão ou ausência reverte tudo",
+    )
     o = p.parse_args()
 
     if o.autoteste:
@@ -362,11 +619,30 @@ def main() -> int:
     if not o.jsonl:
         p.error("informe ao menos um .jsonl, ou --autoteste")
 
+    if o.trava_guid_oficial:
+        try:
+            resultados = carregar_historico(o.jsonl, o.pdf)
+        except Exception as e:
+            print(
+                f"carga histórica interrompida; transação do lote revertida: {e}",
+                file=sys.stderr,
+            )
+            return 1
+        total = 0
+        for caminho, (novos, atualizados, pulados) in zip(o.jsonl, resultados):
+            total += novos + atualizados
+            extra = f", {pulados} sem identificador" if pulados else ""
+            print(f"{caminho.name}: {novos} novo(s), {atualizados} atualizado(s){extra}")
+        print(f"\n{len(o.jsonl)} de {len(o.jsonl)} arquivo(s), {total} matéria(s)")
+        return 0
+
     falhas = []
     total = 0
     for caminho in o.jsonl:
         try:
-            novos, atualizados, pulados = carregar(caminho, o.pdf)
+            novos, atualizados, pulados = carregar(
+                caminho, o.pdf
+            )
         except Exception as e:
             print(f"{caminho.name}: FALHOU, {e}", file=sys.stderr)
             falhas.append((caminho.name, str(e)))

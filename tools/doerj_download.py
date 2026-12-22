@@ -125,7 +125,10 @@ def dias(inicio: date, fim: date):
 
 
 class Ioerj:
-    def __init__(self, intervalo: float = 2.0, tentativas: int = 3):
+    def __init__(self, intervalo: float = 2.0, tentativas: int = 3, listagem_estrita: bool = False,
+                 sem_edicao_confirmada: bool = False):
+        self.listagem_estrita = listagem_estrita
+        self.sem_edicao_confirmada = sem_edicao_confirmada
         self.intervalo = intervalo
         self.tentativas = tentativas
         self._ultima = 0.0
@@ -170,13 +173,39 @@ class Ioerj:
         corpo, _ = self._buscar(f"{BASE}/do_seleciona_edicao.php?data={d}")
         html = corpo.decode("latin-1")
 
+        links = LINK.findall(html)
+        if self.listagem_estrita:
+            # Por exemplo, o site usa a mesma frase para "sem permissão" e
+            # "data não encontrada". Sem fonte independente não é seguro
+            # converter um HTTP 200 sem links em dia sem edição.
+            referencias = re.findall(r"""href\s*=\s*["'][^"']*mostra_edicao\.php\?session=""", html, re.I)
+            if self.sem_edicao_confirmada:
+                if links or referencias:
+                    raise ValueError("listagem diverge do calendário; há links num dia marcado sem edição")
+                try:
+                    pagina = corpo.decode("utf-8")
+                except UnicodeDecodeError:
+                    pagina = html
+                if re.search(r'<div id="xo-content">\s*Você não possui permissão para visualizar esta data ou a data não foi encontrada\.\s*</div>', pagina):
+                    return []
+                raise ValueError("listagem inesperada para dia confirmado sem edição")
+            if not links or len(links) != len(referencias):
+                raise ValueError("listagem vazia ou incompleta; ausência de edição não comprovada")
         achados = []
-        for token, rotulo in LINK.findall(html):
+        for token, rotulo in links:
             nome = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", rotulo)).strip()
             try:
-                achados.append((nome, guid_do_token(token)))
-            except Exception:
+                guid = guid_do_token(token)
+                if self.listagem_estrita and (not nome or not re.fullmatch(
+                        r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", guid, re.I)):
+                    raise ValueError("GUID ou rótulo do caderno inválido")
+                achados.append((nome, guid))
+            except Exception as e:
+                if self.listagem_estrita:
+                    raise ValueError("link de edição ilegível; listagem indeterminada") from e
                 print(f"    token ilegível em {quando}, ignorado", file=sys.stderr)
+        if self.listagem_estrita and len({g.lower() for _, g in achados}) != len(achados):
+            raise ValueError("GUID de edição duplicado na listagem; listagem indeterminada")
         return achados
 
     def pdf(self, guid: str) -> bytes:
@@ -185,7 +214,7 @@ class Ioerj:
             referer=f"{BASE}/do_seleciona_edicao.php",
         )
 
-        tipo = cabecalhos.get("Content-Type", "")
+        tipo = next((valor for nome, valor in cabecalhos.items() if nome.lower() == "content-type"), "")
         if "pdf" not in tipo.lower():
             raise ValueError(
                 f"veio {tipo or 'sem tipo'} em vez de PDF, {len(corpo)} bytes"
@@ -245,8 +274,10 @@ def ja_baixado(caminho: Path) -> bool:
 def baixar(
     inicio: date, fim: date, raiz: Path, todos: bool, intervalo: float,
     caderno: str | None = None, detalhes: dict[str, int] | None = None,
+    *, listagem_estrita: bool = False, sem_edicao_confirmada: bool = False,
 ) -> tuple[int, int, int]:
-    io = Ioerj(intervalo=intervalo)
+    io = Ioerj(intervalo=intervalo, listagem_estrita=listagem_estrita,
+               sem_edicao_confirmada=sem_edicao_confirmada)
     gravados = pulados = falhas = falhas_principais = 0
 
     for quando in dias(inicio, fim):
@@ -406,6 +437,10 @@ def main() -> int:
         default=2.0,
         help="segundos de espera entre requisições",
     )
+    p.add_argument("--listagem-estrita", action="store_true",
+                   help="recarga histórica: não confundir uma listagem incerta com dia sem edição")
+    p.add_argument("--sem-edicao-confirmada", action="store_true",
+                   help=argparse.SUPPRESS)
     p.add_argument("--autoteste", action="store_true", help="confere a lógica e sai")
     o = p.parse_args()
 
@@ -423,9 +458,12 @@ def main() -> int:
     if fim < inicio:
         p.error("a data final é anterior à inicial")
 
+    if o.sem_edicao_confirmada and (not o.listagem_estrita or inicio != fim):
+        p.error("--sem-edicao-confirmada vale somente para um dia em modo estrito")
     detalhes: dict[str, int] = {}
     gravados, pulados, falhas = baixar(
-        inicio, fim, Path(o.destino), o.todos, o.intervalo, o.caderno, detalhes
+        inicio, fim, Path(o.destino), o.todos, o.intervalo, o.caderno, detalhes,
+        listagem_estrita=o.listagem_estrita, sem_edicao_confirmada=o.sem_edicao_confirmada,
     )
 
     print()
