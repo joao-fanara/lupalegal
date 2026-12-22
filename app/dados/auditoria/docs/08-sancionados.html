@@ -12,12 +12,11 @@
     AL -- sim --&gt; SA[&quot;alcanca = sim&quot;]
     SA --&gt; PO{&quot;Período do contrato diante da sanção? [SAN-04]&quot;}
     PO -- antes --&gt; PN[&quot;contrato anterior ao início&quot;]
-    PO -- durante --&gt; PD[&quot;contrato entre início e fim&quot;]
-    PO -- depois --&gt; PS[&quot;posterior = sim; contrato depois do fim&quot;]
+    PO -- durante --&gt; PS[&quot;posterior = sim; assinado do início em diante&quot;]
     PO -- indefinido --&gt; PI[&quot;data ausente ou inválida&quot;]
-    NA &amp; PS &amp; PN &amp; PD &amp; PI --&gt; ORD[&quot;Ordena por valor decrescente; até 300 empresas [SAN-05]&quot;]
+    NA &amp; PS &amp; PN &amp; PI --&gt; ORD[&quot;Ordena por valor decrescente; até 300 empresas [SAN-05]&quot;]
     ORD --&gt; FI{&quot;filtro&quot;}
     FI -- todos --&gt; T[&quot;todas&quot;]
     FI -- alcanca --&gt; T2[&quot;só alcanca = sim&quot;]
     FI -- posterior --&gt; T3[&quot;só posterior = sim&quot;]</code></pre></details></figure>
-<p>O resumo da tela (empresas, quantas alcançam, quantas têm contrato posterior ao fim da sanção, valor) é calculado antes do filtro. Cada contrato é contado uma vez no período mais avançado entre indefinido, antes, durante e depois; "posterior" não significa apenas assinatura depois do início da punição.</p>
+<p>O resumo da tela (empresas, quantas alcançam, quantas têm contrato durante a sanção, valor) é calculado antes do filtro. Cada contrato é contado uma vez, no período mais avançado entre indefinido, antes e durante. "Posterior" é o contrato assinado do início da sanção em diante. A lista só tem sanção vigente, então ele cai sempre durante ela. Até 22/12/2026 o filtro procurava contrato depois do fim e dava sempre zero. É a mesma leitura do filtro do CADIM (<a href="/painel/auditoria?doc=24-cadim">24</a>).</p>
