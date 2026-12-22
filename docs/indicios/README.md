@@ -14,6 +14,7 @@ certo**, para que os apontamentos fiquem mais assertivos e menos especulativos.
 | [gabaritos-metodologia.md](gabaritos-metodologia.md) | Como medir, com casos documentados por órgãos de controle, se o sistema teria mostrado o fato antes; nada muda o score |
 | [gabaritos-revisao-humana.md](gabaritos-revisao-humana.md) | Roteiro e ficha para uma pessoa conferir um caso antes da medição |
 | [siga-foto-datada.md](siga-foto-datada.md) | Proposta e teste isolado: guardar fotos datadas do SIGA; fora do cron |
+| [siga-valor-pago.md](siga-valor-pago.md) | Por que o valor pago do SIGA para em 2023 e o que isso limita |
 | [validar.py](validar.py) | Confere a estrutura do catálogo e que todo fator de `app/Empresas.php` tem tipologia (`python docs/indicios/validar.py`) |
 
 Nada nesta pasta muda o score. Mudança de fator, peso ou limiar continua exigindo decisão do usuário e registro em

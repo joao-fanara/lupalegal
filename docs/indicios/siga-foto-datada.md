@@ -41,23 +41,45 @@ Com uma cópia pública de 23/06/2022, a diferença cresce. Concentração calcu
 | todos os anos | 78 | 112 | 64 |
 
 **Leitura:** em poucas semanas o arquivo quase não altera esse sinal; em anos, altera muito. Parte da diferença é só mudança de nome de
-unidade. O arquivo de hoje não serve de prova do que se via antes. A concentração foi recalculada por script que repete a regra, não pelo detector.
+unidade. O arquivo de hoje não serve de prova do que se via antes. Nessas duas tabelas, a concentração foi recalculada por script que repete a regra.
+
+## O detector de verdade sobre a foto
+
+`tests/provar_siga_foto.py` carrega o arquivo do dia e a foto em dois bancos descartáveis e roda `Empresas::fatoresSiga` nos dois. Arquivo e foto de 22/12/2026:
+
+| Sinal | Com o arquivo | Com a foto | Iguais |
+|---|---|---|---|
+| Concentração | 189 | 189 | 189 |
+| Escalada | 114 | 114 | 114 |
+| Fracionamento | 102 | 0 | a foto não reproduz: o sinal lê o objeto |
+| Fornecedor heterogêneo | 43 | 0 | a foto não reproduz: o sinal lê o objeto |
+
+Um caso inventado prova o contrário: valor preenchido depois do corte faz o arquivo de hoje disparar no passado, e a foto da época, não. **Zero na foto para os dois
+últimos sinais não é ausência de sinal; é não mensurável.**
+
+## Capturas reais
+
+| Nº | Capturado em (UTC) | Arquivo na fonte | Contratos | SHA-256 da foto |
+|---|---|---|---|---|
+| 1 | 22/12/2026, 23:40:45 | 22/12/2026, 06:29:24 | 128.476 | `5cd8489d8d461ef11cf611f2290117395d3e5c52d2b3cf18f65ee7707e98ea3d` |
+
+O hash fica no Git para que a data não dependa só do nosso índice. A foto fica fora dele.
 
 ## Limites
 
 - **Não recupera o passado.** Só prova a partir da primeira captura real.
 - O índice é declaração nossa. Para terceiros, a prova fica mais forte com o hash da foto registrado fora do servidor.
-- Sem nome e sem objeto, a foto reproduz sinais de valor, data, unidade e CNPJ. Os que leem o objeto continuam sem reprodução.
+- Sem nome e sem objeto, a foto reproduz concentração e escalada. Fracionamento e fornecedor heterogêneo continuam sem reprodução.
 - Cobre contratos. Itens, licitações, sanções e PNCP ficam fora.
-- O valor pago não mudou em nenhum contrato entre as duas extrações: a fonte parece não atualizar essa coluna. A verificar.
+- O valor pago está parado na fonte, com ou sem foto: ver [siga-valor-pago.md](siga-valor-pago.md).
 
 ## Etapas e critérios
 
 | Etapa | O que fazer | Passa se | Situação |
 |---|---|---|---|
 | 1. Isolado | testes com dados inventados e duas extrações reais | hash confere, sem nome nem CPF, corte sem foto dá inconclusivo | feito |
-| 2. À mão | cinco dias úteis de captura real, fora do servidor | nenhuma falha; arquivo parado não duplica; tamanho perto de 3,6 MB | pendente |
-| 3. Reprodução | carregar uma foto em banco de teste e rodar o detector de verdade | concentração igual à do banco carregado com o zip do mesmo dia | pendente |
+| 2. À mão | cinco dias úteis de captura real, fora do servidor | nenhuma falha; arquivo parado não duplica; tamanho perto de 3,6 MB | 1 de 5 |
+| 3. Reprodução | carregar uma foto em banco de teste e rodar o detector de verdade | concentração igual à do banco carregado com o zip do mesmo dia | feito, com a captura 1 |
 | 4. Decisão | aprovar rotina, pasta, prazo de guarda e registro externo do hash | decisão escrita do usuário | pendente |
 | 5. Rotina | um passo no cron depois da carga, sobre o zip já baixado; falha não interrompe a coleta | primeira captura conferida no servidor | depende da 4 |
 
