@@ -26,6 +26,8 @@ if (!$projeto):
     $outrasTotal = array_sum(array_column($projeto['orgaos'], 'outras'));
     $linha = static fn (array $o): array => ['nome' => $o['nome'], 'tesouro' => (int) $o['tesouro'], 'outras' => (int) $o['outras']];
     $anterior = Ploa::anterior($ano);
+    $etapas = Ploa::etapas($ano);
+    $ultima = $etapas ? $etapas['etapas'][array_key_last($etapas['etapas'])] : null;
     $comparados = [];
     if ($anterior) {
         foreach ($projeto['orgaos'] as $o) {
@@ -43,7 +45,15 @@ if (!$projeto):
 
 <div class="aviso" role="note">
   <strong>Isto é um projeto de lei, e o valor é previsto.</strong>
+<?php if ($ultima): ?>
+  <p><strong><?= e($ultima['situacao']) ?>.</strong> Ainda não é a lei orçamentária (LOA) sancionada.</p>
+<?php if ($ultima['orgaos'] === null): ?>
+  <p>Os valores por órgão e por unidade orçamentária desta página ainda são os da proposta enviada pelo Executivo. O detalhamento aprovado aguarda a publicação dos anexos oficiais.</p>
+<?php endif; ?>
+  <p>Os números são previsão, não o que já foi gasto.</p>
+<?php else: ?>
   <p>O PLOA <?= $ano ?> foi enviado à Assembleia Legislativa (Alerj) e pode mudar na votação. Os números são o que o Estado prevê destinar a cada órgão, não o que já foi gasto.</p>
+<?php endif; ?>
   <p class="ploa-fonte">Fonte: <?= e($projeto['fonte'] ?? '') ?></p>
 </div>
 
@@ -59,10 +69,12 @@ if (!$projeto):
 </form>
 <?php endif; ?>
 
+<?php if ($etapas) { require __DIR__ . '/_ploa_etapas.php'; } ?>
+
 <section class="quadro" aria-labelledby="t-ploa-numeros">
   <h2 id="t-ploa-numeros" class="oculto-visualmente">Os números do PLOA <?= $ano ?></h2>
   <ul class="indicadores">
-    <li><span class="indicador__rotulo">Total do projeto</span>
+    <li><span class="indicador__rotulo"><?= $etapas ? 'Total da proposta' : 'Total do projeto' ?></span>
       <span class="indicador__valor"><?= e(Ploa::curta($projeto['total'])) ?></span>
       <span class="indicador__nota"><?= e($n($projeto['total'])) ?></span></li>
     <li><span class="indicador__rotulo">Recursos do Tesouro</span>
@@ -189,5 +201,6 @@ require __DIR__ . '/_ploa_serie_tabela.php';
 $conteudo = ob_get_clean();
 $titulo = $projeto ? 'PLOA ' . $projeto['ano'] . ': quanto cada pasta deve receber' : 'PLOA';
 $larga = true;
-$descricao = 'O projeto de lei orçamentária anual do Estado do Rio de Janeiro: quanto cada pasta deve receber, com gráficos e tabela. Valor previsto, não gasto.';
+$descricao = !empty($etapas) ? 'Orçamento do Estado do Rio de Janeiro para ' . $projeto['ano'] . ': a proposta do Executivo e o total aprovado pela Alerj, lado a lado, e quanto cada pasta deve receber na proposta. Valor previsto, não gasto.'
+    : 'O projeto de lei orçamentária anual do Estado do Rio de Janeiro: quanto cada pasta deve receber, com gráficos e tabela. Valor previsto, não gasto.';
 require __DIR__ . '/layout.php';

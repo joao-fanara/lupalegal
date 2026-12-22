@@ -12,6 +12,9 @@ declare(strict_types=1);
  *
  * Os valores da função 19 (Ciência e Tecnologia) e do mínimo da FAPERJ ficam em `ploa-AAAA-secti.json`, conferidos à mão no
  * PDF; o nome não casa com o padrão dos anos de propósito.
+ *
+ * As etapas da votação (proposta, aprovada pela Alerj e, quando houver, sancionada) ficam em `ploa-AAAA-etapas.json`, sem tocar
+ * na proposta por órgão.
  */
 final class Ploa
 {
@@ -127,6 +130,47 @@ final class Ploa
     public static function pctVar(?float $v): string
     {
         return $v === null ? '—' : ($v >= 0 ? '+' : '−') . number_format(abs($v), 1, ',', '.') . '%';
+    }
+
+    /** Diferença em reais com sinal: "+R$ 206.117.933". */
+    public static function diferenca(int $antes, int $agora): string
+    {
+        $d = $agora - $antes;
+        return ($d > 0 ? '+' : ($d < 0 ? '−' : '')) . self::moeda(abs($d));
+    }
+
+    /**
+     * As etapas do orçamento de um ano, da proposta à mais recente, ou null se o ano não tem o arquivo, só tem a proposta ou
+     * algum total não fecha (melhor não mostrar do que mostrar conta errada). O déficit é calculado aqui. `orgaos` de uma etapa
+     * só passa se a soma dos órgãos fecha com a despesa e a das UOs com cada órgão: detalhamento parcial vira null.
+     *
+     * @return array{ano:int,versao:int,conferido_em:string,etapas:list<array<string,mixed>>}|null
+     */
+    public static function etapas(int $ano): ?array
+    {
+        $arquivo = self::pasta() . '/ploa-' . $ano . '-etapas.json';
+        return is_file($arquivo) ? self::validarEtapas(json_decode((string) file_get_contents($arquivo), true)) : null;
+    }
+
+    /** A validação de etapas(), sem arquivo, para a prova. */
+    public static function validarEtapas(mixed $d): ?array
+    {
+        if (!is_array($d) || count($d['etapas'] ?? []) < 2) { return null; }
+        foreach ($d['etapas'] as &$etapa) {
+            $v = $etapa['valores'];
+            if ($v['despesa_fiscal'] + $v['despesa_seguridade'] !== $v['despesa'] || $v['receita_bruta'] - $v['deducoes'] !== $v['receita_liquida']) {
+                return null;
+            }
+            $etapa['valores']['deficit'] = $v['despesa'] - $v['receita_liquida'];
+            $orgaos = $etapa['orgaos'] ?? null;
+            $fecha = is_array($orgaos) && array_sum(array_column($orgaos, 'total')) === $v['despesa'];
+            foreach ($fecha ? $orgaos : [] as $o) {
+                $fecha = $fecha && (empty($o['uos']) || array_sum(array_column($o['uos'], 'total')) === $o['total'] + (int) ($o['uos_incluem_reserva'] ?? 0));
+            }
+            $etapa['orgaos'] = $fecha ? $orgaos : null;
+        }
+        unset($etapa);
+        return $d;
     }
 
     /** Palavras de ligação que não contam para saber se o nome de um órgão mudou. */

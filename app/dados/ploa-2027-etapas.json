@@ -1,0 +1,62 @@
+{
+ "_leia": "Etapas do orçamento de 2027, separadas da proposta por órgão (ploa-2027.json). Cada etapa tem os valores do total do Estado; 'orgaos' fica null até haver anexo oficial consolidado e, quando houver, usa o mesmo esquema de ploa-AAAA.json (órgão e UO por código). A aplicação só aceita 'orgaos' se a soma fechar com a despesa da etapa. A LOA sancionada entra como nova etapa, com id 'sancionada', sem apagar as anteriores. Suba 'versao' a cada mudança.",
+ "ano": 2027,
+ "versao": 1,
+ "conferido_em": "2026-12-22",
+ "etapas": [
+  {
+   "id": "proposta",
+   "rotulo": "Proposta do Executivo",
+   "data": "2026-09-30",
+   "situacao": "Enviada à Alerj em 30/09/2026 (Mensagem nº 21/2026, PL nº 8.378/2026)",
+   "valores": {
+    "despesa": 138372589448,
+    "despesa_fiscal": 85658378293,
+    "despesa_seguridade": 52714211155,
+    "receita_bruta": 158998052905,
+    "deducoes": 34605697695,
+    "receita_liquida": 124392355210
+   },
+   "orgaos": null,
+   "fontes": [
+    {
+     "titulo": "PLOA 2027, Volume I retificado, arts. 4º e 5º (PDF)",
+     "url": "https://redor.planejamento.rj.gov.br/legislacao/legislacao-estadual/loa/2027/Volume_I_FINAL_Retificado.pdf"
+    }
+   ]
+  },
+  {
+   "id": "aprovada",
+   "rotulo": "Aprovado pela Alerj",
+   "data": "2026-12-17",
+   "situacao": "Aprovado pela Alerj em 17/12/2026, aguardando sanção",
+   "valores": {
+    "despesa": 138578707381,
+    "despesa_fiscal": 86472600157,
+    "despesa_seguridade": 52106107224,
+    "receita_bruta": 160997192342,
+    "deducoes": 34704535865,
+    "receita_liquida": 126292656477
+   },
+   "orgaos": null,
+   "fontes": [
+    {
+     "titulo": "Redação final do PL nº 8.378/2026, arts. 5º e 6º: Diário Oficial do Poder Legislativo nº 229-A, 15/12/2026, p. 3 (PDF)",
+     "url": "https://www.ioerj.com.br/portal/modules/conteudoonline/mostra_edicao.php?k=2CBB29E0-FF7PC-428F-9131-24636B5BB6DB#page=3"
+    },
+    {
+     "titulo": "Votação da redação final em plenário, sessão de 17/12/2026: Diário Oficial do Poder Legislativo, 18/12/2026, p. 18 do arquivo (PDF)",
+     "url": "https://www.ioerj.com.br/portal/modules/conteudoonline/mostra_edicao.php?k=97A67E25-2A3P0-4E75-BC96-E72D433FC392#page=18"
+    },
+    {
+     "titulo": "Notícia da Alerj sobre a aprovação, 17/12/2026",
+     "url": "https://www.alerj.rj.gov.br/Visualizar/Noticia/89509"
+    },
+    {
+     "titulo": "Tramitação do PL nº 8.378/2026 na Alerj",
+     "url": "http://alerjln1.alerj.rj.gov.br/scpro2327.nsf/18c1dd68f96be3e7832566ec0018d833/ee9d8c841cf18a5503258e82007a74c7?OpenDocument"
+    }
+   ]
+  }
+ ]
+}

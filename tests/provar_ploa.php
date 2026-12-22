@@ -35,4 +35,22 @@ validar('colunas: duas colunas, valores em cima e rótulos embaixo, sem estilo e
 $anos = array_keys(Ploa::anos());
 $ordenados = $anos; sort($ordenados);
 validar('os anos do repositório vêm ordenados, sem repetir e sem o ploa-AAAA-secti', $anos && $anos === $ordenados && !in_array(0, $anos, true) && count(Ploa::anos()) === count(glob(Ploa::pasta() . '/ploa-[0-9][0-9][0-9][0-9].json')));
+
+// Etapas: proposta e aprovado pela Alerj, sem misturar com a proposta por órgão.
+$et = Ploa::etapas(2027);
+$prop = $et['etapas'][0] ?? null; $apr = $et['etapas'][1] ?? null;
+validar('etapas de 2027: proposta igual ao total de ploa-2027.json, aprovado e déficits exatos', $prop && $apr && $prop['valores']['despesa'] === Ploa::anos()[2027]['total']
+    && $apr['valores']['despesa'] === 138578707381 && $apr['valores']['receita_liquida'] === 126292656477
+    && $apr['valores']['deficit'] === 12286050904 && $prop['valores']['deficit'] === 13980234238);
+validar('diferença com sinal', $prop && $apr && Ploa::diferenca($prop['valores']['despesa'], $apr['valores']['despesa']) === '+R$ 206.117.933' && Ploa::diferenca(5, 3) === '−R$ 2' && Ploa::diferenca(3, 3) === 'R$ 0');
+validar('sem anexo oficial, o aprovado não tem valor por órgão e não vira lei sancionada', $apr && $apr['orgaos'] === null && array_column($et['etapas'], 'id') === ['proposta', 'aprovada']);
+validar('ano sem arquivo de etapas devolve null', Ploa::etapas(2026) === null);
+$cru = json_decode((string) file_get_contents(Ploa::pasta() . '/ploa-2027-etapas.json'), true);
+$errado = $cru; $errado['etapas'][1]['valores']['despesa']++;
+validar('total que não fecha não é mostrado', Ploa::validarEtapas($errado) === null);
+$comOrgaos = function (int $total, int $uo) use ($cru): ?array {
+    $cru['etapas'][1]['orgaos'] = [['codigo' => '1', 'nome' => 'Órgão', 'total' => $total, 'uos' => [['codigo' => '11', 'nome' => 'UO', 'total' => $uo]]]];
+    return Ploa::validarEtapas($cru)['etapas'][1]['orgaos'];
+};
+validar('detalhamento por órgão só passa se fecha com a despesa e com as UOs', $comOrgaos(138578707381, 138578707381) !== null && $comOrgaos(138578707380, 138578707380) === null && $comOrgaos(138578707381, 5) === null);
 exit($falhas ? 1 : 0);

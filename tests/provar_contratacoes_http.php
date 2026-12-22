@@ -204,6 +204,9 @@ try {
         && str_contains($html,'Poder Executivo') && str_contains($html,'Reserva de Contingência') && substr_count($html,'<details class="ploa-uos">') >= 30);
     validar('/ploa: nota nos três órgãos em que as UOs passam do total, e menu com um aria-current em /ploa', substr_count($html,'A soma das unidades passa do total do órgão') === 3 && menuAtual($html) === ['/ploa']
         && str_contains($html,'menu__grupo">Orçamento<') && !preg_match('/\sstyle\s*=/i',$html));
+    validar('/ploa: comparativo proposta x aprovado, situação, fontes clicáveis e aviso de que por órgão ainda é a proposta', str_contains($html,'id="t-ploa-etapas"')
+        && str_contains($html,'R$ 138.578.707.381') && str_contains($html,'+R$ 206.117.933') && str_contains($html,'R$ 12.286.050.904') && str_contains($html,'aguardando sanção')
+        && str_contains($html,'ainda são os da proposta') && str_contains($html,'href="https://www.alerj.rj.gov.br/Visualizar/Noticia/89509"') && !str_contains($html,'pode mudar na votação'));
     validar('/ploa com quatro anos: seletor com 2027 marcado, comparativo 2026 x 2027 com variação', str_contains($html,'<option value="2027" selected>') && str_contains($html,'<option value="2024">')
         && str_contains($html,'PLOA 2026 e PLOA 2027, por órgão') && str_contains($html,'ploa-comparativo'));
     validar('/ploa: série histórica com o total dos 4 anos, nota de valores nominais e colunas em SVG', str_contains($html,'id="t-ploa-serie"') && str_contains($html,'Série histórica: PLOA 2024 a 2027') && str_contains($html,'Valores nominais, sem correção pela inflação')
@@ -218,6 +221,8 @@ try {
         && str_contains($html,'id="t-ploa-serie"') && str_contains($html,'Em 2024, R$ 234.458.545 da reserva ficam a cargo do Fundo Soberano'));
     [$html] = obter('http://'.$endereco.'/ploa?ano=2025');
     validar('/ploa?ano=2025: comparativo contra 2024', str_contains($html,'PLOA 2024 e PLOA 2025, por órgão') && str_contains($html,'ploa-comparativo'));
+    [$html] = obter('http://'.$endereco.'/ploa?ano=2026');
+    validar('/ploa?ano=2026: aviso e página como antes, sem o comparativo de etapas', str_contains($html,'O PLOA 2026 foi enviado') && str_contains($html,'pode mudar na votação') && !str_contains($html,'t-ploa-etapas"') && str_contains($html,'Total do projeto'));
     [$html] = obter('http://'.$endereco.'/ploa?ano=abc');
     validar('/ploa com ano inválido cai no mais recente', str_contains($html,'PLOA 2027: quanto'));
     [$html,$headers] = obter('http://'.$endereco.'/transparencia/secti/ploa');
@@ -225,6 +230,8 @@ try {
     validar('/transparencia/secti/ploa: 200, as 9 UOs, total do órgão, função 19 e mínimo da FAPERJ', str_contains($headers,'200') && count($uosSecti) === 9 && !$ufaltam && str_contains($html,'R$ 6.783.141.451')
         && str_contains($html,'Função 19 – Ciência e Tecnologia') && str_contains($html,'R$ 1.182.896.320') && str_contains($html,'R$ 991.988.341') && str_contains($html,'R$ 760.417.868')
         && str_contains($html,'R$ 770.021.868') && !str_contains($html,'Atenção: a soma das unidades não bate'));
+    validar('/transparencia/secti/ploa: situação do aprovado, aviso da proposta e link para o comparativo do Estado', str_contains($html,'aguardando sanção') && str_contains($html,'ainda são os da proposta')
+        && str_contains($html,'href="/ploa?ano=2027#t-ploa-etapas"') && !str_contains($html,'pode mudar na votação') && !str_contains($html,'138.578.707.381'));
     validar('/transparencia/secti/ploa: comparativo, série do órgão por ano (colunas) e das UOs, com as notas dos dados', str_contains($html,'PLOA 2026 e PLOA 2027') && str_contains($html,'SECTI (órgão todo)')
         && str_contains($html,'Série histórica: PLOA 2024 a 2027') && str_contains($html,'class="ploa-colunas"') && str_contains($html,'R$ 4,23 bi') && str_contains($html,'R$ 4,50 bi') && str_contains($html,'R$ 4,74 bi')
         && str_contains($html,'(40401) aparece só nos projetos de 2024 e 2025') && str_contains($html,'(40670) aparece só no projeto de 2027')
