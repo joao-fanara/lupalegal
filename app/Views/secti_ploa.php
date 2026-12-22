@@ -20,6 +20,8 @@ if (!$projeto || !$orgao):
     $ano = (int) $projeto['ano'];
     $S = Acervo::SECAO_SECTI;
     $f19 = Ploa::secti($ano);
+    $etapas = Ploa::etapas($ano);
+    $ultima = $etapas ? $etapas['etapas'][array_key_last($etapas['etapas'])] : null;
     $anterior = Ploa::anterior($ano);
     $orgaoAntes = $anterior ? Ploa::orgao($anterior, '40000') : null;
     $uos = $orgao['uos'];
@@ -34,7 +36,15 @@ if (!$projeto || !$orgao):
 
 <div class="aviso" role="note">
   <strong>Isto é um projeto de lei, e o valor é previsto.</strong>
+<?php if ($ultima): ?>
+  <p><strong><?= e($ultima['situacao']) ?>.</strong> Ainda não é a lei orçamentária (LOA) sancionada. <a href="/ploa?ano=<?= $ano ?>#t-ploa-etapas">Compare a proposta com o total aprovado para o Estado</a>.</p>
+<?php if ($ultima['orgaos'] === null): ?>
+  <p>Os valores por órgão e por unidade orçamentária desta página ainda são os da proposta enviada pelo Executivo. O detalhamento aprovado aguarda a publicação dos anexos oficiais.</p>
+<?php endif; ?>
+  <p>Os números são previsão, não o que já foi gasto.</p>
+<?php else: ?>
   <p>O PLOA <?= $ano ?> foi enviado à Assembleia Legislativa (Alerj) e pode mudar na votação. Os números são o que o Estado prevê destinar, não o que já foi gasto.</p>
+<?php endif; ?>
   <p class="ploa-fonte">Fonte: <?= e($projeto['fonte'] ?? '') ?></p>
 </div>
 
