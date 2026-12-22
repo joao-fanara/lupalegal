@@ -5,7 +5,7 @@
  *
  * Responde duas perguntas que a ficha da empresa não responde sozinha:
  *   1. quais fornecedores do Estado têm sanção federal vigente — e quais delas alcançam o Estado do RJ;
- *   2. em quais deles o contrato foi ASSINADO DEPOIS do início da sanção (o que merece verificação, porque
+ *   2. em quais deles o contrato foi ASSINADO DURANTE a sanção (o que merece verificação, porque
  *      contrato anterior à punição é história diferente).
  *
  * Leitura pura: não cria fator, não muda peso nem score. A regra de alcance é a mesma da ficha
@@ -50,6 +50,8 @@ final class Sancionados
 
     /**
      * Empresas com sanção federal vigente e ao menos um contrato no SIGA.
+     * 'posterior' é o contrato assinado do início da sanção em diante. Como só entra sanção vigente, ele cai sempre durante ela;
+     * "depois do fim" não existe aqui (até 22/12/2026 o filtro procurava isso e dava sempre zero).
      *
      * @param string $filtro todos|alcanca|posterior
      * @param int    $limite máximo de empresas devolvidas (as de maior valor primeiro)
@@ -74,7 +76,7 @@ final class Sancionados
             if (!isset($alvo)) {
                 $alvo = ['cnpj' => $cnpj, 'raiz' => substr($cnpj, 0, 8), 'nome' => (string) $r['fornecedor'],
                     'valor' => 0.0, 'contratos' => [], 'sancoes' => [], 'alcanca' => false, 'posterior' => false,
-                    'depois' => 0, 'periodo' => [], 'orgaos' => []];
+                    'periodo' => [], 'orgaos' => []];
             }
             $chaveContrato = (string) $r['processo'] . '|' . (string) $r['data_contratacao'] . '|' . (string) $r['valor_total'];
             if (!isset($alvo['contratos'][$chaveContrato])) {
@@ -99,7 +101,7 @@ final class Sancionados
                 if ($ordem[$periodo] > $ordem[$atual]) {
                     $alvo['periodo'][$chaveContrato] = $periodo;
                 }
-                if ($periodo === 'depois') {
+                if ($periodo === 'durante') {
                     $alvo['posterior'] = true;
                 }
             }
@@ -112,7 +114,6 @@ final class Sancionados
             $a['orgaos'] = array_keys($a['orgaos']);
             $a['sancoes'] = array_values($a['sancoes']);
             $a['periodos'] = array_count_values(array_values($a['periodo']));
-            $a['depois'] = $a['periodos']['depois'] ?? 0;
             unset($a['contratos'], $a['periodo']);
             $linhas[] = $a;
         }

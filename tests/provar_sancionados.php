@@ -91,6 +91,22 @@ checa('filtro alcanca: A, E, C, F (sem B)', array_column(Sancionados::cadim('alc
 checa('filtro posterior: A, E, C', array_column(Sancionados::cadim('posterior')['linhas'], 'raiz'), ['90000001', '90000005', '90000003']);
 checa('o resumo não muda com o filtro; limite corta depois do filtro', [Sancionados::cadim('posterior')['resumo']['empresas'], array_column(Sancionados::cadim('todos', 1)['linhas'], 'raiz')], [5, ['90000001']]);
 checa('a lista federal não muda: sem sancao_federal, vazia', Sancionados::lista()['linhas'], []);
+// Lista federal (CEIS/CNEP): só traz sanção vigente, então o contrato que merece verificação é o assinado durante ela.
+$sf = $pdo->prepare("INSERT INTO sancao_federal (cadastro,tipo_pessoa,cnpj,nome,nome_normalizado,categoria,inicio,fim,orgao,uf,esfera,processo) VALUES ('CEIS','J',?,'EMPRESA MODELO','x',?,?,?,'ORGAO TESTE',?,?,?)");
+$sf->execute([$A, 'Impedimento/proibição de contratar', '2024-01-01', '2999-01-01', 'RJ', 'Estadual', 'F1']);   // K1 antes, K2 durante
+$sf->execute([$B, 'Suspensão', '2024-01-01', '2999-01-01', 'SP', 'Municipal', 'F2']);                          // outro ente: não alcança
+$sf->execute([$C, 'Declaração de Inidoneidade', '2021-01-01', '2022-01-01', 'RJ', 'Estadual', 'F3']);          // encerrada: fora da lista
+$sf->execute([$E, 'Declaração de Inidoneidade', '2025-01-01', null, 'SP', 'Municipal', 'F4']);                 // sem fim; K7 assinado no dia do início
+$sf->execute([$F, 'Declaração de Inidoneidade', '2024-01-01', '2999-01-01', 'SP', 'Municipal', 'F5']);         // só contrato anterior
+$fd = Sancionados::lista();
+$pf = array_column($fd['linhas'], null, 'raiz');
+checa('federal: A tem 1 contrato antes e 1 durante; E, assinado no dia do início, é durante; F só antes; B não alcança; C encerrada fora',
+    [$pf['90000001']['periodos'], $pf['90000005']['periodos'], $pf['90000006']['periodos'], $pf['90000002']['alcanca'], isset($pf['90000003'])],
+    [['antes' => 1, 'durante' => 1], ['durante' => 1], ['antes' => 1], false, false]);
+checa('federal: resumo e filtro posterior trazem quem tem contrato durante a sanção (A e E)',
+    [$fd['resumo']['posteriores'], array_column(Sancionados::lista('posterior')['linhas'], 'raiz')], [2, ['90000001', '90000005']]);
+$pdo->exec('DELETE FROM sancao_federal');
+
 
 $p = Sancionados::cadimPorRaiz('90000001');
 checa('porRaiz: da mais recente à mais antiga, com vigente e alcanca', [array_column($p, 'id_alerj'), array_column($p, 'vigente'), array_column($p, 'alcanca')], [[1, 2], [true, false], [true, false]]);
