@@ -1182,4 +1182,8 @@ Alegação deixa de gerar taxa. O mínimo de 5 grupos continua, e inconclusivo n
 - **Lacunas de ingestão:** o portal de compras reescreve o arquivo de contratos no lugar. Numa cópia pública de 23/06/2022, 2.342 dos 4.155
   contratos de 2022 estavam sem valor; 2.244 deles têm valor hoje. Sem cópias datadas, sinal que depende de valor não é reproduzível no passado.
   A sessão pública do pregão (diligências, recursos e decisões, com hora) não é coletada.
-- **Falta:** guardar cópias datadas daqui em diante, decidir a coleta da sessão do pregão e conferir casos com uma pessoa. Nenhum grupo foi medido.
+- **Revisão humana:** roteiro e ficha em `docs/indicios/gabaritos-revisao-humana.md`. Nenhum caso foi conferido por pessoa.
+- **Foto datada do SIGA, teste isolado:** `tools/siga_foto.py`, sem banco, rede ou cron. Com as extrações de 25/11 e 22/12, a concentração não mudou, salvo a
+  grafia de uma unidade. Contra uma cópia de 2022, as ocorrências daquele ano são 16 na época e 14 hoje, com 8 iguais. Ver `docs/indicios/siga-foto-datada.md`.
+- **Falta:** cinco dias de captura à mão, rodar o detector de verdade sobre uma foto em banco de teste, decidir a rotina e a coleta da sessão do pregão, e
+  conferir casos com uma pessoa. Nenhum grupo foi medido.

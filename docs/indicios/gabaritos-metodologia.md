@@ -55,6 +55,7 @@ Três perguntas, nesta ordem: o dado já era público na data, com prova? O dete
 - **Prova de disponibilidade** (`prova_disponibilidade`): edição datada do Diário, data de inclusão no histórico do PNCP, cópia arquivada
   com data, registro com hora do próprio sistema. Arquivo que a fonte reescreve no lugar, sem histórico, **não** prova o que mostrava
   antes, nem quando a linha traz a data do contrato: o campo pode ter sido preenchido depois. Sem prova, `null`.
+  Para o SIGA, a proposta é a [foto datada](siga-foto-datada.md).
 - **Reprodução** (`reproducao`): versão das regras, corte igual ao do caso e sinais avaliados. As regras podem ser as de hoje; o dado, não.
 - Um disparo só vale se **todas** as evidências dele já existiam no corte. Uma única posterior é vazamento do futuro.
 - **Alegação não gera acerto, falha nem taxa** enquanto o fato estiver indeterminado. Tutela provisória e abertura de inquérito são alegação.
@@ -73,7 +74,7 @@ Três perguntas, nesta ordem: o dado já era público na data, com prova? O dete
 O arquivo de casos fica fora do git, em `dados/`. Usa identificadores neutros (G01, C1, F1, E1), sem nome de pessoa: pessoa não é
 unidade de medida aqui. A ferramenta recusa campo a mais, não repete o valor recusado e só imprime agregados.
 
-Cada caso precisa de alguém que abriu o documento de origem. Leitura por IA é apoio e não conta como revisão humana. Caso sem essa
+Roteiro e ficha: [gabaritos-revisao-humana.md](gabaritos-revisao-humana.md). Cada caso precisa de alguém que abriu o documento de origem. Leitura por IA é apoio e não conta como revisão humana. Caso sem essa
 conferência fica com `medido: false`.
 
 ## 7. Como preencher e rodar

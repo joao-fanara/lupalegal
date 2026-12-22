@@ -12,6 +12,8 @@ certo**, para que os apontamentos fiquem mais assertivos e menos especulativos.
 | [juscraper-tjrj-resultados.md](juscraper-tjrj-resultados.md) | Resultados do piloto de 20 empresas: 107 decisões, 35 partes confirmadas em 5 empresas, 11 sem documento; decisão de fase 2 como contexto |
 | [cge-rj.md](cge-rj.md) | Como a CGE-RJ trabalha e o que encontra (acervo do SISGED), o teste do score contra os casos dela e onde o portal pode ajudar |
 | [gabaritos-metodologia.md](gabaritos-metodologia.md) | Como medir, com casos documentados por órgãos de controle, se o sistema teria mostrado o fato antes; nada muda o score |
+| [gabaritos-revisao-humana.md](gabaritos-revisao-humana.md) | Roteiro e ficha para uma pessoa conferir um caso antes da medição |
+| [siga-foto-datada.md](siga-foto-datada.md) | Proposta e teste isolado: guardar fotos datadas do SIGA; fora do cron |
 | [validar.py](validar.py) | Confere a estrutura do catálogo e que todo fator de `app/Empresas.php` tem tipologia (`python docs/indicios/validar.py`) |
 
 Nada nesta pasta muda o score. Mudança de fator, peso ou limiar continua exigindo decisão do usuário e registro em
