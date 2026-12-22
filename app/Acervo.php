@@ -411,6 +411,43 @@ final class Acervo
     }
 
     /**
+     * Número de processo inteiro, escrito de qualquer jeito, ou `null` quando o termo não é um.
+     *
+     * O mesmo processo está no acervo como "SEI-NNNNNN/NNNNNN/AAAA" e "SEINNNNNN/NNNNNN/AAAA": quando a linha quebra depois
+     * do hífen, o extrator junta as partes e o hífen some. Para o índice, "SEINNNNNN" é uma palavra só, e nem a frase nem o
+     * `LIKE` da busca comum casam uma grafia com a outra. No formato antigo ("E-NN/NNN.NNN/AAAA") varia também o ponto.
+     *
+     * `ft` são as frases possíveis (qualquer uma serve) para o índice de texto peneirar; `regex` confirma os algarismos, na
+     * ordem e sem algarismo vizinho. Grupo de menos de três algarismos não está no índice: fica só na confirmação.
+     *
+     * A primeira separação tem de ser barra, no termo e no texto: "NN.NNN/AAAA" é número de lei, e continua na busca literal.
+     *
+     * @return array{ft:string,regex:string}|null
+     */
+    private static function processo(string $q): ?array
+    {
+        $prefixo = '/^(?:SEI|E)?[\s\p{Pd}]*(?:[A-Z][\s\p{Pd}]*)?';
+        if (!preg_match($prefixo . '(\d{2,6})\s*\/\s*(\d{3,7})(?:\s*[\/.]\s*(\d{3,7}))?\s*[\/.]\s*((?:19|20)\d{2})$/iuD', $q, $m)
+            && !preg_match($prefixo . '(\d{6})(\d{6})()((?:19|20)\d{2})$/iuD', $q, $m)) {
+            return null;
+        }
+        [, $orgao, $meio, $resto, $ano] = $m;
+        $meio .= $resto;
+        $partido = strlen($meio) > 5 ? substr($meio, 0, 3) . ' ' . substr($meio, 3) : $meio;
+        $frases = [];
+        foreach (strlen($orgao) > 2 ? [$orgao . ' ', 'SEI' . $orgao . ' '] : [''] as $inicio) {
+            foreach (array_unique([$meio, $partido]) as $numero) {
+                $frases[] = '"' . $inicio . $numero . ' ' . $ano . '"';
+            }
+        }
+        $sep = '[[:space:]]*[/.]?[[:space:]]*';
+        return [
+            'ft' => implode(' ', $frases),
+            'regex' => '(^|[^0-9])' . $orgao . '[[:space:]]*/[[:space:]]*' . str_replace(' ', $sep, $partido) . $sep . $ano . '([^0-9]|$)',
+        ];
+    }
+
+    /**
      * O `ORDER BY` pedido, sempre de dentro de `ORDENS`.
      *
      * O `a.id` no fim é o desempate que faltava. Metade das matérias de um dia
@@ -535,7 +572,8 @@ final class Acervo
             // emulação transforma parâmetro em concatenação — **o MySQL aceita
             // cada nome uma vez só**. Repetido, ele devolve "Invalid parameter
             // number" e a busca inteira cai.
-            $frase = self::frase($f['q']);
+            $processo = self::processo($f['q']);
+            $frase = $processo ? $processo['ft'] : self::frase($f['q']);
             if ($frase !== null) {
                 $onde[] = 'MATCH(c.texto) AGAINST (:ft IN BOOLEAN MODE)';
                 $p['ft'] = $frase;
@@ -549,7 +587,10 @@ final class Acervo
             // (contagem e página): 130 s em produção. Frase e termo curto
             // continuam confirmados pelo `LIKE`.
             $so_palavra = $frase !== null && $frase === trim($f['q']) . '*';
-            if (!$so_palavra) {
+            if ($processo) {
+                $onde[] = 'c.texto REGEXP :processo';
+                $p['processo'] = $processo['regex'];
+            } elseif (!$so_palavra) {
                 $onde[] = '(a.ementa LIKE :q1 OR a.cabecalho LIKE :q2'
                     . ' OR a.numero LIKE :q3 OR c.texto LIKE :q4)';
                 $termo = '%' . $f['q'] . '%';

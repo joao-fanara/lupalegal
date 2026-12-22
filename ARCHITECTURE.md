@@ -585,6 +585,7 @@ rápido exclui exatamente quem mais precisa dele.
 | AD-24 | Fonte servida por este site, nunca por CDN | CDN entrega o endereço de rede de cada visitante a um terceiro, e num acervo que as pessoas consultam sobre si isso pesa mais |
 | AD-25 | Novas edições podem ser publicadas automaticamente, sem revisão humana prévia | decidido em 2026-09-24; campos inferidos continuam marcados como automáticos |
 | AD-26 | O cron principal roda na HostGator | Python 3.9, PyMuPDF, PyMySQL, MySQL e mysqldump foram comprovados no servidor; o fallback para Actions + SSH permanece apenas contingência |
+| AD-27 | A grafia do processo é resolvida na consulta (`Acervo::processo`), não no dado | vale para o acervo já carregado, sem coluna, índice nem recarga. As grafias viram frases alternativas no `FULLTEXT`, que peneira, e um `REGEXP` confirma os algarismos só nas candidatas. Alternativa não adotada: coluna `processo_digitos` em `atos`; exige migração e preenchimento, e só acharia o primeiro processo de cada ato |
 
 ### Votos do TCE-RJ (11/12/2026)
 
