@@ -1,5 +1,27 @@
 # Registro de mudanças
 
+## Busca por número de processo em qualquer grafia — 21/12/2026
+
+**Problema.** Um ato publicado e presente no acervo não era achado pelo número do processo na grafia usual, e o resultado
+vazio pode ser lido como "não existe".
+
+**Causa confirmada.** `juntar_hifen()`, em `tools/doerj_extrair.py`, desfaz a quebra de palavra no fim da linha. Em
+"SEI-" seguido de quebra ela apaga um hífen que é do número: o texto fica "SEINNNNNN/NNNNNN/AAAA". O índice de texto vê
+"SEINNNNNN" como uma palavra só, e nem a frase do `MATCH` nem o `LIKE` casavam as outras grafias.
+
+**Feito.** `Acervo::processo()` reconhece um número de processo inteiro e `Acervo::buscar()` procura todas as grafias; vale
+para `/busca` e `/api/v1/atos`. Sem migração e sem recarga. Número de lei ("NN.NNN/AAAA") e número pela metade continuam na
+busca literal.
+
+**Prova.** `tests/provar_busca_processo.php` (no CI): falhava antes, passa agora, com casos negativos (outro órgão, sequência,
+ano, algarismo a mais, lei). Acervo sintético de 200 mil atos, MySQL 8.4 local: 23 a 25 ms por processo SEI (47 ms na primeira
+consulta), contra 64 a 122 ms na grafia com hífen antes; formato antigo com 333 atos, cerca de 60 ms, contra 46 ms. `EXPLAIN`:
+entra por `ft_texto` e lê `atos` pela chave primária.
+
+**Falta.** (1) Publicar `app/Acervo.php`; (2) repetir a medida em produção, que é MySQL 5.7 e tem mais atos: a prova local só
+cobriu o 8.4; (3) decidir a correção na extração, não aplicada: manter o hífen quando a linha seguinte começa por algarismo.
+O mesmo defeito atinge o CNPJ quebrado antes dos dígitos finais e deixa sem `processo` o ato antigo que ficou "ENN/...".
+
 ## Boletim SIGA de 21/12/2026 conferido: não foi gerado, porque o cron parou antes — 21/12/2026, 19h
 
 Conferência só de leitura em produção; nada foi publicado nem gravado.

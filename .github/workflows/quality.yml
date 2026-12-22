@@ -146,6 +146,7 @@ jobs:
           php tests/provar_tac.php
           php -l app/Acervo.php && php -l app/Views/ato.php
           php tests/provar_familia.php
+          php tests/provar_busca_processo.php
           php tests/provar_entidade_cargo.php
           php -l app/Views/pessoal.php && php tests/provar_pessoal_publico.php
           python tests/provar_entidade_cargo_carga.py
