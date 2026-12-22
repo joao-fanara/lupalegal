@@ -41,7 +41,7 @@ PDF, sem login: `GET www.tcerj.tc.br/documento-webapi-externo/api/documento/proc
 
 `tools/doerj_tcerj.py` (migração 055, etapa do cron diário) consulta a base de votos pela **raiz do CNPJ formatada**, uma chamada por empresa
 (verificado em 11/12/2026: "04.216.957" achou o voto, que traz filiais; "90000009000195", sem pontuação, dá 400). Com `retornaTextoDocumento`
-a resposta traz o trecho no campo `texto`; o CNPJ vem como `<mark>04.216.957</mark>/0001-20`. Só VOTO e ACÓRDÃO entram, só se a raiz aparece no trecho; a
+a resposta traz o trecho no campo `texto`; o CNPJ vem como `<mark>00.000.000</mark>/0001-00`. Só VOTO e ACÓRDÃO entram, só se a raiz aparece no trecho; a
 ficha da empresa no painel mostra o resultado, fora do score. Cada fase do processo repete a qualificação da empresa em voto novo
 (medido: 33 votos, 19 trechos distintos, 10 processos numa raiz), então fica um por processo e trecho, o mais recente. Ver ARCHITECTURE.md (decisão AD-TCE).
 

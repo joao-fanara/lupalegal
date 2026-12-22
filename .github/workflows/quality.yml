@@ -37,7 +37,7 @@ jobs:
       - name: Testes unitarios do cron
         run: python -m unittest discover -s tests -v
       - name: Testes do modelo retroativo (pytest)
-        run: python -m pytest tests/test_modelo_retroativo.py -q
+        run: python -m pytest tests/test_modelo_retroativo.py tests/test_medir_gabaritos.py -q
       - name: Prova do catálogo e da busca de leis
         run: |
           for f in app/Leis.php app/LeisGrafo.php app/Views/leis.php app/Views/lei.php app/Views/_lei_relacoes.php public/index.php tests/provar_leis.php; do php -l "$f" || exit; done

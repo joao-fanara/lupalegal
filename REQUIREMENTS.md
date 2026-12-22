@@ -830,7 +830,7 @@ RF-PU-1 (P1) — o leitor de contratações extrai, do despacho de dispensa ou d
 (vaga, inscrição, participante, aluno, licença, assinatura, matrícula, bolsa) e o valor total. Quando o despacho dá itens e um total
 ("1.500 vagas para cada um dos quatro cursos, totalizando 6.000 vagas pagas"), vale o total pago, não a bonificação nem o item. Fica
 de fora o que não é unidade comprada (horas, vagas de garagem) e o que for ambíguo (duas quantidades diferentes da mesma unidade sem
-um total). Aceite: Empresa A/SEGOV dez/2025 = 6.000 vagas, R$ 12.690.000,00; Empresa A/SEGOV fev/2026 = 2.158 vagas, R$ 19.994.560,00;
+um total). Aceite: os dois despachos da Empresa A com quantidade e valor certos (números no teste);
 Empresa B/SERGB mai/2024 = 800 vagas.
 
 RF-PU-2 (P1) — alerta "salto de preço por unidade", fora do score: o mesmo fornecedor, na mesma unidade de medida, recebe em até 365

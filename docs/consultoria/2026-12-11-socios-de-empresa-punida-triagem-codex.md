@@ -64,7 +64,7 @@ Leitura:
 
 ## Leitura do teor: os 10 atos "Outros" e os 6 graves (11/12/2026)
 
-São 15 atos distintos, porque um impedimento também está como "Outros", de 12 processos. O teor veio do acervo do próprio portal (`ato_corpo`, texto integral do DOERJ, busca pelo número do processo, só leitura no servidor). 11 dos 12 processos têm a decisão publicada. O da advertência do DER-RJ (SEI-330002/004996/2024) não aparece no acervo.
+São 15 atos distintos, porque um impedimento também está como "Outros", de 12 processos. O teor veio do acervo do próprio portal (`ato_corpo`, texto integral do DOERJ, busca pelo número do processo, só leitura no servidor). 11 dos 12 processos têm a decisão publicada. O da advertência do DER-RJ não aparece no acervo.
 
 **"Outros" (10 atos, 7 processos): todos são falha de execução de contrato, por conduta própria.**
 - Polícia Militar, fornecedora de alimentos (3 processos, 2021–2023): deixou de entregar gêneros (filé de merluza, carnes, solúveis) nas unidades. A decisão foi advertência e multa de 0,4% a 2% do contrato.
@@ -85,7 +85,7 @@ São 15 atos distintos, porque um impedimento também está como "Outros", de 12
 
 **O grupo que concentra o lado grave.** O único grupo com 3 empresas A (seção anterior) reúne a fornecedora da Polícia Penal, a do pregão e a dos blindados, ligadas entre si por sócios em comum. Essas três somam **4 dos 6 atos graves**. É também o único caso em que o teor sugere uso de outra pessoa jurídica: os blindados registrados em nome de terceira empresa. Isso é indício para a ficha interna, não prova (art. 14, § 1º, e art. 160 da Lei 14.133 exigem comprovação). Fora desse grupo, o lado grave tem 2 empresas.
 
-**Divergência de CNPJ, conferida: erro do Diário, não do SIGA.** A multa de 2024 da fornecedora de alimentos (SIGA 42364) traz na decisão publicada o CNPJ 09.060.537/0001-11. Na Receita, esse CNPJ é de **outra fornecedora da Polícia Militar** (terceirização, em recuperação judicial), punida pela mesma secretaria em março e abril de 2024 (SIGA 41606, 42347 e outros). Mas a portaria que abriu esse processo (06/09/2023) e a própria decisão nomeiam a fornecedora de alimentos e o contrato dela (096/2022). O CNPJ foi trocado no despacho publicado, e o SIGA atribuiu à empresa certa. As outras duas decisões dela na janela (SIGA 41666 e 41903, 15/04/2024) trazem o CNPJ correto, 01.920.177/0001-79. **Nada muda na contagem.**
+**Divergência de CNPJ, conferida: erro do Diário, não do SIGA.** A multa de 2024 da fornecedora de alimentos traz na decisão publicada um CNPJ que não é o dela. Na Receita, esse CNPJ é de **outra fornecedora da Polícia Militar** (terceirização, em recuperação judicial), punida pela mesma secretaria em março e abril de 2024 (SIGA 41606, 42347 e outros). Mas a portaria que abriu esse processo (06/09/2023) e a própria decisão nomeiam a fornecedora de alimentos e o contrato dela (096/2022). O CNPJ foi trocado no despacho publicado, e o SIGA atribuiu à empresa certa. As outras duas decisões dela na janela trazem o CNPJ correto. **Nada muda na contagem.**
 
 ## Os 16 processos inconclusivos, fechados (16/12/2026)
 
