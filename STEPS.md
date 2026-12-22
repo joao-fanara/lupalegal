@@ -1,5 +1,12 @@
 # Registro de mudanças
 
+## Sanções: o filtro "posterior" passa a achar contratos (22/12/2026)
+
+Em `/painel/sancionados`, o filtro e a contagem da lista federal procuravam contrato assinado depois do **fim** da sanção, mas a lista só
+tem sanção vigente: o resultado era sempre zero. Agora contam contrato assinado **durante** a sanção, do dia do início em diante, como já
+fazem o CADIM na mesma tela e o fator `sancionada_na_assinatura`. Regra SAN-04, tela, capítulo 24 do manual (1.82) e figura
+corrigidos; prova em `tests/provar_sancionados.php`, que falhava antes. O endereço `?filtro=posterior` não mudou. Não toca no score.
+
 ## Conciliação do Git com a produção — 21 e 22/12/2026
 
 Junta em uma versão só o `main`, a T26, o desempenho e o grafo em coluna, o aquecimento dos prazos, o boletim-3 e o que só existia no

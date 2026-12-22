@@ -15,14 +15,13 @@ flowchart TD
     AL -- sim --> SA["alcanca = sim"]
     SA --> PO{"Período do contrato diante da sanção? [SAN-04]"}
     PO -- antes --> PN["contrato anterior ao início"]
-    PO -- durante --> PD["contrato entre início e fim"]
-    PO -- depois --> PS["posterior = sim; contrato depois do fim"]
+    PO -- durante --> PS["posterior = sim; assinado do início em diante"]
     PO -- indefinido --> PI["data ausente ou inválida"]
-    NA & PS & PN & PD & PI --> ORD["Ordena por valor decrescente; até 300 empresas [SAN-05]"]
+    NA & PS & PN & PI --> ORD["Ordena por valor decrescente; até 300 empresas [SAN-05]"]
     ORD --> FI{"filtro"}
     FI -- todos --> T["todas"]
     FI -- alcanca --> T2["só alcanca = sim"]
     FI -- posterior --> T3["só posterior = sim"]
 ```
 
-O resumo da tela (empresas, quantas alcançam, quantas têm contrato posterior ao fim da sanção, valor) é calculado antes do filtro. Cada contrato é contado uma vez no período mais avançado entre indefinido, antes, durante e depois; "posterior" não significa apenas assinatura depois do início da punição.
+O resumo da tela (empresas, quantas alcançam, quantas têm contrato durante a sanção, valor) é calculado antes do filtro. Cada contrato é contado uma vez, no período mais avançado entre indefinido, antes e durante. "Posterior" é o contrato assinado do início da sanção em diante. A lista só tem sanção vigente, então ele cai sempre durante ela. Até 22/12/2026 o filtro procurava contrato depois do fim e dava sempre zero. É a mesma leitura do filtro do CADIM ([24](24-cadim.md)).

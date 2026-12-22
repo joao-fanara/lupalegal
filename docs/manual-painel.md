@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.81**, de 22/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.82**, de 22/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -269,7 +269,7 @@ O LupaLegal.rio organiza documentos e registros públicos para apoiar pesquisa, 
 | PNCP | `/painel/pncp` | Se o órgão publicou o contrato no prazo legal (Capítulo 20) |
 | Fluxos de contratação | `/painel/fluxos` | Quais fornecedores ganharam participação na unidade, qual o valor registrado e quais instrumentos explicam a variação? Ver capítulo 26. |
 | Mapa | `/painel/mapa` | Onde ficam as sedes e os locais de execução registrados, por município e por camada. Fica no grupo Pesquisar, sob demanda; a Visão geral não repete o mapa. Desde 18/12/2026 o desenho escreve o nome dos oito municípios de maior contagem, a legenda de tamanho traz a unidade ("1 empresa", "2 a 5 empresas") e o item "contorno claro: nenhuma empresa com indício neste município", as etiquetas fora do mapa dizem "Sede em SP: 12 empresas", e a tabela explica "Região imediata: agrupamento de municípios vizinhos do IBGE" |
-| Fornecedores sancionados | `/painel/sancionados` | Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado depois da sanção (Capítulo 24); desde 18/12/2026, também o CADIM da ALERJ, só pessoa jurídica (seção 24.1) |
+| Fornecedores sancionados | `/painel/sancionados` | Quais fornecedores do Estado têm sanção federal vigente (CEIS/CNEP), quais delas alcançam o Estado e em quais o contrato foi assinado durante a sanção (Capítulo 24); desde 18/12/2026, também o CADIM da ALERJ, só pessoa jurídica (seção 24.1) |
 | Emendas parlamentares da ALERJ | `/painel/emendas` | Quais entidades privadas (associações e fundações) são beneficiárias de emendas impositivas da ALERJ, com o deputado autor, o órgão que executa, o valor e o pago da emenda, e se a mesma entidade tem contrato no SIGA ou sanção registrada. Leitura de contexto, fora do score; sem sessão, não abre (Capítulo 33) |
 | Contratos da ALERJ | `/painel/alerj-contratos` | Quais empresas têm contrato em vigor com a Assembleia Legislativa, o que o Executivo contratou das mesmas empresas no SIGA e quais têm sanção ou vínculo com outra empresa. Leitura de contexto, fora do score: a ALERJ é o Poder Legislativo, contratar com ela não é indício, e a página dela não traz data de início nem de fim (Capítulo 34). Sem sessão, não abre |
 | Licitações da ALERJ | `/painel/alerj-licitacoes` | Quais editais a ALERJ publica no Sistema de Controle de Licitações: objeto, data da sessão, valor estimado, situação e documentos. Lista de acompanhamento, fora do score e da ficha: a página não traz vencedor nem CNPJ, só mostra as 20 primeiras de cada modalidade, e o nome da modalidade é inferido (Capítulo 35). Sem sessão, não abre |
@@ -2967,17 +2967,17 @@ Ela não conclui que algo é ilegal e não muda o score de nenhuma empresa. Os d
 | CEIS / CNEP | Os dois cadastros federais de sanções. A tela só usa as sanções **vigentes**, ou seja, ainda em vigor |
 | Sanção vigente | O tipo da sanção (como impedimento ou suspensão), o cadastro, o órgão que puniu e o período, no formato "01/03/2026 a 01/03/2028" |
 | Alcança o Estado? | **Sim** quando a sanção vale para o Estado do Rio. **Não, de outro ente** quando foi dada por outro órgão e, em regra, não vale aqui. Inidoneidade vale para toda a Administração; impedimento e suspensão valem, em regra, só para quem puniu |
-| Contrato depois da sanção? | **Sim —** seguido do número de contratos assinados depois do início da sanção; **Anterior à sanção**; ou **Não se aplica: a sanção não alcança o Estado**, quando a data nem é comparada |
+| Contrato antes ou durante a sanção? | Quantos contratos foram assinados **durante a sanção** (do dia do início em diante) e quantos **antes** dela; ou **Não se aplica: a sanção não alcança o Estado**, quando a data nem é comparada |
 | Contratos | Quantos contratos distintos a empresa tem no SIGA |
 | Valor contratado | A soma do valor desses contratos. É o que foi contratado, não o que foi pago |
 
 #### Como a tela está organizada
 
-1. **Abertura.** O título e um texto curto que explica o cruzamento e o ponto principal: contrato **antes** da punição é uma história; contrato **depois**, a que merece verificação.
-2. **O que o cruzamento mostra.** Uma frase com o resumo: quantas empresas têm sanção vigente e contrato, quanto somam, quantas têm sanção que alcança o Estado e em quantas há contrato posterior. Embaixo, três abas filtram a lista: **Todas com sanção vigente**, **Só as que alcançam o Estado** e **Só as com contrato posterior à sanção**.
-3. **A tabela.** Cada linha é uma empresa, com nome e CNPJ (clicando no nome, abre a ficha dela), **Contratos**, **Valor contratado**, **Sanção vigente**, **Alcança o Estado?** e **Contrato depois da sanção?**. Se a empresa tem mais de uma sanção vigente, a coluna mostra primeiro uma que alcança o Estado e avisa "e mais N"; a lista completa está na ficha. A lista vem ordenada pelo valor e mostra as 300 primeiras; o filtro reduz a lista antes desse corte.
+1. **Abertura.** O título e um texto curto que explica o cruzamento e o ponto principal: contrato **antes** da punição é uma história; contrato **durante** a punição é a que merece verificação.
+2. **O que o cruzamento mostra.** Uma frase com o resumo: quantas empresas têm sanção vigente e contrato, quanto somam, quantas têm sanção que alcança o Estado e em quantas há contrato durante a sanção. Embaixo, três abas filtram a lista: **Todas com sanção vigente**, **Só as que alcançam o Estado** e **Só as com contrato durante a sanção**.
+3. **A tabela.** Cada linha é uma empresa, com nome e CNPJ (clicando no nome, abre a ficha dela), **Contratos**, **Valor contratado**, **Sanção vigente**, **Alcança o Estado?** e **Contrato antes ou durante a sanção?**. Se a empresa tem mais de uma sanção vigente, a coluna mostra primeiro uma que alcança o Estado e avisa "e mais N"; a lista completa está na ficha. A lista vem ordenada pelo valor e mostra as 300 primeiras; o filtro reduz a lista antes desse corte.
 
-![A tela de Fornecedores sancionados tem um resumo com três abas e uma tabela com a sanção, se ela alcança o Estado e se há contrato depois dela](/assets/manual/cap24-tela.svg)
+![A tela de Fornecedores sancionados tem um resumo com três abas e uma tabela com a sanção, se ela alcança o Estado e se há contrato durante ela](/assets/manual/cap24-tela.svg)
 
 A data é o ponto mais importante da leitura. A figura abaixo mostra a mesma empresa com dois contratos.
 
@@ -2985,20 +2985,20 @@ A data é o ponto mais importante da leitura. A figura abaixo mostra a mesma emp
 
 #### Exemplo 1: contrato anterior à sanção
 
-*Os nomes e valores abaixo são fictícios, só para ilustrar.* A Empresa Alfa assinou um contrato em 10/11/2025. Em 01/03/2026 recebeu um impedimento que vale para o Estado. Na tabela, ela aparece com **Alcança o Estado?** igual a **Sim**, mas a última coluna diz **Anterior à sanção**. O contrato foi assinado quando a empresa ainda não estava punida. Isso não é, por si, irregular. **Próximo passo:** abra a ficha da empresa e confira se o contrato continua em vigor e se houve novos contratos depois.
+*Os nomes e valores abaixo são fictícios, só para ilustrar.* A Empresa Alfa assinou um contrato em 10/11/2025. Em 01/03/2026 recebeu um impedimento que vale para o Estado. Na tabela, ela aparece com **Alcança o Estado?** igual a **Sim**, mas a última coluna diz **1 antes**. O contrato foi assinado quando a empresa ainda não estava punida. Isso não é, por si, irregular. **Próximo passo:** abra a ficha da empresa e confira se o contrato continua em vigor e se houve novos contratos depois.
 
 #### Exemplo 2: contrato depois do início da sanção
 
-*Fictício.* A mesma Empresa Alfa assinou outro contrato em 15/06/2026, três meses depois do início da sanção. A coluna diz **Sim — 1 contrato(s)**. Essa é a situação que a tela quer destacar. Ainda assim, ela não prova nada: a data do SIGA pode ser a de um termo aditivo, e o efeito de uma sanção sobre um contrato em vigor depende de análise jurídica. **Próximo passo:** abra o extrato do contrato no Diário e leia a data e a natureza do ato antes de dizer "contratou depois".
+*Fictício.* A mesma Empresa Alfa assinou outro contrato em 15/06/2026, três meses depois do início da sanção. A coluna passa a dizer **1 durante a sanção · 1 antes**. Essa é a situação que a tela quer destacar. Ainda assim, ela não prova nada: a data do SIGA pode ser a de um termo aditivo, e o efeito de uma sanção sobre um contrato em vigor depende de análise jurídica. **Próximo passo:** abra o extrato do contrato no Diário e leia a data e a natureza do ato antes de dizer "contratou durante a sanção".
 
 #### Exemplo 3: a armadilha, a sanção que não alcança o Estado
 
-*Fictício.* A Empresa Beta foi suspensa por uma prefeitura de outro estado, e o contrato dela com uma secretaria do Rio é de 2026, depois do início da suspensão. Parece o caso mais grave. Mas a tela mostra **Não, de outro ente** na coluna **Alcança o Estado?**, e a coluna do contrato posterior diz **Não se aplica: a sanção não alcança o Estado**. A conta "contrato depois da sanção" só é feita quando a sanção alcança o Estado. A suspensão de uma prefeitura, em regra, vale só para ela, e entra na tela como contexto. **Próximo passo:** leia o órgão que puniu na coluna **Sanção vigente** e trate o caso como contexto, não como impedimento, a menos que a sanção declare abrangência em todas as esferas.
+*Fictício.* A Empresa Beta foi suspensa por uma prefeitura de outro estado, e o contrato dela com uma secretaria do Rio é de 2026, depois do início da suspensão. Parece o caso mais grave. Mas a tela mostra **Não, de outro ente** na coluna **Alcança o Estado?**, e a última coluna diz **Não se aplica: a sanção não alcança o Estado**. A comparação de datas só é feita quando a sanção alcança o Estado. A suspensão de uma prefeitura, em regra, vale só para ela, e entra na tela como contexto. **Próximo passo:** leia o órgão que puniu na coluna **Sanção vigente** e trate o caso como contexto, não como impedimento, a menos que a sanção declare abrangência em todas as esferas.
 
 #### Um roteiro em 5 passos
 
 1. Abra **Fornecedores sancionados** e leia a frase do resumo para ver o tamanho do cruzamento.
-2. Clique na aba **Só as que alcançam o Estado** e depois, se quiser, em **Só as com contrato posterior à sanção**.
+2. Clique na aba **Só as que alcançam o Estado** e depois, se quiser, em **Só as com contrato durante a sanção**.
 3. Em cada empresa, leia a coluna **Sanção vigente** (tipo, órgão que puniu e período).
 4. Clique no nome da empresa para abrir a ficha e ver os contratos.
 5. Antes de afirmar qualquer coisa, confira o extrato do contrato no Diário e verifique se a data é a da assinatura ou a de um aditivo.
@@ -3012,7 +3012,9 @@ contratar?** É leitura pura: não cria fator, não altera peso e não muda o sc
 
 **Por que a data importa.** Estar sancionado e ter contrato não é, por si, irregular: o contrato pode ser anterior à
 punição. O que merece verificação é o inverso — contrato **assinado depois** do início da sanção. A página separa as duas
-situações e mostra, em cada empresa, quantos contratos são posteriores. A comparação de datas só é feita para sanção que alcança o
+situações e mostra, em cada empresa, quantos contratos são de antes e quantos são de durante a sanção. Como a lista só tem sanção
+vigente, todo contrato assinado depois do início cai durante ela. Até 22/12/2026 o filtro procurava, por engano, contrato assinado
+depois do fim da sanção e dava sempre zero. A comparação de datas só é feita para sanção que alcança o
 Estado; para as demais, a coluna diz "Não se aplica: a sanção não alcança o Estado" (desde 04/12/2026; antes dizia, por engano,
 "Anterior à sanção"). Com mais de uma sanção vigente, a coluna mostra primeiro uma que alcança o Estado e avisa quantas há a mais.
 
