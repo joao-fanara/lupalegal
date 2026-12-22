@@ -44,6 +44,102 @@ final class Pessoal
     public const DE_PADRAO = '2026-01-01';
     public const ORGAO_PADRAO = 'Ciência, Tecnologia e Inovação';
 
+    /** Correções de grafia (chave já normalizada por `chaveOrgao`) que a regra geral não alcança. */
+    private const ORGAO_ALIAS = [
+        'habitacaoeinteressesocial' => 'habitacaodeinteressesocial', 'desenvolvimentoeconomica' => 'desenvolvimentoeconomico',
+        'ambientesustentabilidade' => 'ambienteesustentabilidade', 'administracaopenitenciariaa' => 'administracaopenitenciaria',
+        'transporteemobilidadeurbana' => 'transportesemobilidadeurbana', 'policiapena' => 'policiapenal',
+        'estadodepoliciapenal' => 'policiapenal', 'fundacaouniversidade' => 'universidade',
+        'desenvolvimentosocialedireitoshumanos' => 'desenvolvimentosocialededireitoshumanos',
+        'departamentoestadualdetransito' => 'departamentodetransito',
+        'departamentodetransportesrodoviario' => 'departamentodetransportesrodoviarios',
+        'centrodetecnologiadeinformacaoecomunicacao' => 'centrodetecnologiadainformacaoecomunicacao',
+        'fundacaoleaoxiiiflxiii' => 'fundacaoleaoxiii',
+    ];
+
+    /** Texto extraído com lixo (frase solta, uma palavra só): não vira opção do filtro. */
+    private static function orgaoLixo(string $s): bool
+    {
+        return preg_match('/adotarão|deverão|\bpara (?:o|a) |e os membros|direito de|aplicativo|^empresa/iu', $s) === 1
+            || mb_substr_count(trim($s), ' ') < 1;
+    }
+
+    /** Tira o que o PDF juntou depois do nome: sigla após hífen, parênteses, nº de processo, frase que continua. */
+    private static function cortaOrgao(string $s): string
+    {
+        return preg_replace('/\s*(?:\(|\bsei\b|processo|nos autos|os seguintes|os ocupantes|no programa|departamento-geral|instituída|[-–]\s*[a-z_]*$|\d).*$/siu', '', $s);
+    }
+
+    /** Chave de agrupamento do órgão: sem acento, caixa, espaços quebrados, sigla, "do Estado do Rio de Janeiro" e artigo. */
+    private static function chaveOrgao(string $s): string
+    {
+        $s = mb_strtolower(trim($s));
+        // Corta o que vem depois do nome: sigla após hífen, parênteses, número de processo, frase que continua.
+        $s = self::cortaOrgao($s);
+        $s = strtr($s, ['á' => 'a', 'à' => 'a', 'â' => 'a', 'ã' => 'a', 'é' => 'e', 'ê' => 'e', 'í' => 'i', 'ó' => 'o', 'ô' => 'o', 'õ' => 'o', 'ú' => 'u', 'ç' => 'c']);
+        $k = preg_replace('/[^a-z]/', '', $s);
+        do {
+            $antes = $k;
+            foreach (['dogovernodoestadodoriodejaneiro', 'dogovernoestadodoriodejaneiro', 'doestadodoriodejaneiro', 'doestadodoriojaneiro', 'dogoverno', 'doriodejaneiro', 'doestado'] as $suf) {
+                if (str_ends_with($k, $suf) && strlen($k) > strlen($suf) + 6) {
+                    $k = substr($k, 0, -strlen($suf));
+                }
+            }
+        } while ($k !== $antes);
+        $k = preg_replace('/^secretariadeestado(?:das|dos|da|do|de)?/', '', $k);
+        return self::ORGAO_ALIAS[$k] ?? $k;
+    }
+
+    /**
+     * Órgãos do cargo reunidos por nome: grafias, siglas e erros de extração do mesmo órgão viram uma opção só.
+     * O nome mostrado é a grafia mais frequente.
+     *
+     * @return array<string,array{n:int,variantes:list<string>}> nome mostrado => total e grafias originais
+     */
+    public static function orgaos(): array
+    {
+        static $cache = null;
+        if ($cache !== null) {
+            return $cache;
+        }
+        $linhas = Banco::todos("SELECT orgao_cargo AS o, COUNT(*) AS n FROM pessoal_decisao WHERE orgao_cargo IS NOT NULL AND orgao_cargo <> '' GROUP BY orgao_cargo");
+        $grupos = [];
+        foreach ($linhas as $l) {
+            if (!self::orgaoLixo($l['o'])) {
+                $grupos[self::chaveOrgao($l['o'])][] = ['o' => $l['o'], 'n' => (int) $l['n']];
+            }
+        }
+        $total = static fn (array $g): int => array_sum(array_column($g, 'n'));
+        // Nome truncado pelo PDF ("Escola Téc"): entra no grupo maior que começa com ele.
+        foreach (array_keys($grupos) as $k) {
+            if (strlen($k) < 15 || !isset($grupos[$k])) {
+                continue;
+            }
+            $alvo = null;
+            foreach ($grupos as $j => $g) {
+                if ($j !== $k && str_starts_with((string) $j, $k) && $total($g) > $total($grupos[$k]) && ($alvo === null || $total($g) > $total($grupos[$alvo]))) {
+                    $alvo = $j;
+                }
+            }
+            if ($alvo !== null) {
+                $grupos[$alvo] = array_merge($grupos[$alvo], $grupos[$k]);
+                unset($grupos[$k]);
+            }
+        }
+        $saida = [];
+        foreach ($grupos as $g) {
+            usort($g, static fn ($a, $b) => [$b['n'], mb_strlen($b['o'])] <=> [$a['n'], mb_strlen($a['o'])]);
+            // Nome mostrado: a grafia mais frequente, sem o rabo que o PDF juntou e sem caixa alta.
+            $nome = trim(self::cortaOrgao($g[0]['o']), " -–.,");
+            if ($nome === mb_strtoupper($nome)) {
+                $nome = str_replace([' De ', ' Do ', ' Da ', ' E ', ' Dos ', ' Das '], [' de ', ' do ', ' da ', ' e ', ' dos ', ' das '], mb_convert_case($nome, MB_CASE_TITLE));
+            }
+            $saida[$nome] = ['n' => $total($g), 'variantes' => array_column($g, 'o')];
+        }
+        uksort($saida, static fn ($a, $b) => strcmp(self::chaveOrgao($a), self::chaveOrgao($b)));
+        return $cache = $saida;
+    }
+
     public static function filtros(array $get): array
     {
         $t = static fn (string $k): string => is_string($get[$k] ?? null) ? trim($get[$k]) : '';
@@ -88,8 +184,18 @@ final class Pessoal
             $c[] = 'd.estado = :estado';
             $p['estado'] = $f['estado'];
         }
+        // Órgão escolhido na lista: vale todas as grafias que ele reúne. Texto livre (ou o padrão da SECTI) segue por LIKE.
+        $grupo = $f['orgao'] !== '' ? (self::orgaos()[$f['orgao']]['variantes'] ?? null) : null;
+        if ($grupo !== null) {
+            $marcas = [];
+            foreach ($grupo as $i => $v) {
+                $marcas[] = ":og$i";
+                $p["og$i"] = $v;
+            }
+            $c[] = 'd.orgao_cargo IN (' . implode(',', $marcas) . ')';
+        }
         foreach (['pessoa' => 'd.pessoa', 'orgao' => 'd.orgao_cargo', 'simbolo' => 'd.simbolo'] as $k => $col) {
-            if ($f[$k] !== '') {
+            if ($f[$k] !== '' && !($k === 'orgao' && $grupo !== null)) {
                 // LIKE com os curingas do próprio visitante neutralizados.
                 $c[] = "$col LIKE :$k";
                 $p[$k] = '%' . addcslashes($f[$k], '%_\\') . '%';

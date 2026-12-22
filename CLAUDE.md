@@ -1,4 +1,20 @@
-# Portal de Normas — DOERJ
+# LupaLegal — contexto para as sessões
+
+## Leia primeiro: mudança de abordagem do LupaLegal
+
+**Decisão vigente (transição v1.3, 18/12/2026; roadmap aprovado em
+23/10/2026).** O LupaLegal deixa de se apresentar como painel de risco e passa
+a ser **infraestrutura de pesquisa, cruzamento e verificação documental para o
+serviço público** — “Do documento à verificação”. Leia por inteiro, antes de
+qualquer tarefa, [docs/transicao-lupalegal.md](docs/transicao-lupalegal.md) e
+[docs/roadmap-observatorio.md](docs/roadmap-observatorio.md), além de
+[PRODUCT.md](PRODUCT.md) e [DESIGN.md](DESIGN.md).
+
+As regras resumidas para todas as sessões — utilidade antes de suspeita, fatos
+antes de pontuações, preservação do acervo e dos módulos, evidência e fonte,
+IA como apoio, o que pode ser declarado concluído, casos fictícios e
+vocabulário — estão em [AGENTS.md](AGENTS.md), seção “Leia primeiro: mudança
+de abordagem do LupaLegal”, e valem também aqui.
 
 ## Instruções compartilhadas
 
@@ -12,8 +28,14 @@ Contexto para quem (pessoa ou Claude Code) entra neste projeto.
 
 ## O que é
 
-Baixar, processar e publicar as normas do **Diário Oficial do Estado do Rio de
-Janeiro, Poder Executivo**, no mesmo formato do Portal de Normas e Atos da UFF.
+Este repositório reúne o **LupaLegal**, painel de pesquisa, cruzamento e
+verificação documental da vida pública das contratações do Estado do Rio de
+Janeiro, e o **Portal de Normas do DOERJ**, a camada que baixa, processa e
+publica as normas do **Diário Oficial do Estado do Rio de Janeiro, Poder
+Executivo**, no mesmo formato do Portal de Normas e Atos da UFF.
+
+As notas abaixo sobre o funcionamento do site do DOERJ continuam valendo para
+a coleta e a extração que alimentam o LupaLegal.
 
 ## Duas listas, e a diferença entre elas importa
 

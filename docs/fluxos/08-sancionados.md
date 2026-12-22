@@ -13,14 +13,16 @@ flowchart TD
     AG --> AL{"A sanção alcança o Estado do RJ? [SAN-03]"}
     AL -- não --> NA["alcanca = não"]
     AL -- sim --> SA["alcanca = sim"]
-    SA --> PO{"Data do contrato depois do início da sanção? [SAN-04]"}
-    PO -- sim --> PS["posterior = sim; conta o contrato em 'depois'"]
-    PO -- não --> PN["contrato anterior à punição: outra história"]
-    NA & PS & PN --> ORD["Ordena por valor decrescente; até 300 empresas [SAN-05]"]
+    SA --> PO{"Período do contrato diante da sanção? [SAN-04]"}
+    PO -- antes --> PN["contrato anterior ao início"]
+    PO -- durante --> PD["contrato entre início e fim"]
+    PO -- depois --> PS["posterior = sim; contrato depois do fim"]
+    PO -- indefinido --> PI["data ausente ou inválida"]
+    NA & PS & PN & PD & PI --> ORD["Ordena por valor decrescente; até 300 empresas [SAN-05]"]
     ORD --> FI{"filtro"}
     FI -- todos --> T["todas"]
     FI -- alcanca --> T2["só alcanca = sim"]
     FI -- posterior --> T3["só posterior = sim"]
 ```
 
-O resumo da tela (empresas, quantas alcançam, quantas têm contrato posterior, valor) é calculado antes do filtro.
+O resumo da tela (empresas, quantas alcançam, quantas têm contrato posterior ao fim da sanção, valor) é calculado antes do filtro. Cada contrato é contado uma vez no período mais avançado entre indefinido, antes, durante e depois; "posterior" não significa apenas assinatura depois do início da punição.

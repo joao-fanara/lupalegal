@@ -10,7 +10,7 @@ Cada <code>[FLX-nn]</code> está no <a href="/painel/auditoria/regras.json">cat�
     PER -- não --&gt; P2[&quot;Atual e anterior: ano civil inteiro&quot;]
     P1 &amp; P2 --&gt; B[&quot;Contratos do SIGA nos dois períodos com [FLX-02]:&lt;br/&gt;status Ativo ou Encerrado, valor maior que zero, unidade preenchida&quot;]
     B --&gt; T[&quot;Total por unidade e período: TODOS os fornecedores&quot;]
-    B --&gt; F{&quot;Natureza 2046, 2054 ou 2062 (S.A. aberta,&lt;br/&gt;S.A. fechada, Ltda.) e CNPJ de 14 dígitos? [FLX-03]&quot;}
+    B --&gt; F{&quot;Natureza 2046, 2054 ou 2062 (S.A. aberta,&lt;br/&gt;S.A. fechada, Ltda.) e CNPJ de 14 posições? [FLX-03]&quot;}
     F -- não --&gt; X[&quot;não vira par (mas entra no total da unidade)&quot;]
     F -- sim --&gt; PAR[&quot;Par unidade + CNPJ: valor e nº de contratos por período&quot;]
     PAR --&gt; PC[&quot;Participação = valor do par / total da unidade no período [FLX-04]&quot;]

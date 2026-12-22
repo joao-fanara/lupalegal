@@ -16,7 +16,7 @@ $historico = Boletim::historico();
 $brl = static fn (float $v): string => 'R$ ' . number_format($v, 2, ',', '.');
 $num = static fn (float $v): string => rtrim(rtrim(number_format($v, 4, ',', '.'), '0'), ',');
 $ficha = static fn (array $l): string => ($l['raiz'] ?? '') !== ''
-    ? '<a href="/painel/empresa/' . e((string) $l['raiz']) . '">' . e((string) $l['fornecedor']) . '</a>' : e((string) $l['fornecedor']);
+    ? '<a' . (Texto::classeCaixa((string) $l['fornecedor']) !== '' ? ' class="caixa-alta"' : '') . ' href="/painel/empresa/' . e((string) $l['raiz']) . '">' . e((string) $l['fornecedor']) . '</a>' : e((string) $l['fornecedor']);
 $codigos = static fn (array $c): string => e(implode(', ', array_slice($c, 0, 12))) . (count($c) > 12 ? ' e mais ' . (count($c) - 12) : '');
 ob_start();
 ?>
@@ -42,6 +42,9 @@ ob_start();
 <p><strong>O SIGA não publicou extração nova neste dia</strong> (última extração <?= !empty($d['extracao']) ? e(data_br((string) $d['extracao'])) : 'sem registro' ?>). Nada de novo para avaliar: isso não quer dizer que não houve contratos, e sim que o arquivo aberto do SIGA não mudou.</p>
 <?php elseif ((int) ($d['novos'] ?? 0) === 0): ?>
 <p><strong>Nenhum contrato novo nesta carga.</strong> <?= count($d['reaparicoes'] ?? []) ? 'Houve reaparições, listadas abaixo.' : '' ?></p>
+<?php endif; ?>
+<?php if ((int) ($d['cancelados']['total'] ?? 0) > 0): ?>
+<p class="apoio">Fora da conta e das regras: <?= (int) $d['cancelados']['total'] ?> contrato(s) que já chegaram <strong>cancelados ou rejeitados</strong> no SIGA, no valor de <?= e($brl((float) $d['cancelados']['valor'])) ?> (códigos <?= $codigos($d['cancelados']['codigos']) ?>).</p>
 <?php endif; ?>
 
 <?php if (empty($d['sem_extracao_nova'])): ?>
@@ -75,7 +78,7 @@ ob_start();
     <thead><tr><th scope="col">Fornecedor</th><th scope="col">Unidade</th><th scope="col">Data da contratação</th><th scope="col" class="num">Contratos</th><th scope="col" class="num">Processos</th><th scope="col" class="num">Valor</th><th scope="col">Códigos SIGA</th></tr></thead>
     <tbody>
 <?php foreach ($rep['sinais'] as $l): ?>
-      <tr><td><?= $ficha($l) ?></td><td><?= e($l['unidade']) ?></td><td><?= e(data_br($l['data'])) ?></td><td class="num"><?= (int) $l['contratos'] ?></td><td class="num"><?= (int) $l['processos'] ?></td><td class="num"><?= e($brl((float) $l['valor'])) ?></td><td><?= $codigos($l['codigos']) ?></td></tr>
+      <tr><td><?= $ficha($l) ?></td><td><?= Texto::exibir((string) $l['unidade']) ?></td><td><?= e(data_br($l['data'])) ?></td><td class="num"><?= (int) $l['contratos'] ?></td><td class="num"><?= (int) $l['processos'] ?></td><td class="num"><?= e($brl((float) $l['valor'])) ?></td><td><?= $codigos($l['codigos']) ?></td></tr>
 <?php endforeach; ?>
     </tbody>
   </table></div>
@@ -88,7 +91,7 @@ ob_start();
     <thead><tr><th scope="col">Fornecedor</th><th scope="col">Unidade</th><th scope="col">Data da contratação</th><th scope="col" class="num">Contratos</th><th scope="col" class="num">Valor</th><th scope="col">Códigos SIGA</th></tr></thead>
     <tbody>
 <?php foreach ($rep['mesmo_processo'] as $l): ?>
-      <tr><td><?= $ficha($l) ?></td><td><?= e($l['unidade']) ?></td><td><?= e(data_br($l['data'])) ?></td><td class="num"><?= (int) $l['contratos'] ?></td><td class="num"><?= e($brl((float) $l['valor'])) ?></td><td><?= $codigos($l['codigos']) ?></td></tr>
+      <tr><td><?= $ficha($l) ?></td><td><?= Texto::exibir((string) $l['unidade']) ?></td><td><?= e(data_br($l['data'])) ?></td><td class="num"><?= (int) $l['contratos'] ?></td><td class="num"><?= e($brl((float) $l['valor'])) ?></td><td><?= $codigos($l['codigos']) ?></td></tr>
 <?php endforeach; ?>
     </tbody>
   </table></div>
@@ -127,7 +130,7 @@ ob_start();
     <thead><tr><th scope="col">Código SIGA</th><th scope="col">Fornecedor</th><th scope="col">Unidade</th><th scope="col" class="num">Valor</th></tr></thead>
     <tbody>
 <?php foreach (array_slice($d['reaparicoes'], 0, 100) as $l): ?>
-      <tr><td><?= (int) $l['codigo'] ?></td><td><?= $ficha($l) ?></td><td><?= e($l['unidade']) ?></td><td class="num"><?= e($brl((float) $l['valor'])) ?></td></tr>
+      <tr><td><?= (int) $l['codigo'] ?></td><td><?= $ficha($l) ?></td><td><?= Texto::exibir((string) $l['unidade']) ?></td><td class="num"><?= e($brl((float) $l['valor'])) ?></td></tr>
 <?php endforeach; ?>
     </tbody>
   </table></div>

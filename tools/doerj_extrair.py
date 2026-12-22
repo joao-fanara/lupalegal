@@ -440,7 +440,7 @@ def larga_em_celulas(blocos: list[tuple]) -> bool:
 
     Nenhuma célula atravessa as duas divisas sozinha, então `largura_total`
     não a vê. O sinal é uma célula cruzando a primeira divisa e outra, na
-    mesma altura, cruzando a segunda. Caso real: a
+    mesma altura, cruzando a segunda. Caso real, página 8 de 12/09/2025: a
     tabela de gestores e fiscais de uma portaria da coluna 2 corta as três
     colunas; lida por coluna, o cabeçalho e a primeira célula caíam no ato da
     coluna 0 (de outro órgão), e o `Id:` da coluna 1 fechava o ato errado.
@@ -448,9 +448,9 @@ def larga_em_celulas(blocos: list[tuple]) -> bool:
 
     Linha de tabela tem duas marcas: as células começam na mesma altura
     (932,8 e 933,0 no caso real) e encostam umas nas outras (x 66–351,
-    355–459, 463–754). Matéria em duas colunas largas, medida na mesma
-    edição, cruza as duas divisas sem topo alinhado;
-    dois decretos lado a lado na mesma edição têm títulos na mesma altura por
+    355–459, 463–754). Matéria em duas colunas largas, como as portarias da
+    SES na página 27 da mesma edição, cruza as duas divisas sem topo alinhado;
+    dois decretos lado a lado na página 4 têm títulos na mesma altura por
     acaso, com 140 pontos de vão entre eles. Ler qualquer um dos dois em
     linhas intercalaria matérias.
     """
@@ -472,6 +472,27 @@ def faixa_larga(blocos: list[tuple]) -> bool:
     return any(largura_total(b) for b in blocos) or larga_em_celulas(blocos)
 
 
+def ordenar_por_colunas(blocos: list[tuple]) -> list[tuple]:
+    """Respeita a ordem do PDF quando uma rodada recomeça nas outras colunas.
+
+    A ordenação única por coluna só vale enquanto a matéria anterior não
+    terminou. Se há conteúdo abaixo de um `Id:` da terceira coluna nas colunas
+    0 ou 1 e outro `Id:` nessas colunas, o emissor já gravou os blocos na ordem
+    das matérias: primeiro o fecho da anterior, depois as novas colunas. Caso
+    real: página 31 de 23/05/2024. Nos demais casos, a ordenação geométrica
+    continua necessária.
+    """
+    for i, marca in enumerate(blocos):
+        if marca[0] != 2 or not MARCADOR.search(marca[3]):
+            continue
+        trecho = blocos[i + 1:]
+        if (any(b[0] < 2 and b[1] > marca[2] for b in trecho)
+                and any(b[0] < 2 and MARCADOR.search(b[3]) for b in trecho)):
+            return (sorted(blocos[:i + 1], key=lambda b: (b[0], b[1]))
+                    + list(trecho))
+    return sorted(blocos, key=lambda b: (b[0], b[1]))
+
+
 def ordenar(blocos: list[tuple]) -> list[tuple]:
     """A ordem de leitura, com as matérias que ocupam a página inteira.
 
@@ -491,7 +512,7 @@ def ordenar(blocos: list[tuple]) -> list[tuple]:
     com ela.
     """
     if not faixa_larga(blocos):
-        return sorted(blocos, key=lambda b: (b[0], b[1]))
+        return ordenar_por_colunas(blocos)
 
     faixas: list[dict] = []
     for b in sorted(blocos, key=lambda b: b[1]):
@@ -519,7 +540,7 @@ def ordenar(blocos: list[tuple]) -> list[tuple]:
                 for b in faixas[i]["blocos"]):
             faixas[i]["larga"] = True
     # A assinatura centralizada de uma coluna só, seguida do `Id:` sozinho,
-    # também é o fecho dela. Caso real: lida por
+    # também é o fecho dela. Caso real, página 29 de 27/11/2024: lida por
     # coluna, a assinatura e o `Id:` iam para as colunas 1 e 2, e a matéria
     # larga continuava dentro do primeiro ato de outro órgão na coluna 0.
     for i in range(1, len(faixas) - 1):
@@ -992,6 +1013,34 @@ def autoteste() -> int:
     assert MARCADOR.findall(saiu) == ["2759196"], saiu
     assert saiu.startswith("* Republicado"), saiu
 
+    # --- matérias novas começam nas colunas anteriores depois do Id: da terceira ---
+    #
+    # Forma da página 31 de 23/05/2024: a resolução A termina na terceira
+    # coluna; abaixo, B começa na primeira e termina na segunda, enquanto C
+    # ocupa a terceira. Uma ordenação única por coluna põe o começo de B antes
+    # do fim de A e fecha B com o Id: de A. Cada Id: da terceira coluna encerra
+    # uma rodada de leitura; as colunas recomeçam depois dele.
+    rodadas = [
+        (0, 100, 200, "A, coluna 0", False, 52, 279),
+        (1, 100, 200, "A, coluna 1", False, 293, 520),
+        (2, 100, 200, "A, coluna 2\nId: 1000010", False, 534, 761),
+        (0, 300, 400, "B, coluna 0", False, 52, 279),
+        (1, 300, 400, "B, coluna 1\nId: 1000011", False, 293, 520),
+        (2, 300, 400, "C, coluna 2\nId: 1000012", False, 534, 761),
+    ]
+    assert [b[3] for b in ordenar(rodadas)] == [
+        "A, coluna 0", "A, coluna 1", "A, coluna 2\nId: 1000010",
+        "B, coluna 0", "B, coluna 1\nId: 1000011", "C, coluna 2\nId: 1000012",
+    ], [b[3] for b in ordenar(rodadas)]
+    materias = separar_materias([(8, t, None) for t in
+                                 (b[3] for b in ordenar(rodadas))], "sem-id-x")
+    assert [m["id_ioerj"] for m in materias] == ["1000010", "1000011", "1000012"]
+    assert [m["texto"] for m in materias] == [
+        "A, coluna 0\nA, coluna 1\nA, coluna 2",
+        "B, coluna 0\nB, coluna 1",
+        "C, coluna 2",
+    ]
+
     # --- a matéria em largura total ---
     #
     # Página 19 de 01/09/2026, simplificada. Os blocos são
@@ -1049,8 +1098,8 @@ def autoteste() -> int:
     assert [b[3] for b in ordenar(duas)] == [
         "coluna 0", "tabela das colunas 0 e 1", "coluna 2 ao lado"]
 
-    # Tabela larga partida em células, nenhuma de largura total. Forma do
-    # caso real, com texto sintético: o órgão A ocupa as colunas
+    # Tabela larga partida em células, nenhuma de largura total. Forma da
+    # página 8 de 12/09/2025, com texto sintético: o órgão A ocupa as colunas
     # 0 e 1 em cima, sem `Id:` próprio na página; o órgão B começa na coluna
     # 2, a tabela dele corta as três colunas, e ele termina embaixo nas
     # colunas 0 e 1. Lido por coluna, a tabela e o `Id:` de B iam para A.
@@ -1084,7 +1133,7 @@ def autoteste() -> int:
     assert "ÓRGÃO B" not in a and "Fiscal" not in a, a
 
     # Duas colunas largas cruzam as duas divisas, mas sem topo alinhado não
-    # são linha de tabela: continuam lidas por coluna.
+    # são linha de tabela: continuam lidas por coluna (SES, página 27).
     largas = [
         (0, 489, 520, "esquerda, título", False, 123, 322),
         (2, 491.2, 514, "direita, parágrafo", False, 421, 710),
@@ -1092,13 +1141,13 @@ def autoteste() -> int:
     ]
     assert not larga_em_celulas(largas)
     # Títulos de dois decretos lado a lado na mesma altura, com vão entre
-    # eles, também não.
+    # eles, também não (página 4 da mesma edição).
     lado = [(0, 265.2, 273, "DIRETORIA A", False, 98, 347),
             (2, 266.2, 274, "DIRETORIA B", False, 488, 694)]
     assert not larga_em_celulas(lado)
 
     # O fecho da matéria larga: assinatura centralizada numa faixa de uma
-    # coluna só e o `Id:` sozinho. Forma do caso real: lido por
+    # coluna só e o `Id:` sozinho. Forma da página 29 de 27/11/2024: lida por
     # coluna, o texto largo seguia para dentro do órgão D na coluna 0.
     fecho = [
         (1, 88, 104, "tabela larga do órgão C", False, 55, 632),

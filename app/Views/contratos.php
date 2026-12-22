@@ -33,7 +33,7 @@ $link = static fn(array $m): string => $rota.'?'.http_build_query(array_filter(a
     <tbody>
 <?php foreach ($dados['itens'] as $i): ?>
       <tr>
-        <td><strong><?= e(($i['tipo']==='ata'?'Ata ':'Contrato ').($i['numero'] ?: 'sem número lido')) ?></strong>
+        <td class="doerj-linha-titulo"><strong><?= e(($i['tipo']==='ata'?'Ata ':'Contrato ').($i['numero'] ?: 'sem número lido')) ?></strong>
           <p class="apoio"><?= e(Empresas::rotuloOrgao($i['entidade'])) ?></p>
           <p class="contratacoes-processo"><?= Contratacoes::processoHtml($i['processo']) ?></p>
           <p class="contratacoes-partes"><?= e($i['partes'] ?: 'Partes não lidas') ?></p></td>

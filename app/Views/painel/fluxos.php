@@ -18,7 +18,7 @@ $paginas = max(1,(int)ceil(count($lista)/25));
 $pagina = max(1,min($paginas,(int)$param('pagina')));
 $url = static fn(array $campos): string => '/painel/fluxos?'.http_build_query($campos + ['ano'=>$ano,'ordem'=>$ordem,'unidade'=>$unidade,'minimo'=>$minimo]);
 $reais = static fn($n): string => 'R$ '.number_format((float)$n,2,',','.');
-$pct = static fn($n): string => $n === null ? 'Sem base' : number_format($n,1,',','.').'%';
+$pct = static fn($n): string => $n === null ? 'Sem ano anterior' : number_format($n,1,',','.').'%';
 $selecionado = null;
 foreach ($lista as $r) {
     if ($r['unidade'] === $unidade && $r['cnpj'] === $param('cnpj')) { $selecionado=$r; break; }
@@ -61,16 +61,16 @@ $haltere = static function (?float $antes, float $agora, string $dica) use ($x):
     $g .= '<circle class="fluxo-haltere__agora" cx="'.$x($agora).'" cy="12" r="6"/>';
     return '<svg class="fluxo-haltere__grafico" width="100%" height="24" aria-hidden="true" focusable="false"><title>'.e($dica).'</title>'.$g.'</svg>';
 };
-$variacao = static fn($g): string => $g === null ? 'sem base'
+$variacao = static fn($g): string => $g === null ? 'sem ano anterior'
     : ($g > 0.05 ? '+'.number_format($g,1,',','.').' p.p.' : ($g < -0.05 ? '−'.number_format(abs($g),1,',','.').' p.p.' : 'estável'));
 ?>
 <section class="painel"><h2>Quem ganhou espaço na unidade</h2>
 <p class="fluxo-unidade"><?= e($origem) ?></p>
-<p class="apoio">Cada linha é uma empresa. O círculo vazio marca a fatia dela no valor contratado pela unidade em <?= $ano-1 ?>; o círculo cheio, em <?= $ano ?>. Traço para a direita: a empresa ganhou espaço. Total da unidade: <?= e($reais($totalAnterior)) ?> de <?= e(data_br($periodos[0]).' a '.data_br($periodos[1])) ?> e <?= e($reais($total)) ?> de <?= e(data_br($periodos[2]).' a '.data_br($periodos[3])) ?>.</p>
+<p class="apoio">Cada linha é uma empresa. O círculo vazio marca a fatia dela no valor contratado pela unidade em <?= $ano-1 ?>; o círculo cheio, em <?= $ano ?>. Traço para a direita: a empresa ganhou espaço. Variação: a diferença entre as duas fatias, em pontos percentuais (p.p.); de 10% para 12% são +2,0 p.p. Estável: variação de até 0,05 p.p., para mais ou para menos. Sem ano anterior: a unidade não tinha valor registrado em <?= $ano-1 ?>, então não há fatia para comparar. Total da unidade: <?= e($reais($totalAnterior)) ?> de <?= e(data_br($periodos[0]).' a '.data_br($periodos[1])) ?> e <?= e($reais($total)) ?> de <?= e(data_br($periodos[2]).' a '.data_br($periodos[3])) ?>.</p>
 <?php if ($totalAnterior > 0 && abs($total / $totalAnterior - 1) >= 0.5): ?>
 <p class="aviso" role="note">O total da unidade <?= $total < $totalAnterior ? 'caiu' : 'subiu' ?> de <?= e($reais($totalAnterior)) ?> para <?= e($reais($total)) ?> (<?= $total < $totalAnterior ? '−' : '+' ?><?= e(number_format(abs($total / $totalAnterior - 1) * 100, 0, ',', '.')) ?>%). Confira os instrumentos e a cobertura dos dois períodos antes de interpretar as variações de participação.</p>
 <?php endif ?>
-<div class="fluxo-haltere fluxo-haltere--cabeca" aria-hidden="true"><span class="fluxo-legenda"><svg width="14" height="14"><circle class="fluxo-haltere__antes" cx="7" cy="7" r="5"/></svg> <?= $ano-1 ?> <svg width="14" height="14"><circle class="fluxo-haltere__agora" cx="7" cy="7" r="6"/></svg> <?= $ano ?></span><span class="fluxo-escala"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></span><span class="fluxo-haltere__pct">Fatia</span><span class="fluxo-haltere__var">Variação</span></div>
+<div class="fluxo-haltere fluxo-haltere--cabeca" aria-hidden="true"><span class="fluxo-legenda"><svg width="14" height="14"><circle class="fluxo-haltere__antes" cx="7" cy="7" r="5"/></svg> <?= $ano-1 ?> <svg width="14" height="14"><circle class="fluxo-haltere__agora" cx="7" cy="7" r="6"/></svg> <?= $ano ?></span><span class="fluxo-escala"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></span><span class="fluxo-haltere__pct">Fatia da unidade</span><span class="fluxo-haltere__var">Variação (pontos percentuais, p.p.)</span></div>
 <ol class="fluxo-halteres"><?php foreach ($fluxos as $r): $ganho = $r['ganho'] ?? null; ?><li class="fluxo-haltere<?= $r['cnpj'] === null ? ' fluxo-haltere--demais' : '' ?>">
 <div class="fluxo-haltere__nome"><?php if ($r['cnpj'] !== null): ?><a href="<?= e($url(['unidade'=>$origem,'cnpj'=>$r['cnpj']]).'#instrumentos') ?>"><?= e($r['nome']) ?></a><?php else: ?><b>Demais fornecedores</b><?php endif ?><span class="apoio"><?= e($reais($r['atual'])) ?> em <?= $ano ?></span></div>
 <?= $haltere($r['pct_anterior'], (float)$r['pct_atual'], ($ano-1).': '.$pct($r['pct_anterior']).' → '.$ano.': '.$pct($r['pct_atual'])) ?>
@@ -84,8 +84,8 @@ $variacao = static fn($g): string => $g === null ? 'sem base'
 <details open><summary>Instrumentos dos dois períodos</summary><ul><?php foreach (Fluxos::instrumentos($periodos,$unidade,$r['cnpj']) as $item): ?><li>SIGA <?= (int)$item['codigo'] ?> · <?= e(data_br($item['data_contratacao']).' · '.$reais($item['valor_total']).' · '.($item['processo'] ?: 'Processo não informado')) ?></li><?php endforeach ?></ul></details></section>
 <?php endif ?>
 <section class="painel"><h2>Unidades e fornecedores</h2><p><?= count($lista) ?> pares de unidade e CNPJ no período atual. A lista cobre sociedades limitadas e anônimas identificadas na Receita. Todos os fornecedores elegíveis entram no total da unidade. Crescimento pode refletir um único contrato, mudança do objeto ou redução do volume contratado pela unidade.</p>
-<div tabindex="0" role="region" aria-label="Tabela comparativa" class="fluxos-tabela"><table class="tabela"><thead><tr><th>Fornecedor e unidade</th><th>Instrumentos</th><th>Valor atual</th><th>Participação anterior</th><th>Participação atual</th><th>Variação</th></tr></thead><tbody>
-<?php foreach (array_slice($lista,25*($pagina-1),25) as $r): ?><tr><td><a href="<?= e($url(['unidade'=>$r['unidade'],'cnpj'=>$r['cnpj']]).'#instrumentos') ?>"><?= e($r['nome']) ?></a><br><?= e($r['unidade']) ?></td><td><?= $r['n'] ?></td><td><?= e($reais($r['atual'])) ?></td><td><?= e($pct($r['pct_anterior'])) ?></td><td><?= e($pct($r['pct_atual'])) ?></td><td><?= $r['ganho']===null?'Sem base':e(number_format($r['ganho'],1,',','.').' p.p.') ?></td></tr><?php endforeach ?></tbody></table></div>
+<div tabindex="0" role="region" aria-label="Tabela comparativa" class="fluxos-tabela"><table class="tabela"><thead><tr><th>Fornecedor e unidade</th><th>Instrumentos</th><th>Valor atual</th><th>Participação em <?= $ano-1 ?></th><th>Participação em <?= $ano ?></th><th>Variação (pontos percentuais, p.p.)</th></tr></thead><tbody>
+<?php foreach (array_slice($lista,25*($pagina-1),25) as $r): ?><tr><td><a href="<?= e($url(['unidade'=>$r['unidade'],'cnpj'=>$r['cnpj']]).'#instrumentos') ?>"><?= e($r['nome']) ?></a><br><?= e($r['unidade']) ?></td><td><?= $r['n'] ?></td><td><?= e($reais($r['atual'])) ?></td><td><?= e($pct($r['pct_anterior'])) ?></td><td><?= e($pct($r['pct_atual'])) ?></td><td><?= $r['ganho']===null?'Sem ano anterior':e(number_format($r['ganho'],1,',','.').' p.p.') ?></td></tr><?php endforeach ?></tbody></table></div>
 <p><?php if ($pagina>1): ?><a href="<?= e($url(['pagina'=>$pagina-1])) ?>">Anterior</a> · <?php endif ?>Página <?= $pagina ?> de <?= $paginas ?><?php if ($pagina<$paginas): ?> · <a href="<?= e($url(['pagina'=>$pagina+1])) ?>">Próxima</a><?php endif ?></p></section>
 <?php
 $titulo='Fluxos de contratação';

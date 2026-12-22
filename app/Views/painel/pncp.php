@@ -15,6 +15,7 @@ $total = array_sum(array_column($unidades, 'total'));
 $mais20 = array_sum(array_column($unidades, 'mais20'));
 ?>
 <h1 class="titulo">Publicação no PNCP (art. 94)</h1>
+<p class="prosa"><strong>A pergunta:</strong> quais contratos exigem conferir a publicação no PNCP? <strong>Fase observada:</strong> a publicação do termo inicial, contada da assinatura; aditamentos e a execução ficam fora desta tela.</p>
 <p class="prosa">A divulgação do contrato no Portal Nacional de Contratações Públicas é condição indispensável para a eficácia do contrato e dos aditamentos
   (Lei 14.133, art. 94): o prazo é de 10 dias úteis da assinatura na contratação direta e de 20 na licitação. Nos contratos de urgência a eficácia
   começa na assinatura, mas os prazos são os mesmos, sob pena de nulidade (§ 1º).</p>
@@ -54,7 +55,7 @@ $mais20 = array_sum(array_column($unidades, 'mais20'));
     <tbody>
 <?php foreach ($lista as $c): ?>
       <tr><th scope="row"><?= $c['link'] ? '<a href="' . e($c['link']) . '" rel="noopener noreferrer" target="_blank">' . e($c['numero_controle']) . '</a>' : e($c['numero_controle']) ?></th>
-        <td><?= e((string) ($c['processo'] ?? '—')) ?></td><td><?= e((string) ($c['fornecedor'] ?? '—')) ?></td><td><?= e($c['objeto']) ?></td>
+        <td><?= e((string) ($c['processo'] ?? '—')) ?></td><td<?= Texto::classeCaixa((string) ($c['fornecedor'] ?? '')) !== '' ? ' class="caixa-alta"' : '' ?>><?= e((string) ($c['fornecedor'] ?? '—')) ?></td><td><?= Texto::exibir((string) $c['objeto']) ?></td>
         <td><?= data_br($c['assinatura']) ?></td><td><?= data_br($c['publicacao']) ?></td><td class="num"><?= (int) $c['dias'] ?></td></tr>
 <?php endforeach; ?>
     </tbody></table></div>

@@ -7,6 +7,9 @@ declare(strict_types=1);
 
 const PN_ORGAOS_AVISO = 'Mostra com quem a pasta contrata e em que condições, segundo os dados públicos. Não avalia a gestão do órgão nem prova irregularidade; serve para orientar a verificação.';
 
+/** Rótulos de eixo do radar quando o curto de Empresas::EIXOS_ORGAO não basta: uma ou duas linhas. */
+const PN_RADAR_ROTULOS = ['indicio' => ['Empresa de risco', 'alto ou médio'], 'top5' => ['Concentração nos', '5 maiores fornecedores']];
+
 if (!function_exists('pn_pct')) {
     /** Proporção como percentual com uma casa: "3,1%". */
     function pn_pct(float $prop): string
@@ -119,22 +122,25 @@ if (!function_exists('pn_pct')) {
      */
     function pn_radar_svg(array $pasta, array $medianas): string
     {
-        [$cx, $cy, $raio] = [230.0, 175.0, 120.0];
+        [$cx, $cy, $raio] = [290.0, 175.0, 120.0];
         $eixos = Empresas::EIXOS_ORGAO;
         $n = count($eixos);
-        $h = '<svg class="radar" viewBox="0 0 460 350" role="img" aria-labelledby="radar-t radar-d" xmlns="http://www.w3.org/2000/svg">'
+        $h = '<svg class="radar" viewBox="0 0 580 350" role="img" aria-labelledby="radar-t radar-d" xmlns="http://www.w3.org/2000/svg">'
             . '<title id="radar-t">Exposição de ' . e($pasta['nome']) . ' em cinco eixos, em percentil entre as pastas</title>'
             . '<desc id="radar-d">Radar de cinco eixos, de 0 (menor exposição) a 100 (maior), com a pasta e a mediana das pastas. Os mesmos números estão na tabela abaixo.</desc>';
         foreach ([25, 50, 75, 100] as $anel) {
             $h .= '<polygon class="radar-anel" points="' . pn_radar_pontos(array_fill(0, $n, $anel), $cx, $cy, $raio) . '"/>';
         }
-        foreach (array_values($eixos) as $i => [, $curto]) {
+        foreach (array_keys($eixos) as $i => $chave) {
+            $linhas = PN_RADAR_ROTULOS[$chave] ?? [$eixos[$chave][1]];
             $a = deg2rad(-90 + 360 * $i / $n);
             $h .= '<line class="radar-eixo" x1="' . $cx . '" y1="' . $cy . '" x2="' . number_format($cx + $raio * cos($a), 1, '.', '') . '" y2="' . number_format($cy + $raio * sin($a), 1, '.', '') . '"/>';
             $lx = $cx + ($raio + 14) * cos($a);
             $ly = $cy + ($raio + 14) * sin($a) + (sin($a) > .5 ? 12 : 4);
             $ancora = cos($a) > .3 ? 'start' : (cos($a) < -.3 ? 'end' : 'middle');
-            $h .= '<text class="radar-rotulo" x="' . number_format($lx, 1, '.', '') . '" y="' . number_format($ly, 1, '.', '') . '" text-anchor="' . $ancora . '">' . e($curto) . '</text>';
+            $x = number_format($lx, 1, '.', '');
+            $h .= '<text class="radar-rotulo" x="' . $x . '" y="' . number_format($ly, 1, '.', '') . '" text-anchor="' . $ancora . '">' . e($linhas[0])
+                . (isset($linhas[1]) ? '<tspan x="' . $x . '" dy="15">' . e($linhas[1]) . '</tspan>' : '') . '</text>';
         }
         foreach ([25, 50, 75, 100] as $anel) {
             $h .= '<text class="radar-escala" x="' . ($cx + 3) . '" y="' . number_format($cy - $raio * $anel / 100 + 11, 1, '.', '') . '">' . $anel . '</text>';
@@ -144,5 +150,13 @@ if (!function_exists('pn_pct')) {
         $h .= '<polygon class="radar-mediana" points="' . pn_radar_pontos($med, $cx, $cy, $raio) . '"/>'
             . '<polygon class="radar-pasta" points="' . pn_radar_pontos($pas, $cx, $cy, $raio) . '"/>';
         return $h . '</svg>';
+    }
+
+    /** Legenda em HTML do radar, visível sem hover: escala e as duas linhas do desenho. */
+    function pn_radar_legenda(): string
+    {
+        return '<ul class="legenda radar-legenda"><li>Escala: percentil entre as pastas (0 = menor exposição, 100 = maior)</li>'
+            . '<li><span class="radar-legenda__cheia" aria-hidden="true">▰</span> área cheia: esta pasta</li>'
+            . '<li><span class="radar-legenda__tracejada" aria-hidden="true">╌╌</span> tracejado: mediana das pastas</li></ul>';
     }
 }

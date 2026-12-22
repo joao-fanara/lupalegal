@@ -41,7 +41,7 @@ $vinculoHtml = static function (array $m) use ($empresasDoProcesso): string {
         foreach (array_slice($empresas, 0, 3) as $em) {
             $nomes[] = ($em['raiz'] !== null && $em['raiz'] !== ''
                 ? '<a class="apoio" href="/painel/empresa/' . e(rawurlencode($em['raiz'])) . '">' . e($em['nome']) . '</a>' : e($em['nome']))
-                . ($em['orgao'] !== '' ? ' <span class="apoio">(' . e($em['orgao']) . ')</span>' : '');
+                . ($em['orgao'] !== '' ? ' <span class="apoio">(' . Texto::exibir((string) $em['orgao']) . ')</span>' : '');
         }
         $h .= implode('; ', $nomes) . ($n > 3 ? ' <span class="apoio">e mais ' . ($n - 3) . '</span>' : '');
     }
@@ -49,6 +49,7 @@ $vinculoHtml = static function (array $m) use ($empresasDoProcesso): string {
 };
 ?>
 <h1 class="titulo">Tomada de contas <span class="apoio">(<?= number_format($r['total'], 0, ',', '.') ?>)</span></h1>
+<p class="prosa"><strong>A pergunta:</strong> o que o Diário publicou sobre instauração, comissão e revogação de tomada de contas? <strong>Fase observada:</strong> a fase publicada no ato (instauração, comissão, revogação ou tomada especial), não o andamento interno do processo.</p>
 <p class="prosa">A tomada de contas é o procedimento administrativo que apura responsabilidade quando a prestação de contas é omitida
   ou reprovada sem regularização, ou quando há irregularidade que cause (ou possa causar) dano ao dinheiro público: levanta os
   fatos, identifica os responsáveis, quantifica o prejuízo e busca o ressarcimento aos cofres públicos. No Estado do Rio, os atos
@@ -90,7 +91,7 @@ $vinculoHtml = static function (array $m) use ($empresasDoProcesso): string {
   <?php foreach ($r['itens'] as $m): ?>
     <li><span class="selo"><?= e(TomadasContas::CATEGORIAS[$m['categoria']]) ?></span>
       <a href="<?= e(portal('/ato/' . rawurlencode((string) $m['id']))) ?>"><strong><?= e(mb_strimwidth($titulo($m), 0, 160, '…')) ?></strong></a>
-      <span class="apoio"><?= e(TomadasContas::orgaoRuido((string) $m['orgao']) ? 'Órgão não identificado' : (string) $m['orgao']) ?> · <?= data_br((string) $m['data_pub']) ?><?= $m['pagina'] ? ' · p. ' . e((string) $m['pagina']) : '' ?> ·
+      <span class="apoio"><?= TomadasContas::orgaoRuido((string) $m['orgao']) ? 'Órgão não identificado' : Texto::exibir((string) $m['orgao']) ?> · <?= data_br((string) $m['data_pub']) ?><?= $m['pagina'] ? ' · p. ' . e((string) $m['pagina']) : '' ?> ·
         <a class="apoio" href="<?= e(portal('/ato/' . rawurlencode((string) $m['id']))) ?>">Abrir a publicação no Diário</a></span>
       <?= $vinculoHtml($m) ?>
       <span class="apoio"><?= e((string) $m['trecho']) ?></span></li>

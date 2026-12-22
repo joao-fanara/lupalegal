@@ -81,6 +81,11 @@ NAVEGADOR = (
 # página de erro disfarçada de PDF, ou PDF truncado.
 TAMANHO_MINIMO = 20 * 1024
 
+# O cron continua tratando qualquer falha como erro. O código 2 permite à recarga histórica distinguir
+# "só caderno auxiliar faltou" de falha na Parte I ou na listagem, sem examinar texto de log.
+SAIDA_FALHA_PRINCIPAL = 1
+SAIDA_FALHA_AUXILIAR = 2
+
 LINK = re.compile(
     r'<a[^>]*href="mostra_edicao\.php\?session=([^"]+)"[^>]*>(.*?)</a>',
     re.IGNORECASE | re.DOTALL,
@@ -239,10 +244,10 @@ def ja_baixado(caminho: Path) -> bool:
 
 def baixar(
     inicio: date, fim: date, raiz: Path, todos: bool, intervalo: float,
-    caderno: str | None = None,
+    caderno: str | None = None, detalhes: dict[str, int] | None = None,
 ) -> tuple[int, int, int]:
     io = Ioerj(intervalo=intervalo)
-    gravados = pulados = falhas = 0
+    gravados = pulados = falhas = falhas_principais = 0
 
     for quando in dias(inicio, fim):
         try:
@@ -250,6 +255,7 @@ def baixar(
         except Exception as e:
             print(f"{quando}  FALHOU ao listar: {e}", file=sys.stderr)
             falhas += 1
+            falhas_principais += 1
             continue
 
         if not disponiveis:
@@ -276,6 +282,8 @@ def baixar(
             except Exception as e:
                 print(f"{quando}  FALHOU  {nome}: {e}", file=sys.stderr)
                 falhas += 1
+                if apelido(nome).startswith("parte-i-poder-executivo"):
+                    falhas_principais += 1
                 continue
 
             # Grava ao lado e renomeia: assim uma interrupção no meio do
@@ -306,7 +314,16 @@ def baixar(
             print(f"{quando}  {len(conteudo) / 1024:7.0f} KB  {caminho.name}")
             gravados += 1
 
+    if detalhes is not None:
+        detalhes["principais"] = falhas_principais
     return gravados, pulados, falhas
+
+
+def codigo_saida(falhas: int, falhas_principais: int) -> int:
+    """Distingue falha auxiliar sem mudar o contrato de três contagens de baixar()."""
+    if not falhas:
+        return 0
+    return SAIDA_FALHA_PRINCIPAL if falhas_principais else SAIDA_FALHA_AUXILIAR
 
 
 def autoteste() -> int:
@@ -406,8 +423,9 @@ def main() -> int:
     if fim < inicio:
         p.error("a data final é anterior à inicial")
 
+    detalhes: dict[str, int] = {}
     gravados, pulados, falhas = baixar(
-        inicio, fim, Path(o.destino), o.todos, o.intervalo, o.caderno
+        inicio, fim, Path(o.destino), o.todos, o.intervalo, o.caderno, detalhes
     )
 
     print()
@@ -416,7 +434,7 @@ def main() -> int:
     # Falha vira código de saída para o cron e o GitHub Actions enxergarem.
     # Coletar nada também é falha quando havia dias úteis no intervalo, mas
     # quem decide isso é a conferência do fluxo, que sabe o calendário.
-    return 1 if falhas else 0
+    return codigo_saida(falhas, detalhes["principais"])
 
 
 if __name__ == "__main__":

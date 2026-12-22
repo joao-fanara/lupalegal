@@ -162,6 +162,7 @@ final class BeneficiosFiscais
             'base' => $base,
             'q' => mb_substr(trim((string) ($entrada['q'] ?? '')), 0, 200),
             'pagina' => max(1, min(100000, (int) ($entrada['pagina'] ?? 1))),
+            'doacao' => (string) ($entrada['doacao'] ?? '') === '1' ? '1' : '',
         ];
     }
 
@@ -171,10 +172,26 @@ final class BeneficiosFiscais
         return $f['base'] === 'cppde' ? self::listarCppde($f) : self::listarSefaz($f);
     }
 
+    /** Recorte T26 (doacao = '1'): só as raízes que disparam o gatilho de CaminhosBeneficios::raizesComDoacao. */
+    private static function recorteDoacao(array $f, string &$where, array &$p): void
+    {
+        if (($f['doacao'] ?? '') !== '1') {
+            return;
+        }
+        $raizes = CaminhosBeneficios::raizesComDoacao();
+        $ph = [];
+        foreach ($raizes as $i => $r) {
+            $p['d' . $i] = $r;
+            $ph[] = ':d' . $i;
+        }
+        $where .= $ph ? ' AND raiz IN (' . implode(',', $ph) . ')' : ' AND 1 = 0';
+    }
+
     /** @return array<string,mixed> */
     private static function listarSefaz(array $f): array
     {
         [$where, $p] = self::ondeSefaz($f['q']);
+        self::recorteDoacao($f, $where, $p);
         $total = (int) Banco::valor("SELECT COUNT(*) FROM beneficio_fiscal WHERE $where", $p);
         $pagina = self::pagina($f['pagina'], $total);
         $desloc = ($pagina - 1) * self::POR_PAGINA;
@@ -191,6 +208,7 @@ final class BeneficiosFiscais
     private static function listarCppde(array $f): array
     {
         [$where, $p] = self::ondeCppde($f['q']);
+        self::recorteDoacao($f, $where, $p);
         $total = (int) Banco::valor("SELECT COUNT(*) FROM beneficio_cppde WHERE $where", $p);
         $pagina = self::pagina($f['pagina'], $total);
         $desloc = ($pagina - 1) * self::POR_PAGINA;
@@ -231,10 +249,11 @@ final class BeneficiosFiscais
     private static function condicoes(string $q, array $campos, array &$p): array
     {
         $cond = [];
+        $cnpj = (string) preg_replace('/[^A-Za-z0-9]/', '', $q);
         foreach ($campos as $i => $campo) {
             $k = 'q' . $i;
             $cond[] = $campo . ' LIKE :' . $k;
-            $p[$k] = '%' . $q . '%';
+            $p[$k] = '%' . ($campo === 'cnpj' && $cnpj !== '' ? $cnpj : $q) . '%';
         }
         return $cond;
     }

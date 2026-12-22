@@ -22,7 +22,7 @@ if (!isset($d['por_orgao'][$chave])) {   // só a leitura por órgão: a unidade
     $idOrgao = 'c-orgao';
 ?>
 <p class="trilha"><a href="/painel/orgaos">Órgãos</a></p>
-<h1 class="titulo"><?= e($orgao['sigla'] . ($orgao['nome'] !== '' ? ' - ' . $orgao['nome'] : '')) ?></h1>
+<h1 class="titulo"><?= e($orgao['sigla']) . ($orgao['nome'] !== '' ? ' - ' . Texto::exibir((string) $orgao['nome']) : '') ?></h1>
 <?php require dirname(__DIR__) . '/_leitura_orgao.php'; ?>
 <?php
     $conteudo = ob_get_clean();
@@ -49,7 +49,7 @@ $fmt = static fn (int $n): string => number_format($n, 0, ',', '.');
 $sancionados = array_values(array_filter($d['itens'], static fn ($c) => isset($c['fatores']['sancionada_na_assinatura']) && Empresas::canonico($c['orgao']) === (string) $chave));
 ?>
 <p class="trilha"><a href="<?= e(pn_periodo_url('/painel/orgaos', $periodo)) ?>">Órgãos</a></p>
-<h1 class="titulo"><?= e($p['nome']) ?></h1>
+<h1 class="titulo"><?= Texto::exibir((string) $p['nome']) ?></h1>
 <?= pn_aviso_orgaos() ?>
 <?= pn_periodo_pilulas('/painel/orgao/' . $chave, $periodos, $periodo) ?>
 <p class="apoio">Período: <?= e(pn_periodo_rotulo($periodo)) ?>.</p>
@@ -66,6 +66,7 @@ $sancionados = array_values(array_filter($d['itens'], static fn ($c) => isset($c
   <p class="aviso" role="note">Amostra pequena: esta pasta tem menos de <?= (int) $x['minimo'] ?> contratos avaliados. A proporção oscila muito com um caso só, por isso não há radar nem percentil.</p>
 <?php else: ?>
   <?= pn_radar_svg($p, $x['medianas']) ?>
+  <?= pn_radar_legenda() ?>
   <p class="apoio">Linha cheia, em ciano: esta pasta. Linha tracejada, em cinza: a mediana das <?= (int) $x['n_grandes'] ?> pastas com <?= (int) $x['minimo'] ?> contratos ou mais. Quanto mais longe do centro, maior a exposição relativa às outras pastas (percentil de 0 a 100).</p>
 <?php endif; ?>
 <?php if (!$semDado): ?>

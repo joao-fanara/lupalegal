@@ -12,7 +12,7 @@ A função `Empresas::ficha` também calcula alertas, troca de nome, pistas de C
 
 ```mermaid
 flowchart TD
-    A(["/painel/empresa/ + 8 ou 14 dígitos [ACE-15]"]) --> F["Procura a empresa na fila do score,<br/>no Diário e no SIGA"]
+    A(["/painel/empresa/ + raiz alfanumérica de 8 caracteres<br/>ou CNPJ alfanumérico de 14 [ACE-15]"]) --> F["Procura a empresa na fila do score,<br/>no Diário e no SIGA"]
     F --> D["Ficha do Diário: a raiz inteira (matriz e filiais)<br/>e nomes sem CNPJ achados pela razão social,<br/>INCLUSIVE os de origem aproximada [FIC-03]"]
     F --> Q{"Está na ficha do Diário, na fila do score,<br/>no SIGA com CNPJ de 14 dígitos<br/>ou nas bases de benefícios? [FIC-01]"}
     Q -- não --> N404["404: não aparece no acervo<br/>(Diário desde 2019, SIGA desde 2011,<br/>benefícios carregados);<br/>não quer dizer que nunca contratou"]

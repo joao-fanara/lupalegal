@@ -60,3 +60,23 @@ id_ed25519*
 
 # Estudos de caso com nome de empresa: ficam só no computador do mantenedor e no servidor, nunca no repositório público.
 /docs/indicios/casos/
+
+# Runtimes, referências, logs e evidências locais de validação; não são produto.
+/working files/
+
+# Impeccable (skill de design): versiona contexto e configuração compartilhada;
+# capturas, caches e estado de execução ficam fora. config.local.json é por pessoa.
+/.impeccable/*
+!/.impeccable/config.json
+!/.impeccable/design.json
+!/.impeccable/design-full.md
+!/.impeccable/surfaces/
+!/.impeccable/critique/
+/.impeccable/critique/*
+!/.impeccable/critique/ignore.md
+!/.impeccable/audit/
+/.impeccable/audit/*
+!/.impeccable/audit/ignore.md
+!/.impeccable/live/
+/.impeccable/live/*
+!/.impeccable/live/config.json

@@ -1,0 +1,219 @@
+/* DOERJ fácil: parentesco visual com o tema claro do LupaLegal.
+   Referência: painel.css, html[data-tema="claro"]. Sem importar CSS, marca,
+   navegação ou módulos do painel restrito. Impressão continua em base.css. */
+@media screen {
+  .doerj-visual {
+    --tinta: #152e38;
+    --tinta-suave: #4a646d;
+    --tinta-2: #4a646d;
+    --tinta-3: #4a646d;
+    --noite: #0b3438;
+    --noite-fim: #12514e;
+    --noite-2: #0b3438;
+    --fundo: #edf3f3;
+    --vidro: rgb(255 255 255 / .96);
+    --superficie: #fff;
+    --superficie-2: #f4f8f7;
+    --borda: #cbdad9;
+    --borda-2: #becfce;
+    --borda-forte: #637c78;
+    --acento: #09665f;
+    --acento-claro: #d7efea;
+    --acento-no-escuro: #51a7a8;
+    --realce: #ade8de;
+    --foco: #1d4ed8;
+    --t-detalhe: .8125rem;
+    --t-apoio: .9375rem;
+    --t-destaque: 1.125rem;
+    --t-secao: 1.2rem;
+    --t-numero: clamp(1.65rem, 2.6vw, 2.25rem);
+    --t-pagina: clamp(1.5rem, 4vw, 2rem);
+    --t-capa: clamp(1.75rem, 3.3vw, 2.55rem);
+    --raio: var(--radius-element);
+    --raio-cartao: var(--radius-container);
+    --raio-xl: var(--radius-container);
+    --sombra: 0 4px 14px rgb(32 64 66 / .055);
+    --respiro: var(--spacing-5);
+    color-scheme: light;
+    line-height: 1.55;
+    background-image:
+      radial-gradient(48rem 34rem at 12% 8%, rgb(128 202 191 / .12), transparent 65%),
+      radial-gradient(52rem 38rem at 92% 30%, rgb(175 201 223 / .12), transparent 65%);
+  }
+
+  .doerj-visual .lateral {
+    border-color: var(--borda);
+    backdrop-filter: none;
+  }
+  .doerj-visual .menu__grupo {
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+  }
+  .doerj-visual .menu a {
+    font-size: var(--t-apoio);
+  }
+  .doerj-visual .menu a:hover {
+    background: var(--superficie-2);
+  }
+  .doerj-visual .menu a[aria-current="page"] {
+    color: var(--acento);
+    background: var(--acento-claro);
+    box-shadow: inset 0 0 0 1px #91c4bb;
+    font-weight: 800;
+  }
+  .doerj-visual .topo__acao {
+    border-radius: var(--raio);
+  }
+  .doerj-visual .pagina h1,
+  .doerj-visual .pagina .abertura h1 {
+    font-weight: 750;
+    line-height: 1.16;
+    letter-spacing: -.026em;
+  }
+  .doerj-visual .abertura {
+    padding-block: var(--spacing-7) var(--spacing-6);
+  }
+  .doerj-visual .abertura > p {
+    font-size: var(--t-corpo);
+  }
+  .doerj-visual .busca-heroi {
+    margin-top: var(--spacing-5);
+    border-radius: var(--raio-cartao);
+  }
+  .doerj-visual .busca-heroi .botao {
+    border-radius: var(--raio);
+  }
+  .doerj-visual .indicador__valor,
+  .doerj-visual .numero-prazo strong {
+    font-weight: 800;
+  }
+  .doerj-visual .atalho:hover {
+    transform: none;
+    border-color: var(--borda-forte);
+    box-shadow: var(--sombra);
+  }
+  .doerj-visual .atalho__icone {
+    border-radius: var(--raio);
+  }
+  .doerj-visual .menu-botao,
+  .doerj-visual .busca input,
+  .doerj-visual .busca-lateral input {
+    border-color: var(--borda-forte);
+  }
+  .doerj-visual .tabela-atos th,
+  .doerj-visual .tabela-atos td {
+    padding-block: var(--spacing-3);
+  }
+  .doerj-visual .tabela-atos thead th {
+    background: var(--superficie-2);
+    color: var(--tinta-suave);
+  }
+  .doerj-visual .tabela-atos tbody tr:hover td {
+    background: var(--superficie-2);
+  }
+}
+
+@media screen and (max-width: 52rem) {
+  .doerj-visual {
+    --respiro: var(--spacing-4);
+  }
+  .doerj-visual .abertura {
+    padding-top: var(--spacing-4);
+  }
+}
+
+@media screen and (max-width: 48rem) {
+  /* Com JS desligado, o botão Mostrar precisa caber ao lado ou abaixo do filtro. */
+  .doerj-visual .filtro-interno { flex-wrap: wrap; }
+
+  .doerj-visual .cartoes {
+    padding: var(--spacing-2);
+  }
+  .doerj-visual .cartao-ato {
+    padding: var(--spacing-4);
+    border-radius: var(--raio-cartao);
+  }
+  .doerj-visual .cartao-ato + .cartao-ato {
+    margin-top: var(--spacing-3);
+  }
+  .doerj-visual .cartao-ato__nome {
+    font-size: var(--t-corpo);
+  }
+  .doerj-visual .cartao-ato__meta {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+  .doerj-visual .cartao-ato__ementa {
+    line-height: 1.55;
+  }
+
+  /* Dê aos prazos o fallback tabular real quando o JS não rodar.
+     A regra anterior ocultava cabeçalhos no celular mesmo sem cartões. */
+  .doerj-visual .tabela-prazos:not(.tabela-cartoes) {
+    display: table;
+    width: 100%;
+    min-width: 48rem;
+  }
+  .doerj-visual .tabela-prazos:not(.tabela-cartoes) thead { display: table-header-group; }
+  .doerj-visual .tabela-prazos:not(.tabela-cartoes) tbody { display: table-row-group; }
+  .doerj-visual .tabela-prazos:not(.tabela-cartoes) tr { display: table-row; }
+  .doerj-visual .tabela-prazos:not(.tabela-cartoes) td { display: table-cell; }
+}
+
+/* Mesma faixa mobile do componente tabela-cartoes do LupaLegal. Vence
+   min-width, padding e alinhamentos de desktop sem tocar no JS compartilhado. */
+@media screen and (max-width: 760px) {
+  /* O cabeçalho é recortado pelo componente, não removido dos leitores de tela. */
+  .doerj-visual .tabela-prazos.tabela-cartoes thead { display: table-header-group; }
+  .doerj-visual .quadro.tabela-rolante--cartoes:has(> .tabela-atos) {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .doerj-visual .tabela-atos.tabela-cartoes {
+    min-width: 0;
+    padding: var(--spacing-2);
+  }
+  .doerj-visual .quadro.tabela-rolante--cartoes > .tabela-atos {
+    padding-inline: 0;
+  }
+  .doerj-visual .tabela-atos.tabela-cartoes tbody tr {
+    margin-bottom: var(--spacing-3);
+    padding: var(--spacing-2) var(--spacing-4);
+    border-radius: var(--raio-cartao);
+  }
+  .doerj-visual .tabela-atos.tabela-cartoes tbody tr:last-child {
+    margin-bottom: 0;
+  }
+  .doerj-visual .tabela-atos.tabela-cartoes tbody :is(td, th) {
+    width: auto;
+    min-width: 0;
+    padding: var(--spacing-2) 0;
+    background: transparent;
+    border-bottom: 1px solid var(--borda);
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .doerj-visual .tabela-atos.tabela-cartoes tbody :is(td, th):last-child {
+    border-bottom: 0;
+  }
+  .doerj-visual .tabela-atos.tabela-cartoes tbody .col-acao {
+    text-align: start !important; /* base.css usa !important para alinhar coluna de ação. */
+  }
+  .doerj-visual .tabela-atos.tabela-cartoes tbody :is(td, th)::before {
+    margin-bottom: var(--spacing-1);
+    color: var(--tinta-suave);
+    font-size: var(--t-detalhe);
+  }
+  .doerj-visual .tabela-atos.tabela-cartoes tbody .doerj-linha-titulo {
+    font-size: var(--t-corpo);
+  }
+  .doerj-visual .tabela-atos.tabela-cartoes tbody .doerj-linha-titulo:first-child::before {
+    display: none; /* título visual; o cabeçalho segue presente semanticamente. */
+  }
+  .doerj-visual .tabela-atos.tabela-cartoes tbody .col-acao a {
+    white-space: normal;
+  }
+}

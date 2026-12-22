@@ -1444,7 +1444,7 @@ checa('cge-4: a conferência grava a versão das regras e a amostra', [$linhaE1[
 $antes3 = $riscoE($e3[0]);
 Empresas::marcarFalsoPositivo('empresa', $e3[0], $e3[1], $motivoOk, 'ana', 'a-20261217-abc123');
 $dep3 = $riscoE($e3[0]);
-checa('cge-4 falso positivo: o fator sai dos fatores e entra em descartados; conferidos vazio', [isset($dep3['fatores'][$e3[1]]), isset($dep3['descartados'][$e3[1]]), $dep3['conferidos'], isset($antes3['fatores'][$e3[1]])], [false, true, [], true]);
+checa('cge-4 falso positivo: o fator sai dos fatores e entra em descartados; conferidos vazio ou omitido', [isset($dep3['fatores'][$e3[1]]), isset($dep3['descartados'][$e3[1]]), $dep3['conferidos'] ?? [], isset($antes3['fatores'][$e3[1]])], [false, true, [], true]);
 // substituição: confirmado -> inconclusivo -> falso positivo deixa só a última ativa; as antigas ficam revogadas com motivo
 [$r3, $f3] = [$e2[0], $e2[1]];   // e2 já tem um inconclusivo ativo
 $idCf = (int)Banco::valor("SELECT id FROM risco_revisao WHERE alvo = 'empresa' AND chave = ? AND fator = ? AND revogado IS NULL", [$r3, $f3]);

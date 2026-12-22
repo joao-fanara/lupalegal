@@ -305,7 +305,7 @@ $icone_documento = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" 
   </ol>
 
   <div class="tabela-rolante tabela-rolante--busca">
-  <table class="tabela-atos">
+  <table class="tabela-atos" data-cartoes="nao">
     <caption class="oculto-visualmente">
       Atos encontrados, com espécie e número, ementa, órgão, data, relações e status.
     </caption>

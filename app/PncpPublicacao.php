@@ -43,7 +43,7 @@ final class PncpPublicacao
     /** Link do contrato no PNCP, a partir do número de controle (CNPJ-2-sequencial/ano); sem link se o formato não for esse. */
     public static function link(string $numeroControle): ?string
     {
-        return preg_match('~^(\d{14})-2-(\d+)/(\d{4})$~D', $numeroControle, $m)
+        return preg_match('~^([A-Za-z0-9]{12}\d{2})-2-(\d+)/(\d{4})$~D', $numeroControle, $m)
             ? 'https://pncp.gov.br/app/contratos/' . $m[1] . '/' . $m[3] . '/' . (int) $m[2] : null;
     }
 

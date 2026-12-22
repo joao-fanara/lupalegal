@@ -14,7 +14,7 @@ declare(strict_types=1);
 final class Boletim
 {
     /** Versão das regras; muda quando uma regra ou um limite mudar. Vai em siga_boletim.regras. */
-    public const REGRAS = 'boletim-2';
+    public const REGRAS = 'boletim-3';
 
     /**
      * Contrato visto pela primeira vez cuja data de contratação está a até 30 dias antes do dia do boletim, ou é nula/inválida, é "novo".
@@ -22,6 +22,9 @@ final class Boletim
      * de 2012 a 2018). Entrada tardia é listada à parte e não entra nas regras.
      */
     public const DIAS_NOVO = 30;
+
+    /** Contratação que não conta como nova: o mesmo critério de Empresas::sigaValido (cancelada ou rejeitada não é contratação). */
+    public const STATUS_FORA = ['Cancelado', 'Rejeitado'];
 
     /** Concentração do dia: só vale com este número de contratos novos ou mais (poucos contratos concentram por acaso)... */
     public const CONCENTRACAO_MIN_CONTRATOS = 5;
@@ -144,6 +147,25 @@ final class Boletim
         return [$novos, $tardios];
     }
 
+    /**
+     * Tira dos novos os contratos já cancelados ou rejeitados no SIGA (boletim-3): em 21/12/2026 um contrato cancelado, sem processo,
+     * completou sozinho o mínimo da repetição. Ficam contados à parte, com os códigos, e fora das três regras.
+     * @param list<array<string,mixed>> $novos
+     * @return array{0:list<array<string,mixed>>,1:array{total:int,valor:float,codigos:list<int>}}
+     */
+    public static function separarCancelados(array $novos): array
+    {
+        $validos = [];
+        $fora = ['total' => 0, 'valor' => 0.0, 'codigos' => []];
+        foreach ($novos as $c) {
+            if (!in_array($c['status'] ?? null, self::STATUS_FORA, true)) { $validos[] = $c; continue; }
+            $fora['total']++;
+            $fora['valor'] += (float) ($c['valor_total'] ?? 0);
+            $fora['codigos'][] = (int) $c['codigo'];
+        }
+        return [$validos, $fora];
+    }
+
     /** @param list<array<string,mixed>> $tardios @return array{total:int,valor:float,por_ano:array<string,int>,lista:list<array<string,mixed>>} */
     public static function resumirTardios(array $tardios): array
     {
@@ -198,9 +220,10 @@ final class Boletim
                 'sem_itens' => [], 'reaparicoes' => [], 'tardios' => self::resumirTardios([])];
             return self::gravar($dia, $dados);
         }
-        $colunas = 'c.codigo, c.contratacao, c.processo, c.unidade, c.fornecedor, c.cnpj, c.data_contratacao, c.valor_total';
+        $colunas = 'c.codigo, c.contratacao, c.processo, c.unidade, c.fornecedor, c.cnpj, c.data_contratacao, c.valor_total, c.status';
         [$novos, $tardios] = self::separarTardios(Banco::todos("SELECT $colunas, EXISTS(SELECT 1 FROM siga_item i WHERE i.contratacao = c.contratacao) AS itens"
             . ' FROM siga_contrato c JOIN siga_contrato_visto v ON v.codigo = c.codigo WHERE v.primeira_carga = ? ORDER BY c.codigo', [$dia]), $dia);
+        [$novos, $cancelados] = self::separarCancelados($novos);
         $reaparicoes = Banco::todos("SELECT $colunas FROM siga_contrato c JOIN siga_contrato_visto v ON v.codigo = c.codigo WHERE v.reapareceu_em = ? ORDER BY c.codigo", [$dia]);
         // O mesmo critério do alerta "acima da mediana do Estado" (Empresas::SIGA_ACIMA_MEDIANA), restrito às contratações dos novos (recentes) do dia.
         $contratacoes = array_values(array_unique(array_map(static fn (array $c): string => (string) ($c['contratacao'] ?? ''), $novos)));
@@ -211,6 +234,7 @@ final class Boletim
         $dados = self::avaliar($novos, $precos, $reaparicoes);
         $dados['dia'] = $dia;
         $dados['tardios'] = self::resumirTardios($tardios);
+        $dados['cancelados'] = $cancelados;
         return self::gravar($dia, $dados);
     }
 

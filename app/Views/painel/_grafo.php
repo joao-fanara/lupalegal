@@ -25,6 +25,22 @@ if (!function_exists('pn_grafo_empresa')) {
         return $saida;
     }
 
+    /**
+     * Posições de $n nós em coluna na metade de baixo ($lado 1 direita, -1 esquerda): y em passos iguais de $y0 a $y1 (no máximo 44 px), x no
+     * círculo de raio $r e nunca a menos de 70 px do eixo. No setor em arco, os nós perto do eixo vertical ficavam lado a lado e os rótulos de
+     * duas linhas se cobriam; em coluna, cada rótulo tem a sua faixa de altura e cresce para fora.
+     */
+    function pn_grafo_coluna(int $n, int $lado, float $y0, float $y1, float $r): array
+    {
+        $passo = $n > 1 ? min(44.0, ($y1 - $y0) / ($n - 1)) : 0.0;
+        $saida = [];
+        for ($i = 0; $i < $n; $i++) {
+            $dy = $y0 + $passo * $i - PG_CY;
+            $saida[] = [round(PG_CX + $lado * max(70.0, sqrt(max(0.0, $r * $r - $dy * $dy))), 1), round(PG_CY + $dy, 1)];
+        }
+        return $saida;
+    }
+
     function pn_grafo_num(float $v): string
     {
         return rtrim(rtrim(number_format($v, 1, '.', ''), '0'), '.');
@@ -61,12 +77,12 @@ if (!function_exists('pn_grafo_empresa')) {
     }
 
     /** Rótulo ao lado do nó: para fora do centro; perto do eixo vertical, centrado acima ou abaixo. */
-    function pn_grafo_rotulo(string $texto, float $x, float $y, float $r, int $linha = 0): string
+    function pn_grafo_rotulo(string $texto, float $x, float $y, float $r, int $linha = 0, bool $sub = false): string
     {
         $dx = $x - PG_CX;
         if (abs($dx) < 24) { $ancora = 'middle'; $tx = $x; $ty = $y + ($y < PG_CY ? -$r - 8 : $r + 18); }
         else { $ancora = $dx > 0 ? 'start' : 'end'; $tx = $x + ($dx > 0 ? $r + 7 : -$r - 7); $ty = $y + 5; }
-        return '<text class="g-rot" x="' . round($tx, 1) . '" y="' . round($ty + $linha, 1) . '" text-anchor="' . $ancora . '">' . e($texto) . '</text>';
+        return '<text class="g-rot' . ($sub ? ' g-rot--sub' : '') . '" x="' . round($tx, 1) . '" y="' . round($ty + $linha, 1) . '" text-anchor="' . $ancora . '">' . e($texto) . '</text>';
     }
 
     /**
@@ -154,7 +170,7 @@ if (!function_exists('pn_grafo_empresa')) {
             if ($livre === null) { $oculto = true; } else { $t = $livre; }
         }
         $h = '<g class="g-ar-g" data-de="' . $de . '" data-para="' . $para . '" data-t="' . $t . '"><line class="g-aresta ' . $cls . '" x1="' . $x1 . '" y1="' . $y1 . '" x2="' . $x2 . '" y2="' . $y2 . '"'
-            . ($oculto ? '><title>' . e($titulo !== '' ? $titulo : $rotulo) . '</title></line>' : '/>');
+            . ($oculto || ($rotulo === '' && $titulo !== '') ? '><title>' . e($titulo !== '' ? $titulo : $rotulo) . '</title></line>' : '/>');
         if ($rotulo !== '') {
             $h .= '<text class="g-ar' . ($oculto ? ' g-ar--oculto' : '') . '" x="' . round($x1 + ($x2 - $x1) * $t, 1) . '" y="' . round($y1 + ($y2 - $y1) * $t - 4, 1) . '" text-anchor="middle">'
                 . e($texto) . ($titulo !== '' ? '<title>' . e($titulo) . '</title>' : '') . '</text>';
@@ -198,8 +214,8 @@ if (!function_exists('pn_grafo_empresa')) {
         $posS = pn_grafo_pos(count($socV) + ($socX ? 1 : 0), 250, $candV ? 400 : 470, 100);   // com candidatos, sócios e vinculadas ficam do lado esquerdo e de cima: o rótulo do sócio não entra no setor dos candidatos
         $posV = pn_grafo_pos(count($vinV) + ($vinX ? 1 : 0), 250, $candV ? 400 : 470, 205);
         $posC = pn_grafo_pos(count($candV) + ($candX ? 1 : 0), 405, 470, 205);
-        $posO = pn_grafo_pos(count($orgV) + ($orgX ? 1 : 0), 105, 175, 295);
-        $posSan = pn_grafo_pos(count($sanV) + ($sanX ? 1 : 0), 185, 245, 295);
+        $posO = pn_grafo_coluna(count($orgV) + ($orgX ? 1 : 0), 1, PG_CY + 80, PG_CY + 300, 295);
+        $posSan = pn_grafo_coluna(count($sanV) + ($sanX ? 1 : 0), -1, PG_CY + 80, PG_CY + 300, 295);
         $posT = pn_grafo_pos(count($tomV) + ($tomX ? 1 : 0), 0, 100, 250);
         $posB = pn_grafo_pos(count($benV) + ($benX ? 1 : 0), 270, 450, 345);
 
@@ -244,10 +260,11 @@ if (!function_exists('pn_grafo_empresa')) {
                 foreach ($posNomeSocio as $n => $p) { if (mb_strpos($texto, $n) !== false) { $elos[] = $p; } }
             }
             $outros = array_values(array_filter($tipos, static fn ($t) => $t !== 'sócio em comum' || !$elos));
-            foreach ($elos as $p) { $arestas .= pn_grafo_aresta($p[0], $p[1], $x, $y, 'g-aresta--elo', 'sócio em comum', '', .5, 26, $p[2], 'v' . $i); }
-            if ($outros) { $arestas .= pn_grafo_aresta(PG_CX, PG_CY, $x, $y, 'g-aresta--vinc', implode(' · ', $outros), ucfirst(implode('; ', $outros)), .3, 26, 'c', 'v' . $i); }   // .3: entre o centro e o anel dos sócios, não em cima de um sócio
+            foreach ($elos as $p) { $arestas .= pn_grafo_aresta($p[0], $p[1], $x, $y, 'g-aresta--elo', '', 'Sócio em comum', .5, 26, $p[2], 'v' . $i); }
+            if ($outros) { $arestas .= pn_grafo_aresta(PG_CX, PG_CY, $x, $y, 'g-aresta--vinc', '', ucfirst(implode('; ', $outros)), .3, 26, 'c', 'v' . $i); }   // .3: entre o centro e o anel dos sócios, não em cima de um sócio
             $nos .= '<a class="g-no g-no--vinc"' . pn_grafo_no('v' . $i, $x, $y) . ' href="/painel/empresa/' . e($raiz) . '"><title>' . e($nome . ' · ' . ucfirst(implode('; ', $tipos)) . ' · abrir a ficha') . '</title>'
-                . pn_grafo_forma($nivel, $x, $y, 13, 'g-n-' . $nivel) . pn_grafo_rotulo(pn_grafo_corta($nome, 22), $x, $y, 13) . '</a>';
+                . pn_grafo_forma($nivel, $x, $y, 13, 'g-n-' . $nivel) . pn_grafo_rotulo(pn_grafo_corta($nome, 22), $x, $y, 13)
+                . pn_grafo_rotulo(pn_grafo_corta(implode(' · ', $tipos), 34), $x, $y, 13, 16, true) . '</a>';
         }
         if ($vinX) {
             [$x, $y] = $posV[count($vinV)];
@@ -256,12 +273,18 @@ if (!function_exists('pn_grafo_empresa')) {
         }
 
         $posOrg = [];
+        $siglas = array_count_values(array_map(static fn ($k) => Empresas::sigla((string) $k), $orgV));   // sigla repetida no desenho: o nome no lugar
         foreach ($orgV as $i => $k) {
             [$x, $y] = $posO[$i];
             $posOrg[(string) $k] = [$x, $y, 'o' . $i];
+            $sg = Empresas::sigla((string) $k);   // sigla vazia ou "?": o nome do órgão no lugar, nunca "?"
+            // Sem sigla, ou sigla que se repete no desenho: o nome, sem o "Secretaria de Estado de" que todas as pastas têm.
+            $sg = in_array($sg, ['', '?'], true) || ($siglas[$sg] ?? 0) > 1
+                ? pn_grafo_corta((string) preg_replace('/^Secretaria de Estado (?:d[aeo]s? )?/iu', '', Empresas::rotuloOrgao((string) $k)), 16) : pn_grafo_corta($sg, 10);
             $arestas .= pn_grafo_aresta(PG_CX, PG_CY, $x, $y, 'g-aresta--fina', '', '', .5, 26, 'c', 'o' . $i);
             $nos .= '<g class="g-no g-no--orgao"' . pn_grafo_no('o' . $i, $x, $y) . '><title>' . e(Empresas::rotuloOrgao((string) $k) . ' · ' . (int) $orgaos[$k] . ' contrato(s) ou ata(s)') . '</title>'
-                . pn_grafo_forma('orgao', $x, $y, 9, 'g-orgao') . pn_grafo_rotulo(pn_grafo_corta(Empresas::sigla((string) $k), 10), $x, $y, 9) . '</g>';
+                . pn_grafo_forma('orgao', $x, $y, 9, 'g-orgao') . pn_grafo_rotulo($sg, $x, $y, 9)
+                . pn_grafo_rotulo((int) $orgaos[$k] === 1 ? '1 contrato ou ata' : (int) $orgaos[$k] . ' contratos ou atas', $x, $y, 9, 16, true) . '</g>';
         }
         if ($orgX) {
             [$x, $y] = $posO[count($orgV)];
@@ -274,7 +297,8 @@ if (!function_exists('pn_grafo_empresa')) {
             $vig = !empty($s['vigente']);
             $arestas .= pn_grafo_aresta(PG_CX, PG_CY, $x, $y, 'g-aresta--fina', '', '', .5, 26, 'c', 'n' . $i);
             $nos .= '<g class="g-no g-no--sancao"' . pn_grafo_no('n' . $i, $x, $y) . '><title>' . e((string) $s['tipo'] . ' · ' . (string) $s['orgao'] . ($vig ? ' · vigente' : ' · não vigente')) . '</title>'
-                . pn_grafo_forma('sancao', $x, $y, 11, 'g-sancao' . ($vig ? '' : ' g-sancao--passada')) . pn_grafo_rotulo($vig ? 'Sanção vigente' : 'Sanção antiga', $x, $y, 11) . '</g>';
+                . pn_grafo_forma('sancao', $x, $y, 11, 'g-sancao' . ($vig ? '' : ' g-sancao--passada')) . pn_grafo_rotulo(pn_grafo_corta((string) $s['tipo'], 18), $x, $y, 11)
+                . pn_grafo_rotulo($vig ? 'vigente' : 'não vigente', $x, $y, 11, 16, true) . '</g>';
         }
         if ($sanX) {
             [$x, $y] = $posSan[count($sanV)];
@@ -306,7 +330,7 @@ if (!function_exists('pn_grafo_empresa')) {
                 $primeiro = false;
             }
             $nos .= '<g class="g-no g-no--candidato"' . pn_grafo_no('d' . $i, $x, $y) . '><title>' . e($c['nome'] . ' · ' . $c['cargo'] . ' ' . $c['ano'] . ' · indício ' . implode(', ', $c['codigos']) . ($v !== '' ? ' · ' . $v : '')) . '</title>'
-                . pn_grafo_forma('candidato', $x, $y, 13, 'g-candidato') . pn_grafo_rotulo(pn_grafo_corta($c['nome'], 16), $x, $y, 13) . pn_grafo_rotulo($c['cargo'] . ' ' . $c['ano'], $x, $y, 13, 18) . '</g>';
+                . pn_grafo_forma('candidato', $x, $y, 13, 'g-candidato') . pn_grafo_rotulo(pn_grafo_corta($c['nome'], 16), $x, $y, 13) . pn_grafo_rotulo(pn_grafo_corta('candidato a ' . mb_strtolower(mb_substr($c['cargo'], 0, 1)) . mb_substr($c['cargo'], 1) . ', ' . $c['ano'], 36), $x, $y, 13, 16, true) . '</g>';
         }
         if ($candX) {
             [$x, $y] = $posC[count($candV)];
@@ -323,7 +347,7 @@ if (!function_exists('pn_grafo_empresa')) {
                 . '<title>' . e($rot . ' · ' . data_br((string) $t['data_pub']) . ' · ' . (string) $t['orgao'] . ' · abrir a publicação no Diário') . '</title>'
                 . pn_grafo_forma('tomada', $x, $y, 13, 'g-tomada')
                 . pn_grafo_rotulo(pn_grafo_corta($rot, 14), $x, $y, 13)
-                . pn_grafo_rotulo(data_br((string) $t['data_pub']), $x, $y, 13, 18) . '</a>';
+                . pn_grafo_rotulo(data_br((string) $t['data_pub']), $x, $y, 13, 16, true) . '</a>';
         }
         if ($tomX) {
             [$x, $y] = $posT[count($tomV)];
@@ -348,7 +372,8 @@ if (!function_exists('pn_grafo_empresa')) {
             $nos .= '<g class="g-no g-no--beneficio"' . pn_grafo_no('b' . $i, $x, $y)
                 . '><title>' . e($titulo) . '</title>'
                 . pn_grafo_forma('beneficio', $x, $y, 13, 'g-beneficio')
-                . pn_grafo_rotulo(pn_grafo_corta((string) ($b['rotulo'] ?? 'Benefício'), 22), $x, $y, 13) . '</g>';
+                . pn_grafo_rotulo(pn_grafo_corta((string) ($b['rotulo'] ?? 'Benefício'), 22), $x, $y, 13)
+                . pn_grafo_rotulo(($b['fonte'] ?? '') === 'SEFAZ-RJ' ? 'benefício · SEFAZ' : 'incentivo · CODIN', $x, $y, 13, 16, true) . '</g>';
         }
         if ($benX) {
             [$x, $y] = $posB[count($benV)];
@@ -360,7 +385,8 @@ if (!function_exists('pn_grafo_empresa')) {
         $nivelEmp = $nivelDe($empresa['nivel'] ?? null);
         $nomeEmp = (string) $empresa['nome'];
         $centro = '<g class="g-no g-no--centro"' . pn_grafo_no('c', PG_CX, PG_CY) . '><title>' . e($nomeEmp) . '</title>' . pn_grafo_forma($nivelEmp, PG_CX, PG_CY, 30, 'g-n-' . $nivelEmp)
-            . '<text class="g-rot g-rot--centro" x="' . PG_CX . '" y="' . (PG_CY + 56) . '" text-anchor="middle">' . e(pn_grafo_corta($nomeEmp, 30)) . '</text></g>';
+            . '<text class="g-rot g-rot--centro" x="' . PG_CX . '" y="' . (PG_CY + 56) . '" text-anchor="middle">' . e(pn_grafo_corta($nomeEmp, 30)) . '</text>'
+            . ($nivelEmp === 'neutro' ? '' : '<text class="g-rot g-rot--sub" x="' . PG_CX . '" y="' . (PG_CY + 76) . '" text-anchor="middle">risco ' . mb_strtolower(PN_NIVEIS[$nivelEmp][0]) . '</text>') . '</g>';
 
         $corpo = $arestas . $nos . $centro;
         if ($nB > 0) {
@@ -375,19 +401,21 @@ if (!function_exists('pn_grafo_empresa')) {
             . $corpo . '</svg>';
     }
 
-    /** A legenda: formas e cores em texto (a cor sozinha não diz nada). Sem SVG, para não repetir ids. */
+    /** A legenda, antes do desenho (ordem de leitura): formas e cores em texto, a cor sozinha não diz nada. Sem SVG, para não repetir ids. */
     function pn_grafo_legenda(bool $doacoes = false, bool $tomadas = false, bool $beneficios = false): string
     {
-        return '<ul class="grafo-legenda">'
-            . '<li><span class="lg lg--alto" aria-hidden="true">▲</span> empresa de risco alto</li>'
-            . '<li><span class="lg lg--medio" aria-hidden="true">◆</span> médio</li>'
-            . '<li><span class="lg lg--baixo" aria-hidden="true">●</span> baixo</li>'
-            . '<li><span class="lg lg--socio" aria-hidden="true">●</span> sócio</li>'
+        return '<div class="grafo-legenda-grupos"><p class="grafo-legenda__titulo">Empresas — a forma indica o risco</p><ul class="grafo-legenda">'
+            . '<li><span class="lg lg--alto" aria-hidden="true">▲</span> risco alto</li>'
+            . '<li><span class="lg lg--medio" aria-hidden="true">◆</span> risco médio</li>'
+            . '<li><span class="lg lg--baixo" aria-hidden="true">●</span> risco baixo</li>'
+            . '</ul><p class="grafo-legenda__titulo">Outros elementos</p><ul class="grafo-legenda">'
+            . '<li><span class="lg lg--socio" aria-hidden="true">○</span> sócio</li>'
             . '<li><span class="lg lg--orgao" aria-hidden="true">■</span> órgão contratante</li>'
             . '<li><span class="lg lg--sancao" aria-hidden="true">▼</span> sanção (tracejada: não vigente)</li>'
             . ($doacoes ? '<li><span class="lg lg--candidato" aria-hidden="true">⬢</span> candidato com doação em indício</li><li><span class="lg lg--candidato" aria-hidden="true">╌╌</span> doação eleitoral</li>' : '')
             . ($tomadas ? '<li><span class="lg lg--tomada" aria-hidden="true">⬠</span> tomada de contas que cita a empresa</li>' : '')
             . ($beneficios ? '<li><span class="lg lg--beneficio" aria-hidden="true">▬</span> benefício fiscal ou incentivo deferido (fonte na ficha)</li>' : '')
-            . '</ul>';
+            . '<li>+N: mais itens do mesmo tipo, listados abaixo do desenho</li>'
+            . '</ul></div>';
     }
 }

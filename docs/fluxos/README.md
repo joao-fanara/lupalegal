@@ -2,7 +2,7 @@
 
 Tradução da lógica do painel em fluxogramas, para que pessoas e outros sistemas possam auditar **como o painel decide**: quem entra, que regra marca cada fator, quanto ele pesa e o que tira um caso da fila.
 
-Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`EMP-23`, `CON-15`...) que aponta o arquivo, a função, o trecho literal e a linha no [catálogo `regras.json`](regras.json) (338 regras).
+Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`EMP-23`, `CON-15`...) que aponta o arquivo, a função, o trecho literal e a linha no [catálogo `regras.json`](regras.json) (341 regras).
 
 ## Mapa dos documentos
 
@@ -26,12 +26,12 @@ Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (`
 | [16-pastas](16-pastas.md) | Como grafias do Diário viram um órgão, pasta reconhecida, períodos | `/painel/orgaos`, filtros | PAS-01..09 |
 | [17-coletores](17-coletores.md) | Regras dos coletores em Python: que CNPJ cada empresa recebe, vínculos, vigência, conferência das fontes, TSE, pessoal | — (alimenta todas) | COL-01..38 |
 | [18-medicoes](18-medicoes.md) | Por que cada regra entrou, mudou ou ficou fora: medições com gráficos, data, fonte e como refazer; diário de versões e retratos do score | — | LAN-01..04 |
-| [19-beneficios](19-beneficios.md) | Benefícios fiscais de ICMS (SEFAZ-RJ/BEFIS) e incentivos da CODIN/CPPDE: carga, ligação, ficha, grafo, lista de CNPJs da Receita e caminhos de verificação | `/painel/beneficios`, `/painel/caminhos` | BEN-01..10 |
+| [19-beneficios](19-beneficios.md) | Benefícios fiscais de ICMS (SEFAZ-RJ/BEFIS) e incentivos da CODIN/CPPDE: carga, ligação, ficha, grafo, lista de CNPJs da Receita e caminhos de verificação | `/painel/beneficios`, `/painel/caminhos` | BEN-01..12 |
 | [20-inexigibilidade-serie](20-inexigibilidade-serie.md) | Alertas de contratação: inexigibilidade em várias unidades em até 180 dias e contrato fora do ramo principal | `/painel/inexigibilidade-em-serie`, ficha | INX-01..08 |
 | [21-leitura-de-caso](21-leitura-de-caso.md) | Leitura de casos: achados em quatro partes, famílias, padrão em 24 meses, histórico e relatórios semanal e mensal | `/painel/relatorios`, `/painel/inexigibilidade-em-serie`, ficha | LEI-01..05 |
-| [22-boletim-siga](22-boletim-siga.md) | Boletim diário dos contratos SIGA novos: novo, recarga e reaparição; concentração do dia, repetição no mesmo dia e preço acima da mediana; gravação só depois de calcular | `/painel/boletim` | BOL-01..06 |
+| [22-boletim-siga](22-boletim-siga.md) | Boletim diário dos contratos SIGA novos: novo, recarga e reaparição; concentração do dia, repetição no mesmo dia e preço acima da mediana; gravação só depois de calcular | `/painel/boletim` | BOL-01..09 |
 | [23-emendas](23-emendas.md) | Emendas impositivas da ALERJ a entidades privadas, cruzadas com contratos do SIGA e sanções; leitura pura | `/painel/emendas` | EMD-01..06 |
-| [24-cadim](24-cadim.md) | CADIM da ALERJ: sanções de empresas (só pessoa jurídica), alcance pelo tipo e contrato durante a sanção; leitura pura | `/painel/sancionados`, ficha | CAD-01..09 |
+| [24-cadim](24-cadim.md) | CADIM da ALERJ: sanções de empresas (só pessoa jurídica), alcance pelo tipo, contrato durante a sanção e fatores de sanção no score | `/painel/sancionados`, ficha | CAD-01..15 |
 | [25-contratos-alerj](25-contratos-alerj.md) | Contratos em vigor da ALERJ por empresa, cruzados com o SIGA, sanções e vínculos; leitura pura | `/painel/alerj-contratos`, ficha | ACT-01..12 |
 | [26-licitacoes-alerj](26-licitacoes-alerj.md) | Editais das licitações da ALERJ (uma página por modalidade, só as 20 primeiras de cada); lista de acompanhamento, sem vencedor nem CNPJ | `/painel/alerj-licitacoes` | ALI-01..13 |
 

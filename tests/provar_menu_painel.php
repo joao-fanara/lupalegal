@@ -45,10 +45,10 @@ $checa('cabeçalho: marca e acesso na mesma faixa, acima do aviso e da navegaç�
     && strpos($h, 'class="cab__topo"') < strpos($h, 'class="cab__aviso"')
     && strpos($h, 'class="cab__aviso"') < strpos($h, 'class="cab__linha"'));
 $checa('menu: quatro grupos no desktop e quatro no celular', substr_count($h, '<div class="cab__grupo') === 8);
-$checa('menu: rótulos na ordem Triagem, Cruzamentos, Recortes, Ajuda',
-    preg_match('~>Triagem</p>.*>Cruzamentos</p>.*>Recortes</p>.*>Ajuda</p>~s', $h) === 1);
-$checa('menu: destinos na ordem da triagem',
-    preg_match('~>Visão geral</a>.*>Empresas</a>.*>Contratos</a>.*>Sanções</a>.*>Emendas</a>.*>Contratos da ALERJ</a>.*>Licitações da ALERJ</a>.*>Benefícios fiscais</a>.*>Prazos críticos</a>.*>Tomada de contas</a>.*>Alertas de contratação</a>.*>Boletim SIGA</a>.*>Relatórios</a>.*>PNCP</a>.*>Órgãos</a>.*>Mapa</a>.*>Como funciona</a>.*>Manual</a>.*>Auditoria</a>~s', $h) === 1);
+$checa('menu: rótulos na ordem Pesquisar, Acompanhar, Explorar, Entender',
+    preg_match('~>Pesquisar</p>.*>Acompanhar</p>.*>Explorar</p>.*>Entender</p>~s', $h) === 1);
+$checa('menu: destinos na ordem das tarefas',
+    preg_match('~>Visão geral</a>.*>Empresas</a>.*>Contratos</a>.*>Contratos da ALERJ</a>.*>Licitações da ALERJ</a>.*>Sanções</a>.*>Órgãos</a>.*>Mapa</a>.*>Prazos críticos</a>.*>PNCP</a>.*>Boletim SIGA</a>.*>Fluxos</a>.*>Alertas de contratação</a>.*>Benefícios fiscais</a>.*>Emendas</a>.*>Tomada de contas</a>.*>Relatórios</a>.*>Dossiês</a>.*>Como funciona</a>.*>Manual</a>.*>Auditoria</a>~s', $h) === 1);
 $checa('menu: Sanções substitui Sancionados', str_contains($h, '>Sanções</a>') && !str_contains($h, '>Sancionados</a>'));
 $checa('menu: celular é details/summary nativo', str_contains($h, '<details class="cab__menu">') && str_contains($h, '<summary>Menu</summary>'));
 $checa('menu: ids dos grupos são únicos', substr_count($h, 'id="cab-grupo-d-0"') === 1

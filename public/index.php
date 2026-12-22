@@ -168,6 +168,7 @@ try {
         require RAIZ . '/app/Contratacoes.php';   // processoHtml (link do SEI); sem isto /acordos dava erro (25/11/2026)
         ver('acordos');
     } elseif ($rota === '/empresas' || (!$secti && str_starts_with($caminho, '/empresas/'))) {
+        require RAIZ . '/app/Interno.php';   // cache das pastas (Empresas::linhasPastas)
         require RAIZ . '/app/Contratacoes.php';
         require RAIZ . '/app/Empresas.php';
         if ($rota === '/empresas') {
@@ -179,6 +180,7 @@ try {
             ver('erro', ['codigo' => 404, 'mensagem' => 'Esta empresa não aparece nos contratos e licitações do acervo.']);
         }
     } elseif (in_array($rota, ['/contratos', '/licitacoes'], true)) {
+        require RAIZ . '/app/Interno.php';   // cache das pastas (Empresas::linhasPastas)
         require RAIZ . '/app/Contratacoes.php';
         require RAIZ . '/app/Empresas.php';   // recorte por pasta e rótulo do órgão
         ver($rota === '/contratos' ? 'contratos' : 'licitacoes', ['base' => $caminho, 'secti' => $secti]);

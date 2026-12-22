@@ -67,6 +67,15 @@ class Archify(unittest.TestCase):
         r = subprocess.run([sys.executable, str(RAIZ / "tools" / "archify_painel.py"), "--verificar"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_node_resolve_launcher_cmd_e_ausencia(self):
+        """No Windows, o Node pode ser um launcher .CMD: o nome solto não basta para CreateProcess."""
+        from unittest.mock import patch
+        with patch.object(archify_painel.shutil, "which", return_value=r"C:\ferramentas\node.CMD"):
+            self.assertEqual(archify_painel._node(), r"C:\ferramentas\node.CMD")
+        with patch.object(archify_painel.shutil, "which", return_value=None):
+            with self.assertRaisesRegex(archify_painel.Erro, "Node não encontrado"):
+                archify_painel._node()
+
 
 if __name__ == "__main__":
     unittest.main()

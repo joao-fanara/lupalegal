@@ -17,7 +17,11 @@ $amostras = array_filter($anos, static fn ($a) => $a['dias'] === 1);
 $lista = static fn (array $xs): string => preg_replace('/, ([^,]+)$/', ' e $1', implode(', ', array_column($xs, 'ano')));
 $anosCheios = array_column($cheios, 'ano');
 sort($anosCheios);
-$faixaCheios = $anosCheios ? reset($anosCheios) . ' a ' . end($anosCheios) : '';
+$faixaCheios = match (count($anosCheios)) {
+    0 => '',
+    1 => (string) reset($anosCheios),
+    default => reset($anosCheios) . ' a ' . end($anosCheios),
+};
 
 // Barras por categoria: maior primeiro, largura relativa à maior (SVG, porque a
 // CSP não deixa `style=` na página).
@@ -39,21 +43,25 @@ $consultas = [
 ];
 ?>
 
-<section class="abertura" aria-labelledby="titulo-inicio">
+<section class="abertura abertura--consulta" aria-labelledby="titulo-inicio">
+  <div class="abertura__consulta">
   <span class="sobrelinha">Diário Oficial do RJ · Poder Executivo</span>
-  <h1 id="titulo-inicio">O que o Estado publicou, <em>de um jeito em que dê para achar.</em></h1>
-  <p>
-    Os atos do Poder Executivo saem todo dia útil no Diário Oficial. Para ler um
-    deles é preciso saber a data, abrir o PDF e procurar — quem não sabe a data
-    não acha. Aqui dá para procurar pelo assunto.
+  <h1 id="titulo-inicio">Consulte o <em>Diário Oficial do RJ</em></h1>
+  <p class="abertura__descricao">
+    Encontre atos do Poder Executivo por assunto, órgão ou processo, mesmo sem
+    saber a data. Abra a publicação original direto do resultado.
   </p>
 
   <form class="busca-heroi" action="/busca" method="get" role="search">
     <label for="q"><?= $icone('lupa') ?><span class="oculto-visualmente">Buscar no acervo</span></label>
     <input type="search" id="q" name="q" autocomplete="off"
-           placeholder="Número do ato, órgão, assunto ou processo SEI">
+           placeholder="Ato, órgão, assunto ou processo SEI">
     <button type="submit" class="botao">Buscar<?= $icone('seta') ?></button>
   </form>
+
+  <p class="contratacoes-atalhos abertura__atalhos">
+    <a href="/leis"><?= $icone('edital') ?>Consultar leis estaduais</a>
+  </p>
 
   <p class="selo-status"><?= $icone('ok') ?><span>
 <?php if ($cheios): ?>
@@ -66,6 +74,28 @@ $consultas = [
     De <?= e($lista($amostras)) ?> há só um dia de cada, coletado como amostra.
 <?php endif; ?>
   </span></p>
+  </div>
+
+  <div class="abertura__fluxo" aria-labelledby="titulo-fluxo-diario">
+    <div class="abertura__fluxo-cabeca">
+      <span>Como funciona</span>
+      <h2 id="titulo-fluxo-diario">Do Diário à sua busca</h2>
+    </div>
+    <ol class="abertura__etapas">
+      <li>
+        <span class="abertura__etapa-icone" aria-hidden="true"><?= $icone('edital') ?></span>
+        <div><strong>Edição oficial</strong><span>A Imprensa Oficial publica o Diário.</span></div>
+      </li>
+      <li>
+        <span class="abertura__etapa-icone" aria-hidden="true"><?= $icone('pasta') ?></span>
+        <div><strong>Atos organizados</strong><span>O DOERJ fácil separa e classifica os atos.</span></div>
+      </li>
+      <li>
+        <span class="abertura__etapa-icone" aria-hidden="true"><?= $icone('lupa') ?></span>
+        <div><strong>Busca com fonte</strong><span>Você encontra o ato e a edição de origem.</span></div>
+      </li>
+    </ol>
+  </div>
 </section>
 
 <section class="quadro" aria-labelledby="t-acervo">
@@ -121,6 +151,7 @@ $consultas = [
 <?php
 $conteudo = ob_get_clean();
 $titulo = 'Início';
+$css_extra = '/assets/css/doerj-abertura.css';
 $larga = true;
 $descricao = 'Atos do Poder Executivo do Estado do Rio de Janeiro, publicados '
     . 'no Diário Oficial, com busca por assunto.';

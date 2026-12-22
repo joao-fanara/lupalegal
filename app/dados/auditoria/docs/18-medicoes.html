@@ -125,6 +125,13 @@
 <td>Explicado pela força; fora do score</td>
 <td>seção 18.4</td>
 </tr>
+<tr>
+<td>Benefício fiscal a empresa que doou a eleito (T26)</td>
+<td>18/12/2026</td>
+<td>Desenho fixado antes. Lista pequena, abaixo do limite fixado; os números ficam só no registro privado</td>
+<td>Cartão de doação a eleito (trilha de uso restrito) e filtro em /painel/beneficios, fora do score (decisão do usuário, 18/12/2026)</td>
+<td>seção 18.4 (fim)</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="182-capital-social-contra-o-maior-contrato">18.2 Capital social contra o maior contrato</h2>
@@ -1977,6 +1984,44 @@ xychart-beta
 </ul>
 <p><strong>Revisão na implementação (09/12/2026).</strong> O coletor <code>tools/doerj_preco_medicamento.py --medir</code> reproduz exatamente os números acima com a regra do piloto, e mostrou um erro nela: a dose do SIGA com vírgula decimal ("0,5 MG", "2,5 MG") era cortada na vírgula, e "2,5 mg" casava com "2 mg". Corrigida a leitura da dose: <strong>1.517 compras casadas, R$ 15,4 milhões, 12,7% acima da mediana; 112 a 2 vezes ou mais, R$ 533 mil de excesso</strong>. A conclusão não muda. Por decisão do usuário (09/12/2026), a comparação virou contexto na ficha do contrato e na da empresa, fora do score.</p>
 <p><strong>Bases de 2019 a 2021 (10/12/2026).</strong> As bases do BPS de 2019, 2020 e 2021 usam outros nomes de coluna ("Descrição", "Unitário", "Nome da Instituição", "Data Compra"); o coletor passou a traduzi-los. Compras de comprimido e cápsula lidas por base: 2019, 42.587; 2020, 23.402; 2021, 13.662; 2022, 21.945; 2023–2024, 20.886. Com as cinco: <strong>2.416 compras do Estado casadas em 2019–2024, R$ 20,7 milhões pagos contra R$ 19,1 milhões à mediana, 8,5% acima; faixas 223 / 1.294 / 710 / 171 / 18; 189 a 2 vezes ou mais, R$ 665 mil de excesso</strong>. Os anos antigos puxam a média para baixo, mas a conclusão é a mesma: o preço típico fica perto da mediana, e o que destoa são poucas compras.</p>
+<h3 id="beneficio-fiscal-a-empresa-que-doou-a-eleito-desenho-registrado-antes-de-rodar-18122026">Benefício fiscal a empresa que doou a eleito: desenho registrado antes de rodar (18/12/2026)</h3>
+<p>Lacuna: benefício na SEFAZ e na CPPDE, sócios na Receita e doações no TSE já estão nas bases, mas <strong>nenhuma regra junta esses
+fatos</strong> quando a empresa só recebe benefício. Os indícios A, B e D da ficha (14.5) só valem para empresa com contrato. O D
+exige que o próprio eleito seja sócio. E o cartão de mudança societária (19.5) olha só 180 dias em torno do benefício.</p>
+<p>A proposta (T26 no catálogo) <strong>não entra no score</strong>. Aprovada em 18/12/2026, virou um cartão de verificação na ficha (trilha de doação a eleito) e
+um filtro em <code>/painel/beneficios</code> (<code>doacao=1</code>), implementados localmente e ainda não publicados (seção 19.5). O aviso de sobrenome
+(A1) ficou de fora.</p>
+<ul>
+<li><strong>Universo:</strong> raízes com benefício presente na SEFAZ ou com pedido deferido na CPPDE ligado a uma raiz.</li>
+<li><strong>Data de referência (R):</strong> a mais antiga entre o início de fruição na SEFAZ e o protocolo do pedido deferido na CPPDE.</li>
+<li><strong>B1:</strong> a empresa, ou um sócio que já era sócio na data da doação, doou a candidato <strong>eleito</strong>. A doação é anterior a R, e R
+  cai dentro do mandato do eleito: o mesmo mandato dos indícios A e D (<a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-17">FIC-17</a> e <a class="regra-id" href="/painel/auditoria?doc=catalogo#FIC-20">FIC-20</a>).</li>
+<li><strong>B2:</strong> o próprio eleito é sócio, com R dentro do mandato.</li>
+<li><strong>Contexto C1, que não dispara nada sozinho:</strong> um sócio entrou entre a eleição (1º/out) e R.</li>
+<li><strong>Aviso A1, só no painel e nunca como gatilho:</strong> um sócio tem sobrenome igual a um sobrenome do eleito. Ficam fora os 100
+  sobrenomes mais frequentes entre os sócios da base, e partículas como "de", "filho" e "junior".</li>
+<li><strong>Ordem da lista:</strong> renúncia declarada na CPPDE. É materialidade, não indício.</li>
+</ul>
+<p><strong>Não há rótulo de desfecho.</strong> Não existe lista de benefícios cassados ou anulados para comparar, então esta medição é
+descritiva: tamanho da lista, composição e taxa contra as contratadas do SIGA. Não mede razão de risco.</p>
+<p><strong>Regra de decisão, fixada antes de rodar:</strong>
+- <strong>Vira proposta ao usuário:</strong> lista de até 60 raízes, que um servidor consegue conferir.
+- <strong>Precisa de corte:</strong> mais de 60 raízes. Nesse caso, restringir por cargo (governador e vice, que assinam a política, à frente)
+  ou por renúncia antes de propor.
+- <strong>Em qualquer caso:</strong> os fatos de uma amostra de 10 itens (data da doação, eleito, mandato, data do benefício) são
+  conferidos na fonte antes de qualquer tela. A conferência verifica o dado, não a conduta.</p>
+<h3 id="beneficio-fiscal-a-empresa-que-doou-a-eleito-resultado-18122026">Benefício fiscal a empresa que doou a eleito: resultado (18/12/2026)</h3>
+<p>A medição foi rodada com o desenho acima. A lista ficou abaixo do limite de 60 raízes, e por isso virou proposta: o cartão na ficha e o
+filtro em <code>/painel/beneficios</code>, de uso restrito e fora do score. <strong>Os números e a lista ficam só no registro privado:</strong> a lista é
+pequena e as fontes são públicas, então contagens por cargo, eleição ou tipo de vínculo permitiriam identificar as empresas.</p>
+<p>Leitura:
+- Doação de pessoa jurídica até 2014, feita por empresas grandes a muitos candidatos, é o falso positivo previsto no catálogo.
+- Doação a deputado é ligação fraca para benefício, porque quem concede é o Executivo.
+- O cartão precisa juntar as raízes de um mesmo sócio, para não contar duas vezes o mesmo fato de cadastro.
+- O TSE omite o CPF do candidato desde 2026, e o casamento só por nome é fraco demais para dizer que um eleito é sócio.
+- Aviso de sobrenome não é parentesco e não entra em tela.</p>
+<p><strong>Conferência na fonte (18/12/2026).</strong> Todos os fatos que a regra usa foram comparados com as fontes públicas originais (TSE, CPPDE, SEFAZ e
+quadro societário) e batem. Não foram conferidos parentesco, conduta nem o aviso de sobrenome. <strong>Nada mudou no score.</strong></p>
 <h2 id="185-como-refazer-as-medicoes">18.5 Como refazer as medições</h2>
 <p>Cada número acima sai de <code>python tools/medicoes.py &lt;medição&gt;</code>, e o resultado gravado na data está em <code>docs/fluxos/medicoes/</code> (<code>capital.json</code>, <code>desconto.json</code>, <code>participantes.json</code>). Os testes da ferramenta estão em <code>tests/test_medicoes.py</code>. Refazer é rodar o mesmo comando e comparar os dois JSON.</p>
 <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">

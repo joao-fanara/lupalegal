@@ -1,11 +1,11 @@
 <!-- Arquivo GERADO por tools/manual_painel.py a partir de docs/manual-painel.md. Não edite à mão: altere o markdown e rode python tools/manual_painel.py. -->
 <nav class="manual__sumario" aria-label="Sumário do manual"><h2 class="manual__sumario-titulo">Sumário</h2><ul><li><a href="#parte-i-fundamentos">Parte I. Fundamentos</a><ul><li><a href="#1-como-ler-este-manual">1. Como ler este manual</a></li><li><a href="#2-o-painel">2. O painel</a></li><li><a href="#3-a-administracao-publica-em-oito-termos">3. A administração pública em oito termos</a></li><li><a href="#4-empresas-e-pessoas">4. Empresas e pessoas</a></li><li><a href="#5-sancoes">5. Sanções</a></li></ul></li><li><a href="#parte-ii-fontes-de-dados">Parte II. Fontes de dados</a><ul><li><a href="#6-como-os-dados-chegam-ao-painel">6. Como os dados chegam ao painel</a></li><li><a href="#7-fonte-diario-oficial-doerj">7. Fonte: Diário Oficial (DOERJ)</a></li><li><a href="#8-fonte-receita-federal-base-aberta-do-cnpj">8. Fonte: Receita Federal (base aberta do CNPJ)</a></li><li><a href="#9-fonte-siga-portal-de-compras-do-estado">9. Fonte: SIGA (Portal de Compras do Estado)</a></li><li><a href="#10-fonte-pncp">10. Fonte: PNCP</a></li><li><a href="#11-fonte-cgu-ceis-e-cnep">11. Fonte: CGU (CEIS e CNEP)</a></li><li><a href="#12-fonte-tse-prestacao-de-contas-eleitorais">12. Fonte: TSE (prestação de contas eleitorais)</a></li></ul></li><li><a href="#parte-iii-o-score">Parte III. O score</a><ul><li><a href="#13-como-o-score-funciona">13. Como o score funciona</a></li><li><a href="#14-fatores-do-score-por-empresa">14. Fatores do score por empresa</a></li><li><a href="#15-fatores-do-score-por-contrato">15. Fatores do score por contrato</a></li><li><a href="#16-falsos-positivos-protecoes-e-o-banco-de-indicios">16. Falsos positivos, proteções e o banco de indícios</a></li></ul></li><li><a href="#parte-iv-analises-fora-do-score">Parte IV. Análises fora do score</a><ul><li><a href="#17-linha-do-tempo-societaria-e-coincidencias-de-datas">17. Linha do tempo societária e coincidências de datas</a></li><li><a href="#18-vinculos-entre-empresas-e-o-grafo-de-relacoes">18. Vínculos entre empresas e o grafo de relações</a></li><li><a href="#19-doacoes-eleitorais">19. Doações eleitorais</a></li><li><a href="#20-indicadores-de-orgao">20. Indicadores de órgão</a></li></ul></li><li><a href="#parte-v-dados-pessoais-e-limites">Parte V. Dados pessoais e limites</a><ul><li><a href="#21-dado-pessoal-o-que-e-publico-o-que-e-restrito-e-por-que">21. Dado pessoal: o que é público, o que é restrito e por quê</a></li><li><a href="#22-limites-do-painel-e-o-que-ele-nao-faz">22. Limites do painel e o que ele não faz</a></li></ul></li><li><a href="#parte-vi-consulta-ao-acervo">Parte VI. Consulta ao acervo</a><ul><li><a href="#23-tomada-de-contas-no-diario">23. Tomada de contas no Diário</a></li><li><a href="#24-fornecedores-sancionados">24. Fornecedores sancionados</a></li><li><a href="#25-prazos-criticos">25. Prazos críticos</a></li><li><a href="#26-fluxos-de-contratacao">26. Fluxos de contratação</a></li><li><a href="#27-auditoria-das-regras">27. Auditoria das regras</a></li><li><a href="#28-fonte-beneficios-fiscais-e-incentivos-sefaz-rj-e-codin">28. Fonte: benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)</a></li><li><a href="#29-alertas-de-contratacao">29. Alertas de contratação</a></li><li><a href="#30-leitura-de-casos">30. Leitura de casos</a></li><li><a href="#31-caminhos-de-verificacao-o-que-conferir-depois-de-um-beneficio">31. Caminhos de verificação: o que conferir depois de um benefício</a></li><li><a href="#32-boletim-diario-do-siga">32. Boletim diário do SIGA</a></li><li><a href="#33-fonte-emendas-parlamentares-da-alerj">33. Fonte: emendas parlamentares da ALERJ</a></li><li><a href="#34-fonte-contratos-da-alerj">34. Fonte: contratos da ALERJ</a></li><li><a href="#35-fonte-licitacoes-da-alerj">35. Fonte: licitações da ALERJ</a></li></ul></li><li><a href="#apendices">Apêndices</a><ul><li><a href="#apendice-a-tabela-resumo-dos-pesos">Apêndice A. Tabela-resumo dos pesos</a></li><li><a href="#apendice-b-referencias-legais-e-tecnicas">Apêndice B. Referências legais e técnicas</a></li><li><a href="#apendice-c-glossario">Apêndice C. Glossário</a></li><li><a href="#apendice-d-indice-remissivo">Apêndice D. Índice remissivo</a></li></ul></li></ul></nav>
-<p><strong>Versão 1.68</strong>, de 18/12/2026 · Responsável: João Marcel Fanara Corrêa</p>
+<p><strong>Versão 1.81</strong>, de 22/12/2026 · Responsável: João Marcel Fanara Corrêa</p>
 <h2 id="apresentacao">Apresentação</h2>
 <h3 id="em-palavras-simples-o-que-e-este-painel">Em palavras simples: o que é este painel</h3>
-<p>Imagine a triagem de um pronto-socorro. Chegam muitas pessoas ao mesmo tempo, e ninguém consegue atender todas de uma vez. Então alguém olha rápido para cada caso e define <strong>quem deve ser visto primeiro</strong>. A triagem não faz o diagnóstico: ela só organiza a fila. O LupaLegal.rio faz isso com as empresas e os contratos do Estado do Rio de Janeiro. A pergunta que ele ajuda a responder é: <strong>por onde começar a conferir os contratos do Estado?</strong></p>
+<p>Imagine a mesa de trabalho de um servidor que recebeu uma demanda sobre uma contratação. De um lado, há edições do Diário Oficial; de outro, cadastros de empresas, sanções, contratos, aditivos e portais de transparência. O trabalho não é simplesmente “ter acesso” a tudo isso: é encontrar as peças certas, entender a sequência dos fatos e voltar a cada fonte antes de decidir. O LupaLegal.rio organiza esse percurso. A pergunta que ele ajuda a responder é: <strong>o que os documentos públicos permitem entender e conferir sobre este caso?</strong></p>
 <h4 id="por-que-isso-importa">Por que isso importa</h4>
-<p>O Estado assina muitos contratos, e ninguém consegue ler todos. Um cruzamento de dados públicos pode mostrar, por exemplo, uma empresa com sanção vigente que ainda assim foi contratada. Isso pode ser sinal de problema. Pode também ter uma explicação simples, como uma sanção que não alcança o Estado ou um erro de cadastro na origem. O painel não diz qual das duas é verdade. Mostra onde começar a procurar.</p>
+<p>Uma contratação deixa rastros em vários lugares: o extrato no Diário, o contrato no SIGA, os participantes da licitação, os aditivos, os prazos e os cadastros da empresa. Reunir essas peças manualmente consome tempo e aumenta a chance de perder uma relação importante. O LupaLegal aproxima os registros e mostra sua origem para que o servidor gaste menos tempo procurando e mais tempo compreendendo. Um cruzamento pode revelar, por exemplo, uma empresa com sanção vigente que foi contratada. Isso pode ser sinal de problema, mas também pode ter explicação: a sanção pode não alcançar o Estado ou a origem pode conter erro. O painel organiza a pesquisa; não decide qual explicação é verdadeira.</p>
 <h4 id="o-que-o-painel-nao-e">O que o painel não é</h4>
 <ul>
 <li>Não acusa ninguém. Aponta <strong>indícios para verificação, nunca culpa</strong>.</li>
@@ -50,12 +50,12 @@
 </table></div>
 <h4 id="como-o-painel-funciona-em-quatro-passos">Como o painel funciona, em quatro passos</h4>
 <ol>
-<li><strong>Fontes.</strong> O painel lê bases públicas, como o Diário Oficial, o SIGA, o PNCP, a Receita, a CGU e o TSE.</li>
-<li><strong>Cruzamento.</strong> Junta as bases pelo CNPJ da empresa e pelo número do processo.</li>
-<li><strong>Fila.</strong> Ordena empresas e contratos pelo número e pela gravidade dos indícios. Ao lado de cada indício, mostra a fonte, a data e o fundamento.</li>
-<li><strong>Verificação.</strong> Uma pessoa lê o processo no SEI e a edição oficial. Só ali o indício se confirma ou cai.</li>
+<li><strong>Demanda.</strong> O servidor parte de uma empresa, um CNPJ, um processo, um contrato ou uma pergunta de acompanhamento.</li>
+<li><strong>Reunião.</strong> O painel aproxima Diário Oficial, SIGA, PNCP, Receita, CGU, TSE e outras bases públicas.</li>
+<li><strong>Relações.</strong> CNPJ e número de processo ajudam a reconstruir histórico, participantes, vínculos e mudanças. Scores e filtros analíticos continuam disponíveis como recursos auxiliares, não como desfecho.</li>
+<li><strong>Verificação.</strong> O servidor abre a fonte, lê o processo no SEI e a edição oficial, registra o que conferiu e decide o próximo passo.</li>
 </ol>
-<p><img loading="lazy" alt="O painel faz o cruzamento e a fila; quem confere os autos e a edição oficial é uma pessoa" src="/assets/manual/cap00-painel.svg" /></p>
+<p><img loading="lazy" alt="Do documento à verificação: a demanda inicia o trabalho, o painel reúne fontes e relações, e o servidor confere a origem" src="/assets/manual/cap00-painel.svg" /></p>
 <h4 id="como-o-manual-marca-cada-regra">Como o manual marca cada regra</h4>
 <p>Cada regra do painel vem com uma etiqueta. <strong>Norma</strong> é lei ou decisão de tribunal. <strong>Referência técnica</strong> é um guia ou estudo. <strong>Escolha do projeto</strong> é decisão tomada aqui. O manual diz quando uma escolha é do projeto, para que ninguém descubra isso sozinho diante de um perito.</p>
 <h4 id="exemplo-1-ler-uma-marcacao">Exemplo 1: ler uma marcação</h4>
@@ -70,7 +70,7 @@
 <li>Vá aos capítulos de cada fonte e de cada fator quando precisar justificar um número.</li>
 </ol>
 <p>As seções a seguir explicam em detalhe a origem deste manual e as convenções de leitura, para quem precisa conferir cada afirmação.</p>
-<p>Este manual explica <strong>por que</strong> o LupaLegal.rio faz o que faz. O painel é uma fila de prioridade para a fiscalização das empresas contratadas pelo Estado do Rio de Janeiro: cruza o que o Diário Oficial publica sobre contratos com bases públicas de empresas, sanções, compras e doações eleitorais, e aponta onde olhar primeiro.</p>
+<p>Este manual explica <strong>por que</strong> o LupaLegal.rio faz o que faz. O painel é uma infraestrutura de pesquisa, cruzamento e verificação documental da vida pública das contratações do Estado do Rio de Janeiro: reúne o que o Diário Oficial publica com bases de empresas, sanções, compras, benefícios e doações eleitorais, organiza percursos de trabalho e mantém a fonte ao lado de cada afirmação. Score e filas de prioridade são recursos analíticos dentro desse acervo, não a definição inteira do produto.</p>
 <p>Não é um manual de operação. Ensina os conceitos, as fontes de dados e as regras por trás de cada número do painel, para que se possa justificar o trabalho diante de peritos, órgãos de controle e gestores.</p>
 <p><strong>Nome.</strong> Desde 07/12/2026 o painel se chama <strong>LupaLegal.rio</strong>, o nome do seu domínio próprio (lupalegal.rio); de 27/11 a 07/12/2026 a tela dizia "Painel de Indícios RJ". O código e o banco são os mesmos do projeto DOERJ fácil (<code>docs/painel-separacao.md</code>). O site público do projeto só aparece aqui quando explica o que o painel mostra a mais ou esconde.</p>
 <p><strong>Fontes deste manual.</strong> Tudo foi tirado do repositório do projeto e do que estava no ar em 27/11/2026, com as mudanças implementadas localmente até 03/12/2026: as regras do projeto (<code>CLAUDE.md</code>, <code>AGENTS.md</code>), os requisitos, o diário de decisões e medições (<code>STEPS.md</code>), o registro de falsos positivos, o catálogo de indícios e os pesos escritos no código (<code>app/Empresas.php</code>). Quando o repositório não justifica uma escolha, o manual diz isso com todas as letras.</p>
@@ -267,20 +267,21 @@
 </tr>
 </tbody>
 </table></div>
-<h4 id="por-onde-comecar-12122026">Por onde começar (12/12/2026)</h4>
-<p>Imagine que chegou uma denúncia sobre a fictícia Oficina da Serra. Escolha <strong>Recebi uma denúncia</strong> e procure o nome, o CNPJ ou o processo. Se só tiver o número do contrato ou uma palavra do objeto, siga o link para a fila de contratos. Ali aparecem apenas contratos com indícios. Uma busca vazia nessa fila não descarta a existência do contrato.</p>
-<p>Se estiver montando uma amostra, escolha <strong>Selecionar contratos para auditoria</strong>. Para comparar pastas, use <strong>Acompanhar um órgão</strong>. Abaixo dessas três tarefas há quatro perguntas sobre sanções, fornecedores, prazos e sócios. Cada uma abre a lista ou a análise correspondente. Ter sócio em comum, por exemplo, não diz se as empresas disputaram o mesmo item. Confira as atas.</p>
-<p>Na fila de empresas ou contratos, escolha os filtros, abra o nome de um resultado e confira a fonte. Use a seta no alto da ficha para retomar a mesma página com os filtros aplicados. O contorno destaca o item se ele ainda estiver naquela página. A fila pode mudar quando as fontes são atualizadas.</p>
-<p><strong>Como ler os dois mapas (12/12/2026).</strong> Antes de entrar, clique no mapa para abrir um exemplo fictício que compara a sede e o local da obra. Dentro do painel, o mapa destaca em uma única cor os municípios com sedes localizadas de empresas de nível alto ou médio da camada Sedes. A cor indica presença, sem comparar risco. Selecione um município no mapa ou pelo nome e use <strong>Ver empresas</strong>. O número ao lado do nome conta empresas desse recorte. A falta de destaque não significa ausência de fornecedores.</p>
+<h4 id="por-onde-comecar-18122026">Por onde começar (18/12/2026)</h4>
+<p>Imagine que chegou uma manifestação sobre a fictícia Oficina da Serra. Escolha <strong>Partir de uma denúncia ou manifestação</strong> e procure o nome, o CNPJ ou o processo. Se só tiver o número do contrato ou uma palavra do objeto, siga o link para a pesquisa de contratos. A lista de contratos reúne os instrumentos que têm indícios; uma busca vazia nela não descarta a existência do contrato.</p>
+<p>As outras tarefas da abertura são <strong>Pesquisar fornecedor e histórico</strong>, <strong>Examinar contratos e aditivos</strong> e <strong>Acompanhar prazos e publicações</strong>. Para comparar pastas ou municípios, use <strong>Órgãos</strong> ou <strong>Mapa</strong> no grupo <strong>Pesquisar</strong>. A seção <strong>Perguntas para conferir</strong> oferece cinco percursos sobre sanção na assinatura, PNCP, prazos, participação dos fornecedores e relações societárias. Cada pergunta abre uma consulta existente; não produz uma conclusão automática.</p>
+<p>Na lista de empresas ou contratos, escolha os filtros, abra o nome de um resultado e confira a fonte. Use a seta no alto da ficha para retomar a mesma página com os filtros aplicados. O contorno destaca o item se ele ainda estiver naquela página. A lista pode mudar quando as fontes são atualizadas.</p>
+<p><strong>Mapa sob demanda.</strong> O mapa continua disponível no grupo <strong>Pesquisar</strong> e não ocupa mais a abertura. A camada <strong>Sedes</strong> mostra onde as empresas estão cadastradas; <strong>Execução</strong> mostra onde o serviço foi publicado como realizado. Sede e local de execução não são a mesma coisa. Selecione um município no mapa ou pelo nome e use <strong>Ver empresas</strong>. A falta de registro em uma camada não significa ausência de fornecedor ou de serviço.</p>
+<p><strong>Como a tela foi desenhada para ler (18/12/2026).</strong> Cada etapa da ficha é um bloco com folga em volta; dentro dele, os assuntos se separam por um filete fino e por um espaço de uma linha e meia, e não por caixas dentro de caixas. Entre uma etapa e a próxima há um espaço maior, para o olho entender onde uma acaba e a outra começa. As etiquetas (chips) respiram mais entre si e, na Visão geral, os blocos da página ficam a pelo menos uma linha e meia um do outro. Parágrafos, itens de lista e textos de apoio têm no máximo 72 caracteres por linha, para o olho não se perder na volta da linha; tabelas, listas de dados e filas ocupam a largura toda. Os dados chegam de fora e muitos textos vêm todos em maiúsculas: o objeto do contrato e o nome do órgão aparecem em caixa de frase (com siglas, números romanos e números preservados), e o texto original fica no balão ao passar o mouse. O nome da empresa não muda de letra: só ganha um peso e um espaço que cansam menos o olho. Exportações, roteiros copiáveis e a busca continuam com o texto original. Os rótulos de seção deixam de ser forçados em maiúsculas. Nas filas de empresas e de contratos, os fatores de cada item deixam de ser uma frase corrida: viram uma lista, um por linha, na mesma ordem do score e com o mesmo texto. Os fatores de contexto, que não somam pontos, ficam num grupo à parte sob o rótulo "Contexto, não soma pontos:", dito uma vez só. Nome, CNPJ, órgãos e lista ocupam uma coluna de até 72 caracteres, com a nota e o nível de risco à direita. Cada etapa da ficha tem um filete no topo e um número na sua própria cor, em quatro tons frios que se repetem (azul, verde-água, verde-oliva, cinza-azulado), só para dizer em que etapa a pessoa está. Essas cores não significam risco: vermelho, âmbar e lilás continuam reservados ao nível de risco. No tema claro, o fundo passou a um tom levemente quente. Todos os pares de cor foram medidos contra o mínimo AA (4,5:1 para texto, 3:1 para elementos gráficos). No topo de cada ficha há um índice das etapas, com um link para cada uma (funciona sem JavaScript). Seção sem nenhum registro (sócios, vínculos, contratos e atas, benefícios fiscais) ocupa uma linha só, e a explicação da ausência fica recolhida: ela continua dizendo que a ausência não encerra a verificação. O grafo de relações só é desenhado quando tem mais de dois nós; com menos, a ficha diz isso numa frase. Todas as telas do painel terminam num rodapé simples com o aviso de que o site é independente e não oficial e o link do manual. Em tela larga, a nota da fila fica logo à direita da coluna de texto, e não na borda da tela; no celular a nota continua ao lado, na largura que sobra. Na Visão geral, busca, tarefas, perguntas e panorama factual se sucedem sem cores de risco nem rankings; a cor serve à orientação, nunca a uma conclusão sobre empresa ou contrato. Os itens das filas de empresas e de contratos ganharam mais ar entre si, e o nome, o CNPJ ou os órgãos e a lista de fatores ficam um pouco mais afastados uns dos outros. A mesma regra vale nas telas de Prazos, Contratos publicados com atraso no PNCP, Boletim do SIGA, Sancionados, Tomadas de contas, Inexigibilidade em série e na ficha da empresa (emendas, sanções e publicações): o objeto do contrato e o nome do órgão ou da unidade aparecem em caixa de frase, com o original no balão, e o nome de empresa só ganha peso e espaço, sem trocar as letras. A impressão continua em papel branco, sem vidro e sem esse limite.</p>
 <h4 id="onde-cada-coisa-esta-no-painel">Onde cada coisa está no painel</h4>
 <ol>
-<li><strong>Triagem.</strong> <strong>Visão geral</strong>, <strong>Empresas</strong> e <strong>Contratos</strong>. É por aqui que se começa.</li>
-<li><strong>Cruzamentos.</strong> <strong>Fluxos</strong>, <strong>Sanções</strong>, <strong>Prazos críticos</strong>, <strong>Tomada de contas</strong> e <strong>PNCP</strong>. Cada tela cruza uma fonte com outra.</li>
-<li><strong>Recortes.</strong> <strong>Órgãos</strong> e <strong>Mapa</strong>. Mostram o mesmo dado por órgão e por município.</li>
-<li><strong>Ajuda.</strong> <strong>Como funciona</strong> e <strong>Manual</strong>.</li>
+<li><strong>Pesquisar.</strong> <strong>Visão geral</strong>, <strong>Empresas</strong>, <strong>Contratos</strong>, <strong>Contratos da ALERJ</strong>, <strong>Licitações da ALERJ</strong>, <strong>Sanções</strong>, <strong>Órgãos</strong> e <strong>Mapa</strong>. Comece pelo caso, pelo fornecedor ou pelo recorte institucional.</li>
+<li><strong>Acompanhar.</strong> <strong>Prazos críticos</strong>, <strong>PNCP</strong>, <strong>Boletim SIGA</strong>, <strong>Fluxos</strong> e <strong>Alertas de contratação</strong>. Veja o que vence, foi publicado ou mudou.</li>
+<li><strong>Explorar.</strong> <strong>Benefícios fiscais</strong>, <strong>Emendas</strong>, <strong>Tomada de contas</strong>, <strong>Relatórios</strong> e <strong>Dossiês</strong>. Amplie o contexto quando a pergunta pedir.</li>
+<li><strong>Entender.</strong> <strong>Como funciona</strong>, <strong>Manual</strong> e <strong>Auditoria</strong>. Confira método, fontes, regras e limites.</li>
 </ol>
-<p><img loading="lazy" alt="O menu do painel se divide em quatro blocos: Triagem, Cruzamentos, Recortes e Ajuda" src="/assets/manual/cap02-menu.svg" /></p>
-<p>Na <strong>Visão geral</strong> há uma busca por empresa, CNPJ ou número do processo. Ao abrir uma empresa, a <strong>Ficha da empresa</strong> abre pela identidade (nome, CNPJ e situação) e, em seguida, pelo bloco <strong>Para a triagem</strong>, que mostra os sinais que puseram a empresa na fila. A ficha tem também uma versão de resumo de uma página, com o botão <strong>Copiar resumo</strong>, e uma versão impressa.</p>
+<p><img loading="lazy" alt="O menu do painel organiza os vinte e um destinos em Pesquisar, Acompanhar, Explorar e Entender" src="/assets/manual/cap02-menu.svg" /></p>
+<p>Na <strong>Visão geral</strong>, a pergunta <strong>O que você precisa pesquisar hoje?</strong> abre uma busca por empresa, CNPJ ou número de processo, com rótulo visível e o botão <strong>Pesquisar no acervo</strong> como ação principal. Os quatro atalhos por tarefa explicam o que permitem fazer. O bloco <strong>Da pergunta à fonte</strong> resume o percurso localizar, reconstruir, relacionar e conferir numa região própria, sem cartão dentro de cartão. <strong>Perguntas para conferir</strong> leva a consultas existentes, e <strong>O acervo em números</strong> informa empresas avaliadas com CNPJ, contratos avaliados e empresas com sanção vigente no recorte avaliado, com as datas das fontes. Score, filas ranqueadas, fatores frequentes e mapa não fazem parte dessa abertura; continuam nos destinos próprios. Não há um segundo bloco de links ao final: isso evita repetir caminhos que já estão na busca, nas tarefas, nas perguntas e no menu. Ao abrir uma empresa, a <strong>Ficha da empresa</strong> apresenta identidade, fatos, relações, contratações e caminhos de conferência, além de resumo copiável e versão impressa.</p>
 <h4 id="exemplo-1-uma-denuncia-com-numero-de-processo">Exemplo 1: uma denúncia com número de processo</h4>
 <p><em>Fictício.</em> Chega uma denúncia que cita o processo de uma compra da Secretaria X. Na <strong>Visão geral</strong>, a pessoa digita o número do processo na busca. O painel leva à empresa. Na ficha, o bloco <strong>Para a triagem</strong> mostra a situação na Receita, as sanções e os órgãos contratantes. Próximo passo: abrir o processo no SEI e comparar com a denúncia.</p>
 <h4 id="exemplo-2-a-duvida-que-nao-absolve">Exemplo 2: a dúvida que não absolve</h4>
@@ -296,7 +297,7 @@
 <li>Abra o processo no SEI ou a publicação no Diário e confira lá.</li>
 </ol>
 <p>As seções a seguir explicam em detalhe cada tela, o controle de acesso e o que o convidado pode fazer, para quem precisa conferir as regras.</p>
-<p>O LupaLegal.rio é uma fila de prioridade: ordena empresas e contratos do Estado pelo número e pela gravidade dos indícios encontrados, e mostra, ao lado de cada indício, a fonte, a data e o fundamento. Entrou no ar em 26/11/2026 e se acessa só por link pessoal e temporário.</p>
+<p>O LupaLegal.rio organiza documentos e registros públicos para apoiar pesquisa, acompanhamento e verificação. Empresas e contratos podem ser consultados pelo acervo, por tarefas e também por filas analíticas ordenadas por indícios; cada indício mantém fonte, data e fundamento. O sistema entrou no ar em 26/11/2026 e se acessa só por link pessoal e temporário. Desde 18/12/2026, a navegação é organizada pelas tarefas <strong>Pesquisar, Acompanhar, Explorar e Entender</strong>, sem remoção de destinos.</p>
 <h3 id="21-as-telas">2.1 As telas</h3>
 <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
 <thead>
@@ -310,7 +311,7 @@
 <tr>
 <td>Visão geral</td>
 <td><code>/painel/</code></td>
-<td>Oferece três tarefas e quatro perguntas para investigar. Apresenta busca, mapa de sedes por município, datas das fontes e três cartões com contagem, proporção e base. Abre com a busca por empresa, CNPJ ou número de processo. Mostra quantas empresas e contratos têm indício, quais são os primeiros da fila e quais fatores aparecem mais</td>
+<td>O que você precisa pesquisar hoje? Abre busca por empresa, CNPJ ou processo, quatro atalhos por tarefa, o percurso Da pergunta à fonte, cinco perguntas para conferir, datas das fontes e panorama factual do acervo. Não abre com score, filas de risco, fatores frequentes ou mapa de sedes; esses recursos continuam nas telas próprias</td>
 </tr>
 <tr>
 <td>Empresas</td>
@@ -360,7 +361,7 @@
 <tr>
 <td>Mapa</td>
 <td><code>/painel/mapa</code></td>
-<td>Onde ficam as sedes das empresas com indício, por município. A Visão geral permite abrir a lista municipal diretamente</td>
+<td>Onde ficam as sedes e os locais de execução registrados, por município e por camada. Fica no grupo Pesquisar, sob demanda; a Visão geral não repete o mapa. Desde 18/12/2026 o desenho escreve o nome dos oito municípios de maior contagem, a legenda de tamanho traz a unidade ("1 empresa", "2 a 5 empresas") e o item "contorno claro: nenhuma empresa com indício neste município", as etiquetas fora do mapa dizem "Sede em SP: 12 empresas", e a tabela explica "Região imediata: agrupamento de municípios vizinhos do IBGE"</td>
 </tr>
 <tr>
 <td>Fornecedores sancionados</td>
@@ -385,7 +386,7 @@
 <tr>
 <td>Benefícios fiscais e incentivos</td>
 <td><code>/painel/beneficios</code></td>
-<td>Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. Sem sessão, não abre (Capítulo 28)</td>
+<td>Quais empresas têm benefício fiscal de ICMS na consulta pública da SEFAZ-RJ ou pedido de incentivo na planilha da CPPDE (CODIN), com norma, tipo, vigência, processo e valores. A busca por CNPJ aceita o número com ou sem pontos, barra e hífen. A caixa <strong>Só empresas com doação a eleito antes do benefício (dado restrito)</strong> reduz as duas abas às empresas em que o cartão do Capítulo 31 (trilha de doação a eleito) aparece, e o recorte aponta onde conferir, não conduta. Sem sessão, não abre (Capítulo 28)</td>
 </tr>
 <tr>
 <td>Caminhos de verificação</td>
@@ -449,13 +450,14 @@
 </tr>
 </tbody>
 </table></div>
-<p><strong>Menu.</strong> As telas se agrupam em quatro blocos, na ordem da triagem: <strong>Triagem</strong> (Visão geral, Empresas, Contratos), <strong>Cruzamentos</strong> (Fluxos, Sanções, Benefícios fiscais, Prazos críticos, Tomada de contas, Alertas de contratação, PNCP), <strong>Recortes</strong> (Órgãos, Mapa, Dossiês) e <strong>Ajuda</strong> (Como funciona, Manual, Auditoria). Em telas estreitas, o menu vira um botão "Menu" com os mesmos grupos; o grupo não muda a pergunta de cada tela. Na barra larga, os espaços se ajustam e, quando o conjunto não cabe, os itens de cada grupo quebram em linhas, sem esconder destinos nem criar rolagem horizontal.</p>
+<p><strong>Menu.</strong> As telas se agrupam pelas tarefas: <strong>Pesquisar</strong> (Visão geral, Empresas, Contratos, Contratos da ALERJ, Licitações da ALERJ, Sanções, Órgãos, Mapa), <strong>Acompanhar</strong> (Prazos críticos, PNCP, Boletim SIGA, Fluxos, Alertas de contratação), <strong>Explorar</strong> (Benefícios fiscais, Emendas, Tomada de contas, Relatórios, Dossiês) e <strong>Entender</strong> (Como funciona, Manual, Auditoria). Em telas estreitas, o menu vira um botão "Menu" com os mesmos grupos e os mesmos 21 destinos; nenhuma rota foi removida. Na barra larga, os espaços se ajustam e, quando o conjunto não cabe, os itens de cada grupo quebram em linhas, sem esconder destinos nem criar rolagem horizontal.</p>
 <p>O manual vive no repositório (<code>docs/manual-painel.md</code>) e a tela "Manual" o mostra. Um teste automático falha quando o painel ganha uma tela ou um fator que o manual não cita, e as regras do projeto mandam atualizá-lo junto com qualquer mudança no painel.</p>
 <p>A página "Como funciona" lê os pesos e os cortes direto de <code>Empresas::PESOS</code>, <code>PESOS_CONTRATO</code> e <code>Empresas::nivelRisco</code>. Se o código mudar, a tela muda junto, e não há duas versões da regra.</p>
-<p><strong>Identidade e leitura (03/12/2026).</strong> O cabeçalho apresenta a marca do painel, com camadas que representam o cruzamento de fontes, e ícones acompanhados dos nomes das telas. Os temas claro e escuro têm cores próprias para fundos, textos e controles. A Visão geral reúne busca e mapa de sedes. Os três cartões mostram contagem, proporção e base avaliada. A faixa de fontes informa as datas disponíveis e a data do cálculo. As filas mantêm dez itens e os fatores apresentam contagens em uma linha.</p>
-<p><strong>Fatores mais frequentes (13/12/2026).</strong> Na coluna da direita da Visão geral, cada fator é uma linha. A barra compara aquele fator com o mais frequente do mesmo recorte: a barra cheia é o primeiro da lista, e as demais são proporcionais a ele. O número escrito ao lado é a contagem de empresas (em "Nas empresas") ou de contratos (em "Nos contratos"). As duas listas têm escalas próprias, então uma barra de uma não se compara com uma barra da outra. Clique em qualquer ponto da linha para abrir a fila já filtrada por aquele fator; a barra não mede gravidade, só frequência. O texto e o número ficam na cor da leitura; a barra é a única peça colorida, para não confundir o rótulo com a medida.</p>
-<p><strong>Fluxos de contratação.</strong> Abra <strong>Cruzamentos → Fluxos</strong>. O capítulo 26 explica os filtros, os cálculos e a conferência dos instrumentos.</p>
-<p><strong>Auditoria das regras.</strong> Abra <strong>Ajuda → Auditoria</strong>. O capítulo 27 explica os fluxogramas, o catálogo e a cobertura.</p>
+<p><strong>Identidade e leitura (18/12/2026).</strong> O cabeçalho apresenta a marca do painel e o aviso de pesquisa e verificação documental. A Visão geral começa pela pergunta de trabalho e pela busca, seguida de atalhos, perguntas para conferir, datas das fontes e três contagens factuais do acervo. Não repete score, rankings ou mapa. As telas analíticas continuam acessíveis pelo menu e pelas fichas.</p>
+<p><strong>Prévia pública (18/12/2026).</strong> Na entrada, <strong>Por dentro</strong> reúne os mesmos quatro grupos do painel num índice expansível, feito com <code>details</code> e <code>summary</code>, sem JavaScript. <strong>Pesquisar</strong> começa aberto; os outros três grupos abrem pelo clique, toque ou teclado. Os 21 destinos continuam no HTML, com os mesmos endereços, e a contagem ao lado de cada grupo informa quantos atalhos ele reúne.</p>
+<p><strong>Panorama factual (18/12/2026).</strong> Os três cartões informam empresas avaliadas com CNPJ, contratos avaliados e empresas com sanção vigente que alcança o Estado no recorte avaliado. As contagens descrevem o que está disponível para pesquisa; não são proporções de irregularidade nem medida de precisão. Alcance e vigência precisam ser conferidos na fonte.</p>
+<p><strong>Fluxos de contratação.</strong> Abra <strong>Acompanhar → Fluxos</strong>. O capítulo 26 explica os filtros, os cálculos e a conferência dos instrumentos.</p>
+<p><strong>Auditoria das regras.</strong> Abra <strong>Entender → Auditoria</strong>. O capítulo 27 explica os fluxogramas, o catálogo e a cobertura.</p>
 <h3 id="22-quem-ve-o-que">2.2 Quem vê o quê</h3>
 <p>O mesmo dado sobre empresas aparece em três lugares, com profundidades diferentes. A diferença é o dado pessoal (Capítulo 21).</p>
 <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
@@ -3048,14 +3050,14 @@
 </tr>
 <tr>
 <td>Sanção tracejada</td>
-<td>Uma sanção que já não está vigente</td>
+<td>Uma sanção que já não está vigente; o rótulo diz o tipo e "vigente" ou "não vigente"</td>
 </tr>
 </tbody>
 </table></div>
 <h4 id="onde-isto-aparece-no-painel_16">Onde isto aparece no painel</h4>
 <ol>
 <li><strong>Em cima:</strong> sócios e empresas vinculadas. Cada linha diz o tipo do vínculo, e quando o elo é um sócio, a linha passa por ele. No máximo 6 sócios e 8 vinculadas.</li>
-<li><strong>No centro:</strong> a empresa, com a forma e a cor do nível de risco (▲ alto, ◆ médio, ● baixo).</li>
+<li><strong>No centro:</strong> a empresa, com a forma e a cor do nível de risco (▲ alto, ◆ médio, ● baixo) e, sob o nome, o nível por extenso ("risco alto", "risco médio" ou "risco baixo"). O sócio é um círculo vazado (○), para não se confundir com o círculo cheio do risco baixo.</li>
 <li><strong>Embaixo:</strong> os órgãos contratantes (■) e as sanções (▼). No máximo 8 órgãos e 6 sanções.</li>
 <li><strong>No lado:</strong> candidatos ligados por doação eleitoral, em hexágono e com linha tracejada. No máximo 4.</li>
 <li><strong>No anel externo de cima, quando houver:</strong> benefícios fiscais e incentivos, em retângulo verde. No máximo 4 e um nó "+N". A forma e a legenda distinguem o benefício de uma sanção ou de um sócio.</li>
@@ -3165,6 +3167,7 @@
 </tbody>
 </table></div>
 <p>O que passa do limite vira um nó "+N". Uma empresa vinculada é um link para a ficha dela. <strong>O grafo nunca mostra CPF.</strong></p>
+<p><strong>Etiquetas que se explicam (18/12/2026).</strong> Cada nó diz o que é e quem é no próprio desenho, sem depender do mouse nem da legenda. Sanção: o tipo e, embaixo, "vigente" ou "não vigente" (a palavra "antiga" saiu). Órgão: a sigla (ou o nome, se não houver sigla) e "N contratos ou atas". Empresa vinculada: o nome e, embaixo, o tipo do vínculo (sócio em comum, mesmo endereço e assim por diante); as linhas até ela não levam texto, só o título que aparece ao passar o mouse. Candidato: "candidato a deputado estadual, 2022". Benefício: "benefício · SEFAZ" ou "incentivo · CODIN". A legenda vem antes do desenho, em dois grupos: "Empresas — a forma indica o risco" e "Outros elementos", este com o item "+N: mais itens do mesmo tipo, listados abaixo do desenho". Só texto e apresentação mudaram: nenhum peso, fator ou nível.</p>
 <p><strong>Como é feito.</strong> O desenho é gerado no servidor, com posições fixas, sem biblioteca externa e sem simulação física: a política de segurança do site bloqueia código embutido na página. O botão "Ampliar o grafo" abre a mesma figura maior, onde os nós podem ser arrastados para desfazer sobreposições; "Reorganizar" volta ao desenho original, e nada do que se arrasta fica salvo.</p>
 <blockquote>
 <p><strong>Exemplo.</strong> No grafo da fictícia Omicron Serviços, uma linha sai da empresa para a sócia "Pessoa A" e dela para a Pi Logística, rotulada "sócio em comum". Embaixo, linhas ligam a Omicron a três secretarias e a uma sanção tracejada, já encerrada. Em um olhar, o analista vê que a empresa tem uma irmã, para quem vende e que já foi punida.</p>
@@ -3382,7 +3385,7 @@
 </tr>
 <tr>
 <td>Mediana das pastas</td>
-<td>O valor do meio entre todas as pastas. No radar da pasta aparece tracejada, para comparar</td>
+<td>O valor do meio entre todas as pastas. No radar da pasta aparece tracejada, para comparar. Sob o radar, uma legenda escrita diz a escala (percentil entre as pastas), "área cheia: esta pasta" e "tracejado: mediana das pastas"; os eixos se chamam "Concentração nos 5 maiores fornecedores" e "Empresa de risco alto ou médio"</td>
 </tr>
 <tr>
 <td>Amostra pequena</td>
@@ -4372,12 +4375,20 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <td>A fatia do fornecedor: quanto ele recebeu em contratos dividido pelo total que a unidade contratou, em porcentagem</td>
 </tr>
 <tr>
-<td>Variação (p.p.)</td>
+<td>Variação (pontos percentuais, p.p.)</td>
 <td>Quanto a fatia mudou de um ano para o outro, em pontos percentuais. Passar de 10% para 25% é um ganho de 15 p.p.</td>
 </tr>
 <tr>
-<td>Sem base</td>
+<td>Estável</td>
+<td>Variação de até 0,05 p.p., para mais ou para menos</td>
+</tr>
+<tr>
+<td>Sem ano anterior</td>
 <td>A unidade não tinha contratos no ano anterior, então não há com o que comparar</td>
+</tr>
+<tr>
+<td>Fatia da unidade</td>
+<td>A participação da empresa no valor contratado pela unidade</td>
 </tr>
 </tbody>
 </table></div>
@@ -4385,7 +4396,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <ol>
 <li><strong>Filtros, no alto.</strong> Escolha o ano, a unidade (ou <strong>Todas</strong>), o número mínimo de contratos por empresa e a ordem da lista. Clique em <strong>Aplicar</strong>.</li>
 <li><strong>Gráfico de halteres.</strong> Cada empresa ocupa uma linha, numa régua de 0% a 100% do que a unidade contratou. O <strong>círculo vazio</strong> marca a fatia da empresa no ano anterior; o <strong>círculo cheio</strong>, no ano atual. Um traço liga os dois: verde e para a direita quando a empresa ganhou espaço, cinza e para a esquerda quando perdeu. À direita, os números escritos ("0,0% → 94,2%") e a variação ("+94,2 p.p."). Clique no nome de uma empresa para ver os contratos dela.</li>
-<li><strong>Tabela "Unidades e fornecedores".</strong> Cada linha é uma dupla unidade + empresa, com o número de contratos, o valor deste ano, a fatia do ano anterior, a fatia atual e a variação.</li>
+<li><strong>Tabela "Unidades e fornecedores".</strong> Cada linha é uma dupla unidade + empresa, com o número de contratos, o valor deste ano, a fatia do ano anterior, a fatia atual e a variação (as colunas trazem os anos da tela, como "Participação em 2025").</li>
 <li><strong>Detalhe da empresa.</strong> Ao clicar em uma empresa, aparecem os totais dos dois anos e a lista de contratos (código SIGA, data, valor e número do processo). <strong>Abrir ficha</strong> leva à ficha completa da empresa no painel.</li>
 </ol>
 <p><strong>Aviso de total (12/12/2026).</strong> Se o total da unidade subir ou cair 50% ou mais entre os dois períodos, a tela mostra os dois valores e pede para conferir os instrumentos e a cobertura dos dois períodos antes de interpretar as variações de participação: com um total muito pequeno, qualquer fatia parece enorme.</p>
@@ -4413,7 +4424,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 </ol>
 <p>As seções a seguir explicam em detalhe as regras de cálculo, para quem precisa conferir os números.</p>
 <h3 id="261-como-comecar-uma-verificacao">26.1 Como começar uma verificação</h3>
-<p>Em <strong>Cruzamentos → Fluxos</strong>, escolha o ano, mantenha <strong>Todas</strong> em Unidade e ordene por <strong>Ganho de participação</strong>. Para procurar mudanças sustentadas por mais de um instrumento, selecione <strong>2</strong> em <strong>Mínimo de instrumentos por par</strong> e clique em <strong>Aplicar</strong>. Cada linha da tabela corresponde a uma unidade do SIGA e a um CNPJ completo de fornecedor. Um mesmo fornecedor pode aparecer em várias linhas.</p>
+<p>Em <strong>Acompanhar → Fluxos</strong>, escolha o ano, mantenha <strong>Todas</strong> em Unidade e ordene por <strong>Ganho de participação</strong>. Para procurar mudanças sustentadas por mais de um instrumento, selecione <strong>2</strong> em <strong>Mínimo de instrumentos por par</strong> e clique em <strong>Aplicar</strong>. Cada linha da tabela corresponde a uma unidade do SIGA e a um CNPJ completo de fornecedor. Um mesmo fornecedor pode aparecer em várias linhas.</p>
 <p>O mínimo de <strong>1</strong>, <strong>2</strong> ou <strong>5</strong> se aplica à quantidade de instrumentos do par no período atual. A ordenação por <strong>Número de instrumentos</strong> ajuda a encontrar contratações recorrentes. A ordenação por <strong>Valor registrado</strong> revela as maiores carteiras em reais. A tabela apresenta 25 pares por página. Ao selecionar uma unidade, a lista e o gráfico passam a tratar dela.</p>
 <p><strong>Medição de 03/12/2026.</strong> A consulta encontrou 637 pares com pelo menos dois instrumentos no período atual e base de comparação nos dois períodos. A tabela também admite pares sem base anterior. O número de pares varia conforme o ano, os filtros e a carga disponível.</p>
 <h3 id="262-quais-registros-entram">26.2 Quais registros entram</h3>
@@ -4426,7 +4437,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 </blockquote>
 <h3 id="264-como-ler-o-grafico-de-halteres">26.4 Como ler o gráfico de halteres</h3>
 <p>O gráfico se chama <strong>Quem ganhou espaço na unidade</strong>, e o nome da unidade aparece logo abaixo do título. Com <strong>Todas</strong> selecionado, é a unidade do primeiro par da lista ordenada. Dentro dessa unidade, o gráfico mostra até seis sociedades, escolhidas na ordem da lista, isto é, na ordem escolhida em <strong>Ordenar por</strong>. Com a ordenação por <strong>Ganho de participação</strong>, o gráfico mostra quem mais ganhou espaço, como na tabela. A seleção respeita o filtro de mínimo de instrumentos, e o gráfico não reordena as empresas por valor.</p>
-<p>O texto de apoio informa o total contratado pela unidade em cada período, com as datas exatas. Cada empresa ocupa uma linha com uma régua de escala fixa, de 0% a 100% do total da unidade, com marcas em 0, 25, 50, 75 e 100%. O círculo vazio fica na participação do período anterior e o círculo cheio na do período atual. O traço entre os dois é verde quando a participação subiu e cinza quando caiu. Sob o nome aparece o valor registrado no período atual; à direita, os dois percentuais e a variação em pontos percentuais. <strong>Sem base</strong> indica que a unidade não tinha total anterior positivo; nesse caso só o círculo cheio é desenhado. Ao passar o mouse sobre a régua, o navegador mostra os dois percentuais.</p>
+<p>O texto de apoio informa o total contratado pela unidade em cada período, com as datas exatas. Cada empresa ocupa uma linha com uma régua de escala fixa, de 0% a 100% do total da unidade, com marcas em 0, 25, 50, 75 e 100%. O círculo vazio fica na participação do período anterior e o círculo cheio na do período atual. O traço entre os dois é verde quando a participação subiu e cinza quando caiu. Sob o nome aparece o valor registrado no período atual; à direita, os dois percentuais e a variação em pontos percentuais. <strong>Sem ano anterior</strong> indica que a unidade não tinha total anterior positivo; nesse caso só o círculo cheio é desenhado. Ao passar o mouse sobre a régua, o navegador mostra os dois percentuais.</p>
 <p>A linha <strong>Demais fornecedores</strong> reúne o saldo da unidade: o total de cada período menos a soma das empresas mostradas, inclusive os fornecedores fora dos filtros. Aparece quando o saldo é positivo em algum dos dois períodos e não tem link. A variação aparece com sinal quando passa de 0,05 p.p. para mais ou para menos; entre esses valores, aparece <strong>estável</strong>; sem base, <strong>sem base</strong>. Abra o nome de uma empresa para conferir os instrumentos dos dois períodos.</p>
 <h3 id="265-do-indicio-ao-processo">26.5 Do indício ao processo</h3>
 <p>Clique no nome da empresa no gráfico ou no fornecedor da tabela. O detalhe identifica a unidade e o CNPJ e mostra, para cada período, o total do fornecedor, o total da unidade e a participação. Em <strong>Instrumentos dos dois períodos</strong>, cada linha traz o código SIGA, a data de contratação, o valor registrado e, quando disponível, o processo. <strong>Abrir ficha</strong> leva à ficha da empresa para consultar o contexto cadastral.</p>
@@ -4480,14 +4491,14 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 </ol>
 <p><img loading="lazy" alt="A tela de Auditoria em quatro partes: lista de documentos, fluxograma, catálogo com filtro e cobertura das telas" src="/assets/manual/auditoria-tela.svg" /></p>
 <h4 id="exemplo-1-por-que-esta-empresa-tem-o-fator-de-fracionamento">Exemplo 1: por que esta empresa tem o fator de fracionamento?</h4>
-<p><em>A empresa e os valores são fictícios.</em> Uma analista vê na ficha da Empresa Delta o fator de fracionamento e quer saber exatamente o que o dispara. Ela abre <strong>Ajuda → Auditoria</strong>, escolhe o documento <strong>03 · Fatores do score por empresa</strong> e encontra no fluxograma a caixa com <strong>[EMP-23]</strong>. O link leva à linha do catálogo, que descreve a regra, o efeito e o lugar no código (<code>app/Empresas.php</code>, função e linha). Com isso ela confere se os contratos da Delta cumprem as condições escritas ali, e não as que ela imaginava.</p>
+<p><em>A empresa e os valores são fictícios.</em> Uma analista vê na ficha da Empresa Delta o fator de fracionamento e quer saber exatamente o que o dispara. Ela abre <strong>Entender → Auditoria</strong>, escolhe o documento <strong>03 · Fatores do score por empresa</strong> e encontra no fluxograma a caixa com <strong>[EMP-23]</strong>. O link leva à linha do catálogo, que descreve a regra, o efeito e o lugar no código (<code>app/Empresas.php</code>, função e linha). Com isso ela confere se os contratos da Delta cumprem as condições escritas ali, e não as que ela imaginava.</p>
 <h4 id="exemplo-2-outro-sistema-quer-conferir-as-regras-sozinho">Exemplo 2: outro sistema quer conferir as regras sozinho</h4>
 <p><em>Fictício.</em> A equipe de um sistema de controle quer comparar as regras do painel com as suas. Em vez de copiar a tela, ela baixa <code>regras.json</code> (o catálogo inteiro, com arquivo e linha) e <code>cobertura.json</code>. Os dois arquivos só abrem com o link pessoal de acesso ao painel ainda dentro da validade, como as outras telas (Capítulo 2).</p>
 <h4 id="exemplo-3-a-armadilha-da-linha-que-mudou">Exemplo 3: a armadilha da linha que mudou</h4>
 <p><em>Fictício.</em> Um auditor anota em março que a regra <strong>EMP-04</strong> está na linha 2157 de <code>app/Empresas.php</code>. Em maio, abre o arquivo e não acha a regra ali. A regra não sumiu: o código ganhou linhas antes dela. <strong>Cite sempre o código da regra (EMP-04), não o número da linha</strong>; o catálogo da tela traz a linha atual, conferida por teste a cada mudança.</p>
 <h4 id="um-roteiro-em-cinco-passos_10">Um roteiro em cinco passos</h4>
 <ol>
-<li>Abra <strong>Ajuda → Auditoria</strong> e leia "Como auditar".</li>
+<li>Abra <strong>Entender → Auditoria</strong> e leia "Como auditar".</li>
 <li>Escolha o documento do assunto que você quer conferir, como o score por empresa.</li>
 <li>Siga o fluxograma de cima para baixo e clique no código de cada caixa que interessa.</li>
 <li>No catálogo, leia a regra e o efeito e anote o código.</li>
@@ -4583,7 +4594,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 </table></div>
 <h4 id="onde-isto-aparece-no-painel_18">Onde isto aparece no painel</h4>
 <ol>
-<li><strong>Cruzamentos → Benefícios fiscais</strong> (<code>/painel/beneficios</code>): a base consultável. A aba <strong>Benefícios fiscais de ICMS (SEFAZ-RJ)</strong> mostra a situação publicada pela SEFAZ; a aba <strong>Pedidos e decisões de incentivo (CODIN/CPPDE)</strong> mostra as deliberações. A busca aceita empresa, CNPJ, norma ou processo. Cada linha da CODIN informa como foi ligada à raiz do CNPJ.</li>
+<li><strong>Explorar → Benefícios fiscais</strong> (<code>/painel/beneficios</code>): a base consultável. A aba <strong>Benefícios fiscais de ICMS (SEFAZ-RJ)</strong> mostra a situação publicada pela SEFAZ; a aba <strong>Pedidos e decisões de incentivo (CODIN/CPPDE)</strong> mostra as deliberações. A busca aceita empresa, CNPJ, norma ou processo. O CNPJ pode ser colado com ou sem pontos, barra e hífen (corrigido em 18/12/2026). Cada linha da CODIN informa como foi ligada à raiz do CNPJ.</li>
 <li><strong>Ficha da empresa, etapa 03:</strong> a seção <strong>Benefícios fiscais e incentivos</strong> traz duas tabelas: a situação na SEFAZ e os pedidos da CPPDE, com norma, resultado, publicação, renúncia estimada, investimento, empregos e processo. Para a SEFAZ, mostra ainda os tipos de desoneração, o início e o fim da fruição e o estabelecimento. A seção diz a data da última carga.</li>
 <li><strong>Ficha da empresa, grafo:</strong> cada benefício da SEFAZ vira um nó em retângulo verde no anel externo de cima. Se a CPPDE tiver decisão deferida no mesmo processo, os valores dela aparecem no título do nó. Um pedido deferido sem benefício correspondente na SEFAZ vira um nó próprio. Pedido indeferido ou baixado em diligência fica na tabela da ficha e não vira nó de incentivo.</li>
 <li><strong>Ficha sem contrato:</strong> uma empresa que só está nas bases de benefícios abre a ficha, marcada com <strong>só nas bases de benefícios</strong>. O cadastro e os sócios vêm da carga local da Receita, cuja lista de CNPJs já inclui as raízes de benefício (28.6); até essa carga, a ficha pode ter só a identidade, os benefícios, o grafo com os nós de benefício e os blocos vazios do restante. Contratos e sanções continuam os das contratadas.</li>
@@ -4598,8 +4609,8 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <p><em>Fictício.</em> Duas empresas diferentes se chamam "Comercial Alfa Ltda" e não têm CNPJ na planilha da CODIN. O painel não sabe qual delas é a dona do pedido. A linha fica gravada, mas sem ligação com a raiz; ela aparece na base da CODIN e não aparece em nenhuma das duas fichas. Próximo passo: procure o processo na base da SEFAZ e confira o CNPJ no sistema da própria CODIN antes de atribuir o pedido a uma empresa. A mesma cautela vale para nome que mudou.</p>
 <h4 id="um-roteiro-em-cinco-passos_11">Um roteiro em cinco passos</h4>
 <ol>
-<li>Abra <strong>Cruzamentos → Benefícios fiscais</strong> e escolha a aba da SEFAZ ou da CODIN.</li>
-<li>Busque o CNPJ, o nome ou o processo SEI.</li>
+<li>Abra <strong>Explorar → Benefícios fiscais</strong> e escolha a aba da SEFAZ ou da CODIN.</li>
+<li>Busque o CNPJ (com ou sem pontos, barra e hífen), o nome ou o processo SEI.</li>
 <li>Abra a ficha da empresa e leia <strong>Benefícios fiscais e incentivos</strong>, com as datas de carga e a origem da ligação.</li>
 <li>Abra o processo no SEI e a norma; veja quem pediu, o que foi decidido e quais contrapartidas foram prometidas.</li>
 <li>Olhe o grafo e o resto da ficha, sem concluir só pelo incentivo: confira contrato, sócio, doação ou sanção separadamente.</li>
@@ -4966,7 +4977,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 </tr>
 <tr>
 <td>Biblioteca de caminhos</td>
-<td>A página <code>/painel/caminhos</code>, que reúne as nove trilhas e explica como usá-las</td>
+<td>A página <code>/painel/caminhos</code>, que reúne as dez trilhas e explica como usá-las</td>
 </tr>
 <tr>
 <td>Trilha</td>
@@ -5006,7 +5017,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 </tr>
 <tr>
 <td>Uso restrito</td>
-<td>Marca de uma trilha que só pode ser seguida na área interna, como a de servidores e doações</td>
+<td>Marca de uma trilha que só pode ser seguida na área interna, como a de servidores e doações e a de doação a eleito antes do benefício</td>
 </tr>
 </tbody>
 </table></div>
@@ -5014,7 +5025,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <ol>
 <li><strong>Cabeçalho e aviso.</strong> "Caminhos de verificação" informa que benefício fiscal é contexto, não conclusão, e que nada ali altera o score.</li>
 <li><strong>Como usar.</strong> Três orientações: não é conclusão; a data importa; a fonte importa. Há o link <strong>Abrir a base de benefícios fiscais</strong>.</li>
-<li><strong>Biblioteca.</strong> Nove trilhas em lista expansível, uma por pergunta: o título e a pergunta ficam visíveis e o resumo, o que conferir, o que isso não prova, as fontes e o link abrem ao clicar. Cada trilha tem o formulário <strong>Deu retorno?</strong>.</li>
+<li><strong>Biblioteca.</strong> Dez trilhas em lista expansível, uma por pergunta: o título e a pergunta ficam visíveis e o resumo, o que conferir, o que isso não prova, as fontes e o link abrem ao clicar. Cada trilha tem o formulário <strong>Deu retorno?</strong>.</li>
 <li><strong>Lista nas fichas.</strong> Nas fichas da empresa e do contrato e na base de benefícios, as trilhas aplicáveis aparecem em uma lista expansível; sem JavaScript, todas as linhas começam abertas.</li>
 <li><strong>Roteiro copiável.</strong> A lista traz <strong>Copiar roteiro de verificação</strong>, com as trilhas aplicáveis em texto puro.</li>
 <li><strong>Retornos.</strong> Os retornos são lidos na área interna, na página <code>/interno/?p=retornos-caminhos</code>, intitulada <strong>Retornos dos caminhos</strong>.</li>
@@ -5026,6 +5037,8 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <p><em>Fictício.</em> A Empresa Beta tem um benefício e compartilha o endereço cadastral com outra raiz que também tem benefício. O cartão <strong>Outra raiz do grupo com benefício</strong> aparece. O endereço pode ser de uma contabilidade ou de um escritório que abriga várias empresas, sem qualquer controle comum. Próximo passo: abra o vínculo, veja o detalhe na área restrita e confira os sócios e os documentos antes de falar em grupo econômico.</p>
 <h4 id="exemplo-3-nenhum-cartao-nao-e-um-atestado">Exemplo 3: nenhum cartão não é um atestado</h4>
 <p><em>Fictício.</em> A Empresa Gama tem benefício, mas nenhum contrato no Diário ou no SIGA. O cartão de contrato não aparece. Isso não quer dizer que ela nunca contratou: o painel não lê contratos de municípios, da União ou do Estado fora do acervo. Próximo passo: procure outros contratos na fonte e, se houver, compare as datas com a fruição do benefício.</p>
+<h4 id="exemplo-4-doacao-a-eleito-antes-do-beneficio">Exemplo 4: doação a eleito antes do benefício</h4>
+<p><em>Fictício.</em> Um sócio da Empresa Delta, que já era sócio em 2022, doou à campanha de um candidato que se elegeu deputado estadual naquele ano. Em março de 2024, dentro do mandato, a empresa recebeu o benefício. A ficha mostra o cartão <strong>Doação a eleito antes do benefício</strong>, marcado como <strong>uso restrito</strong>, que cita só o ano, o cargo e o tipo da ligação, sem nome nem CPF. O cartão não prova que a doação tenha relação com o benefício: a doação é permitida, o deputado em geral não concede benefício (quem decide é o Executivo, pela CPPDE e pela SEFAZ) e empresas grandes doam a muitos candidatos. Próximo passo: confirme as datas no TSE e no processo, veja o papel do eleito na concessão e abra as outras raízes que o cartão liga ao mesmo doador. Em <strong>Benefícios fiscais e incentivos</strong>, a caixa <strong>Só empresas com doação a eleito antes do benefício</strong> lista todas as empresas com esse cartão.</p>
 <h4 id="um-roteiro-em-seis-passos_1">Um roteiro em seis passos</h4>
 <ol>
 <li>Abra a <strong>base de benefícios fiscais</strong> e busque a empresa, o CNPJ ou o processo.</li>
@@ -5036,8 +5049,8 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <li>Se o cartão ajudou, não se aplica ou já era conhecido, clique em <strong>Deu retorno?</strong>; a equipe lê os retornos na área interna.</li>
 </ol>
 <p>As seções a seguir explicam as trilhas, as regras, a acessibilidade, o retorno e os limites, para quem precisa conferir os números.</p>
-<h3 id="311-a-biblioteca-e-as-nove-trilhas">31.1 A biblioteca e as nove trilhas</h3>
-<p>A biblioteca tem nove trilhas. Seis aparecem também como cartões gerais na base de benefícios; todas podem aparecer contextualizadas na ficha da empresa quando a regra se aplica. A ficha do contrato usa a trilha de contrato.</p>
+<h3 id="311-a-biblioteca-e-as-dez-trilhas">31.1 A biblioteca e as dez trilhas</h3>
+<p>A biblioteca tem dez trilhas. Seis aparecem também como cartões gerais na base de benefícios; todas podem aparecer contextualizadas na ficha da empresa quando a regra se aplica. A ficha do contrato usa a trilha de contrato.</p>
 <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
 <thead>
 <tr>
@@ -5082,6 +5095,10 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <td>Dados restritos: servidores e doações</td>
 <td>Sócios de beneficiárias com servidores e doações eleitorais, na área interna</td>
 </tr>
+<tr>
+<td>Doação a eleito antes do benefício (uso restrito)</td>
+<td>Doações eleitorais da empresa, de sócio que já era sócio ou do eleito sócio, com a data de referência do benefício e o mandato</td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="312-regras-deterministicas">31.2 Regras determinísticas</h3>
@@ -5095,6 +5112,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <li><strong>Licitação:</strong> publicação de licitação ligada à empresa em data dentro do período do benefício.</li>
 <li><strong>Valores:</strong> linha da CPPDE com renúncia, investimento ou empregos em número.</li>
 <li><strong>Fontes:</strong> empresa presente nas duas bases.</li>
+<li><strong>Doação a eleito (uso restrito, fora do score; tipologia T26 do catálogo):</strong> a data de referência R é a mais antiga entre o início de fruição na SEFAZ e o protocolo deferido na CPPDE. O cartão aparece quando a empresa, sócio que já era sócio (<code>era_socio</code> "sim") ou o eleito sócio consta em <code>empresa_doacao</code> como doador a candidato <strong>eleito</strong>, a doação é de data até R (sem data, vale 1º de outubro do ano da eleição; para o eleito sócio a data é ignorada) e R cai dentro do mandato: governador e vice pelo <code>Empresas::mandatoGovernador</code>, deputado estadual e federal de 1º de fevereiro do ano seguinte a 31 de janeiro do quinto ano, senador até 31 de janeiro do nono ano. Dois contextos só acrescentam frase: sócio que entrou entre 1º de outubro da eleição e R, e o mesmo doador (nome, CPF mascarado, ano e candidato) em outra raiz com benefício, listada em até cinco links. O aviso de sobrenome igual ao do eleito não foi implementado.</li>
 </ul>
 <p>A SEFAZ-RJ fornece o período do benefício. A CPPDE não traz vigência; quando só há CPPDE, o cartão diz que a comparação de datas fica limitada. Quando a base não tem data de início, o cartão não inventa intervalo.</p>
 <h3 id="313-a-lista-expansivel-e-o-roteiro">31.3 A lista expansível e o roteiro</h3>
@@ -5140,6 +5158,10 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <td>O SIGA não atualizou o arquivo de contratos naquele dia (a data de extração é a mesma da véspera). O boletim diz isso em vez de "nenhum contrato novo", porque o zero seria falso</td>
 </tr>
 <tr>
+<td>Cancelado ou rejeitado</td>
+<td>O contrato novo já chegou com esse status no SIGA. <strong>Não entra na contagem, no valor nem nas regras</strong>; a tela diz quantos foram, o valor e os códigos</td>
+</tr>
+<tr>
 <td>Recarga</td>
 <td>O contrato já estava na carga anterior e continua. Não aparece no boletim</td>
 </tr>
@@ -5172,7 +5194,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <h4 id="como-a-tela-esta-organizada_7">Como a tela está organizada</h4>
 <ol>
 <li><strong>Abertura e aviso.</strong> O título, o aviso de que os sinais são pistas e o lembrete de que "novo" é primeira aparição com data de contratação recente; contrato antigo vai para a entrada tardia. O primeiro dia só marca a base: nenhum contrato que já existia entra como novo.</li>
-<li><strong>Quatro números.</strong> Contratos novos, valor dos contratos novos, sinais para verificar e reaparições.</li>
+<li><strong>Quatro números.</strong> Contratos novos, valor dos contratos novos, sinais para verificar e reaparições. Contratos que já chegaram cancelados ou rejeitados ficam fora desses números, ditos numa linha logo abaixo.</li>
 <li><strong>Concentração do dia.</strong> Só olha dias com cinco ou mais contratos novos. Mostra o fornecedor que soma <strong>50% ou mais</strong> do valor novo do dia <strong>e pelo menos R$ 1 milhão</strong>, com a parcela, o valor e o total do dia.</li>
 <li><strong>Repetição no mesmo dia.</strong> Mesmo fornecedor (raiz do CNPJ), mesma unidade e mesma data de contratação, com <strong>três ou mais</strong> contratos novos. Com dois ou mais processos distintos é sinal. Com um só processo é apenas listado, como "mesmo processo, provável itens de um único certame".</li>
 <li><strong>Preço acima da mediana do Estado.</strong> Os itens dos contratos novos que atendem exatamente ao critério do alerta existente: cinco ou mais compras no ano, três vezes a mediana ou mais, excesso de R$ 1 milhão ou mais, sem suspeita de unidade e quantidade maior que 1. Cada linha traz descrição, quantidade, valor unitário, mediana, razão e número de compras, e a frase <strong>confira a unidade de fornecimento antes de comparar</strong>.</li>
@@ -5197,9 +5219,10 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 <h3 id="321-como-novo-e-decidido">32.1 Como "novo" é decidido</h3>
 <p>A carga do SIGA apaga e regrava a tabela de contratos todos os dias, então a data de contratação sozinha não diz quando o contrato entrou. O painel guarda, para cada código de contrato, o dia da primeira carga em que ele apareceu, o dia da última e, se houver, o dia em que reapareceu. O <strong>primeiro dia</strong> do boletim só semeia essa base: todos os contratos que já existiam ficam marcados como "já existia" e nunca são listados como novos. Depois disso: código nunca visto é novo; código visto na carga anterior é recarga; código visto antes, mas ausente na carga anterior, é reaparição. Rodar a carga duas vezes no mesmo dia não muda nada.</p>
 <p><strong>Extração parada (sem extração nova).</strong> O arquivo de contratos do SIGA às vezes não é atualizado no dia: a carga baixa o mesmo zip da véspera (mesma data de extração, ou mais velha). Nesse caso a carga regrava os contratos como sempre, mas <strong>não marca nada como visto</strong>: não há novo, reaparição nem mudança de última carga sobre arquivo parado. O boletim do dia grava "o SIGA não publicou extração nova", com a data da última extração, e <strong>nenhuma regra é avaliada</strong>. Isso não quer dizer que não houve contratos: quer dizer que não há fato novo para olhar. Em 18/12/2026 foi o que aconteceu, e o boletim antigo dizia "0 contratos novos", o que era falso.</p>
-<p><strong>Novo e entrada tardia.</strong> Só é "novo" o contrato visto pela primeira vez cuja data de contratação está a até <strong>30 dias</strong> antes do dia do boletim (ou não tem data válida). O resto é <strong>entrada tardia</strong>: contrato antigo que só agora apareceu no arquivo aberto do SIGA (na carga de 18/12/2026, milhares de contratos de 2012 a 2018). Entrada tardia é listada à parte, com o total, o valor, a contagem por ano e os 50 de maior valor, e <strong>não conta para nenhuma regra</strong>: um lote de contratos de anos atrás não é a concentração nem a repetição de um dia.</p>
+<p><strong>Novo e entrada tardia.</strong> Só é "novo" o contrato visto pela primeira vez cuja data de contratação está a até <strong>30 dias</strong> antes do dia do boletim (ou não tem data válida). O resto é <strong>entrada tardia</strong>: contrato antigo que só agora apareceu no arquivo aberto do SIGA. Contrato com CPF ou com número que não passa como CNPJ não é entrada tardia: a carga não o traz para o painel, seja novo ou antigo. Entrada tardia é listada à parte, com o total, o valor, a contagem por ano e os 50 de maior valor, e <strong>não conta para nenhuma regra</strong>: um lote de contratos de anos atrás não é a concentração nem a repetição de um dia.</p>
+<p><strong>Cancelado ou rejeitado.</strong> Dos novos, saem os que já chegaram com status Cancelado ou Rejeitado no SIGA, o mesmo critério do fracionamento e da concentração no resto do painel. O boletim olha o status <strong>do dia da carga</strong>: contrato cancelado depois continua contado no boletim em que entrou.</p>
 <h3 id="322-as-tres-regras-e-a-versao">32.2 As três regras e a versão</h3>
-<p>As regras são fixas e têm versão (<code>boletim-2</code>, desde 18/12/2026, quando entrou a separação da entrada tardia); mudar um limite sobe a versão. As três regras olham só os contratos novos recentes. Os limites são: concentração com <strong>cinco ou mais</strong> contratos novos no dia, parcela de <strong>50%</strong> ou mais e pelo menos <strong>R$ 1 milhão</strong>; repetição com <strong>três ou mais</strong> contratos novos de mesma raiz, unidade e data, sendo sinal só com <strong>dois ou mais processos</strong>; preço pelo critério único do alerta de Alertas de contratação (capítulo 29). Cada sinal sai com o fato, o número e a explicação legítima possível, na mesma linguagem do painel: pista, nunca acusação.</p>
+<p>As regras são fixas e têm versão (<code>boletim-3</code>, desde 21/12/2026, quando os contratos cancelados ou rejeitados saíram da conta; a <code>boletim-2</code>, de 18/12/2026, separou a entrada tardia); mudar um limite sobe a versão. As três regras olham só os contratos novos recentes. Os limites são: concentração com <strong>cinco ou mais</strong> contratos novos no dia, parcela de <strong>50%</strong> ou mais e pelo menos <strong>R$ 1 milhão</strong>; repetição com <strong>três ou mais</strong> contratos novos de mesma raiz, unidade e data, sendo sinal só com <strong>dois ou mais processos</strong>; preço pelo critério único do alerta de Alertas de contratação (capítulo 29). Cada sinal sai com o fato, o número e a explicação legítima possível, na mesma linguagem do painel: pista, nunca acusação.</p>
 <h3 id="323-geracao-e-falha">32.3 Geração e falha</h3>
 <p>Um boletim por dia de carga, gravado por <code>tools/boletim_siga.php</code> no fim da rotina diária. O cálculo termina antes de qualquer gravação: se algo falhar, o script sai com erro e o boletim anterior continua como estava. Dia com carga e sem contratos novos grava um boletim "nenhum contrato novo"; dia com o zip do SIGA parado grava "sem extração nova"; dia sem carga não grava nada. Não há envio por e-mail (decisão de 16/12/2026).</p>
 <h3 id="324-limites-e-o-que-conferir">32.4 Limites e o que conferir</h3>
@@ -5498,7 +5521,7 @@ o painel mostra o encontro entre duas bases públicas, e é isso que ele prova.<
 </ul>
 <h1 id="apendices">Apêndices</h1>
 <h2 id="apendice-a-tabela-resumo-dos-pesos">Apêndice A. Tabela-resumo dos pesos</h2>
-<p>Os três caminhos por tarefa e as quatro perguntas da Visão geral (12/12/2026) usam as telas e os filtros existentes. Os dois mapas de abertura também não pontuam. Nenhum peso ou nível muda.</p>
+<p>Os quatro atalhos por tarefa e as cinco perguntas da Visão geral (18/12/2026) usam as telas e os filtros existentes. Os mapas ficam fora da abertura e também não pontuam. Nenhum peso ou nível muda.</p>
 <p>A exploração de fluxos, incluída em 03/12/2026, tem peso zero no score.</p>
 <p>Conferida contra <code>Empresas::PESOS</code>, <code>PESOS_CONTRATO</code>, <code>fatoresQueContam</code>, <code>GRUPOS_CONTRATO</code> e <code>nivelRisco</code> em 27/11/2026. Todos os pesos e cortes são escolha do projeto. Evidência e validação vêm da tipologia do catálogo (Capítulo 1).</p>
 <p><strong>Cortes:</strong> faixa alta ≥ 50; média ≥ 25; baixa &lt; 25. O nível alto exige ainda convergência (fatores de 2 das 3 perguntas) ou violação objetiva (<code>sancao_vigente</code> na empresa; <code>sancionada_na_assinatura</code> e <code>emergencial_irregular</code> no contrato); sem isso, a faixa alta fica em médio. <code>valor_alto</code> e <code>valor_medio</code> pesam 0 (contexto). Soma limitada a 100. Em cada grupo, só o fator mais grave conta.</p>
