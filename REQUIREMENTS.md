@@ -1074,3 +1074,7 @@ Sem vencedor nem CNPJ: acompanhamento, fora de score, ficha e padrão. Decisão 
 RF-BEN-8 (P1, implementado). As duas fontes têm execução semanal e mantêm a base anterior se a coleta falha ou perde mais de 10% das chaves ativas. A SEFAZ depende de sessão Windows ativa para iniciar o navegador.
 
 A rotina semanal da linha do tempo só substitui o histórico após baixar todos os lotes e tabelas auxiliares da competência. A confirmação local da carga só é gravada depois do retorno bem-sucedido do servidor.
+
+## Conferência da Receita e atualização semanal — 22/12/2026
+
+A atualização semanal deve iniciar com PHP de linha de comando mesmo em ambiente com PATH reduzido. A conferência da linha do tempo compara contagens e competência sem refazer a carga. Estado em 22/12/2026: dezembro em produção, correção semanal em validação.

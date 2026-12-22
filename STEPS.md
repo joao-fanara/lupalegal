@@ -1191,3 +1191,7 @@ Alegação deixa de gerar taxa. O mínimo de 5 grupos continua, e inconclusivo n
   contratos. Score sem mudança. Ver `docs/indicios/siga-valor-pago.md`.
 - **Falta:** mais quatro dias de captura à mão, decidir a rotina e a coleta da sessão do pregão, decidir o aviso do valor pago na ficha e conferir casos com uma pessoa.
   Nenhum grupo foi medido.
+
+## Conferência da Receita e atualização semanal — 22/12/2026
+
+Auditoria somente leitura em 22/12/2026: a carga de 20/12 gravou 138.313 eventos em 23.173 raízes, dos quais 57.640 da edição 2026-12. O cadastro ativo segue em 2026-10. A execução semanal da CODIN de 20/12 falhou antes da coleta: com PATH restrito foi selecionado PHP CGI. Provar a correção pelo ponto de entrada semanal em banco de teste e confirmar a suíte no CI. Sem deploy nesta frente.
