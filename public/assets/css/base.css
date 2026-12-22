@@ -1567,6 +1567,7 @@ a.empresas-alerta:hover { border-color: var(--alerta); color: var(--alerta); }
 .ploa-tabela caption { text-align: left; font-weight: 700; padding: .5rem var(--respiro); }
 .ploa-tabela .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ploa-tabela th[scope="row"] { font-weight: 400; text-align: left; }
+.ploa-etapas { min-width: 0; }
 .ploa-uos summary { cursor: pointer; font-weight: 600; }
 .ploa-uos summary:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .ploa-uos__lista { list-style: none; margin: .6rem 0; padding: 0; display: grid; gap: .45rem; }

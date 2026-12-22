@@ -1,5 +1,22 @@
 # Registro de mudanças
 
+## PLOA 2027: proposta e total aprovado pela Alerj — 22/12/2026
+
+`/ploa` ganhou o comparativo dos totais do Estado; `/transparencia/secti/ploa`, o aviso de situação com link para ele. A
+proposta por órgão e a série 2024–2027 não mudaram.
+
+- **Conferido na fonte:** redação final do PL 8.378/2026 no DO Legislativo nº 229-A, 15/12/2026, p. 3 (arts. 5º e 6º; o texto
+  publicado traz "Art. 6º Art. 5º"); votação em plenário em 17/12, no DO Legislativo de 18/12, p. 18; proposta no Volume I
+  retificado (arts. 4º e 5º). A ficha da Alerj registra o autógrafo enviado ao Executivo em 18/12.
+- **Sanção:** não localizada nas edições do Poder Executivo de 18, 21 e 22/12/2026.
+- **Pendente:** anexos aprovados por órgão. A redação final cita os Anexos I a V, mas o Diário não os trouxe; a ficha do PL e o
+  acervo da CGPOF só têm os Volumes I e II da proposta. As emendas não foram somadas para estimar valor por órgão.
+- **Publicado em 22/12/2026:** seis arquivos, com a produção igual à base antes da troca, backup `ploa-aprovada-20261222.tgz` e
+  hashes conferidos. No ar, `/ploa`, `?ano=2026` e a página da SECTI responderam 200 com o conteúdo esperado; o painel, o banco
+  e o cron não foram alterados. CI verde no commit `2b60e26`.
+- **Quando sair a LOA:** nova etapa `sancionada` em `ploa-2027-etapas.json`, com `orgaos` conferido por código, função 19 e
+  mínimo da FAPERJ, e `versao` maior.
+
 ## Recarga histórica: ensaio no backup real e lotes reversíveis — 22/12/2026
 
 **Provado fora da produção; recarga, conciliação e publicação não executadas.** A trava por GUID, a transação por dia e o
