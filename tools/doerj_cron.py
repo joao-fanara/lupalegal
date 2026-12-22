@@ -450,118 +450,121 @@ def rodar_pipeline(
         cwd=contexto.raiz,
         env=ambiente,
     )
-    backup(contexto)
-    executar(
-        [
-            contexto.python,
-            ferramentas / "doerj_carregar.py",
-            *jsonls,
-            "--pdf",
-            contexto.dados,
-        ],
-        cwd=contexto.raiz,
-        env=ambiente,
-    )
-    # Quem comandava cada pasta, lido da capa de cada edição (só a primeira página, barato). Ficou fora do
-    # cron até 18/11/2026, e "A SECTI desde 2019" parou em 25/09 e chegou a mostrar uma data de saída falsa
-    # para o secretário. Grava por data, substituindo: rodar de novo não duplica.
-    executar(
-        [contexto.python, ferramentas / "doerj_titulares.py", *pdfs, "--gravar"],
-        cwd=contexto.raiz,
-        env=ambiente,
-    )
-    # As relações olham só a janela. Recalcular o acervo inteiro passou dos 120 s
-    # de CPU por processo da HostGator e morria com SIGKILL desde 29/09/2026.
-    for nome, extra in (
-        ("doerj_relacoes.py", ["--desde", contexto.inicio.isoformat()]),
-        ("doerj_prazos.py", []),
-        ("doerj_contratacoes.py", ["--carregar", "--desde", contexto.inicio.isoformat()]),
-        # Portal de Compras do Estado (SIGA): contratos e sanções de hoje, e o CNPJ das empresas novas pelo mesmo
-        # processo. Site de fora: se falhar, a ferramenta mantém os dados anteriores e não derruba o cron.
-        ("doerj_siga.py", ["--carregar", "--trabalho", contexto.trabalho / "siga"]),
-        # Itens dos contratos (RF-PU-6): lê ITENS_CONTRATOS.CSV do mesmo CONTRATOS.zip que a linha acima acabou de baixar.
-        ("doerj_siga_itens.py", ["--carregar", "--zip", contexto.trabalho / "siga" / "CONTRATOS.zip"]),
-        # Licitações e participantes do SIGA (08/12/2026): carga pesada, em fatias; só roda se a última tem 6 dias ou mais.
-        ("doerj_siga_licitacoes.py", ["--carregar", "--trabalho", contexto.trabalho / "siga-licitacoes"]),
-        # Propostas e lances das licitações eletrônicas (09/12/2026): a página de detalhe de cada uma, 600 por dia, 3 s entre páginas,
-        # sem CAPTCHA. Depende da lista de licitações acima. Se o SIGA falhar, ficam os dados anteriores e o cron segue.
-        ("doerj_siga_lances.py", ["--coletar", "--limite", "600"]),
-        # Confirmação de CNPJ (26/11/2026), depois do SIGA, que ela consulta: promove o aproximado confirmado pelo SIGA ou pelo
-        # texto e dá ao nome sem CNPJ o CNPJ escrito no Diário em outra publicação do mesmo nome (raiz única). Sem isto, as
-        # publicações novas voltavam a separar a mesma empresa em duas fichas, como os Correios.
-        ("doerj_confirmar_cnpj.py", ["--aplicar"]),
-        # CGU: sanções federais (CEIS e CNEP) da lista mais recente. Mesma regra: se falhar, ficam as anteriores.
-        ("doerj_cgu.py", ["--carregar", "--trabalho", contexto.trabalho / "cgu"]),
-        # ALERJ: emendas impositivas (portal de transparência novo, 17/12/2026) com o CNPJ do beneficiário e a execução somada.
-        # Site de fora, resposta às vezes lenta: se falhar, ficam as anteriores e o cron segue.
-        ("doerj_alerj_emendas.py", ["--carregar"]),
-        # ALERJ: CADIM (sanções do cadastro de inadimplentes, 18/12/2026), um pedido por tipo de sanção, só pessoa jurídica.
-        # Página de erro com 200 ou queda grande no total recusa a carga e mantém a anterior; não derruba o cron.
-        ("doerj_alerj_cadim.py", ["--carregar"]),
-        # ALERJ: contratos em vigor (18/12/2026), com o CNPJ do contratado; só leitura, fora do score. Total ausente, soma diferente
-        # do total declarado ou queda grande recusa a carga e mantém a anterior; não derruba o cron.
-        ("doerj_alerj_contratos.py", ["--carregar"]),
-        # ALERJ: licitações (editais do SCL, 18/12/2026), um pedido por modalidade (a paginação do site não funciona); só leitura, fora do
-        # score. Erro do SCL com 200, página fora do formato, letra trocada ou queda grande recusa a carga e mantém a anterior; não derruba o cron.
-        ("doerj_alerj_licitacoes.py", ["--carregar"]),
-        # Responsabilização de empresas (Lei 12.846), rótulo de fraude do teste retroativo (09/12/2026): atos do Diário todo dia.
-        # Mantém os dados anteriores se falhar e não derruba o cron.
-        ("doerj_responsabilizacao.py", ["--doerj"]),
-        # TCE-RJ: votos que citam o CNPJ das contratadas (contexto da ficha, fora do score), um pedido por raiz, em lotes.
-        # Site de fora: se falhar, ficam os anteriores; varredura inicial de ~14,7 mil raízes leva ~25 dias a 600/dia.
-        ("doerj_tcerj.py", ["--carregar", "--lote", "600", "--minutos", "25"]),
-        # TCE-RJ: leitura do dispositivo pelo Claude Opus 5.5 (RF-TCE-13, fora do score), no máximo 50 chamadas por execução (~US$ 1,10).
-        # Chave em <trabalho>/anthropic.env, fora do git; sem ela o passo avisa e segue.
-        ("doerj_tcerj_dispositivo.py", ["--ler", "--lote", "80", "--max-chamadas", "50", "--minutos", "20", "--chave-arquivo", contexto.trabalho / "anthropic.env"]),
-        # PNCP: compras do Estado dos 2 ultimos meses (prazo de propostas, R003). Mesma regra: se falhar, ficam as anteriores.
-        ("doerj_pncp.py", ["--carregar"]),
-        # PNCP, contratos: publicacao fora do prazo do art. 94 (indicador do orgao, fora do score). Os 2 ultimos meses por data de publicacao.
-        ("doerj_pncp_contratos.py", ["--carregar"]),
-        ("doerj_acordos.py", ["--carregar", "--desde", contexto.inicio.isoformat()]),
-        # A entidade de cada cargo nomeado ou exonerado (filtro "SECTI" da busca), da janela.
-        ("doerj_entidade_cargo.py", ["--carregar", "--desde", contexto.inicio.isoformat()]),
-    ):
+    # Janela fria (18/12/2026): da primeira carga ao fim do aquecimento os caches da área interna têm chave nova e ainda não existem;
+    # com este marcador (pasta de cache de Interno::emCache = <trabalho>/cache), o visitante recebe a versão anterior em vez de recalcular.
+    # O finally o apaga mesmo se o cron falhar (volta o cálculo na hora); o limite de 3 h do PHP cobre o processo morto.
+    marcador = contexto.trabalho / "cache" / "aquecendo"
+    marcador.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    marcador.touch()
+    try:
+        backup(contexto)
         executar(
-            [contexto.python, ferramentas / nome, *extra],
+            [
+                contexto.python,
+                ferramentas / "doerj_carregar.py",
+                *jsonls,
+                "--pdf",
+                contexto.dados,
+            ],
             cwd=contexto.raiz,
             env=ambiente,
         )
-    # Crédito suplementar: anexos da janela (lidos pela geometria do PDF e ligados ao decreto pelas matérias em
-    # `extraido`), depois o que o texto dos decretos diz e o nome dos programas de trabalho.
-    creditos = [contexto.extraido / "creditos" / (pdf.stem + ".jsonl") for pdf in pdfs]
-    for nome, extra in (
-        ("doerj_creditos.py", [*pdfs, "--saida", contexto.extraido]),
-        # O decreto antes da carga dos anexos: a carga liga o anexo ao decreto pelo valor declarado.
-        ("doerj_credito_decretos.py", ["--carregar", "--desde", str(contexto.inicio.year)]),
-        ("doerj_creditos.py", ["--carregar", *creditos]),
-        ("doerj_credito_nomes.py", ["--carregar"]),
-    ):
+        # Quem comandava cada pasta, lido da capa de cada edição (só a primeira página, barato). Ficou fora do
+        # cron até 18/11/2026, e "A SECTI desde 2019" parou em 25/09 e chegou a mostrar uma data de saída falsa
+        # para o secretário. Grava por data, substituindo: rodar de novo não duplica.
         executar(
-            [contexto.python, ferramentas / nome, *extra],
+            [contexto.python, ferramentas / "doerj_titulares.py", *pdfs, "--gravar"],
             cwd=contexto.raiz,
             env=ambiente,
         )
-    # Pessoal (nomeações e exonerações): um processo por PDF, por causa do limite de 120 s de CPU da HostGator.
-    # A gravação é idempotente; depois, a conferência automática (regras R1 a R4, autorizadas pelo usuário).
-    for pdf in pdfs:
+        # As relações olham só a janela. Recalcular o acervo inteiro passou dos 120 s
+        # de CPU por processo da HostGator e morria com SIGKILL desde 29/09/2026.
+        for nome, extra in (
+            ("doerj_relacoes.py", ["--desde", contexto.inicio.isoformat()]),
+            ("doerj_prazos.py", []),
+            ("doerj_contratacoes.py", ["--carregar", "--desde", contexto.inicio.isoformat()]),
+            # Portal de Compras do Estado (SIGA): contratos e sanções de hoje, e o CNPJ das empresas novas pelo mesmo
+            # processo. Site de fora: se falhar, a ferramenta mantém os dados anteriores e não derruba o cron.
+            ("doerj_siga.py", ["--carregar", "--trabalho", contexto.trabalho / "siga"]),
+            # Itens dos contratos (RF-PU-6): lê ITENS_CONTRATOS.CSV do mesmo CONTRATOS.zip que a linha acima acabou de baixar.
+            ("doerj_siga_itens.py", ["--carregar", "--zip", contexto.trabalho / "siga" / "CONTRATOS.zip"]),
+            # Licitações e participantes do SIGA (08/12/2026): carga pesada, em fatias; só roda se a última tem 6 dias ou mais.
+            ("doerj_siga_licitacoes.py", ["--carregar", "--trabalho", contexto.trabalho / "siga-licitacoes"]),
+            # Confirmação de CNPJ (26/11/2026), depois do SIGA, que ela consulta: promove o aproximado confirmado pelo SIGA ou pelo
+            # texto e dá ao nome sem CNPJ o CNPJ escrito no Diário em outra publicação do mesmo nome (raiz única). Sem isto, as
+            # publicações novas voltavam a separar a mesma empresa em duas fichas, como os Correios.
+            ("doerj_confirmar_cnpj.py", ["--aplicar"]),
+            # CGU: sanções federais (CEIS e CNEP) da lista mais recente. Mesma regra: se falhar, ficam as anteriores.
+            ("doerj_cgu.py", ["--carregar", "--trabalho", contexto.trabalho / "cgu"]),
+            # ALERJ: emendas impositivas (portal de transparência novo, 17/12/2026) com o CNPJ do beneficiário e a execução somada.
+            # Site de fora, resposta às vezes lenta: se falhar, ficam as anteriores e o cron segue.
+            ("doerj_alerj_emendas.py", ["--carregar"]),
+            # ALERJ: CADIM (sanções do cadastro de inadimplentes, 18/12/2026), um pedido por tipo de sanção, só pessoa jurídica.
+            # Página de erro com 200 ou queda grande no total recusa a carga e mantém a anterior; não derruba o cron.
+            ("doerj_alerj_cadim.py", ["--carregar"]),
+            # ALERJ: contratos em vigor (18/12/2026), com o CNPJ do contratado; só leitura, fora do score. Total ausente, soma diferente
+            # do total declarado ou queda grande recusa a carga e mantém a anterior; não derruba o cron.
+            ("doerj_alerj_contratos.py", ["--carregar"]),
+            # ALERJ: licitações (editais do SCL, 18/12/2026), um pedido por modalidade (a paginação do site não funciona); só leitura, fora do
+            # score. Erro do SCL com 200, página fora do formato, letra trocada ou queda grande recusa a carga e mantém a anterior; não derruba o cron.
+            ("doerj_alerj_licitacoes.py", ["--carregar"]),
+            # TCE-RJ: votos que citam o CNPJ das contratadas (contexto da ficha, fora do score), um pedido por raiz, em lotes.
+            # Site de fora: se falhar, ficam os anteriores; varredura inicial de ~14,7 mil raízes leva ~25 dias a 600/dia.
+            ("doerj_tcerj.py", ["--carregar", "--lote", "600", "--minutos", "25"]),
+            # TCE-RJ: leitura do dispositivo pelo Claude Opus 5.5 (RF-TCE-13, fora do score), no máximo 50 chamadas por execução (~US$ 1,10).
+            # Chave em <trabalho>/anthropic.env, fora do git; sem ela o passo avisa e segue.
+            ("doerj_tcerj_dispositivo.py", ["--ler", "--lote", "80", "--max-chamadas", "50", "--minutos", "20", "--chave-arquivo", contexto.trabalho / "anthropic.env"]),
+            # PNCP: compras do Estado dos 2 ultimos meses (prazo de propostas, R003). Mesma regra: se falhar, ficam as anteriores.
+            ("doerj_pncp.py", ["--carregar"]),
+            # PNCP, contratos: publicacao fora do prazo do art. 94 (indicador do orgao, fora do score). Os 2 ultimos meses por data de publicacao.
+            ("doerj_pncp_contratos.py", ["--carregar"]),
+            ("doerj_acordos.py", ["--carregar", "--desde", contexto.inicio.isoformat()]),
+            # A entidade de cada cargo nomeado ou exonerado (filtro "SECTI" da busca), da janela.
+            ("doerj_entidade_cargo.py", ["--carregar", "--desde", contexto.inicio.isoformat()]),
+        ):
+            executar(
+                [contexto.python, ferramentas / nome, *extra],
+                cwd=contexto.raiz,
+                env=ambiente,
+            )
+        # Crédito suplementar: anexos da janela (lidos pela geometria do PDF e ligados ao decreto pelas matérias em
+        # `extraido`), depois o que o texto dos decretos diz e o nome dos programas de trabalho.
+        creditos = [contexto.extraido / "creditos" / (pdf.stem + ".jsonl") for pdf in pdfs]
+        for nome, extra in (
+            ("doerj_creditos.py", [*pdfs, "--saida", contexto.extraido]),
+            # O decreto antes da carga dos anexos: a carga liga o anexo ao decreto pelo valor declarado.
+            ("doerj_credito_decretos.py", ["--carregar", "--desde", str(contexto.inicio.year)]),
+            ("doerj_creditos.py", ["--carregar", *creditos]),
+            ("doerj_credito_nomes.py", ["--carregar"]),
+        ):
+            executar(
+                [contexto.python, ferramentas / nome, *extra],
+                cwd=contexto.raiz,
+                env=ambiente,
+            )
+        # Pessoal (nomeações e exonerações): um processo por PDF, por causa do limite de 120 s de CPU da HostGator.
+        # A gravação é idempotente; depois, a conferência automática (regras R1 a R4, autorizadas pelo usuário).
+        for pdf in pdfs:
+            executar(
+                [contexto.python, ferramentas / "doerj_pessoal.py", pdf,
+                 "-o", contexto.extraido / "pessoal" / (pdf.stem + ".jsonl"), "--gravar"],
+                cwd=contexto.raiz,
+                env=ambiente,
+            )
         executar(
-            [contexto.python, ferramentas / "doerj_pessoal.py", pdf,
-             "-o", contexto.extraido / "pessoal" / (pdf.stem + ".jsonl"), "--gravar"],
+            [contexto.python, ferramentas / "doerj_conferir_auto.py", "--gravar"],
             cwd=contexto.raiz,
             env=ambiente,
         )
-    executar(
-        [contexto.python, ferramentas / "doerj_conferir_auto.py", "--gravar"],
-        cwd=contexto.raiz,
-        env=ambiente,
-    )
-    # Cache da área interna: as buscas de texto do 100 Dias e do Regimento levavam 34 s e 67 s por visita (25/11/2026).
-    # Recalculadas aqui, com a edição nova já carregada, ficam prontas para o primeiro visitante.
-    executar(["php", ferramentas / "aquecer_interno.php"], cwd=contexto.raiz, env=ambiente)
-    # Alertas de contratação e método de leitura de casos (15/12/2026): cada lista pesada num processo PHP próprio (120 s de CPU por processo),
-    # depois o histórico diário; relatório semanal na segunda-feira e mensal no dia 1, do período que acabou de fechar.
-    for lista in ("inexigibilidade", "fora-do-ramo", "preco-unidade", "leitura", "orgaos", "eventos"):
-        executar(["php", ferramentas / "aquecer_alertas.php", lista], cwd=contexto.raiz, env=ambiente)
+        # Cache da área interna: as buscas de texto do 100 Dias e do Regimento levavam 34 s e 67 s por visita (25/11/2026).
+        # Recalculadas aqui, com a edição nova já carregada, ficam prontas para o primeiro visitante.
+        executar(["php", ferramentas / "aquecer_interno.php"], cwd=contexto.raiz, env=ambiente)
+        # Alertas de contratação e método de leitura de casos (15/12/2026): cada lista pesada num processo PHP próprio (120 s de CPU por processo),
+        # depois o histórico diário; relatório semanal na segunda-feira e mensal no dia 1, do período que acabou de fechar.
+        for lista in ("inexigibilidade", "fora-do-ramo", "preco-unidade", "leitura", "orgaos", "eventos"):
+            executar(["php", ferramentas / "aquecer_alertas.php", lista], cwd=contexto.raiz, env=ambiente)
+    finally:
+        marcador.unlink(missing_ok=True)
     for extra in passos_da_leitura(contexto.fim):
         if extra[0] == "--semanal":
             # Candidatos a evento do bloco semanal (RF-EVT-5): duas leituras do siga_contrato, num processo próprio, em cache para o semanal.

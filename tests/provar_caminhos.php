@@ -43,7 +43,7 @@ function lanca(string $nome, callable $fn): void
 }
 function textoProibido(string $texto): bool
 {
-    return (bool) preg_match('/(suspeit|fraude|corrup|il[ií]cit|crime|culpad|irregular)/iu', $texto);
+    return (bool) preg_match('/(suspeit|fraude|corrup|il[ií]cit|crime|culpad|irregular|superfatur|direcionament|desvio|propina|conluio|esquema)/iu', $texto);
 }
 
 $adm = new PDO(sprintf('mysql:host=%s;port=%d', $cfg['host'], $cfg['porta']), $cfg['usuario'], $cfg['senha'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
@@ -111,10 +111,90 @@ try {
     checa('contrato: CPPDE sem vigência é dito sem inventar data', count($cc4) === 1 && str_contains((string) $cc4[0]['porque'], 'não informa a vigência'), true);
     checa('contrato: empresa sem benefício não gera cartão', CaminhosBeneficios::doContrato($contrato, ['sefaz' => [], 'cppde' => []]), []);
 
+    // T26: doação a eleito antes do benefício (fora do score). Nomes, CPF e raízes fictícios.
+    $bf->execute(['bf-10', '30000010000100', '30000010', 'EMPRESA A', 'empresaa', 'SEI-10/2025', 'Lei nº 1/2025', 'Isenção', '2025-01-01', null, 'ENQUADRADO', '2026-12-15 10:00:00', '2026-12-15 10:00:00']);
+    $bf->execute(['bf-11', '30000011000100', '30000011', 'EMPRESA B', 'empresab', 'SEI-11/2025', 'Lei nº 1/2025', 'Isenção', '2024-03-11', null, 'ENQUADRADO', '2026-12-15 10:00:00', '2026-12-15 10:00:00']);
+    $cp->execute(['cp-10', 'Teste', 4, 'SEI-10/2025', 'EMPRESA A', 'empresaa', '30000010', 'Lei nº 1/2025', 'Deferido', 'RIO DE JANEIRO', null, null, null, '2026-12-15 10:00:00', '2026-12-15 10:00:00']);
+    $pdo->exec("UPDATE beneficio_cppde SET data_protocolo = '2024-03-11' WHERE chave = 'cp-10'");
+    $dc = $pdo->prepare("INSERT INTO empresa_doacao (raiz,ano,tipo,origem,doador_nome,cpf_mascarado,era_socio,candidato_nome,candidato_cargo,eleito,data) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
+    $dc->execute(['30000010', 2022, 'socio', 'direta', 'DOADOR FICTICIO', '***000001**', 'sim', 'CANDIDATO FICTICIO', 'DEPUTADO ESTADUAL', 1, '2022-08-20']);
+    $dc->execute(['30000011', 2022, 'socio', 'direta', 'DOADOR FICTICIO', '***000001**', 'sim', 'CANDIDATO FICTICIO', 'DEPUTADO ESTADUAL', 1, '2022-08-21']);
+    $dc->execute(['30000012', 2022, 'socio', 'direta', 'DOADOR FICTICIO', '***000001**', 'depois', 'CANDIDATO FICTICIO', 'DEPUTADO ESTADUAL', 1, '2022-08-21']);
+    $pdo->exec("INSERT INTO empresa_socio (raiz,nome,nome_normalizado,cpf_mascarado,qualificacao,entrada,edicao) VALUES ('30000010','SOCIO FICTICIO','socio ficticio','***000002**','Sócio','2022-11-01','2026-10')");
+    $mand = static fn(string $c, int $a) => Empresas::mandatoEleito($c, $a);
+    checa('mandatoEleito: governador e vice seguem mandatoGovernador (2022 até 05/01/2027)', [$mand('Governador', 2022), $mand('VICE-GOVERNADOR', 2018)],
+        [['2023-01-01', '2027-01-05'], ['2019-01-01', '2022-12-31']]);
+    checa('mandatoEleito: deputado estadual e federal, com acento e caixa', [$mand('deputado estadual', 2022), $mand('DEPUTADO FEDERAL', 2018)],
+        [['2023-02-01', '2027-01-31'], ['2019-02-01', '2023-01-31']]);
+    checa('mandatoEleito: senador tem 8 anos; outro cargo é null', [$mand('SENADOR', 2018), $mand('VEREADOR', 2020), $mand('SUPLENTE', 2022)],
+        [['2019-02-01', '2027-01-31'], null, null]);
+    $R = '2024-03-11';
+    $dd = static fn(array $o = []): array => array_merge(['ano' => 2022, 'tipo' => 'socio', 'era_socio' => 'sim', 'candidato_cargo' => 'DEPUTADO ESTADUAL', 'eleito' => 1, 'data' => '2022-08-20'], $o);
+    $dispara = static fn(array $linhas, ?string $r = null, array $ent = []): bool => CaminhosBeneficios::avaliarDoacao($linhas, $r ?? $R, $ent) !== null;
+    checa('T26: dispara por doação da própria empresa (pj)', $dispara([$dd(['tipo' => 'pj', 'era_socio' => 'incerto'])]), true);
+    checa('T26: dispara por sócio que já era sócio (era_socio sim)', $dispara([$dd()]), true);
+    checa('T26: não dispara com era_socio depois nem incerto', [$dispara([$dd(['era_socio' => 'depois'])]), $dispara([$dd(['era_socio' => 'incerto'])])], [false, false]);
+    checa('T26: não dispara se a doação é depois de R', $dispara([$dd(['data' => '2024-03-12'])]), false);
+    checa('T26: dispara se a doação é no próprio dia de R', $dispara([$dd(['data' => $R])]), true);
+    checa('T26: não dispara se R está fora do mandato (antes e depois)', [$dispara([$dd()], '2023-01-31'), $dispara([$dd()], '2027-02-01')], [false, false]);
+    checa('T26: não dispara para candidato não eleito', $dispara([$dd(['eleito' => 0])]), false);
+    checa('T26: cargo não tratado não dispara', $dispara([$dd(['candidato_cargo' => 'VEREADOR'])]), false);
+    checa('T26: candidato eleito sócio dispara ignorando a data', $dispara([$dd(['tipo' => 'candidato', 'era_socio' => 'incerto', 'data' => '2031-01-01'])]), true);
+    checa('T26: candidato eleito sócio exige R dentro do mandato', $dispara([$dd(['tipo' => 'candidato', 'era_socio' => 'incerto'])], '2028-01-01'), false);
+    checa('T26: data de doação nula vale 1º/out do ano da eleição (dispara)', $dispara([$dd(['data' => null])]), true);
+    checa('T26: governador eleito em 2022 vale até 05/01/2027', [$dispara([$dd(['candidato_cargo' => 'GOVERNADOR'])], '2027-01-05'),
+        $dispara([$dd(['candidato_cargo' => 'GOVERNADOR'])], '2027-01-06')], [true, false]);
+    checa('T26: senador eleito em 2018 vale 8 anos; deputado, não', [$dispara([$dd(['ano' => 2018, 'candidato_cargo' => 'SENADOR'])], '2027-01-30'),
+        $dispara([$dd(['ano' => 2018])], '2027-01-30')], [true, false]);
+    checa('T26: sem R não há cartão', CaminhosBeneficios::avaliarDoacao([$dd()], null, []), null);
+    checa('T26: referência é a mais antiga entre SEFAZ e CPPDE deferida (indeferida não conta)', [
+        CaminhosBeneficios::referenciaBeneficio([['inicio' => '2025-01-01']], [['resultado' => ' deferido ', 'data_protocolo' => '2024-03-11']]),
+        CaminhosBeneficios::referenciaBeneficio([], [['resultado' => 'Indeferido', 'data_protocolo' => '2024-03-11']]),
+        CaminhosBeneficios::referenciaBeneficio([['inicio' => null]], [])],
+        [['2024-03-11', 'protocolo deferido na CPPDE'], null, null]);
+    checa('T26 C1: sócio que entrou entre 1º/out da eleição e R', [
+        CaminhosBeneficios::avaliarDoacao([$dd()], $R, ['2022-11-01'])['c1'], CaminhosBeneficios::avaliarDoacao([$dd()], $R, ['2022-09-30'])['c1'],
+        CaminhosBeneficios::avaliarDoacao([$dd()], $R, ['2024-03-12'])['c1'], CaminhosBeneficios::avaliarDoacao([$dd()], $R, [])['c1']], [true, false, false, false]);
+    checa('T26 C1: sozinho não dispara', CaminhosBeneficios::avaliarDoacao([$dd(['era_socio' => 'depois'])], $R, ['2022-11-01']), null);
+    $av = CaminhosBeneficios::avaliarDoacao([$dd()], $R, []);
+    $porque = CaminhosBeneficios::porqueDoacao($av, 'protocolo deferido na CPPDE');
+    checa('T26 texto: frase do exemplo, só ano, tipo e cargo', $porque,
+        'Em 2022, sócio que já era sócio doou a candidato eleito a deputado estadual; o benefício começou em 11/03/2024 (protocolo deferido na CPPDE), dentro do mandato.');
+    $av2 = CaminhosBeneficios::avaliarDoacao([$dd(), $dd(['data' => '2022-08-25']), $dd(['tipo' => 'pj']), $dd(['tipo' => 'candidato'])], $R, ['2022-11-01']);
+    $p2 = CaminhosBeneficios::porqueDoacao($av2, 'início de fruição na SEFAZ', 2);
+    checa('T26 texto: agrupa por ano, cargo e tipo com a quantidade, e traz C1 e o mesmo doador', count($av2['grupos']) === 3
+        && str_contains($p2, 'sócio que já era sócio doou a candidato eleito a deputado estadual (2 registros)') && str_contains($p2, 'a própria empresa doou')
+        && str_contains($p2, 'consta como sócio da empresa') && str_contains($p2, 'Um sócio entrou entre a eleição e o benefício.')
+        && str_contains($p2, 'O mesmo doador aparece em 2 outras raízes com benefício.'), true);
+
+    $b10 = ['sefaz' => [['inicio' => '2025-01-01', 'fim' => null]], 'cppde' => [['resultado' => 'Deferido', 'data_protocolo' => '2024-03-11', 'processo' => 'SEI-10/2025', 'norma' => 'Lei nº 1/2025']]];
+    $c10 = CaminhosBeneficios::daEmpresa('30000010', $b10, []);
+    $doa = $c10[0] ?? [];
+    $txt10 = json_encode($c10, JSON_UNESCAPED_UNICODE);
+    checa('T26 ficha: o cartão BEN-DOA-01 vem antes de BEN-FON-01, marcado como restrito', [array_column($c10, 'id'), $doa['restrito'] ?? null],
+        [['BEN-DOA-01', 'BEN-FON-01'], true]);
+    checa('T26 ficha: texto traz C1 e o mesmo doador; links levam a doações, benefícios, sócios e à outra raiz', str_contains((string) ($doa['porque'] ?? ''), 'Um sócio entrou entre a eleição e o benefício.')
+        && str_contains((string) $doa['porque'], 'O mesmo doador aparece em 1 outra raiz com benefício.')
+        && array_column($doa['links'], 1) === ['#c-doacoes', '#c-ben', '#c-soc', '/painel/empresa/30000011', '/painel/caminhos#BEN-DOA-01']
+        && in_array('Raiz 30000011', array_column($doa['links'], 0), true), true);
+    checa('T26 ficha: sem nome de doador, de candidato, de sócio nem CPF; sem palavra de acusação',
+        !str_contains((string) $txt10, 'FICTICIO') && !str_contains((string) $txt10, '***') && !textoProibido((string) $txt10), true);
+    $rot = CaminhosBeneficios::textoRoteiro($c10, 'Empresa 30000010');
+    checa('T26 roteiro: sem nome, sem CPF, sem palavra de acusação', !str_contains($rot, 'FICTICIO') && !str_contains($rot, '***')
+        && !textoProibido($rot) && str_contains($rot, 'Doação a eleito antes do benefício'), true);
+    $c12 = CaminhosBeneficios::daEmpresa('30000012', ['sefaz' => [['inicio' => '2025-01-01']], 'cppde' => []], []);
+    checa('T26 ficha: doação de quem entrou depois não gera cartão', in_array('BEN-DOA-01', array_column($c12, 'id'), true), false);
+    checa('T26 filtro: raízes que disparam (10 e 11); a 12 (entrou depois) fica fora', CaminhosBeneficios::raizesComDoacao(), ['30000010', '30000011']);
+    $t = CaminhosBeneficios::trilha('BEN-DOA-01');
+    checa('T26 trilha: BEN-DOA-01 existe, é restrita e fora da faixa geral da base', [$t['publico'] ?? null, in_array('BEN-DOA-01', array_column(CaminhosBeneficios::paraBase(), 'id'), true)], [false, false]);
+    $pdo->exec('DROP TABLE empresa_doacao');
+    checa('T26: tabela empresa_doacao ausente (42S02) não gera cartão nem recorte', [in_array('BEN-DOA-01', array_column(CaminhosBeneficios::daEmpresa('30000010', $b10, []), 'id'), true),
+        CaminhosBeneficios::raizesComDoacao()], [false, []]);
+
     $trilhas = CaminhosBeneficios::trilhas();
-    checa('biblioteca: nove trilhas cadastradas', count($trilhas), 9);
+    checa('biblioteca: dez trilhas cadastradas', count($trilhas), 10);
     checa('biblioteca: todas têm pergunta, passos, limite e fonte', count(array_filter($trilhas, static fn(array $t): bool => !empty($t['pergunta'])
-        && !empty($t['passos']) && !empty($t['limites']) && !empty($t['fontes']))), 9);
+        && !empty($t['passos']) && !empty($t['limites']) && !empty($t['fontes']))), 10);
     $txtBase = CaminhosBeneficios::textoRoteiro($cartoes, 'Empresa 30000001');
     checa('roteiro: leva os títulos, o limite e os links, sem nome de pessoa nem CPF', str_contains($txtBase, 'Caminhos de verificação')
         && str_contains($txtBase, $cartoes[0]['titulo']) && str_contains($txtBase, 'O que isso não prova')

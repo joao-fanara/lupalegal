@@ -13,7 +13,7 @@ flowchart TD
     PER -- não --> P2["Atual e anterior: ano civil inteiro"]
     P1 & P2 --> B["Contratos do SIGA nos dois períodos com [FLX-02]:<br/>status Ativo ou Encerrado, valor maior que zero, unidade preenchida"]
     B --> T["Total por unidade e período: TODOS os fornecedores"]
-    B --> F{"Natureza 2046, 2054 ou 2062 (S.A. aberta,<br/>S.A. fechada, Ltda.) e CNPJ de 14 dígitos? [FLX-03]"}
+    B --> F{"Natureza 2046, 2054 ou 2062 (S.A. aberta,<br/>S.A. fechada, Ltda.) e CNPJ de 14 posições? [FLX-03]"}
     F -- não --> X["não vira par (mas entra no total da unidade)"]
     F -- sim --> PAR["Par unidade + CNPJ: valor e nº de contratos por período"]
     PAR --> PC["Participação = valor do par / total da unidade no período [FLX-04]"]

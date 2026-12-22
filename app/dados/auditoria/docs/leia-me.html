@@ -1,6 +1,6 @@
 <!-- Arquivo GERADO por tools/auditoria_painel.py a partir de docs/fluxos. Não edite à mão: altere o markdown e rode python tools/auditoria_painel.py. -->
 <p>Tradução da lógica do painel em fluxogramas, para que pessoas e outros sistemas possam auditar <strong>como o painel decide</strong>: quem entra, que regra marca cada fator, quanto ele pesa e o que tira um caso da fila.</p>
-<p>Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (<code>EMP-23</code>, <code>CON-15</code>...) que aponta o arquivo, a função, o trecho literal e a linha no <a href="/painel/auditoria/regras.json">catálogo <code>regras.json</code></a> (338 regras).</p>
+<p>Tudo aqui sai do código-fonte, não do site no ar. Cada regra tem um código (<code>EMP-23</code>, <code>CON-15</code>...) que aponta o arquivo, a função, o trecho literal e a linha no <a href="/painel/auditoria/regras.json">catálogo <code>regras.json</code></a> (341 regras).</p>
 <h2 id="mapa-dos-documentos">Mapa dos documentos</h2>
 <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table class="tabela">
 <thead>
@@ -124,7 +124,7 @@
 <td><a href="/painel/auditoria?doc=19-beneficios">19-beneficios</a></td>
 <td>Benefícios fiscais de ICMS (SEFAZ-RJ/BEFIS) e incentivos da CODIN/CPPDE: carga, ligação, ficha, grafo, lista de CNPJs da Receita e caminhos de verificação</td>
 <td><code>/painel/beneficios</code>, <code>/painel/caminhos</code></td>
-<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#BEN-01">BEN-01</a>..10</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#BEN-01">BEN-01</a>..12</td>
 </tr>
 <tr>
 <td><a href="/painel/auditoria?doc=20-inexigibilidade-serie">20-inexigibilidade-serie</a></td>
@@ -142,7 +142,7 @@
 <td><a href="/painel/auditoria?doc=22-boletim-siga">22-boletim-siga</a></td>
 <td>Boletim diário dos contratos SIGA novos: novo, recarga e reaparição; concentração do dia, repetição no mesmo dia e preço acima da mediana; gravação só depois de calcular</td>
 <td><code>/painel/boletim</code></td>
-<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#BOL-01">BOL-01</a>..06</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#BOL-01">BOL-01</a>..09</td>
 </tr>
 <tr>
 <td><a href="/painel/auditoria?doc=23-emendas">23-emendas</a></td>
@@ -152,9 +152,9 @@
 </tr>
 <tr>
 <td><a href="/painel/auditoria?doc=24-cadim">24-cadim</a></td>
-<td>CADIM da ALERJ: sanções de empresas (só pessoa jurídica), alcance pelo tipo e contrato durante a sanção; leitura pura</td>
+<td>CADIM da ALERJ: sanções de empresas (só pessoa jurídica), alcance pelo tipo, contrato durante a sanção e fatores de sanção no score</td>
 <td><code>/painel/sancionados</code>, ficha</td>
-<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CAD-01">CAD-01</a>..09</td>
+<td><a class="regra-id" href="/painel/auditoria?doc=catalogo#CAD-01">CAD-01</a>..15</td>
 </tr>
 <tr>
 <td><a href="/painel/auditoria?doc=25-contratos-alerj">25-contratos-alerj</a></td>

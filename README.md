@@ -1,12 +1,15 @@
 # LupaLegal.rio
 
-Painel de triagem de indícios em contratos, licitações e empresas fornecedoras
-do Estado do Rio de Janeiro, a partir do Diário Oficial e de bases públicas.
-No ar em [lupalegal.rio](https://lupalegal.rio), de acesso restrito a servidores
-públicos, por link pessoal.
+Painel de pesquisa, cruzamento e verificação documental da vida pública das
+contratações do Estado do Rio de Janeiro. Reúne Diário Oficial, contratos,
+aditivos, prazos, sanções e bases públicas para servidores que precisam
+entender, conferir e decidir. No ar em [lupalegal.rio](https://lupalegal.rio),
+de acesso restrito, por link pessoal.
 
-O painel mostra **indícios para verificação, não prova de irregularidade**. Cada
-indício vem com a fonte, a data e o fundamento.
+O LupaLegal organiza a informação; o servidor constrói a verificação. Cada
+indício vem com a fonte, a data e o fundamento, e **não prova irregularidade**.
+A narrativa e a arquitetura da transição por módulos estão em
+[Transição do LupaLegal](docs/transicao-lupalegal.md).
 
 Este repositório tem também o **Portal de Normas do DOERJ**
 ([doerj.rio](https://doerj.rio)), a camada que baixa, lê e organiza o Diário
@@ -165,6 +168,18 @@ php tests/provar_contratacoes_http.php
 ```
 
 Estas provas e o lint PHP estão no CI, junto da suíte abaixo. A carga prova transação/idempotência; a integração cobre agrupamento, filtros, paginação e segurança das rotas. Nenhuma dependência nova foi adicionada.
+
+### Prévia local da transição
+
+Com o MySQL de teste na porta 3307, recrie a fixture fictícia e a cópia usada pela prévia:
+
+```bash
+DOERJ_PORT=3307 php tests/provar_contratacoes.php
+DOERJ_PORT=3307 php tests/provar_painel_http.php
+npm run dev -- --host 127.0.0.1 --port 7100
+```
+
+O script usa `working files/php/php.exe` quando esse PHP portátil existe, ou `php` do PATH. A raiz abre a Visão geral autenticada com um acesso fictício do banco de teste; o token fica apenas na memória do processo. `/entrada` mostra a página pública. Nenhum dado, configuração ou token de produção é usado. O servidor fica ativo só durante a execução do comando e deve ser encerrado com Ctrl+C.
 
 O painel tem ainda `/painel/prazos` (acesso por link, como as outras telas), **publicada em 03/12/2026**: vencidos nos últimos 90 dias, futuros em 30/60/90, sem vigência lida, serviços continuados, obras e inconsistências de data, em **todas as pastas do Estado** ou numa pasta escolhida; a pública `/prazos` cobre o governo inteiro e `/transparencia/secti/prazos` a SECTI. Há um gráfico mensal de barras empilhadas por urgência. A fonte é o Diário já derivado e o PNCP; a página não calcula saldo de obra e não promete atualização de dois minutos. Prova: `DOERJ_PORT=3307 php tests/provar_prazos.php` (a fixture cria `doerj_prazos_teste`).
 

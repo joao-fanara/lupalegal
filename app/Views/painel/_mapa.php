@@ -39,6 +39,26 @@ if (!function_exists('pn_mapa_url')) {
         return '<circle class="glifo glifo--baixo" cx="' . $f($x) . '" cy="' . $f($y) . '" r="' . $f($g * .6) . '"/>';
     }
 
+    /**
+     * Nome dos 8 municípios de maior contagem da camada, ao lado do círculo (à esquerda se não couber à direita), em texto do próprio SVG.
+     * Caixa estimada: 0,55 da fonte por letra; o nome que bate em outro já posto é pulado (a tabela traz todos). aria-hidden: o link já diz o nome.
+     */
+    function pn_mapa_nomes(array $v, float $largura): string
+    {
+        $fs = 20.0; $malha = Mapa::malha()['municipios']; $caixas = []; $h = '';
+        foreach (array_slice($v['pontos'], 0, 8) as $p) {
+            $r = $v['camada'] === 'longe' ? 7 : (int) $p['r'];
+            $w = mb_strlen($p['nome']) * $fs * .55;
+            $dir = $p['x'] + $r + 4 + $w <= $largura;
+            $x0 = $dir ? $p['x'] + $r + 4 : $p['x'] - $r - 4 - $w;
+            $b = [$x0, $p['y'] - $fs * .8, $x0 + $w, $p['y'] + $fs * .3];
+            foreach ($caixas as $o) { if ($b[0] < $o[2] && $b[2] > $o[0] && $b[1] < $o[3] && $b[3] > $o[1]) { continue 2; } }
+            $caixas[] = $b;
+            $h .= '<text class="mapa-rot" x="' . round($dir ? $x0 : $x0 + $w, 1) . '" y="' . round($p['y'] + $fs * .3, 1) . '" text-anchor="' . ($dir ? 'start' : 'end') . '" aria-hidden="true">' . e($p['nome']) . '</text>';
+        }
+        return $h;
+    }
+
     /** O mapa do RJ: contorno fino de todos os municípios, apagados os sem dado; os com dado são links com círculo (ou ponta de linha). */
     function pn_mapa_svg(array $v, string $id = 'mapa', bool $compacto = false): string
     {
@@ -79,6 +99,7 @@ if (!function_exists('pn_mapa_url')) {
         if ($selecionado !== null && !isset($comDado[$selecionado])) {   // escolhido sem dado nesta camada: só o contorno em destaque
             $h .= '<path class="mun mun--sel" d="' . e($malha['municipios'][$selecionado]['d']) . '"/>';
         }
+        if (!$compacto) { $h .= pn_mapa_nomes($v, (float) $malha['largura']); }
         return $h . '</svg>';
     }
 
@@ -94,10 +115,12 @@ if (!function_exists('pn_mapa_url')) {
             $h .= '<p class="apoio">Tamanho do círculo (escala aproximada), pela quantidade de ' . e($v['meta']['unidade']) . ' no município:</p><ul class="legenda">';
             foreach ($v['faixas'] as [$de, $ate, $r]) {
                 $h .= '<li><svg class="legenda__bolinha" width="' . (int) round($r + 2) . '" height="' . (int) round($r + 2) . '" viewBox="' . (-$r - 2) . ' ' . (-$r - 2) . ' ' . (2 * $r + 4) . ' ' . (2 * $r + 4) . '" aria-hidden="true" focusable="false"><circle class="ponto ponto--legenda" cx="0" cy="0" r="' . $r . '"/></svg> '
-                    . ($de === $ate ? $de : $de . ' a ' . $ate) . '</li>';
+                    . ($de === $ate ? pn_mapa_n($de, $v['meta']['unidade']) : $de . ' a ' . $ate . ' ' . $v['meta']['unidade']) . '</li>';
             }
             $h .= '</ul>';
         }
+        $nenhum = ($v['meta']['unidade'] === 'contratos' ? 'nenhum contrato' : 'nenhuma empresa');
+        $h .= '<ul class="legenda"><li><svg class="legenda__bolinha" width="22" height="14" viewBox="0 0 22 14" aria-hidden="true" focusable="false"><rect class="mun" x="1" y="1" width="20" height="12" rx="3"/></svg> contorno claro: ' . $nenhum . ' com indício neste município</li></ul>';
         return $h . '</div>';
     }
 
@@ -134,7 +157,7 @@ if (!function_exists('pn_mapa_url')) {
             $h .= '<details class="mais"><summary>Ver os outros ' . count($resto) . ' municípios</summary>'
                 . $tabela($resto, '<caption class="oculto-visualmente">Continuação: os outros municípios desta camada</caption>') . '</details>';
         }
-        return $h;
+        return $h . '<p class="apoio">Região imediata: agrupamento de municípios vizinhos do IBGE.</p>';
     }
 
     /** As empresas ou os contratos do município escolhido, cada um com o link para o cartão. */
@@ -156,7 +179,7 @@ if (!function_exists('pn_mapa_url')) {
                 $h .= '<li class="fila__item"><div class="fila__corpo"><a class="fila__nome" href="/painel/contrato?' . e(http_build_query(['chave' => $i['chave']])) . '">' . e($i['rotulo']) . ' · ' . e($i['empresa']) . '</a>'
                     . '<span class="apoio">' . e($extra) . '</span></div><div class="fila__nota"><strong>' . (int) $i['pontos'] . '</strong> ' . pn_nivel($i['nivel']) . '</div></li>';
             } else {
-                $h .= '<li class="fila__item"><div class="fila__corpo"><a class="fila__nome" href="/painel/empresa/' . e($i['raiz']) . '">' . e($i['nome']) . '</a></div>'
+                $h .= '<li class="fila__item"><div class="fila__corpo"><a class="fila__nome' . Texto::classeCaixa((string) $i['nome']) . '" href="/painel/empresa/' . e($i['raiz']) . '">' . e($i['nome']) . '</a></div>'
                     . '<div class="fila__nota"><strong>' . (int) $i['pontos'] . '</strong> ' . pn_nivel($i['nivel']) . '</div></li>';
             }
         }
@@ -172,7 +195,7 @@ if (!function_exists('pn_mapa_url')) {
             $escolhida = $v['selecionado']['uf'] ?? null;
             foreach ($v['fora'] as $f) {
                 [$rotulo, $n] = $f;
-                $miolo = e($rotulo) . ' <strong>' . (int) $n . '</strong>';
+                $miolo = e($rotulo) . ': <strong>' . (int) $n . '</strong> ' . ($n === 1 ? rtrim($v['meta']['unidade'], 's') : e($v['meta']['unidade']));
                 $h .= isset($f[2]) ? '<a class="chip" href="' . e(pn_mapa_url($v['camada'], null, $f[2])) . '#municipio"' . ($f[2] === $escolhida ? ' aria-current="true"' : '') . '>' . $miolo . '</a>'
                     : '<span class="chip">' . $miolo . '</span>';
             }

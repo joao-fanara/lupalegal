@@ -15,6 +15,9 @@ Cada <code>[BEN-nn]</code> está no <a href="/painel/auditoria/regras.json">cat�
     F --&gt; P
     P --&gt; L[&quot;Cada empresa com raiz liga para a ficha;&lt;br/&gt;linha da CODIN sem ligação fica na lista sem link&quot;]</code></pre></details></figure>
 <p>A página não expõe dado pessoal: as duas fontes são de pessoa jurídica. A data da última carga aparece na ficha e a base não entra no cálculo do score.</p>
+<p>Na busca, a pontuação do CNPJ não impede o encontro: <code>BeneficiosFiscais::condicoes()</code> reduz a letras e números apenas
+o valor comparado com a coluna <code>cnpj</code>, nas duas abas; os demais campos mantêm o termo original. Corrigido em 18/12/2026,
+sem mudança de score.</p>
 <h2 id="192-carga-e-ligacao">19.2 Carga e ligação</h2>
 <figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/19-beneficios-2.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/19-beneficios-2.svg" alt="Fluxograma 2 de 19 · Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)" loading="lazy"></a><figcaption>Fluxograma 2. <a href="/painel/auditoria/desenho/19-beneficios-2.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
     A[&quot;tools/sefaz_beneficios.py&quot;] --&gt; A1[&quot;Consulta pública da SEFAZ-RJ (BEFIS)&lt;br/&gt;ou JSON baixado pela tela&quot;]
@@ -34,12 +37,7 @@ Cada <code>[BEN-nn]</code> está no <a href="/painel/auditoria/regras.json">cat�
     B7 -- não --&gt; B9[&quot;Fica com raiz nula;&lt;br/&gt;continua na base, não entra em ficha&quot;]
     B4 &amp; B6 &amp; B8 &amp; B9 --&gt; B10[&quot;Upsert por hash da linha;&lt;br/&gt;o que sumiu da planilha vira presente = 0&quot;]</code></pre></details></figure>
 <p>As duas cargas são idempotentes e preservam histórico. Rodar a mesma consulta ou a mesma planilha de novo não duplica linhas. A coluna <code>cnpj_origem</code> diz qual caminho foi usado; o valor original dos campos que não são número fica em <code>*_texto</code>.</p>
-<p>A lista de CNPJs que alimenta a carga local da Receita (<code>tools/doerj_vinculos.py --exportar</code>) passou a somar as raízes
-com benefício presente na SEFAZ-RJ e as linhas ligadas da CPPDE às contratadas e aos participantes de licitação do SIGA
-[<a class="regra-id" href="/painel/auditoria?doc=catalogo#BEN-06">BEN-06</a>]. É por essa lista que a próxima carga local de <code>receita_socios.py</code> e <code>receita_vinculos.py</code> traz o cadastro e os
-sócios das empresas que só aparecem nas bases de benefícios. O exportador continua funcionando em instalação sem a
-migração 064; a consulta só inclui as tabelas quando elas existem. A inclusão não altera o score nem os vínculos já
-calculados para as contratadas.</p>
+<p>A lista de CNPJs que alimenta a carga local da Receita (<code>tools/doerj_vinculos.py --exportar</code>) soma contratadas do Diário e do SIGA, participantes de licitação, raízes com benefício presente na SEFAZ-RJ ou ligadas à CPPDE, beneficiários de emendas e contratados da ALERJ [<a class="regra-id" href="/painel/auditoria?doc=catalogo#BEN-06">BEN-06</a>]. Aceita CNPJ alfanumérico, com 12 caracteres e dois dígitos finais, sem repetição. É por essa lista que a próxima carga local de <code>receita_socios.py</code> e <code>receita_vinculos.py</code> traz o cadastro e os sócios das empresas que só aparecem nessas fontes. Cada fonte opcional entra somente se sua tabela existir, e a lista antiga continua válida. A inclusão não altera o score nem os vínculos já calculados para as contratadas.</p>
 <h2 id="193-na-ficha-e-no-grafo">19.3 Na ficha e no grafo</h2>
 <figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/19-beneficios-3.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/19-beneficios-3.svg" alt="Fluxograma 3 de 19 · Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)" loading="lazy"></a><figcaption>Fluxograma 3. <a href="/painel/auditoria/desenho/19-beneficios-3.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
     F([&quot;Ficha da raiz&quot;]) --&gt; D[&quot;Lê benefício_fiscal e beneficio_cppde&lt;br/&gt;com presente = 1 [BEN-02]&quot;]
@@ -60,11 +58,15 @@ dependendo de execução local com <code>--navegador</code>.</p>
 <figure class="auditoria__desenho"><a href="/painel/auditoria/desenho/19-beneficios-4.svg" target="_blank" rel="noopener"><img src="/painel/auditoria/desenho/19-beneficios-4.svg" alt="Fluxograma 4 de 19 · Benefícios fiscais e incentivos (SEFAZ-RJ e CODIN)" loading="lazy"></a><figcaption>Fluxograma 4. <a href="/painel/auditoria/desenho/19-beneficios-4.svg" target="_blank" rel="noopener">Abrir em tamanho real</a></figcaption><details class="auditoria__fonte"><summary>Texto do fluxograma (Mermaid)</summary><pre><code>flowchart TD
     R([&quot;GET /painel/caminhos&quot;]) --&gt; S{&quot;Sessão válida do painel? [ACE-03]&quot;}
     S -- não --&gt; X[&quot;403&quot;]
-    S -- sim --&gt; L[&quot;Biblioteca de caminhos [BEN-07]&lt;br/&gt;nove trilhas com pergunta, passos, limites e fontes&quot;]
+    S -- sim --&gt; L[&quot;Biblioteca de caminhos [BEN-07]&lt;br/&gt;dez trilhas com pergunta, passos, limites e fontes&quot;]
     L --&gt; B[&quot;/painel/beneficios: lista expansível de caminhos gerais [BEN-07]&quot;]
     L --&gt; F[&quot;Ficha da empresa: cartões da raiz [BEN-08]&quot;]
     L --&gt; C[&quot;Ficha do contrato: cartão do benefício da contratada [BEN-08]&quot;]
     F --&gt; G[&quot;Contrato, sanção, grupo, tempo,&lt;br/&gt;município, licitação, valores e fontes&quot;]
+    F --&gt; DO{&quot;Doação a eleito até R, com R&lt;br/&gt;dentro do mandato? [BEN-11]&quot;}
+    DO -- sim --&gt; DC[&quot;Cartão de doação a eleito (uso restrito),&lt;br/&gt;fora do score&quot;]
+    DO -- não --&gt; DN[&quot;Sem cartão&quot;]
+    DC --&gt; FB[&quot;/painel/beneficios?doacao=1: só as raízes&lt;br/&gt;que disparam a mesma regra [BEN-12]&quot;]
     B --&gt; A[&quot;Lista expansível e roteiro copiável [BEN-09]&quot;]
     F --&gt; A
     C --&gt; A
@@ -86,3 +88,14 @@ CSRF do painel; fica em <code>caminho_feedback</code> (migração 071) e é lido
 de outro ente pode não alcançar o Estado; a Receita não publica a data de saída de sócio; a renúncia da CPPDE é
 uma estimativa hipotética em cinco anos; o Diário costuma publicar apenas a vencedora da licitação. O caminho é
 método para a conferência documental, não conclusão.</p>
+<p><strong>Doação a eleito antes do benefício (T26, 18/12/2026, fora do score).</strong> A data de referência R da raiz é a mais antiga
+entre o início de fruição da SEFAZ e o protocolo da CPPDE com resultado deferido; sem nenhuma das duas, não há cartão
+[<a class="regra-id" href="/painel/auditoria?doc=catalogo#BEN-11">BEN-11</a>]. Uma linha de <code>empresa_doacao</code> com <code>eleito = 1</code> dispara quando é da própria empresa (<code>pj</code>), de sócio que já era
+sócio (<code>era_socio = 'sim'</code>) ou do eleito sócio (<code>candidato</code>), a doação é de data até R (data ausente vale 1º/out do ano
+da eleição; no eleito sócio a data é ignorada) e R cai dentro do mandato (<code>Empresas::mandatoEleito</code>: governador e vice
+pelo <code>mandatoGovernador</code>, deputado de 1º/fev do ano seguinte a 31/jan do quinto ano, senador até 31/jan do nono). A
+entrada de um sócio entre 1º/out da eleição e R e o mesmo doador (nome, CPF mascarado, ano e candidato) em outra raiz com
+benefício só acrescentam frases; não disparam sozinhos. O texto traz ano, cargo e tipo, nunca nome de pessoa, de
+candidato ou CPF. O filtro <code>doacao=1</code> de <code>/painel/beneficios</code> usa a mesma regra pura sobre as raízes com benefício
+presente [<a class="regra-id" href="/painel/auditoria?doc=catalogo#BEN-12">BEN-12</a>]. É uma indicação de onde conferir a ordem das datas, não de conduta: parlamentar em geral não concede
+benefício, e empresas grandes doavam a muitos candidatos.</p>

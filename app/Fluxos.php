@@ -34,7 +34,7 @@ final class Fluxos
             $p = (int) $l['ano'] === $ano ? 'atual' : 'anterior';
             $v = (float) $l['valor'];
             $totais[$u][$p] = ($totais[$u][$p] ?? 0) + $v;
-            if (!in_array($l['natureza'], ['2046','2054','2062'], true) || !preg_match('/^\d{14}$/D', $l['cnpj'])) { continue; }
+            if (!in_array($l['natureza'], ['2046','2054','2062'], true) || !preg_match('/^[A-Za-z0-9]{12}\d{2}$/D', $l['cnpj'])) { continue; }
             $k = $u . '|' . $l['cnpj'];
             $pares[$k] ??= ['unidade'=>$u, 'cnpj'=>$l['cnpj'], 'nome'=>$l['nome'] ?: $l['cnpj'],
                 'atual'=>0.0, 'anterior'=>0.0, 'n'=>0, 'n_anterior'=>0];

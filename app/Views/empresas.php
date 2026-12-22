@@ -114,7 +114,7 @@ $ativos = count(array_filter(array_intersect_key($f, array_flip(['q', 'processo'
 <figure class="quadro empresas-figura">
   <figcaption><strong>Empresas e órgãos contratantes</strong> <span class="apoio">Quantos contratos e atas as 10 empresas com mais contratos têm com cada órgão, e o total de cada uma; cor mais forte, mais contratos.</span></figcaption>
   <div class="tabela-rolante" tabindex="0" role="region" aria-label="Mapa de calor empresa por órgão, com rolagem horizontal">
-  <table class="empresas-mapa"><caption class="oculto-visualmente">Contratos e atas das 10 empresas que mais contratam, por órgão contratante, com o total.</caption>
+  <table class="empresas-mapa" data-cartoes="nao"><caption class="oculto-visualmente">Contratos e atas das 10 empresas que mais contratam, por órgão contratante, com o total.</caption>
     <thead><tr><th scope="col">Empresa</th><?php foreach ($dados['mapa']['colunas'] as $ent): ?><th scope="col"><abbr title="<?= e(Empresas::rotuloOrgao($ent)) ?>"><?= e(Empresas::sigla($ent)) ?></abbr></th><?php endforeach; ?><th scope="col">Total</th></tr></thead>
     <tbody>
 <?php $topo = max(1, ...array_map(static fn($e) => max(array_map(static fn($x) => $x['contratos'] ?? 0, $e['entidades']) ?: [0]), $dados['mapa']['linhas']));
@@ -140,7 +140,7 @@ foreach ($dados['mapa']['linhas'] as $e): ?>
     <thead><tr><th scope="col">Empresa</th><th scope="col">CNPJ</th><th scope="col">Contratos e atas</th><th scope="col">Licitações</th><th scope="col">Órgãos</th><th scope="col">Última publicação</th></tr></thead>
     <tbody>
 <?php foreach ($dados['itens'] as $e): ?>
-      <tr><td><a href="<?= e(Empresas::endereco($e)) ?>"><strong><?= e($e['nome']) ?></strong></a>
+      <tr><td class="doerj-linha-titulo"><a href="<?= e(Empresas::endereco($e)) ?>"><strong><?= e($e['nome']) ?></strong></a>
 <?php if ($e['cnpj'] && isset($sancionadas[substr($e['cnpj'], 0, 8)])): ?> <span class="selo empresas-alerta empresas-alerta--socio">sanção vigente</span><?php endif; ?>
 <?php if ($e['cnpj'] && isset($comVinculo[substr($e['cnpj'], 0, 8)])): ?> <span class="selo empresas-alerta">vínculo detectado</span><?php endif; ?>
 <?php if (count($e['nomes']) > 1): ?><p class="apoio">Também escrita de <?= count($e['nomes']) - 1 ?> outro<?= count($e['nomes']) > 2 ? 's' : '' ?> modo<?= count($e['nomes']) > 2 ? 's' : '' ?></p><?php endif; ?></td>

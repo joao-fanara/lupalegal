@@ -220,37 +220,107 @@ def ligar():
     )
 
 
-def gravar() -> int:
+SQL_FAIXA = (
+    "SELECT a.id, a.data_pub, b.texto FROM atos a JOIN ato_corpo b ON b.ato_id = a.id"
+    " WHERE (a.entidade_sistema IS NOT NULL OR a.e_cti = 1)"
+    " AND b.texto LIKE '%%INSTRUMENTO%%'"
+    " AND b.ato_id >= %s AND b.ato_id < %s"
+)
+ERROS_CONEXAO = (2013, 2006, 2003)
+TENTATIVAS = 3
+
+
+def faixas_semestre(minimo: str, maximo: str) -> list:
+    """Faixas [ini, fim) do ato_id (slug que começa com AAAA-MM-DD), por semestre."""
+    anos = []
+    for v in (minimo, maximo):
+        if not (isinstance(v, str) and len(v) >= 4 and v[:4].isdigit()):
+            raise ValueError(f"ato_id sem ano nos 4 primeiros caracteres: {v!r}")
+        anos.append(int(v[:4]))
+    saida = []
+    for ano in range(anos[0], anos[1] + 1):
+        saida.append((f"{ano}-H1", f"{ano}-", f"{ano}-07"))
+        saida.append((f"{ano}-H2", f"{ano}-07", f"{ano + 1}-"))
+    return saida
+
+
+def _erro_de_conexao(e: Exception) -> bool:
+    import pymysql
+    if isinstance(e, pymysql.err.InterfaceError):
+        return True
+    return (isinstance(e, pymysql.err.OperationalError)
+            and bool(e.args) and e.args[0] in ERROS_CONEXAO)
+
+
+def _ler_faixa(c, rotulo: str, ini: str, fim: str):
+    """Lê uma faixa com até 3 tentativas. Devolve (conexão, linhas)."""
+    import time
+    for tentativa in range(1, TENTATIVAS + 1):
+        try:
+            with c.cursor() as cur:
+                cur.execute(SQL_FAIXA, (ini, fim))
+                return c, cur.fetchall()
+        except Exception as e:
+            if not _erro_de_conexao(e) or tentativa == TENTATIVAS:
+                raise
+            cod = e.args[0] if e.args else "?"
+            print(f"faixa {rotulo}: nova tentativa {tentativa + 1}/{TENTATIVAS} após erro {cod}")
+            try:
+                c.close()
+            except Exception:
+                pass
+            time.sleep(2 * tentativa)
+            c = ligar()
+
+
+def ler_prazos() -> tuple:
+    """Lê as matérias por semestre e devolve (n_matérias, n_com_prazo, registros)."""
+    import time
+    t0 = time.time()
     c = ligar()
     with c.cursor() as cur:
-        # Só onde o painel vai olhar: a SECTI, as vinculadas e o recorte de CT&I.
-        # E só matéria que tem um "INSTRUMENTO:", que é o que marca um extrato.
-        cur.execute(
-            "SELECT a.id, a.data_pub, b.texto FROM atos a JOIN ato_corpo b ON b.ato_id = a.id"
-            " WHERE (a.entidade_sistema IS NOT NULL OR a.e_cti = 1)"
-            " AND b.texto LIKE '%%INSTRUMENTO%%'"
-        )
-        linhas = cur.fetchall()
-        # Recalcula tudo: prazo é derivado do texto, e texto novo pode trazer
-        # aditivo que muda o fim de um instrumento antigo.
-        cur.execute("DELETE FROM ato_prazo")
-        n = 0
-        materias = 0
+        cur.execute("SELECT MIN(ato_id), MAX(ato_id) FROM ato_corpo")
+        minimo, maximo = cur.fetchone()
+    faixas = faixas_semestre(minimo, maximo) if minimo is not None else []
+    total = materias = 0
+    registros = []
+    for rotulo, ini, fim in faixas:
+        c, linhas = _ler_faixa(c, rotulo, ini, fim)
+        total += len(linhas)
         for ato, data_pub, texto in linhas:
             achados = ler_materia(texto, data_pub)
             materias += bool(achados)
             for r in achados:
-                cur.execute(
-                    "INSERT INTO ato_prazo (ato_id, ordem, instrumento, partes, objeto, valor,"
-                    " processo, assinatura, inicio, fim, como)"
-                    " VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
-                    (ato, r["ordem"], r["instrumento"], r["partes"], r["objeto"], r["valor"],
-                     r["processo"], r["assinatura"], r["inicio"], r["fim"], r["como"]),
-                )
-                n += 1
+                registros.append((ato, r["ordem"], r["instrumento"], r["partes"], r["objeto"],
+                                  r["valor"], r["processo"], r["assinatura"], r["inicio"],
+                                  r["fim"], r["como"]))
+        del linhas  # o texto da faixa não fica retido
+    c.close()
+    print(f"lidas {len(faixas)} faixas em {time.time() - t0:.0f} s")
+    return total, materias, registros
+
+
+def gravar() -> int:
+    # Só onde o painel vai olhar: a SECTI, as vinculadas e o recorte de CT&I.
+    # E só matéria que tem um "INSTRUMENTO:", que é o que marca um extrato.
+    # A leitura é por semestre (a varredura única derrubava a conexão) e termina
+    # antes de qualquer escrita: se ela falhar, nada é apagado.
+    total, materias, registros = ler_prazos()
+    c = ligar()
+    with c.cursor() as cur:
+        # Recalcula tudo: prazo é derivado do texto, e texto novo pode trazer
+        # aditivo que muda o fim de um instrumento antigo.
+        cur.execute("DELETE FROM ato_prazo")
+        for reg in registros:
+            cur.execute(
+                "INSERT INTO ato_prazo (ato_id, ordem, instrumento, partes, objeto, valor,"
+                " processo, assinatura, inicio, fim, como)"
+                " VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                reg,
+            )
     c.commit()
     c.close()
-    print(f"{len(linhas)} matérias com extrato; {materias} com prazo legível; {n} instrumentos gravados")
+    print(f"{total} matérias com extrato; {materias} com prazo legível; {len(registros)} instrumentos gravados")
     return 0
 
 

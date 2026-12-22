@@ -45,7 +45,7 @@ $quantos = static fn (int $n): string => number_format($n, 0, ',', '.');
 <p class="aviso aviso--revogado">Não gravado: <?= e($aviso_texto ?: 'dados inválidos.') ?></p>
 <?php endif; ?>
 
-<form class="filtro-interno" method="get" action="/interno/">
+<form class="filtro-interno filtro-interno--grade" method="get" action="/interno/">
   <input type="hidden" name="p" value="pessoal">
   <label>De <input type="date" name="de" value="<?= e($f['de']) ?>"></label>
   <label>Até <input type="date" name="ate" value="<?= e($f['ate']) ?>"></label>
@@ -66,12 +66,32 @@ $quantos = static fn (int $n): string => number_format($n, 0, ',', '.');
     </select>
   </label>
   <label>Pessoa <input type="text" name="pessoa" value="<?= e($f['pessoa']) ?>"></label>
-  <label>Órgão do cargo <input type="text" name="orgao" value="<?= e($f['orgao']) ?>"></label>
+  <label class="filtro-largo">Órgão do cargo
+    <select name="orgao">
+      <option value="">Todos</option>
+<?php
+// O padrão (trecho que reúne SECTI e SEDEICS-CTI) e um valor vindo da URL entram como opção, mesmo fora da lista.
+$lista_orgaos = Pessoal::orgaos();
+$fora_da_lista = $f['orgao'] !== '' && $f['orgao'] !== Pessoal::ORGAO_PADRAO && !isset($lista_orgaos[$f['orgao']]);
+?>
+      <option value="<?= e(Pessoal::ORGAO_PADRAO) ?>"<?= $f['orgao'] === Pessoal::ORGAO_PADRAO ? ' selected' : '' ?>>SECTI e SEDEICS-CTI (Ciência, Tecnologia e Inovação)</option>
+<?php if ($fora_da_lista): ?>
+      <option value="<?= e($f['orgao']) ?>" selected><?= e($f['orgao']) ?></option>
+<?php endif; ?>
+      <optgroup label="Todos os órgãos (decisões)">
+<?php foreach ($lista_orgaos as $nome => $o): ?>
+        <option value="<?= e($nome) ?>"<?= $f['orgao'] === $nome ? ' selected' : '' ?>><?= e($nome) ?> (<?= $o['n'] ?>)</option>
+<?php endforeach; ?>
+      </optgroup>
+    </select>
+  </label>
   <label>Símbolo <input type="text" name="simbolo" value="<?= e($f['simbolo']) ?>"></label>
-  <button type="submit">Filtrar</button>
-  <a href="/interno/?p=pessoal&amp;estado=candidato">Fila de conferência</a>
-  <a href="/interno/?p=pessoal&amp;csv=1&amp;<?= e($volta) ?>">Baixar CSV</a>
-  <a href="/interno/?p=pessoal&amp;csv=1&amp;com_id=1&amp;<?= e($volta) ?>">CSV com ID funcional</a>
+  <div class="filtro-acoes">
+    <button type="submit">Filtrar</button>
+    <a href="/interno/?p=pessoal&amp;estado=candidato">Fila de conferência</a>
+    <a href="/interno/?p=pessoal&amp;csv=1&amp;<?= e($volta) ?>">Baixar CSV</a>
+    <a href="/interno/?p=pessoal&amp;csv=1&amp;com_id=1&amp;<?= e($volta) ?>">CSV com ID funcional</a>
+  </div>
 </form>
 
 <div class="numeros-prazo">

@@ -720,3 +720,45 @@ tipologias:
     evidencia: auditoria
     validacao: fraca
     fatores: []
+
+  - id: T26
+    nome: Benefício fiscal a empresa que doou a eleito (ou de que o eleito é sócio)
+    roteiro: >-
+      A empresa, ou um sócio dela, financia a campanha de quem ganha a eleição, e durante o mandato pede e obtém um incentivo
+      fiscal (tratamento tributário especial, diferimento, crédito presumido) aprovado pela CPPDE ou enquadrado pela SEFAZ. Pode
+      haver também a entrada, entre a eleição e o pedido, de um sócio ligado ao eleito. Benefício não é contrato: os indícios de
+      doação da ficha (A, B e D) não alcançam quem só recebe incentivo.
+    sinais:
+      - doação da empresa, ou de sócio que já era sócio, a candidato eleito, antes do pedido ou da fruição e dentro do mandato
+      - eleito sócio da empresa beneficiária, dentro do mandato
+      - sócio que entrou entre a eleição e o pedido (contexto)
+      - sobrenome raro de sócio igual ao do eleito (aviso; só no painel)
+    dados:
+      - {dado: benefício, início de fruição e processo, onde: consulta pública da SEFAZ-RJ (beneficio_fiscal), no_portal: sim}
+      - {dado: pedido deferido, data de protocolo e renúncia estimada, onde: planilha da CPPDE/CODIN (beneficio_cppde), no_portal: sim}
+      - {dado: doações e candidatos eleitos do RJ, onde: TSE (empresa_doacao), no_portal: sim}
+      - {dado: sócios e data de entrada, onde: Receita Federal (empresa_socio), no_portal: sim}
+      - {dado: parentesco, onde: nenhuma base pública, no_portal: nao}
+    regra: >-
+      Proposta, fora do score (docs/fluxos/18-medicoes.md, seção do benefício fiscal, desenho de 18/12/2026). B1: doação a eleito
+      antes de R e R dentro do mandato. B2: eleito sócio com R dentro do mandato. R é a data mais antiga entre o início na SEFAZ e
+      o protocolo deferido na CPPDE. C1 e A1 só qualificam. Implementado localmente em 18/12/2026, não publicado: cartão BEN-DOA-01
+      (uso restrito) na ficha e filtro doacao=1 em /painel/beneficios, com B1, B2, C1 e o mesmo doador em outra raiz; fora do score.
+      O aviso de sobrenome (A1) ficou de fora por decisão (fraco e caro).
+    falsos_positivos:
+      - empresa grande que doa a muitos candidatos todo ano; a doação não tem relação com o pedido
+      - benefício geral, concedido a todo o setor ou a toda a região, em que não há escolha da empresa
+      - parlamentar que não tem papel na concessão; quem assina é o Executivo (CPPDE, SEFAZ)
+      - sobrenome igual sem parentesco (o aviso A1 não prova família)
+      - sócio que doou e já saiu; a Receita não publica a data de saída
+    evidencia: lei
+    validacao: nenhuma
+    fatores: []
+    situacao: parcial
+    referencias:
+      - {ref: "Constituição, art. 54, II, a (parlamentar não pode ser dono, controlador ou diretor de empresa que goze de favor decorrente de contrato com pessoa jurídica de direito público)", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm", grau: lei, conferido: false}
+      - {ref: "LC 101/2000, art. 14 (renúncia de receita exige estimativa de impacto e compensação)", url: "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp101.htm", grau: lei, conferido: false}
+      - {ref: "Boas, Hidalgo e Richardson, The Spoils of Victory (Journal of Politics, 2014): doadores de eleitos recebem mais contratos; citado de memória", url: null, grau: estudo, conferido: false}
+    nota: >-
+      Lacuna: empresa que só recebe benefício, sem contrato no SIGA, não recebe nenhum indício de doação da ficha. Medição em
+      docs/fluxos/18-medicoes.md (18/12/2026).

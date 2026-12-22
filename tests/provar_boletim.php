@@ -34,7 +34,7 @@ $cinco = [nc(1, $A, 6000000), nc(2, $B, 1000000), nc(3, $C, 1000000), nc(4, $B, 
 $r = Boletim::avaliar($cinco, []);
 checa('concentração: 5 contratos e 60% em um fornecedor dispara', count($r['concentracao']), 1);
 checa('concentração: traz a parcela, o valor e o total do dia', [$r['concentracao'][0]['raiz'], $r['concentracao'][0]['parte'], $r['concentracao'][0]['valor'], $r['concentracao'][0]['total_dia']], ['11111111', 60.0, 6000000.0, 10000000.0]);
-checa('totais: contagem e valor novo do dia', [$r['novos'], $r['valor_novo'], $r['regras']], [5, 10000000.0, 'boletim-2']);
+checa('totais: contagem e valor novo do dia', [$r['novos'], $r['valor_novo'], $r['regras']], [5, 10000000.0, 'boletim-3']);
 checa('concentração: com 4 contratos não dispara', count(Boletim::avaliar(array_slice($cinco, 0, 4), [])['concentracao']), 0);
 $r49 = Boletim::avaliar([nc(1, $A, 4900000), nc(2, $B, 1275000), nc(3, $C, 1275000), nc(4, $B, 1275000), nc(5, $C, 1275000)], []);
 checa('concentração: 49% não dispara', count($r49['concentracao']), 0);
@@ -118,7 +118,7 @@ checa('gerar: 5 novos (não entram o já existente, a reaparição nem o novo de
 checa('gerar: preço só com o critério do alerta existente e só dos contratos novos do dia', array_column($d['precos'], 'descricao'), ['ITEM QUE ENTRA']);
 checa('gerar: concentração de A (60%) e contratações sem item carregado na lista própria', [count($d['concentracao']), $d['sem_itens']], [1, ['K2', 'K3', 'K4', 'K5']]);
 $lido = Boletim::ler($dia);
-checa('gerar: grava um boletim por dia, com a versão das regras', [$lido['regras'], $lido['dados']['novos'], (int) Banco::valor('SELECT COUNT(*) FROM siga_boletim')], ['boletim-2', 5, 1]);
+checa('gerar: grava um boletim por dia, com a versão das regras', [$lido['regras'], $lido['dados']['novos'], (int) Banco::valor('SELECT COUNT(*) FROM siga_boletim')], ['boletim-3', 5, 1]);
 Boletim::gerar($dia);
 checa('gerar: de novo no mesmo dia substitui, não duplica', (int) Banco::valor('SELECT COUNT(*) FROM siga_boletim'), 1);
 
@@ -157,13 +157,29 @@ $g = Boletim::gerar($dt);
 checa('tardio: só contratos recentes e sem data viram novos; os antigos vão para tardios', [$g['novos'], $g['valor_novo'], $g['tardios']['total'], $g['tardios']['valor'], $g['tardios']['por_ano']], [2, 14.0, 6, 30000007.0, ['2013' => 5, '2026' => 1]]);
 checa('tardio não conta sinal: nem concentração, nem repetição, nem preço', [Boletim::contarSinais($g), $g['precos'], count($g['repeticao']['mesmo_processo'])], [0, [], 0]);
 checa('tardio: a lista vem pelo maior valor, com data e fornecedor', [$g['tardios']['lista'][0]['valor_total'], $g['tardios']['lista'][0]['data_contratacao'], count($g['tardios']['lista']), end($g['tardios']['lista'])['codigo']], [6000000.0, '2013-05-05', 6, 40]);
-checa('tardio: o boletim gravado traz as versões e a lista', [Boletim::ler($dt)['dados']['tardios']['total'], Boletim::ler($dt)['regras']], [6, 'boletim-2']);
+checa('tardio: o boletim gravado traz as versões e a lista', [Boletim::ler($dt)['dados']['tardios']['total'], Boletim::ler($dt)['regras']], [6, 'boletim-3']);
+
+// --- cancelado ou rejeitado não conta (boletim-3): foi o caso de 21/12/2026, em que um contrato cancelado completou o mínimo da repetição
+[$val, $fora] = Boletim::separarCancelados([nc(1, $A, 5, extra: ['status' => 'Ativo']), nc(2, $A, 7, extra: ['status' => 'Cancelado']), nc(3, $A, 9, extra: ['status' => 'Rejeitado']), nc(4, $A, 1, extra: ['status' => null]), nc(5, $A, 1)]);
+checa('cancelado: Cancelado e Rejeitado saem; ativo, nulo e sem status ficam', [array_column($val, 'codigo'), $fora], [[1, 4, 5], ['total' => 2, 'valor' => 16.0, 'codigos' => [2, 3]]]);
+$dc = '2026-12-05';
+sc(50, 'X0', $A, 95, 'SEI-X0/2026', $dc, $dc, null, '2026-12-04');
+sc(51, 'X1', $A, 50, '', $dc, $dc, null, '2026-12-04');
+sc(52, 'X2', $A, 50, 'SEI-X2/2026', $dc, $dc, null, '2026-12-04');
+item('X1', 91, 'PRECO ALTO EM CONTRATO CANCELADO', 100, 50, 10, 8, 5, 4000000, 0);
+$g = Boletim::gerar($dc);
+checa('cancelado: com os três válidos, repetição e preço disparam (controle)', [$g['novos'], count($g['repeticao']['sinais']), count($g['precos']), $g['cancelados']['total']], [3, 1, 1, 0]);
+$pdo->exec("UPDATE siga_contrato SET status = 'Cancelado' WHERE codigo = 51");
+$g = Boletim::gerar($dc);
+checa('cancelado: sai da contagem, do valor e das regras, e fica contado à parte', [$g['novos'], $g['valor_novo'], Boletim::contarSinais($g), $g['cancelados']], [2, 145.0, 0, ['total' => 1, 'valor' => 50.0, 'codigos' => [51]]]);
+$empresasFonte = (string) file_get_contents(RAIZ . '/app/Empresas.php');
+checa('cancelado: o critério é o mesmo de Empresas::sigaValido', str_contains($empresasFonte, "status NOT IN ('" . implode("', '", Boletim::STATUS_FORA) . "')"), true);
 
 // --- dia sem extração nova: ninguém foi marcado na carga do dia; grava o aviso e não avalia regra nenhuma
 $pdo->exec("INSERT INTO siga_extracao VALUES ('CONTRATOS', '2026-12-20', 10, '2026-12-21 09:21:00')");
 checa('dia padrão: o da última carga dos contratos, mesmo sem ninguém marcado nela (zip parado)', Boletim::diaPadrao(), '2026-12-21');
 $s = Boletim::gerar('2026-12-21');
-checa('sem extração nova: grava o aviso com a data da última extração e nada avaliado', [$s['sem_extracao_nova'], $s['extracao'], $s['novos'], $s['tardios']['total'], $s['reaparicoes'], Boletim::contarSinais($s), $s['regras']], [true, '2026-12-20', 0, 0, [], 0, 'boletim-2']);
+checa('sem extração nova: grava o aviso com a data da última extração e nada avaliado', [$s['sem_extracao_nova'], $s['extracao'], $s['novos'], $s['tardios']['total'], $s['reaparicoes'], Boletim::contarSinais($s), $s['regras']], [true, '2026-12-20', 0, 0, [], 0, 'boletim-3']);
 checa('sem extração nova: o histórico marca o dia; os outros não', array_map(static fn ($h) => [$h['dia'], $h['sem_extracao_nova']], array_slice(Boletim::historico(), 0, 3)), [['2026-12-21', true], [$dt, false], ['2026-12-11', false]]);
 
 exit($falhas ? 1 : 0);

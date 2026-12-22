@@ -22,6 +22,10 @@ flowchart TD
 
 A página não expõe dado pessoal: as duas fontes são de pessoa jurídica. A data da última carga aparece na ficha e a base não entra no cálculo do score.
 
+Na busca, a pontuação do CNPJ não impede o encontro: `BeneficiosFiscais::condicoes()` reduz a letras e números apenas
+o valor comparado com a coluna `cnpj`, nas duas abas; os demais campos mantêm o termo original. Corrigido em 18/12/2026,
+sem mudança de score.
+
 ## 19.2 Carga e ligação
 
 ```mermaid
@@ -46,12 +50,7 @@ flowchart TD
 
 As duas cargas são idempotentes e preservam histórico. Rodar a mesma consulta ou a mesma planilha de novo não duplica linhas. A coluna `cnpj_origem` diz qual caminho foi usado; o valor original dos campos que não são número fica em `*_texto`.
 
-A lista de CNPJs que alimenta a carga local da Receita (`tools/doerj_vinculos.py --exportar`) passou a somar as raízes
-com benefício presente na SEFAZ-RJ e as linhas ligadas da CPPDE às contratadas e aos participantes de licitação do SIGA
-[BEN-06]. É por essa lista que a próxima carga local de `receita_socios.py` e `receita_vinculos.py` traz o cadastro e os
-sócios das empresas que só aparecem nas bases de benefícios. O exportador continua funcionando em instalação sem a
-migração 064; a consulta só inclui as tabelas quando elas existem. A inclusão não altera o score nem os vínculos já
-calculados para as contratadas.
+A lista de CNPJs que alimenta a carga local da Receita (`tools/doerj_vinculos.py --exportar`) soma contratadas do Diário e do SIGA, participantes de licitação, raízes com benefício presente na SEFAZ-RJ ou ligadas à CPPDE, beneficiários de emendas e contratados da ALERJ [BEN-06]. Aceita CNPJ alfanumérico, com 12 caracteres e dois dígitos finais, sem repetição. É por essa lista que a próxima carga local de `receita_socios.py` e `receita_vinculos.py` traz o cadastro e os sócios das empresas que só aparecem nessas fontes. Cada fonte opcional entra somente se sua tabela existir, e a lista antiga continua válida. A inclusão não altera o score nem os vínculos já calculados para as contratadas.
 
 ## 19.3 Na ficha e no grafo
 
@@ -82,11 +81,15 @@ dependendo de execução local com `--navegador`.
 flowchart TD
     R(["GET /painel/caminhos"]) --> S{"Sessão válida do painel? [ACE-03]"}
     S -- não --> X["403"]
-    S -- sim --> L["Biblioteca de caminhos [BEN-07]<br/>nove trilhas com pergunta, passos, limites e fontes"]
+    S -- sim --> L["Biblioteca de caminhos [BEN-07]<br/>dez trilhas com pergunta, passos, limites e fontes"]
     L --> B["/painel/beneficios: lista expansível de caminhos gerais [BEN-07]"]
     L --> F["Ficha da empresa: cartões da raiz [BEN-08]"]
     L --> C["Ficha do contrato: cartão do benefício da contratada [BEN-08]"]
     F --> G["Contrato, sanção, grupo, tempo,<br/>município, licitação, valores e fontes"]
+    F --> DO{"Doação a eleito até R, com R<br/>dentro do mandato? [BEN-11]"}
+    DO -- sim --> DC["Cartão de doação a eleito (uso restrito),<br/>fora do score"]
+    DO -- não --> DN["Sem cartão"]
+    DC --> FB["/painel/beneficios?doacao=1: só as raízes<br/>que disparam a mesma regra [BEN-12]"]
     B --> A["Lista expansível e roteiro copiável [BEN-09]"]
     F --> A
     C --> A
@@ -112,3 +115,15 @@ Os limites ficam explícitos: endereço, telefone ou e-mail em comum podem ser d
 de outro ente pode não alcançar o Estado; a Receita não publica a data de saída de sócio; a renúncia da CPPDE é
 uma estimativa hipotética em cinco anos; o Diário costuma publicar apenas a vencedora da licitação. O caminho é
 método para a conferência documental, não conclusão.
+
+**Doação a eleito antes do benefício (T26, 18/12/2026, fora do score).** A data de referência R da raiz é a mais antiga
+entre o início de fruição da SEFAZ e o protocolo da CPPDE com resultado deferido; sem nenhuma das duas, não há cartão
+[BEN-11]. Uma linha de `empresa_doacao` com `eleito = 1` dispara quando é da própria empresa (`pj`), de sócio que já era
+sócio (`era_socio = 'sim'`) ou do eleito sócio (`candidato`), a doação é de data até R (data ausente vale 1º/out do ano
+da eleição; no eleito sócio a data é ignorada) e R cai dentro do mandato (`Empresas::mandatoEleito`: governador e vice
+pelo `mandatoGovernador`, deputado de 1º/fev do ano seguinte a 31/jan do quinto ano, senador até 31/jan do nono). A
+entrada de um sócio entre 1º/out da eleição e R e o mesmo doador (nome, CPF mascarado, ano e candidato) em outra raiz com
+benefício só acrescentam frases; não disparam sozinhos. O texto traz ano, cargo e tipo, nunca nome de pessoa, de
+candidato ou CPF. O filtro `doacao=1` de `/painel/beneficios` usa a mesma regra pura sobre as raízes com benefício
+presente [BEN-12]. É uma indicação de onde conferir a ordem das datas, não de conduta: parlamentar em geral não concede
+benefício, e empresas grandes doavam a muitos candidatos.

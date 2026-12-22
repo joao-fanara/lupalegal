@@ -5,6 +5,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -88,14 +89,11 @@ class PipelineTest(TestCase):
     def test_ordena_etapas_e_faz_backup_antes_da_carga(self):
         chamadas = []
         comandos = {}
-        responsabilizacao = []
 
         def executar(comando, **_):
             nome = Path(comando[1]).name
             chamadas.append(nome)
             comandos[nome] = [str(x) for x in comando[2:]]
-            if nome == "doerj_responsabilizacao.py":
-                responsabilizacao.append(comandos[nome])
             if nome == "doerj_download.py":
                 pdf = (
                     contexto.dados
@@ -139,14 +137,12 @@ class PipelineTest(TestCase):
                 "doerj_siga.py",
                 "doerj_siga_itens.py",
                 "doerj_siga_licitacoes.py",
-                "doerj_siga_lances.py",
                 "doerj_confirmar_cnpj.py",
                 "doerj_cgu.py",
                 "doerj_alerj_emendas.py",
                 "doerj_alerj_cadim.py",
                 "doerj_alerj_contratos.py",
                 "doerj_alerj_licitacoes.py",
-                "doerj_responsabilizacao.py",
                 "doerj_tcerj.py",
                 "doerj_tcerj_dispositivo.py",
                 "doerj_pncp.py",
@@ -189,15 +185,14 @@ class PipelineTest(TestCase):
         # Licitações e participantes do SIGA: carga em fatias, que só roda se a última tem 6 dias ou mais.
         self.assertEqual(comandos["doerj_siga_itens.py"], ["--carregar", "--zip", str(contexto.trabalho / "siga" / "CONTRATOS.zip")])
         self.assertEqual(comandos["doerj_siga_licitacoes.py"], ["--carregar", "--trabalho", str(contexto.trabalho / "siga-licitacoes")])
-        # Lances do SIGA: 600 licitações por dia, depois da lista de licitações.
-        self.assertEqual(comandos["doerj_siga_lances.py"], ["--coletar", "--limite", "600"])
+        # A produção retirou estes dois passos; a reconciliação não os reintroduz.
+        self.assertNotIn("doerj_siga_lances.py", chamadas)
+        self.assertNotIn("doerj_responsabilizacao.py", chamadas)
         self.assertEqual(comandos["doerj_cgu.py"], ["--carregar", "--trabalho", str(contexto.trabalho / "cgu")])
         self.assertEqual(comandos["doerj_alerj_emendas.py"], ["--carregar"])
         self.assertEqual(comandos["doerj_alerj_cadim.py"], ["--carregar"])
         self.assertEqual(comandos["doerj_alerj_contratos.py"], ["--carregar"])
         self.assertEqual(comandos["doerj_alerj_licitacoes.py"], ["--carregar"])
-        # Responsabilização de empresas: só os atos do Diário (o CGU-PJ foi descartado em 09/12/2026).
-        self.assertEqual(responsabilizacao, [["--doerj"]])
         # TCE-RJ: lote de 600 raízes e no máximo 25 minutos por rodada, para caber no tempo do cron.
         self.assertEqual(comandos["doerj_tcerj.py"], ["--carregar", "--lote", "600", "--minutos", "25"])
         # Leitura do dispositivo: teto de 50 chamadas ao modelo por execução; chave em arquivo fora do git, na pasta de trabalho.
@@ -218,6 +213,50 @@ class PipelineTest(TestCase):
         # A entidade dos cargos (filtro "SECTI" da busca) também só da janela.
         self.assertEqual(comandos["doerj_entidade_cargo.py"],
                          ["--carregar", "--desde", contexto.inicio.isoformat()])
+
+    def _executar_com_marcador(self, contexto, vistos, falhar_em=None):
+        marcador = contexto.trabalho / "cache" / "aquecendo"
+
+        def executar(comando, **_):
+            nome = Path(comando[1]).name
+            vistos.append((nome, marcador.exists()))
+            if nome == "doerj_download.py":
+                pdf = contexto.dados / "2026" / "09" / "2026-09-24-parte-i-poder-executivo.pdf"
+                pdf.parent.mkdir(parents=True, exist_ok=True)
+                pdf.write_bytes(b"%PDF-1.7" + b"x" * 11000)
+            if nome == "doerj_extrair.py":
+                contexto.extraido.mkdir(parents=True, exist_ok=True)
+                (contexto.extraido / "2026-09-24-parte-i-poder-executivo.jsonl").write_text('{"id_ioerj":"1"}\n', encoding="utf-8")
+            if nome == falhar_em:
+                raise RuntimeError("falha de teste")
+
+        return marcador, executar
+
+    def test_marcador_de_aquecimento_cobre_da_carga_ao_ultimo_aquecimento(self):
+        vistos = []
+        with TemporaryDirectory() as tmp:
+            contexto = contexto_de_teste(Path(tmp))
+            marcador, executar = self._executar_com_marcador(contexto, vistos)
+            rodar_pipeline(contexto, executar=executar, backup=lambda _: None, contagens=lambda _: {"atos": 1})
+            por_nome = {}
+            for nome, existe in vistos:
+                por_nome.setdefault(nome, []).append(existe)
+            self.assertEqual(por_nome["doerj_extrair.py"], [False])
+            self.assertEqual(por_nome["doerj_carregar.py"], [True])
+            self.assertTrue(all(por_nome["aquecer_alertas.php"]))
+            self.assertTrue(all(por_nome["aquecer_interno.php"]))
+            self.assertEqual(por_nome["boletim_siga.php"], [False])
+            self.assertFalse(marcador.exists())
+
+    def test_marcador_some_se_o_cron_falha(self):
+        vistos = []
+        with TemporaryDirectory() as tmp:
+            contexto = contexto_de_teste(Path(tmp))
+            marcador, executar = self._executar_com_marcador(contexto, vistos, falhar_em="doerj_relacoes.py")
+            with self.assertRaises(RuntimeError):
+                rodar_pipeline(contexto, executar=executar, backup=lambda _: None, contagens=lambda _: {})
+            self.assertIn(("doerj_relacoes.py", True), vistos)
+            self.assertFalse(marcador.exists())
 
     def test_segunda_feira_roda_a_ia_depois_do_diario_e_antes_do_semanal(self):
         chamadas, comandos = [], {}
@@ -269,6 +308,25 @@ class PipelineTest(TestCase):
 
         self.assertEqual(chamadas, ["doerj_download.py"])
         self.assertEqual(resultado.pdfs, 0)
+    def test_falha_auxiliar_do_download_continua_obrigatoria_no_cron(self):
+        chamadas = []
+
+        def falhar(comando, **_):
+            chamadas.append(Path(comando[1]).name)
+            raise subprocess.CalledProcessError(2, comando)
+
+        with TemporaryDirectory() as tmp:
+            contexto = contexto_de_teste(Path(tmp))
+            with self.assertRaises(subprocess.CalledProcessError) as erro:
+                rodar_pipeline(
+                    contexto,
+                    executar=falhar,
+                    backup=lambda _: self.fail("backup não deve rodar"),
+                    contagens=lambda _: self.fail("contagem não deve rodar"),
+                )
+
+        self.assertEqual(erro.exception.returncode, 2)
+        self.assertEqual(chamadas, ["doerj_download.py"])
 
 
 class OperacaoSeguraTest(TestCase):
@@ -561,3 +619,11 @@ class CliTest(TestCase):
             )
         self.assertEqual(codigo, 0)
         self.assertEqual(sucesso["contagens"]["atos"], 12)
+
+
+class AquecimentoTest(TestCase):
+    def test_pncp_carregado_antes_dos_prazos(self):
+        """Prazos usa PncpPublicacao e engole a falta da classe: sem o require, a seção do PNCP era gravada zerada."""
+        fonte = (Path(__file__).parents[1] / "tools" / "aquecer_interno.php").read_text(encoding="utf-8")
+        self.assertIn("/app/PncpPublicacao.php", fonte)
+        self.assertLess(fonte.index("/app/PncpPublicacao.php"), fonte.index("Prazos::dados("))

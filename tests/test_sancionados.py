@@ -62,7 +62,10 @@ class TelaExiste(unittest.TestCase):
     def test_outro_ente_nao_vira_anterior(self):
         """Sanção que não alcança o Estado não responde "Anterior à sanção" (a data não foi comparada)."""
         v = (RAIZ / "app" / "Views" / "painel" / "sancionados.php").read_text(encoding="utf-8")
-        self.assertIn("!$l['alcanca'] ? 'Não se aplica: a sanção não alcança o Estado'", v)
+        self.assertRegex(
+            v,
+            r"if \(!\$l\['alcanca'\]\) \{\s*echo 'Não se aplica: a sanção não alcança o Estado';\s*\} else \{\s*\$partes = \[\];",
+        )
         self.assertIn("e mais <?= count($ss) - 1 ?>", v)
 
     def test_classe_carrega_sem_banco(self):

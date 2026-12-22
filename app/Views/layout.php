@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 $homologacao = (bool) config_valor('homologacao', true);
 $caminho = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$visualDoerj = empty($paineis) && $caminho !== '/interno' && !str_starts_with($caminho, '/interno/');
 $icone = static fn (string $nome): string =>
     '<svg class="icone" aria-hidden="true" focusable="false"><use href="#i-' . $nome . '"/></svg>';
 
@@ -75,12 +76,15 @@ $atual = static fn (string $r): string => $r === $itemAtual ? ' aria-current="pa
 <link rel="preload" href="/assets/fontes/nunito-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= e(ativo('/assets/css/astryx-base.css')) ?>">
 <link rel="stylesheet" href="<?= e(ativo('/assets/css/base.css')) ?>">
-<link rel="stylesheet" href="<?= e(ativo('/assets/css/tabela-cartoes.css')) ?>">
 <?php if (!empty($css_extra)): ?>
 <link rel="stylesheet" href="<?= e(ativo($css_extra)) ?>">
 <?php endif; ?>
+<link rel="stylesheet" href="<?= e(ativo('/assets/css/tabela-cartoes.css')) ?>">
+<?php if ($visualDoerj): ?>
+<link rel="stylesheet" href="<?= e(ativo('/assets/css/doerj-visual.css')) ?>">
+<?php endif; ?>
 </head>
-<body>
+<body<?= $visualDoerj ? ' class="doerj-visual"' : '' ?>>
 <?php require __DIR__ . '/_icones.php'; ?>
 
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -191,6 +195,9 @@ $atual = static fn (string $r): string => $r === $itemAtual ? ' aria-current="pa
         vocabulário, e está marcada como tal em cada ato. Ela erra, e por isso
         aparece identificada em vez de silenciosa.
       </p>
+<?php if ($visualDoerj): ?>
+      <p><small>Projeto do <a href="https://labs.fanara.com.br/">Fanara Labs</a></small></p>
+<?php endif; ?>
     </div>
   </footer>
 </div>

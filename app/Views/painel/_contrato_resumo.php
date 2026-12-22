@@ -81,9 +81,9 @@ ob_start();
 <section class="painel" aria-labelledby="r-gerado"><p class="rotulo">Texto gerado pelo painel</p><h2 id="r-gerado">O contrato</h2>
   <dl class="dados">
     <dt>Empresa</dt><dd><?= e((string) $c['empresa']) ?> <span class="apoio">CNPJ <?= e($cnpjTxt) ?></span></dd>
-    <dt>Órgão</dt><dd><?= e((string) $c['orgao_nome']) ?></dd>
+    <dt>Órgão</dt><dd><?= Texto::exibir((string) $c['orgao_nome']) ?></dd>
     <dt>Processo</dt><dd><?= e((string) ($c['processo'] ?: 'não informado')) ?></dd>
-    <dt>Objeto</dt><dd><?= e((string) ($c['objeto'] ?: 'Objeto não lido no extrato')) ?></dd>
+    <dt>Objeto</dt><dd><?= Texto::exibir((string) ($c['objeto'] ?: 'Objeto não lido no extrato')) ?></dd>
   </dl>
 </section>
 <?php if ($leitura): $r = Empresas::ROTEIRO['contrato'][$f]; ?>

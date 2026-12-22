@@ -38,7 +38,7 @@ final class Prazos
         // Relatório de auditoria de 07/12/2026: a seção do PNCP lia o cache do dia mesmo depois de uma carga nova do PNCP, do SIGA
         // ou da Receita. A chave leva também a data de cada fonte (o Diário já entra pela própria chave de Interno::emCache).
         $versao = substr(sha1(json_encode(self::fontes())), 0, 10) . '-a9';   // a9 (17/12/2026): um contrato por fornecedor; hexadecimal, para Interno::emCache apagar a versão anterior
-        $d = Interno::emCache('prazos-' . $chave . '-' . $hoje->format('Ymd') . '-' . $versao, static fn (): array => self::calcular($pasta, $hoje), $forcar, 'prazos-' . $chave);
+        $d = Interno::emCache('prazos-' . $chave . '-' . $hoje->format('Ymd') . '-' . $versao, static fn (): array => self::calcular($pasta, $hoje), $forcar, 'prazos-' . $chave, false);   // false: o prazo do dia não pode vir de ontem (sem o cache velho do aquecimento)
         $d['calculado'] ??= (new DateTimeImmutable('now', $fuso))->format('d/m/Y H:i');
         return $d;
     }

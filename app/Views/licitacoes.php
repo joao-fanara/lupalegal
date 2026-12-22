@@ -36,7 +36,7 @@ $link=static fn(array $m): string => $rota.'?'.http_build_query(array_filter(arr
   <table class="tabela-atos contratacoes-tabela contratacoes-tabela--licitacoes"><caption class="oculto-visualmente">Publicações de <?= $f['ano'] ?> agrupadas por entidade e processo.</caption>
     <thead><tr><th scope="col">Processo e entidade</th><th scope="col">Objeto ou trecho publicado</th><th scope="col">Última publicação no ano</th><th scope="col">Publicações do processo no ano</th></tr></thead><tbody>
 <?php foreach ($dados['itens'] as $g): $u=$g['eventos'][0]; ?>
-      <tr><td><strong class="contratacoes-processo"><?= Contratacoes::processoHtml($g['processo']) ?></strong><p class="apoio"><?= e(Empresas::rotuloOrgao($g['entidade'])) ?></p></td>
+      <tr><td class="doerj-linha-titulo"><strong class="contratacoes-processo"><?= Contratacoes::processoHtml($g['processo']) ?></strong><p class="apoio"><?= e(Empresas::rotuloOrgao($g['entidade'])) ?></p></td>
         <td><p class="contratacoes-objeto"><?= e($u['objeto'] ?: 'Objeto não lido') ?></p></td>
         <td><strong><?= data_br($u['data_pub']) ?></strong><p><?= e(Contratacoes::FASES[$u['fase']]) ?></p>
           <p class="apoio"><?= e(Contratacoes::MODALIDADES[$u['modalidade']] ?? 'Modalidade não lida') ?><?= $u['numero']?' nº '.e($u['numero']):'' ?></p>

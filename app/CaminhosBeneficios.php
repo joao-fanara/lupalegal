@@ -151,6 +151,20 @@ final class CaminhosBeneficios
                 'fontes' => 'Receita Federal, base de servidores e TSE, na área interna.',
                 'publico' => false,
             ],
+            'BEN-DOA-01' => [
+                'id' => 'BEN-DOA-01',
+                'titulo' => 'Doação a eleito antes do benefício',
+                'pergunta' => 'A empresa, ou sócio que já era sócio, doou a candidato eleito antes do pedido ou da fruição do benefício, durante o mandato?',
+                'resumo' => 'Aponta onde conferir a ordem das datas entre a doação eleitoral e o benefício fiscal. Dado restrito.',
+                'passos' => [
+                    'Veja as doações eleitorais (#c-doacoes) e os benefícios fiscais (#c-ben) da empresa e compare as datas.',
+                    'Confira no TSE e no processo SEI/CPPDE as datas, o papel do eleito na concessão (quem concede é o Executivo: CPPDE e SEFAZ) e as contrapartidas.',
+                    'Abra as outras raízes do mesmo doador, quando o cartão as listar.',
+                ],
+                'limites' => 'Doação declarada à Justiça Eleitoral é permitida por si só. Empresas grandes doavam a muitos candidatos (2014, pessoa jurídica). Parlamentar em geral não concede benefício. O sócio pode ter saído da empresa, e a Receita não publica a saída. A coincidência de datas não prova relação entre a doação e o benefício.',
+                'fontes' => 'TSE (prestação de contas e consulta de candidatos), SEFAZ-RJ/BEFIS, CPPDE/CODIN e Receita Federal.',
+                'publico' => false,
+            ],
         ];
     }
 
@@ -257,6 +271,11 @@ final class CaminhosBeneficios
             $saida[] = self::cartao('BEN-VAL-01', $que, [
                 ['Benefícios fiscais', '#c-ben'], ['Receita', '#c-rec'],
             ]);
+        }
+
+        $doacao = self::doacaoDaEmpresa($raiz, $sefaz, $cppde);
+        if ($doacao !== null) {
+            $saida[] = $doacao;
         }
 
         if ($sefaz && $cppde) {
@@ -688,6 +707,197 @@ final class CaminhosBeneficios
             ['r1' => $raiz, 'r2' => $raiz, 'r3' => $raiz, 'r4' => $raiz]
         );
         return array_values(array_map(static fn(array $l): string => (string) $l['outra'], $linhas));
+    }
+
+    /**
+     * Data de referência R do benefício: a mais antiga entre o início de fruição da SEFAZ e o protocolo da CPPDE deferida.
+     * Puro. @return array{0:string,1:string}|null [data AAAA-MM-DD, origem em texto]
+     */
+    public static function referenciaBeneficio(array $sefaz, array $cppde): ?array
+    {
+        $r = null;
+        foreach ($sefaz as $s) {
+            $d = self::data($s['inicio'] ?? null);
+            if ($d !== null && ($r === null || $d < $r[0])) {
+                $r = [$d, 'início de fruição na SEFAZ'];
+            }
+        }
+        foreach ($cppde as $c) {
+            $d = self::data($c['data_protocolo'] ?? null);
+            if ($d !== null && mb_strtolower(trim((string) ($c['resultado'] ?? ''))) === 'deferido' && ($r === null || $d < $r[0])) {
+                $r = [$d, 'protocolo deferido na CPPDE'];
+            }
+        }
+        return $r;
+    }
+
+    /**
+     * T26 (fora do score). Doações a candidato ELEITO, de pj, de sócio que já era sócio (era_socio 'sim') ou o próprio eleito sócio
+     * ('candidato'), feitas até a data R do benefício, com R dentro do mandato do eleito. Data de doação ausente vale 1º/out do ano da
+     * eleição; 'candidato' ignora a data da doação. Puro: $doacoes são linhas de empresa_doacao; $entradasSocios, datas de entrada.
+     * @return array{r:string,grupos:array<int,array{ano:int,cargo:string,tipo:string,n:int}>,c1:bool,socios:array<int,array<string,mixed>>}|null
+     */
+    public static function avaliarDoacao(array $doacoes, ?string $r, array $entradasSocios): ?array
+    {
+        if ($r === null) {
+            return null;
+        }
+        $grupos = [];
+        $socios = [];
+        foreach ($doacoes as $d) {
+            $tipo = (string) ($d['tipo'] ?? '');
+            $ano = (int) ($d['ano'] ?? 0);
+            if ((int) ($d['eleito'] ?? 0) !== 1 || !($tipo === 'pj' || $tipo === 'candidato' || ($tipo === 'socio' && ($d['era_socio'] ?? '') === 'sim'))) {
+                continue;
+            }
+            $m = Empresas::mandatoEleito((string) ($d['candidato_cargo'] ?? ''), $ano);
+            if ($m === null || $r < $m[0] || $r > $m[1]) {
+                continue;
+            }
+            if ($tipo !== 'candidato' && (self::data($d['data'] ?? null) ?? $ano . '-10-01') > $r) {
+                continue;
+            }
+            $cargo = mb_strtolower(trim((string) $d['candidato_cargo']));
+            $k = $ano . '|' . $cargo . '|' . $tipo;
+            $grupos[$k] = ['ano' => $ano, 'cargo' => $cargo, 'tipo' => $tipo, 'n' => ($grupos[$k]['n'] ?? 0) + 1];
+            if ($tipo === 'socio') {
+                $socios[] = $d;
+            }
+        }
+        if (!$grupos) {
+            return null;
+        }
+        ksort($grupos);
+        $c1 = false;
+        foreach ($grupos as $g) {
+            foreach ($entradasSocios as $e) {
+                $e = self::data($e);
+                if ($e !== null && $e >= $g['ano'] . '-10-01' && $e <= $r) {
+                    $c1 = true;
+                }
+            }
+        }
+        return ['r' => $r, 'grupos' => array_values($grupos), 'c1' => $c1, 'socios' => $socios];
+    }
+
+    /** Texto do cartão BEN-DOA-01: só ano, cargo e tipo, nunca nome de pessoa, de candidato ou CPF. Puro. */
+    public static function porqueDoacao(array $av, string $origem, int $outras = 0): string
+    {
+        $partes = [];
+        foreach ($av['grupos'] as $g) {
+            $mais = $g['n'] > 1 ? ' (' . $g['n'] . ' registros)' : '';
+            $partes[] = $g['tipo'] === 'candidato'
+                ? 'Em ' . $g['ano'] . ', candidato eleito a ' . $g['cargo'] . ' consta como sócio da empresa' . $mais
+                : 'Em ' . $g['ano'] . ', ' . ($g['tipo'] === 'pj' ? 'a própria empresa' : 'sócio que já era sócio') . ' doou a candidato eleito a ' . $g['cargo'] . $mais;
+        }
+        $t = implode('; ', $partes) . '; o benefício começou em ' . date('d/m/Y', (int) strtotime($av['r'])) . ' (' . $origem . '), dentro do mandato.';
+        if ($av['c1']) {
+            $t .= ' Um sócio entrou entre a eleição e o benefício.';
+        }
+        if ($outras > 0) {
+            $t .= ' O mesmo doador aparece em ' . self::contagem($outras, 'outra raiz', 'outras raízes') . ' com benefício.';
+        }
+        return $t;
+    }
+
+    /** Cartão BEN-DOA-01 da ficha, ou null. Tabela ausente (42S02): sem cartão. @return array<string,mixed>|null */
+    private static function doacaoDaEmpresa(string $raiz, array $sefaz, array $cppde): ?array
+    {
+        $ref = self::referenciaBeneficio($sefaz, $cppde);
+        if ($ref === null) {
+            return null;
+        }
+        try {
+            $doacoes = Banco::todos('SELECT ano, tipo, era_socio, candidato_cargo, candidato_nome, eleito, data, doador_nome, cpf_mascarado'
+                . ' FROM empresa_doacao WHERE raiz = :r AND eleito = 1', ['r' => $raiz]);
+            if (!$doacoes) {
+                return null;
+            }
+            $entradas = array_column(Banco::todos('SELECT entrada FROM empresa_socio WHERE raiz = :r AND entrada IS NOT NULL', ['r' => $raiz]), 'entrada');
+            $av = self::avaliarDoacao($doacoes, $ref[0], $entradas);
+            if ($av === null) {
+                return null;
+            }
+            $outras = [];
+            foreach ($av['socios'] as $s) {
+                if ((string) $s['doador_nome'] === '' || (string) $s['cpf_mascarado'] === '' || (string) $s['candidato_nome'] === '') {
+                    continue;
+                }
+                foreach (Banco::todos(
+                    'SELECT DISTINCT d.raiz FROM empresa_doacao d WHERE d.raiz <> :r AND d.doador_nome = :n AND d.cpf_mascarado = :c'
+                    . ' AND d.ano = :a AND d.candidato_nome = :cn AND (EXISTS (SELECT 1 FROM beneficio_fiscal bf WHERE bf.raiz = d.raiz AND bf.presente = 1)'
+                    . " OR EXISTS (SELECT 1 FROM beneficio_cppde bc WHERE bc.raiz = d.raiz AND bc.presente = 1 AND LOWER(TRIM(bc.resultado)) = 'deferido'))"
+                    . ' ORDER BY d.raiz LIMIT ' . self::LIMITE_LIGACOES,
+                    ['r' => $raiz, 'n' => $s['doador_nome'], 'c' => $s['cpf_mascarado'], 'a' => (int) $s['ano'], 'cn' => $s['candidato_nome']]
+                ) as $o) {
+                    $outras[(string) $o['raiz']] = true;
+                }
+            }
+            $outras = array_map('strval', array_keys($outras));
+            sort($outras, SORT_STRING);
+        } catch (Throwable $e) {
+            if (!($e instanceof PDOException && $e->getCode() === '42S02')) {
+                error_log((string) $e);
+            }
+            return null;
+        }
+        $links = [['Doações eleitorais', '#c-doacoes'], ['Benefícios fiscais', '#c-ben'], ['Sócios', '#c-soc']];
+        foreach (array_slice($outras, 0, 5) as $o) {
+            $links[] = ['Raiz ' . $o, '/painel/empresa/' . rawurlencode($o)];
+        }
+        $c = self::cartao('BEN-DOA-01', self::porqueDoacao($av, $ref[1], count($outras)), $links);
+        if ($c !== null) {
+            $c['restrito'] = true;
+        }
+        return $c;
+    }
+
+    /**
+     * Raízes com benefício presente que disparam o gatilho da T26 (mesma lógica pura do cartão), para o filtro de /painel/beneficios.
+     * Tabela ausente: []. @return array<int,string>
+     */
+    public static function raizesComDoacao(): array
+    {
+        try {
+            $linhas = Banco::todos('SELECT raiz, ano, tipo, era_socio, candidato_cargo, eleito, data FROM empresa_doacao WHERE eleito = 1'
+                . " AND (tipo IN ('pj', 'candidato') OR era_socio = 'sim') AND raiz IN ("
+                . 'SELECT raiz FROM beneficio_fiscal WHERE presente = 1 UNION SELECT raiz FROM beneficio_cppde WHERE presente = 1)');
+            if (!$linhas) {
+                return [];
+            }
+            $por = [];
+            foreach ($linhas as $l) {
+                $por[(string) $l['raiz']][] = $l;
+            }
+            $in = implode(',', array_fill(0, count($por), '?'));
+            $raizes = array_map('strval', array_keys($por));
+            $ben = [];
+            foreach (Banco::todos("SELECT raiz, inicio FROM beneficio_fiscal WHERE presente = 1 AND raiz IN ($in)", $raizes) as $l) {
+                $ben[(string) $l['raiz']]['sefaz'][] = $l;
+            }
+            foreach (Banco::todos("SELECT raiz, data_protocolo, resultado FROM beneficio_cppde WHERE presente = 1 AND raiz IN ($in)", $raizes) as $l) {
+                $ben[(string) $l['raiz']]['cppde'][] = $l;
+            }
+            $ent = [];
+            foreach (Banco::todos("SELECT raiz, entrada FROM empresa_socio WHERE entrada IS NOT NULL AND raiz IN ($in)", $raizes) as $l) {
+                $ent[(string) $l['raiz']][] = $l['entrada'];
+            }
+        } catch (Throwable $e) {
+            if (!($e instanceof PDOException && $e->getCode() === '42S02')) {
+                error_log((string) $e);
+            }
+            return [];
+        }
+        $saida = [];
+        foreach ($por as $raiz => $doacoes) {
+            $raiz = (string) $raiz;
+            $ref = self::referenciaBeneficio($ben[$raiz]['sefaz'] ?? [], $ben[$raiz]['cppde'] ?? []);
+            if (self::avaliarDoacao($doacoes, $ref[0] ?? null, $ent[$raiz] ?? []) !== null) {
+                $saida[] = $raiz;
+            }
+        }
+        sort($saida, SORT_STRING);
+        return $saida;
     }
 
     private static function normaliza(string $s): string

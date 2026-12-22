@@ -953,6 +953,15 @@ a.selo:hover { border-color: var(--acento); color: var(--acento); }
 .filtro-interno { display: flex; align-items: end; gap: .75rem; margin-bottom: 1rem; }
 .filtro-interno .campo { min-width: min(24rem, 100%); }
 
+/* Filtros em grade: rótulo em cima, campos de mesma altura, órgão mais largo, ações numa linha própria. */
+.filtro-interno--grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); align-items: end; gap: .75rem 1rem; max-width: 100%; }
+.filtro-interno--grade label { display: flex; flex-direction: column; gap: .25rem; min-width: 0; font-size: .875rem; font-weight: 600; }
+.filtro-interno--grade input, .filtro-interno--grade select { width: 100%; min-width: 0; min-height: 2.5rem; box-sizing: border-box; font: inherit; font-weight: 400; text-overflow: ellipsis; }
+.filtro-interno--grade .filtro-largo { grid-column: span 2; }
+.filtro-interno--grade .filtro-acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
+.filtro-interno--grade .filtro-acoes button { min-height: 2.5rem; padding-inline: 1.25rem; }
+@media (max-width: 40rem) { .filtro-interno--grade .filtro-largo { grid-column: 1 / -1; } }
+
 .numeros-prazo { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 1rem; }
 /* Os indicadores do topo das páginas (print 1 das referências): número grande, rótulo embaixo. */
 .numero-prazo {

@@ -7,10 +7,10 @@
 declare(strict_types=1);
 
 $passos = [
-    ['O Diário publica', 'Contratos, aditivos, dispensas e licitações do Poder Executivo saem todo dia no Diário Oficial.'],
-    ['O painel lê tudo', 'Cada edição é baixada e lida por inteiro, todos os dias, sem amostragem.'],
-    ['Cruza com bases públicas', 'Empresas e atos são ligados ao CNPJ, a cadastros de sanções e ao Portal Nacional de Contratações Públicas.'],
-    ['Aponta o que merece um olhar', 'O resultado é uma fila de triagem. Indício não é acusação: quem decide é sempre uma pessoa.'],
+    ['Uma publicação abre o caminho', 'Um contrato, aditivo, dispensa ou licitação no Diário Oficial pode ser o ponto de partida para uma pergunta de trabalho.'],
+    ['O acervo reúne as peças', 'As edições são lidas e ligadas a empresas, contratos, prazos e outras bases públicas, sem exigir uma busca isolada em cada portal.'],
+    ['As relações ampliam o contexto', 'Cadastro de CNPJ, sócios, sanções e PNCP ajudam a reconstruir o histórico e a perceber conexões entre os documentos.'],
+    ['Você confere e decide', 'Cada informação aponta para sua origem. O servidor verifica o documento, interpreta o contexto e fundamenta o próximo passo.'],
 ];
 // A folha do Diário é só desenho: 18 linhas abstratas, 4 delas são as linhas-alvo (índice => largura). Nenhum texto real.
 $largs = [300, 240, 260, 180, 310, 250, 200, 320, 230, 290, 250, 280, 170, 300, 240, 240, 220, 150];
@@ -81,9 +81,10 @@ if ($gaId !== '') {
   <section class="hero" aria-labelledby="titulo-hero">
     <div class="miolo">
       <div class="hero-texto entra">
-        <p class="rotulo">Acesso restrito</p>
-        <h1 id="titulo-hero">O Diário Oficial, lido com <em class="serifa">lupa</em>.</h1>
-        <p>Painel de triagem de indícios em contratos, licitações e empresas fornecedoras do Estado do Rio de Janeiro, a partir do Diário Oficial e de bases públicas.</p>
+        <p class="rotulo">Infraestrutura de pesquisa para o serviço público</p>
+        <h1 id="titulo-hero">Do documento à <em class="serifa">verificação</em>.</h1>
+        <p><strong>Documentos públicos reunidos para quem precisa entender, conferir e decidir.</strong></p>
+        <p>Acompanhe a vida pública das contratações do Rio de Janeiro — do Diário Oficial aos aditivos, prazos e sanções. O LupaLegal organiza a informação. O servidor constrói a verificação.</p>
       </div>
       <div class="entra">
         <form id="entrar" class="cartao" method="post" action="/painel/entrar">
@@ -108,8 +109,8 @@ if ($gaId !== '') {
 
   <section id="fontes" class="fontes-secao" aria-labelledby="titulo-fontes">
     <div class="miolo">
-      <h2 id="titulo-fontes">As fontes que o painel cruza</h2>
-      <p class="fontes-frase">Oito bases públicas, cruzadas no mesmo painel.</p>
+      <h2 id="titulo-fontes">Um acervo, várias fontes públicas</h2>
+      <p class="fontes-frase">O LupaLegal reúne oito bases para você pesquisar as peças do mesmo caso sem recomeçar a busca em cada portal.</p>
       <ul class="fontes">
 <?php foreach ($fontes as [$sigla, $nomeFonte, $descFonte, $dIcone]): ?>
         <li class="fonte">
@@ -152,30 +153,37 @@ if ($gaId !== '') {
   <section id="por-dentro" class="por-dentro" aria-labelledby="titulo-dentro">
     <div class="miolo">
       <p class="rotulo">Por dentro</p>
-      <h2 id="titulo-dentro">O que você encontra no painel</h2>
-      <p class="lide">O menu do painel, aberto. Cada item é uma tela, e todas mostram indícios para verificação, não prova de irregularidade.</p>
+      <h2 id="titulo-dentro">O acervo acompanha a sua tarefa</h2>
+      <p class="lide">Pesquise um caso, acompanhe mudanças, explore contextos e entenda cada critério. Os módulos continuam disponíveis sem transformar a abertura em uma lista de suspeitas.</p>
 <?php
 $menu = [
-    'Triagem' => [
-        ['Visão geral', 'O que olhar primeiro: as duas filas, os fatores mais frequentes e o resumo do mapa.'],
-        ['Empresas', 'Fornecedores por nível de risco, com ficha de contratos e licitações, sócios, sanções, vínculos e histórico.'],
-        ['Contratos', 'A fila completa dos contratos, com filtros por nível, órgão, fator e texto. Na ficha, o preço pago por comprimido ou cápsula, comparado ao Banco de Preços em Saúde.'],
+    'Pesquisar' => [
+        ['Visão geral', 'Uma pergunta de trabalho, a busca no acervo e os caminhos para conferir documentos e relações.'],
+        ['Empresas', 'Cadastro, contratos, licitações, sócios, sanções, vínculos e histórico reunidos na mesma ficha.'],
+        ['Contratos', 'Atos e aditivos com filtros por órgão, data, fator e texto, sempre ligados à publicação de origem.'],
+        ['Contratos da ALERJ', 'Contratos da Assembleia relacionados ao cadastro, às contratações do Executivo e às sanções já reunidas.'],
+        ['Licitações da ALERJ', 'Editais publicados pela Assembleia, com objeto, sessão, valor estimado, situação e documentos.'],
+        ['Sanções', 'Registros do CEIS, do CNEP e do Portal de Compras do Estado para conferir alcance e vigência.'],
+        ['Órgãos', 'Contratações e fornecedores por unidade, com recortes de período e acesso aos documentos.'],
+        ['Mapa', 'Sedes e locais de execução nos 92 municípios, sem confundir endereço cadastral com local do serviço.'],
     ],
-    'Cruzamentos' => [
-        ['Fluxos', 'Quais fornecedores ganharam espaço no valor contratado por cada unidade.'],
-        ['Sanções', 'Empresas com sanção no CEIS, no CNEP ou no Portal de Compras do Estado.'],
-        ['Benefícios fiscais', 'Empresas com benefício fiscal de ICMS na SEFAZ-RJ ou pedido de incentivo na CODIN, com norma, processo e valores.'],
+    'Acompanhar' => [
         ['Prazos críticos', 'Contratos e atas que vencem ou venceram, com o ato que os publicou.'],
+        ['PNCP', 'A publicação do contrato no Portal Nacional e a comparação com o ato estadual.'],
+        ['Boletim SIGA', 'Mudanças e concentrações nas contratações registradas a cada dia.'],
+        ['Fluxos', 'Como a participação dos fornecedores muda entre períodos e unidades.'],
+        ['Alertas de contratação', 'Sequências de contratações para examinar no contexto dos processos e das publicações.'],
+    ],
+    'Explorar' => [
+        ['Benefícios fiscais', 'Normas, processos e valores de benefícios de ICMS e pedidos de incentivo.'],
+        ['Emendas', 'Recursos e autores de emendas relacionados aos registros públicos disponíveis.'],
         ['Tomada de contas', 'Instaurações, comissões e revogações publicadas no Diário Oficial.'],
-        ['PNCP', 'Se o órgão publicou o contrato no Portal Nacional, como pede o art. 94 da Lei 14.133.'],
+        ['Relatórios', 'Recortes e sínteses derivados do acervo para apoiar a conferência.'],
+        ['Dossiês', 'Narrativas auxiliares que exigem fontes identificáveis e revisão humana.'],
     ],
-    'Recortes' => [
-        ['Órgãos', 'Quanto cada pasta contrata com fornecedores que têm indício.'],
-        ['Mapa', 'Os 92 municípios em cinco camadas, cada uma respondendo a uma pergunta.'],
-    ],
-    'Ajuda' => [
-        ['Como funciona', 'Os fatores e os pesos que o cálculo usa hoje.'],
-        ['Manual', 'O passo a passo para quem vai usar o painel.'],
+    'Entender' => [
+        ['Como funciona', 'Fontes, cobertura, critérios, fatores e limites do cálculo.'],
+        ['Manual', 'O passo a passo para pesquisar, conferir e registrar o trabalho.'],
         ['Auditoria', 'As regras em fluxogramas tirados do próprio código.'],
     ],
 ];
@@ -184,14 +192,14 @@ $menu = [
         <div class="janela-barra" aria-hidden="true"></div>
         <div class="janela-menu">
 <?php foreach ($menu as $grupo => $itens): ?>
-          <div class="menu-grupo">
-            <h3><?= e($grupo) ?></h3>
+          <details class="menu-grupo"<?= $grupo === 'Pesquisar' ? ' open' : '' ?>>
+            <summary><strong><?= e($grupo) ?></strong><span><?= count($itens) ?> destinos</span></summary>
             <ul>
 <?php foreach ($itens as [$item, $desc]): ?>
               <li><strong><?= e($item) ?></strong> <span><?= e($desc) ?></span></li>
 <?php endforeach; ?>
             </ul>
-          </div>
+          </details>
 <?php endforeach; ?>
         </div>
       </div>
@@ -200,8 +208,8 @@ $menu = [
 
   <section class="faixa" aria-labelledby="titulo-acesso">
     <div class="miolo">
-      <h2 id="titulo-acesso">Quem tem acesso</h2>
-      <p>O LupaLegal.rio é feito para servidores públicos. A proposta é ser uma ferramenta de consulta e de transparência: junta num só lugar o que o Estado já publica e mostra de onde veio cada informação.</p>
+      <h2 id="titulo-acesso">Feito para o trabalho público</h2>
+      <p>Ouvidorias, corregedorias, equipes de compras, gestores de contratos e outros servidores podem partir de perguntas diferentes e encontrar os documentos no mesmo acervo. A proposta é reduzir o trabalho de procurar, relacionar e conferir o que o Estado já publica.</p>
       <p>O acesso é fechado. Entra só quem recebeu um link pessoal de quem coordena o painel. Cada acesso tem validade, fica registrado e pode ser cortado na hora.</p>
       <p>Não tem link? Peça a quem coordena o acesso ao painel.</p>
       <a class="botao botao--sec" href="#entrar">Voltar ao campo de entrada</a>

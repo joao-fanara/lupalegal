@@ -1,0 +1,9 @@
+{
+  "name": "lupalegal-previa-local",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Prévia local do LupaLegal com a fixture fictícia das provas PHP.",
+  "scripts": {
+    "dev": "node scripts/preview.mjs"
+  }
+}

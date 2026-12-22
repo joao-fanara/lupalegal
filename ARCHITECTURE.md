@@ -1,5 +1,19 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Transição editorial e arquitetura de módulos — 18/12/2026
+
+Guia em [Transição do LupaLegal](docs/transicao-lupalegal.md).
+
+**Arquitetura atual.** A fase editorial foi publicada em produção em 18/12/2026; o checkout foi reconciliado localmente em 19/12/2026, sem novo deploy, push ou alteração da produção, e essa reconciliação foi depois versionada no commit `4da49cf`. `app/Views/painel/_layout.php` continua sendo o catálogo único dos destinos dos menus largo e móvel, agrupados por tarefa. Produção e checkout têm **21 destinos**, incluindo Contratos da ALERJ e Licitações da ALERJ, e manual **1.79**; o HTML local é byte a byte idêntico ao publicado. `entrada.php` apresenta o percurso publicação → reunião → relações → conferência; sua prévia usa `details`/`summary` para abrir os quatro grupos sob demanda, sem JavaScript. `geral.php` usa `Empresas::riscosEmCache()` e `riscosContratosEmCache()` somente para contagens factuais e datas, sem ranking, fatores, exposição de órgãos ou mapa; não inclui mais `_mapa.php` nem `_orgaos.php`, e preserva a consulta e o resumo de `risco_revisao` que já existiam em produção. A busca tem rótulo visível e uma ação principal; os quatro atalhos trazem explicação própria; o percurso é uma região da abertura, não um cartão dentro de outro. `painel.css` e `lupa.css` fazem o refinamento visual sem nova dependência ou alteração em `Empresas::PESOS`, `PESOS_CONTRATO`, fatores, limiares ou casamento. Os artefatos do archify foram regenerados sobre o código commitado e estão em dia; as cópias públicas da auditoria foram sincronizadas.
+
+**Configuração dos dossiês em produção.** Os sete arquivos continuam fora do repositório em pasta privada. A chave não secreta `dossies_dir` de `config/config.php` passou a apontar explicitamente para esse diretório, porque o processo web não herda `HOME` de forma confiável e apresentava lista vazia apesar de os arquivos existirem. Nenhum código, conteúdo de dossiê ou credencial foi alterado. A configuração anterior tem backup fora do repositório.
+
+**Prévia local isolada.** `package.json` expõe `npm run dev`; `scripts/preview.mjs` aceita `--host` e `--port`, localiza o PHP portátil ou o do PATH e cria um acesso fictício no banco de teste. `scripts/preview-router.php` serve somente `tmp/painel-http`, cópia produzida pelas provas PHP. O token existe apenas na memória do processo; `/` autentica na Visão geral fictícia e `/entrada` abre a página pública. Não há proxy de produção, leitura de `config/config.php` da raiz nem dependência npm.
+
+**Arquitetura desejada, ainda não implementada.** `app/Modulos.php` será catálogo único de identificadores, dependências, rotas, POST, cron, testes e critérios de reativação. Estados e histórico ficarão em MySQL, com administração em `/interno/?p=modulos`. Funcionamento (`ligado`/`desligado`) e apresentação (`destaque`/`sob_demanda`/`oculto`) são eixos independentes. Guards de menu, rota, POST e cron consultarão o mesmo estado; desligar preserva dados e impede execução por caminho alternativo. O primeiro deploy modular deverá manter todos os estados atuais e provar paridade antes de qualquer mudança de visibilidade.
+
+**Limite da evolução institucional.** O artigo da CGE-RJ inspira os percursos de demanda, processo, retorno e desfecho, mas não introduz Neo4j, leitura automatizada de autos do SEI, envio de e-mail ou novos fatores nesta transição. Essas decisões exigem requisitos e autorização próprios.
+
 ## Licitações da ALERJ: coletor de editais — 18/12/2026
 
 Desenho em `docs/superpowers/plans/2026-12-18-licitacoes-alerj.md`. `tools/doerj_alerj_licitacoes.py --carregar` (cron, depois dos contratos da ALERJ) faz um pedido por letra (`https://transparencia.alerj.rj.gov.br/licitacoes?modalidade=<C|E|L|O|P|R|T>`) e lê os cartões `<article>` do SCL (HTML renderizado no servidor); a paginação do site não funciona (200 com "Não foi possível consultar o SCL"), então só as 20 primeiras de cada modalidade chegam (107 distintas em 18/12/2026) e a tabela guarda o que já foi visto. Grava `alerj_licitacao` (migração 079, chave `id_scl`, documentos em JSON, `visto_primeiro` só na inserção e `visto_ultimo` a cada carga) numa transação, mais `siga_extracao` 'ALERJ-LICITACOES'. Recusa a carga inteira (nada gravado, saída 0) com o erro do SCL, seção ou filtro ausente, cartão fora do formato, letra do cartão diferente da do filtro, total distinto < 50 ou < 80% do anterior; letra nova no filtro só avisa. `app/AlerjLicitacoes.php` (leitura pura; filtros abertas, ativas, suspensas, todas; o nome da modalidade é inferido do prefixo dos documentos) alimenta `/painel/alerj-licitacoes`, com menu depois de "Contratos da ALERJ". Sem vencedor nem CNPJ: não há ligação com empresa, ficha, score nem padrão. Os arquivos (ZIP) não são baixados; o painel liga para o site da ALERJ.
@@ -10,7 +24,7 @@ Desenho em `docs/superpowers/plans/2026-12-18-contratos-alerj.md`. `tools/doerj_
 
 ## CADIM da ALERJ como fonte de sanções — 18/12/2026
 
-Desenho em `docs/superpowers/plans/2026-12-18-cadim-alerj.md`. `tools/doerj_alerj_cadim.py --carregar` (cron, depois das emendas) lê o HTML de `transparencia.alerj.rj.gov.br/licitacoes/empresas-sancionadas` um tipo de sanção por vez (`?sancao=<valor>`, valores do `<select>`; a paginação do site devolve 200 com aviso de erro), recusa a carga inteira se alguma página não é do portal, traz o aviso de erro, tem registro incompleto ou se o total lido cai abaixo de 30 ou de 80% do anterior, descarta pessoa física (CPF sob o rótulo "CNPJ") sem gravar nem imprimir e troca `alerj_sancao` (migração 077) numa transação, mais `siga_extracao` 'ALERJ-CADIM' (total lido). `Sancionados::cadim` cruza com `siga_contrato`, `cadimPorRaiz` alimenta o bloco da etapa 03 da ficha e `Emendas::lista` passa a ler o CADIM na coluna e no filtro de sanção. Alcance pelo tipo: inidoneidade e proibição de contratar alcançam o Estado; suspensão, advertência e multa, não. Leitura pura: fora de fator, peso, score, padrão e rede.
+Desenho em `docs/superpowers/plans/2026-12-18-cadim-alerj.md`. **Estado atual, reconciliado localmente em 19/12/2026:** `tools/doerj_alerj_cadim.py --carregar` (cron, depois das emendas) lê o HTML de `transparencia.alerj.rj.gov.br/licitacoes/empresas-sancionadas` um tipo de sanção por vez (`?sancao=<valor>`, valores do `<select>`; a paginação do site devolve 200 com aviso de erro), recusa a carga inteira se alguma página não é do portal, traz o aviso de erro, tem registro incompleto ou se o total lido cai abaixo de 30 ou de 80% do anterior, descarta pessoa física (CPF sob o rótulo "CNPJ") sem gravar nem imprimir e troca `alerj_sancao` (migração 077) numa transação, mais `siga_extracao` 'ALERJ-CADIM' (total lido). `Sancionados::cadim` cruza com `siga_contrato` e `Emendas::lista` lê o CADIM na coluna e no filtro de sanção. Alcance pelo tipo: inidoneidade e proibição de contratar alcançam o Estado; suspensão, advertência e multa valem para o órgão que puniu. No RF-CAD-7, inidoneidade e proibição vigentes entram em `sancao_vigente`, os demais registros em `sancao_anterior`, e o CADIM também alimenta `sancionada_na_assinatura`, `sucede_sancionada` e o selo. `Empresas::sancoesDe` incorpora os registros à lista comum de sanções da etapa 03 da ficha, sem bloco CADIM separado. Suspensão aplicada pela ALERJ não impede contrato com o Executivo.
 
 ## Emendas parlamentares da ALERJ — proposto em 17/12/2026 (não implementado)
 
@@ -113,7 +127,7 @@ recebe a lista completa e emite `tipo: beneficio_fiscal` e `fonte` SEFAZ-RJ ou C
 **AD-BEN-4. Base consultável sem misturar com a fila.** `GET /painel/beneficios` passa pelo mesmo portão de sessão
 do painel; `public/painel/index.php` carrega `BeneficiosFiscais` e entrega a `app/Views/painel/beneficios.php`.
 A tela tem as abas SEFAZ-RJ e CODIN/CPPDE, busca por empresa, CNPJ, norma ou processo, paginação de 50 e link
-para a ficha pela raiz. O item "Benefícios fiscais" entra em **Cruzamentos**, depois de "Sanções"; a página de
+para a ficha pela raiz. O item "Benefícios fiscais" entra em **Explorar**, depois da reorganização por tarefas publicada em 18/12/2026; antes ficava em Cruzamentos. a página de
 entrada lista a nova tela. O pedido indeferido aparece na tabela da CODIN, marcado pelo resultado original, sem
 virar nó.
 
@@ -135,6 +149,14 @@ carga local traz o cadastro e os sócios das empresas que só apareciam nos bene
 esse quadro sem mudar o score das contratadas. Prova: `test_exportacao_para_a_receita_inclui_os_beneficios_presentes`
 em `tests/test_beneficios_fiscais.py`. A migração 064 e as duas bases foram publicadas em produção em 15/12/2026;
 a carga local da Receita que traz cadastro e sócios das novas raízes continua operacional, fora deste checkout.
+
+**AD-BEN-7. A busca por CNPJ ignora a pontuação.** `BeneficiosFiscais::condicoes()` monta as condições `LIKE` das
+duas abas da base de benefícios. Só para a coluna `cnpj`, o termo é reduzido a letras e números: o banco guarda o
+CNPJ sem pontos, barra e hífen, e a busca literal não o encontrava quando o número era colado formatado. Os demais
+campos continuam comparando o texto como digitado. A regra preserva CNPJ alfanumérico e não altera score, pesos,
+fatores, limites, fontes ou cargas. Prova: `tests/provar_painel_http.php` procura pelo CNPJ fictício formatado nas
+duas abas; manual 1.74 e fluxo 19 atualizados em 18/12/2026. Publicado em produção em 18/12/2026; a página do manual
+em produção recebeu só os trechos desta correção e passou de 1.66 para 1.67.
 
 ## Tabela em cartões no celular — 13/12/2026
 
@@ -431,6 +453,19 @@ IOERJ  --download-->  dados/AAAA/MM/*.pdf  (+ .json com guid e sha256)
 O PDF fica de fora do git e do banco: o portal guarda **só o texto extraído**, e
 aponta para o PDF na origem, como faz o portal de normas da UFF.
 
+### Recarga histórica
+
+`tools/doerj_recarga.py` processa um dia por vez, guarda `ultimo_dia` em
+`estado/recarga-<inicio>-<fim>.json` e retoma no dia seguinte. O downloader valida o conteúdo e classifica a saída:
+0 para sucesso; 1 para falha na Parte I do Poder Executivo ou na listagem; 2 quando somente cadernos auxiliares falharam.
+`Recarga.um_dia` tolera exclusivamente a saída 2 e somente quando `pdfs_da_janela` confirma uma Parte I disponível.
+Nesse caso, o dia é extraído e carregado, e o incidente entra no estado com dia, etapa, código de saída e detalhe.
+Saída 1, qualquer código desconhecido e saída 2 sem Parte I continuam abortando: uma Parte I válida não mascara a falha
+de outra. Os incidentes sobrevivem à retomada. Dia sem edição e download bem-sucedido continuam casos normais. O cron
+diário não foi alterado e continua rejeitando todo código diferente de zero. A regressão está em
+`tests/test_doerj_recarga.py`; a integração das janelas mensais permanece em `tests/provar_recarga_janela.py`.
+A revisão independente e os portões de publicação estão em `docs/revisao-recarga-historica.md`.
+
 ### O que se sabe da origem
 
 Detalhado no [CLAUDE.md](CLAUDE.md). O resumo de arquitetura:
@@ -508,6 +543,15 @@ regex custaria uma nova visita ao site do Estado.
 A separação em matérias é mecânica, não adivinhada: **o próprio IOERJ fecha cada
 matéria com um `Id:`**. O que é deduzido daí para frente — tipo, número, ementa —
 vai marcado como deduzido. Ver a Fase 4 do `STEPS.md`.
+
+Na leitura em três colunas, a ordenação normal é geométrica. Há uma exceção medida:
+quando um bloco da terceira coluna contém `Id:` e, depois dele na ordem do PDF, há
+conteúdo abaixo nas colunas 0 ou 1 e outro marcador nessas colunas, a matéria anterior
+já terminou e uma nova rodada começou. Nesse caso o prefixo, até o primeiro marcador,
+é ordenado geometricamente e o sufixo preserva a ordem do emissor. A condição exige os
+dois sinais para não reordenar páginas comuns nem matérias ainda incompletas. A prova
+real é 23/05/2024: três atos mantêm seus próprios IDs e textos, sem perda dos 241
+identificadores da edição.
 
 A saída é JSONL, e não `INSERT`. Texto extraído é material de trabalho: vai ser
 refeito muitas vezes, e arquivo intermediário deixa conferir o resultado antes

@@ -197,6 +197,33 @@ final class TomadasContas
         if (!preg_match('/^\d{8}$/D', $raiz)) {
             return [];
         }
+        return array_slice(self::porRaiz()[$raiz] ?? [], 0, $limite);
+    }
+
+    /** Quantas matérias por raiz o índice guarda (o limite de daEmpresa é parâmetro, mas nenhum chamador passa de 20). */
+    public const POR_RAIZ = 20;
+
+    /** @var ?array<string,list<array<string,string>>> memo do processo */
+    private static ?array $porRaiz = null;
+
+    /**
+     * raiz => matérias de tomada de contas que citam a raiz (mais recentes primeiro, até POR_RAIZ). A consulta FULLTEXT de todas as tomadas
+     * roda uma vez e fica em cache (Interno::emCache: a chave leva a última edição, que é quando ato_corpo muda) e em memória.
+     *
+     * @return array<string,list<array{id:string,data_pub:string,orgao:string,rotulo:string,categoria:string,no:string}>>
+     */
+    public static function porRaiz(bool $forcar = false): array
+    {
+        if (!$forcar && self::$porRaiz !== null) {
+            return self::$porRaiz;
+        }
+        if (!class_exists('Interno', false)) { require_once RAIZ . '/app/Interno.php'; }
+        return self::$porRaiz = Interno::emCache('tomadas-raiz-v1', static fn (): array => self::calcularPorRaiz(), $forcar, 'tomadas-raiz');
+    }
+
+    /** O cálculo direto de porRaiz, sem cache (a prova o compara com o cache). */
+    public static function calcularPorRaiz(): array
+    {
         $linhas = Banco::todos(
             'SELECT a.id, a.data_pub, a.orgao, a.rotulo, SUBSTRING(c.texto, 1, 4000) AS texto'
             . ' FROM ato_corpo c JOIN atos a ON a.id = c.ato_id'
@@ -210,22 +237,24 @@ final class TomadasContas
             if (!preg_match_all(self::CNPJ_RE, $texto, $m, PREG_SET_ORDER)) {
                 continue;
             }
-            $citada = false;
+            $raizes = [];
             foreach ($m as $cnpj) {
                 $dig = $cnpj[1] . $cnpj[2] . $cnpj[3] . $cnpj[4] . $cnpj[5];
-                if (strlen($dig) === 14 && substr($dig, 0, 8) === $raiz) {
-                    $citada = true;
-                    break;
+                if (strlen($dig) === 14) {
+                    $raizes[substr($dig, 0, 8)] = true;
                 }
             }
-            if (!$citada) {
+            if (!$raizes) {
                 continue;
             }
             $categoria = self::classificar($texto);
-            $saida[] = ['id' => (string) $l['id'], 'data_pub' => (string) $l['data_pub'], 'orgao' => (string) $l['orgao'],
+            $item = ['id' => (string) $l['id'], 'data_pub' => (string) $l['data_pub'], 'orgao' => (string) $l['orgao'],
                 'rotulo' => trim((string) $l['rotulo']), 'categoria' => $categoria, 'no' => self::NO_GRAFO[$categoria] ?? 'Tomada de contas'];
-            if (count($saida) >= $limite) {
-                break;
+            foreach (array_keys($raizes) as $r) {
+                $r = (string) $r;
+                if (count($saida[$r] ?? []) < self::POR_RAIZ) {
+                    $saida[$r][] = $item;
+                }
             }
         }
         return $saida;

@@ -22,6 +22,9 @@ COMO RODA (os limites vêm da hospedagem: 120 s de CPU por processo)
 - Pega a mesma trava do cron (`cron.lock`), **só enquanto trabalha num dia** e a solta entre um e outro, para o cron
   das 09h15 não achar a trava presa. Mesmo assim, não começa um dia na janela do cron (08h45 a 09h45, dias úteis).
 - Retoma de onde parou: o último dia concluído fica em `estado/recarga-<inicio>-<fim>.json`.
+- Se o download terminar com saída 2 (somente cadernos auxiliares falharam) e a Parte I estiver disponível, o dia segue e o
+  incidente fica em `incidentes` no estado. Saída 1 (falha na Parte I ou na listagem), qualquer outro código ou a ausência da
+  Parte I continuam obrigatórios. Isso impede que só a Parte IB ausente interrompa meses de recarga.
 - Não mexe em pessoal, titulares nem anexos de crédito: esses leem o PDF direto e não sofreram a perda.
 """
 from __future__ import annotations
@@ -89,6 +92,7 @@ class Recarga:
         self.dados = trabalho / "recarga" / "dados"
         self.extraido = trabalho / "recarga" / "extraido"
         self.estado = trabalho / "estado" / f"recarga-{inicio}-{fim}.json"
+        self.incidentes: list[dict[str, object]] = []
 
     def rodar(self, ferramenta: str, *args) -> None:
         import os
@@ -98,14 +102,26 @@ class Recarga:
 
     def retomar(self) -> date | None:
         try:
-            return date.fromisoformat(json.loads(self.estado.read_text(encoding="utf-8"))["ultimo_dia"])
-        except (OSError, ValueError, KeyError):
+            dados = json.loads(self.estado.read_text(encoding="utf-8"))
+            incidentes = dados.get("incidentes", [])
+            self.incidentes = incidentes if isinstance(incidentes, list) else []
+            return date.fromisoformat(dados["ultimo_dia"])
+        except (OSError, ValueError, KeyError, TypeError):
+            self.incidentes = []
             return None
 
     def marcar(self, dia: date, **extra) -> None:
         self.estado.parent.mkdir(parents=True, exist_ok=True)
-        self.estado.write_text(json.dumps({"ultimo_dia": dia.isoformat(), "em": datetime.now(FUSO).isoformat(), **extra}),
-                               encoding="utf-8")
+        dados = {"ultimo_dia": dia.isoformat(), "em": datetime.now(FUSO).isoformat(), **extra}
+        if self.incidentes:
+            dados["incidentes"] = self.incidentes
+        self.estado.write_text(json.dumps(dados), encoding="utf-8")
+
+    def anotar_incidente(self, dia: date, etapa: str, saida: int, detalhe: str) -> None:
+        incidente = {"dia": dia.isoformat(), "etapa": etapa, "saida": saida, "detalhe": detalhe}
+        if incidente not in self.incidentes:
+            self.incidentes.append(incidente)
+        print(f"  INCIDENTE {dia} {etapa}: {detalhe} (saída {saida})", file=sys.stderr, flush=True)
 
     def com_trava(self, trabalho_na_trava):
         """Pega a trava do cron e espera se ela estiver ocupada, em vez de desistir como o cron faz."""
@@ -122,10 +138,22 @@ class Recarga:
 
     def um_dia(self, dia: date) -> int:
         from doerj_cron import pdfs_da_janela
+        from doerj_download import SAIDA_FALHA_AUXILIAR
         self.dados.mkdir(parents=True, exist_ok=True)
         self.extraido.mkdir(parents=True, exist_ok=True)
-        self.rodar("doerj_download.py", "--inicio", dia, "--fim", dia, "--destino", self.dados)
+        falha_download = None
+        try:
+            self.rodar("doerj_download.py", "--inicio", dia, "--fim", dia, "--destino", self.dados)
+        except subprocess.CalledProcessError as e:
+            falha_download = e
         pdfs = pdfs_da_janela(self.dados, dia, dia)
+        if falha_download is not None:
+            if falha_download.returncode != SAIDA_FALHA_AUXILIAR or not pdfs:
+                raise falha_download
+            self.anotar_incidente(
+                dia, "download", falha_download.returncode,
+                "Parte I disponível; falha de caderno auxiliar não interrompeu o dia",
+            )
         if not pdfs:
             return 0
         jsonls = [self.extraido / f"{p.stem}.jsonl" for p in pdfs]
