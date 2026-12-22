@@ -1154,3 +1154,15 @@ documentado depois por órgão de controle. `tools/medir_gabaritos.py` valida o 
 27 provas com casos inventados, no CI. Alegação, decisão e controle têm contas separadas; caso que inspirou sinal não valida; menos
 de 5 grupos não gera taxa. **Falta:** preencher casos reais, com alguém que abra cada documento de origem. Nenhum foi medido.
 Não muda score, fila, banco nem tela.
+
+## Gabaritos: falha demonstrada separada de inconclusivo (22/12/2026)
+
+`tools/medir_gabaritos.py` passa a contar só o que foi demonstrado. Acerto e falha exigem a mesma prova: disponibilidade na data
+(`prova_disponibilidade`) e detector reproduzido no corte (`reproducao`). Dado fora do acervo, posterior ou sem prova sai do denominador e
+aparece em `fora_da_conta`; antes, `fora_do_acervo` e `so_depois` contavam contra a ferramenta e "dado sem sinal" não exigia prova.
+Alegação deixa de gerar taxa. O mínimo de 5 grupos continua, e inconclusivo não o completa. Arquivo no formato anterior é recusado.
+
+- **Lacunas de ingestão:** o portal de compras reescreve o arquivo de contratos no lugar. Numa cópia pública de 23/06/2022, 2.342 dos 4.155
+  contratos de 2022 estavam sem valor; 2.244 deles têm valor hoje. Sem cópias datadas, sinal que depende de valor não é reproduzível no passado.
+  A sessão pública do pregão (diligências, recursos e decisões, com hora) não é coletada.
+- **Falta:** guardar cópias datadas daqui em diante, decidir a coleta da sessão do pregão e conferir casos com uma pessoa. Nenhum grupo foi medido.

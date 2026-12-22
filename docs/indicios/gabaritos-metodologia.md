@@ -15,9 +15,10 @@ documentado, e o resultado diz **o que faltou**: dado, relação ou regra.
 | MPRJ | sim, quase sempre como **alegação** | sim | denúncia, ação e inquérito não são fato provado; acordo e arquivamento têm natureza própria |
 | DOERJ | sim, quando publica o ato que decide (sanção, tomada de contas) | sim | extrato não é inteiro teor; o PDF do IOERJ não tem valor legal |
 | PNCP, SIGA | **não** | sim | registram a contratação, não julgam; data e número podem divergir do Diário |
+| Compras.gov.br (sessão do pregão) | **não** | sim | traz diligências, recursos e decisões com hora; motivo e comparação entre licitantes pedem leitura humana |
 
 Natureza do rótulo, sempre copiada do documento: `decisao_definitiva`, `decisao_recorrivel`, `achado_tecnico`, `alegacao`,
-`improcedente` e `controle`. Alegação tem conta própria e nunca soma com decisão. `improcedente` e `controle` medem alarme
+`improcedente` e `controle`. Alegação é listada à parte, sem taxa. `improcedente` e `controle` medem alarme
 falso; sem eles, um sistema que acusa todo mundo teria nota máxima.
 
 ## 2. Unidade, data e grupo
@@ -38,21 +39,32 @@ dois valores anotados. Só a confirmada conta.
 
 ## 4. Estados
 
-| Estado | Significado | O que pede |
-|---|---|---|
-| `identificavel` | havia dado e sinal até o corte | nada |
-| `dado_sem_sinal` | havia dado, nenhum sinal | regra nova, a medir antes |
-| `so_depois` | o dado só ficou público depois do corte | nada: não era possível |
-| `fora_do_acervo` | sem evidência confirmada no acervo | coleta ou ligação entre bases |
-| `nao_medido` | ainda não verificado, ou não verificável em fonte pública | sai do denominador |
+Três perguntas, nesta ordem: o dado já era público na data, com prova? O detector foi rodado naquele corte? Disparou?
 
-Um disparo só vale se **todas** as evidências dele já existiam no corte. Uma única posterior é vazamento do futuro.
+| Estado | Significado | Entra na taxa? | O que pede |
+|---|---|---|---|
+| `identificavel` | dado provado até o corte, detector reproduzido, sinal disparou | sim, acerto | nada |
+| `sem_sinal_demonstrado` | **tudo** de que o fato depende provado até o corte, detector reproduzido, nenhum disparo | sim: falha num fato, resultado esperado num controle | regra nova, a medir antes |
+| `inconclusivo` | havia dado, mas falta prova da data, reprodução ou parte do dado | não | cópia datada ou reprodução |
+| `so_depois` | o dado só ficou público depois do corte | não | nada: não era possível |
+| `fora_do_acervo` | sem evidência confirmada em fonte coletada | não | coleta ou ligação entre bases |
+| `nao_medido` | ainda não verificado, ou não verificável em fonte pública | não | conferência |
+
+- **A exigência é a mesma para acerto e falha.** Faltou prova, não é nem um nem outro. Procurar com o dado de hoje e não achar sinal não
+  demonstra falha; achar também não demonstra acerto.
+- **Prova de disponibilidade** (`prova_disponibilidade`): edição datada do Diário, data de inclusão no histórico do PNCP, cópia arquivada
+  com data, registro com hora do próprio sistema. Arquivo que a fonte reescreve no lugar, sem histórico, **não** prova o que mostrava
+  antes, nem quando a linha traz a data do contrato: o campo pode ter sido preenchido depois. Sem prova, `null`.
+- **Reprodução** (`reproducao`): versão das regras, corte igual ao do caso e sinais avaliados. As regras podem ser as de hoje; o dado, não.
+- Um disparo só vale se **todas** as evidências dele já existiam no corte. Uma única posterior é vazamento do futuro.
+- **Alegação não gera acerto, falha nem taxa** enquanto o fato estiver indeterminado. Tutela provisória e abertura de inquérito são alegação.
+- `fora_da_conta` mostra quantos grupos ficaram de fora. Taxa boa com muitos de fora diz pouco: o que falta é cobertura.
 
 ## 5. Contra o autoengano
 
 1. Caso que inspirou um sinal vira **calibração** (`inspirado_em`) e nunca valida, nem esse sinal nem outro.
 2. Fatos, corte e evidências são preenchidos antes de olhar se o sinal dispara.
-3. Menos de 5 grupos medidos: sem taxa e sem detalhe. Acima disso, taxa com intervalo de Wilson de 95%.
+3. Menos de 5 grupos medidos (acerto ou falha demonstrados; inconclusivo não completa o mínimo): sem taxa e sem detalhe. Acima disso, taxa com intervalo de Wilson de 95%.
 4. Resultado ruim também é registrado. Os casos foram escolhidos, não sorteados: a taxa não vale para o universo.
 5. Nada aqui muda score, peso ou fila. Mudança continua sendo decisão do usuário.
 
@@ -72,7 +84,8 @@ conferência fica com `medido: false`.
    "rotulo": {"fonte": "TCE-RJ", "referencia": "documento fictício", "data": "2021-06-01"},
    "fatos": [{"id": "F1", "medido": true,
      "evidencias": [{"id": "E1", "fonte": "DOERJ", "referencia": "SEI-999999/000001/2020", "disponivel_em": "2020-01-10",
-                     "relacao": "confirmada", "no_acervo": true}],
+                     "prova_disponibilidade": "edição datada do Diário", "relacao": "confirmada", "no_acervo": true}],
+     "reproducao": {"regras": "commit ou versão das regras", "corte": "2020-12-31", "sinais": ["S1"]},
      "disparos": [{"sinal": "S1", "evidencias": ["E1"]}]}]}]}
 ```
 
