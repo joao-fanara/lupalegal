@@ -1078,3 +1078,5 @@ A rotina semanal da linha do tempo só substitui o histórico após baixar todos
 ## Conferência da Receita e atualização semanal — 22/12/2026
 
 A atualização semanal deve iniciar com PHP de linha de comando mesmo em ambiente com PATH reduzido. A conferência da linha do tempo compara contagens e competência sem refazer a carga. Estado em 22/12/2026: dezembro em produção, correção semanal em validação.
+
+Aceite em 22/12/2026: o ponto de entrada passou em MySQL descartável. A publicação da correção semanal depende de aprovação separada.

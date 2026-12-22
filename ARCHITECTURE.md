@@ -821,3 +821,5 @@ A rotina semanal da linha do tempo só substitui o histórico após baixar todos
 ## Conferência da Receita e atualização semanal — 22/12/2026
 
 O ponto de entrada semanal prepara somente o ambiente do leitor de configuração. O PHP CLI da hospedagem fica em /usr/local/bin. A rotina aceita um diretório alternativo de PHP para instalação e teste. A prova usa MySQL descartável e entrada padrão, sem acesso de escrita à produção.
+
+A prova no MySQL real cobre repetição, pré-visualização sem escrita, rejeição de entrada vazia e reversão após erro SQL. A coleta local da SEFAZ usa o Chromium do Playwright e foi validada com um arquivo temporário.
