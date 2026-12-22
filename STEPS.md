@@ -11,6 +11,9 @@ proposta por órgão e a série 2024–2027 não mudaram.
 - **Sanção:** não localizada nas edições do Poder Executivo de 18, 21 e 22/12/2026.
 - **Pendente:** anexos aprovados por órgão. A redação final cita os Anexos I a V, mas o Diário não os trouxe; a ficha do PL e o
   acervo da CGPOF só têm os Volumes I e II da proposta. As emendas não foram somadas para estimar valor por órgão.
+- **Publicado em 22/12/2026:** seis arquivos, com a produção igual à base antes da troca, backup `ploa-aprovada-20261222.tgz` e
+  hashes conferidos. No ar, `/ploa`, `?ano=2026` e a página da SECTI responderam 200 com o conteúdo esperado; o painel, o banco
+  e o cron não foram alterados. CI verde no commit `2b60e26`.
 - **Quando sair a LOA:** nova etapa `sancionada` em `ploa-2027-etapas.json`, com `orgaos` conferido por código, função 19 e
   mínimo da FAPERJ, e `versao` maior.
 
