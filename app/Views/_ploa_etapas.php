@@ -16,8 +16,8 @@ $rubricas = ['despesa' => 'Despesa total', 'despesa_fiscal' => 'Despesa do Orça
   <h2 id="t-ploa-etapas">Orçamento <?= $ano ?>: proposta e valor aprovado</h2>
   <p class="apoio">Total do Estado, em reais. O déficit é a despesa total menos a receita líquida.</p>
   <div class="tabela-rolante">
-    <table class="tabela-atos ploa-tabela">
-      <caption>Total do Estado em cada etapa do orçamento de <?= $ano ?></caption>
+    <table class="tabela-atos ploa-tabela ploa-etapas">
+      <caption class="oculto-visualmente">Total do Estado em cada etapa do orçamento de <?= $ano ?></caption>
       <thead><tr><th scope="col">Item</th>
 <?php foreach ($etapas['etapas'] as $etapa): ?>
         <th scope="col" class="num"><?= e($etapa['rotulo']) ?></th>
