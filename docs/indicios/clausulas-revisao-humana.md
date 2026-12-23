@@ -6,7 +6,8 @@ Regras e medidas atuais: [clausulas-habilitacao.md](clausulas-habilitacao.md).
 ## Amostra
 
 - **Universo:** pregões e concorrências eletrônicas de órgãos estaduais do Rio publicados no PNCP em outubro e novembro de 2026.
-- **Sorteio:** ao acaso, com semente fixa e no máximo 3 por órgão, sem olhar o texto nem o resultado das regras. 30 titulares e 15 reservas, em ordem.
+- **Sorteio:** ao acaso, com semente fixa e no máximo 3 por unidade compradora, sem olhar o texto nem o resultado das regras. 30 titulares e 15 reservas, em ordem.
+  O limite é por unidade, e não por CNPJ, porque quase todo o Executivo compra com o mesmo CNPJ. Sai quem o PNCP marca como estadual sem ser.
 - **Fora:** todo edital já usado para escrever ou ajustar regra ou protótipo.
 - **Troca:** só entra reserva, na ordem, se o edital não abrir, não tiver habilitação ou repetir outro da amostra (mesma medida de repetição). O motivo é anotado.
   Edital digitalizado em imagem fica, com a anotação "a regra não lê".
