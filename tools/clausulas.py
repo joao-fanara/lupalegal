@@ -18,7 +18,8 @@ _VARIOS = r'(?:0?[2-9]|[1-9]\d|dois|duas|tres|quatro|cinco|seis)(?: ?\([^)]*\))?
 _SOMA = r'(?:somatori[oa]s?|soma|adicao|acumulacao|cumulacao)'
 MENCAO = {
     'certidao_protesto': r'\bprotestos?\b(?! quanto)',
-    'certificado_boas_praticas': r'boas praticas',
+    # "Boas práticas de engenharia" é modo de executar o serviço, não documento.
+    'certificado_boas_praticas': r'certific\w*(?: \w+){0,8}? (?:de |em |das? )?boas praticas|boas praticas (?:de|em|para|na) (?:\w+[ ,/]+(?:(?:e|ou|de) )?){0,2}?(?:fabric|distrib|armazen|transport|estocag|manipul|produc)\w*',
     'comprovante_localizacao': r'\balvara|licenca (?:de |para )?(?:localizacao|funcionamento)|comprovante de (?:localizacao|endereco)',
     'idoneidade_financeira': r'(?<!in)idoneidade (?:financeira|bancaria|economic\w+)|(?:atestad|declarac|carta)\w* (?:de idoneidade )?(?:banc|financeir)',
     'integralizado': r'integralizad',
@@ -28,7 +29,7 @@ MENCAO = {
         rf'(?:minimo|menos|maximo|ate|apresentar|apresentacao|apresentados|exigid[oa]s|exigencia|meio|atraves|quantidade|numero)(?: (?:de|por|minim[oa]|maxim[oa]|os|a))*,? {_VARIOS} (?:{_DE_ATESTADO})'
         rf'|\b(?:dois|duas|tres|quatro|cinco)(?: ou mais)? (?:\([^)]*\) )?(?:{_DE_ATESTADO})|(?:^|[.;:] )0[2-9] (?:\([^)]*\) )?(?:{_DE_ATESTADO})'
         rf'|maximo(?: de)? (?:0?1|um)(?: ?\([^)]*\))? (?:{_DE_ATESTADO})'
-        rf'|(?:nao (?:se |sera |serao |e |sao |havera )?(?:\w+ )?(?:permitid|admitid|aceit|admit|permit)\w*|vedad\w+|proibid\w+|inadmitid\w+)(?: \w+){{0,3}}? {_SOMA}(?: \w+){{0,6}}? atestad'
+        rf'|(?:nao (?:se |sera |serao |e |sao |havera )?(?:\w+ )?(?:permitid|admitid|aceit|admit|permit)\w*|vedad\w+|proibid\w+|inadmitid\w+)(?:(?!aceit|admit|permit)[^.;]){{0,90}}?\b{_SOMA}(?: \w+){{0,6}}? atestad'
         rf'|{_SOMA}(?: \w+){{0,4}}? atestad\w*(?: \w+){{0,4}}? (?:nao (?:sera|serao|e|sao) (?:permitid|admitid|aceit)|(?:e |fica |sera )?(?:vedad|proibid))\w*',
 }
 
@@ -36,24 +37,27 @@ PERTO = 140     # letras de cada lado: em edital sem pontuação, a frase inteir
 _VERBO = r'(?:exig|solicit|requer|requisit|cobra|necessari|obrigat|pedid)\w*'
 _SER = r'(?:sera|serao|e|sao|fica|ficam|ficara|ficarao|esta|estao|estara|estarao|seja|sejam)'
 # Dupla negação ("não será dispensada") é exigência: sai antes de procurar negação.
-_DUPLA = re.compile(rf'(?:nao|nem) (?:se |{_SER} )?(?:\w+ )?(?:dispens|isent|facult|desobrig)\w*|sob pena de|nao apresentacao|nao apresentar\w*|falta d[aeo]')
+_DUPLA = re.compile(rf'(?:nao|nem) (?:se |{_SER} )?(?:\w+ )?(?:dispens|isent|facult|desobrig)\w*|sob pena de|nao apresentacao|nao apresentar\w*|falta d[aeo]|nenhum\w*(?: \w+){{0,4}}? (?:dispens|isent|desobrig)\w*')
 _NEGA_ANTES = re.compile(
-    rf'nao (?:se )?(?:{_SER} |havera |ha |houve |cabe |pode |podera |poderao |deve |devera )?(?:ser |se )?(?:\w+ )?{_VERBO}'
+    rf'nao (?:se )?(?:{_SER} |havera |ha |houve |cabe |pode |podera |poderao |deve |devera )?(?:ser |se )?(?:\w+ )?{_VERBO}|nao (?:se )?(?:impoe|condiciona|faz|fara|precisa)\w*|inexist\w+ (?:de |a |qualquer )?(?:exig|obrigat)\w+|nenhum\w*(?:,? \w+){{0,4}}? (?:{_VERBO}|precis\w+|tera|devera)'
     rf'|\b(?:dispens(?:a|am)-se|(?<!de )(?<!ou )(?<!que )dispensa(?! d[aeo])|dispensam|dispensou|dispensad[oa]s?|isent(?:a|am|as|o|os)|desobrigad\w+|desnecessari\w+|inexigi\w+|prescind\w+|independe\w*)\b'
-    rf'|(?:vedad\w+|proibid\w+|veda-se|abstem-se|abster-se|sem)(?: \w+){{0,2}} (?:exig|exigencia|solicit|requisit|necessidade|obrigatoriedade)\w*|facultativ\w+')
+    rf'|(?:vedad\w+|proibid\w+|veda-se|abstem-se|abster-se|sem)(?: \w+){{0,2}} (?:exig|condicion|solicit|requisit|necessidade|obrigatoriedade)\w*|facultativ\w+')
 _NEGA_DEPOIS = re.compile(
     rf'nao (?:se )?(?:{_SER} |havera |constitu\w+ |integra\w* |figura\w* |consta\w* |compo\w+ |faz\w* )(?:\w+ ){{0,2}}?(?:{_VERBO}|requisito|condicao|exigencia|parte|documento|entre|rol|criterio)'
-    rf'|{_SER} (?:\w+ )?(?:dispensad|isent|vedad|facultativ|desnecessari|prescindi|inexigi)\w*|\bdispensad[oa]s?\b(?! (?:[oa]s?|de) )|nao se (?:exig|solicit|aplica)\w*')
+    rf'|{_SER} (?:\w+ )?(?:dispensad[oa]s?(?! d[aeo]s? )|(?:isent|vedad|facultativ|desnecessari|prescindi|inexigi)\w*)|\bdispensad[oa]s?\b(?! (?:[oa]s?|d[aeo]s?) )|nao se (?:exig|solicit|aplica)\w*')
 _ADIA = re.compile(
     r'\b(?:no ato|na data|no momento|na fase|quando|por ocasiao|depois|apos|antes|previamente|ate|na)(?: (?:d?[aoe]s?|sua|respectiv\w))*'
     r' (?:assinatura|celebracao|formalizacao|contratacao|adjudicacao|homologacao|inicio|emissao da ordem|recebimento da ordem|primeira entrega|entrega)\b(?! d[aeo]s? (?:propostas?|envelopes?|document))'
+    r'|\b(?:antes de|apos|depois de|ao) (?:iniciar|assinar|celebrar|receber|comecar|firmar)\b|\bantes d[ao] primeir[ao]\b'
     r'|\b(?:para|condicao (?:de|para|a))(?: [ao])? (?:assinatura|celebracao|formalizacao|inicio)\b'
     r'|\b(?:somente|apenas|exclusivamente|so)(?: \w+){0,4}? (?:contratad|vencedor|adjudicatari|primeir\w+ colocad)\w*'
-    r'|\b(?:exigid|solicitad|apresentad|cobrad|requerid|entregue|providenciad|comprovad|obrigac\w+|responsabilidade|incumb\w+|cab\w+)\w* (?:\w+ )?(?:pel|d|n)?[ao](?: (?:empresa|licitante|futur[ao]))* (?:contratad|adjudicatari)[ao]\b'
+    r'|\b(?:exig|solicitad|requisitad|apresentad|cobrad|requerid|entregue|providenciad|comprovad|obrigac\w+|responsabilidade|incumb\w+|cab\w+)\w* (?:\w+ )?(?:pel|d|n)?[ao](?: (?:empresa|licitante|futur[ao]))* (?:contratad|adjudicatari)[ao]\b'
+    r'|\b(?:exig|solicit|requisit)\w* (?:\w+ )?(?:d|n)?[ao] (?:(?:empresa|licitante) )?vencedor'
     r'|\b[ao] (?:futur[ao] )?(?:contratad|adjudicatari)[ao] (?:devera|apresentara|providenciara|comprovara|entregara|tera|fica|ficara|obriga)')
-_NA_HABILITACAO = re.compile(r'(?:na|para|para a|para fins de|fase de|documentos de|envelope de|junto com a|a titulo de|efeito de) habilitacao')
-_PARCIAL = re.compile(r'\b(?:exceto|salvo|ressalvad\w+|desde que|a menos|(?<!nao )(?<!-)se|caso|quando(?! d[aeo])|microempres\w+|pequeno porte|mei|filia(?:l|is)|cadastrad\w+|sicaf|quem|aquel\w+|empresas (?:com|que)|licitantes? (?:que|com|constituid\w+))\b')
-_QUEBRA = re.compile(r',? (?:mas|porem|contudo|entretanto|todavia|enquanto|ao passo que|devendo|sendo|bastando|permanecendo|mantid[oa]s?|ja (?:o|a|os|as)|(?<!nao )(?:sera|serao|e|sao) (?:exigid|obrigatori|necessari|indispensave)\w+|exig(?:e|indo)-se)\b')
+_NA_HABILITACAO = re.compile(r'(?:na|para|para a|para fins de|fase de|documentos (?:\w+ )?(?:de|para)|envelope de|junto com a|a titulo de|efeito de) habilitacao')
+_PARCIAL = re.compile(r'\b(?:exceto|salvo|ressalvad\w+|desde que|a menos|(?<!nao )(?<!-)(?<!por )se (?!tratar|exig|faz)\w+|caso|quando(?! d[aeo])|microempres\w+|pequeno porte|mei|filia(?:l|is)|cadastrad\w+|sicaf|quem|aquel\w+|empresas (?:com|que)|licitantes? (?:que|com|constituid\w+))\b')
+_ADVERSATIVA = r',? (?:mas|porem|contudo|entretanto|todavia|enquanto|ao passo que|bastando|permanecendo|mantid[oa]s?|ja (?:o|a|os|as))\b'
+_NOVA_ORDEM = r',? (?<!nao )(?:devendo|sendo|dever(?:a|ao)|(?:sera|serao|e|sao) (?:exigid|obrigatori|necessari|indispensave)\w+|exig(?:e|indo)-se)\b'
 _MARCA = re.compile(r'\s*(?:[a-z]{1,2}|\d+(?:\.\d+)*|[ivx]+)\s?[).\-–]\s')
 
 
@@ -79,21 +83,14 @@ def _frases(t: str) -> list[tuple[str, str]]:
 
 
 def _estado(s: str, ini: int, fim: int, cab: str) -> str:
-    antes, depois = s[:ini], s[fim:]
-    for q in _QUEBRA.finditer(s):       # a oração vizinha não decide sobre este documento
-        if q.end() <= ini and re.match(r',? (?:mas|porem|contudo|entretanto|todavia|enquanto|ao passo|devendo|sendo|bastando|permanecendo|mantid|ja )', q[0]):
-            antes = s[q.start():ini]
-        elif q.end() <= ini:
-            antes = s[q.start():ini]
-        elif q.start() >= fim and re.match(r',? (?:mas|porem|contudo|entretanto|todavia|enquanto|ao passo|bastando|permanecendo|mantid|ja )', q[0]):
-            depois = s[fim:q.start()]
-            break
-    antes, depois, cab = antes[-PERTO:], depois[:PERTO], cab[-PERTO:]
-    limpo_a, limpo_d = _DUPLA.sub(' ', antes), _DUPLA.sub(' ', depois)
+    # A oração vizinha não decide sobre este documento. Para a negação, "deverá" e "será exigido" também abrem oração nova.
+    ultima = max([m.start() for m in re.finditer(_ADVERSATIVA, s[:ini])], default=0)
+    corte = re.search(_ADVERSATIVA, s[fim:])
+    antes, depois, cab = s[ultima:ini][-PERTO:], s[fim:fim + corte.start() if corte else len(s)][:PERTO], cab[-PERTO:]
+    ordem = max([m.start() for m in re.finditer(_NOVA_ORDEM, antes)], default=0)
+    nega = _NEGA_ANTES.search(_DUPLA.sub(' ', antes[ordem:])) or _NEGA_DEPOIS.search(_DUPLA.sub(' ', depois)) or _NEGA_ANTES.search(_DUPLA.sub(' ', cab))
     oracao = f'{antes} {depois}'
-    nega = _NEGA_ANTES.search(limpo_a) or _NEGA_DEPOIS.search(limpo_d) or (cab and _NEGA_ANTES.search(_DUPLA.sub(' ', cab)))
-    adia = _ADIA.search(oracao) or (cab and _ADIA.search(cab))
-    if adia and (nega or not _NA_HABILITACAO.search(oracao)):
+    if (_ADIA.search(oracao) or _ADIA.search(cab)) and (nega or not _NA_HABILITACAO.search(oracao)):
         return 'adiada'
     return 'negada' if nega and not _PARCIAL.search(f'{cab} {oracao}') else 'exigida'
 

@@ -19,6 +19,7 @@ import clausulas as c
 REPETE = 0.5
 ANTES = c.MENCAO | {
     'certidao_protesto': r'\bprotestos?\b',
+    'certificado_boas_praticas': r'boas praticas',
     'idoneidade_financeira': c.MENCAO['idoneidade_financeira'].replace('(?<!in)', ''),
     'n_min_max_limitacao_atestados': r'(?:minimo|menos|maximo)(?: de)? (?:<numero>|\d+|dois|duas|tres)(?: \([^)]*\))? (?:atestad|certid)\w+|somatorio de atestad|soma de atestad',
 }
