@@ -1200,10 +1200,11 @@ Alegação deixa de gerar taxa. O mínimo de 5 grupos continua, e inconclusivo n
 O modelo HelBERT foi testado e **não adotado**: perdeu para regras simples. As regras foram refeitas porque acusavam exigência negada, dispensada ou
 adiada, e a de limitação de atestados não funcionava.
 
-- **Medida às cegas** (textos inventados, regras congeladas antes): alarme falso caiu de 69 para 26 em 77; exigências vistas, 46 de 49.
-- **Conjunto rotulado, sem repetição do treino:** sobraram 32 de 364 seções, sem nenhum positivo de atestados, protesto ou idoneidade. Não sustenta taxa.
-- **Falta:** duas pessoas rotularem 30 ou mais editais do Rio, conforme `docs/indicios/clausulas-revisao-humana.md`. Nenhum foi rotulado, e nenhum
-  desempenho em edital do Rio é conhecido.
+- **Meta aprovada em 23/12/2026:** alarme falso abaixo de 10% e sensibilidade de 90% ou mais. É critério de avaliação, não autorização de produção.
+- **Leitura refeita** em quatro estados (exigido, negado, adiado, inconclusivo). Alerta só com trecho literal, documento, página e regra; dúvida vai para revisão.
+- **Medida às cegas** (336 casos inventados, regras congeladas antes): alarme falso de 55,6% para 10,7%; sensibilidade de 82,9% para 80,0%. **Meta não atingida.**
+- **Falta:** duas pessoas rotularem 30 editais do Rio e uma terceira desempatar, conforme `docs/indicios/clausulas-revisao-humana.md`. Ninguém foi escolhido, nenhum
+  edital foi rotulado, e nenhum desempenho em edital do Rio é conhecido.
 
 ## Conferência da Receita e atualização semanal — 22/12/2026
 

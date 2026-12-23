@@ -14,7 +14,8 @@ certo**, para que os apontamentos fiquem mais assertivos e menos especulativos.
 | [gabaritos-metodologia.md](gabaritos-metodologia.md) | Como medir, com casos documentados por órgãos de controle, se o sistema teria mostrado o fato antes; nada muda o score |
 | [gabaritos-revisao-humana.md](gabaritos-revisao-humana.md) | Roteiro e ficha para uma pessoa conferir um caso antes da medição |
 | [clausulas-habilitacao.md](clausulas-habilitacao.md) | Teste isolado: regras que leem exigência de habilitação em edital, medidas e limites; por que o HelBERT não foi adotado |
-| [clausulas-revisao-humana.md](clausulas-revisao-humana.md) | Plano para duas pessoas rotularem 30 ou mais editais do Rio antes de qualquer taxa |
+| [clausulas-revisao-humana.md](clausulas-revisao-humana.md) | Plano para duas pessoas rotularem 30 ou mais editais do Rio, com desempate, antes de qualquer taxa |
+| [clausulas-criterios.md](clausulas-criterios.md) | Meta e contas das cláusulas, registradas antes da medida às cegas |
 | [siga-foto-datada.md](siga-foto-datada.md) | Proposta e teste isolado: guardar fotos datadas do SIGA; fora do cron |
 | [siga-valor-pago.md](siga-valor-pago.md) | Por que o valor pago do SIGA para em 2023 e o que isso limita |
 | [validar.py](validar.py) | Confere a estrutura do catálogo e que todo fator de `app/Empresas.php` tem tipologia (`python docs/indicios/validar.py`) |

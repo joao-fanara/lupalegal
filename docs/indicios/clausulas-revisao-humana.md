@@ -1,7 +1,12 @@
 # Plano de revisão humana: 30 ou mais editais do Rio (23/12/2026)
 
 Para saber se `tools/clausulas.py` funciona em edital do Estado do Rio. **Nada foi rotulado ainda.** Até o fim do plano, nenhum desempenho é anunciado.
-Regras e medidas atuais: [clausulas-habilitacao.md](clausulas-habilitacao.md).
+Regras e medidas atuais: [clausulas-habilitacao.md](clausulas-habilitacao.md). Meta e contas: [clausulas-criterios.md](clausulas-criterios.md).
+
+## Antes de começar
+
+A versão atual **não atingiu a meta** nem em texto inventado (80,0% e 10,7%). Rotular vale assim mesmo: é a única forma de saber como são os editais reais, e as fichas
+servem para medir qualquer versão futura. Mas rodar esta versão gasta a amostra: decidir antes se ela será a medida.
 
 ## Amostra
 
@@ -24,19 +29,22 @@ Para cada edital e cada uma das sete exigências, lendo a habilitação e os ane
 
 | Resposta | Quando |
 |---|---|
-| exigida | o licitante precisa apresentar para se habilitar, mesmo que haja exceção para alguns |
-| negada | o texto diz que não pede, dispensa a todos ou proíbe pedir |
-| adiada | só o vencedor ou contratado apresenta, depois |
-| não citada | não aparece |
-| não dá para saber | texto contraditório, ilegível ou que remete a documento não publicado |
+| EXIGIDO | o licitante precisa apresentar para se habilitar, mesmo que haja exceção para alguns |
+| NEGADO | o texto diz que não pede, dispensa a todos, proíbe pedir ou retirou o pedido |
+| ADIADO | só o vencedor ou contratado apresenta, depois |
+| INCONCLUSIVO | trechos que se contradizem, "poderá ser exigido", "se couber", menção sem pedido, texto ilegível ou documento não publicado |
+| NAO_CITADO | não aparece |
 
-Anotar a página e o item. Se houver respostas diferentes para o mesmo documento, vale `exigida` e a contradição vai para a observação. Em atestados, usar
-`exigida` para dois ou mais, máximo ou soma proibida, e anotar à parte "soma aceita com condição". **Não julgar se a exigência é legal.**
+Contradição entre edital e anexo é `INCONCLUSIVO`, e não exigência. Menos em `NAO_CITADO`, copiar o trecho e anotar documento, página e item. Em atestados, `EXIGIDO` é
+limitação em vigor: dois ou mais, máximo ou soma proibida. **Não julgar se a exigência é legal.**
 
-## Ficha
+## Fichas
 
-`edital;revisor;data;exigencia;resposta;pagina;item;observacao`, uma linha por exigência (7 por edital, 210 por revisor nos 30). O campo revisor leva um
-código; o nome fica só na cópia privada.
+Prontas e em branco, na cópia privada: revisor A, revisor B (210 linhas cada) e desempate. Colunas: `ordem;edital;link;revisor;data;exigencia;resposta;documento;pagina;item;trecho_copiado;excecao_ou_condicao;soma_de_atestados;observacao`.
+
+- `soma_de_atestados`: `aceita`, `aceita com condição`, `proibida` ou `não trata`. É registro à parte e não muda a resposta nem indica irregularidade.
+- O campo revisor leva um código (A, B, C). Os nomes ficam só na cópia privada. **Nenhum revisor foi escolhido ainda.**
+- Um programa confere se as fichas estão completas, calcula a concordância e passa ao desempate só as linhas divergentes, sem mostrar as duas respostas.
 
 ## Ordem
 
@@ -49,17 +57,20 @@ código; o nome fica só na cópia privada.
 ## Contas
 
 - Concordância entre revisores: percentual e kappa de Cohen por exigência. Kappa abaixo de 0,6 pede rever a definição, não a regra.
-- Por exigência: positivos, vistos, alarmes falsos e não vistos, em contagem, com intervalo de Wilson de 95%.
-- **Menos de 5 positivos: sem taxa.** Só a contagem.
-- "Não dá para saber" sai da conta e aparece à parte.
+- Alarme falso, sensibilidade, abstenção e intervalos: como em [clausulas-criterios.md](clausulas-criterios.md). Exigência com menos de 5 positivos ou 5 negativos: só contagem.
+- Também sai a conta por edital, porque as sete respostas do mesmo edital não são independentes.
 
-Limite conhecido de antemão: 30 editais são poucos para exigência rara. Zero erro em 30 ainda é compatível com cerca de 10% de erro. Se faltarem positivos,
-pode-se rotular uma segunda amostra, escolhida por objeto (saúde, resíduos, obras), **sempre relatada separada** da primeira.
+## Tamanho
+
+30 editais são o começo, não a prova. Zero alarme em 30 negativos ainda é compatível com 11% de alarme falso. E quase tudo deve cair em `NAO_CITADO`, que não conta para a meta.
+Se o intervalo não sustentar a meta, seguir o mesmo sorteio em blocos de 30, até 120. Amostra escolhida por objeto (saúde, resíduos, obras) pode
+ajudar em exigência rara, mas é **sempre relatada separada**, porque não representa o conjunto.
 
 ## O que decide
 
-Os cortes abaixo são proposta e precisam ser aprovados **antes** da leitura.
+Meta aprovada pelo responsável em 23/12/2026: alarme falso abaixo de 10% e sensibilidade de 90% ou mais. É critério mínimo de avaliação, **não autoriza produção**.
 
-- **Seguir** para teste interno, como pergunta: nenhuma exigência negada ou adiada lida como exigida em mais de 1 edital em cada 10, e 90% ou mais das exigidas vistas.
-- **Corrigir** e repetir com amostra nova: abaixo disso. A amostra usada vira ajuste e não mede mais.
+- **Comprovada:** o intervalo sustenta a meta. O resultado vai ao responsável, que decide o próximo passo.
+- **Não comprovada:** ampliar a amostra como acima.
+- **Reprovada:** corrigir e repetir com amostra nova. A amostra usada vira ajuste e não mede mais.
 - **HelBERT:** só se reabre com esta amostra pronta e um modelo ajustado que supere as regras nela.
