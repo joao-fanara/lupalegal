@@ -62,14 +62,30 @@ Um caso inventado prova o contrário: valor preenchido depois do corte faz o arq
 | Nº | Capturado em (UTC) | Arquivo na fonte | Contratos | SHA-256 da foto |
 |---|---|---|---|---|
 | 1 | 22/12/2026, 23:40:45 | 22/12/2026, 06:29:24 | 128.476 | `5cd8489d8d461ef11cf611f2290117395d3e5c52d2b3cf18f65ee7707e98ea3d` |
+| 2 | 23/12/2026, 14:17:16 | 23/12/2026, 06:30:50 | 128.500 | `c92f7655654d49e239163fb8bffe031a3ae6b5c032414eef145aa11958f7baed` |
 
 O hash fica no Git para que a data não dependa só do nosso índice. A foto fica fora dele.
+
+### Da captura 1 para a 2
+
+| Medida | Resultado |
+|---|---|
+| Contratos | 24 entraram, todos datados de 22/12/2026; nenhum saiu |
+| Contratos alterados | 71: situação em 60, fim da vigência em 42, início em 36, valor total em 7, processo, tipo de aquisição e emergencial em 1 cada |
+| Valor pago | nenhuma mudança; os 24 novos vieram sem ele |
+| Detector, arquivo x foto de 23/12 | concentração 189 e 189, escalada 114 e 114, todas iguais |
+| Detector, foto 1 x foto 2, ambas no corte de 22/12 | escalada: as mesmas 114. Concentração: 189 nas duas, das mesmas 140 empresas; em 5, mudou o total ou o percentual |
+
+**Leitura:** de um dia para o outro, nenhuma empresa entrou nem saiu dos dois sinais, mas os números mudaram, inclusive em contratos de 2025. Quem citar percentual ou
+total precisa dizer de qual captura ele veio. A foto 1 não traz os contratos datados do próprio dia 22: eles só apareceram na fonte no dia seguinte.
 
 ## Limites
 
 - **Não recupera o passado.** Só prova a partir da primeira captura real.
 - O índice é declaração nossa. Para terceiros, a prova fica mais forte com o hash da foto registrado fora do servidor.
 - Sem nome e sem objeto, a foto reproduz concentração e escalada. Fracionamento e fornecedor heterogêneo continuam sem reprodução.
+- Uma captura por dia mostra a edição daquela hora. O que a fonte mudar e desfizer entre duas capturas não aparece.
+- Arquivo parado ainda não ocorreu numa captura real; essa parte só foi provada com dados inventados.
 - Cobre contratos. Itens, licitações, sanções e PNCP ficam fora.
 - O valor pago está parado na fonte, com ou sem foto: ver [siga-valor-pago.md](siga-valor-pago.md).
 
@@ -78,8 +94,8 @@ O hash fica no Git para que a data não dependa só do nosso índice. A foto fic
 | Etapa | O que fazer | Passa se | Situação |
 |---|---|---|---|
 | 1. Isolado | testes com dados inventados e duas extrações reais | hash confere, sem nome nem CPF, corte sem foto dá inconclusivo | feito |
-| 2. À mão | cinco dias úteis de captura real, fora do servidor | nenhuma falha; arquivo parado não duplica; tamanho perto de 3,6 MB | 1 de 5 |
-| 3. Reprodução | carregar uma foto em banco de teste e rodar o detector de verdade | concentração igual à do banco carregado com o zip do mesmo dia | feito, com a captura 1 |
+| 2. À mão | cinco dias úteis de captura real, fora do servidor | nenhuma falha; arquivo parado não duplica; tamanho perto de 3,6 MB | 2 de 5 |
+| 3. Reprodução | carregar uma foto em banco de teste e rodar o detector de verdade | concentração igual à do banco carregado com o zip do mesmo dia | feito, com as capturas 1 e 2 |
 | 4. Decisão | aprovar rotina, pasta, prazo de guarda e registro externo do hash | decisão escrita do usuário | pendente |
 | 5. Rotina | um passo no cron depois da carga, sobre o zip já baixado; falha não interrompe a coleta | primeira captura conferida no servidor | depende da 4 |
 

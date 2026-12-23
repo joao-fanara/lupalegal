@@ -1189,7 +1189,9 @@ Alegação deixa de gerar taxa. O mínimo de 5 grupos continua, e inconclusivo n
   dia. Fracionamento e fornecedor heterogêneo leem o objeto, que a foto não guarda: não mensuráveis por ela. Prova em `tests/provar_siga_foto.py`, também no CI.
 - **Valor pago do SIGA parado na fonte:** em branco em todo contrato datado depois de 06/09/2023, no arquivo e na página do Estado. O fator `pago_acima` não alcança esses
   contratos. Score sem mudança. Ver `docs/indicios/siga-valor-pago.md`.
-- **Falta:** mais quatro dias de captura à mão, decidir a rotina e a coleta da sessão do pregão, decidir o aviso do valor pago na ficha e conferir casos com uma pessoa.
+- **Segunda captura (23/12):** edição nova na fonte, com 24 contratos a mais e 71 alterados. Mesmas empresas nos dois sinais; em 5 concentrações mudou o total ou o
+  percentual. Valor pago segue sem mudança. São 2 de 5.
+- **Falta:** mais três dias de captura à mão, decidir a rotina e a coleta da sessão do pregão, decidir o aviso do valor pago na ficha e conferir casos com uma pessoa.
   Nenhum grupo foi medido.
 
 ## Conferência da Receita e atualização semanal — 22/12/2026
