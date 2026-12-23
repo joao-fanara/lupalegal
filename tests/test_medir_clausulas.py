@@ -1,4 +1,5 @@
 """Separação sem repetição e contagem. Textos inventados."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -25,6 +26,16 @@ class Medida(unittest.TestCase):
         """As regras antigas acusavam a exigência negada; as novas não."""
         r = m.controles([{'rotulo': 'certidao_protesto', 'situacao': 'negada', 'texto': 'Não será exigida certidão de protesto.'}])
         self.assertEqual((1, 0), (r['antes']['negada']['lida_como_exigida'], r['exigida']['negada']['lida_como_exigida']))
+
+    def test_regressao_nos_controles(self):
+        """252 textos inventados, escritos sem conhecer as regras. Já foram abertos: servem para não piorar, não para medir desempenho."""
+        casos = json.loads((Path(__file__).parent / 'fixtures' / 'clausulas_controles.json').read_text(encoding='utf8'))
+        r = m.controles(casos)['exigida']
+        perdidas = r['exigida']['total'] - r['exigida']['lida_como_exigida']
+        falsos = sum(v['lida_como_exigida'] for k, v in r.items() if k != 'exigida')
+        self.assertEqual(252, len(casos))
+        self.assertLessEqual(perdidas, 3)
+        self.assertLessEqual(falsos, 17)
 
 
 if __name__ == '__main__':

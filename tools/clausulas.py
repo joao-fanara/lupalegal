@@ -34,7 +34,7 @@ MENCAO = {
 }
 
 PERTO = 140     # letras de cada lado: em edital sem pontuação, a frase inteira junta documentos que nada têm a ver
-_VERBO = r'(?:exig|solicit|requer|requisit|cobra|necessari|obrigat|pedid)\w*'
+_VERBO = r'(?:exig|solicit|requer|requisit|cobra|necessari|obrigat|ped(?:id|ir|e\b))\w*'
 _SER = r'(?:sera|serao|e|sao|fica|ficam|ficara|ficarao|esta|estao|estara|estarao|seja|sejam)'
 # Dupla negação ("não será dispensada") é exigência: sai antes de procurar negação.
 _DUPLA = re.compile(rf'(?:nao|nem) (?:se |{_SER} )?(?:\w+ )?(?:dispens|isent|facult|desobrig)\w*|sob pena de|nao apresentacao|nao apresentar\w*|falta d[aeo]|nenhum\w*(?: \w+){{0,4}}? (?:dispens|isent|desobrig)\w*')
@@ -48,15 +48,19 @@ _NEGA_DEPOIS = re.compile(
 _ADIA = re.compile(
     r'\b(?:no ato|na data|no momento|na fase|quando|por ocasiao|depois|apos|antes|previamente|ate|na)(?: (?:d?[aoe]s?|sua|respectiv\w))*'
     r' (?:assinatura|celebracao|formalizacao|contratacao|adjudicacao|homologacao|inicio|emissao da ordem|recebimento da ordem|primeira entrega|entrega)\b(?! d[aeo]s? (?:propostas?|envelopes?|document))'
-    r'|\b(?:antes de|apos|depois de|ao) (?:iniciar|assinar|celebrar|receber|comecar|firmar)\b|\bantes d[ao] primeir[ao]\b'
+    r'|\b(?:antes de|apos|depois de|ao) (?:iniciar|assinar|celebrar|receber|comecar|firmar)\b|\bantes d[ao] primeir[ao]\b|\bemissao da (?:nota de empenho|ordem de (?:inicio|servico))'
+    r'|\b(?:assinad|celebrad|firmad)[oa] [oa] (?:contrato|ajuste|ata|termo)|\badjudicado o objeto|\bconvocad[ao] para (?:contratar|assinar|firmar)'
     r'|\b(?:para|condicao (?:de|para|a))(?: [ao])? (?:assinatura|celebracao|formalizacao|inicio)\b'
     r'|\b(?:somente|apenas|exclusivamente|so)(?: \w+){0,4}? (?:contratad|vencedor|adjudicatari|primeir\w+ colocad)\w*'
     r'|\b(?:exig|solicitad|requisitad|apresentad|cobrad|requerid|entregue|providenciad|comprovad|obrigac\w+|responsabilidade|incumb\w+|cab\w+)\w* (?:\w+ )?(?:pel|d|n)?[ao](?: (?:empresa|licitante|futur[ao]))* (?:contratad|adjudicatari)[ao]\b'
     r'|\b(?:exig|solicit|requisit)\w* (?:\w+ )?(?:d|n)?[ao] (?:(?:empresa|licitante) )?vencedor'
     r'|\b[ao] (?:futur[ao] )?(?:contratad|adjudicatari)[ao] (?:devera|apresentara|providenciara|comprovara|entregara|tera|fica|ficara|obriga)')
 _NA_HABILITACAO = re.compile(r'(?:na|para|para a|para fins de|fase de|documentos (?:\w+ )?(?:de|para)|envelope de|junto com a|a titulo de|efeito de) habilitacao')
+_NAO_NA_HABILITACAO = re.compile(r'(?:nunca|nem|nao(?: \w+){0,5}?|vedad\w+(?: \w+){0,3}?) na (?:fase de )?habilitacao')
+_TODOS = re.compile(r'\b(?:todas as (?:empresas|licitantes|participantes|proponentes)|todos os (?:licitantes|participantes|proponentes|interessados))')
 _PARCIAL = re.compile(r'\b(?:exceto|salvo|ressalvad\w+|desde que|a menos|(?<!nao )(?<!-)(?<!por )se (?!tratar|exig|faz)\w+|caso|quando(?! d[aeo])|microempres\w+|pequeno porte|mei|filia(?:l|is)|cadastrad\w+|sicaf|quem|aquel\w+|empresas (?:com|que)|licitantes? (?:que|com|constituid\w+))\b')
-_ADVERSATIVA = r',? (?:mas|porem|contudo|entretanto|todavia|enquanto|ao passo que|bastando|permanecendo|mantid[oa]s?|ja (?:o|a|os|as))\b'
+# "não se exigindo, contudo, alvará": entre vírgulas a palavra não abre oração.
+_ADVERSATIVA = r'(?:,? mas|(?:, | )(?:porem|contudo|entretanto|todavia)(?!,)|,? enquanto|,? ao passo que|,? (?:bastando|permanecendo|mantid[oa]s?)|,? ja (?:o|a|os|as))\b'
 _NOVA_ORDEM = r',? (?<!nao )(?:devendo|sendo|dever(?:a|ao)|(?:sera|serao|e|sao) (?:exigid|obrigatori|necessari|indispensave)\w+|exig(?:e|indo)-se)\b'
 _MARCA = re.compile(r'\s*(?:[a-z]{1,2}|\d+(?:\.\d+)*|[ivx]+)\s?[).\-–]\s')
 
@@ -90,9 +94,9 @@ def _estado(s: str, ini: int, fim: int, cab: str) -> str:
     ordem = max([m.start() for m in re.finditer(_NOVA_ORDEM, antes)], default=0)
     nega = _NEGA_ANTES.search(_DUPLA.sub(' ', antes[ordem:])) or _NEGA_DEPOIS.search(_DUPLA.sub(' ', depois)) or _NEGA_ANTES.search(_DUPLA.sub(' ', cab))
     oracao = f'{antes} {depois}'
-    if (_ADIA.search(oracao) or _ADIA.search(cab)) and (nega or not _NA_HABILITACAO.search(oracao)):
+    if (_ADIA.search(oracao) or _ADIA.search(cab)) and (nega or not _NA_HABILITACAO.search(_NAO_NA_HABILITACAO.sub(' ', oracao))):
         return 'adiada'
-    return 'negada' if nega and not _PARCIAL.search(f'{cab} {oracao}') else 'exigida'
+    return 'negada' if nega and (_TODOS.search(oracao) or not _PARCIAL.search(f'{cab} {oracao}')) else 'exigida'
 
 
 def achados(texto: str) -> list[dict]:
