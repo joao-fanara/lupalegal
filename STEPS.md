@@ -1171,3 +1171,23 @@ documentado depois por órgão de controle. `tools/medir_gabaritos.py` valida o 
 27 provas com casos inventados, no CI. Alegação, decisão e controle têm contas separadas; caso que inspirou sinal não valida; menos
 de 5 grupos não gera taxa. **Falta:** preencher casos reais, com alguém que abra cada documento de origem. Nenhum foi medido.
 Não muda score, fila, banco nem tela.
+
+## Gabaritos: falha demonstrada separada de inconclusivo (22/12/2026)
+
+`tools/medir_gabaritos.py` passa a contar só o que foi demonstrado. Acerto e falha exigem a mesma prova: disponibilidade na data
+(`prova_disponibilidade`) e detector reproduzido no corte (`reproducao`). Dado fora do acervo, posterior ou sem prova sai do denominador e
+aparece em `fora_da_conta`; antes, `fora_do_acervo` e `so_depois` contavam contra a ferramenta e "dado sem sinal" não exigia prova.
+Alegação deixa de gerar taxa. O mínimo de 5 grupos continua, e inconclusivo não o completa. Arquivo no formato anterior é recusado.
+
+- **Lacunas de ingestão:** o portal de compras reescreve o arquivo de contratos no lugar. Numa cópia pública de 23/06/2022, 2.342 dos 4.155
+  contratos de 2022 estavam sem valor; 2.244 deles têm valor hoje. Sem cópias datadas, sinal que depende de valor não é reproduzível no passado.
+  A sessão pública do pregão (diligências, recursos e decisões, com hora) não é coletada.
+- **Revisão humana:** roteiro e ficha em `docs/indicios/gabaritos-revisao-humana.md`. Nenhum caso foi conferido por pessoa.
+- **Foto datada do SIGA, teste isolado:** `tools/siga_foto.py`, sem banco, rede ou cron. Com as extrações de 25/11 e 22/12, a concentração não mudou, salvo a
+  grafia de uma unidade. Contra uma cópia de 2022, as ocorrências daquele ano são 16 na época e 14 hoje, com 8 iguais. Ver `docs/indicios/siga-foto-datada.md`.
+- **Primeira captura real e detector de verdade (22/12, noite):** em bancos descartáveis, a foto deu os mesmos 189 sinais de concentração e 114 de escalada do arquivo do
+  dia. Fracionamento e fornecedor heterogêneo leem o objeto, que a foto não guarda: não mensuráveis por ela. Prova em `tests/provar_siga_foto.py`, também no CI.
+- **Valor pago do SIGA parado na fonte:** em branco em todo contrato datado depois de 06/09/2023, no arquivo e na página do Estado. O fator `pago_acima` não alcança esses
+  contratos. Score sem mudança. Ver `docs/indicios/siga-valor-pago.md`.
+- **Falta:** mais quatro dias de captura à mão, decidir a rotina e a coleta da sessão do pregão, decidir o aviso do valor pago na ficha e conferir casos com uma pessoa.
+  Nenhum grupo foi medido.

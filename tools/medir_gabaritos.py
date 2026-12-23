@@ -4,7 +4,8 @@
     python3 tools/medir_gabaritos.py dados/gabaritos.json
 
 Só biblioteca padrão, sem rede e sem banco. O arquivo de casos é privado e fica fora do git. A saída só tem agregados: nenhum id, processo ou nome,
-e conta quebrada só com MIN_CELULA grupos ou mais. "Identificável" quer dizer que o dado e o sinal existiam na data; não quer dizer irregularidade nem culpa.
+e conta quebrada só com MIN_CELULA grupos ou mais. Só entram na taxa o acerto e a falha demonstrados: disponibilidade na data provada e detector
+reproduzido no corte. O resto é inconclusivo e aparece em `fora_da_conta`, nunca como acerto ou erro. "Identificável" quer dizer que o dado e o sinal existiam na data; não quer dizer irregularidade nem culpa.
 """
 from __future__ import annotations
 
@@ -22,15 +23,17 @@ NATUREZAS = {
     'alegacao': 'alegacao',                                                                 # denúncia, ação ou inquérito: ainda não é fato
     'improcedente': 'controle', 'controle': 'controle',                                     # o sinal não deveria disparar
 }
-FONTES_ROTULO = ('TCE-RJ', 'MPRJ', 'DOERJ')            # PNCP e SIGA são evidência, nunca rótulo
-FONTES_EVIDENCIA = ('DOERJ', 'PNCP', 'SIGA', 'TCE-RJ', 'MPRJ')
+FONTES_ROTULO = ('TCE-RJ', 'MPRJ', 'DOERJ')            # PNCP, SIGA e a sessão do pregão são evidência, nunca rótulo
+FONTES_EVIDENCIA = ('DOERJ', 'PNCP', 'SIGA', 'COMPRAS.GOV.BR', 'TCE-RJ', 'MPRJ')
 RELACOES = ('confirmada', 'divergente', 'inconclusiva')
-ESTADOS = ('identificavel', 'dado_sem_sinal', 'so_depois', 'fora_do_acervo', 'nao_medido')
+MEDIDOS = ('identificavel', 'sem_sinal_demonstrado')   # o denominador: num fato, a segunda é falha de detecção; num controle, é o esperado
+ESTADOS = MEDIDOS + ('inconclusivo', 'so_depois', 'fora_do_acervo', 'nao_medido')
 CAMPOS = {
     'caso': {'id', 'grupo', 'natureza', 'rotulo', 'corte', 'fatos'},
     'rotulo': {'fonte', 'referencia', 'data'},
-    'fato': {'id', 'medido', 'evidencias', 'disparos'},
-    'evidencia': {'id', 'fonte', 'referencia', 'disponivel_em', 'relacao', 'no_acervo'},
+    'fato': {'id', 'medido', 'evidencias', 'reproducao', 'disparos'},
+    'evidencia': {'id', 'fonte', 'referencia', 'disponivel_em', 'prova_disponibilidade', 'relacao', 'no_acervo'},
+    'reproducao': {'regras', 'corte', 'sinais'},
     'disparo': {'sinal', 'evidencias'},
 }
 NEUTRO = re.compile(r'[A-Z]{1,3}\d{1,4}')              # G01, F2, E13: identificador que não diz quem é
@@ -93,9 +96,18 @@ def validar(doc):
                 _exigir(e['fonte'] in FONTES_EVIDENCIA and e['relacao'] in RELACOES, onde, 'fonte ou relação desconhecida')
                 _exigir(isinstance(e['no_acervo'], bool) and bool(e['referencia']), onde, 'evidência sem referência ou no_acervo')
                 _data(e['disponivel_em'], onde)
+                p = e['prova_disponibilidade']
+                _exigir(p is None or (isinstance(p, str) and bool(p.strip())), onde, 'prova_disponibilidade é null ou diz qual é a prova')
+            r = f['reproducao']
+            if r is not None:
+                _campos(r, 'reproducao', onde)
+                _exigir(isinstance(r['regras'], str) and bool(r['regras'].strip()), onde, 'reprodução sem a versão das regras')
+                _exigir(r['corte'] == c['corte'], onde, 'reprodução feita em outro corte')
+                _exigir(isinstance(r['sinais'], list) and bool(r['sinais']) and set(r['sinais']) <= set(doc['sinais']), onde, 'reprodução sem sinais do registro')
+            _exigir(r is not None or not f['disparos'], onde, 'disparo sem reprodução do detector')
             for d in f['disparos']:
                 _campos(d, 'disparo', onde)
-                _exigir(d['sinal'] in doc['sinais'], onde, 'sinal fora do registro')
+                _exigir(d['sinal'] in r['sinais'], onde, 'sinal fora da reprodução')
                 _exigir(bool(d['evidencias']) and set(d['evidencias']) <= evidencias, onde, 'disparo sem evidência do próprio fato')
     for sinal, s in doc['sinais'].items():
         _exigir(isinstance(s, dict) and set(s) == {'inspirado_em'} and set(s['inspirado_em']) <= grupos, 'sinais', 'inspirado_em cita grupo que não existe')
@@ -103,17 +115,24 @@ def validar(doc):
 
 
 def estado(fato, corte):
-    """O que o sistema tinha em `corte` sobre este fato. Só conta evidência de relação confirmada, no acervo e já disponível na data."""
+    """O que o sistema mostraria em `corte` sobre este fato. Acerto e falha exigem a mesma prova; faltou prova, é inconclusivo."""
     if not fato['medido']:
         return 'nao_medido'
     confirmadas = [e for e in fato['evidencias'] if e['relacao'] == 'confirmada' and e['no_acervo']]
     if not confirmadas:
         return 'fora_do_acervo'
-    antes = {e['id'] for e in confirmadas if e['disponivel_em'] <= corte}
+    antes = [e for e in confirmadas if e['disponivel_em'] <= corte]
     if not antes:
         return 'so_depois'
-    # O disparo só vale se TODA evidência dele já existia: uma só posterior ao corte é vazamento do futuro.
-    return 'identificavel' if any(set(d['evidencias']) <= antes for d in fato['disparos']) else 'dado_sem_sinal'
+    if fato['reproducao'] is None:
+        return 'inconclusivo'
+    provadas = {e['id'] for e in antes if e['prova_disponibilidade']}
+    # O disparo só vale se TODA evidência dele já existia, com prova: uma só posterior ao corte é vazamento do futuro.
+    if any(set(d['evidencias']) <= provadas for d in fato['disparos']):
+        return 'identificavel'
+    # Falha só com tudo de que o fato depende nas mãos do detector e nenhum disparo. Disparo sem prova não é acerto nem falha.
+    completo = provadas == {e['id'] for e in fato['evidencias']}
+    return 'sem_sinal_demonstrado' if completo and not fato['disparos'] else 'inconclusivo'
 
 
 def medir(doc):
@@ -132,10 +151,12 @@ def medir(doc):
                 es = {estado(f, c['corte']) for c in casos if NATUREZAS[c['natureza']] == papel for f in c['fatos']}
                 if es:
                     melhor.append(next(e for e in ESTADOS if e in es))
-            n = len(melhor) - melhor.count('nao_medido')
             k = melhor.count('identificavel')
-            r = {'grupos': len(melhor), 'medidos': n}
-            if n >= MIN_CELULA:
+            n = 0 if papel == 'alegacao' else sum(melhor.count(e) for e in MEDIDOS)
+            r = {'grupos': len(melhor), 'medidos': n, 'fora_da_conta': len(melhor) - n}
+            if papel == 'alegacao':
+                r['aviso'] = 'fato ainda indeterminado: não gera acerto, falha nem taxa'
+            elif n >= MIN_CELULA:
                 conta = Counter(melhor)
                 r.update(estados={e: conta[e] for e in ESTADOS}, taxa=round(k / n, 3), ic95=[round(x, 3) for x in wilson(k, n)])
             else:
