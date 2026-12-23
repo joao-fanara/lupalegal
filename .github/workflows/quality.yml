@@ -157,6 +157,10 @@ jobs:
           python tools/doerj_titulares.py --autoteste
           python tools/doerj_recarga.py --autoteste
           python tests/provar_recarga_janela.py
+      - name: Receita e benefícios (pontos de entrada e MySQL real)
+        env:
+          DOERJ_PORT: 3306
+        run: python -m unittest discover -s tests -p test_entradas_receita.py -v
       - name: Instalador SQL reproduzivel
         run: |
           cp backend/db/instalar.sql /tmp/instalar.sql

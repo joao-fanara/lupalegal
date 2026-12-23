@@ -1191,3 +1191,9 @@ Alegação deixa de gerar taxa. O mínimo de 5 grupos continua, e inconclusivo n
   contratos. Score sem mudança. Ver `docs/indicios/siga-valor-pago.md`.
 - **Falta:** mais quatro dias de captura à mão, decidir a rotina e a coleta da sessão do pregão, decidir o aviso do valor pago na ficha e conferir casos com uma pessoa.
   Nenhum grupo foi medido.
+
+## Conferência da Receita e atualização semanal — 22/12/2026
+
+Auditoria somente leitura em 22/12/2026: a carga de 20/12 gravou 138.313 eventos em 23.173 raízes, dos quais 57.640 da edição 2026-12. O cadastro ativo segue em 2026-10. A execução semanal da CODIN de 20/12 falhou antes da coleta: com PATH restrito foi selecionado PHP CGI. Provar a correção pelo ponto de entrada semanal em banco de teste e confirmar a suíte no CI. Sem deploy nesta frente.
+
+O Chromium Headless Shell exigido pelo Playwright estava ausente na máquina da coleta. Foi reinstalado sem remover outras versões, e uma nova execução da SEFAZ gravou e leu 2.289 registros brutos em arquivo temporário. Nenhum arquivo foi enviado ao servidor. O CI 51100585854 passou, inclusive as duas provas CLI com MySQL. O PR #10 aguarda publicação autorizada. A linha do tempo de dezembro já foi carregada em 20/12 e dispensa nova carga.

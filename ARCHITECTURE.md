@@ -817,3 +817,9 @@ Implementação (17/12/2026): `Eventos::fonte` (apelido com fronteira de palavra
 AD-BEN-8 (P1, implementado). A CODIN roda aos domingos às 6h10 no servidor. A SEFAZ roda às 6h40 no Agendador do Windows, envia o JSON por SSH e usa o mesmo bloqueio no servidor. A validação consolida repetições idênticas e rejeita conflitos de chave. O fluxo diário da coleta do Diário ficou independente.
 
 A rotina semanal da linha do tempo só substitui o histórico após baixar todos os lotes e tabelas auxiliares da competência. A confirmação local da carga só é gravada depois do retorno bem-sucedido do servidor.
+
+## Conferência da Receita e atualização semanal — 22/12/2026
+
+O ponto de entrada semanal prepara somente o ambiente do leitor de configuração. O PHP CLI da hospedagem fica em /usr/local/bin. A rotina aceita um diretório alternativo de PHP para instalação e teste. A prova usa MySQL descartável e entrada padrão, sem acesso de escrita à produção.
+
+A prova no MySQL real cobre repetição, pré-visualização sem escrita, rejeição de entrada vazia e reversão após erro SQL. A coleta local da SEFAZ usa o Chromium do Playwright e foi validada com um arquivo temporário.
