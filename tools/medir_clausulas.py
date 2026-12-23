@@ -1,10 +1,11 @@
 """Mede tools/clausulas.py num conjunto rotulado e em controles escritos à parte. Só biblioteca padrão; dados ficam fora do Git.
 
   python tools/medir_clausulas.py corpus TREINO.csv AVALIA.csv [AVALIA.csv ...]   rótulo humano "o documento é citado"
-  python tools/medir_clausulas.py controles CONTROLES.json                         [{"rotulo","situacao","texto"}]; situacao "exigida" = positivo
+  python tools/medir_clausulas.py casos CASOS.json [CASOS.json ...] [--erros]      [{"id","rotulo","estado","documentos"}]; estados de tools/clausulas.py
 
 Sai da avaliação a seção que repete o treino ou outra já aceita: metade ou mais das sequências de 5 palavras da menor das duas.
-Compara três leituras: antes (regras do piloto), citada (regras novas, sem estado) e exigida (regras novas, só o que o texto exige).
+Leituras do corpus: antes (regras do piloto), citada (regras novas, sem estado) e exigida (só o que vira alerta).
+As contas dos casos estão definidas em docs/indicios/clausulas-criterios.md: positivo mandado para revisão conta como perdido.
 """
 from __future__ import annotations
 
@@ -13,6 +14,8 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
+from math import sqrt
+from pathlib import Path
 
 import clausulas as c
 
@@ -26,9 +29,9 @@ ANTES = c.MENCAO | {
 
 
 def leituras(texto: str) -> dict[str, set[str]]:
-    p, a = c.plano(texto), c.achados(texto)
-    return {'antes': {k for k, r in ANTES.items() if re.search(r, p)}, 'citada': {x['rotulo'] for x in a},
-            'exigida': {x['rotulo'] for x in a if x['estado'] == 'exigida'}}
+    p, r = c.plano(texto), c.ler_edital([{'nome': 'texto', 'paginas': [texto]}])
+    return {'antes': {k for k, x in ANTES.items() if re.search(x, p)}, 'citada': {k for k, v in r['estados'].items() if v['estado'] != c.NAO_CITADO},
+            'exigida': {x['exigencia'] for x in r['alertas']}}
 
 
 def pedacos(texto: str) -> set[int]:
@@ -74,20 +77,58 @@ def corpus(treino: str, avalia: list[str]) -> dict:
     return {'secoes': len(a), 'sem_repeticao': len(fica), **{m: contar([(y, l[m]) for y, l in lidas]) for m in ('antes', 'citada', 'exigida')}}
 
 
-def controles(casos: list[dict]) -> dict:
-    r = {}
-    for x in casos:
-        for m, l in leituras(x['texto']).items():
-            chave = r.setdefault(m, {}).setdefault(x['situacao'], {'total': 0, 'lida_como_exigida': 0})
-            chave['total'] += 1
-            chave['lida_como_exigida'] += x['rotulo'] in l
-    return r
+ESTADOS = (c.EXIGIDO, c.NEGADO, c.ADIADO, c.INCONCLUSIVO, c.NAO_CITADO)
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> list[float] | None:
+    if not n:
+        return None
+    p, d = k / n, 1 + z * z / n
+    m, h = (p + z * z / 2 / n) / d, z * sqrt(p * (1 - p) / n + z * z / 4 / n / n) / d
+    return [round(max(m - h, 0), 4), round(min(m + h, 1), 4)]
+
+
+def taxa(k: int, n: int) -> dict:
+    return {'k': k, 'n': n, 'taxa': round(k / n, 4) if n else None, 'ic95': wilson(k, n)}
+
+
+def lido(caso: dict) -> tuple[str, bool]:
+    """(estado, virou alerta) da exigência perguntada no caso."""
+    r = c.ler_edital(caso['documentos'])
+    return r['estados'][caso['rotulo']]['estado'], any(x['exigencia'] == caso['rotulo'] for x in r['alertas'])
+
+
+def resumo(tr: list[tuple[str, str, bool]]) -> dict:
+    """tr: (estado certo, estado lido, virou alerta)."""
+    pos, neg = [x for x in tr if x[0] == c.EXIGIDO], [x for x in tr if x[0] not in (c.EXIGIDO, c.NAO_CITADO)]
+    claros = [x for x in neg if x[0] in (c.NEGADO, c.ADIADO)]
+    todos = [x for x in tr if x[0] != c.EXIGIDO]
+    tp, fp = sum(x[2] for x in pos), sum(x[2] for x in neg)
+    decididos = [x for x in pos if x[1] != c.INCONCLUSIVO]
+    return {'tp': tp, 'fn': len(pos) - tp, 'fp': fp, 'tn': len(neg) - fp, 'sensibilidade': taxa(tp, len(pos)), 'alarme_falso': taxa(fp, len(neg)),
+            'alarme_falso_negado_adiado': taxa(sum(x[2] for x in claros), len(claros)), 'alarme_falso_com_nao_citado': taxa(sum(x[2] for x in todos), len(todos)),
+            'precisao': taxa(tp, tp + sum(x[2] for x in todos)), 'abstencao': taxa(sum(x[1] == c.INCONCLUSIVO for x in tr), len(tr)),
+            'sensibilidade_so_decididos': taxa(sum(x[2] for x in decididos), len(decididos)), 'estado_certo': taxa(sum(x[0] == x[1] for x in tr), len(tr))}
+
+
+def casos(lista: list[dict]) -> dict:
+    tr = [(x, *lido(x)) for x in lista]
+    trios = [(x['estado'], e, a) for x, e, a in tr]
+    por_par = defaultdict(list)
+    for x, _, a in tr:
+        if x.get('par'):
+            por_par[x['par']].append(a == (x['estado'] == c.EXIGIDO))
+    return {'total': len(tr), **resumo(trios), 'matriz_certo_lido': {k: {e: sum(t[0] == k and t[1] == e for t in trios) for e in ESTADOS} for k in ESTADOS if any(t[0] == k for t in trios)},
+            'por_exigencia': {k: resumo([t for t, x in zip(trios, lista) if x['rotulo'] == k]) for k in c.MENCAO if any(x['rotulo'] == k for x in lista)},
+            'pares_inteiros_certos': taxa(sum(all(v) for v in por_par.values()), len(por_par)),
+            'erros': [{'id': x['id'], 'rotulo': x['rotulo'], 'certo': x['estado'], 'lido': e, 'alerta': a} for x, e, a in tr if e != x['estado']]}
 
 
 if __name__ == '__main__':
     if sys.argv[1] == 'corpus':
         s = corpus(sys.argv[2], sys.argv[3:])
     else:
-        with open(sys.argv[2], encoding='utf8') as f:
-            s = controles(json.load(f))
+        s = casos([x for p in sys.argv[2:] if p != '--erros' for x in json.loads(Path(p).read_text(encoding='utf8'))])
+        if '--erros' not in sys.argv:
+            s.pop('erros')
     print(json.dumps(s, ensure_ascii=False, indent=1))
