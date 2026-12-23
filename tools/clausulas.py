@@ -28,7 +28,7 @@ MENCAO = {
     # "Boas práticas de engenharia" é modo de executar o serviço, não documento.
     'certificado_boas_praticas': r'certific\w*(?: \w+){0,8}? (?:de |em |das? )?boas praticas|boas praticas (?:de|em|para|na) (?:\w+[ ,/]+(?:(?:e|ou|de) )?){0,2}?(?:fabric|distrib|armazen|transport|estocag|manipul|produc)\w*|\bcbpf\w*\b',
     'comprovante_localizacao': r'\balvaras?\b(?! (?:de licenca )?(?:sanitari|d[ae] vigilancia))|licenca (?:\w+ )?(?:de |para )?(?:localizacao|funcionamento)|comprovante de (?:localizacao|endereco)',
-    'idoneidade_financeira': r'(?<!in)idoneidade (?:\w+ e )?(?:financeira|bancaria|economic\w+)|(?:atestad|declarac|carta)\w* (?:de (?:idoneidade|referencia) )?(?:banc|financeir)\w*|(?:atestad|declarac|carta)\w* (?:\w+ ){1,4}?(?:instituicao financeira|instituicao bancaria|banco)\b|idone\w+ financeiramente|(?:atestad|declarac|carta)\w*(?: \w+){1,6} idoneidade (?=(?:\w+ ){0,4}banc)',
+    'idoneidade_financeira': r'(?<!in)idoneidade (?:\w+ e )?(?:financeira|bancaria|economic\w+)|(?:atestad|declarac|carta)\w* (?:de (?:idoneidade|referencia) )?(?:banc|financeir)\w*|(?:atestad|declarac|carta)\w* (?:\w+ ){1,4}?(?:instituicao financeira|instituicao bancaria|banco)\b|idone\w+ financeiramente|referencias? bancarias?|(?:atestad|declarac|carta)\w*(?: \w+){1,6} idoneidade (?=(?:\w+ ){0,4}banc)',
     'integralizado': r'(?:r\$ ?[\d.,]+|montante|valor)(?:[^.;]|\.(?=\d)){0,30} integralizad\w*|(?<!nao )integraliza(?:d\w*|cao|r)\b(?=(?:[^.;]|\.(?=\d)){0,80}capital)|capital(?:[^.;]|\.(?=\d)){0,110}?(?<!nao )integraliza(?:d\w*|cao)|integralizar(?: o)? capital',
     'licenca_ambiental': r'licenc\w+ (?:\w+ )?(?:de operacao|operacional|ambienta\w*|previa)|licenc\w+[^.;]{0,60}? orgao (?:\w+ )?(?:de )?(?:ambiental|meio ambiente)',
     # Só o que limita: dois ou mais, um máximo, ou soma proibida. "Um atestado" e "aceita a soma" não limitam.
@@ -63,33 +63,33 @@ SOMA_COM_CONDICAO = re.compile(rf'\b{_SOMA}(?:,? \w+){{0,8}}? atestad\w*[^.;]{{0
 _SER = r'(?:sera|serao|seria|seriam|é|sao|foi|foram|fica|ficam|ficara|ficarao|esta|estao|estara|estarao|seja|sejam|ser|torna-se|tornam-se)'
 _VERBO = r'(?:exig|solicit|requer|requisit|cobra|necessari|obrigat|ped(?:id|ir|e\b)|impost|impo[er]|demanda)\w*'
 _GRUPO = r'(?:microempres\w+|pequeno porte|\bme\b|\bepp\b|\bmei\b|microempreendedor\w*|cooperativ\w+|filia(?:l|is)|cadastrad\w+|sicaf|\bcrc\b|pessoas? fisicas?|estrangeir\w+|startups?|recem[- ]constituid\w+|constituid\w+ (?:ha|no)|consorci\w+|(?:para|aos?|pelos?|por) (?:os? )?(?:fabricantes?|importador\w*|distribuidor\w*|revendedor\w*)|baixo risco|(?:empresas|licitantes?|proponentes?|atividades?) (?:que|com|cuj\w|dispensad\w|isent\w) (?!participa)|lotes? \w+|itens? \d+|quem ja|que ja (?:tenha|possu|apresent)\w*)'
-_NADA = r'(?:requer\w*|pede|pediu|pedido|pleite\w*|postul\w*|solicit\w*)(?: (?:a|de|pela|o))? (?:supressao|exclusao|retirada|dispensa)(?: d[aeo]s?)?(?: exigenc\w+)?|impugnac\w+ (?:a|ao|da|do) exigenc\w+'
+_NADA = r'(?:requer\w*|pede|pediu|pedido|pleite\w*|postul\w*|solicit\w*)(?: (?:a|de|pela|o))? (?:supressao|exclusao|retirada|dispensa)(?: d[aeo]s?)?(?: exigenc\w+)?|impugnac\w+ (?:a|ao|da|do) exigenc\w+|(?:liminar|decisao|medida|ato) que (?:havia |tinha )?(?:suspend|retir|exclu|afast)\w* a exigenc\w+[^.;]{0,60}? (?:revogad|cassad|derrubad|reformad)\w*'
 _DUPLA = (rf'(?:nao|nem) (?:se )?(?:{_SER} |podera |poderao |havera )?(?:ser )?(?:\w+ )?(?:dispens|isent|facult|desobrig|relevad|suprid|retirad|suprimid|excluid|afastad|reduzid)\w*(?: nem (?:dispens|isent|retirad|reduzid|excluid)\w*)?'
           rf'|nenhum\w*(?:,? \w+){{0,12}}? (?:dispens|isent|desobrig|liberad)\w*|nao exime\w*|nao (?:pode|podera|sera|podem|poderao)(?: ser)? (?:substituid|suprid|trocad)\w*|dispensa\w*[^.;]{{0,20}}? nao (?:se )?(?:estende|alcanca|abrange|aplica)\w*|(?:mas|porem|e) nao d[aeo]s?\b|sem (?:qualquer |possibilidade de )?dispensa'
           rf'|(?:a )?(?:nao|falta de|ausencia d[aeo]s?|omissao d[aeo]s?) (?:apresentacao|entrega|juntada|comprovacao)|(?:deixar|deixarem) de (?:\w+ )?(?:apresent|comprov|junt|entreg|exib)\w*'
           rf'|nao (?:apresent|comprov|junt|entreg|exib|possu)(?:ar|arem|e|em|uir|uirem|ir|irem)\b(?! ?[):])|nao const(?:ar|em|e)\b|(?:falta|ausencia) d[aeo]s?|sob pena d[eao] (?:\w+ ?){{1,3}}')
 _SEM_EFEITO = (rf'(?:nao|nem|nunca|jamais) (?:\w+ ){{0,3}}?(?:implic|acarret|ger|caus|ensej|lev|import|motiv|result|conduz|imped|obst)\w* (?:\w+ ){{0,4}}?(?:inabilita|desclassifica|exclusao|habilitacao|participa)\w*|(?:vedad\w+|(?:ilegal|indevid[oa]|incabivel)[^.;]{{0,40}}?|em nenhuma hipotese|nenhum\w* \w+|nao (?:sera|serao|podera|poderao))(?: \w+){{0,5}}? inabilita\w*(?! se )(?:(?: \w+){{0,5}}? que (?:deixarem de|deixar de|nao) (?:apresent|entreg|junt|comprov)\w*|(?: \w+){{0,3}}? (?:por|pela|em razao d[aeo])(?: (?:deixar|nao|falta|ausencia))?(?: d[aeo])?(?: (?:apresenta|entrega|junta)\w*)?)?')
-_NEGA = (rf'(?:nao|nem) (?:o |a |os |as )?(?:apresentara|apresentarao|juntara|juntarao|entregara|entregarao|precisara|precisarao|enviara|enviarao|comprovara|comprovarao|necessita\w*|tem de|tem que)\b|nao (?:deve|devera|deverao|podera|poderao|pode|cabe|cabera)(?: \w+){{0,5}}? (?:exigir|solicitar|requerer|cobrar|pedir|vir com|apresentar|juntar|acompanhar)\b|nao compreende\w*|nao fixa\w*|(?:nao|nem) (?:é|sao|sera|serao) (?:\w+ )?(?:condicao|requisito|pressuposto|documento)\b|nao se admit\w* (?:a )?(?:cobranca|exigencia)|vedad[oa]s?(?= (?:os |as )?(?:atestad|certid|certific|alvar|licen|declarac|carta))|liberad[oa]s?|por conta d[ao] (?:municipio|contratante|administracao|estado|orgao)|(?:contratante|administracao|orgao) ja (?:detem|possui)|vedad\w+[^.;]{{0,70}}? seguintes exigencias|nao apresentar:?$|nao apresentar\)|nao menciona\w*|nao prejudica\w*|nada se (?:cobra|exige)|nao ha (?=[^.;]{{0,80}}a comprovar)'
+_NEGA = (rf'(?:nao|nem) (?:o |a |os |as )?(?:apresentara|apresentarao|juntara|juntarao|entregara|entregarao|precisara|precisarao|enviara|enviarao|comprovara|comprovarao|necessita\w*|tem de|tem que)\b|nao (?:deve|devera|deverao|podera|poderao|pode|cabe|cabera)(?: \w+){{0,5}}? (?:exigir|solicitar|requerer|cobrar|pedir|vir com|apresentar|juntar|acompanhar)\b|nao compreende\w*|nao fixa\w*|(?:nao|nem) (?:é|sao|sera|serao) (?:\w+ )?(?:condicao|requisito|pressuposto|documento)\b|nao se admit\w* (?:a )?(?:cobranca|exigencia)|vedad[oa]s?(?= (?:os |as )?(?:atestad|certid|certific|alvar|licen|declarac|carta))|liberad[oa]s?|por conta d[ao] (?:municipio|contratante|administracao|estado|orgao)|(?:contratante|administracao|orgao) ja (?:detem|possui)|vedad\w+[^.;]{{0,70}}? seguintes exigencias|nao apresentar:?$|nao apresentar\)|abst(?:enha|enham|em|era|erao)-se[^.;]{{0,30}}? (?:apresent|junt|envi|entreg)\w*|nao menciona\w*|nao prejudica\w*|nada se (?:cobra|exige)|nao ha (?=[^.;]{{0,80}}a comprovar)'
          rf'|(?:nao|nem|tampouco|nunca|jamais) (?:mais )?(?:se )?(?:lhes? )?(?:{_SER} |havera |ha |houve |cabe |cabera |pode |podera |poderao |podem |deve |devera |deverao |vai |precisa )?(?:ser |se |mais |haver )?(?:(?!houver)\w+ )?{_VERBO}'
          rf'|(?:nao|nem|tampouco) (?:mais )?(?:se )?(?:impoe|condiciona|precis|constitu|integra|figura|consta|compoe|faz parte|contempla|preve|inclui|se aplica|aplica|vigora|prevalece|subsiste|havera (?:exig|necess)|ha (?:exig|necess|obrig))\w*'
          rf'|(?:nao|nem) (?:tera|terao|tem|devera|deverao|deve|devem) (?:de |que )?(?:\w+ )?(?:apresent|comprov|junt|entreg|exib|encaminh|envi)\w*'
-         rf'|inexist\w+ (?:de |a |qualquer )?(?:exig|obrigat|necess)\w+|(?:em )?nenhum\w*(?:,? \w+){{0,5}}? (?:{_VERBO}|precis\w+|tera|devera|necessit\w+)|ninguem (?:\w+ )?(?:precis|sera|tera)\w*'
-         rf'|\b(?:dispensa-se|dispensam-se|(?<!de )(?<!ou )(?<!que )dispensa(?! d[aeo]s? (?:licita|registro))|dispensam|dispensou|dispensad[oa]s?|dispensar|dispensavel|dispensaveis|dispensando(?:-se)?|isent(?:a|am|as|o|os|ar)|isencao|desobrigad\w+|desobrig\w+|desnecessari\w+|inexigi(?:vel|veis|d\w+)|prescind\w+|desonerad\w+)\b'
+         rf'|inexist\w+ (?:de |a |qualquer )?(?:exig|obrigat|necess)\w+|(?:em )?nenhum\w*(?:,? \w+){{0,20}}? (?:{_VERBO}|precis\w+|tera|devera|necessit\w+)|ninguem (?:\w+ )?(?:precis|sera|tera)\w*'
+         rf'|\b(?:dispensa-se|dispensam-se|(?<!de )(?<!ou )(?<!que )dispensa(?! d[aeo]s? (?:licita|licenc|alvara|registro))|dispensam|dispensou|dispensad[oa]s?|dispensar|dispensavel|dispensaveis|dispensando(?:-se)?|isent(?:a|am|as|o|os|ar)|isencao|desobrigad\w+|desobrig\w+|desnecessari\w+|inexigi(?:vel|veis|d\w+)|prescind\w+|desonerad\w+)\b'
          rf'|(?:é |ser )preciso(?<=nao é preciso)|(?:vedad\w+|proibid\w+|veda-se|abstem-se|abstera|abster-se|sem|ilegal|indevid\w+|incabivel)(?:,? \w+){{0,4}}? (?:exig|condicion|solicit|requisit|necessidade|obrigatoriedade|cobranca|pedir|imposicao)\w*|facultativ\w+|a criterio d[ao] licitante')
-_RETIRA = (r'(?<!indeferid)(?<!requer )\b(?:a |com a )?(?:supressao|exclusao|retirada) d[aeo]s? (?=(?:\w+ ){0,3}?(?:exig|item|alinea|certif|certid|alvar|licen|atest|docum|requis|capit))|(?:excluir|suprimir|eliminar|afastar|retirar) (?:a |o |as |os )?(?=exig|item|requis|alinea|docum|certi|alvar|licen|atest|capit)|(?:suprimid|suprimi|suprime|suprima|exclua-se|retire-se|retira-se|elimin[ae]-se|excluid|exclui|retirad(?!a? d[oa]s? edita)|retira-se|retiram-se|revogad|eliminad|cancelad|afastad|removid|abolid|extint)\w*|deix\w+ de (?:ser )?(?:exig|const|vigor|valer|integr|figur|cobr)\w*'
+_RETIRA = (r'(?<!indeferid)(?<!requer )\b(?:a |com a )?(?:supressao|exclusao|retirada) d[aeo]s? (?=(?:\w+ ){0,3}?(?:exig|item|alinea|certif|certid|alvar|licen|atest|docum|requis|capit))|(?:excluir|suprimir|eliminar|afastar|retirar) (?:a |o |as |os )?(?=exig|item|requis|alinea|docum|certi|alvar|licen|atest|capit)|(?:suprimid|suprimi|suprime|suprima|exclua-se|retire-se|retira-se|elimin[ae]-se|excluid|exclui|retirad(?!a? d[oa]s? edita)|retira-se|retiram-se|revogad|eliminad|cancelad|afastad|removid|abolid|extint)\w*|deix\w+ de (?:ser )?(?:exig|ped|solicit|requer|condicao|requisito|obrigat|necess|const|vigor|valer|integr|figur|cobr)\w*'
            r'|torn\w+ sem efeito|sem efeito|\bcai(?:u|ram)? a\b|desconsider(?:ad\w+|e|em|ar)\b|erro (?:material|de digitacao)|nao (?:mais )?(?:prevalece|subsiste|vigora|existe)\w*|tornad\w+ insubsistente')
-_DUVIDA = (rf'(?:podera|poderao|pode|podem|podendo)(?: a \w+)?(?:,? \w+){{0,5}}?,? (?:ser )?(?:{_VERBO}|cobrad\w+)|a criterio d[ao] (?!licitante)\w+|(?:se|quando|caso) (?:for o caso|couber|cabivel|aplicavel|necessari\w+|exigid\w+|exigivel|solicitad\w+|requerid\w+|pertinente)|(?:se|quando) (?:(?:assim|a|o|atividade|lei|legislacao|norma) ){{1,4}}(?:\w+ )?(?:exig|requer|solicit)\w+|quando exigi\w+|se exigi(?:do|da|vel)\w*|podera(?:o)? ser (?:dispensad|limitad)\w*'
-           rf'|se houver\b|_{{3,}}|nao disponive(?:l|is)|ilegivel|preencher|a ser(?:em)? (?:oportunamente )?(?:divulgad|publicad|definid|informad|disponibilizad|disciplinad|fixad)\w*|(?:ainda )?nao (?:disponibilizad|publicad|anexad|divulgad)\w*|(?:vier|venha) a ser (?!contratad)|(?:observar|obedecer|seguir|consta|segu)\w* (?:o |ao |a |do |no |as |os )*(?:disposto|que couber|caderno|regulamento|ato proprio)|conforme o caso,? (?:sera|podera|serao)|no que couber|o que couber|eventualmente|se necessario|onde se le|sera (?:oportunamente )?(?:definid|avaliad|informad|divulgad)\w*|a definir|a confirmar|em analise|sob analise|recomenda-se|recomendavel|preferencialmente|desejavel|sugere-se')
+_DUVIDA = (rf'(?:podera|poderao|pode|podem|podendo)(?: a \w+)?(?:,? \w+){{0,5}}?,? (?:ser )?(?:{_VERBO}|cobrad\w+)|(?:podera|poderao|pode|podem) (?:vir a )?ser (?:instad|chamad|convocad|intimad|convidad|notificad)\w* a|a criterio d[ao] (?!licitante)\w+|(?:se|quando|caso) (?:for o caso|couber|cabivel|aplicavel|necessari\w+|exigid\w+|exigivel|solicitad\w+|requerid\w+|pertinente)|(?:se|quando) (?:(?:assim|a|o|atividade|lei|legislacao|norma) ){{1,4}}(?:\w+ )?(?:exig|requer|solicit)\w+|quando exigi\w+|se exigi(?:do|da|vel)\w*|podera(?:o)? ser (?:dispensad|limitad)\w*'
+           rf'|se houver\b|_{{3,}}|nao disponive(?:l|is)|ilegivel|preencher|a ser(?:em)? (?:oportunamente )?(?:divulgad|publicad|definid|informad|disponibilizad|disciplinad|fixad)\w*|(?:ainda )?nao (?:disponibilizad|publicad|anexad|divulgad)\w*|(?:vier|venha) a ser (?!contratad)|(?:observar|obedecer|seguir|consta)\w* (?:o |ao |a |do |no |as |os )*(?:disposto|que couber|caderno|regulamento|ato proprio)|conforme o caso,? (?:sera|podera|serao)|no que couber|o que couber|eventualmente|se necessario|onde se le|sera (?:oportunamente )?(?:definid|avaliad|informad|divulgad)\w*|a definir|a confirmar|em analise|sob analise|recomenda-se|recomendavel|preferencialmente|desejavel|sugere-se')
 _MOMENTO = (r'\b(?:nesse|naquele) (?:momento|ato)\b|\bnessa (?:ocasiao|oportunidade)|\bso entao\b|\bhora de assinar|\bquando for assinar|\b(?:no ato|na data|no momento|na fase|na etapa|na ocasiao|quando|por ocasiao|depois|apos|antes|previamente|previa|ate|na|no|com|desde|contad\w+|para fins)(?: (?:d?[aoe]s?|sua|respectiv\w|efetiva|dias?|data))*'
             r' (?:assinatura|celebracao|formalizacao|contratacao|adjudicacao|homologacao|inicio|emissao da ordem|recebimento da ordem|ordem de (?:inicio|servico)|(?:cada entrega|fim d[ao] certame|resultado|primeir[ao] (?:lote|pedido|entrega|fornecimento|retirada|medicao|remessa|fatura))|entrega|execucao|mobilizacao|fase contratual|convocacao|posse)\b(?! d[aeo]s? (?:propostas?|envelopes?|document|habilitacao|certame|lances))'
             r'|\b(?:antes de|apos|depois de|ao|para) (?:iniciar|assinar|celebrar|receber|comecar|firmar|contratar|retirar|mobilizar)\b|\b(?:que assinar a ata|vi(?:er|r) a ser contratad\w+)|\bantes d[ao] (?:primeir|ordem|inicio|assinatura)\w*|\b(?:vencedor|declarad)\w*[^.;]{0,60}? tera (?:o )?(?:prazo|\w+ dias)|\bvencedor\w*[^.;]{0,40} (?:prazo de|em ate)|\bemissao da (?:nota de empenho|ordem de (?:inicio|servico|fornecimento))'
             r'|\b(?:assinad|celebrad|firmad|formalizad)[oa] [oa] (?:contrato|ajuste|ata|termo|instrumento|contratacao)|\b(?:adjudicad|homologad)[oa] [oa] \w+|\b(?:convocad|chamad)[ao]s? (?:para|a) (?:contratar|assinar|firmar|celebrar|assinatura)|encerrad[ao] [ao] (?:certame|disputa|licitacao|fase de habilitacao)'
-            r'|\b(?:para|condicao (?:previa )?(?:de|para|a|da))(?: [ao])? (?:assinatura|celebracao|formalizacao|inicio|contratacao)\b|\b(?:fase|etapa) (?:de contratacao|contratual|de execucao)|\bdurante a (?:execucao|vigencia)|\bdias? (?:uteis |corridos )?(?:apos|da|contados da|depois da) (?:assinatura|convocacao|homologacao|adjudicacao|ordem)')
+            r'|\b(?:para|condicao (?:previa )?(?:de|para|a|da))(?: [ao])? (?:assinatura|celebracao|formalizacao|inicio|contratacao)\b|\b(?:fase|etapa) (?:de contratacao|contratual|de execucao)|\bdurante a (?:execucao|vigencia)|\b(?:ao|pelo) (?:fiscal|gestor)\b(?! d[eao] (?!contrato))|\bdias? (?:uteis |corridos )?(?:apos|da|contados da|depois da) (?:assinatura|convocacao|homologacao|adjudicacao|ordem)')
 _CONTRATADA = r'(?<!ser )(?<!sede da )\b(?:contratad[ao]|adjudicatari[ao]|futur[ao] contratad[ao]|[oa] adjudicad[oa](?! [oa]\b)|detentor[a]? da ata|fornecedor[a]? registrad[ao])\b'
 _VENCEDORA = r'(?<!lance )(?<!proposta )(?<!lances )\b(?:vencedor[ae]?s?|empresa que ganhar|quem (?:ganhar|vencer)|que (?:vencer|ganhar)|beneficiari[ao] da ata|primeir[ao] colocad[ao]|mais bem classificad[ao]|declarad[ao] vencedor[a]?|arrematante)\b'
 _ORDEM_FORTE = (rf'(?:dever(?:a|ao|ia)|devem?|tera|terao|tem|cumpre|cabe|incumbe|compete)(?:,? (?!nao\b)[\w-]+){{0,16}}?,? (?:apresent|comprov|junt|entreg|exib|encaminh|envi|anex|possu|demonstr|inclu|instru|dispor|ter|conter|constar|ser|estar|integr|acompanh|figur|mostr|traz|vir|mand|colig|colacion|fazer prova|instruir)\w*'
-                rf'|\b(?:exig(?:e|em|ir|idas?|idos?|iveis|ivel|indo|encia|encias)(?:-se|-se-ao|-se-a)?|exigir-se-a|exigir-se-ao|requer(?:em)?(?:-se)?|solicita-se|solicitam-se|obrigatori[oa]s?|obrigatoriamente|obrigatoriedade|obrigad[oa]s?|indispensave(?:l|is)|imprescindive(?:l|is)|necessari[oa]s?|requisitos?|condicao (?:de|para(?: a)?) (?:habilitacao|participacao)|sine qua non|envie|mande|anexe|traga|inclua|pede-se|se pede|pedem-se|pedimos|mantem-se|mantida|mantido|permanece\w*|conserva\w*|contera|conterao|acompanhara|dever d[ao] licitante)\b'
-                rf'|(?:sera|serao|far-se-a|é|ha de ser) (?:(?:feit|comprovad|demonstrad|aferid|provad|atestad)\w* )?(?:mediante|por meio|por,? |atraves|pel[oa]s? |com )|nao (?:sera|seja|serao) habilitad\w*|nao passara|habilitad\w* sem\b|habilitad[ao]s (?:as|os) \w+ que juntarem|(?:somente|apenas|so) (?:serao|sera|poderao ser|podera ser) habilitad\w*|sem (?:o|a) (?=[^.;]{{0,120}}? nao (?:sera|serao|passara|podera|podemos))|\bprecis(?:a|am|ara|arao) (?:de |ter|possu|apresent|comprov|junt|entreg|envi|mostr|mand)\w*|exibindo|fizer(?:em)? prova|que (?:instruir|apresentar|juntar|comprovar)(?:em)?|habilitad[ao]s? (?:mediante|por meio)|(?:inclua|acrescente|insira)m?-se|fica(?:m)? (?:incluid|acrescentad)\w*|nao passa na habilitacao'
+                rf'|\b(?:exig(?:e|em|ir|idas?|idos?|iveis|ivel|indo|encia|encias)(?:-se|-se-ao|-se-a)?|exigir-se-a|exigir-se-ao|requer(?:em)?(?:-se)?|solicita-se|solicitam-se|obrigatori[oa]s?|obrigatoriamente|obrigatoriedade|obrigad[oa]s?|indispensave(?:l|is)|imprescindive(?:l|is)|necessari[oa]s?|requisitos?|condicao (?:de|para(?: a)?) (?:habilitacao|participacao)|sine qua non|envie|mande|anexe|traga|inclua|pede-se|se pede|pedem-se|pedimos|mantem-se|manutencao (?:como|d[ao] exigencia)|mostre|mantida|mantido|permanece\w*|conserva\w*|contera|conterao|acompanhara|dever d[ao] licitante)\b'
+                rf'|(?:sera|serao|far-se-a|é|ha de ser) (?:(?:feit|comprovad|demonstrad|aferid|provad|atestad)\w* )?(?:mediante|por meio|por,? |atraves|pel[oa]s? |com )|nao (?:sera|seja|serao) habilitad\w*|nao passara|habilitad\w* sem\b|habilitad[ao]s (?:as|os) \w+ que juntarem|(?:somente|apenas|so) (?:serao|sera|poderao ser|podera ser) habilitad\w*|sem (?:o|a) (?=[^.;]{{0,120}}? nao (?:sera|serao|passara|podera|podemos))|\bprecis(?:a|am|ara|arao) (?:de |ter|possu|apresent|comprov|junt|entreg|envi|mostr|mand)\w*|exibindo|fizer(?:em)? prova|que (?:instruir|apresentar|juntar|comprovar)(?:em)?|habilitad[ao]s? (?:mediante|por meio)|(?:inclua|acrescente|insira)m?-se|fica(?:m)? (?:incluid|acrescentad)\w*|nao passa na habilitacao|sem (?:[oa]s? )?qua(?:l|is) [^.;]{{0,40}}? inabilitad\w*|participacao (?:\w+ )?(?:depende|condiciona\w*)|as demais (?:\w+ )?(?:apresentam|entregam|juntam)|(?:somente|apenas|so) o (?:capital|montante|valor)[^.;]{{0,70}}? (?:aceito|computado|considerado|contado)'
                 rf'|\b(?:apresent|comprov|junt|entreg|exib|anex|encaminh|envi|demonstr|inclu|instru)(?:arao|irao)\b|\b(?:apresentar[aá]?|apresentarao|comprovar[a]?|comprovarao|juntar[a]?|juntarao|entregar[a]?|entregarao|exibir[a]?|exibirao|anexar[a]?|encaminhar[a]?|encaminharao|enviar[a]?|trara|instruira|demonstrar[a]?|demonstrarao|possuir|fara prova|fazer prova|(?<!que )apresente[m]?|(?<!que )comprove[m]?)\b|\b(?:inabilita|inabilitacao|desclassifica|inabilitad[ao]s?|excluid[ao]s? do certame|eliminad[ao]s? do certame)\w*\b|(?:sera|serao) (?:exigid|solicitad|cobrad|requisitad|conferid|verificad)\w*|(?:integra|integram|compoe|compoem|constitu\w+|figura|consta) (?:\w+ ){{0,4}}?(?:rol|document|requisit|exigenc|condic|habilitac)\w*')
 _ORDEM_FRACA = r'\b(?:apresentacao|comprovacao|prova|juntada|comprovante|entrega) d[aeo]s?\b|\bprova de que\b'
 _HABILITA = (r'(?:\bna|\bpara|\bde|\bda|\bd[ao]s documentos (?:de|para)|\ba|\bem|\bfase de|\bsua|\be) (?:a )?(?:habilitacao|qualificacao (?:tecnica|economic\w+|financeir\w+))|\bhabilitar-se|\bhabilitar\b|\b(?:da|dos?|de|sobre) (?:documentos?|documentacao)(?: (?:de|para)(?: a)? habilitacao| exigid\w+)?$'
@@ -237,8 +237,8 @@ def _oracoes(s: str, sinais: list) -> list[tuple[int, int, bool]]:
     return [(x, y, cortes.get(x, False)) for x, y in zip(b, b[1:]) if y > x]
 
 
-_RESSALVA = re.compile(r'^[^.;]{0,90}?,? (?:se|quando|caso) (?:for o caso|couber|cabivel|aplicavel|houver|necessario|pertinente|exigi(?:do|da|vel))\b')
-_LACUNA = re.compile(r'a ser(?:em)? (?:oportunamente |posteriormente )?(?:divulgad|publicad|definid|disciplinad|fixad)\w*|(?:vier|venha) a ser (?:definid|disciplinad|fixad|divulgad)\w*|_{3,}|ilegivel|em elaboracao|definira se|nao (?:publicad|anexad|disponibilizad)[oa]|nao disponive(?:l|is)')
+_RESSALVA = re.compile(r'^[^.;]{0,90}?,? (?:se|quando|caso) (?:previst[oa]|for o caso|couber|cabivel|aplicavel|houver|necessario|pertinente|exigi(?:do|da|vel))\b')
+_LACUNA = re.compile(r'a ser(?:em)? (?:oportunamente |posteriormente )?(?:divulgad|publicad|definid|disciplinad|fixad)\w*|(?:vier|venha) a ser (?:definid|disciplinad|fixad|divulgad)\w*|_{3,}|ilegivel|em elaboracao|nos termos d[oe] (?:\w+ )?regulamento (?:interno|proprio)|se (?:assim )?(?:o )?desejar(?:em)?|definira se|que (?:sera|serao) (?:publicad|divulgad|definid|informad)\w*|nao (?:publicad|anexad|disponibilizad)[oa]|nao disponive(?:l|is)')
 LONGE = 260     # letras: em PDF sem pontuação a frase junta itens que nada têm a ver
 
 
@@ -319,7 +319,7 @@ def _da_frase(s: str, ini: int, fim: int, cab: str, titulo: str, rotulo: str, it
         abre = s[:oracoes[1][0]] if len(oracoes) > 1 else ''
         if abre and not _sinais(abre):
             quando = _adia(abre, '') or quando
-    if quando == 'vencedora' and re.search(r'\btera (?:o )?(?:prazo|\w+ dias)|prazo de|\bem ate\b', s):
+    if quando == 'vencedora' and re.search(r'\btera (?:o )?(?:prazo|\w+ dias)|prazo de|\bem ate\b', s) and not re.search(r'habilitad[ao]|habilitacao', s):
         quando = 'momento'
     cond = CONDICAO.search(o)
     r = {'regra': '', 'forte': bool(g and g[0] != 'fraca'), 'condicao': (cond or CONDICAO.search(s) or [''])[0].strip() or None}
@@ -347,7 +347,7 @@ def _da_frase(s: str, ini: int, fim: int, cab: str, titulo: str, rotulo: str, it
     if sinal == 'duvida':
         return r | {'estado': INCONCLUSIVO, 'regra': r['regra'] + 'duvida'}
     hab = HABILITA.search(re.sub(r'(?:nao|nunca|nem|vedad\w+)[^.;:,]{0,40}habilitacao', ' ', f'{cab} {o}')) or re.search(r'habilitac|qualificac', titulo)
-    if re.search(r'(?:document\w+|requisitos|comprovac\w+|exigencias)[^.]{0,40}(?:contratad|adjudicatari|vencedor)|obrigac\w+ d[ao] (?:contratad|vencedor|adjudic)|assinatura|contratacao|celebracao|execucao|condicoes (?:para|de) contrat|(?:assinar|firmar) o|para contratar', titulo) and not re.search('habilitac|participac', titulo):
+    if re.search(r'(?:document\w+|requisitos|comprovac\w+|exigencias)[^.]{0,40}(?:contratad|adjudicatari|vencedor)|obrigac\w+ d[ao] (?:contratad|vencedor|adjudic)|\bminuta d|assinatura|contratacao|celebracao|execucao|condicoes (?:para|de) contrat|(?:assinar|firmar) o|para contratar', titulo) and not re.search('habilitac|participac', titulo):
         quando = quando or 'contratada'
     if quando in ('momento', 'contratada'):
         if HABILITA.search(o) and not _nega_na_habilitacao(o) and re.search(r'habilitac|habilitar|envelope', o):
@@ -415,7 +415,7 @@ def _vizinha(base: dict, s: str) -> dict:
 
 # ---------------------------------------------------------------- tabela, pergunta e resposta, decisão, errata
 _LEITOR = re.compile(r'\t+| {3,}|\s*\.{4,}\s*|\s\.{2,}\s| {2,}(?=(?i:sim|n[aã]o|x|dispensad\w+|exigid\w+|—|-)\s*$)')
-_PEDE = re.compile(r'^\W*(?:x|sim|s|✓|✔|exigid\w+|exigivel|obrigatori\w+|necessari\w+)\b|^\W*[✓✔]|habilitac|inabilita|desclassifica|(?:tod[ao]s|cada|qualquer)(?: [ao]s)? (?:licitante|proponente|participante|empresa|interessad)')
+_PEDE = re.compile(r'^\W*(?:x|sim|s|✓|✔|exig(?:e|id\w+)|exigivel|obrigatori\w+|necessari\w+|mantid\w+|permanece\w*)\b|^\W*[✓✔]|habilitac|inabilita|desclassifica|(?:tod[ao]s|cada|qualquer)(?: [ao]s)? (?:licitante|proponente|participante|empresa|interessad)')
 _NEGA_CELULA = re.compile(r'^\W*(?:nao|n|n/a|dispensad\w+|inexigi\w+|facultativ\w+|vazio)\b|^\s*-+\s*$')
 
 
@@ -423,12 +423,14 @@ def _celulas(linha: str) -> list[str]:
     return linha.strip().strip('|').split('|') if '|' in linha else _LEITOR.split(linha.strip())
 
 
-def _tabela(linhas: list[str], k: int, coluna: int) -> dict:
+def _tabela(linhas: list[str], k: int, coluna: int, titulo: str = '') -> dict:
     """Lê a linha pelas outras células e pelo cabeçalho de cada coluna; menção no cabeçalho é lida pela coluna. Resposta que não se entende é INCONCLUSIVO."""
     cab = [plano(x) for x in _celulas(linhas[0])]
     if k == 0:
         valores = [plano(c[coluna]) for c in map(_celulas, linhas[1:]) if len(c) > coluna]
         nega, pede = [bool(_NEGA_CELULA.search(v)) for v in valores], [bool(_PEDE.search(v) or re.search(r'\d', v)) and not _NEGA_CELULA.search(v) for v in valores]
+        if any(pede) and not any(nega) and titulo and (MOMENTO.search(titulo) or CONTRATADA.search(titulo) or VENCEDORA.search(titulo)):
+            return {'estado': ADIADO, 'regra': 'coluna_da_tabela', 'forte': True}
         estado = EXIGIDO if any(pede) and not any(nega) else NEGADO if nega and all(nega) else INCONCLUSIVO
         return {'estado': estado, 'regra': 'coluna_da_tabela' if estado != INCONCLUSIVO else 'tabela_sem_resposta_clara', 'forte': True}
     cel = [plano(x) for x in _celulas(linhas[k])]
@@ -474,8 +476,8 @@ def _tabela_atestados(linhas: list[str], k: int) -> dict | None:
 
 
 _PERGUNTA = re.compile(r'^\W*(?:[\d.]+\W+)?(?:perguntas?|questionamentos?|questao|p|indaga\w*|consulta|duvidas?|esclarecimentos?)\b(?: n?o? ?\d+)?|pergunta(?:-se)? se|indaga(?:-se)?|questiona(?:-se)?')
-_RESPONDE = re.compile(r'^\W*(?:(?:em )?respostas?|r|a resposta e|responde-se|esclarece-se)?(?: da \w+| do \w+)?\s?[:.\-)]*\s*(?:prezad\w+[^.]{0,20}[,.] )?(sim|nao|esta|deve|precisa|tem|basta|nem|nenhum\w*|podem?|exige-se|correto|positivo|negativo)\b')
-_INVERTE = re.compile(r'\b(?:dispensad\w+|dispensa|isent\w+|liberad\w+|substitu\w+|ser (?:atendid|suprid|trocad)\w+|sem (?:o|a)|facultativ\w+|deixar de|livres?|desobriga\w*|exim\w+|suprimid\w+|retirad\w+|desnecessari\w+)\b')
+_RESPONDE = re.compile(r'^\W*(?:(?:em )?respostas?|r|a resposta e|responde-se|esclarece-se)?(?: da \w+| do \w+)?\s?[:.\-)]*\s*(?:prezad\w+[^.]{0,20}[,.] )?(sim|é|nao|esta|deve|precisa|tem|basta|nem|nenhum\w*|podem?|exige-se|correto|positivo|negativo)\b')
+_INVERTE = re.compile(r'\b(?:dispensad\w+|dispensa|isent\w+|liberad\w+|substitu\w+|supre\w*|ser (?:atendid|suprid|trocad)\w+|sem (?:o|a)|facultativ\w+|deixar de|livres?|desobriga\w*|exim\w+|suprimid\w+|retirad\w+|desnecessari\w+)\b')
 _SOMAR = re.compile(rf'{_SOMA}|(?:juntar|reunir|usar|combinar|apresentar) (?:varios|mais de um|dois ou mais|diversos|diferentes)')
 _IMPUGNA = re.compile(r'impugn\w+|\brecurso\b|pedido de esclarecimento')
 _MANTEM = re.compile(r'improced\w+|indefer\w+|rejeit\w+|desprovi\w+|neg(?:a|ou|ar)(?:-se)?(?:-lhe)? provimento|sem razao|nao (?:merece |foi |e |é )?(?:acolh|provi|proced)\w*|nao assiste razao')
@@ -511,6 +513,8 @@ def _decidir(u: str, daqui: str = '') -> dict | None:
     u = re.sub(r'(?:acolhida|deferida|provida)s? a[s]? impugnac\w+,? (?:contra|sera|havera|o edital)[^.]*|nao acolhida[^.]*prazo[^.]*', ' ', u)
     if not _IMPUGNA.search(u):
         return None
+    if re.search(r'(?:falta|ausencia|omissao) (?:de|da) (?:exigencia|previsao)|sem exigir', u):
+        return {'estado': NEGADO if _MANTEM.search(u) else INCONCLUSIVO, 'regra': 'pedido_de_inclusao_rejeitado', 'forte': True}
     mantem, acolhe = _MANTEM.search(u), _ACOLHE.search(_MANTEM.sub(' ', u))
     if not mantem and not acolhe or re.search(r'\b(?:inclu(?:ir|sao)|acrescentar) (?:d[aeo]s? |a |o )', u):
         return None
@@ -545,7 +549,8 @@ def ler_documento(nome: str | None, paginas: list[str], fora: list[tuple[str, st
         comeco.append(comeco[-1] + len(x) + 1)
     us, r = _unidades(texto), []
     norm = [_normal(texto[u['ini']:u['fim']]) for u in us]
-    titulo, abertos = plano(nome) if nome and re.search('celebracao|contratacao|execucao|assinatura', plano(nome)) else '', []         # abertos: cabeçalhos de lista que ainda valem
+    contratual = plano(nome) + ' ' if nome and re.search('celebracao|contratacao|execucao|assinatura|minuta|adjudicatari|para firmar|contratad', plano(nome)) else ''
+    titulo, abertos = contratual, []         # abertos: cabeçalhos de lista que ainda valem
     n_titulo = {}
     remissoes, marcados = [], [plano(x[0]) for x in re.finditer(r'[(\[]\s*[xX]\s*[)\]]', texto)]
     for n, u in enumerate(us):
@@ -562,7 +567,7 @@ def ler_documento(nome: str | None, paginas: list[str], fora: list[tuple[str, st
         pai = next((_marca_limpa(us[j]['marca']) for j in range(n, -1, -1) if us[j]['tipo'] == 'num'), '')
         numero = f'{pai} {marca}'.strip() if u['tipo'] == 'alinea' and marca != pai else pai
         if u['tipo'] == 'titulo':
-            titulo, abertos = p.strip(), []
+            titulo, abertos = contratual + p.strip(), []
             continue
         n_titulo[n] = titulo
         if not p.strip():
@@ -589,7 +594,7 @@ def ler_documento(nome: str | None, paginas: list[str], fora: list[tuple[str, st
                 col = next((q for q, x in enumerate(_celulas(linhas[k])) if padrao.search(plano(x))), None)
                 e = _tabela_atestados(linhas, k) if rotulo == _ATE else None
                 if e is None and col is not None:
-                    e = _tabela(linhas, k, col)
+                    e = _tabela(linhas, k, col, titulo)
                 if e:
                     por(e, rotulo, 0, len(p), ' | '.join(plano(x) for x in _celulas(linhas[0])) if k else None)
             continue
@@ -635,7 +640,7 @@ def ler_documento(nome: str | None, paginas: list[str], fora: list[tuple[str, st
                         e = _da_frase(s[x:], m.start() - x, m.end() - x, cabeca, tit, rotulo, item)
                         if e['regra'] == 'mencao_sem_ordem' and _nominal(s, m, rotulo, u, tit, cabeca):
                             e = e | {'estado': EXIGIDO, 'regra': 'item_de_lista'}
-                        if e['estado'] in (EXIGIDO, INCONCLUSIVO) and n == len(us) - 1 and b == len(p) and len(p) > 60 and re.search(r'[a-z,]$', p.rstrip()) and re.search(r'(?:,|\b(?:de|da|do|a|o|e|com|que|no|em|os|as)|\b[a-z]{1,4})$', p.rstrip()):
+                        if e['estado'] in (EXIGIDO, INCONCLUSIVO) and n == len(us) - 1 and b == len(p) and len(p) > 60 and re.search(r'[a-z,]$', p.rstrip()) and re.search(r'(?:,|\b(?:de|da|do|a|o|e|com|que|no|em|os|as)|\b[a-z]{1,4}|localiza|funciona|integraliza|ambienta|financei?|protest?)$', p.rstrip()):
                             e = e | {'estado': INCONCLUSIVO, 'regra': 'texto_cortado', 'forte': True}
                         if e['regra'].endswith('dispensa_parcial') and e['estado'] == INCONCLUSIVO and not _RE['nega'].search(s[:m.start()]) and (_nominal(s, m, rotulo, u, tit, cabeca) or item and HABILITA.search(f'{cabeca} {tit}')):
                             e = e | {'estado': EXIGIDO, 'regra': 'item_com_excecao'}
@@ -710,7 +715,7 @@ def consolidar(mencoes: list[dict]) -> dict:
     if any(m['estado'] == EXIGIDO and m['rotulo'] == _ATE for m in mencoes):        # número mínimo convive com "um atestado"; soma aceita e soma proibida, não
         por_lote = any(m['estado'] == EXIGIDO and re.search(r'\b(?:lote|item|parcela|grupo)s? \w', plano(m['trecho'])) for m in mencoes)
         numero = por_lote or any(m['estado'] == EXIGIDO and 'soma' not in m['regra'] and m['regra'] != 'atestado_unico' for m in mencoes)
-        mencoes = [m for m in mencoes if m['regra'] != 'sem_limitacao' or m['forte'] and not numero]
+        mencoes = [m for m in mencoes if m['regra'] != 'sem_limitacao' or m['forte'] and not numero or re.search(r'suficiente|\bbasta', plano(m['trecho']))]
     firmes = [m for m in mencoes if not (m['estado'] == INCONCLUSIVO and not m['forte'])] or mencoes
     por = {e: next((m for m in firmes if m['estado'] == e), None) for e in (EXIGIDO, NEGADO, ADIADO, INCONCLUSIVO)}
     if por[INCONCLUSIVO]:
