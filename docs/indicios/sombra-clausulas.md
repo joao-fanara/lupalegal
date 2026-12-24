@@ -39,7 +39,7 @@ parecer não pode ser trocado: a falha conta.
 - **O processo se tranca** depois de carregar (`sys.addaudithook`): recusa rede, outro programa, banco e arquivo fora do manifesto e da saída.
   É proteção contra erro deste programa, não contra código hostil: extensão em C, como a que lê PDF, escapa do gancho.
 - **Saída privada:** pasta 700, arquivos 600; recusa pasta de site, repositório ou do aplicativo. A tela só mostra contagens.
-- **Tetos:** 5 editais, 10 documentos por edital, 400 páginas e 20 MB por documento, 300 mil caracteres por pacote e 900 mil por rodada,
+- **Tetos:** 5 editais, 10 documentos por edital, 400 páginas e 20 MB por documento, 450 mil caracteres por pacote e 900 mil por rodada,
   60 s de leitura por edital, 72 h de espera pelo parecer. O que passa do teto falha por inteiro; nada é cortado em silêncio.
 - **CPF no documento** tira o edital da rodada (`dado_pessoal`). Outros dados pessoais não são detectados.
 - **Instrução dentro do edital:** o pacote manda o revisor ignorar, e a resposta só vale no formato e com citação. Isso reduz o risco, não elimina.
@@ -94,6 +94,9 @@ Depois, repetir o pré-voo: as linhas `retrato` têm de sair iguais. A coleta di
 
 **Parar e voltar atrás:** `touch ~/lupalegal-sombra/saida/PARAR`. Para remover, guardar `saida/` se for útil e apagar `~/lupalegal-sombra`. Não há migração,
 cron nem configuração a desfazer.
+
+**Teto por pacote (24/12/2026):** subiu de 300 para 450 mil caracteres por decisão do responsável. Dos quatro editais estaduais de dezembro separados
+para o piloto, o maior pacote possível tem 264, 286, 306 e 444 mil caracteres. O teto por rodada não mudou, então eles vão em duas rodadas.
 
 ## Método e atribuição
 

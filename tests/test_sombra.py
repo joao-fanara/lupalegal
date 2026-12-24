@@ -270,7 +270,7 @@ class EntradaTest(Base):
         self.assertIn('pagina_sem_texto', r['editais'][0]['familias']['LA']['conferir'])
 
     def test_pacote_grande_demais_nao_e_cortado(self):
-        self.manifesto(self.edital('A', EXIGE + '\f' + 'Texto comum do edital. ' * 14000))
+        self.manifesto(self.edital('A', EXIGE + '\f' + 'Texto comum do edital. ' * 20000))
         r = self.rodar()
         self.assertEqual('pacote_acima_do_limite', self.pr(r)['candidato']['motivo'])
         self.assertEqual({}, self.pacotes())

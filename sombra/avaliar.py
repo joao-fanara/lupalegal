@@ -35,7 +35,7 @@ MANIFESTO, PACOTE, PARECER, RELATORIO = (f'lupalegal-sombra-{x}/1' for x in ('ma
 
 MAX_EDITAIS, MAX_DOCUMENTOS, MAX_PAGINAS = 5, 10, 400               # por execução, por edital, por documento
 MAX_BYTES, MAX_JSON = 20_000_000, 64_000                            # por documento; por manifesto e por parecer
-MAX_PACOTE, MAX_RODADA = 300_000, 900_000                           # caracteres enviados ao revisor: teto de custo
+MAX_PACOTE, MAX_RODADA = 450_000, 900_000                           # caracteres enviados ao revisor: teto de custo
 SEGUNDOS_LEITURA, SEGUNDOS_REVISOR, PRAZO_HORAS = 60, 900, 72.0     # a hospedagem mata o processo em 120 s de CPU
 MIN_TRECHO, MAX_TRECHO, MAX_CITACOES = 12, 800, 4
 HOSPEDEIROS = ('.gov.br', '.leg.br', '.jus.br', '.mp.br', '.def.br')  # publicação oficial
