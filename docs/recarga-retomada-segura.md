@@ -103,6 +103,22 @@ Portões antes da troca, todos no servidor, sem banco e sem tocar o arquivo em u
 5. Rodar, da pasta à parte e com saída temporária, os PDFs da última coleta nos dois extratores: mesmos Ids na mesma ordem, mesma contagem, nenhuma letra
    mudando de ato, documentos ocultados nunca a menos, nenhum aviso de fio ilegível e CPU do novo abaixo de 60 s.
 
+**Ensaio de desempenho na hospedagem, 24/12/2026, 10h12 a 10h16.** Pasta à parte, sem banco na extração, um processo por vez, `nice` 19 e CPU limitada
+a 60 s. Nada foi publicado. Portões 1, 2, 4 e 5 cumpridos nesse momento; repetir 1 e 2 no dia da troca.
+
+| Caso | CPU hoje | CPU novo | Memória hoje e novo |
+|---|---|---|---|
+| Edição mais recente, 23/12/2026 (média de duas rodadas) | 2,6 s | 2,5 s | 99 e 100 MB |
+| 04/04/2022, edição principal | 3,1 s | 4,5 s | 92 e 93 MB |
+| 05/01/2023, caderno das listas (o mais pesado conhecido) | 8,1 s | 17,2 s | 159 e 162 MB |
+| Três PDFs da última coleta num processo | 6,5 s | 7,2 s | 103 e 104 MB |
+
+Mesmos Ids, ordem, páginas e contagem; nenhuma letra trocou de ato; ocultados iguais; nenhum aviso; trava ok. É uma edição por caso: não cobre outras
+listas gigantes de 2023 a 2025.
+
+**A trava custa CPU demais para um mês pesado num processo só.** Só o caderno de 05/01/2023 levou 20 s na máquina local. Antes de retomar a recarga,
+medir ou acelerar a trava, sem mudar os limites. Não afeta a coleta, que não a chama.
+
 Troca: `mv` no mesmo disco, que é instantâneo, e novo hash conferido. **Volta:** o mesmo `mv` com a cópia. Texto já gravado pela versão nova continua
 válido; se for preciso, o cron com `--inicio` e `--fim` relê aqueles dias com a versão antiga.
 
