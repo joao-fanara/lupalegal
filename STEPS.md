@@ -1191,7 +1191,9 @@ Alegação deixa de gerar taxa. O mínimo de 5 grupos continua, e inconclusivo n
   contratos. Score sem mudança. Ver `docs/indicios/siga-valor-pago.md`.
 - **Segunda captura (23/12):** edição nova na fonte, com 24 contratos a mais e 71 alterados. Mesmas empresas nos dois sinais; em 5 concentrações mudou o total ou o
   percentual. Valor pago segue sem mudança. São 2 de 5.
-- **Falta:** mais três dias de captura à mão, decidir a rotina e a coleta da sessão do pregão, decidir o aviso do valor pago na ficha e conferir casos com uma pessoa.
+- **Terceira captura (24/12):** edição nova na fonte, com 79 contratos a mais, 1 a menos (compatível com recadastro sob outro código) e 54 alterados. Mesmas empresas nos
+  dois sinais; em 3 concentrações mudou o total ou o percentual. Valor pago segue sem mudança. Medido em memória, sem banco. São 3 de 5.
+- **Falta:** mais dois dias de captura à mão, decidir a rotina e a coleta da sessão do pregão, decidir o aviso do valor pago na ficha e conferir casos com uma pessoa.
   Nenhum grupo foi medido.
 
 ## Conferência da Receita e atualização semanal — 22/12/2026
