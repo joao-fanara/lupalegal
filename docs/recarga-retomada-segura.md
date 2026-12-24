@@ -97,7 +97,8 @@ Portões antes da troca, todos no servidor, sem banco e sem tocar o arquivo em u
 1. O hash de `tools/doerj_extrair.py` em produção é `f74a3dfb…3badd06`. Se for outro, parar: alguém publicou depois.
 2. Nenhuma coleta ou recarga em execução, e fora da janela de 8h45 a 9h45.
 3. Cópia do arquivo atual em `~/doerj-var/publicacao-<data>/`, com o hash conferido.
-4. Os dois arquivos novos em pasta à parte, com os hashes do commit; `--autoteste` passa ali com o Python de produção.
+4. Os dois arquivos novos em pasta à parte, tirados do Git e não da cópia do Windows, que troca as quebras de linha. SHA-256: extrator `f24a34e5…fde73e9`,
+   trava `9eaf3639…53bfab4d`; `--autoteste` passa ali com o Python de produção.
 5. Rodar, da pasta à parte e com saída temporária, os PDFs da última coleta nos dois extratores: mesmos Ids na mesma ordem, mesma contagem, nenhuma letra
    mudando de ato, documentos ocultados nunca a menos, nenhum aviso de fio ilegível e CPU do novo abaixo de 60 s.
 
