@@ -80,15 +80,44 @@ Ensaio no clone 5.7.44, com o estado de hoje reposto em 04/04/2022 e 05/01/2023:
 dias igual (só `atualizado_em` muda, como na coleta diária), repetição igual, ponto da recarga e incidentes de 2016 intactos. A reversão devolveu tudo,
 menos o ato editado depois de propósito, que foi preservado. O executor do ensaio recusou as quatro datas retidas e 2026 sem gravar nada.
 
-Ordem proposta, cada passo com autorização própria:
+O ensaio usou a primeira versão da correção. A versão final muda a escolha da célula, não a carga nem a reversão, mas o ensaio tem de ser repetido com
+ela antes do passo 2 abaixo.
 
-1. Publicar o extrator corrigido e `doerj_conferir_listas.py`, com a coleta diária parada só durante a troca do arquivo.
-2. Fazer cópia de segurança do banco e listar, só com leitura, os dias em que a trava reprova de 2016 a janeiro de 2023.
-3. Reprocessar esses dias, um a um, com pasta de lotes própria. Não usar `doerj_recarga.py` com intervalo de um dia: no fim do intervalo ele roda
+### Passo 1: publicar só o extrator, sem retomar a recarga
+
+**Diff.** Um arquivo que a produção executa, `tools/doerj_extrair.py`, e um que ela não chama, `tools/doerj_conferir_listas.py`. Nada de banco, cron,
+migração ou interface.
+
+**A trava não toca a coleta diária.** `doerj_cron.py` não a chama, e ela não teria como rodar ali: compara com a imagem de antes do lote, que só a recarga
+faz. Ela só lê, e só o executor da recarga usa o resultado para parar. Na coleta, o que pode interromper é o próprio extrator: o cron o chama num
+processo só, com todos os PDFs da janela, e a hospedagem mata o processo aos 120 s de CPU. Por isso os portões de CPU e de falha abaixo.
+
+Portões antes da troca, todos no servidor, sem banco e sem tocar o arquivo em uso:
+
+1. O hash de `tools/doerj_extrair.py` em produção é `f74a3dfb…3badd06`. Se for outro, parar: alguém publicou depois.
+2. Nenhuma coleta ou recarga em execução, e fora da janela de 8h45 a 9h45.
+3. Cópia do arquivo atual em `~/doerj-var/publicacao-<data>/`, com o hash conferido.
+4. Os dois arquivos novos em pasta à parte, com os hashes do commit; `--autoteste` passa ali com o Python de produção.
+5. Rodar, da pasta à parte e com saída temporária, os PDFs da última coleta nos dois extratores: mesmos Ids na mesma ordem, mesma contagem, nenhuma letra
+   mudando de ato, documentos ocultados nunca a menos, nenhum aviso de fio ilegível e CPU do novo abaixo de 60 s.
+
+Troca: `mv` no mesmo disco, que é instantâneo, e novo hash conferido. **Volta:** o mesmo `mv` com a cópia. Texto já gravado pela versão nova continua
+válido; se for preciso, o cron com `--inicio` e `--fim` relê aqueles dias com a versão antiga.
+
+Depois da primeira coleta: `ultimo-sucesso.json` do dia, contagens, log sem erro. Falhou, volta a cópia no mesmo dia.
+
+### Passos seguintes, cada um com autorização própria
+
+2. Repetir no clone o ensaio dos dois dias com a versão final.
+3. Fazer cópia de segurança do banco e listar, só com leitura, os dias em que a trava reprova de 2016 a janeiro de 2023.
+4. Reprocessar esses dias, um a um, com pasta de lotes própria. Não usar `doerj_recarga.py` com intervalo de um dia: no fim do intervalo ele roda
    Prazos e Créditos. Não tocar no ponto da recarga.
-4. Reprovou, para e reverte o dia. Repetir um dia exige `fechar` de novo: os derivados ganham id novo, e a reversão os preserva por cautela.
-5. Para reverter um mês inteiro depois disso, reverter antes os dias reprocessados.
-6. Só então retomar em fevereiro de 2023, com a trava das listas somada às do mês.
+5. Reprovou, para e reverte o dia. Repetir um dia exige `fechar` de novo: os derivados ganham id novo, e a reversão os preserva por cautela.
+6. Para reverter um mês inteiro depois disso, reverter antes os dias reprocessados.
+7. Só então retomar em fevereiro de 2023, com a trava das listas somada às do mês.
+
+**12/04/2022 e 15/12/2022 ficam retidas** no passo 4 até decisão específica: a trava as reprova, e o limite não muda. O que se sabe de cada uma está em
+`STEPS.md`. Reter significa deixar os textos como estão hoje.
 
 As quatro datas de identidade retida (15/06/2018, 15/06/2021, 16/09/2024 e 10/10/2025), os quatro incidentes auxiliares de 2016 e o ano de 2026 ficam
 de fora.

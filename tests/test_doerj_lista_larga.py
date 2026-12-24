@@ -1,4 +1,6 @@
 """Lista de concurso: o nome fica inteiro e as notas ficam com a pessoa certa. Nomes e números fictícios."""
+import contextlib
+import io
 import sys
 import unittest
 from pathlib import Path
@@ -75,6 +77,40 @@ class ListaLargaTest(unittest.TestCase):
             assert linhas((182, 61, 96, "100000001"), (182, 105, 148, "ALFA DA"), (182, 155, 190, fim),
                           (182, 202, 210, "70"), (182, 243, 245, "-"), (190, 105, 180, "MA DELTA")) == [
                 f"100000001 ALFA DA {junto} 70 -"]
+
+    def test_resto_vai_depois_do_ultimo_pedaco_da_celula(self):
+        # Lista com fios: o nome veio em dois pedaços, com vão largo, e o resto fica embaixo do primeiro.
+        # Colado no que ele toca, o texto virava "ALFA MA BETA GA-", um nome que não existe.
+        pedacos = [(98, 56, 91, "100000001"), (98, 101, 140, "ALFA"), (98, 153, 190, "BETA GA-"), (98, 202, 210, "70"),
+                   (98, 240, 300, "APROVADO"), (106, 101, 112, "MA")]
+        fios = [(x, 90, x + .5, 130) for x in (96, 196, 225)]
+        assert com_fios(pedacos, *fios) == ["100000001 ALFA BETA GAMA 70 APROVADO"]
+
+    def test_sem_fio_e_com_hifen_na_celula_ao_lado_nao_une(self):
+        assert linhas((98, 56, 91, "100000001"), (98, 101, 140, "ALFA"), (98, 153, 190, "BETA GA-"), (98, 202, 210, "70"),
+                      (98, 240, 300, "9"), (106, 101, 112, "MA"))[0] == "100000001 ALFA BETA GA- 70 9"
+
+    def test_fio_faltando_entre_nome_e_cargo_nao_une(self):
+        pedacos = [(98, 56, 91, "100000001"), (98, 101, 190, "ALFA BE-"), (98, 200, 260, "CARGO"), (98, 300, 310, "7"),
+                   (106, 101, 112, "TA")]
+        assert com_fios(pedacos, (96, 90, 96.5, 130), (280, 90, 280.5, 130)) == ["100000001 ALFA BE- CARGO 7", "TA"]
+
+    def test_fios_ilegiveis_deixam_o_texto_como_hoje_e_nao_param_a_coleta(self):
+        class Quebrada:
+            def get_drawings(self):
+                raise RuntimeError("desenho malformado")
+        pedacos = [(98, 54, 150, "100000001 ALFA BETA"), *notas(98), (106, 102, 140, "GAMA")]
+        with contextlib.redirect_stderr(io.StringIO()) as aviso:
+            r = X.juntar_pela_linha([(y, a, t, b) for y, a, b, t in pedacos], X.Fios(Quebrada()))
+        assert r == ["100000001 ALFA BETA 7 10 8 APROVADO", "GAMA"]
+        assert "fios ilegíveis" in aviso.getvalue()
+
+    def test_colunas_afastadas_sem_fio_entre_elas_nao_trocam_de_rotulo(self):
+        # Quadro de valores de 2015: há fio na tabela, mas não entre estas três colunas. O resto do primeiro
+        # rótulo ia parar no segundo.
+        pedacos = [(214, 100, 180, "SALDO"), (214, 207, 273, "100,00"), (214, 298, 360, "TOTAL DO"), (214, 520, 540, "7"),
+                   (220, 100, 170, "ANTERIOR:"), (220, 298, 367, "EXERCÍCIO:")]
+        assert com_fios(pedacos, (400, 200, 400.5, 240)) == ["SALDO 100,00 TOTAL DO 7", "ANTERIOR: EXERCÍCIO:"]
 
     def test_nome_encostado_na_coluna_seguinte(self):
         assert linhas((98, 56, 91, "100000001"), (98, 101, 203, "ALFA DE BE-"), (98, 209, 279, "CARGO DE 1ª CLASSE"),

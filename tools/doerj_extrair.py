@@ -69,6 +69,7 @@ import json
 import re
 import sys
 import unicodedata
+from bisect import bisect_left
 from datetime import date
 from pathlib import Path
 
@@ -365,11 +366,17 @@ class Fios:
     def __init__(self, pagina):
         self.pagina = pagina
         self._lidos: tuple[list, list] | None = None
+        self.falhou = False
 
     def _ler(self) -> tuple[list, list]:
         if self._lidos is None:
             de_pe, deitados = [], []
-            for desenho in self.pagina.get_drawings():
+            try:
+                desenhos = self.pagina.get_drawings()
+            except Exception as e:      # página sai como sairia sem esta função; a coleta não para
+                print(f"  fios ilegíveis, tabela sem união: {e}", file=sys.stderr)
+                self.falhou, desenhos = True, []
+            for desenho in desenhos:
                 for item in desenho["items"]:
                     if item[0] == "l":
                         a, b = item[1], item[2]
@@ -386,16 +393,20 @@ class Fios:
                     elif x1 - x0 > 8 and y1 - y0 > 4:
                         de_pe += [(x0, y0, x0, y1), (x1, y0, x1, y1)]
                         deitados += [(x0, y0, x1, y0), (x0, y1, x1, y1)]
-            self._lidos = de_pe, deitados
+            self._lidos = sorted(de_pe), sorted((f[1], f[0], f[2]) for f in deitados)
         return self._lidos
 
     def separa_colunas(self, c: tuple, d: tuple) -> bool:
         meio = c[0] + 3
-        return any(c[3] - 1 <= f[0] <= d[1] + 1 and f[1] - 1 <= meio <= f[3] + 1 for f in self._ler()[0])
+        fios = self._ler()[0]
+        i, j = bisect_left(fios, (c[3] - 1,)), bisect_left(fios, (d[1] + 1.001,))
+        return any(f[1] - 1 <= meio <= f[3] + 1 for f in fios[i:j])
 
     def separa_linhas(self, y: float, p: tuple) -> bool:
         x = (p[1] + p[3]) / 2
-        return any(f[0] <= x <= f[2] and y + 1 < f[1] < p[0] + 2 for f in self._ler()[1])
+        fios = self._ler()[1]
+        i, j = bisect_left(fios, (y + 1.001,)), bisect_left(fios, (p[0] + 2,))
+        return self.falhou or any(a <= x <= b for _, a, b in fios[i:j])
 
 
 def linha_de_tabela(grupo: list[tuple]) -> bool:
@@ -449,9 +460,9 @@ def fechar_celulas(grupos: list[list[tuple]], fios: Fios | None = None) -> list[
             if not linha_de_tabela(abaixo):
                 abaixo = []
             alvos = [_celula(p, dona, abaixo, grupo, fios) for p in grupo]
-            if (None not in alvos and len(set(alvos)) == len(alvos)
+            if (None not in alvos and (len(set(alvos)) == len(alvos) or _tem_fios(dona, fios))
                     and _mesma_linha(dona, altura, grupo, fios)):
-                for i, p in zip(alvos, grupo):
+                for i, p in sorted(zip(alvos, grupo), key=lambda t: t[1][1]):
                     c = dona[i]
                     dona[i] = (c[0], min(c[1], p[1]), _colar(c[2], p[2]), max(c[3], p[3]))
                 altura = grupo[0][0]
@@ -466,8 +477,11 @@ def _mesma_linha(dona: list[tuple], altura: float, grupo: list[tuple], fios: Fio
         return bool(INSCRICAO.match(dona[0][2]))
     if any(fios.separa_linhas(altura, p) for p in grupo):
         return False
-    return bool(INSCRICAO.match(dona[0][2])) or any(
-        fios.separa_colunas(c, d) for c, d in zip(dona, dona[1:]))
+    return bool(INSCRICAO.match(dona[0][2])) or _tem_fios(dona, fios)
+
+
+def _tem_fios(dona: list[tuple], fios: Fios | None) -> bool:
+    return bool(fios) and any(fios.separa_colunas(c, d) for c, d in zip(dona, dona[1:]))
 
 
 def _celula(p: tuple, dona: list[tuple], abaixo: list[tuple], grupo: list[tuple],
@@ -475,21 +489,42 @@ def _celula(p: tuple, dona: list[tuple], abaixo: list[tuple], grupo: list[tuple]
     if len(p) < 4 or MARCADOR.fullmatch(p[2].strip()):
         return None
     toca = [i for i, c in enumerate(dona) if min(p[3], c[3]) > max(p[1], c[1])]
-    # Tocar mais de uma só serve se forem pedaços da mesma célula (ver abaixo).
-    if not toca or not all(j == i + 1 and _mesma_celula(dona[i], dona[j], fios) for i, j in zip(toca, toca[1:])):
+    regrada = _tem_fios(dona, fios)
+
+    def junta(i: int) -> bool:          # os pedaços i e i + 1 são da mesma célula?
+        if regrada:
+            return not fios.separa_colunas(dona[i], dona[i + 1])
+        return _vao_de_justificacao(dona[i], dona[i + 1])
+
+    # Tocar mais de um só serve se forem pedaços da mesma célula.
+    if not toca or not all(j == i + 1 and junta(i) for i, j in zip(toca, toca[1:])):
         return None
     if abaixo and not any(min(p[3], c[3]) > max(p[1], c[1]) for c in abaixo):
         return None
-    # A justificação também abre vão dentro do nome, e ele chega em duas metades.
-    # O resto continua a metade que terminou em hífen. Sem hífen, decide o
-    # alinhamento: centrado (ou encostado à esquerda) no pedaço que ele toca, a
-    # célula é aquele pedaço; no conjunto, é o conjunto, e o resto vai ao fim.
-    # Se os dois servem, ou nenhum, a linha fica como veio.
+    # A justificação também abre vão dentro do nome, e ele chega em pedaços. O
+    # resto vem sempre depois do ÚLTIMO pedaço da célula, e não do que ele toca:
+    # colado no que toca, entrava antes da última palavra e criava um nome que
+    # não existe (100 linhas em 12/04/2022).
     a = b = toca[0]
-    while a > 0 and _mesma_celula(dona[a - 1], dona[a], fios):
+    while a > 0 and junta(a - 1):
         a -= 1
-    while b + 1 < len(dona) and _mesma_celula(dona[b], dona[b + 1], fios):
+    while b + 1 < len(dona) and junta(b):
         b += 1
+    abertas = [i for i in range(a, b + 1) if dona[i][2].rstrip().endswith("-")]
+    if regrada:
+        # Os fios dizem qual é a célula. Três sinais de que falta um fio entre duas
+        # colunas, e aí não une: vão largo, número solto no meio do texto e hífen
+        # de quebra que não está no fim.
+        partes = dona[a:b + 1]
+        if a < b and (any(d[1] - c[3] > VAO_DAS_NOTAS for c, d in zip(partes, partes[1:]))
+                      or any(not re.search(r"[^\W\d_]", c[2]) for c in partes)):
+            return None
+        return b if not abertas or abertas == [b] else None
+
+    # Daqui para baixo, lista sem fio: só o que não deixa dúvida.
+    vizinhas = [i for i in (a - 1, b + 1) if 0 <= i < len(dona) and re.search(r"[^\W\d_]-\s*$", dona[i][2])]
+    if not abertas and vizinhas:
+        return None                     # quem espera continuação é a célula do lado
     if a == b:
         return a
     # Outro pedaço desta mesma linha já continua uma das "metades": são colunas
@@ -497,11 +532,13 @@ def _celula(p: tuple, dona: list[tuple], abaixo: list[tuple], grupo: list[tuple]
     if any(o is not p and min(o[3], dona[i][3]) > max(o[1], dona[i][1])
            for o in grupo for i in range(a, b + 1) if i not in toca):
         return toca[0] if len(toca) == 1 else None
-    abertas = [i for i in range(a, b + 1) if dona[i][2].rstrip().endswith("-")]
     if abertas:
         return abertas[0] if len(abertas) == 1 else None
     if len(toca) > 1:
         return b
+    # Sem hífen, decide o alinhamento: centrado (ou encostado à esquerda) no
+    # pedaço que ele toca, a célula é aquele pedaço; no conjunto, é o conjunto.
+    # Se os dois servem, ou nenhum, a linha fica como veio.
     so, todo = (_alinhado(p, c[1], c[3]) for c in (dona[toca[0]], (0, dona[a][1], "", dona[b][3])))
     if so == todo:
         return None
@@ -512,11 +549,10 @@ def _alinhado(p: tuple, x0: float, x1: float) -> bool:
     return abs((p[1] + p[3]) - (x0 + x1)) <= 4.0 or abs(p[1] - x0) <= 1.0
 
 
-def _mesma_celula(c: tuple, d: tuple, fios: Fios | None = None) -> bool:
+def _vao_de_justificacao(c: tuple, d: tuple) -> bool:
     # Vão menor que 4 pontos é divisa de coluna cheia; maior que 8,5, coluna.
     return (bool(re.search(r"[^\W\d_]", c[2])) and bool(re.match(r"\s*[^\W\d_]", d[2]))
-            and 4.0 < d[1] - c[3] <= 8.5
-            and not (fios and fios.separa_colunas(c, d)))
+            and 4.0 < d[1] - c[3] <= 8.5)
 
 
 def _colar(cima: str, baixo: str) -> str:
