@@ -1199,3 +1199,23 @@ Alegação deixa de gerar taxa. O mínimo de 5 grupos continua, e inconclusivo n
 Auditoria somente leitura em 22/12/2026: a carga de 20/12 gravou 138.313 eventos em 23.173 raízes, dos quais 57.640 da edição 2026-12. O cadastro ativo segue em 2026-10. A execução semanal da CODIN de 20/12 falhou antes da coleta: com PATH restrito foi selecionado PHP CGI. Provar a correção pelo ponto de entrada semanal em banco de teste e confirmar a suíte no CI. Sem deploy nesta frente.
 
 O Chromium Headless Shell exigido pelo Playwright estava ausente na máquina da coleta. Foi reinstalado sem remover outras versões, e uma nova execução da SEFAZ gravou e leu 2.289 registros brutos em arquivo temporário. Nenhum arquivo foi enviado ao servidor. O CI 51100585854 passou, inclusive as duas provas CLI com MySQL. O PR #10 aguarda publicação autorizada. A linha do tempo de dezembro já foi carregada em 20/12 e dispensa nova carga.
+
+## Nome partido em lista larga — 24/12/2026 (corrigido na branch, não publicado)
+
+A recarga histórica parou em 31/01/2023: a conferência do mês reprovou. Quando o nome ocupa duas ou três linhas da tabela, o extrator lia por
+altura e punha as notas no meio do nome. As palavras continuavam no texto, mas a busca do site, que procura a sequência, deixava de achar.
+
+- **Correção:** `fechar_celulas` devolve a segunda linha à célula dela. Fora de lista de inscrição, só com fio de pé entre as células e sem fio
+  deitado no meio. `unir_vizinhos` junta o nome às notas que vieram em outro bloco, só depois de ordenar e só entre vizinhos.
+- **Prova no PDF oficial de 05/01/2023** (32.022 linhas, leitor por posição que não usa o extrator): nome e notas na mesma linha em 99,87%, contra
+  4,86%. Nenhuma pessoa com nome ou nota de outra. 14 pessoas seguem com as notas soltas, como hoje.
+- **Busca exata, 05/01/2023:** de 33.892 nomes da lista, 11.933 eram achados antes da recarga, 4.356 hoje e 31.797 com a correção; 50 (0,15%) deixam de ser.
+- **Controle em 96 edições sorteadas de 2015 a 2026 (16.741 atos):** nenhuma letra trocou de ato, nenhum Id mudou, nenhum documento deixou de ser
+  ocultado e 3 CPFs partidos passaram a ser. Mudam 421 atos em 74 edições: a correção vale para tabela comum, não só para concurso.
+- **Duas versões descartadas no caminho:** uma colava a pessoa seguinte na de cima; outra juntava linhas de tabelas comuns (9% das uniões) e
+  levava trechos para outro ato (9 de 96 edições). Os testes guardam os três casos.
+- **Trava nova:** `tools/doerj_conferir_listas.py`, só leitura: sequência, cobertura e associação por tipo de lista. Reprova o extrator de hoje nos 11
+  dias medidos. Com a correção, reprova dois, a ler por pessoa: 15/12/2022 (1.731 "nomes" que eram sobrenome cortado colado ao cargo) e 12/04/2022.
+- **O que não resolve:** em 15/12/2022, 2.260 de 5.491 nomes de duas linhas continuam cortados, como hoje. Nome com quebra de linha no texto corrido
+  continua fora da busca exata: isso é da consulta do site, não do extrator.
+- **Falta, com decisão do responsável:** publicar, reprocessar os dias afetados e retomar a recarga. Ver `docs/recarga-retomada-segura.md`.

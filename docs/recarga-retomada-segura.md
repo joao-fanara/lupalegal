@@ -73,3 +73,22 @@ Depois de refazer um mês revertido, o ponto precisa voltar ao fim do mês anter
 - a reversão do piloto não devolver o mês.
 
 Edição sem nenhuma matéria não é sucesso: vira incidente `extracao`, não entra no banco e é conferida à mão.
+
+## Reprocessar só os dias com nome partido — 24/12/2026 (ensaiado no clone, não aplicado)
+
+Ensaio no clone 5.7.44, com o estado de hoje reposto em 04/04/2022 e 05/01/2023: 65 textos corrigidos, nenhum ato perdido ou criado, conteúdo dos outros
+dias igual (só `atualizado_em` muda, como na coleta diária), repetição igual, ponto da recarga e incidentes de 2016 intactos. A reversão devolveu tudo,
+menos o ato editado depois de propósito, que foi preservado. O executor do ensaio recusou as quatro datas retidas e 2026 sem gravar nada.
+
+Ordem proposta, cada passo com autorização própria:
+
+1. Publicar o extrator corrigido e `doerj_conferir_listas.py`, com a coleta diária parada só durante a troca do arquivo.
+2. Fazer cópia de segurança do banco e listar, só com leitura, os dias em que a trava reprova de 2016 a janeiro de 2023.
+3. Reprocessar esses dias, um a um, com pasta de lotes própria. Não usar `doerj_recarga.py` com intervalo de um dia: no fim do intervalo ele roda
+   Prazos e Créditos. Não tocar no ponto da recarga.
+4. Reprovou, para e reverte o dia. Repetir um dia exige `fechar` de novo: os derivados ganham id novo, e a reversão os preserva por cautela.
+5. Para reverter um mês inteiro depois disso, reverter antes os dias reprocessados.
+6. Só então retomar em fevereiro de 2023, com a trava das listas somada às do mês.
+
+As quatro datas de identidade retida (15/06/2018, 15/06/2021, 16/09/2024 e 10/10/2025), os quatro incidentes auxiliares de 2016 e o ano de 2026 ficam
+de fora.

@@ -93,6 +93,13 @@ ESPACO_MINIMO = 0.10
 # página. A linha de base oscila décimos de ponto entre fontes diferentes na
 # mesma linha; o espaçamento entre linhas neste Diário é de sete pontos.
 TOLERANCIA_DA_LINHA = 2.0
+# Célula de tabela em mais de uma linha: ver `fechar_celulas`. Medido em listas de
+# 2019 a 2023, a segunda linha do nome vem 8 pontos abaixo da primeira.
+ENTRELINHA_DA_CELULA = 10.0
+INSCRICAO = re.compile(r"\s*\d{5,}")
+VAO_DESIGUAL = 3.0
+VAO_LARGO = 8.0
+VAO_DAS_NOTAS = 15.0
 
 # Blocos cuja fonte predominante é uma destas não são matéria: são o expediente
 # do IOERJ e o cabeçalho decorativo da capa.
@@ -312,7 +319,7 @@ def texto_da_linha(chars: list[tuple[dict, float]]) -> str:
     return "".join(saida)
 
 
-def juntar_pela_linha(pedacos: list[tuple[float, float, str]]) -> list[str]:
+def juntar_pela_linha(pedacos: list[tuple], fios: "Fios | None" = None) -> list[str]:
     """Junta os pedaços que estão na mesma linha da página.
 
     O PyMuPDF corta uma linha em várias quando a justificação abre espaços
@@ -340,25 +347,191 @@ def juntar_pela_linha(pedacos: list[tuple[float, float, str]]) -> list[str]:
     if not pedacos:
         return []
 
-    linhas: list[str] = []
-    grupo: list[tuple[float, float, str]] = []
-    base: float | None = None
-
-    for y, x, texto in sorted(pedacos, key=lambda p: (p[0], p[1])):
-        if base is None or abs(y - base) <= TOLERANCIA_DA_LINHA:
-            if base is None:
-                base = y
-            grupo.append((y, x, texto))
+    grupos: list[list[tuple]] = []
+    for p in sorted(pedacos, key=lambda p: (p[0], p[1])):
+        if grupos and abs(p[0] - grupos[-1][0][0]) <= TOLERANCIA_DA_LINHA:
+            grupos[-1].append(p)
         else:
-            linhas.append(_juntar(grupo))
-            grupo, base = [(y, x, texto)], y
-
-    if grupo:
-        linhas.append(_juntar(grupo))
-    return linhas
+            grupos.append([p])
+    return [_juntar(g) for g in fechar_celulas(grupos, fios)]
 
 
-def _juntar(grupo: list[tuple[float, float, str]]) -> str:
+class Fios:
+    """Os fios desenhados na página, que dizem onde uma célula termina.
+
+    Só são lidos quando há candidata a união: a maioria das páginas não paga.
+    """
+
+    def __init__(self, pagina):
+        self.pagina = pagina
+        self._lidos: tuple[list, list] | None = None
+
+    def _ler(self) -> tuple[list, list]:
+        if self._lidos is None:
+            de_pe, deitados = [], []
+            for desenho in self.pagina.get_drawings():
+                for item in desenho["items"]:
+                    if item[0] == "l":
+                        a, b = item[1], item[2]
+                        x0, x1 = sorted((a.x, b.x))
+                        y0, y1 = sorted((a.y, b.y))
+                    elif item[0] == "re":
+                        x0, y0, x1, y1 = item[1]
+                    else:
+                        continue
+                    if x1 - x0 < 2.5 and y1 - y0 > 4:
+                        de_pe.append((x0, y0, x1, y1))
+                    elif y1 - y0 < 2.5 and x1 - x0 > 8:
+                        deitados.append((x0, y0, x1, y1))
+                    elif x1 - x0 > 8 and y1 - y0 > 4:
+                        de_pe += [(x0, y0, x0, y1), (x1, y0, x1, y1)]
+                        deitados += [(x0, y0, x1, y0), (x0, y1, x1, y1)]
+            self._lidos = de_pe, deitados
+        return self._lidos
+
+    def separa_colunas(self, c: tuple, d: tuple) -> bool:
+        meio = c[0] + 3
+        return any(c[3] - 1 <= f[0] <= d[1] + 1 and f[1] - 1 <= meio <= f[3] + 1 for f in self._ler()[0])
+
+    def separa_linhas(self, y: float, p: tuple) -> bool:
+        x = (p[1] + p[3]) / 2
+        return any(f[0] <= x <= f[2] and y + 1 < f[1] < p[0] + 2 for f in self._ler()[1])
+
+
+def linha_de_tabela(grupo: list[tuple]) -> bool:
+    """Três ou mais células, com números em duas delas e vãos de tabela.
+
+    Parágrafo justificado também chega em pedaços na mesma altura, mas ali a
+    justificação abre o mesmo vão entre todas as palavras. É o vão desigual que
+    separa a tabela do texto corrido. Linha que começa pelo número de inscrição
+    pode ter os vãos iguais, desde que largos: caso real, lista de número,
+    nota e situação de 07/03/2022.
+    """
+    if len(grupo) < 3 or any(len(p) < 4 for p in grupo):
+        return False
+    celulas = sorted(grupo, key=lambda p: p[1])
+    inscricao = bool(INSCRICAO.match(celulas[0][2]))
+    numericas = sum(1 for p in celulas if not re.search(r"[^\W\d_]", p[2]))
+    if numericas + inscricao < 2:
+        return False
+    vaos = [b[1] - a[3] for a, b in zip(celulas, celulas[1:])]
+    return max(vaos) - min(vaos) > VAO_DESIGUAL or (inscricao and min(vaos) > VAO_LARGO)
+
+
+def fechar_celulas(grupos: list[list[tuple]], fios: Fios | None = None) -> list[list[tuple]]:
+    """Devolve à célula a segunda linha dela, quando a tabela vem num bloco só.
+
+    Em lista de concurso, o nome comprido ocupa duas linhas e as notas ficam na
+    altura da primeira. Lido por altura, o nome saía partido: começo, notas,
+    resto. Caso real, suplemento de 05/01/2023. A busca do site procura o nome
+    em sequência e deixava de achar.
+
+    Só fecha quando não há dúvida: cada pedaço da linha de baixo toca uma única
+    célula da linha de tabela logo acima. Se a linha seguinte é outra linha de
+    tabela sem célula nessa coluna, o pedaço pode ser o começo do nome dela, e
+    fica como veio. Fora das listas de inscrição, a prova de que é tabela são os
+    fios: sem fio de pé entre as células, ou com fio deitado no meio, não une.
+    Em 96 edições sorteadas, 9% das uniões sem essa regra juntavam linhas
+    diferentes de tabelas comuns. Linha que começa outro número de inscrição é outra pessoa,
+    mesmo que as notas dela tenham vindo em outro bloco: nunca é continuação.
+    """
+    saida: list[list[tuple]] = []
+    dona: list[tuple] | None = None     # a linha de tabela aberta, por x
+    altura = 0.0
+    for n, grupo in enumerate(grupos):
+        if linha_de_tabela(grupo):
+            dona, altura = sorted(grupo, key=lambda p: p[1]), grupo[0][0]
+            saida.append(dona)
+            continue
+        if (dona and grupo[0][0] - altura <= ENTRELINHA_DA_CELULA
+                and not any(INSCRICAO.match(p[2]) for p in grupo)):
+            abaixo = grupos[n + 1] if n + 1 < len(grupos) else []
+            if not linha_de_tabela(abaixo):
+                abaixo = []
+            alvos = [_celula(p, dona, abaixo, grupo, fios) for p in grupo]
+            if (None not in alvos and len(set(alvos)) == len(alvos)
+                    and _mesma_linha(dona, altura, grupo, fios)):
+                for i, p in zip(alvos, grupo):
+                    c = dona[i]
+                    dona[i] = (c[0], min(c[1], p[1]), _colar(c[2], p[2]), max(c[3], p[3]))
+                altura = grupo[0][0]
+                continue
+        dona = None
+        saida.append(grupo)
+    return saida
+
+
+def _mesma_linha(dona: list[tuple], altura: float, grupo: list[tuple], fios: Fios | None) -> bool:
+    if fios is None:
+        return bool(INSCRICAO.match(dona[0][2]))
+    if any(fios.separa_linhas(altura, p) for p in grupo):
+        return False
+    return bool(INSCRICAO.match(dona[0][2])) or any(
+        fios.separa_colunas(c, d) for c, d in zip(dona, dona[1:]))
+
+
+def _celula(p: tuple, dona: list[tuple], abaixo: list[tuple], grupo: list[tuple],
+            fios: Fios | None = None) -> int | None:
+    if len(p) < 4 or MARCADOR.fullmatch(p[2].strip()):
+        return None
+    toca = [i for i, c in enumerate(dona) if min(p[3], c[3]) > max(p[1], c[1])]
+    # Tocar mais de uma só serve se forem pedaços da mesma célula (ver abaixo).
+    if not toca or not all(j == i + 1 and _mesma_celula(dona[i], dona[j], fios) for i, j in zip(toca, toca[1:])):
+        return None
+    if abaixo and not any(min(p[3], c[3]) > max(p[1], c[1]) for c in abaixo):
+        return None
+    # A justificação também abre vão dentro do nome, e ele chega em duas metades.
+    # O resto continua a metade que terminou em hífen. Sem hífen, decide o
+    # alinhamento: centrado (ou encostado à esquerda) no pedaço que ele toca, a
+    # célula é aquele pedaço; no conjunto, é o conjunto, e o resto vai ao fim.
+    # Se os dois servem, ou nenhum, a linha fica como veio.
+    a = b = toca[0]
+    while a > 0 and _mesma_celula(dona[a - 1], dona[a], fios):
+        a -= 1
+    while b + 1 < len(dona) and _mesma_celula(dona[b], dona[b + 1], fios):
+        b += 1
+    if a == b:
+        return a
+    # Outro pedaço desta mesma linha já continua uma das "metades": são colunas
+    # vizinhas (nome e lotação), cada uma com o seu resto.
+    if any(o is not p and min(o[3], dona[i][3]) > max(o[1], dona[i][1])
+           for o in grupo for i in range(a, b + 1) if i not in toca):
+        return toca[0] if len(toca) == 1 else None
+    abertas = [i for i in range(a, b + 1) if dona[i][2].rstrip().endswith("-")]
+    if abertas:
+        return abertas[0] if len(abertas) == 1 else None
+    if len(toca) > 1:
+        return b
+    so, todo = (_alinhado(p, c[1], c[3]) for c in (dona[toca[0]], (0, dona[a][1], "", dona[b][3])))
+    if so == todo:
+        return None
+    return toca[0] if so else b
+
+
+def _alinhado(p: tuple, x0: float, x1: float) -> bool:
+    return abs((p[1] + p[3]) - (x0 + x1)) <= 4.0 or abs(p[1] - x0) <= 1.0
+
+
+def _mesma_celula(c: tuple, d: tuple, fios: Fios | None = None) -> bool:
+    # Vão menor que 4 pontos é divisa de coluna cheia; maior que 8,5, coluna.
+    return (bool(re.search(r"[^\W\d_]", c[2])) and bool(re.match(r"\s*[^\W\d_]", d[2]))
+            and 4.0 < d[1] - c[3] <= 8.5
+            and not (fios and fios.separa_colunas(c, d)))
+
+
+def _colar(cima: str, baixo: str) -> str:
+    # O hífen de quebra sai, como em `juntar_hifen`. Entre algarismos ele fica,
+    # sem espaço: é CNPJ, CPF ou processo partido ("…/0001-" e "99"). Inteiro,
+    # o CPF também passa a ser visto por `lgpd.mascarar`.
+    cima, baixo = cima.rstrip(), baixo.lstrip()
+    if re.search(r"\d[-/]$", cima) and re.match(r"\d", baixo):
+        return cima + baixo
+    if re.search(r"[^\W\d_]-$", cima) and re.match(r"[^\W\d_]", baixo):
+        return cima[:-1] + baixo
+    return f"{cima} {baixo}"
+
+
+def _juntar(grupo: list[tuple]) -> str:
     # Os pedaços já vêm em ordem de x. O espaço entre eles é o espaço da
     # justificação, que aqui vale por um só.
     #
@@ -371,9 +544,36 @@ def _juntar(grupo: list[tuple[float, float, str]]) -> str:
     return "\n".join([re.sub(r" {2,}", " ", resto).strip()] + marcas).strip()
 
 
+def notas_da_mesma_linha(caixa: list, pedacos: list[tuple], outra: list, notas: list[tuple]) -> bool:
+    """O segundo bloco traz as notas de alguém que, no primeiro, só tem o nome?
+
+    Quando o nome ocupa três linhas, o PDF costuma pôr as notas dele em outro
+    bloco, encostado à direita e na mesma altura. Lidos à parte, o nome sai com
+    quebra no meio e as notas longe dele. Só vale se a pessoa está sem notas no
+    bloco dela, se as notas cabem antes da pessoa seguinte e se a linha montada
+    é mesmo de tabela.
+    """
+    # uma altura por pessoa: a mesma linha pode ter mais de um número comprido
+    pessoas: list[float] = []
+    for y in sorted(p[0] for p in pedacos if INSCRICAO.match(p[2])):
+        if not pessoas or y - pessoas[-1] > TOLERANCIA_DA_LINHA:
+            pessoas.append(y)
+    for n, y in enumerate(pessoas):
+        if abs(outra[1] - y) > 1.0:
+            continue
+        linha = [p for p in pedacos if abs(p[0] - y) <= TOLERANCIA_DA_LINHA]
+        fim = pessoas[n + 1] if n + 1 < len(pessoas) else max(caixa[3], y) + 1.0
+        direita = max(p[3] for p in pedacos if y <= p[0] < fim)
+        return (not linha_de_tabela(linha) and outra[3] <= fim
+                and -2.0 <= outra[0] - direita <= VAO_DAS_NOTAS
+                and linha_de_tabela(linha + [p for p in notas if abs(p[0] - y) <= TOLERANCIA_DA_LINHA]))
+    return False
+
+
 def blocos_da_pagina(pagina) -> list[tuple[int, float, str, bool]]:
     """Os blocos de matéria, na ordem em que uma pessoa leria."""
     achados = []
+    fios = Fios(pagina)
     # `rawdict` uma vez por página, e não `dict` mais um recorte por bloco: é o
     # nível do caractere que permite separar espaço de palavra de espaçamento
     # decorativo, e reparsear a página por bloco custava caro à toa.
@@ -392,16 +592,15 @@ def blocos_da_pagina(pagina) -> list[tuple[int, float, str, bool]]:
                     c["c"].strip() for c in sp["chars"]
                 ):
                     marcas.append((sp["font"], round(sp["size"], 1)))
-            pedacos.append((ln["bbox"][1], ln["bbox"][0], texto_da_linha(chars)))
-
-        linhas = juntar_pela_linha(pedacos)
+            pedacos.append((ln["bbox"][1], ln["bbox"][0], texto_da_linha(chars),
+                            ln["bbox"][2]))
 
         if not marcas:
             continue
         if sum(1 for f, _ in marcas if f.startswith(FONTES_FORA)) > len(marcas) / 2:
             continue
 
-        texto = "\n".join(linhas).strip()
+        texto = "\n".join(juntar_pela_linha(pedacos, fios)).strip()
         if not texto:
             continue
 
@@ -413,10 +612,31 @@ def blocos_da_pagina(pagina) -> list[tuple[int, float, str, bool]]:
             for f, t in marcas
         )
         x0, y0, x1, y1 = bl["bbox"]
-        achados.append((coluna(bl["bbox"]), y0, y1, texto, e_orgao, x0, x1))
+        achados.append((coluna(bl["bbox"]), y0, y1, texto, e_orgao, x0, x1, pedacos))
 
-    achados = ordenar(cortar_capa(achados))
-    return [(b[0], b[1], b[3], b[4]) for b in achados]
+    return unir_vizinhos(ordenar(cortar_capa(achados)), fios)
+
+
+def unir_vizinhos(blocos: list[tuple], fios: Fios | None) -> list[tuple[int, float, str, bool]]:
+    """Junta o nome às notas quando os dois blocos já são vizinhos na leitura.
+
+    Só depois de ordenar, e só entre vizinhos: unir antes mudava a caixa do
+    bloco, a caixa muda a ordem da página, e trechos inteiros iam parar em
+    outro ato (9 de 96 edições sorteadas). Assim nenhum texto troca de ato.
+    """
+    saida: list[tuple] = []
+    aberto: tuple | None = None         # (caixa, pedaços) do último bloco
+    for c, y0, y1, texto, e_orgao, x0, x1, pedacos in blocos:
+        caixa = [x0, y0, x1, y1]
+        if (aberto and not e_orgao and not saida[-1][3]
+                and notas_da_mesma_linha(*aberto, caixa, pedacos)):
+            a, p = aberto
+            aberto = ([min(a[0], x0), min(a[1], y0), max(a[2], x1), max(a[3], y1)], p + pedacos)
+            saida[-1] = (*saida[-1][:2], "\n".join(juntar_pela_linha(aberto[1], fios)).strip(), False)
+            continue
+        aberto = (caixa, pedacos)
+        saida.append((c, y0, texto, e_orgao))
+    return saida
 
 
 def largura_total(bloco) -> bool:
