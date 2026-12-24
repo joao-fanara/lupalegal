@@ -124,6 +124,11 @@ válido; se for preciso, o cron com `--inicio` e `--fim` relê aqueles dias com 
 
 Depois da primeira coleta: `ultimo-sucesso.json` do dia, contagens, log sem erro. Falhou, volta a cópia no mesmo dia.
 
+**Publicado em 24/12/2026, às 10h17**, com autorização do João e a recarga parada. Portões reconferidos com as travas da coleta e da recarga seguras durante
+a troca; hashes finais `f24a34e5…` e `9eaf3639…`; `--autoteste` ok; a última edição saiu com as mesmas 401 matérias. Cópia para a volta em
+`~/doerj-var/publicacao-20261224-101749/`. **Pendente:** conferir a primeira coleta. Enquanto este branch não entrar no `main`, publicar
+`tools/doerj_extrair.py` a partir do `main` desfaz a correção.
+
 ### Passos seguintes, cada um com autorização própria
 
 2. Levar o executor do ensaio ao repositório, com teste.
