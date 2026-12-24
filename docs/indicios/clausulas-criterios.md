@@ -48,3 +48,18 @@ Unidade: uma exigência num edital (ou num caso inventado).
 ## Fora da taxa
 
 O caso de calibração G3 segue inconclusivo e fora. ALICE não foi executado. HelBERT não foi adotado.
+
+## Adendo de 23/12/2026: rodada 2, registrado antes da medida
+
+Motivo: a versão `3f3253f` não atingiu a meta, e o responsável pelo projeto pediu uma rodada curta de correção com, no máximo, uma nova medida. O resultado anterior não muda.
+
+- **Continuam iguais:** meta, contas, denominadores, intervalos e composição (dois autores, 168 casos cada, 140 `EXIGIDO` e 196 dos demais). Abstido conta no denominador.
+- **Congelamento:** o conjunto só é pedido depois do commit que traz este adendo. As regras não mudam entre o commit e a medida.
+- **Independência:** autores de IA novos, sem ler nem listar arquivos do projeto. O registro de ferramentas de cada um é conferido **antes** de abrir os casos. Quem tiver acessado
+  regra, teste, documento ou caso anterior tem o conjunto descartado sem medir. Se sobrar um só, mede-se ele e o resultado sai como parcial. Se nenhum, não há medida.
+- **Conferência antes de medir:** só formato, contagens e repetição de texto de conjuntos anteriores (metade ou mais das sequências de 5 palavras). Nenhum rótulo é corrigido.
+- **Comparação:** a versão `3f3253f` é medida no mesmo conjunto novo. A diferença entre versões sai em casos ganhos e perdidos, com teste exato de McNemar. Comparar com os
+  80,0% e 10,7% de antes não vale, porque os conjuntos são outros.
+- **Uma medida.** Seja qual for o resultado, para aí: sem ampliação e sem nova correção seguida de medida nesta rodada. É a segunda tentativa, o que aumenta a chance de acerto por
+  sorte, e isso será dito junto do resultado.
+- Texto de IA com rótulo de IA não comprova a meta. Só a amostra humana comprova.

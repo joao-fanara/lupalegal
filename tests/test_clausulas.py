@@ -173,5 +173,56 @@ class Atestados(unittest.TestCase):
         self.assertIn('desde que concomitantes', r['condicoes_de_soma'][0]['trecho'])
 
 
+class RegressaoRodada2(unittest.TestCase):
+    """Erros vistos na medida de 23/12/2026, com frases novas. Cada correção tem o par que não pode mudar."""
+    A, K, V = 'n_min_max_limitacao_atestados', 'integralizado', 'comprovante_localizacao'
+
+    def conferir(self, rotulo, casos):
+        for certo, *docs in casos:
+            with self.subTest(docs):
+                self.assertEqual(certo, estado(rotulo, docs[0], **({'Termo': docs[1]} if docs[1:] else {})))
+
+    def test_atestado_unico(self):
+        self.conferir(self.A, [
+            (c.EXIGIDO, 'A área mínima será demonstrada em apenas um atestado, vedada a soma de documentos.'),
+            (c.EXIGIDO, 'A quantidade será provada por atestado único, defeso o cúmulo de certidões.'),
+            (c.EXIGIDO, 'Pergunta: é possível somar contratos? Resposta: não; o volume deve constar de um único atestado.'),
+            (c.NEGADO, 'Pergunta: é possível somar contratos? Resposta: sim; o volume não precisa constar de um único atestado.'),
+            (c.EXIGIDO, 'Pergunta: podemos reunir três atestados para chegar ao total?\nResposta: não.'),
+            (c.NEGADO, 'Pergunta: podemos reunir três atestados para chegar ao total?\nResposta: sim.'),
+            (c.INCONCLUSIVO, 'O quantitativo virá em um único atestado, vedado o somatório.', 'Admite-se somar os atestados que a licitante possuir.')])
+
+    def test_quantidade_em_coluna(self):
+        self.conferir(self.A, [(c.EXIGIDO, 'Documento | Quantidade\nAtestado de capacidade técnica | 02 (dois)\nBalanço | 1'),
+                               (c.NAO_CITADO, 'Documento | Quantidade\nAtestado de capacidade técnica | 2 vias\nBalanço | 1 via')])
+
+    def test_impugnacao_da_vedacao_de_soma(self):
+        edital = '9.1. A quantidade deverá constar de um só atestado, vedada a soma.'
+        for certo, decisao in ((c.NEGADO, 'acolhida, suprimindo-se a vedação'), (c.EXIGIDO, 'rejeitada')):
+            self.assertEqual(certo, estado(self.A, edital, Aviso=f'Impugnação contra o item 9.1, que veda a soma de atestados. Impugnação {decisao}.'))
+
+    def test_capital(self):
+        self.conferir(self.K, [
+            (c.EXIGIDO, '9.4 Capital social integralizado mínimo de R$ 90.000,00 para habilitação. A contratada manterá essa condição.'),
+            (c.ADIADO, '9.4 Capital social integralizado mínimo de R$ 90.000,00. Tal exigência será cobrada somente da contratada.'),
+            (c.EXIGIDO, 'Exigência | Lote 1 | Lote 2\nCapital social integralizado | R$ 40.000 | R$ 70.000\nVisita | não | não'),
+            (c.ADIADO, 'Exigência | Valor | Momento\nCapital social integralizado | R$ 40.000 | Na assinatura\nCaução | 1% | Com a proposta'),
+            (c.INCONCLUSIVO, 'O contrato social deverá indicar o objeto, a sede e o capital, com a parcela integralizada.'),
+            (c.EXIGIDO, 'O contrato social deverá comprovar capital integralizado mínimo de R$ 50.000,00.'),
+            (c.EXIGIDO, 'As empresas farão prova, na habilitação, do capital social integralizado previsto em lei, vedada a exigência de faturamento anterior.'),
+            (c.INCONCLUSIVO, '8.1. Capital social integralizado mínimo de R$ 10.000,00, comprovado na habilitação.', 'Não se estabelece capital social mínimo, integralizado ou não.')])
+
+    def test_decisao_que_retira_um_item_e_mantem_outro(self):
+        t = 'Decisão sobre a impugnação: (i) {} o pedido quanto ao item 8.4, {} o capital integralizado mínimo; (ii) {} o pedido quanto ao item 8.5, sobre visita.'
+        self.assertEqual(c.NEGADO, estado(self.K, t.format('deferir', 'eliminando-se', 'indeferir')))
+        self.assertEqual(c.EXIGIDO, estado(self.K, t.format('indeferir', 'conservando-se', 'deferir')))
+
+    def test_duvida_na_abertura_e_titulo_que_dispensa(self):
+        self.conferir(self.V, [
+            (c.INCONCLUSIVO, 'Quando couber, a licitante apresentará alvará de funcionamento.'), (c.EXIGIDO, 'Na habilitação, a licitante apresentará alvará de funcionamento.'),
+            (c.NEGADO, 'DOCUMENTOS QUE NÃO SERÃO EXIGIDOS PARA HABILITAÇÃO\n1. Balanço patrimonial\n2. Alvará de funcionamento'),
+            (c.EXIGIDO, 'DOCUMENTOS EXIGIDOS PARA HABILITAÇÃO\n1. Balanço patrimonial\n2. Alvará de funcionamento')])
+
+
 if __name__ == '__main__':
     unittest.main()
