@@ -606,6 +606,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == '__main__':
-    if hasattr(sys.stdout, 'reconfigure'):
-        sys.stdout.reconfigure(encoding='utf-8')
+    for f in (sys.stdout, sys.stderr):
+        f.reconfigure(encoding='utf-8')
     sys.exit(main())
