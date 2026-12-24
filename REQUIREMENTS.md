@@ -1,5 +1,14 @@
 # REQUIREMENTS.md — Portal de Normas DOERJ
 
+## Modo sombra das cláusulas de habilitação — 24/12/2026 · pronto, não implantado
+
+- **RS-1.** Comparar a referência experimental e um revisor externo no mesmo edital público, sem mudar alerta, score, banco, cron ou tela.
+- **RS-2.** Só vale citação literal e única, no documento e na página indicados. Qualquer falha vai para conferência humana.
+- **RS-3.** O candidato só mantém alerta da referência; nunca cria. Nada é chamado de irregularidade.
+- **RS-4.** Desligado por padrão, com interruptor, tetos de tamanho e saída privada fora do site.
+- **RS-5.** O conjunto humano reservado fica fora, por lista de resumos que não revela os nomes.
+- **Fora de escopo:** chamar modelo por API, baixar edital, agendar execução e publicar resultado.
+
 ## Transição do LupaLegal: narrativa, tarefas e módulos — 18/12/2026
 
 Guia completo em [Transição do LupaLegal](docs/transicao-lupalegal.md). **Status da primeira fase: publicada em produção em 18/12/2026.** Nenhuma rota, tabela, coleta, funcionalidade, regra de casamento, fator, peso, limiar ou fonte foi removida ou alterada. A produção tem **21 destinos e manual 1.79**. Em 19/12/2026, este checkout foi reconciliado localmente com esses **21 destinos e o manual 1.79**, sem deploy, push ou alteração da produção; a reconciliação foi depois versionada no commit `4da49cf`. O HTML do manual local ficou byte a byte idêntico ao publicado. O archify foi regenerado sobre o código então commitado e a auditoria foi sincronizada. A correção da recarga foi versionada em `069ab12`, o archify e a auditoria foram regenerados em `b38d6cf`, e o deploy seletivo dos dois scripts foi validado em produção em 19/12/2026. O quality gate local passou com **714 testes, 1 ignorado e nenhuma falha**; o CI `Qualidade` `50502560521` também passou em Linux/Python 3.9. Autotestes e ensaio no servidor foram verdes, sem recarga real. Revisão externa e retomada controlada continuam pendentes.
