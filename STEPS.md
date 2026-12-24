@@ -1230,5 +1230,5 @@ altura e punha as notas no meio do nome. As palavras continuavam no texto, mas a
 - **O que não resolve:** nome com quebra de linha no texto corrido continua fora da busca exata: isso é da consulta do site, não do extrator.
 - **Falha antiga, fora daqui:** `tests/test_narrativa_css.py` falha igual em `origin/main`: procura em `painel.css` um bloco `@supports` que não está lá.
   O CI não roda esse arquivo.
-- **Falta, com decisão do responsável:** publicar, repetir o ensaio no clone com a versão final, reprocessar os dias afetados e retomar a recarga. Ver
+- **Falta, com decisão do responsável:** publicar, levar o executor do reprocessamento ao repositório, reprocessar os dias afetados e retomar a recarga. Ver
   `docs/recarga-retomada-segura.md`.

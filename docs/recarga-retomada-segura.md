@@ -80,8 +80,9 @@ Ensaio no clone 5.7.44, com o estado de hoje reposto em 04/04/2022 e 05/01/2023:
 dias igual (só `atualizado_em` muda, como na coleta diária), repetição igual, ponto da recarga e incidentes de 2016 intactos. A reversão devolveu tudo,
 menos o ato editado depois de propósito, que foi preservado. O executor do ensaio recusou as quatro datas retidas e 2026 sem gravar nada.
 
-O ensaio usou a primeira versão da correção. A versão final muda a escolha da célula, não a carga nem a reversão, mas o ensaio tem de ser repetido com
-ela antes do passo 2 abaixo.
+Repetido em 24/12/2026 com o commit `47d84e4`, tirado do Git e conferido por hash, nos mesmos dois dias: mesmos resultados. As duas datas retidas também
+foram recusadas e não mudaram. As outras 66 tabelas, Prazos e Créditos inclusive, ficaram iguais, e nenhum programa de prazos ou créditos foi chamado.
+O executor do ensaio ainda é um protótipo fora do repositório.
 
 ### Passo 1: publicar só o extrator, sem retomar a recarga
 
@@ -109,7 +110,7 @@ Depois da primeira coleta: `ultimo-sucesso.json` do dia, contagens, log sem erro
 
 ### Passos seguintes, cada um com autorização própria
 
-2. Repetir no clone o ensaio dos dois dias com a versão final.
+2. Levar o executor do ensaio ao repositório, com teste.
 3. Fazer cópia de segurança do banco e listar, só com leitura, os dias em que a trava reprova de 2016 a janeiro de 2023.
 4. Reprocessar esses dias, um a um, com pasta de lotes própria. Não usar `doerj_recarga.py` com intervalo de um dia: no fim do intervalo ele roda
    Prazos e Créditos. Não tocar no ponto da recarga.
