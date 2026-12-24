@@ -1200,7 +1200,7 @@ Auditoria somente leitura em 22/12/2026: a carga de 20/12 gravou 138.313 eventos
 
 O Chromium Headless Shell exigido pelo Playwright estava ausente na máquina da coleta. Foi reinstalado sem remover outras versões, e uma nova execução da SEFAZ gravou e leu 2.289 registros brutos em arquivo temporário. Nenhum arquivo foi enviado ao servidor. O CI 51100585854 passou, inclusive as duas provas CLI com MySQL. O PR #10 aguarda publicação autorizada. A linha do tempo de dezembro já foi carregada em 20/12 e dispensa nova carga.
 
-## Nome partido em lista larga — 24/12/2026 (corrigido na branch, não publicado)
+## Nome partido em lista larga — 24/12/2026 (extrator publicado; acervo a reprocessar)
 
 A recarga histórica parou em 31/01/2023: a conferência do mês reprovou. Quando o nome ocupa duas ou três linhas da tabela, o extrator lia por
 altura e punha as notas no meio do nome. As palavras continuavam no texto, mas a busca do site, que procura a sequência, deixava de achar.
@@ -1226,9 +1226,11 @@ altura e punha as notas no meio do nome. As palavras continuavam no texto, mas a
 - **12/04/2022, retida:** 2 de 119 nomes do tipo CPF, limite 1. São itens de licitação, não pessoas, e o "nome" antigo não corresponde à célula do PDF.
 - **Trava nova:** `tools/doerj_conferir_listas.py`, só leitura: sequência, cobertura e associação por tipo de lista. Reprova o extrator de hoje nos 11
   dias medidos e, com a correção, só as duas datas acima. O limite não mudou. A coleta diária não a chama.
-- **CPU, na máquina local:** edição comum, de 2,9 a 4,7 s para 4,7 a 5,1 s; pior caso, 05/01/2023, de 12,7 para 21,7 s. Falta medir na hospedagem.
+- **CPU, na máquina local:** edição comum, de 2,9 a 4,7 s para 4,7 a 5,1 s; pior caso, 05/01/2023, de 12,7 para 21,7 s. Na hospedagem, pior caso de 8,1 para
+  17,2 s.
 - **O que não resolve:** nome com quebra de linha no texto corrido continua fora da busca exata: isso é da consulta do site, não do extrator.
 - **Falha antiga, fora daqui:** `tests/test_narrativa_css.py` falha igual em `origin/main`: procura em `painel.css` um bloco `@supports` que não está lá.
   O CI não roda esse arquivo.
-- **Falta, com decisão do responsável:** publicar, levar o executor do reprocessamento ao repositório, reprocessar os dias afetados e retomar a recarga. Ver
+- **Publicado em 24/12/2026, às 10h17**, só o extrator e a trava, com a recarga parada. Falta conferir a primeira coleta.
+- **Falta, com decisão do responsável:** acelerar ou medir a trava em mês pesado, levar o executor do reprocessamento ao repositório, reprocessar os dias afetados e retomar a recarga. Ver
   `docs/recarga-retomada-segura.md`.
