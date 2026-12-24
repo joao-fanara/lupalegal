@@ -31,6 +31,8 @@ Os 96,5 das regras escondiam três defeitos: acusavam a exigência negada, a dis
 
 ## Resultado às cegas: meta não atingida
 
+Esta é a primeira medida, da versão `3f3253f`. A versão atual teve uma segunda, também abaixo da meta: [clausulas-rodada-2.md](clausulas-rodada-2.md).
+
 Meta e contas foram fixadas antes, em [clausulas-criterios.md](clausulas-criterios.md). Regras congeladas no commit `3f3253f`; só depois dois autores de IA, sem acesso
 às regras, escreveram 336 casos inventados. Eles foram medidos uma única vez.
 

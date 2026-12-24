@@ -5,7 +5,8 @@ Regras e medidas atuais: [clausulas-habilitacao.md](clausulas-habilitacao.md). M
 
 ## Antes de começar
 
-A versão atual **não atingiu a meta** nem em texto inventado (80,0% e 10,7%). Rotular vale assim mesmo: é a única forma de saber como são os editais reais, e as fichas
+A versão atual **não atingiu a meta** nem em texto inventado (sensibilidade de 85,7% e alarme falso de 6,6% na [rodada 2](clausulas-rodada-2.md)).
+As perdas incluem exigência que a regra nem vê: o revisor lê o edital inteiro, e `NAO_CITADO` da regra nunca dispensa a leitura. Rotular vale assim mesmo: é a única forma de saber como são os editais reais, e as fichas
 servem para medir qualquer versão futura. Mas rodar esta versão gasta a amostra: decidir antes se ela será a medida.
 
 ## Amostra

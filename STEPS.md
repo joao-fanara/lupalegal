@@ -1203,6 +1203,8 @@ adiada, e a de limitação de atestados não funcionava.
 - **Meta aprovada em 23/12/2026:** alarme falso abaixo de 10% e sensibilidade de 90% ou mais. É critério de avaliação, não autorização de produção.
 - **Leitura refeita** em quatro estados (exigido, negado, adiado, inconclusivo). Alerta só com trecho literal, documento, página e regra; dúvida vai para revisão.
 - **Medida às cegas** (336 casos inventados, regras congeladas antes): alarme falso de 55,6% para 10,7%; sensibilidade de 82,9% para 80,0%. **Meta não atingida.**
+- **Rodada 2** (correções pequenas, 336 casos novos): sensibilidade de 85,7% e alarme falso de 6,6%, **meta não atingida**. No mesmo conjunto a versão anterior faz 85,7%
+  e 7,1%: as correções não mostraram ganho em texto novo. Não abrir outra rodada de regras antes da revisão humana. Ver `docs/indicios/clausulas-rodada-2.md`.
 - **Falta:** duas pessoas rotularem 30 editais do Rio e uma terceira desempatar, conforme `docs/indicios/clausulas-revisao-humana.md`. Ninguém foi escolhido, nenhum
   edital foi rotulado, e nenhum desempenho em edital do Rio é conhecido.
 
