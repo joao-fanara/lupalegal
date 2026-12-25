@@ -26,25 +26,25 @@ O programa confere o SHA do blob antes de usar a referência. Uma letra diferent
 Classes: `E` exigida na habilitação, `N` negada, `A` só depois, `I` ambígua, `NAO_CITADO`. Famílias: `PR` protesto, `BP` boas práticas,
 `AL` alvará, `IF` idoneidade financeira, `CI` capital integralizado, `LA` licença ambiental, `AT` atestados.
 
-**O candidato só mantém alerta, nunca cria:** é preciso alerta da referência, classe `E` e todas as citações válidas. Discordância, abstenção,
-falha, prazo vencido, página sem texto e `E` sem alerta vão para a fila de conferência (`conferir`). As duas leituras saem separadas.
+**O candidato só mantém alerta, nunca cria:** é preciso alerta da referência com excerto único, classe `E` e todas as citações válidas, sem página sem texto. Discordância, abstenção,
+falha, prazo vencido, página sem texto e `E` sem alerta vão para a fila de conferência (`conferir`). As duas leituras saem separadas. `manteria_alerta = null` indica ausência de decisão; nunca conta como alerta removido. O agregado distingue alertas de referência comparáveis e sem decisão.
 
 **Citação válida** aparece exatamente uma vez na página indicada do documento indicado; o relatório guarda posição e hash. Uma citação errada
 derruba a família. Forma errada (texto em volta, campo a mais, família faltando, outro pacote) derruba o parecer inteiro. Depois de lido, o
-parecer não pode ser trocado: a falha conta.
+parecer não pode ser trocado: a falha conta. O hash da primeira recepção observada e seu instante ficam em recibo separado em `recebidos/`, mesmo se a resposta for removida ou se o relatório derivado for recriado. A primeira recepção depois do prazo é recusada. A emissão do pacote fica registrada separadamente em `emitidos/`, com verificação dos bytes em nova leitura; mtime não reinicia prazo nem prova recepção. Emissão ou recibo ausente/inconsistente exige conferência. Recibo inconsistente ou ausente após leitura anterior também impede conclusão. Os arquivos de recibos devem ser preservados; não é proteção contra operador que controle todos os arquivos.
 
 ## Isolamento e limites
 
 - **Desligado por padrão.** Só roda com `LUPALEGAL_SOMBRA=1`. Um arquivo `PARAR` na pasta de saída interrompe antes do próximo edital.
 - **O processo se tranca** depois de carregar (`sys.addaudithook`): recusa rede, outro programa, banco e arquivo fora do manifesto e da saída.
   É proteção contra erro deste programa, não contra código hostil: extensão em C, como a que lê PDF, escapa do gancho.
-- **Saída privada:** pasta 700, arquivos 600; recusa pasta de site, repositório ou do aplicativo. A tela só mostra contagens.
+- **Saída privada:** pasta 700, arquivos 600; recusa pasta de site, repositório ou do aplicativo, links simbólicos/reparse, arquivos com mais de um vínculo, arquivos não regulares e arquivos pertencentes a outro usuário/expostos. Fstat antes de escrita, temporários exclusivos; o operador não deve alterar a árvore privada enquanto a rotina trabalha. A tela só mostra contagens.
 - **Tetos:** 5 editais, 10 documentos por edital, 400 páginas e 20 MB por documento, 450 mil caracteres por pacote e 900 mil por rodada,
-  60 s de leitura por edital, 72 h de espera pelo parecer. O que passa do teto falha por inteiro; nada é cortado em silêncio.
-- **CPF no documento** tira o edital da rodada (`dado_pessoal`). Outros dados pessoais não são detectados.
+  60 s de leitura por edital, 72 h de espera pelo parecer. Texto de documento e edital limitados antes da referência; o que passa do teto falha por inteiro; nada é cortado em silêncio.
+- **CPF no documento** tira o edital da rodada (`dado_pessoal`). Outros dados pessoais não são detectados. Antes de entregar qualquer pacote ao revisor, operador autorizado deve verificar fonte oficial, versão, ausência de dados pessoais/sensíveis e adequação da transmissão; não enviar pacote integral com esses dados. Nenhum serviço de IA ou gasto adicional foi autorizado pelo modo sombra.
 - **Instrução dentro do edital:** o pacote manda o revisor ignorar, e a resposta só vale no formato e com citação. Isso reduz o risco, não elimina.
 - **Conjunto humano reservado (30 + 15):** documento público exige `--exclusoes`, uma lista de SHA-256 feita por quem guarda o conjunto.
-  O programa para se houver coincidência e nunca vê os nomes.
+  O programa exige ao menos 45 resumos distintos e para se houver coincidência. Custodiante autorizado deve atestar que a relação representa os 30 titulares e 15 reservas, usando os identificadores oficiais canônicos; incluir hashes dos arquivos quando disponíveis. Não é suficiente fornecer resumos arbitrários. O programa nunca vê os nomes nem acessa o conjunto reservado. Parecer grande demais ou instável recebe registro de recusa (sem hash parcial), e não pode ser substituído depois. Manifesto, lista, parecer, recibos e relatório anterior têm leitura limitada e recusam mudança de arquivo durante leitura. Pacote e relatório serializados limitados a 10 MB; parecer, manifesto e recibos a 64 kB; lista a 640 kB.
 
 ## O que os ensaios mostram, e o que não mostram
 
@@ -56,7 +56,7 @@ Casos inventados, com rótulo de IA. Os números foram refeitos em 24/12/2026 pa
 | 70 casos do Claude, revisor DeepSeek | TP 25, FN 10, FP 5, TN 30 | TP 25, FN 10, FP 0, TN 35 | 54 |
 | 70 casos do DeepSeek, revisor Claude | TP 27, FN 8, FP 8, TN 27 | TP 27, FN 8, FP 0, TN 35 | 47 |
 
-No último, 7 dos 8 FN caíram na fila; o outro nem foi selecionado. O ganho está em retirar alerta falso: **a sensibilidade não muda por construção**.
+No último, 7 dos 8 FN caíram na fila; o outro nem foi selecionado. Nos ensaios acima, as remoções atingiram apenas falsos positivos, preservando a sensibilidade observada. Por construção, o candidato não cria alertas: em outros conjuntos, a retirada de alertas verdadeiros pode reduzir a sensibilidade. Ausência de decisão não conta como alerta removido.
 
 Isto **não comprova** desempenho em edital real. Além disso, os ensaios pediam uma família por caso, em texto simples; aqui o pacote pede várias
 famílias de um edital inteiro, em JSON. Sem rótulo humano o relatório traz contagens, nunca taxa de erro.
@@ -67,7 +67,7 @@ Decisões que faltam: quais 3 a 5 editais, quem gera a lista de exclusões e que
 lido numa sessão já contratada; chamada por API seria gasto novo e não está autorizada. O teto é de 900 mil caracteres por rodada, na ordem de
 225 a 300 mil tokens de entrada (estimativa de 3 a 4 caracteres por token, não medida).
 
-Quem guarda o conjunto reservado gera uma linha por edital, sem mostrar os nomes, com o mesmo identificador que o manifesto usa em `id`:
+Quem guarda o conjunto reservado gera uma linha por cada um dos 45 editais, sem mostrar os nomes, usando IDs oficiais canônicos idênticos aos do manifesto; fornece a lista e atesta a totalidade e a versão de origem. Não abrir nem listar o conjunto para obter os hashes em sessões de avaliação. Se a lista não estiver disponível, o piloto público fica bloqueado:
 
     python3 -c "import sys,hashlib; [print(hashlib.sha256(' '.join(x.split()).casefold().encode()).hexdigest()) for x in sys.stdin if x.strip()]" < ids.txt > exclusoes.txt
 
@@ -83,7 +83,7 @@ Manifesto (exemplo inventado):
 
 1. CI verde no commit exato, e PR revisado.
 2. `ssh SERVIDOR "RAIZ_APP=<raiz> VENV=<venv> bash -s" < sombra/preflight.sh`: destino livre, zero referência no app e no cron. Guardar a saída.
-3. Lista de exclusões recebida; editais fora dela, públicos e baixados à mão da fonte oficial.
+3. Lista de exclusões e declaração do custodiante recebidas; 3 editais iniciais fora dela, públicos e baixados à mão da fonte oficial. Verificar chave, versão e bytes; passar manualmente apenas material sem informações pessoais/sensíveis ao revisor já autorizado. Sem novos gastos e sem API.
 4. Só estes dois arquivos vão para o servidor, em `~/lupalegal-sombra/codigo`: `avaliar.py` e `referencia_clausulas.py`. Conferir o SHA-256 dos dois.
 
 **Comando**

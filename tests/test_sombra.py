@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -59,7 +60,9 @@ class Base(unittest.TestCase):
             itens = [{'familia': f, 'classe': 'NAO_CITADO', 'citacoes': [], 'refutacao': 'Menção em anexo não lido.'} | (familias or {}).get(f, {})
                      for f in p['conteudo']['familias']]
             r = {'contrato': 'lupalegal-sombra-parecer/1', 'pacote': sha_ or s, 'itens': itens, **troca}
-            (self.saida / 'pareceres' / f'{s}.json').write_text(bruto(r) if bruto else json.dumps(r), encoding='utf-8')
+            destino = self.saida / 'pareceres' / f'{s}.json'
+            destino.write_text(bruto(r) if bruto else json.dumps(r), encoding='utf-8')
+            if os.name == 'posix': destino.chmod(0o600)
 
     def pr(self, rel, n=0):
         return rel['editais'][n]['familias']['PR']
@@ -78,6 +81,9 @@ class FluxoTest(Base):
         self.manifesto(self.edital('A', EXIGE))
         r = self.rodar()
         self.assertEqual('pendente', self.pr(r)['candidato']['situacao'])
+        self.assertIsNone(self.pr(r)['candidato']['manteria_alerta'])
+        self.assertEqual(1, r['por_familia']['PR']['alertas_referencia_sem_decisao'])
+        self.assertEqual(0, r['por_familia']['PR']['alertas_referencia_comparaveis'])
         self.assertTrue(self.pr(r)['referencia']['alerta'])
         self.responder(familias=E(cita(EXIGE)))
         r = self.rodar()
@@ -131,7 +137,9 @@ class FluxoTest(Base):
         self.responder(familias=E(cita(EXIGE)))
         s = next(iter(self.pacotes()))
         uso = {'modelo': 'inventado', 'segundos': 12.5, 'tokens_entrada': 100, 'tokens_saida': None}
-        (self.saida / 'pareceres' / f'{s}.uso.json').write_text(json.dumps(uso))
+        arquivo_uso = self.saida / 'pareceres' / f'{s}.uso.json'
+        arquivo_uso.write_text(json.dumps(uso))
+        if os.name == 'posix': arquivo_uso.chmod(0o600)
         self.assertEqual('concluido', self.pr(self.rodar())['candidato']['situacao'])
         ultima = json.loads((self.saida / 'execucoes.jsonl').read_text().splitlines()[-1])
         self.assertEqual(uso, ultima['editais'][0]['revisor_declarado'])
@@ -153,6 +161,79 @@ class FluxoTest(Base):
         self.assertEqual('parecer_trocado_depois_de_lido', self.pr(self.rodar())['candidato']['motivo'])
 
 
+    def test_parecer_removido_nao_apaga_recibo_nem_permite_substituicao(self):
+        self.manifesto(self.edital('A', EXIGE))
+        self.rodar()
+        self.responder(familias=E(cita(EXIGE)))
+        original = self.rodar()
+        for p in (self.saida / 'pareceres').glob('*.json'):
+            p.unlink()
+        r = self.rodar()
+        self.assertEqual('parecer_ausente_depois_de_lido', self.pr(r)['candidato']['motivo'])
+        self.assertEqual(original['editais'][0]['parecer_sha256'], r['editais'][0]['parecer_sha256'])
+        self.responder()
+        # A recusa segue valendo mesmo se o relatório derivado tiver sido removido.
+        for p in (self.saida / 'relatorios').glob('*.json'):
+            p.unlink()
+        r = self.rodar()
+        self.assertEqual('parecer_trocado_depois_de_lido', self.pr(r)['candidato']['motivo'])
+        self.assertIsNone(self.pr(r)['candidato']['manteria_alerta'])
+
+    def test_parecer_grande_persiste_recusa_sem_hash_falso(self):
+        self.manifesto(self.edital('A', EXIGE))
+        self.rodar()
+        self.responder(bruto=lambda r: 'x' * 64001)
+        r = self.rodar()
+        self.assertEqual('parecer_invalido_ou_acima_do_limite', self.pr(r)['candidato']['motivo'])
+        self.assertIsNone(r['editais'][0]['parecer_sha256'])
+        self.assertTrue(r['editais'][0]['parecer_recebido_invalido'])
+        self.responder(familias=E(cita(EXIGE)))
+        self.assertIsNone(self.pr(self.rodar())['candidato']['manteria_alerta'])
+        for p in (self.saida / 'recebidos').glob('*.json'):
+            p.unlink()
+        self.assertEqual('recibo_ausente_de_leitura_anterior', self.pr(self.rodar())['candidato']['motivo'])
+
+    def test_recibo_e_emissao_grandes_recusados(self):
+        self.manifesto(self.edital('A', EXIGE))
+        self.rodar()
+        self.responder(familias=E(cita(EXIGE)))
+        self.rodar()
+        recibo = next((self.saida / 'recebidos').glob('*.json'))
+        original = recibo.read_bytes()
+        recibo.write_bytes(b'x' * 64001)
+        falha = self.rodar()
+        self.assertEqual('recibo_invalido', self.pr(falha)['candidato']['motivo'])
+        self.assertEqual(json.loads(original)['sha256'], falha['editais'][0]['parecer_sha256'])
+        recibo.unlink()
+        self.assertEqual('recibo_ausente_de_leitura_anterior', self.pr(self.rodar())['candidato']['motivo'])
+        recibo.write_bytes(original)
+        if os.name == 'posix': recibo.chmod(0o600)
+        next((self.saida / 'emitidos').glob('*.json')).write_bytes(b'x' * 64001)
+        self.assertEqual('emissao_ou_pacote_invalido', self.pr(self.rodar())['candidato']['motivo'])
+
+    def test_relatorio_grande_ou_invalido_nao_e_sobrescrito(self):
+        self.manifesto(self.edital('A', EXIGE))
+        self.rodar()
+        rel = next((self.saida / 'relatorios').glob('*.json'))
+        for dados in (b'{}', b'x' * 10000001):
+            rel.write_bytes(dados)
+            self.rodar(codigo=2)
+            self.assertEqual(dados, rel.read_bytes())
+
+    def test_parecer_tardio_nao_e_decisao_e_recibo_persiste(self):
+        self.manifesto(self.edital('A', EXIGE))
+        self.rodar()
+        for p in (self.saida / 'emitidos').glob('*.json'):
+            emissao = json.loads(p.read_text())
+            p.write_text(json.dumps({**emissao, 'emitido_em': time.time() - 73*3600}))
+        # mtime recente do pacote não reinicia o prazo registrado.
+        self.responder(familias=E(cita(EXIGE)))
+        r = self.rodar()
+        self.assertEqual('sem_parecer_no_prazo', self.pr(r)['candidato']['motivo'])
+        self.assertIsNone(self.pr(r)['candidato']['manteria_alerta'])
+        self.assertEqual(1, len(list((self.saida / 'recebidos').glob('*.json'))))
+
+
 class ParecerTest(Base):
     def setUp(self):
         super().setUp()
@@ -160,8 +241,9 @@ class ParecerTest(Base):
         self.rodar()
 
     def motivo(self, **k):
-        for p in (self.saida / 'relatorios').glob('*.json'):
-            p.unlink()                      # cada caso é uma leitura nova
+        for pasta in ('relatorios', 'recebidos'):
+            for p in (self.saida / pasta).glob('*.json'):
+                p.unlink()                  # fixtures isoladas: cada subteste reinicia completamente
         self.responder(**k)
         r = self.rodar()
         self.assertFalse(self.pr(r)['candidato']['manteria_alerta'])
@@ -207,7 +289,7 @@ class ParecerTest(Base):
         }
         for nome, bruto in casos.items():
             with self.subTest(nome):
-                self.assertEqual('parecer_malformado', self.motivo(bruto=bruto))
+                self.assertEqual('parecer_invalido_ou_acima_do_limite' if nome == 'grande demais' else 'parecer_malformado', self.motivo(bruto=bruto))
         with self.subTest('parecer de outro pacote'):
             self.assertEqual('parecer_malformado', self.motivo(sha_='0' * 64))
 
@@ -236,6 +318,11 @@ class EntradaTest(Base):
                 self.manifesto(*eds)
                 self.recusa()
 
+    def test_manifesto_grande_recusado(self):
+        self.manifesto(self.edital('A', EXIGE))
+        self.m.write_bytes(b'x' * 64001)
+        self.recusa()
+
     def test_documento_publico_exige_exclusoes_e_fonte_oficial(self):
         a = self.edital('PNCP-1', EXIGE)
         a['fonte'] = a['documentos'][0]['fonte'] = 'https://exemplo.gov.br/edital/1'
@@ -243,13 +330,16 @@ class EntradaTest(Base):
         self.recusa()
         lista = self.t / 'exclusoes.txt'
         lista.write_text(sha(b'outro') + '\n')
+        self.recusa('--exclusoes', str(lista))
+        hashes = [sha(f'reservado-sintetico-{x}'.encode()) for x in range(45)]
+        lista.write_text('\n'.join(hashes) + '\n')
         self.rodar('--exclusoes', str(lista))
         for reservado in (sha(b'pncp-1'), a['documentos'][0]['sha256']):
-            lista.write_text(reservado + '\n')
+            lista.write_text('\n'.join(hashes + [reservado]) + '\n')
             self.rodar('--exclusoes', str(lista), codigo=2)
         lista.write_text('nome de edital em claro\n')
         self.rodar('--exclusoes', str(lista), codigo=2)
-        lista.write_text(sha(b'outro') + '\n')
+        lista.write_text('\n'.join(hashes) + '\n')
         for ruim in ('http://exemplo.gov.br/1', 'https://u:s@exemplo.gov.br/1', 'https://exemplo.com/1', 'https://exemplo.gov.br.exemplo.com/1'):
             self.manifesto({**a, 'fonte': ruim}, natureza='publico')
             self.rodar('--exclusoes', str(lista), codigo=2)
@@ -272,7 +362,7 @@ class EntradaTest(Base):
     def test_pacote_grande_demais_nao_e_cortado(self):
         self.manifesto(self.edital('A', EXIGE + '\f' + 'Texto comum do edital. ' * 20000))
         r = self.rodar()
-        self.assertEqual('pacote_acima_do_limite', self.pr(r)['candidato']['motivo'])
+        self.assertEqual('documento_texto_acima_do_limite', r['editais'][0]['motivo'])
         self.assertEqual({}, self.pacotes())
 
     def test_pdf(self):
@@ -296,7 +386,7 @@ class IsolamentoTest(Base):
             self.rodar(codigo=3, LUPALEGAL_SOMBRA=valor)
             self.assertFalse(self.saida.exists())
         self.saida.mkdir(mode=0o700)
-        (self.saida / 'PARAR').touch()
+        (self.saida / 'PARAR').touch(mode=0o600)
         self.rodar(codigo=3)
         self.assertEqual(['PARAR'], [p.name for p in self.saida.iterdir()])
 
@@ -348,6 +438,46 @@ class IsolamentoTest(Base):
         r = subprocess.run([sys.executable, '-c', preparo + 'open(d + "/ok", "w").write("1")'], capture_output=True, encoding='utf-8')
         self.assertEqual(0, r.returncode, r.stderr)
         self.assertEqual('x', segredo.read_text())
+
+
+    @unittest.skipUnless(os.name == 'posix', 'hardlink POSIX')
+    def test_saida_nao_pode_alterar_sentinela_externo_por_hardlink(self):
+        self.manifesto(self.edital('A', EXIGE))
+        self.saida.mkdir(mode=0o700)
+        sentinela = self.t / 'sentinela.txt'
+        sentinela.write_text('inalterado')
+        sentinela.chmod(0o600)
+        os.link(sentinela, self.saida / 'execucoes.jsonl')
+        self.rodar(codigo=2)
+        self.assertEqual('inalterado', sentinela.read_text())
+
+    @unittest.skipUnless(os.name == 'posix', 'permissão POSIX')
+    def test_saidas_existentes_com_permissoes_expostas_recusadas(self):
+        self.manifesto(self.edital('A', EXIGE))
+        self.saida.mkdir(mode=0o700)
+        p = self.saida / 'execucoes.jsonl'
+        p.touch()
+        p.chmod(0o644)
+        self.rodar(codigo=2)
+
+    def test_leitura_limitada_arquivo_estavel(self):
+        arquivo = self.t / 'estavel.txt'
+        arquivo.write_bytes(b'documento sintetico')
+        c = (f'import sys; sys.path.insert(0, {str(CLI.parent)!r}); sys.dont_write_bytecode = True\n'
+             f'import avaliar as a; from pathlib import Path; p = Path({str(arquivo)!r})\n'
+             "assert a.ler_bytes_limitados(p, 64) == b'documento sintetico'")
+        r = subprocess.run([sys.executable, '-c', c], capture_output=True)
+        self.assertEqual(0, r.returncode, r.stdout + r.stderr)
+
+    def test_leitura_limitada_detecta_troca_entre_stat_e_abertura(self):
+        arquivo = self.t / 'entrada.txt'
+        arquivo.write_bytes(b'original')
+        # Altera apenas fixture sintética no instante de abertura, com tamanho igual.
+        c = (f'import sys, os; sys.path.insert(0, {str(CLI.parent)!r}); sys.dont_write_bytecode = True\n'
+             f'import avaliar as a; from pathlib import Path; p = Path({str(arquivo)!r}); real = os.open\n'
+             'def trocar(path, flags):\n    p.write_bytes(b"alterado"); return real(path, flags)\n'
+             'a.os.open = trocar\ntry:\n    a.ler_bytes_limitados(p, 64)\nexcept ValueError:\n    sys.exit(42)')
+        self.assertEqual(42, subprocess.run([sys.executable, '-c', c], capture_output=True).returncode)
 
     def test_leitura_travada_e_interrompida(self):
         c = (f'import sys, re; sys.path.insert(0, {str(CLI.parent)!r}); sys.dont_write_bytecode = True\nimport avaliar as a\n'
