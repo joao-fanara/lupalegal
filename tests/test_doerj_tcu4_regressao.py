@@ -48,14 +48,14 @@ class ConsultaCeis(unittest.TestCase):
                 ceis.consultar(CNPJ, chave=KEY)
 
     def test_limite_paginas_cheio_nao_retorna_lote_parcial(self):
-        with mock.patch.object(ceis, '_get', return_value=[{}] * 15) as get, \
+        with mock.patch.object(ceis, '_get', return_value=[{"sancionado":{"codigoFormatado":CNPJ}}] * 15) as get, \
                 mock.patch.object(ceis.time, 'sleep'):
             with self.assertRaises(ceis.CeisErro):
                 ceis.consultar(CNPJ, bases=('ceis',), chave=KEY)
             self.assertEqual(get.call_count, 40)
 
     def test_ultima_pagina_incompleta_fecha_consulta(self):
-        with mock.patch.object(ceis, '_get', side_effect=[[{}]*15, []]) as get, \
+        with mock.patch.object(ceis, '_get', side_effect=[[{"sancionado":{"codigoFormatado":CNPJ}}]*15, []]) as get, \
                 mock.patch.object(ceis.time, 'sleep'):
             self.assertEqual(len(ceis.consultar(CNPJ, bases=('ceis',), chave=KEY)), 15)
             self.assertEqual(get.call_count, 2)
