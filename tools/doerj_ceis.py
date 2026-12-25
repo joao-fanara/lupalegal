@@ -11,19 +11,24 @@ vem de CEIS_API_KEY no ambiente ou de um `.env` na raiz (que está no .gitignore
 
 200 NÃO É SUCESSO: só vale resposta JSON que seja lista. Chave inválida (401) e limite
 de requisições (429, espera e tenta de novo) são tratados como falha, não como "sem sanção".
-Ausência de registro aqui significa "não consta no CEIS/CNEP nesta data" — e só isso.
+Ausência só é informada para CNPJ e bases integralmente consultados, nesta data.
+Falha parcial retém o par anterior; não interpretar como resultado novo.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import math
 import os
 import re
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from datetime import datetime, timezone
 
 API = "https://api.portaldatransparencia.gov.br/api-de-dados"
 RAIZ = Path(__file__).resolve().parent.parent
@@ -45,7 +50,10 @@ def formata_cnpj(doc: str) -> str:
 
 
 def cnpj_valido(doc: str) -> bool:
-    """Valida os dois dígitos verificadores do CNPJ."""
+    """Aceita só 14 algarismos ASCII ou máscara canônica, com DVs válidos."""
+    if not isinstance(doc, str) or not re.fullmatch(
+            r"(?:[0-9]{14}|[0-9]{2}\.[0-9]{3}\.[0-9]{3}/[0-9]{4}-[0-9]{2})", doc):
+        return False
     d = so_digitos(doc)
     if len(d) != 14 or len(set(d)) == 1:
         return False
@@ -58,6 +66,15 @@ def cnpj_valido(doc: str) -> bool:
     return True
 
 
+def _causa_leitura(erro):
+    # Informa a causa sem reproduzir conteúdo do arquivo ou bytes da chave.
+    if isinstance(erro, UnicodeError):
+        return f"{type(erro).__name__}: codificação UTF-8 inválida"
+    if isinstance(erro, OSError):
+        return f"{type(erro).__name__}: {erro.strerror or 'falha de acesso'}"
+    return f"{type(erro).__name__}: caminho inválido"
+
+
 def ler_chave(ambiente: dict | None = None, raiz: Path | None = None) -> str:
     """Chave do CEIS: variável de ambiente tem precedência sobre o .env da raiz."""
     amb = os.environ if ambiente is None else ambiente
@@ -65,14 +82,22 @@ def ler_chave(ambiente: dict | None = None, raiz: Path | None = None) -> str:
     if chave:
         return chave
     env = (raiz or RAIZ) / ".env"
-    if env.is_file():
-        for linha in env.read_text(encoding="utf-8").splitlines():
-            linha = linha.strip()
-            if not linha or linha.startswith("#") or "=" not in linha:
-                continue
-            nome, valor = linha.split("=", 1)
-            if nome.strip() == "CEIS_API_KEY":
-                return valor.strip().strip('"').strip("'")
+    try:
+        linhas = env.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError as e:
+        raise CeisErro("CEIS_API_KEY ausente e arquivo .env não encontrado") from e
+    except (OSError, ValueError) as e:
+        raise CeisErro("não foi possível ler .env: " + _causa_leitura(e)) from e
+    for linha in linhas:
+        linha = linha.strip()
+        if not linha or linha.startswith("#") or "=" not in linha:
+            continue
+        nome, valor = linha.split("=", 1)
+        if nome.strip() == "CEIS_API_KEY":
+            chave = valor.strip().strip('"').strip("'").strip()
+            if chave:
+                return chave
+            raise CeisErro("CEIS_API_KEY vazia no arquivo .env")
     raise CeisErro("CEIS_API_KEY ausente: defina no ambiente ou no .env da raiz "
                    "(o .env está no .gitignore).")
 
@@ -100,6 +125,15 @@ def normaliza(registro: dict, base: str, cnpj: str) -> dict:
 
 
 # ------------------------------------------------------------------ consulta
+def _objeto_sem_chaves_duplicadas(pares):
+    objeto = {}
+    for chave, valor in pares:
+        if chave in objeto:
+            raise ValueError("chave JSON duplicada")
+        objeto[chave] = valor
+    return objeto
+
+
 def _get(url: str, chave: str, tentativas: int = 3, espera_429: int = 20):
     req = urllib.request.Request(url, headers={
         "chave-api-dados": chave, "Accept": "application/json",
@@ -108,11 +142,16 @@ def _get(url: str, chave: str, tentativas: int = 3, espera_429: int = 20):
         try:
             with urllib.request.urlopen(req, timeout=45) as r:
                 try:
-                    dados = json.loads(r.read().decode("utf-8", errors="strict"))
-                except (json.JSONDecodeError, UnicodeDecodeError) as e:
+                    dados = json.loads(r.read().decode("utf-8", errors="strict"),
+                                       object_pairs_hook=_objeto_sem_chaves_duplicadas)
+                    # Unicode inválido pode chegar como escape JSON, mesmo com UTF-8 válido.
+                    json.dumps(dados, ensure_ascii=False, allow_nan=False).encode("utf-8")
+                except (ValueError, UnicodeError, RecursionError) as e:
                     raise CeisErro("resposta inválida ou malformada") from e
             if not isinstance(dados, list):
                 raise CeisErro(f"resposta não é lista: {type(dados).__name__}")
+            if len(dados) > 15 or not all(isinstance(i, dict) for i in dados):
+                raise CeisErro("página com registros inválidos")
             return dados
         except urllib.error.HTTPError as e:
             if e.code == 429:
@@ -128,11 +167,19 @@ def _get(url: str, chave: str, tentativas: int = 3, espera_429: int = 20):
     raise CeisErro(f"429 persistente em {url}")
 
 
+def bases_validas(bases):
+    return bool(bases) and len(bases) == len(set(bases)) and all(b in ("ceis", "cnep") for b in bases)
+
+
 def consultar(cnpj: str, bases=("ceis", "cnep"), chave: str | None = None,
               pausa: float = 0.8) -> list[dict]:
     """Devolve os registros normalizados de um CNPJ nas bases pedidas."""
     if not cnpj_valido(cnpj):
         raise CeisErro(f"CNPJ inválido: {cnpj}")
+    if not bases_validas(bases):
+        raise CeisErro("bases ausentes, repetidas ou desconhecidas")
+    if not math.isfinite(pausa) or pausa < 0:
+        raise CeisErro("pausa deve ser finita e não negativa")
     chave = chave or ler_chave()
     alvo = formata_cnpj(cnpj)
     saida = []
@@ -140,7 +187,13 @@ def consultar(cnpj: str, bases=("ceis", "cnep"), chave: str | None = None,
         pagina = 1
         while True:
             itens = _get(f"{API}/{base}?codigoSancionado={alvo}&pagina={pagina}", chave)
-            saida.extend(normaliza(i, base, alvo) for i in itens)
+            for i in itens:
+                sanc = i.get("sancionado") if isinstance(i, dict) else None
+                encontrado = sanc.get("codigoFormatado") if isinstance(sanc, dict) else None
+                if (not isinstance(encontrado, str) or not cnpj_valido(encontrado)
+                        or so_digitos(encontrado) != so_digitos(alvo)):
+                    raise CeisErro("identidade de registro ausente ou divergente")
+                saida.append(normaliza(i, base, alvo))
             if len(itens) < 15:
                 break
             if pagina >= 40:
@@ -160,61 +213,108 @@ def main(argv=None) -> int:
     p.add_argument("--pausa", type=float, default=0.8, help="segundos entre requisições")
     args = p.parse_args(argv)
 
-    alvos: dict[str, str] = {}
-    for c in args.cnpj:
-        alvos[formata_cnpj(c)] = ""
+    bases = tuple(b.strip() for b in args.bases.split(","))
+    if not bases_validas(bases):
+        p.error("informe bases únicas: ceis, cnep ou ambas")
+    if not math.isfinite(args.pausa) or args.pausa < 0:
+        print("Pausa deve ser finita e não negativa; saída anterior mantida.", file=sys.stderr)
+        return 2
+    entradas = list(args.cnpj)
     if args.arquivo:
-        for linha in Path(args.arquivo).read_text(encoding="utf-8").splitlines():
-            d = so_digitos(linha)
-            if len(d) == 14:
-                alvos[formata_cnpj(d)] = ""
-    if not alvos:
+        try:
+            entradas.extend(linha for linha in Path(args.arquivo).read_text(encoding="utf-8").splitlines()
+                            if linha.strip())
+        except (OSError, ValueError) as e:
+            print("Não foi possível ler arquivo de CNPJs: " + _causa_leitura(e)
+                  + "; saída anterior mantida.", file=sys.stderr)
+            return 2
+    if not entradas:
         p.error("informe --cnpj ou --arquivo")
-
-    invalidos = [c for c in alvos if not cnpj_valido(c)]
-    if invalidos:
-        print("CNPJ inválido, fora da consulta: " + ", ".join(invalidos), file=sys.stderr)
-        for c in invalidos:
-            alvos.pop(c)
-
-    bases = tuple(b.strip() for b in args.bases.split(",") if b.strip())
-    chave = ler_chave()
-
-    destino = RAIZ / args.saida
-    destino.mkdir(parents=True, exist_ok=True)
-    registros: list[dict] = []
+    if any(not cnpj_valido(c) for c in entradas):
+        print("CNPJ inválido; lote não consultado, saída anterior mantida.", file=sys.stderr)
+        return 2
+    alvos = sorted({formata_cnpj(c) for c in entradas})
+    try:
+        chave = ler_chave()
+    except CeisErro as e:
+        print(str(e) + "; saída anterior mantida.", file=sys.stderr)
+        return 2
+    except (OSError, ValueError) as e:
+        print("Não foi possível ler credencial: " + _causa_leitura(e)
+              + "; saída anterior mantida.", file=sys.stderr)
+        return 2
+    registros, sem_registro, completos = [], [], []
     erros = 0
-    for i, cnpj in enumerate(sorted(alvos), 1):
+    for i, cnpj in enumerate(alvos, 1):
         try:
             achados = consultar(cnpj, bases=bases, chave=chave, pausa=args.pausa)
         except CeisErro as e:
-            print(f"[{i}/{len(alvos)}] {cnpj} ERRO: {e}", file=sys.stderr)
+            print(f"[{i}/{len(alvos)}] {cnpj} INCONCLUSIVO: {e}", file=sys.stderr)
             erros += 1
             continue
-        marca = "com sanção" if achados else "nada consta"
+        if not achados:
+            sem_registro.append(cnpj)
+        completos.append((cnpj, achados))
+        registros.extend(achados)
+    if erros:
+        print("LOTE INCONCLUSIVO: saída anterior mantida, não é resultado desta rodada.",
+              file=sys.stderr)
+        return 2 if erros == len(alvos) else 1
+
+    destino = RAIZ / args.saida
+    arq, resumo = destino / "sancionados.jsonl", destino / "resumo.json"
+    payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in registros).encode("utf-8")
+    meta = {
+        "data": time.strftime("%Y-%m-%d"),
+        "consulta_em": datetime.now(timezone.utc).isoformat(),
+        "consultados": len(alvos), "bases": list(bases), "alvos": alvos,
+        "completo": True, "sem_registro_nas_bases_consultadas": sorted(sem_registro),
+        "com_sancao": sorted({r["cnpj_consultado"] for r in registros}),
+        "registros": len(registros), "erros": 0,
+        "sancionados_sha256": hashlib.sha256(payload).hexdigest(),
+    }
+    try:
+        destino.mkdir(parents=True, exist_ok=True)
+        # Escreve cada arquivo em temporário do mesmo filesystem; resumo é o
+        # marcador final. Leitor futuro deve validar SHA e recorte; não usar
+        # duas gerações misturadas se o processo cair entre as substituições.
+        # Exclui dois escritores cooperativos. Lock órfão após interrupção
+        # exige inspeção humana; jamais o removemos automaticamente.
+        trava = destino / ".publicando-ceis"
+        trava.mkdir()
+        try:
+            with tempfile.TemporaryDirectory(prefix=".ceis-", dir=destino) as tmp:
+                t = Path(tmp)
+                novo, novo_resumo, anterior = t / "novo", t / "resumo", t / "anterior"
+                novo.write_bytes(payload)
+                novo_resumo.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+                tinha_arq = arq.exists()
+                if tinha_arq:
+                    anterior.write_bytes(arq.read_bytes())
+                os.replace(novo, arq)
+                try:
+                    os.replace(novo_resumo, resumo)
+                except OSError:
+                    if tinha_arq:
+                        os.replace(anterior, arq)
+                    else:
+                        arq.unlink()
+                    raise
+        finally:
+            trava.rmdir()
+
+    except OSError:
+        print("Falha de saída: não usar o par sem validar resumo e SHA-256; lote não confirmado.",
+              file=sys.stderr)
+        return 2
+    for i, (cnpj, achados) in enumerate(completos, 1):
+        marca = "com registro" if achados else "sem registro nas bases consultadas nesta data"
         print(f"[{i}/{len(alvos)}] {cnpj} {marca}")
         for r in achados:
             print(f"      {r['base'].upper()} {r['inicio']} a {r['fim']} | {r['tipo']} | {r['orgao']} | {r['processo']}")
-        registros.extend(achados)
-
-    if erros == len(alvos):
-        print("nenhuma consulta concluída: não trate como ausência de sanção", file=sys.stderr)
-        return 2
-
-    arq = destino / "sancionados.jsonl"
-    with arq.open("w", encoding="utf-8") as fh:
-        for r in registros:
-            fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-    resumo = destino / "resumo.json"
-    resumo.write_text(json.dumps({
-        "data": time.strftime("%Y-%m-%d"),
-        "consultados": len(alvos), "bases": list(bases),
-        "com_sancao": sorted({r["cnpj_consultado"] for r in registros}),
-        "registros": len(registros), "erros": erros,
-    }, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"\n{len(alvos)} CNPJs · {len(registros)} sanções · {erros} erro(s)")
-    print(f"gravado em {arq.relative_to(RAIZ)}")
-    return 0 if erros == 0 else 1
+    print(f"\n{len(alvos)} CNPJs · {len(registros)} registros · lote completo")
+    print(f"gravado em {arq}")
+    return 0
 
 
 if __name__ == "__main__":

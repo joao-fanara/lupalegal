@@ -32,25 +32,35 @@ python tools/doerj_ceis.py --arquivo dados/cnpjs.txt --saida dados/ceis
 
 Saída em `dados/ceis/` (também ignorado): `sancionados.jsonl` com um registro por
 sanção, achatado para cruzar com outras bases, e `resumo.json` com a data da consulta,
-quantos CNPJs foram consultados e quais voltaram com sanção.
+quantos CNPJs foram consultados, recorte de alvos/bases, quais voltaram com
+registros e quais não, timestamp UTC e SHA-256 do JSONL. Só um lote integral
+gera os dois arquivos. Retorno 0 = consulta e saída completas; 1 = consulta
+parcial, saída anterior mantida; 2 = falha/entrada inválida/saída não confirmada.
+Não reutilizar resultado anterior como se fosse da rodada que falhou. A trava
+local evita publicações simultâneas por duas execuções cooperativas; lock órfão
+exige inspeção. As duas substituições de arquivo não são atomicidade do par.
+A publicação por geração imutável e um leitor que valide recorte, timestamp,
+geração esperada e hash antes de consumir são requisitos para integração futura.
 
 ## O que o resultado significa
 
 - **Com registro**: a empresa consta no cadastro federal, com órgão sancionador,
   processo, tipo e vigência. Conferir se a sanção está **vigente** (`fim` vazio ou
   futuro) antes de usar.
-- **Sem registro**: "não consta no CEIS/CNEP nesta data". Isso é uma **certidão negativa
-  com fonte e data** — vale para o dossiê, desde que acompanhada da data da consulta.
-  Não vale como "empresa idônea".
+- **Sem registro nas bases consultadas**: apenas quando todas as bases
+  solicitadas foram consultadas integralmente para o CNPJ e o lote inteiro
+  foi concluído. É uma observação com fonte, recorte e data, não uma certidão
+  negativa, prova de idoneidade, vigência ou de ausência de sanções em outras
+  fontes ou períodos. Lote incompleto é inconclusivo, nunca ausência.
 
 ## Armadilhas
 
 - **200 não é sucesso.** O script só aceita resposta JSON que seja lista; chave recusada
   (401/403) e limite de requisições (429) viram erro, nunca "sem sanção".
 - **Limite de requisições.** A API responde 429 acima de poucas chamadas por minuto; por
-  isso a pausa padrão de 0,8 s entre consultas e a espera progressiva no 429.
-- **CNPJ.** O filtro aceita com ou sem pontuação, mas o script valida os dígitos
-  verificadores antes de gastar requisição — CNPJ inválido não vira "sem sanção".
+  isso a pausa padrão de 0,8 s entre consultas e a espera progressiva no 429. Pausa deve ser finita e não negativa. Arquivo de entrada ou credencial ausente/ilegível encerra antes das requisições (retorno 2, com diagnóstico e sem substituir a saída anterior).
+- **CNPJ.** O filtro aceita somente 14 algarismos ASCII ou a máscara canônica XX.XXX.XXX/XXXX-XX, sem texto ou caracteres anexados; valida os dígitos
+  verificadores antes de gastar requisição — qualquer CNPJ inválido retém o lote; não se omite silenciosamente. Respostas com identidade não canônica ou chave JSON repetida tornam a consulta inconclusiva.
 - **Homônimo não existe aqui.** A consulta é por CNPJ, não por nome; o risco de falso
   positivo por nome não se aplica.
 
