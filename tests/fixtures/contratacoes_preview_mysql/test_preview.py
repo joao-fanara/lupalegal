@@ -1,12 +1,30 @@
 """Offline contraprovas do manifesto e adapter SELECT-only, tudo fictício."""
 import copy,json,sqlite3,unittest
+from contextlib import contextmanager
 from datetime import date
 from preview import *
 D='2046-12-14'
 T='INSTRUMENTO: Contrato nº 26/2042. OBJETO: papel fictício. PROCESSO Nº SEI-999999/000001/2042.'
-def liberar_so_fixture(db):
-    # Teste de drift ANTES do preview, jamais chamado no protótipo.
-    db.set_authorizer(None); db.execute('PRAGMA query_only=OFF')
+@contextmanager
+def alterar_so_fixture(a):
+    # CPython 3.9 não suporta desarmar authorizer passando None.
+    # Callback explícito SOMENTE neste setup de fixture descartável.
+    assert type(a) is SQLiteReadOnly and not a.active
+    db=a._db
+    assert not db.in_transaction
+    db.set_authorizer(lambda *_: sqlite3.SQLITE_OK)
+    try:
+        db.execute('PRAGMA query_only=OFF')
+        yield db
+        db.commit()
+    finally:
+        try:
+            if db.in_transaction: db.rollback()
+            db.execute('PRAGMA query_only=ON')
+        finally:
+            # Nunca deixar conexão relaxada antes de qualquer preview, inclusive em exceção.
+            db.set_authorizer(a._authorizer)
+        assert db.execute('PRAGMA query_only').fetchone()==(1,)
 class Test(unittest.TestCase):
     def setUp(self):
         self.a=SQLiteReadOnly();self.db=self.a._db;self.addCleanup(self.a.close)
@@ -16,7 +34,7 @@ class Test(unittest.TestCase):
         return preview(self.a,raw,sha(raw) if expected is None else expected)
     def m(self): return json.loads(self.raw)
     def alterar(self,sql,params=()):
-        liberar_so_fixture(self.db);self.db.execute(sql,params);self.db.commit()
+        with alterar_so_fixture(self.a) as db: db.execute(sql,params)
         # Same factory-owned fixture connection; drift occurs before snapshot.
     def recusa(self,m=None):
         with self.assertRaises(Recusa): self.p(m)
@@ -85,6 +103,26 @@ class Test(unittest.TestCase):
             with self.assertRaises(sqlite3.DatabaseError): self.db.execute("ATTACH DATABASE ':memory:' AS extra")
         self.assertGreaterEqual(self.a.denied,3)
         self.assertFalse(self.db.in_transaction)
+    def assert_guard_restored(self):
+        self.assertEqual(self.db.execute('PRAGMA query_only').fetchone(),(1,))
+        self.assertFalse(self.db.in_transaction)
+        denied=self.a.denied
+        for sql in ('DELETE FROM atos','PRAGMA query_only=OFF',"ATTACH DATABASE ':memory:' AS extra"):
+            with self.assertRaises(sqlite3.DatabaseError): self.db.execute(sql)
+        self.assertGreaterEqual(self.a.denied-denied,3)
+    def test_fixture_mutation_rearms_before_preview(self):
+        self.alterar("UPDATE ato_corpo SET texto=texto||' alterado'")
+        self.assert_guard_restored()
+        self.recusa()
+        self.assert_guard_restored()
+    def test_fixture_mutation_exception_rolls_back_and_rearms(self):
+        with self.assertRaisesRegex(RuntimeError,'falha injetada'):
+            with alterar_so_fixture(self.a) as db:
+                db.execute("UPDATE ato_corpo SET texto=texto||' alterado'")
+                raise RuntimeError('falha injetada')
+        self.assert_guard_restored()
+        self.assertEqual(self.p()['dml'],0)
+        self.assert_guard_restored()
     def test_outside_snapshot(self):
         with self.assertRaises(Recusa): self.a.consulta('schema')
     def test_failure_rollback(self):
@@ -104,9 +142,9 @@ class Test(unittest.TestCase):
     def test_no_fake_adapter(self):
         with self.assertRaises(Recusa): preview(object(),self.raw,sha(self.raw))
     def test_other_act_not_read(self):
-        liberar_so_fixture(self.db)
-        self.db.execute("INSERT INTO atos VALUES ('OUTRO',?,'','',NULL,NULL)",(date.fromisoformat(D),))
-        self.db.execute("INSERT INTO ato_corpo VALUES ('OUTRO',?)",('X'*300000,));self.db.commit()
+        with alterar_so_fixture(self.a) as db:
+            db.execute("INSERT INTO atos VALUES ('OUTRO',?,'','',NULL,NULL)",(date.fromisoformat(D),))
+            db.execute("INSERT INTO ato_corpo VALUES ('OUTRO',?)",('X'*300000,))
         # Same factory-owned fixture connection; drift occurs before snapshot.
         trace=[];self.db.set_trace_callback(trace.append)
         r=self.p();self.assertEqual(len(r['atos']),1);self.assertEqual(r['consultas_select'],7)
@@ -122,9 +160,9 @@ class Test(unittest.TestCase):
         self.assertEqual(r['atos'][0]['motivo_retencao'],'conflito_material_ou_identidade')
         self.assertEqual(r['atos'][0]['atualizacoes'],0);self.assertEqual(self.db.total_changes,antes)
     def test_derivado_duplicado(self):
-        liberar_so_fixture(self.db)
-        for _ in range(2): self.db.execute("INSERT INTO contratacao_instrumento(ato_id,ordem) VALUES ('FICTICIO-001',0)")
-        self.db.commit(); self.recusa()
+        with alterar_so_fixture(self.a) as db:
+            for _ in range(2): db.execute("INSERT INTO contratacao_instrumento(ato_id,ordem) VALUES ('FICTICIO-001',0)")
+        self.recusa()
     def test_schema_incompleto(self):
         self.alterar('DROP TABLE contratacao_empresa');self.recusa()
     def test_invalid_before_select(self):
@@ -154,8 +192,8 @@ class Test(unittest.TestCase):
     def test_body_total_before_text(self):
         a=SQLiteReadOnly(64);self.addCleanup(a.close)
         raw=congelar_fixture(a,[f'FICTICIO-{i+1:03d}' for i in range(64)],D)
-        liberar_so_fixture(a._db)
-        a._db.execute('UPDATE ato_corpo SET texto=?',(T+'x'*100000,));a._db.commit()
+        with alterar_so_fixture(a) as db:
+            db.execute('UPDATE ato_corpo SET texto=?',(T+'x'*100000,))
         c=a.selects
         with self.assertRaisesRegex(Recusa,'antes de ler texto'): preview(a,raw,sha(raw))
         self.assertEqual(a.selects-c,2)
