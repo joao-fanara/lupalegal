@@ -169,4 +169,93 @@ class Test(unittest.TestCase):
         a.db.execute("UPDATE contratacao_instrumento SET numero='99/2042',fim=NULL WHERE ato_id='A-FIM'");a.db.commit()
         t=seguro.reprocessar(a,True)
         self.assertIsNone(rows(a,'A-FIM')[0][5]);self.assertGreater(t['vinculo_conflitante'],0)
+class CursorAbertura(CursorSeguro):
+    def execute(self,sql,params=()):
+        self.agregado_data = sql.startswith('SELECT e.nome_normalizado, MIN(a.data_pub)')
+        return super().execute(sql,params)
+    def fetchall(self):
+        rr=super().fetchall()
+        # SQLite devolve MIN(DATE) textual, MySQL devolve date.
+        if getattr(self,'agregado_data',False):
+            return [(n,date.fromisoformat(d) if isinstance(d,str) else d) for n,d in rr]
+        return rr
+    def executemany(self,sql,params):
+        esperado=("UPDATE empresa_cnpj_razao SET cnpj = NULL, criterio = %s "
+                  "WHERE nome_normalizado = %s AND origem <> 'manual'")
+        if sql!=esperado: raise AssertionError('SQL fora da prova de abertura')
+        self.a.dml+=1
+        return self.c.executemany(sql.replace('%s','?'),params)
+
+class LocalAbertura(Local):
+    def cursor(self): return CursorAbertura(self)
+
+class CnpjAberturaFixtureTest(unittest.TestCase):
+    esperado={'omega ltda':'aberta em 10/01/2026, depois da 1ª publicação do nome em 01/03/2025'}
+    def preparar(self,corrigida):
+        a=LocalAbertura();self.addCleanup(a.close)
+        a.db.executescript("CREATE TABLE empresa_cnpj_razao(nome_normalizado TEXT PRIMARY KEY,cnpj TEXT,criterio TEXT,origem TEXT);"
+                           "CREATE TABLE empresa_receita(raiz TEXT PRIMARY KEY,abertura DATE);")
+        materias={f'd{i}':f'INSTRUMENTO: Contrato nº 3{i}/2025. PARTES: SECTI e a empresa {n} LTDA. OBJETO: papel. PROCESSO: SEI-{i}/{i}/2025.'
+                  for i,n in enumerate(('OMEGA','MU','NU'),1)}
+        if corrigida:
+            materias.update({
+                'd4':'INSTRUMENTO: Contrato nº 34/2025. PARTES: SECTI e o Consórcio XIS. OBJETO: papel. PROCESSO: SEI-4/4/2025.',
+                'd5':'SECRETARIA DE ESTADO DE CIÊNCIA DESPACHO DE 01/02/2025 PROCESSO Nº SEI-5/5/2025 - ADJUDICO e HOMOLOGO '
+                     'o resultado da licitação por Pregão Eletrônico nº 5/2025, em favor da empresa PI LTDA, perfazendo o valor de R$ 10,00.'})
+        for k,v in materias.items():
+            a.db.execute("INSERT INTO atos VALUES (?,?, '', '',NULL,'secti')",(k,date(2025,3,1)))
+            a.db.execute('INSERT INTO ato_corpo VALUES (?,?)',(k,v))
+            if k=='d5': a.db.execute("INSERT INTO ato_natureza VALUES ('d5','compras')")
+        a.db.executemany('INSERT INTO empresa_cnpj_razao VALUES (?,?,?,?)',[
+            ('omega ltda','12345678000100','razão','razao'),('mu ltda','23456789000100','manual','manual'),
+            ('nu ltda','34567890000100','razão','razao'),('consorcio xis','45678901000100','razão','razao'),
+            ('pi ltda','56789012000100','razão','razao')])
+        a.db.executemany('INSERT INTO empresa_receita VALUES (?,?)',[
+            ('12345678',date(2026,1,10)),('23456789',date(2026,1,10)),('34567890',date(2020,1,10)),
+            ('45678901',date(2026,1,10)),('56789012',date(2026,1,10))])
+        if not corrigida:
+            a.db.executemany('INSERT INTO contratacao_empresa (ato_id,fonte,ordem,papel,nome,nome_normalizado) VALUES (?,?,?,?,?,?)',[
+              ('d1','instrumento',90,'contratada','CONSORCIO XIS','consorcio xis'),
+              ('d1','licitacao',91,'adjudicataria','PI LTDA','pi ltda')])
+        a.db.commit()
+        return a
+    def empresas(self,a):
+        return a.db.execute('SELECT ato_id,fonte,ordem,papel,nome_normalizado,cnpj FROM contratacao_empresa ORDER BY ato_id,ordem').fetchall()
+    def rodar(self,a,mod):
+        return mod.processar(a,date(2008,1,1),True)
+    def test_origem_falha_fixture_antiga_e_retencao_v3(self):
+        from tools.doerj_confirmar_cnpj import rodar_abertura
+        base=self.preparar(False)
+        self.rodar(base,novo)  # PR22 original, ainda apagava linhas artificiais
+        self.assertEqual(rodar_abertura(base),self.esperado)
+        self.assertEqual([x[4] for x in self.empresas(base)],['omega ltda','mu ltda','nu ltda'])
+        a=self.preparar(False)
+        anteriores=self.empresas(a)
+        r=self.rodar(a,seguro)
+        self.assertEqual(r['atos_retidos'],1)
+        self.assertEqual([x for x in self.empresas(a) if x[0]=='d1'],anteriores)
+        self.assertFalse(rows(a,'d1'))
+        self.assertEqual(rodar_abertura(a),{})
+    def test_fixture_corrigida_tem_5_fontes_e_controla_excecoes(self):
+        from tools.doerj_confirmar_cnpj import rodar_abertura
+        for mod in (novo,seguro):
+            with self.subTest(modulo=mod.__name__):
+                a=self.preparar(True)
+                self.rodar(a,mod)
+                self.assertEqual(self.empresas(a),[
+                  ('d1','instrumento',0,'contratada','omega ltda',None),
+                  ('d2','instrumento',0,'contratada','mu ltda',None),
+                  ('d3','instrumento',0,'contratada','nu ltda',None),
+                  ('d4','instrumento',0,'contratada','consorcio xis',None),
+                  ('d5','licitacao',0,'adjudicataria','pi ltda',None)])
+                self.assertEqual(rodar_abertura(a),self.esperado)
+                self.assertEqual(a.db.execute("SELECT cnpj FROM empresa_cnpj_razao WHERE nome_normalizado='omega ltda'").fetchone(),('12345678000100',))
+                self.assertEqual(rodar_abertura(a,True),self.esperado)
+                self.assertEqual(a.db.execute('SELECT nome_normalizado,cnpj,origem,criterio FROM empresa_cnpj_razao ORDER BY 1').fetchall(),[
+                    ('consorcio xis','45678901000100','razao','razão'),
+                    ('mu ltda','23456789000100','manual','manual'),
+                    ('nu ltda','34567890000100','razao','razão'),
+                    ('omega ltda',None,'razao',self.esperado['omega ltda']),
+                    ('pi ltda','56789012000100','razao','razão')])
+                self.assertEqual(rodar_abertura(a,True),{})
 if __name__=='__main__': unittest.main(verbosity=2)
