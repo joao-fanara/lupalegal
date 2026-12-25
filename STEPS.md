@@ -1225,3 +1225,11 @@ O Chromium Headless Shell exigido pelo Playwright estava ausente na máquina da 
 Conferido em produção: home anônima 200 com o player no HTML do servidor; MP4 `video/mp4`, com pedido parcial 206; capa, legenda e CSS 200; reprodução e legenda no Chrome (26 trechos), sem início automático; largura de computador e de 375 px sem rolagem lateral; `/painel/`, `/painel/empresas` e `/painel/prazos` anônimos em 403.
 
 **Limite conhecido:** o servidor entrega o `.vtt` sem `Content-Type`. O Chrome carrega a legenda assim mesmo; outros navegadores não foram testados. O ajuste seria uma linha no `.htaccess`, fora do escopo desta publicação.
+
+## Prova CI descartável do snapshot SIGA (25/12/2026)
+
+Protocolo sob teste: 8 verificações SQLite anteriores e 8 métodos MySQL 8.4 com falhas injetadas, duas sessões leitoras, guarda estrita de ambiente e atualização de histórico existente. No head 49d8154 do draft PR24, ambas CIs independentes aprovaram os 8 métodos sintéticos no MySQL descartável; integração cumulativa ainda depende de CI sobre a composição final. Para promover no sistema real, inventariar leitores/escritores, preservar a geração válida, provar rollback/concorrência no esquema real descartável e medir custo em escala. Nenhuma implantação ou alteração de score solicitada por este PR.
+
+## Prova CI do consumidor normativo (25/12/2026)
+
+41 testes SQLite e 9 guardas offline, prova MySQL 8.4 somente no runner GitHub-hosted e esquema owned aleatório. No head 5beced8 do draft PR25, ambas CIs independentes aprovaram 50/50 offline e a prova SQL sintética; integração cumulativa ainda depende de CI sobre a composição final. Pré-requisitos de integração: custódia autenticada e ordenação das gerações, testes concorrentes e recuperação operacional, custo, piloto cego separado de casos reais e revisão humana. Sem implantação, dados reais, score ou regras operacionais.
