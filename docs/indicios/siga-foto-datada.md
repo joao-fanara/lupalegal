@@ -63,6 +63,7 @@ Um caso inventado prova o contrário: valor preenchido depois do corte faz o arq
 |---|---|---|---|---|
 | 1 | 22/12/2026, 23:40:45 | 22/12/2026, 06:29:24 | 128.476 | `5cd8489d8d461ef11cf611f2290117395d3e5c52d2b3cf18f65ee7707e98ea3d` |
 | 2 | 23/12/2026, 14:17:16 | 23/12/2026, 06:30:50 | 128.500 | `c92f7655654d49e239163fb8bffe031a3ae6b5c032414eef145aa11958f7baed` |
+| 3 | 24/12/2026, 14:22:33 | 24/12/2026, 06:29:47 | 128.578 | `56ba7cbd7cbe4d3006b17258b64e97f808272424f501d15f651e4f90f51565ec` |
 
 O hash fica no Git para que a data não dependa só do nosso índice. A foto fica fora dele.
 
@@ -79,6 +80,22 @@ O hash fica no Git para que a data não dependa só do nosso índice. A foto fic
 **Leitura:** de um dia para o outro, nenhuma empresa entrou nem saiu dos dois sinais, mas os números mudaram, inclusive em contratos de 2025. Quem citar percentual ou
 total precisa dizer de qual captura ele veio. A foto 1 não traz os contratos datados do próprio dia 22: eles só apareceram na fonte no dia seguinte.
 
+### Da captura 2 para a 3
+
+| Medida | Resultado |
+|---|---|
+| Contratos | 79 entraram, todos datados de 23/12/2026; 1 saiu, o primeiro caso desde a captura 1 |
+| Contratos alterados | 54: situação em 48, início e fim da vigência em 33 cada, valor total em 3, processo e tipo de aquisição em 1 cada |
+| Valor pago | nenhuma mudança; os 79 novos vieram sem ele |
+| Sinais, arquivo x foto de 24/12 | concentração 189 e 189, escalada 114 e 114, todas iguais |
+| Sinais, foto 2 x foto 3, ambas no corte de 23/12 | escalada: as mesmas 114. Concentração: 189 nas duas, das mesmas 140 empresas; em 3, mudou o total ou o percentual |
+
+**O contrato que saiu** estava em aberto e era de dezembro de 2026. Entre os 79 novos há um com o mesmo processo, fornecedor e valor, sob outro código. Isso é
+compatível com recadastro, não com contrato apagado; a fonte não explica o motivo. Quem comparar fotos só pelo código contaria uma saída e uma entrada.
+
+**Como foi medido:** sem banco. As regras dos dois sinais foram refeitas em memória por script fora do repositório. Nas capturas 1 e 2, a conta deu o mesmo que o
+detector de verdade tinha dado. Na captura 3, o detector de verdade não rodou.
+
 ## Limites
 
 - **Não recupera o passado.** Só prova a partir da primeira captura real.
@@ -94,7 +111,7 @@ total precisa dizer de qual captura ele veio. A foto 1 não traz os contratos da
 | Etapa | O que fazer | Passa se | Situação |
 |---|---|---|---|
 | 1. Isolado | testes com dados inventados e duas extrações reais | hash confere, sem nome nem CPF, corte sem foto dá inconclusivo | feito |
-| 2. À mão | cinco dias úteis de captura real, fora do servidor | nenhuma falha; arquivo parado não duplica; tamanho perto de 3,6 MB | 2 de 5 |
+| 2. À mão | cinco dias úteis de captura real, fora do servidor | nenhuma falha; arquivo parado não duplica; tamanho perto de 3,6 MB | 3 de 5 |
 | 3. Reprodução | carregar uma foto em banco de teste e rodar o detector de verdade | concentração igual à do banco carregado com o zip do mesmo dia | feito, com as capturas 1 e 2 |
 | 4. Decisão | aprovar rotina, pasta, prazo de guarda e registro externo do hash | decisão escrita do usuário | pendente |
 | 5. Rotina | um passo no cron depois da carga, sobre o zip já baixado; falha não interrompe a coleta | primeira captura conferida no servidor | depende da 4 |
