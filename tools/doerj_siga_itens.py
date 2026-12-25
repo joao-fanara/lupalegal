@@ -70,9 +70,14 @@ def ler(zp: Path, minimo: int = MINIMO) -> list[tuple]:
     return saida
 
 
-def suspeita_unidade(razao: float) -> bool:
-    """Razão a menos de 15% de 10, 100 ou 1000 (ou do inverso): provável caixa contra unidade."""
-    return any(abs(razao / p - 1) <= 0.15 or abs(razao * p - 1) <= 0.15 for p in (10, 100, 1000))
+def suspeita_unidade(razao: float | Decimal) -> bool:
+    """Razão até 15% de 10, 100 ou 1000 (ou do inverso): provável caixa contra unidade."""
+    valor = Decimal(str(razao))
+    if not valor.is_finite() or valor <= 0:
+        return False
+    tolerancia = Decimal('0.15')
+    return any(abs(valor - p) <= p * tolerancia or abs(valor * p - 1) <= tolerancia
+               for p in (10, 100, 1000))
 
 
 def precos(linhas: list[tuple], minimo_compras: int = 3) -> list[tuple]:
@@ -94,7 +99,7 @@ def precos(linhas: list[tuple], minimo_compras: int = 3) -> list[tuple]:
             if razao >= Decimal(10) ** 8:
                 continue
             saida.append((item_id, contratacao, id_item, ano, vl, mediana, n, round(razao, 2), round((vl - mediana) * qtde, 2),
-                          int(suspeita_unidade(float(razao)))))
+                          int(suspeita_unidade(razao))))
     return saida
 
 

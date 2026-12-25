@@ -107,7 +107,10 @@ def _get(url: str, chave: str, tentativas: int = 3, espera_429: int = 20):
     for t in range(tentativas):
         try:
             with urllib.request.urlopen(req, timeout=45) as r:
-                dados = json.loads(r.read().decode("utf-8", errors="replace"))
+                try:
+                    dados = json.loads(r.read().decode("utf-8", errors="strict"))
+                except (json.JSONDecodeError, UnicodeDecodeError) as e:
+                    raise CeisErro("resposta inválida ou malformada") from e
             if not isinstance(dados, list):
                 raise CeisErro(f"resposta não é lista: {type(dados).__name__}")
             return dados
@@ -138,8 +141,10 @@ def consultar(cnpj: str, bases=("ceis", "cnep"), chave: str | None = None,
         while True:
             itens = _get(f"{API}/{base}?codigoSancionado={alvo}&pagina={pagina}", chave)
             saida.extend(normaliza(i, base, alvo) for i in itens)
-            if len(itens) < 15 or pagina >= 40:
+            if len(itens) < 15:
                 break
+            if pagina >= 40:
+                raise CeisErro(f"consulta incompleta: limite de páginas atingido em {base}")
             pagina += 1
             time.sleep(pausa)
         time.sleep(pausa)
