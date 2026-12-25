@@ -14,13 +14,13 @@
   "origem": "https://github.com/tt-a1i/archify",
   "comando": "python tools/archify_painel.py"
  },
- "revisao_do_codigo": "b946a10994834c23925a2e8786c27cbb504039a4",
- "gerado_em": "2026-12-25T08:41:56-03:00",
+ "revisao_do_codigo": "5673496cf376c7ff31f270469fe710bac3fa2cd4",
+ "gerado_em": "2026-12-25T08:59:55-03:00",
  "arquivos": {
-  "painel-visao-geral.html": "6a4f819d738d90b5028cc04a56c036734f917a724abe5e4e1a1621cfbf1adddf",
-  "painel-funcoes.html": "55eed23e3cc2485fc865c96c81954fbbf96224e6f8ba1a5cb84f262ebfccdbe5",
-  "painel-visao-geral.archify.json": "eab0500eaddbcf0dc5d991e52bfc822cb6c717833415b5fb2dc2af33ab2c3293",
-  "painel-funcoes.archify.json": "647fc8e5a95f647afac30a6d5626461ffdbadaf83b27f7351ed361139abd5007",
+  "painel-visao-geral.html": "854a5feee246b8d653999fcf6c67d0c379192fbb998869500e5f77ad457063aa",
+  "painel-funcoes.html": "3a8860dba9e042a053be0bdce2cf8f26097101e42731e9ca61ed173abb506109",
+  "painel-visao-geral.archify.json": "0f729cfc4d13dfdedc9fcd3e57208c9ef4c400af47e8d8bcea1753759d94d699",
+  "painel-funcoes.archify.json": "1a71a285409193b039966ec18f9131ac61b0c1ebc29400a5b1ae42bc7953fb63",
   "ancoras.json": "d8448143a552bab679dcd7b0bd22303ec1af53d8b7ceb6940075bc15fab049b1",
   "pt-BR.json": "ae2713a9fad39df4e78929e2f5e95868d65d2523647cdb8952ec4f2bdedc530d"
  }
