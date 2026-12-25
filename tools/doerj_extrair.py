@@ -486,8 +486,10 @@ def ordenar_por_colunas(blocos: list[tuple]) -> list[tuple]:
         if marca[0] != 2 or not MARCADOR.search(marca[3]):
             continue
         trecho = blocos[i + 1:]
-        if (any(b[0] < 2 and b[1] > marca[2] for b in trecho)
-                and any(b[0] < 2 and MARCADOR.search(b[3]) for b in trecho)):
+        # Um marcador da coluna anterior deve estar fisicamente abaixo do da terceira.
+        # Um bloco sem Id no rodapé não comprova reinício de rodada editorial.
+        if any(b[0] < 2 and b[1] > marca[2] and MARCADOR.search(b[3])
+               for b in trecho):
             return (sorted(blocos[:i + 1], key=lambda b: (b[0], b[1]))
                     + list(trecho))
     return sorted(blocos, key=lambda b: (b[0], b[1]))
