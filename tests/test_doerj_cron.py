@@ -1,6 +1,7 @@
 from contextlib import nullcontext, redirect_stderr, redirect_stdout
 from datetime import date, datetime, timedelta
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -94,6 +95,11 @@ class PipelineTest(TestCase):
             nome = Path(comando[1]).name
             chamadas.append(nome)
             comandos[nome] = [str(x) for x in comando[2:]]
+            if nome == "doerj_siga.py":
+                zp = contexto.trabalho / "siga" / "CONTRATOS.zip"
+                zp.parent.mkdir(parents=True, exist_ok=True)
+                zp.write_bytes(b"fixture")
+                Path(comando[-1]).write_text(hashlib.sha256(b"fixture").hexdigest()+"\n", encoding="ascii")
             if nome == "doerj_download.py":
                 pdf = (
                     contexto.dados
@@ -181,7 +187,9 @@ class PipelineTest(TestCase):
         self.assertEqual(comandos["doerj_contratacoes.py"],
                          ["--carregar", "--desde", contexto.inicio.isoformat()])
         # SIGA: baixa as extrações do dia na pasta de trabalho; se o site falhar, mantém os dados anteriores.
-        self.assertEqual(comandos["doerj_siga.py"], ["--carregar", "--trabalho", str(contexto.trabalho / "siga")])
+        self.assertEqual(comandos["doerj_siga.py"][:-1], ["--carregar", "--trabalho", str(contexto.trabalho / "siga"), "--recibo-contratos"])
+        self.assertEqual(Path(comandos["doerj_siga.py"][-1]).name, "contratos.sha256")
+        self.assertFalse(Path(comandos["doerj_siga.py"][-1]).exists())
         # Licitações e participantes do SIGA: carga em fatias, que só roda se a última tem 6 dias ou mais.
         self.assertEqual(comandos["doerj_siga_itens.py"], ["--carregar", "--zip", str(contexto.trabalho / "siga" / "CONTRATOS.zip")])
         self.assertEqual(comandos["doerj_siga_licitacoes.py"], ["--carregar", "--trabalho", str(contexto.trabalho / "siga-licitacoes")])

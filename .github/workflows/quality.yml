@@ -158,6 +158,13 @@ jobs:
           python tools/doerj_recarga.py --autoteste
           python tests/provar_recarga_janela.py
           python tests/provar_sombra_banco.py
+      - name: Prova de retencao dos coletores V4 no MySQL descartavel
+        env:
+          DOERJ_HOST: 127.0.0.1
+          DOERJ_PORT: 3306
+          DOERJ_USER: root
+          DOERJ_SENHA: ""
+        run: python tests/provar_datas_coletores_mysql.py --ci-disposable
       - name: Receita e benefícios (pontos de entrada e MySQL real)
         env:
           DOERJ_PORT: 3306
