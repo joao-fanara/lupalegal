@@ -100,7 +100,15 @@ def coletar(ini: date, fim: date, get: Callable = http_get, dormir: Callable = t
 
 def _dt(s) -> str | None:
     m = re.match(r'(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})', s if isinstance(s, str) else '')
-    return f'{m.group(1)} {m.group(2)}' if m else None
+    if not m:
+        return None
+    candidato = f'{m.group(1)} {m.group(2)}'
+    try:
+        # O Python 3.14 aceita 24:00:00 como meia-noite do dia seguinte; MySQL nao.
+        datetime(*map(int, m.group(1).split("-")), *map(int, m.group(2).split(":")))
+        return candidato
+    except ValueError:
+        return None
 
 
 def _num(v) -> float | None:
@@ -134,6 +142,13 @@ SQL = ('REPLACE INTO pncp_compra (numero_controle,ano,sequencial,modalidade,moda
 def gravar(conexao, compras: list[dict], hoje: date | None = None) -> int:
     """UPSERT por numero_controle numa transação só; registra a extração 'PNCP' (como CEIS e CNEP). Devolve as compras gravadas."""
     agora = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    for compra in compras:
+        if not str(compra.get('numeroControlePNCP') or '').strip():
+            continue  # registro() não emitiria a linha
+        for campo in ('dataPublicacaoPncp', 'dataAberturaProposta', 'dataEncerramentoProposta'):
+            valor_data = compra.get(campo)
+            if isinstance(valor_data, str) and re.match(r'\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}', valor_data) and _dt(valor_data) is None:
+                raise Falha(f'data/hora civil inválida em {campo}')
     regs = [r for r in (registro(c, agora) for c in compras) if r]
     # A coleta de um mês leva minutos (pausas de 4 s no PNCP) e o MySQL derruba a conexão parada: a carga inicial de 26/11/2026
     # morreu assim em 2024-09. Reconecta antes de gravar.

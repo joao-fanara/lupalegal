@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import io
 import re
 import sys
@@ -62,7 +63,12 @@ def digitos(s: str | None) -> str:
 
 def data(s: str | None) -> str | None:
     m = re.fullmatch(r'\s*(\d{2})/(\d{2})/(\d{4})\s*', s or '')
-    return f'{m.group(3)}-{m.group(2)}-{m.group(1)}' if m else None
+    if not m:
+        return None
+    try:
+        return date.fromisoformat(f'{m.group(3)}-{m.group(2)}-{m.group(1)}').isoformat()
+    except ValueError:
+        return None
 
 
 def valor(s: str | None) -> float | None:
@@ -126,13 +132,26 @@ def abrir(zp: Path, chave: str) -> list[dict]:
     return linhas
 
 
-def contratos(linhas: list[dict]) -> list[tuple]:
+def _cnpj_elegivel(l: dict) -> bool:
+    cnpj = digitos(l.get('CPF/CNPJ'))
+    return len(cnpj) == 14 and cnpj_valido(cnpj)
+
+
+def _contratos_elegiveis(linhas: list[dict]) -> dict[int, dict]:
+    # Mesma seleção e ordem de antes: pessoa jurídica válida e último
+    # registro elegível por código; não avaliar linhas que não seriam gravadas.
     saida = {}
     for l in linhas:
-        cnpj = digitos(l.get('CPF/CNPJ'))
         cod = digitos(l.get('Código do Contrato'))
-        if len(cnpj) != 14 or not cnpj_valido(cnpj) or not cod:
-            continue   # CPF (pessoa física) ou número inválido: fora
+        if _cnpj_elegivel(l) and cod:
+            saida[int(cod)] = l
+    return saida
+
+
+def contratos(linhas: list[dict]) -> list[tuple]:
+    saida = {}
+    for cod, l in _contratos_elegiveis(linhas).items():
+        cnpj = digitos(l.get('CPF/CNPJ'))
         forn = ' '.join((l.get('Fornecedor') or '').split())[:300]
         saida[int(cod)] = (int(cod), (l.get('Contratação') or '')[:20] or None, (l.get('Processo') or '')[:60] or None,
                            digitos(l.get('Processo'))[:40] or None, (l.get('Unidade') or '')[:120] or None, forn,
@@ -150,7 +169,7 @@ def sancoes(linhas: list[dict]) -> list[tuple]:
     saida = []
     for l in linhas:
         cnpj = digitos(l.get('CPF/CNPJ'))
-        if len(cnpj) != 14 or not cnpj_valido(cnpj):
+        if not _cnpj_elegivel(l):
             continue
         saida.append((cnpj, ' '.join((l.get('Nome/Razão Social') or '').split())[:300], ' '.join((l.get('Enquadramento Legal') or '').split())[:200] or None,
                       (l.get('Número do processo') or '')[:60] or None, data(l.get('Data de Efetivação')), data(l.get('Data Início')),
@@ -234,7 +253,28 @@ def carregar(conexao, zips: dict[str, Path]) -> dict:
     lidos = {}
     for chave, zp in zips.items():
         try:
-            lidos[chave] = abrir(zp, chave)
+            registros = abrir(zp, chave)
+            # Distinguir campo ausente (aceito) de data civil impossível (reter a
+            # extração). NULL em fim de sanção vigente não significa data inválida.
+            def conferir(registro, campos):
+                for campo in campos:
+                    valor_data = registro.get(campo) or ''
+                    if re.fullmatch(r'\s*\d{2}/\d{2}/\d{4}\s*', valor_data) and data(valor_data) is None:
+                        raise ValueError(f'data civil inválida em {campo}')
+
+            # Só a primeira linha fornece a data da extração, mesmo se ela
+            # não representar pessoa jurídica. Nunca trocá-la pela data de hoje
+            # devido a uma data civil inválida no formato reconhecido.
+            conferir(registros[0], ('data_extracao',))
+            if chave == 'CONTRATOS':
+                for registro in _contratos_elegiveis(registros).values():
+                    conferir(registro, ('Data Contratação', 'Data Início Vigência',
+                                         'Data Fim Vigência', 'Data Public DEORJ'))
+            else:
+                for registro in registros:
+                    if _cnpj_elegivel(registro):
+                        conferir(registro, ('Data de Efetivação', 'Data Início', 'Data Final'))
+            lidos[chave] = registros
         except (ValueError, KeyError, OSError) as erro:
             print(f'SIGA {chave}: mantidos os dados anteriores. {erro}')
     hoje = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
@@ -390,11 +430,20 @@ def reconferir_sem_siga(conectar=None) -> int:
     return 0
 
 
+def sha_zip(caminho: Path) -> str:
+    h = hashlib.sha256()
+    with caminho.open('rb') as f:
+        for bloco in iter(lambda: f.read(1024 * 1024), b''):
+            h.update(bloco)
+    return h.hexdigest()
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--carregar', action='store_true')
     p.add_argument('--zips', type=Path, help='pasta com CONTRATOS.zip e SANCOES.zip já baixados')
     p.add_argument('--trabalho', type=Path, default=Path.home() / 'doerj-var' / 'siga')
+    p.add_argument('--recibo-contratos', type=Path, help='recibo exclusivo da carga de contratos confirmada (SHA-256 do ZIP)')
     a = p.parse_args()
     if not a.carregar:
         sys.exit(__doc__)
@@ -408,11 +457,27 @@ def main() -> int:
             # Relatório de auditoria de 07/12/2026: a recarga do dia regrava o CNPJ escrito no Diário, e só a conferência
             # devolvia o número de outro titular para cnpj_divergente. Sem SIGA novo, ela roda com os titulares já guardados.
             return reconferir_sem_siga()
+    digest = None
+    if a.recibo_contratos:
+        try:
+            digest = sha_zip(zips['CONTRATOS'])
+        except (OSError, KeyError):
+            pass  # a carga ainda pode aceitar SANCOES de maneira independente
     c = ligar()
     try:
-        print(carregar(c, zips))
+        totais = carregar(c, zips)
+        print(totais)
     finally:
         c.close()
+    # Só depois do commit confirmado. Nunca aceitar recibo antigo nem ZIP
+    # alterado durante a carga. SANCOES retidas não vetam contratos aceitos.
+    if a.recibo_contratos and digest and 'contratos' in totais:
+        try:
+            if digest == sha_zip(zips['CONTRATOS']):
+                with a.recibo_contratos.open('x', encoding='ascii') as f:
+                    f.write(digest + '\n')
+        except OSError:
+            print('SIGA: recibo de contratos indisponível; itens não poderão carregar.')
     return 0
 
 

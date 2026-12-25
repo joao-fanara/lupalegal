@@ -14,19 +14,19 @@
   "origem": "https://github.com/tt-a1i/archify",
   "comando": "python tools/archify_painel.py"
  },
- "revisao_do_codigo": "fbf291ac01674077a6bce27b7ce19265b44ba28d",
- "gerado_em": "2026-12-24T23:40:59-03:00",
+ "revisao_do_codigo": "5673496cf376c7ff31f270469fe710bac3fa2cd4",
+ "gerado_em": "2026-12-25T08:59:55-03:00",
  "arquivos": {
-  "painel-visao-geral.html": "0bd389656a8ac41fac41c2879e9c9d2f991d3c2aa0721503285046cd7f0fd606",
-  "painel-funcoes.html": "b86567636ac9b7cdc3ff41fbf0c5fc71c9b0b53d3689ff0a147351919f86609a",
-  "painel-visao-geral.archify.json": "51542c84d0ac3dd6735aab0894472ae1d4dd7057f029d95ae9498e5eac8a6c1c",
-  "painel-funcoes.archify.json": "6b07022ceaba2ae0b1a8bc446045212dff0a9c113d8e8a05ad263333218141d6",
+  "painel-visao-geral.html": "854a5feee246b8d653999fcf6c67d0c379192fbb998869500e5f77ad457063aa",
+  "painel-funcoes.html": "3a8860dba9e042a053be0bdce2cf8f26097101e42731e9ca61ed173abb506109",
+  "painel-visao-geral.archify.json": "0f729cfc4d13dfdedc9fcd3e57208c9ef4c400af47e8d8bcea1753759d94d699",
+  "painel-funcoes.archify.json": "1a71a285409193b039966ec18f9131ac61b0c1ebc29400a5b1ae42bc7953fb63",
   "ancoras.json": "d8448143a552bab679dcd7b0bd22303ec1af53d8b7ceb6940075bc15fab049b1",
   "pt-BR.json": "ae2713a9fad39df4e78929e2f5e95868d65d2523647cdb8952ec4f2bdedc530d"
  },
  "publicados": {
-  "archify/painel-funcoes.html": "b86567636ac9b7cdc3ff41fbf0c5fc71c9b0b53d3689ff0a147351919f86609a",
-  "archify/painel-visao-geral.html": "0bd389656a8ac41fac41c2879e9c9d2f991d3c2aa0721503285046cd7f0fd606",
+  "archify/painel-funcoes.html": "3a8860dba9e042a053be0bdce2cf8f26097101e42731e9ca61ed173abb506109",
+  "archify/painel-visao-geral.html": "854a5feee246b8d653999fcf6c67d0c379192fbb998869500e5f77ad457063aa",
   "cobertura.json": "d490b76fd8436d7a9a249f47eeebd74d742093a109fc15623b516fd084959b4c",
   "desenhos.json": "e706db75cb3a72ee2a2dcdda9a7430b5128f8a588fef21b262090a0376ed2c23",
   "docs/01-acesso.html": "a9815ad42df7ac8b859e5045b56575edb53ff99776f0976edccad264bb152b6b",
@@ -57,6 +57,6 @@
   "docs/26-licitacoes-alerj.html": "3616749e8cb3170ad382a4ef431ee7229f13ec6c40b5e36c166cc62b335922a6",
   "docs/leia-me.html": "cda8179cb28868a810d25e0c9e97a8a8895950e733b556442ef57d53a8471a6b",
   "indice.json": "0c72240cdd2e4124f146578425857135f30e60d4ba01fd25a24ddff92cbbc359",
-  "regras.json": "de50b37478e697555ab99ceca63161a45f16471e240ac6da3222e67669ae413b"
+  "regras.json": "3572ac83967c2ac054cb8ed6c275fd8570f2662ff26a7a1f87b4e63aacc03e31"
  }
 }

@@ -11,6 +11,7 @@ from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta
 import gzip
+import hashlib
 import importlib
 import json
 import os
@@ -397,6 +398,36 @@ def passos_da_leitura(hoje: date) -> list[list[str]]:
     return passos
 
 
+def carregar_siga_e_itens(contexto, executar, ambiente):
+    """Vincula os itens ao ZIP exato cuja carga de contratos foi confirmada.
+    O recibo é exclusivo desta execução e fica fora do site.
+    """
+    ferramentas = contexto.raiz / "tools"
+    pasta = contexto.trabalho / "siga"
+    zip_contratos = pasta / "CONTRATOS.zip"
+    with tempfile.TemporaryDirectory(prefix="siga-recibo-", dir=contexto.trabalho) as tmp:
+        recibo = Path(tmp) / "contratos.sha256"
+        executar([contexto.python, ferramentas / "doerj_siga.py", "--carregar",
+                  "--trabalho", pasta, "--recibo-contratos", recibo],
+                 cwd=contexto.raiz, env=ambiente)
+        try:
+            esperado = recibo.read_text(encoding="ascii").strip()
+            if not re.fullmatch(r"[0-9a-f]{64}", esperado):
+                raise ValueError("recibo inválido")
+            h = hashlib.sha256()
+            with zip_contratos.open("rb") as f:
+                for bloco in iter(lambda: f.read(1024 * 1024), b""):
+                    h.update(bloco)
+            if h.hexdigest() != esperado:
+                raise ValueError("ZIP divergente")
+        except (OSError, ValueError, UnicodeError):
+            print("SIGA itens: contratos da rodada não confirmados; mantidos os itens anteriores.")
+            return
+        executar([contexto.python, ferramentas / "doerj_siga_itens.py",
+                  "--carregar", "--zip", zip_contratos],
+                 cwd=contexto.raiz, env=ambiente)
+
+
 def rodar_pipeline(
     contexto: Contexto,
     *,
@@ -483,11 +514,11 @@ def rodar_pipeline(
             ("doerj_relacoes.py", ["--desde", contexto.inicio.isoformat()]),
             ("doerj_prazos.py", []),
             ("doerj_contratacoes.py", ["--carregar", "--desde", contexto.inicio.isoformat()]),
-            # Portal de Compras do Estado (SIGA): contratos e sanções de hoje, e o CNPJ das empresas novas pelo mesmo
-            # processo. Site de fora: se falhar, a ferramenta mantém os dados anteriores e não derruba o cron.
-            ("doerj_siga.py", ["--carregar", "--trabalho", contexto.trabalho / "siga"]),
-            # Itens dos contratos (RF-PU-6): lê ITENS_CONTRATOS.CSV do mesmo CONTRATOS.zip que a linha acima acabou de baixar.
-            ("doerj_siga_itens.py", ["--carregar", "--zip", contexto.trabalho / "siga" / "CONTRATOS.zip"]),
+        ):
+            executar([contexto.python, ferramentas / nome, *extra], cwd=contexto.raiz, env=ambiente)
+        # A carga de itens depende do CONTRATOS.zip aceito nesta mesma rodada.
+        carregar_siga_e_itens(contexto, executar, ambiente)
+        for nome, extra in (
             # Licitações e participantes do SIGA (08/12/2026): carga pesada, em fatias; só roda se a última tem 6 dias ou mais.
             ("doerj_siga_licitacoes.py", ["--carregar", "--trabalho", contexto.trabalho / "siga-licitacoes"]),
             # Confirmação de CNPJ (26/11/2026), depois do SIGA, que ela consulta: promove o aproximado confirmado pelo SIGA ou pelo
