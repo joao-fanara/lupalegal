@@ -44,6 +44,21 @@ checa('posterior: assinatura depois do início e dentro do fim; sem fim vale a s
         Sancionados::cadimPosterior('2025-01-01', '2024-06-01', null, 'Encerrada'), Sancionados::cadimPosterior('2025-01-01', null, '2999-01-01', 'Vigente')],
     [true, false, false, true, false, false]);
 
+// A data civil deve ser válida; ausência de fim é diferente de fim malformado.
+checa('federal: datas inválidas, invertidas e fora do calendário não viram vigência',
+    [Sancionados::periodoContrato('2026-01-01', '2024-01-01', '31/12/2024'),
+        Sancionados::periodoContrato('2026-01-01', '2024-99-99', '2028-01-01'),
+        Sancionados::periodoContrato('2023-02-29', '2023-01-01', null),
+        Sancionados::periodoContrato('2026-01-01', '2025-01-01', '2024-12-31')],
+    ['indefinido', 'indefinido', 'indefinido', 'indefinido']);
+checa('federal: limites inclusivos, antes/depois e fim ausente continuam iguais',
+    [Sancionados::periodoContrato('2024-02-29', '2024-02-29', '2024-03-01'),
+        Sancionados::periodoContrato('2024-03-01', '2024-02-29', '2024-03-01'),
+        Sancionados::periodoContrato('2024-03-02', '2024-02-29', '2024-03-01'),
+        Sancionados::periodoContrato('2024-02-28', '2024-02-29', '2024-03-01'),
+        Sancionados::periodoContrato('2025-01-01', '2024-02-29', null)],
+    ['durante', 'durante', 'depois', 'antes', 'durante']);
+
 // Sem a migração 077 (e sem as outras tabelas) nada quebra.
 checa('sem a tabela: lista vazia, base não carregada, ficha vazia, carga nula, sem exceção',
     [Sancionados::cadim()['linhas'], Sancionados::cadim()['resumo']['carregada'], Sancionados::cadimPorRaiz('90000001'), Sancionados::cadimCarga()],
@@ -106,6 +121,21 @@ checa('federal: A tem 1 contrato antes e 1 durante; E, assinado no dia do iníci
 checa('federal: resumo e filtro posterior trazem quem tem contrato durante a sanção (A e E)',
     [$fd['resumo']['posteriores'], array_column(Sancionados::lista('posterior')['linhas'], 'raiz')], [2, ['90000001', '90000005']]);
 $pdo->exec('DELETE FROM sancao_federal');
+
+// Dois registros de origens diferentes com processo e início iguais não são o mesmo registro.
+// O JOIN multiplica cada sanção pelos contratos, mas não deve multiplicar o valor contratado.
+$scf = $pdo->prepare("INSERT INTO sancao_federal (cadastro,codigo,tipo_pessoa,cnpj,nome,nome_normalizado,categoria,inicio,fim,orgao,uf,esfera,processo) VALUES (?,?,'J',?,'EMPRESA MODELO','x',?,'2024-01-01','2999-01-01','ORGAO TESTE',?,?,'XYZ-1')");
+$semAlcance = ['CEIS', 'XYZ-C1', $A, 'Suspensão', 'SP', 'Municipal'];
+$comAlcance = ['CNEP', 'XYZ-C2', $A, 'Declaração de Inidoneidade', 'RJ', 'Estadual'];
+foreach ([[$semAlcance, $comAlcance], [$comAlcance, $semAlcance]] as $ordem) {
+    foreach ($ordem as $dados) { $scf->execute($dados); }
+    $federal = Sancionados::lista();
+    $linha = $federal['linhas'][0];
+    checa('federal: registros CEIS/CNEP distintos, alcance preservado e contratos sem dupla soma, qualquer ordem',
+        [count($linha['sancoes']), $linha['alcanca'], $linha['posterior'], $linha['n_contratos'], $linha['valor'], $federal['resumo']['posteriores']],
+        [2, true, true, 2, 3000.0, 1]);
+    $pdo->exec('DELETE FROM sancao_federal');
+}
 
 
 $p = Sancionados::cadimPorRaiz('90000001');

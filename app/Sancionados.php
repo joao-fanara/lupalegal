@@ -26,23 +26,38 @@ final class Sancionados
         return $c > $i;
     }
 
+    /** Data civil válida; o campo pode trazer hora, mas a comparação é apenas por dia. */
+    private static function dataCivil(?string $valor): ?string
+    {
+        if (!preg_match('/^(\d{4}-\d{2}-\d{2})(?:[ T](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?)?$/D', (string) $valor, $m)) {
+            return null;
+        }
+        $d = $m[1];
+        if (!checkdate((int) substr($d, 5, 2), (int) substr($d, 8, 2), (int) substr($d, 0, 4))) {
+            return null;
+        }
+        return $d;
+    }
+
     /**
      * Onde o contrato cai em relação ao intervalo da sanção: antes, durante ou depois.
      * Sem fim declarado, contrato a partir do início conta como durante (a sanção segue).
-     * Datas ausentes ou fora do formato AAAA-MM-DD devolvem 'indefinido'.
+     * Datas ausentes (exceto fim), inválidas ou intervalo invertido devolvem 'indefinido'.
      */
     public static function periodoContrato(?string $contrato, ?string $inicio, ?string $fim): string
     {
-        $c = substr((string) $contrato, 0, 10);
-        $i = substr((string) $inicio, 0, 10);
-        $f = substr((string) $fim, 0, 10);
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $c) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $i)) {
+        $c = self::dataCivil($contrato);
+        $i = self::dataCivil($inicio);
+        $f = self::dataCivil($fim);
+        // Fim ausente não é fim malformado: não transformar este último em sanção sem prazo.
+        if ($c === null || $i === null || ($fim !== null && $fim !== '' && $f === null)
+            || ($f !== null && $f < $i)) {
             return 'indefinido';
         }
         if ($c < $i) {
             return 'antes';
         }
-        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $f) && $c > $f) {
+        if ($f !== null && $c > $f) {
             return 'depois';
         }
         return 'durante';
@@ -63,7 +78,7 @@ final class Sancionados
         $vigente = "(s.fim IS NOT NULL AND s.fim >= CURDATE())"
             . " OR (s.fim IS NULL AND s.categoria REGEXP 'impediment|proibi|inidone|suspens')";
 
-        $sql = 'SELECT s.cnpj, s.cadastro, s.categoria, s.orgao, s.inicio, s.fim, s.abrangencia, s.uf, s.esfera,'
+        $sql = 'SELECT s.id AS id_sancao, s.cnpj, s.cadastro, s.categoria, s.orgao, s.inicio, s.fim, s.abrangencia, s.uf, s.esfera,'
             . ' s.processo AS processo_sancao, c.fornecedor, c.unidade, c.data_contratacao, c.valor_total, c.processo'
             . ' FROM sancao_federal s JOIN siga_contrato c ON c.cnpj = s.cnpj'
             . ' WHERE s.tipo_pessoa = \'J\' AND (' . $vigente . ')'
@@ -85,7 +100,9 @@ final class Sancionados
             }
             $alvo['orgaos'][(string) $r['unidade']] = true;
 
-            $chaveSancao = (string) $r['processo_sancao'] . '|' . (string) $r['inicio'];
+            // Um registro da fonte pode aparecer em vários contratos. Use sua PK, não o processo/data,
+            // que podem coincidir em sanções distintas (inclusive CEIS e CNEP).
+            $chaveSancao = (string) $r['id_sancao'];
             if (!isset($alvo['sancoes'][$chaveSancao])) {
                 $alvo['sancoes'][$chaveSancao] = [
                     'cadastro' => (string) $r['cadastro'], 'categoria' => (string) $r['categoria'],
@@ -96,7 +113,8 @@ final class Sancionados
             if ($alvo['sancoes'][$chaveSancao]['alcanca']) {
                 $alvo['alcanca'] = true;
                 $periodo = self::periodoContrato($r['data_contratacao'], $r['inicio'], $r['fim']);
-                $ordem = ['indefinido' => 0, 'antes' => 1, 'durante' => 2, 'depois' => 3];
+                // Se um dos registros indica vigência durante o contrato, preserve essa evidência.
+                $ordem = ['indefinido' => 0, 'antes' => 1, 'depois' => 2, 'durante' => 3];
                 $atual = $alvo['periodo'][$chaveContrato] ?? 'indefinido';
                 if ($ordem[$periodo] > $ordem[$atual]) {
                     $alvo['periodo'][$chaveContrato] = $periodo;
