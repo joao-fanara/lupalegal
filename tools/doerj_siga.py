@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import io
 import re
 import sys
@@ -429,11 +430,20 @@ def reconferir_sem_siga(conectar=None) -> int:
     return 0
 
 
+def sha_zip(caminho: Path) -> str:
+    h = hashlib.sha256()
+    with caminho.open('rb') as f:
+        for bloco in iter(lambda: f.read(1024 * 1024), b''):
+            h.update(bloco)
+    return h.hexdigest()
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--carregar', action='store_true')
     p.add_argument('--zips', type=Path, help='pasta com CONTRATOS.zip e SANCOES.zip já baixados')
     p.add_argument('--trabalho', type=Path, default=Path.home() / 'doerj-var' / 'siga')
+    p.add_argument('--recibo-contratos', type=Path, help='recibo exclusivo da carga de contratos confirmada (SHA-256 do ZIP)')
     a = p.parse_args()
     if not a.carregar:
         sys.exit(__doc__)
@@ -447,11 +457,27 @@ def main() -> int:
             # Relatório de auditoria de 07/12/2026: a recarga do dia regrava o CNPJ escrito no Diário, e só a conferência
             # devolvia o número de outro titular para cnpj_divergente. Sem SIGA novo, ela roda com os titulares já guardados.
             return reconferir_sem_siga()
+    digest = None
+    if a.recibo_contratos:
+        try:
+            digest = sha_zip(zips['CONTRATOS'])
+        except (OSError, KeyError):
+            pass  # a carga ainda pode aceitar SANCOES de maneira independente
     c = ligar()
     try:
-        print(carregar(c, zips))
+        totais = carregar(c, zips)
+        print(totais)
     finally:
         c.close()
+    # Só depois do commit confirmado. Nunca aceitar recibo antigo nem ZIP
+    # alterado durante a carga. SANCOES retidas não vetam contratos aceitos.
+    if a.recibo_contratos and digest and 'contratos' in totais:
+        try:
+            if digest == sha_zip(zips['CONTRATOS']):
+                with a.recibo_contratos.open('x', encoding='ascii') as f:
+                    f.write(digest + '\n')
+        except OSError:
+            print('SIGA: recibo de contratos indisponível; itens não poderão carregar.')
     return 0
 
 
