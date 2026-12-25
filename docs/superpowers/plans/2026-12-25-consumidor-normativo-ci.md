@@ -1,0 +1,5 @@
+# Prova sintética do consumo normativo em MySQL
+
+Escopo: apenas fixtures, schema de teste, workflow Qualidade e documentação. O catálogo de leis fornece texto, metadados e referências; reproduzir essas informações não determina vigência nem efeito jurídico. Comparar digest do texto e digest da ficha completa; uma correção de página pode manter o texto. Testar autorização externa fictícia, geração monotônica/high-watermark, replay, rollback sem regressão, leitura pinada, integridade e negação/veto como candidatos sem aresta confirmada. SQLite prova comportamento lógico; MySQL 8.4 já disponível em runner GitHub-hosted permite verificar transações e concorrência num banco único aleatório, nunca HostGator ou servidor real. Nenhuma autenticação de produtor real é implementada.
+
+Gate: 50 testes offline e prova SQL descartável; distinguir perda de conexão pré-commit/restore lógico de crash/backup operacional. Integração real exige manifesto/envelope autenticado sob custódia independente, migração, retenção, canonicidade, limites de recursos, teste cego novo e revisão humana. Sem alteração operacional, catálogo real, score ou deploy.

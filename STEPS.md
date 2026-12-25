@@ -1225,3 +1225,7 @@ O Chromium Headless Shell exigido pelo Playwright estava ausente na máquina da 
 Conferido em produção: home anônima 200 com o player no HTML do servidor; MP4 `video/mp4`, com pedido parcial 206; capa, legenda e CSS 200; reprodução e legenda no Chrome (26 trechos), sem início automático; largura de computador e de 375 px sem rolagem lateral; `/painel/`, `/painel/empresas` e `/painel/prazos` anônimos em 403.
 
 **Limite conhecido:** o servidor entrega o `.vtt` sem `Content-Type`. O Chrome carrega a legenda assim mesmo; outros navegadores não foram testados. O ajuste seria uma linha no `.htaccess`, fora do escopo desta publicação.
+
+## Prova CI do consumidor normativo (25/12/2026)
+
+Preparar 41 testes SQLite e 9 guardas offline, prova MySQL 8.4 somente no runner GitHub-hosted e esquema owned aleatório. Execução SQL pendente até CI. Pré-requisitos de integração: custódia autenticada e ordenação das gerações, testes concorrentes e recuperação operacional, custo, piloto cego separado de casos reais e revisão humana. Sem implantação, dados reais, score ou regras operacionais.

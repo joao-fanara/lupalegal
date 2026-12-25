@@ -1093,3 +1093,7 @@ Aceite em 22/12/2026: o ponto de entrada passou em MySQL descartável. A publica
 ## Vídeo institucional na home do LupaLegal — 24/12/2026
 
 A home pública de lupalegal.rio apresenta o vídeo aprovado (1 min 22 s, dados fictícios) com controles nativos, legendas em português, imagem de capa e link direto para o arquivo. Nada toca sozinho e o MP4 só é baixado quando a pessoa pede. O acesso ao painel continua restrito.
+
+## Prova sintética de consumo normativo (25/12/2026)
+
+Um eventual consumidor de leis deve preservar identidades, versões, fontes e ambiguidades. Ausência no catálogo não prova inexistência; declarações de relação, inclusive negação e veto, são candidatas à revisão humana, nunca vigência confirmada. Este PR é uma prova de fixtures, sem ingestão de catálogo real ou alteração de pontuação.
