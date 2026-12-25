@@ -1234,3 +1234,20 @@ altura e punha as notas no meio do nome. As palavras continuavam no texto, mas a
 - **Publicado em 24/12/2026, às 10h17**, só o extrator e a trava, com a recarga parada. Falta conferir a primeira coleta.
 - **Falta, com decisão do responsável:** acelerar ou medir a trava em mês pesado, levar o executor do reprocessamento ao repositório, reprocessar os dias afetados e retomar a recarga. Ver
   `docs/recarga-retomada-segura.md`.
+
+## Vídeo institucional na home do LupaLegal — 24/12/2026
+
+**Publicado em 24/12/2026 às 21h18**, só a view de entrada e os quatro arquivos `public/assets/lupa/video-*`, com a view anterior em cópia de segurança privada. A produção estava igual ao `main` (`c21c6c3`) antes da troca. Banco, extrator, recarga, cron, autenticação e painel não foram tocados.
+
+| Arquivo | SHA-256 |
+|---|---|
+| `entrada.php` anterior | `cf5e0be86c674ecdfcd4cdeec91cf77615ab2db4c789220d3b8e028a1066250d` |
+| `entrada.php` publicada (LF) | `abb2213369465f627649162698d30231a0a740ff62f75d7e1b0d1b7cdbc6f870` |
+| `video-apresentacao-20261224.mp4` | `4f1e56c63d8a156a2fca973256fb4ce8682fb081336fa1ac767ec64c28f40d2e` |
+| `video-apresentacao-20261224.jpg` | `90ac98c502c58d8713547ec72082751fc6e8f446b8e318a4270ec75d434ed2c6` |
+| `video-apresentacao-20261224.vtt` | `367a7fb7aea3357e7240fea3b32bd95548b496c9a4aa59555a831811124cb023` |
+| `video-apresentacao.css` | `6ac42d49b415ff26395be81801f345a29ac31c5249e4fca8ac89092adf814835` |
+
+Conferido em produção: home anônima 200 com o player no HTML do servidor; MP4 `video/mp4`, com pedido parcial 206; capa, legenda e CSS 200; reprodução e legenda no Chrome (26 trechos), sem início automático; largura de computador e de 375 px sem rolagem lateral; `/painel/`, `/painel/empresas` e `/painel/prazos` anônimos em 403.
+
+**Limite conhecido:** o servidor entrega o `.vtt` sem `Content-Type`. O Chrome carrega a legenda assim mesmo; outros navegadores não foram testados. O ajuste seria uma linha no `.htaccess`, fora do escopo desta publicação.
