@@ -43,8 +43,8 @@ parecer não pode ser trocado: a falha conta. O hash da primeira recepção obse
   60 s de leitura por edital, 72 h de espera pelo parecer. Texto de documento e edital limitados antes da referência; o que passa do teto falha por inteiro; nada é cortado em silêncio.
 - **CPF no documento** tira o edital da rodada (`dado_pessoal`). Outros dados pessoais não são detectados. Antes de entregar qualquer pacote ao revisor, operador autorizado deve verificar fonte oficial, versão, ausência de dados pessoais/sensíveis e adequação da transmissão; não enviar pacote integral com esses dados. Nenhum serviço de IA ou gasto adicional foi autorizado pelo modo sombra.
 - **Instrução dentro do edital:** o pacote manda o revisor ignorar, e a resposta só vale no formato e com citação. Isso reduz o risco, não elimina.
-- **Conjunto humano reservado (30 + 15):** documento público exige `--exclusoes`, uma lista de SHA-256 feita por quem guarda o conjunto.
-  O programa exige ao menos 45 resumos distintos e para se houver coincidência. Custodiante autorizado deve atestar que a relação representa os 30 titulares e 15 reservas, usando os identificadores oficiais canônicos; incluir hashes dos arquivos quando disponíveis. Não é suficiente fornecer resumos arbitrários. O programa nunca vê os nomes nem acessa o conjunto reservado. Parecer grande demais ou instável recebe registro de recusa (sem hash parcial), e não pode ser substituído depois. Manifesto, lista, parecer, recibos e relatório anterior têm leitura limitada e recusam mudança de arquivo durante leitura. Pacote e relatório serializados limitados a 10 MB; parecer, manifesto e recibos a 64 kB; lista a 640 kB.
+- **Conjunto humano reservado (30 + 15):** documento público exige envelope `--custodia` e `--custodia-sha256` autenticado.
+  O envelope exige exatamente 45 hashes de ID reservado, 14 de desenvolvimento e lista documental atestada; para se houver coincidência no plano. Custodiante autorizado deve atestar que a relação representa os 30 titulares e 15 reservas, usando os identificadores oficiais canônicos; incluir hashes dos arquivos quando disponíveis. Não é suficiente fornecer resumos arbitrários. O programa nunca vê os nomes nem acessa o conjunto reservado. Parecer grande demais ou instável recebe registro de recusa (sem hash parcial), e não pode ser substituído depois. Manifesto, lista, parecer, recibos e relatório anterior têm leitura limitada e recusam mudança de arquivo durante leitura. Pacote e relatório serializados limitados a 10 MB; parecer, manifesto e recibos a 64 kB; lista a 640 kB.
 
 ## O que os ensaios mostram, e o que não mostram
 
@@ -67,28 +67,46 @@ Decisões que faltam: quais 3 a 5 editais, quem gera a lista de exclusões e que
 lido numa sessão já contratada; chamada por API seria gasto novo e não está autorizada. O teto é de 900 mil caracteres por rodada, na ordem de
 225 a 300 mil tokens de entrada (estimativa de 3 a 4 caracteres por token, não medida).
 
-Quem guarda o conjunto reservado gera uma linha por cada um dos 45 editais, sem mostrar os nomes, usando IDs oficiais canônicos idênticos aos do manifesto; fornece a lista e atesta a totalidade e a versão de origem. Não abrir nem listar o conjunto para obter os hashes em sessões de avaliação. Se a lista não estiver disponível, o piloto público fica bloqueado:
+**Candidata de custódia v3 (V2 da revisão) (proposta, não implantada):** o piloto público fica bloqueado sem envelope JSON hash-only
+e SHA-256 esperado entregue separadamente por canal autenticado pelo custodiante. Um hash calculado pelo próprio operador sobre
+um arquivo recebido não autentica a origem. A pessoa que guarda o conjunto deve atestar origem, cobertura e versão dos 45 registros
+e todos os documentos efetivamente reservados. Sem inventário pré-existente comprovável, não gerar a partir de PDFs sem autorização
+específica; nenhuma lista fictícia permite executar avaliação independente real.
 
-    python3 -c "import sys,hashlib; [print(hashlib.sha256(' '.join(x.split()).casefold().encode()).hexdigest()) for x in sys.stdin if x.strip()]" < ids.txt > exclusoes.txt
+O formato legado de 45 hashes de identificadores é preservado, mas não é prova de cobertura documental. Não sobrescrever.
+O envelope `lupalegal-sombra-custodia/3` tem campos estritos:
+- `origem`: SHA-256 da amostra, da lista de desenvolvimento e dos dois inventários documentais autenticados;
+- `reservados_ids`: exatamente 45 SHA-256 dos controles oficiais canônicos PNCP (30 titulares + 15 reservas);
+- `desenvolvimento_ids`: exatamente 14 SHA-256 dos controles de desenvolvimento excluídos, disjuntos dos 45;
+- `documentos_sha256` e `documentos_desenvolvimento_sha256`: hashes distintos dos bytes nas duas listas, com recusa de conteúdo comum entre elas.
+- `grupos_reservados` (45) e `grupos_desenvolvimento` (14): cada grupo contém `id_sha256` e `documentos_sha256` não vazia; reservados também incluem `papel` titular/reserva. Grupos cobrem exatamente os IDs e as listas de bytes, sem IDs em claro.
+- `cobertura`: 30 titulares, 15 reservas, 45 editais e 14 de desenvolvimento, todos com inventário; por lista, total de vínculos, hashes distintos e repetições (total menos distintos). Deduplicação entre compras só é válida com vínculos completos autenticados; um hash solitário com 45 compras meramente declaradas não passa.
+- `rodadas`: para cada manifesto congelado, seu SHA-256 exato, hashes dos IDs e dos documentos; plano inicial integral de 3 a 5 editais, sem repetição de manifesto, ID ou bytes.
+Este envelope guarda só hashes/contagens, fora do site, repositório e sessão do revisor. Não publicar nem repassar ao modelo.
+A validação automática não comprova a cobertura material declarada, não detecta equivalência semântica com bytes diferentes, nem impede
+um custodiante de reatestar outro plano; preservar um único digest original, verificar antes de cada rodada e não trocar envelope/plano sem autorização documentada. Não há registro durável global de execução ou atestações, logo não bloqueia replay ou mudança de envelope legitimamente reatestado fora do plano congelado. Mesmo envelope preserva idempotência existente.
+O digest de custódia e o código do validador entram na identidade do relatório, preservando idempotência do mesmo plano. Não combinar métricas de envelopes diferentes sem revisão de custódia.
 
-Manifesto (exemplo inventado):
+Controles públicos precisam ser exatamente o `numeroControlePNCP` oficial no formato CNPJ-1-sequencial de seis dígitos/ano.
+Identificador incompleto, espaços ou variante de preenchimento deve ser recusado; nunca inferir ou completar uma chave.
+O modo sintético exige fonte literal `sintetico` em edital e documentos, rejeita identificador PNCP (inclusive alias curto) ou URL e não recebe custódia real. A troca simples de rótulo é recusada; fraude deliberada de todos os campos não é detectável por esse critério. Sem inferência de eficácia.
 
-```json
-{"contrato": "lupalegal-sombra-manifesto/1", "natureza": "publico", "editais": [
-  {"id": "PNCP-EXEMPLO-1", "fonte": "https://exemplo.gov.br/edital/1", "versao": "2026-12-20", "documentos": [
-    {"id": "D1", "nome": "Edital", "arquivo": "edital.pdf", "fonte": "https://exemplo.gov.br/edital/1.pdf", "versao": "2026-12-20", "sha256": "<64 hex>"}]}]}
-```
+Pré-voo separado (módulo puro `sombra/custodia.py`): `ler_custodia(bytes, SHA_esperado)` valida envelope, depois
+`verificar_plano(custodia, lista_de_bytes_dos_manifestos)` confirma todos os manifestos congelados, sem ler documentos.
+O pré-voo integral é etapa separada obrigatória do operador, não chamada automaticamente pela CLI, que valida apenas manifesto corrente + plano completo atestado. O operador autorizado usa `avaliar.ler_bytes_limitados` (640 kB envelope, 64 kB por manifesto) para leituras estáveis, e só imprime contagens.
+Verificar fontes/versionamento e privacidade antes de qualquer entrega a revisor. A execução valida novamente o manifesto corrente
+contra o plano, e o leitor de documentos verifica SHA dos bytes reais antes de leitura; preflight nunca substitui a guarda obrigatória.
 
 **Checklist de pré-voo**
 
 1. CI verde no commit exato, e PR revisado.
 2. `ssh SERVIDOR "RAIZ_APP=<raiz> VENV=<venv> bash -s" < sombra/preflight.sh`: destino livre, zero referência no app e no cron. Guardar a saída.
-3. Lista de exclusões e declaração do custodiante recebidas; 3 editais iniciais fora dela, públicos e baixados à mão da fonte oficial. Verificar chave, versão e bytes; passar manualmente apenas material sem informações pessoais/sensíveis ao revisor já autorizado. Sem novos gastos e sem API.
-4. Só estes dois arquivos vão para o servidor, em `~/lupalegal-sombra/codigo`: `avaliar.py` e `referencia_clausulas.py`. Conferir o SHA-256 dos dois.
+3. Envelope de custódia e digest autenticado recebidos; plano integral de 3 a 5 editais fora das listas, pré-voo separado concluído, públicos e baixados à mão da fonte oficial. Verificar chave, versão e bytes; passar manualmente apenas material sem informações pessoais/sensíveis ao revisor já autorizado. Sem novos gastos e sem API.
+4. Só estes três arquivos vão para o servidor, em `~/lupalegal-sombra/codigo`: `avaliar.py`, `custodia.py` e `referencia_clausulas.py`. Conferir SHA-256 dos três por canal independente; `avaliar.py` fixa SHA do módulo `custodia.py` antes de executar seus bytes, recusando troca.
 
 **Comando**
 
-    cd ~/lupalegal-sombra && LUPALEGAL_SOMBRA=1 <venv>/bin/python -B codigo/avaliar.py --manifesto entrada/manifesto.json --saida ~/lupalegal-sombra/saida --exclusoes exclusoes.txt
+    cd ~/lupalegal-sombra && LUPALEGAL_SOMBRA=1 <venv>/bin/python -B codigo/avaliar.py --manifesto entrada/manifesto.json --saida ~/lupalegal-sombra/saida --custodia custodia.json --custodia-sha256 <SHA_AUTENTICADO>
 
 Depois, repetir o pré-voo: as linhas `retrato` têm de sair iguais. A coleta diária e outras publicações também podem mudá-las; na dúvida, parar.
 

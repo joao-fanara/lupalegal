@@ -7,7 +7,7 @@ de conferência humana, em pasta privada. Não muda alerta, score, banco, cron n
 O programa não chama modelo nenhum: grava o pacote de leitura em pacotes/ e confere a resposta que alguém autorizado
 deixar em pareceres/. Rodar de novo é seguro: mesma entrada, mesmo relatório.
 
-    LUPALEGAL_SOMBRA=1 python3 avaliar.py --manifesto PASTA/manifesto.json --saida PASTA_PRIVADA [--exclusoes ARQ]
+    LUPALEGAL_SOMBRA=1 python3 avaliar.py --manifesto PASTA/manifesto.json --saida PASTA_PRIVADA [--exclusoes ARQ] [--custodia ARQ --custodia-sha256 SHA]
 
 Sem LUPALEGAL_SOMBRA=1, ou com um arquivo PARAR na saída, não faz nada. Códigos: 0 feito, 2 recusado, 3 desligado,
 75 outra execução em andamento. Só biblioteca padrão; PDF usa o PyMuPDF que o servidor já tem.
@@ -33,6 +33,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 AQUI = Path(__file__).resolve().parent
+CUSTODIA_SHA256 = '4a7e3dfd760f09c272530675c649cdae7e67eb65c0c2b7972779e4344c165e1c'  # bytes exatos do módulo hash-only revisado
 REFERENCIA_BLOB = '2e5afa89af1983229f92eb69b8df1f57d31eaf20'        # tools/clausulas.py no commit 0d0d4cc (PR 12)
 MANIFESTO, PACOTE, PARECER, RELATORIO = (f'lupalegal-sombra-{x}/1' for x in ('manifesto', 'pacote', 'parecer', 'relatorio'))
 
@@ -337,7 +338,7 @@ def url_oficial(x) -> str:
     return x
 
 
-def ler_manifesto(b: bytes, raiz: Path, exclusoes: set[str] | None) -> dict:
+def ler_manifesto(b: bytes, raiz: Path, exclusoes: set[str] | None, custodia: dict | None = None) -> dict:
     """Confere tudo antes de abrir qualquer documento. Repetição, caminho fora da pasta ou campo a mais recusam a execução."""
     try:
         m = exato(ler_json(b), 'contrato natureza editais')
@@ -346,13 +347,25 @@ def ler_manifesto(b: bytes, raiz: Path, exclusoes: set[str] | None) -> dict:
         if not 1 <= len(m['editais']) <= MAX_EDITAIS:
             raise ValueError(f'de 1 a {MAX_EDITAIS} editais por execução')
         publico = m['natureza'] == 'publico'
-        if publico and exclusoes is None:
-            raise ValueError('documento público exige --exclusoes, com os resumos do conjunto reservado')
+        if publico:
+            if custodia is None:
+                raise ValueError('documento público exige custódia atestada e plano integral')
+            if exclusoes is not None and exclusoes != custodia['reservados_ids']:
+                raise ValueError('lista legada não corresponde aos IDs reservados atestados')
+        elif custodia is not None:
+            raise ValueError('custódia não pertence ao modo sintético')
         ids, shas = set(), set()
         for e in m['editais']:
             exato(e, 'id fonte versao documentos')
             texto(e['versao'])
             chave = ' '.join(texto(e['id'], 120).split()).casefold()
+            if publico and (e['id'] != chave or not re.fullmatch(r'[0-9]{14}-1-[0-9]{6}/[0-9]{4}', chave)
+                            or int(chave.split('-')[2].split('/')[0]) == 0):
+                raise ValueError('ID público não é numeroControlePNCP canônico; não normalizar aliases')
+            if not publico and (e['fonte'] != 'sintetico'
+                    or re.search(r'[0-9]{14}-1-[0-9]{1,6}/[0-9]{4}', chave)
+                    or '://' in chave):
+                raise ValueError('modo sintético exige fonte sintético e identificador fictício')
             if chave in ids:
                 raise ValueError('edital repetido')
             ids.add(chave)
@@ -363,7 +376,10 @@ def ler_manifesto(b: bytes, raiz: Path, exclusoes: set[str] | None) -> dict:
             for d in e['documentos']:
                 exato(d, 'id nome arquivo fonte versao sha256')
                 texto(d['versao'])
-                url_oficial(d['fonte']) if publico else texto(d['fonte'])
+                if publico:
+                    url_oficial(d['fonte'])
+                elif d['fonte'] != 'sintetico':
+                    raise ValueError('documento sintético exige fonte sintético')
                 if not re.fullmatch(r'D\d{1,2}', texto(d['id'])) or not re.fullmatch(r'[0-9a-f]{64}', texto(d['sha256'])):
                     raise ValueError('id do documento (D1, D2…) ou sha256 inválido')
                 if d['id'] in dids or texto(d['nome']) in nomes or d['sha256'] in shas:
@@ -375,6 +391,10 @@ def ler_manifesto(b: bytes, raiz: Path, exclusoes: set[str] | None) -> dict:
                     raise ValueError('arquivo precisa ser .pdf ou .txt dentro da pasta do manifesto')
             if exclusoes and ({sha256(chave.encode())} | {d['sha256'] for d in e['documentos']}) & exclusoes:
                 raise ValueError('edital do conjunto reservado')
+        if publico:
+            plano = custodia['rodadas'].get(sha256(b))
+            if plano is None or plano != ({sha256(k.encode()) for k in ids}, shas):
+                raise ValueError('manifesto ou seus hashes não estão no plano integral atestado')
         return m
     except (ValueError, TypeError) as x:
         raise Recusa(f'manifesto: {x}') from None
@@ -725,10 +745,13 @@ def contar(editais: list[dict]) -> dict:
     return c
 
 
-def executar(manifesto: bytes, raiz: Path, saida: Path, exclusoes: set[str] | None, prazo_h: float) -> dict:
-    m = ler_manifesto(manifesto, raiz, exclusoes)
+def executar(manifesto: bytes, raiz: Path, saida: Path, exclusoes: set[str] | None, prazo_h: float, custodia: dict | None = None) -> dict:
+    m = ler_manifesto(manifesto, raiz, exclusoes, custodia)
     ref = carregar_referencia()
     versoes = {'referencia_experimental': REFERENCIA_BLOB, 'avaliador': blob_git(Path(__file__).read_bytes().replace(b'\r\n', b'\n')), 'contrato': PARECER}
+    if m['natureza'] == 'publico':
+        versoes['custodia'] = custodia['envelope_sha256']
+        versoes['validador_custodia'] = custodia['validador_sha256']
     rodada = sha256(canonico([sha256(manifesto), versoes]))[:16]
     destino = saida / 'relatorios' / f'{rodada}.json'
     for p in ('pacotes', 'pareceres', 'relatorios', 'recebidos', 'emitidos'):
@@ -786,7 +809,9 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description='Avaliação paralela, em modo sombra, da leitura de cláusulas de habilitação.')
     p.add_argument('--manifesto', required=True, type=Path)
     p.add_argument('--saida', required=True, type=Path, help='pasta privada, fora do site e do repositório')
-    p.add_argument('--exclusoes', type=Path, help='resumos SHA-256 do conjunto reservado; obrigatório com documento público')
+    p.add_argument('--exclusoes', type=Path, help='lista legada opcional; em público deve coincidir com os 45 IDs atestados')
+    p.add_argument('--custodia', type=Path, help='envelope hash-only atestado; obrigatório para público')
+    p.add_argument('--custodia-sha256', help='SHA-256 esperado recebido por canal autenticado independente')
     p.add_argument('--prazo-horas', type=float, default=PRAZO_HORAS)
     a = p.parse_args(argv)
     if os.environ.get('LUPALEGAL_SOMBRA') != '1':
@@ -802,14 +827,26 @@ def main(argv: list[str] | None = None) -> int:
         try:
             exclusoes = ler_exclusoes(ler_bytes_limitados(a.exclusoes, MAX_JSON * 10)) if a.exclusoes else None
             dados = ler_bytes_limitados(manifesto, MAX_JSON)
+            if bool(a.custodia) != bool(a.custodia_sha256):
+                raise Recusa('custódia e resumo esperado são inseparáveis')
+            custodia = None
+            if a.custodia:
+                fonte_custodia = ler_bytes_limitados(AQUI / 'custodia.py', MAX_JSON)
+                if sha256(fonte_custodia) != CUSTODIA_SHA256:
+                    raise Recusa('módulo de custódia diverge do SHA fixado')
+                modulo_custodia = types.ModuleType('custodia')
+                exec(compile(fonte_custodia, 'custodia.py', 'exec'), modulo_custodia.__dict__)
+                custodia = modulo_custodia.ler_custodia(ler_bytes_limitados(a.custodia, MAX_JSON * 10), a.custodia_sha256)
+                custodia['validador_sha256'] = sha256(fonte_custodia)
         except (OSError, ValueError) as x:
             raise Recusa('manifesto ou exclusões ausente, alterado ou acima do limite') from x
+        ler_manifesto(dados, manifesto.parent, exclusoes, custodia)
         if b'.pdf' in dados.lower():
             with contextlib.suppress(ImportError):
                 import fitz  # noqa: F401  (só com PDF, e antes do isolamento)
         isolar(saida, [manifesto.parent])
         with trava(saida):
-            r = executar(dados, manifesto.parent, saida, exclusoes, a.prazo_horas)
+            r = executar(dados, manifesto.parent, saida, exclusoes, a.prazo_horas, custodia)
     except Parada:
         print('Modo sombra parado (arquivo PARAR). Nenhum relatório gravado.')
         return 3
