@@ -834,3 +834,11 @@ A prova no MySQL real cobre repetição, pré-visualização sem escrita, rejei�
 ## Vídeo institucional na home do LupaLegal — 24/12/2026
 
 `app/Views/painel/entrada.php` usa o elemento `<video>` nativo (`controls playsinline preload="none"`), sem JavaScript próprio nem serviço externo. Os quatro arquivos ficam em `public/assets/lupa/video-*`, no mesmo domínio, e cabem na política de segurança de conteúdo que já existia. O nome dos arquivos de mídia leva a data: vídeo novo entra com nome novo.
+
+## Prova independente da primitiva de snapshot SIGA (25/12/2026)
+
+Prova sintética em sete tabelas InnoDB, uma conexão escritora, lock por esquema descartável, CAS de geração, validação final de todas as tabelas e integridade referencial antes do commit; leitores de múltiplas consultas devem fixar snapshot. A prova não constitui implementação do coletor real e não demonstra reversão pós-commit, crash do servidor ou capacidade da hospedagem.
+
+## Prova de consumidor normativo em CI descartável (25/12/2026)
+
+Isolado sob tests/norm_fixture: SQLite de teste e schema MySQL 8.4 exclusivamente sintético. Digest semântico da ficha, pin demonstrativo, high-watermark separado, CAS, leitor pinado, integridade referencial e auditoria pré-commit. Não há autenticação criptográfica real do produtor; o envelope de teste não implementa PKI.
