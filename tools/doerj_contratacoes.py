@@ -8,8 +8,8 @@
     python tools/doerj_contratacoes.py --reprocessar --aplicar   # grava só onde o fim está nulo
 
 Aplicar antes as migrações 024 e 035. Lê todas as pastas do governo (desde 25/11/2026): /contratos e
-/licitacoes filtram a SECTI na consulta; /empresas usa o resto. A atualização por janela é transacional e
-idempotente: texto reimportado também pode remover uma classificação anterior.
+/licitacoes filtram a SECTI na consulta; /empresas usa o resto. CANDIDATA DE REVISÃO: reconciliação conservadora por ato, transacional e sem apagar linhas.
+Conflitos e retificações são retidos para revisão; contagens lidas não são contagens publicadas.
 Não altera ato_prazo nem deduz pagamentos ou valores acumulados de aditivos.
 """
 from __future__ import annotations
@@ -343,17 +343,20 @@ def _prazo_do_instrumento(c, prazo):
         return {**prazo, 'inicio': None, 'fim': None, 'como': 'ordem de serviço sem data informada'}
     return prazo
 
+def _retificacao_instrumento(texto, cabecalho=''):
+    corpo = normalizar(texto).lstrip()
+    rotulo = normalizar((cabecalho or '').strip())
+    return bool((rotulo.startswith('retificacao') or corpo.startswith('retificacao'))
+                and re.search(r'onde\s+se\s+le\s*:', corpo)
+                and re.search(r'leia[- ]se\s*:', corpo)
+                and re.search(r'\binstrumento\s*:', corpo))
+
+
 def instrumentos(texto: str, data_pub: date, cabecalho: str = '',
                  processo: str | None = None, entidade: str | None = None) -> list[dict]:
     saida = []
-    # Retificação é trilha documental, não novo instrumento financeiro.
-    rotulo = normalizar((cabecalho or '').strip())
-    corpo = normalizar(texto).lstrip()
-    if ((rotulo.startswith('retificacao') or corpo.startswith('retificacao'))
-            and re.search(r'onde\s+se\s+le\s*:\s*instrumento\s*:', corpo)
-            and re.search(r'leia[- ]se\s*:\s*instrumento\s*:', corpo)
-            and len(re.findall(r'\binstrumento\s*:', corpo)) == 2
-            and not re.search(r'\b(?:partes|objeto|valor|prazo|vigencia)\s*:', corpo)):
+    # Correção com ou sem valor: abster da nova derivação, preservar trilha.
+    if _retificacao_instrumento(texto, cabecalho):
         return saida
     trechos = blocos(texto)
     # Há extratos que começam diretamente com CONTRATO, sem INSTRUMENTO:.
@@ -512,8 +515,103 @@ def preco_unidade_extrato(objeto: str, valor: str | None) -> tuple[int | None, s
     return preco_unidade(objeto, valor, ('vaga', 'inscricao', 'participante', 'aluno', 'matricula'))
 
 
+_CHAVES_DERIVADAS = {
+    'contratacao_instrumento': ('ordem',),
+    'licitacao_publicacao': (),
+    'contratacao_empresa': ('fonte', 'ordem'),
+}
+
+
+def _chave_derivada(tabela, linha):
+    return tuple(linha[k] for k in _CHAVES_DERIVADAS[tabela])
+
+
+def _ler_derivados(cur, tabela, ato, bloquear):
+    if tabela not in _CHAVES_DERIVADAS:
+        raise ValueError('tabela desconhecida')
+    cur.execute('SELECT * FROM ' + tabela + ' WHERE ato_id=%s' + (' FOR UPDATE' if bloquear else ''), (ato,))
+    colunas = [d[0] for d in cur.description]
+    return [dict(zip(colunas, l)) for l in cur.fetchall()]
+
+
+_COMO_COMPROVADO = {'datas explícitas', 'duração a partir de data citada', 'fim explicitado no extrato'}
+
+
+def _material_equivalente(tabela, campo, velho, novo):
+    # SQLite de prova representa decimais em texto; em MySQL são Decimal.
+    # Comparação numérica exata, sem arredondamento/tolerância.
+    numerico = campo == 'valor_num' or (tabela == 'licitacao_publicacao' and campo == 'valor')
+    if numerico and velho is not None and novo is not None:
+        try:
+            return Decimal(str(velho)) == Decimal(str(novo))
+        except Exception:
+            return False
+    return velho == novo
+
+
+def _planejar_derivados(tabela, antigas, novas, processos_explicitos=None):
+    """Preservar todo campo material conhecido; só preencher lacunas demonstradas.
+    Conflito em qualquer tabela retém o ato inteiro, sem alteração parcial.
+    """
+    anterior = {_chave_derivada(tabela, l): l for l in antigas}
+    futuro = {_chave_derivada(tabela, l): dict(l) for l in novas}
+    if len(anterior) != len(antigas) or len(futuro) != len(novas) or anterior.keys() - futuro.keys():
+        return None
+    passos = []
+    for k, n in futuro.items():
+        velho = anterior.get(k)
+        if velho is None:
+            passos.append(('inserir', n))
+            continue
+        if tabela == 'contratacao_instrumento':
+            if (_titulo_normalizado(velho.get('instrumento')) != _titulo_normalizado(n.get('instrumento'))
+                    or velho.get('tipo') != n.get('tipo')):
+                return None
+            if velho.get('processo') is None and n.get('processo') is not None:
+                if processos_explicitos is None or processos_explicitos.get(k[0]) != n['processo']:
+                    return None
+            # Preservar lacunas quando fonte sem vigência explícita; não preencher por presunção.
+            if n.get('como') not in _COMO_COMPROVADO:
+                for campo in ('inicio','fim'):
+                    if velho.get(campo) is None:
+                        n[campo] = None
+        elif tabela == 'contratacao_empresa':
+            if velho.get('nome_normalizado') != n.get('nome_normalizado') or velho.get('papel') != n.get('papel'):
+                return None
+            if velho.get('cnpj') and n.get('cnpj') and velho['cnpj'] != n['cnpj']:
+                return None
+            if velho.get('origem_cnpj') in ('manual','razao'):
+                n['cnpj'], n['origem_cnpj'] = velho.get('cnpj'), velho.get('origem_cnpj')
+        # Nunca trocar conteúdo material não nulo por outro valor (ou por ausência).
+        # como é metadado de derivação, atualizado apenas ao preencher data explícita.
+        campos_material = [c for c in n if c not in _CHAVES_DERIVADAS[tabela] and c != 'como']
+        for c in campos_material:
+            if velho.get(c) is not None and not _material_equivalente(tabela,c,velho[c],n.get(c)):
+                return None
+        alterados = {c:n[c] for c in campos_material if velho.get(c) is None and n.get(c) is not None}
+        if tabela == 'contratacao_instrumento' and ({'inicio','fim'} & alterados.keys()) and n.get('como') in _COMO_COMPROVADO:
+            alterados['como'] = n['como']
+        if alterados:
+            passos.append(('atualizar', alterados, k))
+    return passos
+
+def _aplicar_derivados(cur, tabela, ato, passos):
+    for passo in passos:
+        if passo[0] == 'inserir':
+            linha = passo[1]
+            colunas = ['ato_id'] + list(linha)
+            cur.execute('INSERT INTO ' + tabela + ' (' + ','.join(colunas) + ') VALUES ('
+                        + ','.join(['%s'] * len(colunas)) + ')', [ato] + list(linha.values()))
+        else:
+            _, alterados, chave = passo
+            campos = list(alterados)
+            where = 'ato_id=%s' + ''.join(' AND ' + k + '=%s' for k in _CHAVES_DERIVADAS[tabela])
+            cur.execute('UPDATE ' + tabela + ' SET ' + ','.join(c + '=%s' for c in campos) + ' WHERE ' + where,
+                        list(alterados.values()) + [ato] + list(chave))
+
+
 def processar(conexao, desde: date, escrever: bool = False, ate: date = date.max, so_empresas: bool = False) -> dict:
-    totais = {'instrumentos': 0, 'licitacoes': 0, 'materias': 0, 'empresas': 0, 'empresas_cnpj': 0}
+    totais = {'instrumentos': 0, 'licitacoes': 0, 'materias': 0, 'empresas': 0, 'empresas_cnpj': 0, 'atos_retidos': 0, 'retificacoes_retidas': 0, 'atos_sem_corpo_retidos': 0, 'atos_fora_selecao_retidos': 0, 'insercoes_previstas': 0, 'atualizacoes_previstas': 0, 'linhas_gravadas': 0}
     try:
         with conexao.cursor() as cur:
             cur.execute(
@@ -523,9 +621,22 @@ def processar(conexao, desde: date, escrever: bool = False, ate: date = date.max
                 "AND (EXISTS (SELECT 1 FROM ato_natureza n WHERE n.ato_id=a.id AND n.natureza IN ('compras','contratos')) "
                 "OR c.texto LIKE '%%INSTRUMENTO:%%')", (desde, ate))
             materias = cur.fetchall()
-            if escrever:
-                for tabela in (('contratacao_empresa',) if so_empresas else ('contratacao_empresa', 'contratacao_instrumento', 'licitacao_publicacao')):
-                    cur.execute('DELETE d FROM ' + tabela + ' d JOIN atos a ON a.id=d.ato_id WHERE a.data_pub BETWEEN %s AND %s', (desde, ate))
+            tabelas = ('contratacao_empresa',) if so_empresas else tuple(_CHAVES_DERIVADAS)
+            # Inventário das derivações preexistentes da janela que não serão selecionadas.
+            # Não retira nada. O relatório quantifica a discrepância sem expor atos.
+            selecionados = {l[0] for l in materias}
+            derivados = set()
+            for tabela in tabelas:
+                cur.execute('SELECT DISTINCT d.ato_id FROM ' + tabela + ' d JOIN atos a ON a.id=d.ato_id WHERE a.data_pub BETWEEN %s AND %s',
+                            (desde, ate))
+                derivados.update(l[0] for l in cur.fetchall())
+            fora = derivados - selecionados
+            totais['atos_fora_selecao_retidos'] = len(fora)
+            if fora:
+                # Contagem por JOIN, sem carregar corpo nem apagar a linha.
+                cur.execute('SELECT a.id FROM atos a LEFT JOIN ato_corpo c ON c.ato_id=a.id WHERE a.data_pub BETWEEN %s AND %s AND c.ato_id IS NULL',
+                            (desde, ate))
+                totais['atos_sem_corpo_retidos'] = len(fora & {l[0] for l in cur.fetchall()})
             for ato, pub, cab, rotulo, processo, texto, entidade in materias:
                 totais['materias'] += 1
                 instrumentos_lidos = instrumentos(texto, pub, cab or rotulo or '', processo, entidade)
@@ -542,20 +653,30 @@ def processar(conexao, desde: date, escrever: bool = False, ate: date = date.max
                                              e['nome'], e['cnpj']) for i, e in enumerate(empresas_licitacao(janela))]
                 totais['empresas'] += len(linhas)
                 totais['empresas_cnpj'] += sum(1 for e in linhas if e['cnpj'])
-                if not escrever:
+                if _retificacao_instrumento(texto, cab or rotulo or ''):
+                    totais['retificacoes_retidas'] += 1
                     continue
-                for registro in ([] if so_empresas else instrumentos_lidos):
-                    colunas = ['ato_id'] + list(registro)
-                    cur.execute('INSERT INTO contratacao_instrumento (' + ','.join(colunas) + ') VALUES ('
-                                + ','.join(['%s'] * len(colunas)) + ')', [ato] + list(registro.values()))
-                if evento and not so_empresas:
-                    colunas = ['ato_id'] + list(evento)
-                    cur.execute('INSERT INTO licitacao_publicacao (' + ','.join(colunas) + ') VALUES ('
-                                + ','.join(['%s'] * len(colunas)) + ')', [ato] + list(evento.values()))
-                for linha in linhas:
-                    colunas = ['ato_id'] + list(linha)
-                    cur.execute('INSERT INTO contratacao_empresa (' + ','.join(colunas) + ') VALUES ('
-                                + ','.join(['%s'] * len(colunas)) + ')', [ato] + list(linha.values()))
+                novidades = {'contratacao_instrumento': instrumentos_lidos,
+                             'licitacao_publicacao': [evento] if evento else [],
+                             'contratacao_empresa': linhas}
+                processos_explicitos = {r['ordem']: r.get('processo') for r in
+                                       instrumentos(texto, pub, cab or rotulo or '', None, entidade)}
+                planos = {}
+                for tabela in tabelas:
+                    anteriores = _ler_derivados(cur, tabela, ato, escrever)
+                    plano = _planejar_derivados(tabela, anteriores, novidades[tabela], processos_explicitos)
+                    if plano is None:
+                        break
+                    planos[tabela] = plano
+                if len(planos) != len(tabelas):
+                    totais['atos_retidos'] += 1
+                    continue
+                totais['insercoes_previstas'] += sum(p[0] == 'inserir' for plano in planos.values() for p in plano)
+                totais['atualizacoes_previstas'] += sum(p[0] == 'atualizar' for plano in planos.values() for p in plano)
+                if escrever:
+                    for tabela in tabelas:
+                        _aplicar_derivados(cur, tabela, ato, planos[tabela])
+                    totais['linhas_gravadas'] += sum(map(len, planos.values()))
         if escrever:
             conexao.commit()
     except Exception:
@@ -573,13 +694,7 @@ def _casar_instrumento(linha: dict, achados: list[dict]) -> dict | None:
     alvo = _titulo_normalizado(linha.get('instrumento') or '')
     ordem = int(linha.get('ordem') or 0)
     exato = [x for x in achados if int(x.get('ordem', -1)) == ordem and alvo and _titulo_normalizado(x.get('instrumento') or '') == alvo]
-    if len(exato) == 1:
-        return exato[0]
-    por_titulo = [x for x in achados if alvo and _titulo_normalizado(x.get('instrumento') or '') == alvo]
-    if len(por_titulo) == 1:
-        return por_titulo[0]
-    por_ordem = [x for x in achados if int(x.get('ordem', -1)) == ordem]
-    return por_ordem[0] if len(por_ordem) == 1 else None
+    return exato[0] if len(exato) == 1 else None
 
 
 def reprocessar(conexao, aplicar: bool = False, limite: int | None = None) -> dict:
@@ -589,9 +704,9 @@ def reprocessar(conexao, aplicar: bool = False, limite: int | None = None) -> di
     `numero`, `processo`, `tipo` ou o agrupamento. Devolve as contagens do relatório.
     """
     totais = {'linhas': 0, 'casadas': 0, 'com_data': 0, 'atualizadas': 0,
-              'sem_casamento': 0, 'sem_data': 0, 'erros': 0}
+              'sem_casamento': 0, 'sem_data': 0, 'erros': 0, 'inicio_conflitante': 0, 'processo_conflitante_ou_ausente': 0, 'vinculo_conflitante': 0, 'vigencia_nao_explicita': 0, 'cas_divergente': 0}
     sql = (
-        'SELECT i.id, i.ato_id, i.ordem, i.instrumento, i.inicio, i.fim, i.como,'
+        'SELECT i.id, i.ato_id, i.ordem, i.instrumento, i.inicio, i.fim, i.como, i.numero, i.tipo,'
         ' a.data_pub, a.cabecalho, a.rotulo, i.processo, c.texto, a.entidade_sistema, a.processo'
         ' FROM contratacao_instrumento i JOIN atos a ON a.id = i.ato_id'
         ' JOIN ato_corpo c ON c.ato_id = a.id WHERE i.fim IS NULL ORDER BY i.id'
@@ -604,12 +719,12 @@ def reprocessar(conexao, aplicar: bool = False, limite: int | None = None) -> di
         with conexao.cursor() as cur:
             cur.execute(sql, parametros)
             for linha in cur.fetchall():
-                (id_, ato_id, ordem, instrumento, inicio, fim, como, pub, cab, rotulo,
+                (id_, ato_id, ordem, instrumento, inicio, fim, como, numero, tipo, pub, cab, rotulo,
                  processo, texto, entidade, processo_ato) = linha
                 totais['linhas'] += 1
                 try:
                     achados = instrumentos(texto or '', pub, cab or rotulo or '',
-                                           processo or processo_ato, entidade)
+                                           None, entidade)
                 except Exception:
                     totais['erros'] += 1
                     continue
@@ -617,18 +732,47 @@ def reprocessar(conexao, aplicar: bool = False, limite: int | None = None) -> di
                 if alvo is None:
                     totais['sem_casamento'] += 1
                     continue
+                if (not processo or not alvo.get('processo') or alvo['processo'] != processo
+                        or (processo_ato is not None and processo_ato != processo)):
+                    totais['processo_conflitante_ou_ausente'] += 1
+                    continue
+                # Número ausente preexistente não é preenchido pelo backfill;
+                # se já existe, não aceitar relink implícito por título/ordem.
+                if (numero is not None and alvo.get('numero') != numero) or alvo.get('tipo') != tipo:
+                    totais['vinculo_conflitante'] += 1
+                    continue
                 totais['casadas'] += 1
                 if not alvo.get('fim'):
                     totais['sem_data'] += 1
                     continue
+                if alvo.get('como') not in _COMO_COMPROVADO:
+                    totais['vigencia_nao_explicita'] += 1
+                    continue
+                novo_inicio = alvo.get('inicio')
+                if inicio is not None:
+                    if (novo_inicio is not None and novo_inicio != inicio) or inicio > alvo['fim']:
+                        totais['inicio_conflitante'] += 1
+                        continue
+                    novo_inicio = inicio
                 totais['com_data'] += 1
                 if aplicar:
                     cur.execute(
                         'UPDATE contratacao_instrumento SET inicio=%s, fim=%s, como=%s'
-                        ' WHERE id=%s AND fim IS NULL',
-                        (alvo.get('inicio'), alvo['fim'], alvo.get('como') or 'vigência lida', id_),
+                        ' WHERE id=%s AND fim IS NULL AND (inicio=%s OR (inicio IS NULL AND %s IS NULL))'
+                        ' AND BINARY ato_id=BINARY %s AND ordem=%s AND BINARY instrumento=BINARY %s'
+                        ' AND BINARY processo=BINARY %s AND BINARY como=BINARY %s'
+                        ' AND (BINARY numero <=> BINARY %s) AND BINARY tipo=BINARY %s'
+                        ' AND EXISTS (SELECT 1 FROM ato_corpo c WHERE BINARY c.ato_id=BINARY %s AND BINARY c.texto=BINARY %s)'
+                        ' AND EXISTS (SELECT 1 FROM atos a WHERE BINARY a.id=BINARY %s AND a.data_pub=%s'
+                        ' AND (BINARY a.processo <=> BINARY %s) AND (BINARY a.entidade_sistema <=> BINARY %s)'
+                        ' AND (BINARY a.cabecalho <=> BINARY %s) AND (BINARY a.rotulo <=> BINARY %s))',
+                        (novo_inicio, alvo['fim'], alvo.get('como') or 'vigência lida', id_, inicio, inicio,
+                         ato_id, ordem, instrumento, processo, como, numero, tipo, ato_id, texto,
+                         ato_id, pub, processo_ato, entidade, cab, rotulo),
                     )
                     totais['atualizadas'] += cur.rowcount
+                    if cur.rowcount != 1:
+                        totais['cas_divergente'] += 1
         if aplicar:
             conexao.commit()
     except Exception:
