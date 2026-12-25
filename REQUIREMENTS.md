@@ -1080,3 +1080,7 @@ A rotina semanal da linha do tempo só substitui o histórico após baixar todos
 A atualização semanal deve iniciar com PHP de linha de comando mesmo em ambiente com PATH reduzido. A conferência da linha do tempo compara contagens e competência sem refazer a carga. Estado em 22/12/2026: dezembro em produção, correção semanal em validação.
 
 Aceite em 22/12/2026: o ponto de entrada passou em MySQL descartável. A publicação da correção semanal depende de aprovação separada.
+
+## Vídeo institucional na home do LupaLegal — 24/12/2026
+
+A home pública de lupalegal.rio apresenta o vídeo aprovado (1 min 22 s, dados fictícios) com controles nativos, legendas em português, imagem de capa e link direto para o arquivo. Nada toca sozinho e o MP4 só é baixado quando a pessoa pede. O acesso ao painel continua restrito.
