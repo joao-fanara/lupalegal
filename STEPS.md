@@ -1,5 +1,14 @@
 # Registro de mudanças
 
+## Modo sombra das cláusulas de habilitação — 24/12/2026
+
+**Programa pronto e testado com casos inventados; não implantado e sem edital real lido.** Avaliação paralela em `sombra/`, desligada por padrão e
+fora do aplicativo. Ver [docs/indicios/sombra-clausulas.md](docs/indicios/sombra-clausulas.md).
+
+- **Feito:** programa, referência experimental congelada, testes pela linha de comando, prova de banco intacto no CI e pré-voo só leitura.
+- **Pré-voo de 24/12/2026:** servidor com Python 3.9.25 e PyMuPDF 1.26.5; destino livre; nenhum leitor de cláusulas instalado.
+- **Pendente, com João:** validar o isolamento, escolher de 3 a 5 editais, receber a lista de exclusões e definir quem opera o revisor.
+
 ## PLOA 2027: proposta e total aprovado pela Alerj — 22/12/2026
 
 `/ploa` ganhou o comparativo dos totais do Estado; `/transparencia/secti/ploa`, o aviso de situação com link para ele. A

@@ -1,5 +1,12 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Modo sombra das cláusulas de habilitação — 24/12/2026 (não implantado)
+
+`sombra/avaliar.py` é um programa avulso: nada em `app/`, `public/`, `tools/` ou no cron o importa, e um teste garante isso. Lê um manifesto e arquivos
+locais, troca pacotes e pareceres por pasta e grava só na saída privada. Depois de carregar, o processo recusa rede, banco, outros programas e arquivos
+de fora (`sys.addaudithook`). `sombra/referencia_clausulas.py` é o blob `2e5afa8`, conferido a cada uso; não é código de produção. Detalhes em
+[docs/indicios/sombra-clausulas.md](docs/indicios/sombra-clausulas.md).
+
 ## Transição editorial e arquitetura de módulos — 18/12/2026
 
 Guia em [Transição do LupaLegal](docs/transicao-lupalegal.md).

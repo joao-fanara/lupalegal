@@ -5,3 +5,6 @@
 
 # O .sql também é lido pelo mysql do servidor.
 *.sql text eol=lf
+
+# Referência experimental congelada: o SHA do blob é conferido antes de cada uso, então nada de trocar fim de linha.
+sombra/referencia_clausulas.py -text
