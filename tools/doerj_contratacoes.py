@@ -34,7 +34,7 @@ def normalizar(texto: str) -> str:
 
 
 NUMERO = r'(?:n[º°o.]*\s*)?(\d+[a-z]?\s*/\s*\d{4})'
-INSTRUMENTO = re.compile(r'\b(contrato|ata(?: de registro de precos)?)\s*' + NUMERO)
+INSTRUMENTO = re.compile(r'\b(contrato|ata(?: de registro de precos)?)\s*(?:[a-z]{2,15}(?:/[a-z]{2,15}){1,3}\s+)?' + NUMERO)
 MODALIDADES = {
     'pregao': r'pregao(?: eletronico| presencial)?',
     'concorrencia': r'concorrencia(?: publica| eletronica)?',
@@ -314,9 +314,47 @@ def empresa_instrumento(instrumento: dict) -> dict | None:
     return linha_empresa('instrumento', instrumento['ordem'], 'contratada', limpo or nome, achados[0] if achados else None)
 
 
+# Sem expandir os dois dígitos do ano, preservar a grafia do legado.
+_PROCESSO_LEGADO_ABREV = re.compile(r'\b((?:SEI[- ]+)?E[- ]\d{2}\s*/\s*\d{3}[./]\d{3,7}\s*/\s*(?:\d{4}|\d{2}))(?![\d/])', re.I)
+_FIM_PUBLICADO = re.compile(r'\bt[eé]rmino\s+previsto\s+para\s+(\d{1,2}[/.-]\d{1,2}[/.-]\d{4}\b|\d{1,2}\s+de\s+[a-zà-ÿ]+\s+de\s+\d{4}\b)', re.I)
+_ORDEM_SERVICO = re.compile(r'\b(?:da|de)\s+ordem\s+de\s+servi[çc]o\b', re.I)
+
+def _processo_do_instrumento(bloco, padrao):
+    legado = _PROCESSO_LEGADO_ABREV.search(bloco)
+    conhecido = PROCESSO.search(bloco)
+    if legado and not conhecido:
+        return legado.group(1)
+    return processo_lido(bloco, padrao)
+
+def _prazo_do_instrumento(c, prazo):
+    campos_prazo = ' '.join(v for k, v in c.items() if k.startswith(('PRAZO', 'VIGÊNCIA', 'VIGENCIA')))
+    # Priorizar fim expresso. A data de assinatura não é uma data de início demonstrada.
+    m = _FIM_PUBLICADO.search(campos_prazo)
+    if m:
+        fim = primeira_data(m.group(1))
+        if fim:
+            explicito = prazo.get('como') in ('datas explícitas', 'duração a partir de data citada')
+            ini = prazo.get('inicio') if explicito else None
+            if ini and ini > fim:
+                ini = None
+            return {**prazo, 'inicio': ini, 'fim': fim, 'como': 'fim explicitado no extrato'}
+        return {**prazo, 'inicio': None, 'fim': None, 'como': 'fim explícito inválido'}
+    if _ORDEM_SERVICO.search(campos_prazo) and prazo.get('como') not in ('datas explícitas', 'duração a partir de data citada'):
+        return {**prazo, 'inicio': None, 'fim': None, 'como': 'ordem de serviço sem data informada'}
+    return prazo
+
 def instrumentos(texto: str, data_pub: date, cabecalho: str = '',
                  processo: str | None = None, entidade: str | None = None) -> list[dict]:
     saida = []
+    # Retificação é trilha documental, não novo instrumento financeiro.
+    rotulo = normalizar((cabecalho or '').strip())
+    corpo = normalizar(texto).lstrip()
+    if ((rotulo.startswith('retificacao') or corpo.startswith('retificacao'))
+            and re.search(r'onde\s+se\s+le\s*:\s*instrumento\s*:', corpo)
+            and re.search(r'leia[- ]se\s*:\s*instrumento\s*:', corpo)
+            and len(re.findall(r'\binstrumento\s*:', corpo)) == 2
+            and not re.search(r'\b(?:partes|objeto|valor|prazo|vigencia)\s*:', corpo)):
+        return saida
     trechos = blocos(texto)
     # Há extratos que começam diretamente com CONTRATO, sem INSTRUMENTO:.
     if not trechos and re.search(r'extrato.*(?:contrato|ata|aditivo|rescis)', normalizar(cabecalho)):
@@ -339,7 +377,7 @@ def instrumentos(texto: str, data_pub: date, cabecalho: str = '',
         c_prazo = dict(c)
         if not re.search(r'prorrog|vigencia|prazo de execucao', normalizar(c.get('OBJETO', ''))):
             c_prazo.pop('OBJETO', None)
-        prazo = ler('. '.join(k + ': ' + v for k, v in c_prazo.items()), data_pub) or {}
+        prazo = _prazo_do_instrumento(c_prazo, ler('. '.join(k + ': ' + v for k, v in c_prazo.items()), data_pub) or {})
         pega = lambda *chaves: next((c[k] for k in chaves if c.get(k)), None)
         quantidade, unidade, valor_num = preco_unidade_extrato(c.get('OBJETO', ''), pega('VALOR', 'VALOR TOTAL', 'VALOR GLOBAL'))
         saida.append({
@@ -348,7 +386,7 @@ def instrumentos(texto: str, data_pub: date, cabecalho: str = '',
             'partes': (pega('PARTES') or '')[:500] or None,
             'objeto': (pega('OBJETO') or '')[:700] or None,
             'valor': (pega('VALOR', 'VALOR TOTAL', 'VALOR GLOBAL') or '')[:160] or None,
-            'processo': processo_lido(bloco, processo),
+            'processo': _processo_do_instrumento(bloco, processo),
             'assinatura': primeira_data(pega('DATA DA ASSINATURA', 'DATA DE ASSINATURA', 'ASSINATURA') or ''),
             'inicio': prazo.get('inicio'), 'fim': prazo.get('fim'),
             'como': prazo.get('como', 'vigência não lida'),

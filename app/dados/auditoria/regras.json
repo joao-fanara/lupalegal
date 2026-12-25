@@ -2175,7 +2175,7 @@
   "ancora": "if not tipo_lido or re.search(r'estagio|convenio', normalizar(nome)):",
   "regra": "Só contrato e ata de registro de preços; estágio e convênio ficam fora. Matéria da SECTI ou vinculada: descarta o extrato cujas PARTES citam explicitamente outro órgão.",
   "efeito": "",
-  "linha": 332
+  "linha": 370
  },
  {
   "id": "COL-05",
@@ -2186,7 +2186,7 @@
   "ancora": "'rescisao': bool(re.search(r'rescis|resilicao'",
   "regra": "Título ou objeto com 'rescisão' ou 'resilição'.",
   "efeito": "Base da situação rescindido [CON-04].",
-  "linha": 355
+  "linha": 393
  },
  {
   "id": "COL-06",
@@ -2197,7 +2197,7 @@
   "ancora": "if not re.search(r'prorrog|vigencia|prazo de execucao', normalizar(c.get('OBJETO', ''))):",
   "regra": "O texto do objeto só entra na leitura do prazo se falar de prorrogação, vigência ou prazo de execução.",
   "efeito": "Reajuste e medição no objeto não viram vigência.",
-  "linha": 340
+  "linha": 378
  },
  {
   "id": "COL-07",
