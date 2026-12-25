@@ -36,9 +36,20 @@ jobs:
         with:
           python-version: '3.9'
       - name: Regressao SQLite e guardas offline
-        run: python -B -m unittest -v test_phase2_fixture test_mysql_guards
+        run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE
+          python -B -c 'import sys; sys.exit(sys.flags.optimize != 0)'
+          log="$(mktemp)"
+          trap 'rm -f "$log"' EXIT
+          python -B -m unittest -v test_phase2_fixture test_mysql_guards 2>&1 | tee "$log"
+          grep -qxE 'Ran 31 tests in [0-9.]+s' "$log"
+          grep -qx 'OK' "$log"
+          if grep -Eq 'skipped=|[.][.][.] skipped' "$log"; then exit 1; fi
       - name: Guarda negativa sem opt-in
         run: |
+          unset PYTHONOPTIMIZE
+          python -B -c 'import sys; sys.exit(sys.flags.optimize != 0)'
           set +e
           python -B provar_phase2_mysql.py
           rc=$?
@@ -51,6 +62,9 @@ jobs:
           LUPA_PHASE2_MYSQL_CI: '1'
           FIXTURE_SERVICE_ID: ${{ job.services.mysql.id }}
         run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE
+          python -B -c 'import sys; sys.exit(sys.flags.optimize != 0)'
           [[ "$FIXTURE_SERVICE_ID" =~ ^[0-9a-f]{64}$ ]]
           [[ "$(docker inspect --type container --format '{{.Config.Image}}' "$FIXTURE_SERVICE_ID")" == mysql:8.4 ]]
           networking="$(docker inspect --type container --format '{{json .NetworkSettings.Networks}}' "$FIXTURE_SERVICE_ID")"
