@@ -29,6 +29,10 @@ PUBLICO = RAIZ / "public" / "dados"
 FORMATO = "doerj-leis/1"
 
 
+class SaidaPublicaInvalida(ValueError):
+    """Destino incompatível com o modo de exportação privada."""
+
+
 def _textos(ano: int) -> dict:
     arquivo = CATALOGO / "texto" / f"{ano}.json"
     if not arquivo.is_file():
@@ -81,16 +85,47 @@ def _linha(lei: dict, texto: str | None, observado: str, dispositivos: list[dict
     return linha
 
 
-def exportar(saida: Path | None = None, publico: Path | None = None) -> dict:
+def exportar(saida: Path | None = None, publico: Path | None = None, *, copiar_publico: bool = True) -> dict:
     saida = saida or (RAIZ / "outputs" / "leis")
-    publico = publico or PUBLICO
-    saida.mkdir(parents=True, exist_ok=True)
+    if not copiar_publico:
+        # Verifica primeiro o nome lexical: public/alias pode resolver fora de
+        # public e ainda ser servido por esse alias. Não aceitar ".." nem
+        # componentes symlink no modo privado. Ambiente deve ser confiável
+        # (não protege troca hostil de diretórios depois destas verificações).
+        lexical = saida.absolute()
+        proibidos = [RAIZ / "public", PUBLICO]
+        if publico is not None:
+            proibidos.append(publico)
+        if (".." in lexical.parts
+                or any(lexical.is_relative_to(p.absolute()) for p in proibidos)):
+            raise SaidaPublicaInvalida("--sem-publico exige uma saída fora da área pública")
+        if any(p.is_symlink() for p in (lexical, *lexical.parents)):
+            raise SaidaPublicaInvalida("--sem-publico não aceita componentes symlink no destino")
+        destino = lexical.resolve()
+        if any(destino.is_relative_to(p.resolve()) for p in proibidos):
+            raise SaidaPublicaInvalida("--sem-publico exige uma saída fora da área pública")
+        # Exige diretório genuinamente novo: nenhum arquivo prévio, inclusive
+        # symlink/hardlink de folhas. Aberturas exclusivas reforçam a garantia.
+        try:
+            saida.mkdir(parents=True, exist_ok=False)
+        except FileExistsError as erro:
+            raise SaidaPublicaInvalida("--sem-publico exige diretório de saída novo") from erro
+        publico = None
+    else:
+        publico = publico or PUBLICO
+        saida.mkdir(parents=True, exist_ok=True)
     dados = json.loads((CATALOGO / "indice.json").read_text(encoding="utf-8"))
     observado = dados["meta"]["gerado_em"]
     destino = saida / "leis.jsonl.gz"
     total = com_texto = com_relacoes = 0
     cache: dict[int, dict] = {}
-    with gzip.open(destino, "wt", encoding="utf-8", newline="\n") as arquivo:
+    try:
+        fluxo = gzip.open(destino, "wt" if copiar_publico else "xt", encoding="utf-8", newline="\n")
+    except FileExistsError as erro:
+        if copiar_publico:
+            raise
+        raise SaidaPublicaInvalida("arquivo de saída já existe; use novo diretório privado") from erro
+    with fluxo as arquivo:
         for lei in dados["leis"]:
             texto = None
             dispositivos = []
@@ -117,8 +152,15 @@ def exportar(saida: Path | None = None, publico: Path | None = None) -> dict:
         "com_texto": com_texto,
         "com_relacoes": com_relacoes,
     }
-    (saida / "manifesto.json").write_text(
-        json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    manifesto_texto = json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n"
+    if copiar_publico:
+        (saida / "manifesto.json").write_text(manifesto_texto, encoding="utf-8")
+    else:
+        try:
+            with (saida / "manifesto.json").open("x", encoding="utf-8") as arquivo:
+                arquivo.write(manifesto_texto)
+        except FileExistsError as erro:
+            raise SaidaPublicaInvalida("arquivo de saída já existe; use novo diretório privado") from erro
     if publico is not None:
         publico.mkdir(parents=True, exist_ok=True)
         (publico / "leis.jsonl.gz").write_bytes(bruto)
@@ -131,10 +173,13 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--saida", type=Path)
-    p.add_argument("--sem-publico", action="store_true", help="não copia para public/dados")
+    p.add_argument("--sem-publico", action="store_true", help="exporta exclusivamente para diretório de saída novo e privado")
     o = p.parse_args()
-    print(json.dumps(exportar(o.saida, None if o.sem_publico else PUBLICO),
-                     ensure_ascii=False, indent=2))
+    try:
+        resultado = exportar(o.saida, PUBLICO, copiar_publico=not o.sem_publico)
+    except SaidaPublicaInvalida as erro:
+        p.error(str(erro))
+    print(json.dumps(resultado, ensure_ascii=False, indent=2))
     return 0
 
 
