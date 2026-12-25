@@ -1,8 +1,8 @@
 """Prova futura exclusivamente GitHub-hosted CI MySQL8.4; nunca produção."""
-import sys,secrets,time
+import sys,secrets,time,os
 from datetime import date,datetime
 from preview import congelar_fixture,_preview_fixture,sha,hash_obj,Recusa,FIXTURE_DATA,FIXTURE_TEXTO,DERIVADAS,MAX_BODY
-from mysql_fixture_adapter import permitido,esquema_seguro,usuario_seguro,MySQLFixtureReadOnly
+from mysql_fixture_adapter import permitido,esquema_seguro,usuario_seguro,gateway_seguro,host_seguro,peer_admin,MySQLFixtureReadOnly
 from schema_migracoes import ddl_selecionado
 CONTRATO='pr29-preview-mysql-fixture/1'
 def exec_(c,q,p=()):
@@ -75,15 +75,20 @@ def alias_derivado(admin,adapter,raw,t):
 def main():
     if not permitido():
         print('RECUSADO: somente GitHub-hosted Linux, repo/evento permitido, opt-in e sem DOERJ_*');return 2
+    gateway=gateway_seguro(os.environ.get('LUPA_MYSQL_FIXTURE_GATEWAY'))
+    print('ETAPA: gateway fixture validado',flush=True)
     import pymysql
     from pymysql.cursors import DictCursor,SSDictCursor
     schema=esquema_seguro('lupaprev'+secrets.token_hex(12));user=usuario_seguro('lpv_'+secrets.token_hex(12))
     senha=secrets.token_hex(24)
     args=dict(host='127.0.0.1',port=3306,charset='utf8mb4',autocommit=False,connect_timeout=3,read_timeout=15,write_timeout=5)
+    print('ETAPA: autenticar admin loopback',flush=True)
     admin=pymysql.connect(**args,user='root',password='',cursorclass=DictCursor)
-    root=None;role=None;created_db=False;hosts=[]
+    root=None;role=None;created_db=False;host_criado=None
     try:
         if not exec_(admin,'SELECT VERSION() versao')[0]['versao'].startswith('8.4.'): raise Recusa('MySQL 8.4 exigido')
+        peer=peer_admin(exec_(admin,'SELECT USER() identidade')[0]['identidade'],gateway)
+        print('ETAPA: admin autenticado; peer validado',flush=True)
         exec_(admin,'CREATE DATABASE '+esquema_seguro(schema)+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci')
         created_db=True
         root=pymysql.connect(**args,user='root',password='',database=esquema_seguro(schema),cursorclass=DictCursor)
@@ -93,12 +98,15 @@ def main():
         root.commit()
         assert not exec_(root,'SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=%s',(schema,))
         print('DDL selecionado',len(ddls),'comandos de migrations, não schema integral')
-        for host in ('127.0.0.1','localhost'):
-            ident="'"+usuario_seguro(user)+"'@'"+host+"'"
-            exec_(admin,'CREATE USER '+ident+' IDENTIFIED BY %s',(senha,));hosts.append(host)
-            exec_(admin,'GRANT SELECT ON `'+esquema_seguro(schema)+'`.* TO '+ident)
+        if peer_admin(exec_(root,'SELECT USER() identidade')[0]['identidade'],gateway)!=peer: raise Recusa('peer root fixture divergente')
+        ident="'"+usuario_seguro(user)+"'@'"+host_seguro(peer,gateway)+"'"
+        print('ETAPA: criar role SELECT para peer exato',flush=True)
+        exec_(admin,'CREATE USER '+ident+' IDENTIFIED BY %s',(senha,));host_criado=peer
+        exec_(admin,'GRANT SELECT ON `'+esquema_seguro(schema)+'`.* TO '+ident)
+        print('ETAPA: autenticar role fixture',flush=True)
         role=pymysql.connect(**args,user=usuario_seguro(user),password=senha,database=esquema_seguro(schema),cursorclass=SSDictCursor)
-        adapter=MySQLFixtureReadOnly(role,schema,user)
+        print('ETAPA: role autenticado; verificar grants e sessão',flush=True)
+        adapter=MySQLFixtureReadOnly(role,schema,user,peer,gateway)
         verificar_role_dml(role)
         ids=seed(root,64)
         before=hash_fixture(root);root.commit()
@@ -125,8 +133,8 @@ def main():
         if role: role.close()
         if root: root.close()
         try:
-            for host in hosts:
-                exec_(admin,"DROP USER IF EXISTS '"+usuario_seguro(user)+"'@'"+host+"'")
+            if host_criado is not None:
+                exec_(admin,"DROP USER IF EXISTS '"+usuario_seguro(user)+"'@'"+host_seguro(host_criado,gateway)+"'")
         finally:
             try:
                 if created_db:exec_(admin,'DROP DATABASE '+esquema_seguro(schema))

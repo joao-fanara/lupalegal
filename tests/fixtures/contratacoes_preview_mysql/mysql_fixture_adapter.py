@@ -1,6 +1,6 @@
 """CI-only MySQL 8.4 fixture adapter. No DSN/env credentials/production entry point."""
 from contextlib import contextmanager
-import os,re
+import os,re,ipaddress
 from preview import (Recusa,lista,canonical,TABELAS,DERIVADAS,MAX_BODY,MAX_TOTAL_BODY,MAX_LIST,MAX_DERIVED)
 
 def permitido():
@@ -20,6 +20,24 @@ def usuario_seguro(x):
     if not isinstance(x,str) or not re.fullmatch(r'lpv_[0-9a-f]{24}',x): raise Recusa('usuário não descartável')
     return x
 
+def gateway_seguro(x):
+    # Somente IPv4 RFC1918 literal e canônico, sem wildcard, CIDR ou DNS.
+    try: ip=ipaddress.IPv4Address(x)
+    except (ValueError,TypeError): raise Recusa('gateway Docker fixture inválido') from None
+    if not isinstance(x,str) or str(ip)!=x or not any(ip in ipaddress.IPv4Network(n) for n in ('10.0.0.0/8','172.16.0.0/12','192.168.0.0/16')):
+        raise Recusa('gateway Docker fixture inválido')
+    return x
+
+def host_seguro(host,gateway):
+    gateway=gateway_seguro(gateway)
+    if host not in ('127.0.0.1','localhost',gateway): raise Recusa('peer MySQL não corresponde ao serviço Docker fixture')
+    return host
+
+def peer_admin(identidade,gateway):
+    if not isinstance(identidade,str) or not identidade.startswith('root@') or identidade.count('@')!=1:
+        raise Recusa('identidade admin fixture inválida')
+    return host_seguro(identidade.split('@')[1],gateway)
+
 def texto_exato(v):
     if v is None: return None
     if not isinstance(v,bytes): raise Recusa('texto não binário da fixture')
@@ -28,15 +46,15 @@ def texto_exato(v):
 
 class MySQLFixtureReadOnly:
     """Only receives role connection CREATED internally by CI harness."""
-    def __init__(self,conn,esquema,usuario):
+    def __init__(self,conn,esquema,usuario,peer,gateway):
         if not permitido(): raise Recusa('somente fixture CI hospedada')
-        self._conn=conn;self.esquema=esquema_seguro(esquema);self.usuario=usuario_seguro(usuario)
+        self._conn=conn;self.esquema=esquema_seguro(esquema);self.usuario=usuario_seguro(usuario);self.peer=host_seguro(peer,gateway)
         self.active=False;self.selects=0;self._cols={}
         self._session("SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ")
         self._session("SET SESSION TRANSACTION READ ONLY")
         self._session("SET SESSION MAX_EXECUTION_TIME=3000")
-        row=self._session("SELECT DATABASE() AS db, CURRENT_USER() AS u, VERSION() AS versao, @@transaction_isolation AS isolamento, @@transaction_read_only AS ro, @@max_execution_time AS limite_ms")[0]
-        if (row['db']!=self.esquema or row['u'] not in (self.usuario+'@127.0.0.1',self.usuario+'@localhost')
+        row=self._session("SELECT DATABASE() AS db, CURRENT_USER() AS u, USER() AS peer, VERSION() AS versao, @@transaction_isolation AS isolamento, @@transaction_read_only AS ro, @@max_execution_time AS limite_ms")[0]
+        if (row['db']!=self.esquema or row['u']!=self.usuario+'@'+self.peer or row['peer']!=self.usuario+'@'+self.peer
             or not row['versao'].startswith('8.4.') or row['isolamento']!='REPEATABLE-READ' or row['ro']!=1 or row['limite_ms']!=3000):
             raise Recusa('identidade/sessão/versão de fixture divergente')
         # Role created by harness must only be USAGE + SELECT on exact disposable schema.
@@ -49,7 +67,7 @@ class MySQLFixtureReadOnly:
     def _session(self,sql):
         allowed={"SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ","SET SESSION TRANSACTION READ ONLY",
                  "SET SESSION MAX_EXECUTION_TIME=3000","START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY",
-                 "SELECT DATABASE() AS db, CURRENT_USER() AS u, VERSION() AS versao, @@transaction_isolation AS isolamento, @@transaction_read_only AS ro, @@max_execution_time AS limite_ms",
+                 "SELECT DATABASE() AS db, CURRENT_USER() AS u, USER() AS peer, VERSION() AS versao, @@transaction_isolation AS isolamento, @@transaction_read_only AS ro, @@max_execution_time AS limite_ms",
                  "SHOW GRANTS FOR CURRENT_USER"}
         if sql not in allowed: raise Recusa('comando sessão não autorizado')
         with self._conn.cursor() as c:

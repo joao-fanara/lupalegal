@@ -6,7 +6,7 @@ from preview import *
 from preview import _preview_fixture
 from mysql_fixture_adapter import *
 ENV={'GITHUB_ACTIONS':'true','RUNNER_ENVIRONMENT':'github-hosted','RUNNER_OS':'Linux','GITHUB_REPOSITORY':'joao-fanara/lupalegal','GITHUB_EVENT_NAME':'pull_request','LUPA_PR29_PREVIEW_CI':'1'}
-SCHEMA='lupaprev'+'a'*24; USER='lpv_'+'b'*24
+SCHEMA='lupaprev'+'a'*24; USER='lpv_'+'b'*24; GATEWAY='172.18.0.1'
 class Cursor:
     def __init__(self,c):self.c=c;self.description=None;self.rows=[]
     def __enter__(self): return self
@@ -16,12 +16,12 @@ class Cursor:
     def execute(self,s,p=()):
         self.c.calls.append((s,p));r=self.c.answer(s,p);self.rows=r;self.description=(('x',),) if r else None
 class Fake:
-    def __init__(self,bad_grants=False,alias=False,over=False,timeout=3000):self.timeout=timeout;self.calls=[];self.rollbacks=0;self.bad=bad_grants;self.alias=alias;self.over=over
+    def __init__(self,bad_grants=False,alias=False,over=False,timeout=3000,peer=GATEWAY,role_peer=None):self.peer=peer;self.role_peer=role_peer or peer;self.timeout=timeout;self.calls=[];self.rollbacks=0;self.bad=bad_grants;self.alias=alias;self.over=over
     def cursor(self):return Cursor(self)
     def rollback(self):self.rollbacks+=1
     def answer(self,s,p):
         if s.startswith(('SET SESSION','START TRANSACTION')):return []
-        if s.startswith('SELECT DATABASE()'):return [{'db':SCHEMA,'u':USER+'@localhost','versao':'8.4.9','isolamento':'REPEATABLE-READ','ro':1,'limite_ms':self.timeout}]
+        if s.startswith('SELECT DATABASE()'):return [{'db':SCHEMA,'u':USER+'@'+self.peer,'peer':USER+'@'+self.role_peer,'versao':'8.4.9','isolamento':'REPEATABLE-READ','ro':1,'limite_ms':self.timeout}]
         if s.startswith('SHOW GRANTS'):return [{'g':'GRANT USAGE ON *.* TO x'},{'g':('GRANT ALL PRIVILEGES ON *.* TO x' if self.bad else 'GRANT SELECT ON `'+SCHEMA+'`.* TO x')}]
         if 'information_schema.' in s:
             assert p[0]==SCHEMA and tuple(p[1:])==TABELAS
@@ -45,19 +45,31 @@ class Test(unittest.TestCase):
         self.assertEqual(esquema_seguro(SCHEMA),SCHEMA);self.assertEqual(usuario_seguro(USER),USER)
         for x in ('doerj','lupaprevbad','lupaprev'+'a'*23+';'):
             with self.assertRaises(Recusa):esquema_seguro(x)
+    def test_exact_peer_from_gateway(self):
+        self.assertEqual(peer_admin('root@'+GATEWAY,GATEWAY),GATEWAY)
+        self.assertEqual(peer_admin('root@localhost',GATEWAY),'localhost')
+        self.assertEqual(peer_admin('root@127.0.0.1',GATEWAY),'127.0.0.1')
+        for peer in ('root@%', 'root@172.18.0.2','root@172.18.0.0/16','root@mysql','root@8.8.8.8','other@'+GATEWAY,'root@@'+GATEWAY):
+            with self.assertRaises(Recusa):peer_admin(peer,GATEWAY)
+        for gateway in ('8.8.8.8','127.0.0.1','169.254.0.1','172.18.0.1/32','172.18.0.%',None,123):
+            with self.assertRaises(Recusa):gateway_seguro(gateway)
+    def test_role_peer_mismatch(self):
+        with patch.dict(os.environ,ENV,clear=True):
+            for c in (Fake(peer='localhost'),Fake(role_peer='172.18.0.2')):
+                with self.assertRaises(Recusa):MySQLFixtureReadOnly(c,SCHEMA,USER,GATEWAY,GATEWAY)
     def test_binary_text_strict(self):
         self.assertEqual(texto_exato(b'ABC'),'ABC')
         with self.assertRaises(Recusa):texto_exato('ABC')
         with self.assertRaises(Recusa):texto_exato(b'\xff')
     def test_bad_grants(self):
         with patch.dict(os.environ,ENV,clear=True):
-            with self.assertRaises(Recusa):MySQLFixtureReadOnly(Fake(bad_grants=True),SCHEMA,USER)
+            with self.assertRaises(Recusa):MySQLFixtureReadOnly(Fake(bad_grants=True),SCHEMA,USER,GATEWAY,GATEWAY)
     def test_timeout_readback_mismatch(self):
         with patch.dict(os.environ,ENV,clear=True):
-            with self.assertRaises(Recusa):MySQLFixtureReadOnly(Fake(timeout=0),SCHEMA,USER)
+            with self.assertRaises(Recusa):MySQLFixtureReadOnly(Fake(timeout=0),SCHEMA,USER,GATEWAY,GATEWAY)
     def test_14_batched_and_no_dml(self):
         with patch.dict(os.environ,ENV,clear=True):
-            c=Fake();a=MySQLFixtureReadOnly(c,SCHEMA,USER)
+            c=Fake();a=MySQLFixtureReadOnly(c,SCHEMA,USER,GATEWAY,GATEWAY)
             ids=[f'FICTICIO-{i+1:03d}' for i in range(64)]
             raw=congelar_fixture(a,ids,FIXTURE_DATA,'pr29-preview-mysql-fixture/1')
             self.assertEqual(a.selects,8)
@@ -69,7 +81,7 @@ class Test(unittest.TestCase):
             self.assertEqual(sum('SELECT COUNT(*) n' in q for q,_ in c.calls),3)
     def test_alias_before_text_and_over_projection(self):
         with patch.dict(os.environ,ENV,clear=True):
-            c=Fake();a=MySQLFixtureReadOnly(c,SCHEMA,USER)
+            c=Fake();a=MySQLFixtureReadOnly(c,SCHEMA,USER,GATEWAY,GATEWAY)
             raw=congelar_fixture(a,['FICTICIO-001'],FIXTURE_DATA,'pr29-preview-mysql-fixture/1')
             c.alias=True;n=a.selects
             with self.assertRaises(Recusa):_preview_fixture(a,raw,sha(raw),'pr29-preview-mysql-fixture/1')
