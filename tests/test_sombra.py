@@ -324,25 +324,46 @@ class EntradaTest(Base):
         self.recusa()
 
     def test_documento_publico_exige_exclusoes_e_fonte_oficial(self):
-        a = self.edital('PNCP-1', EXIGE)
+        # All IDs and files are invented. Do not use real material.
+        a = self.edital('FICTICIO', EXIGE)
+        a['id'] = '00000000000000-1-000060/2026'
         a['fonte'] = a['documentos'][0]['fonte'] = 'https://exemplo.gov.br/edital/1'
         self.manifesto(a, natureza='publico')
         self.recusa()
         lista = self.t / 'exclusoes.txt'
-        lista.write_text(sha(b'outro') + '\n')
-        self.recusa('--exclusoes', str(lista))
         hashes = [sha(f'reservado-sintetico-{x}'.encode()) for x in range(45)]
         lista.write_text('\n'.join(hashes) + '\n')
-        self.rodar('--exclusoes', str(lista))
-        for reservado in (sha(b'pncp-1'), a['documentos'][0]['sha256']):
+        self.recusa('--exclusoes', str(lista))
+        def atestar():
+            b=self.m.read_bytes()
+            c={'contrato':'lupalegal-sombra-custodia/3',
+                'origem':{k:sha(k.encode()) for k in ('amostra_sha256','desenvolvimento_sha256','inventario_documental_sha256','inventario_documental_desenvolvimento_sha256')},
+                'reservados_ids':hashes,'desenvolvimento_ids':[sha(f'dev-{x}'.encode()) for x in range(14)],
+                'documentos_sha256':[sha(f'doc-reservado-{x}'.encode()) for x in range(45)],
+                'documentos_desenvolvimento_sha256':[sha(f'doc-dev-{x}'.encode()) for x in range(14)],
+                'grupos_reservados':[{'id_sha256':h,'documentos_sha256':[sha(f'doc-reservado-{i}'.encode())],'papel':'titular' if i<30 else 'reserva'} for i,h in enumerate(hashes)],
+                'grupos_desenvolvimento':[{'id_sha256':sha(f'dev-{i}'.encode()),'documentos_sha256':[sha(f'doc-dev-{i}'.encode())]} for i in range(14)],
+                'cobertura':{'titulares':30,'reservas':15,'editais_com_inventario':45,'documentos_total':45,'documentos_distintos':45,'documentos_repeticoes':0,
+                             'desenvolvimento_com_inventario':14,'desenvolvimento_documentos_total':14,'desenvolvimento_documentos_distintos':14,'desenvolvimento_documentos_repeticoes':0},
+                'rodadas':[{'manifesto_sha256':sha(b),'ids_sha256':[sha(a['id'].encode())],
+                            'documentos_sha256':[a['documentos'][0]['sha256']]},
+                           {'manifesto_sha256':sha(b'ficticio outro manifesto'),'ids_sha256':[sha(b'outro1'),sha(b'outro2')],
+                            'documentos_sha256':[sha(b'outrodoc1'),sha(b'outrodoc2')]}]}
+            path=self.t/'custodia.json'
+            path.write_bytes(json.dumps(c).encode())
+            return ('--custodia',str(path),'--custodia-sha256',sha(path.read_bytes()))
+        args=atestar()
+        self.rodar('--exclusoes',str(lista),*args)
+        # Legacy list cannot silently expand/mismatch typed inventory.
+        for reservado in (sha(a['id'].encode()), a['documentos'][0]['sha256']):
             lista.write_text('\n'.join(hashes + [reservado]) + '\n')
-            self.rodar('--exclusoes', str(lista), codigo=2)
+            self.rodar('--exclusoes',str(lista),*args,codigo=2)
         lista.write_text('nome de edital em claro\n')
-        self.rodar('--exclusoes', str(lista), codigo=2)
-        lista.write_text('\n'.join(hashes) + '\n')
+        self.rodar('--exclusoes',str(lista),*args,codigo=2)
+        lista.write_text('\n'.join(hashes)+'\n')
         for ruim in ('http://exemplo.gov.br/1', 'https://u:s@exemplo.gov.br/1', 'https://exemplo.com/1', 'https://exemplo.gov.br.exemplo.com/1'):
             self.manifesto({**a, 'fonte': ruim}, natureza='publico')
-            self.rodar('--exclusoes', str(lista), codigo=2)
+            self.rodar('--exclusoes',str(lista),*atestar(),codigo=2)
 
     def test_edital_com_lacuna_falha_sozinho(self):
         trocado, sumiu = self.edital('T', EXIGE), self.edital('S', EXIGE + ' s')
