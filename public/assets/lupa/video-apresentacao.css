@@ -1,0 +1,27 @@
+/* Vídeo público LupaLegal: apenas ativos locais, reprodução sob demanda. */
+.video-atalho {
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 44px;
+  margin-top: 1rem; font-weight: 700; text-underline-offset: .22em;
+}
+.video-atalho:focus-visible, .video-publico video:focus-visible {
+  outline: 3px solid var(--foco); outline-offset: 4px;
+}
+.video-publico {
+  border-top: 1px solid var(--linha);
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+  background: var(--fundo-2);
+}
+.video-publico .video-cabecalho { max-width: 45rem; margin: 0 auto 1.5rem; text-align: center; }
+.video-publico .video-cabecalho p:last-child { color: var(--apoio); margin: .8rem 0 0; }
+.video-publico figure { max-width: 60rem; margin: 0 auto; }
+.video-publico video {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+  background: #0b1721; border: 1px solid var(--linha);
+  border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.2);
+}
+.video-publico figcaption { color: var(--apoio); font-size: .875rem; text-align: center; margin-top: .9rem; }
+.video-publico figcaption a { display: inline-block; min-height: 44px; padding-block: .5rem; }
+@media (max-width: 480px) {
+  .video-publico .video-cabecalho { text-align: left; }
+  .video-publico video { border-radius: 8px; }
+}

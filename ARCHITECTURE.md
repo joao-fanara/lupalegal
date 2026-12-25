@@ -823,3 +823,7 @@ A rotina semanal da linha do tempo só substitui o histórico após baixar todos
 O ponto de entrada semanal prepara somente o ambiente do leitor de configuração. O PHP CLI da hospedagem fica em /usr/local/bin. A rotina aceita um diretório alternativo de PHP para instalação e teste. A prova usa MySQL descartável e entrada padrão, sem acesso de escrita à produção.
 
 A prova no MySQL real cobre repetição, pré-visualização sem escrita, rejeição de entrada vazia e reversão após erro SQL. A coleta local da SEFAZ usa o Chromium do Playwright e foi validada com um arquivo temporário.
+
+## Vídeo institucional na home do LupaLegal — 24/12/2026
+
+`app/Views/painel/entrada.php` usa o elemento `<video>` nativo (`controls playsinline preload="none"`), sem JavaScript próprio nem serviço externo. Os quatro arquivos ficam em `public/assets/lupa/video-*`, no mesmo domínio, e cabem na política de segurança de conteúdo que já existia. O nome dos arquivos de mídia leva a data: vídeo novo entra com nome novo.

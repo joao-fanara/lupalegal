@@ -62,6 +62,7 @@ if ($gaId !== '') {
 <link rel="icon" href="<?= e(ativo('/assets/painel/lupa.svg')) ?>" type="image/svg+xml">
 <link rel="stylesheet" href="<?= e(ativo('/assets/css/astryx-base.css')) ?>">
 <link rel="stylesheet" href="<?= e(ativo('/assets/css/lupa.css')) ?>">
+<link rel="stylesheet" href="<?= e(ativo('/assets/lupa/video-apresentacao.css')) ?>">
 <script src="<?= e(ativo('/assets/js/lupa.js')) ?>" defer></script>
 <script src="<?= e(ativo('/assets/js/cena-rj.js')) ?>" defer></script>
 <script src="<?= e(ativo('/assets/js/fontes.js')) ?>" defer></script>
@@ -85,6 +86,7 @@ if ($gaId !== '') {
         <h1 id="titulo-hero">Do documento à <em class="serifa">verificação</em>.</h1>
         <p><strong>Documentos públicos reunidos para quem precisa entender, conferir e decidir.</strong></p>
         <p>Acompanhe a vida pública das contratações do Rio de Janeiro — do Diário Oficial aos aditivos, prazos e sanções. O LupaLegal organiza a informação. O servidor constrói a verificação.</p>
+        <a class="video-atalho" href="#video-apresentacao"><span aria-hidden="true">▶</span> Veja a LupaLegal em ação</a>
       </div>
       <div class="entra">
         <form id="entrar" class="cartao" method="post" action="/painel/entrar">
@@ -104,6 +106,28 @@ if ($gaId !== '') {
         <p>Na camada <strong>Sedes</strong>, procure a empresa em Niterói. Na camada <strong>Execução</strong>, procure a obra em Petrópolis. Confira o endereço no contrato antes de planejar a visita.</p>
       </details>
       </div>
+    </div>
+  </section>
+
+  <section id="video-apresentacao" class="video-publico" aria-labelledby="titulo-video">
+    <div class="miolo">
+      <div class="video-cabecalho">
+        <p class="rotulo">Demonstração · 1 min 22 s</p>
+        <h2 id="titulo-video">Veja a LupaLegal em ação</h2>
+        <p>Uma análise de contratações, da primeira pergunta à conferência das fontes. Veja como o acervo ajuda o servidor a investigar relações e entender o contexto.</p>
+      </div>
+      <figure>
+        <video controls playsinline preload="none" width="1920" height="1080"
+               poster="<?= e(ativo('/assets/lupa/video-apresentacao-20261224.jpg')) ?>"
+               aria-label="Demonstração da análise documental na LupaLegal">
+          <source src="<?= e(ativo('/assets/lupa/video-apresentacao-20261224.mp4')) ?>" type="video/mp4">
+          <track kind="captions" srclang="pt-BR" label="Português (Brasil)" src="<?= e(ativo('/assets/lupa/video-apresentacao-20261224.vtt')) ?>">
+          Seu navegador não reproduz este vídeo.
+        </video>
+        <figcaption>Exemplo com dados fictícios. Os vínculos e os pontos de atenção exigem conferência humana. <br>
+          <a href="<?= e(ativo('/assets/lupa/video-apresentacao-20261224.mp4')) ?>">Abrir o vídeo diretamente</a>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
