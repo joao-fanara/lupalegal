@@ -150,7 +150,10 @@ def promote(c,name,payload,m,base,fail=None,observe=None,timeout=0):
             checkpoint('items')
             q.executemany('INSERT INTO preco VALUES (%s,%s)',[(iid,g) for iid,cid in payload['items']])
             checkpoint('prices')
-            q.executemany('INSERT INTO historico VALUES (%s,%s) ON DUPLICATE KEY UPDATE g=%s',[(cid,g,g) for cid in payload['contracts']])
+            # PyMySQL executemany otimiza INSERT e espera zero placeholders
+            # no sufixo ON DUPLICATE KEY. A prova tem apenas duas linhas.
+            for cid in payload['contracts']:
+                q.execute('INSERT INTO historico VALUES (%s,%s) ON DUPLICATE KEY UPDATE g=%s',(cid,g,g))
             checkpoint('history')
             q.execute('DELETE FROM vinculo')
             q.executemany('INSERT INTO vinculo VALUES (%s,%s)',[(cid,g) for cid in payload['contracts']])
@@ -331,6 +334,14 @@ class Proof(unittest.TestCase):
         self.assertEqual(new['preco'],((10,2),(11,2)))
         self.assertEqual(new['historico'],((1,1),(2,2),(3,2)))
         self.assertEqual(new['vinculo'],((2,2),(3,2)))
+    def test_history_existing_contract_upsert(self):
+        payload={'contracts':[1,2],'items':[[10,1],[11,2]],'version':2}
+        m=manifest(payload)
+        promote(self.w,self.lock,payload,m,1)
+        actual=self.fresh()
+        self.assertEqual(actual,expected_snapshot(payload,m,self.old['historico']))
+        self.assertEqual(actual['historico'],((1,2),(2,2)))
+
     def test_second_connection_lock_timeout_and_stale_cas(self):
         # Interleaved sessions: hold lock while first promotion is in flight;
         # second session attempts independently. Then CAS blocks its stale base.
