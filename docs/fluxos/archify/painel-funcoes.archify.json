@@ -9,7 +9,7 @@
   "repository": {
    "url": "https://github.com/joao-fanara/lupalegal.git",
    "provider": "github",
-   "revision": "72b556aebe9b0ae33194885e92f4313063d66930"
+   "revision": "fbf291ac01674077a6bce27b7ce19265b44ba28d"
   },
   "parentHref": "painel-visao-geral.html"
  },
@@ -217,8 +217,8 @@
    "sources": [
     {
      "path": "app/Sancionados.php",
-     "line": 60,
-     "end_line": 136,
+     "line": 75,
+     "end_line": 154,
      "label": "lista"
     }
    ],
