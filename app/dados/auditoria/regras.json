@@ -1185,7 +1185,7 @@
   "ancora": "OR (s.fim IS NULL AND s.categoria REGEXP 'impediment|proibi|inidone|suspens')",
   "regra": "Mesma vigência da ficha (EMP-06), só pessoa jurídica.",
   "efeito": "",
-  "linha": 64
+  "linha": 79
  },
  {
   "id": "SAN-02",
@@ -1196,7 +1196,7 @@
   "ancora": "AND c.data_contratacao IS NOT NULL AND (c.status IS NULL OR c.status NOT IN",
   "regra": "Contrato com o mesmo CNPJ, com data e não cancelado/rejeitado.",
   "efeito": "",
-  "linha": 70
+  "linha": 85
  },
  {
   "id": "SAN-03",
@@ -1207,7 +1207,7 @@
   "ancora": "'alcanca' => Empresas::alcancaEstado($r),",
   "regra": "Mesma regra de alcance da ficha (EMP-05).",
   "efeito": "",
-  "linha": 93
+  "linha": 110
  },
  {
   "id": "SAN-04",
@@ -1216,9 +1216,9 @@
   "arquivo": "app/Sancionados.php",
   "simbolo": "lista",
   "ancora": "$periodo = self::periodoContrato($r['data_contratacao'], $r['inicio'], $r['fim']);",
-  "regra": "Só para sanção que alcança o Estado, classifica cada contrato: antes, se anterior ao início; durante, se assinado do início em diante (o próprio dia conta); indefinido, sem data válida. Como só entra sanção vigente [SAN-01], contrato depois do fim não ocorre.",
-  "efeito": "Marca 'posterior' quando há contrato durante a sanção e conta os contratos de cada período.",
-  "linha": 98
+  "regra": "Só para sanção que alcança o Estado, classifica cada contrato: antes do início, durante o intervalo (limites inclusivos; sem fim declarado, a partir do início), depois do fim ou indefinido se a data civil for inválida, faltar contrato/início ou o intervalo estiver invertido.",
+  "efeito": "Preserva cada registro importado de CEIS/CNEP pela sua chave primária; conta cada contrato uma vez, prioriza durante quando houver múltiplas relações e marca posterior quando houver contrato durante a sanção. A existência de registros distintos não comprova penalidades jurídicas distintas.",
+  "linha": 115
  },
  {
   "id": "SAN-05",
@@ -1229,7 +1229,7 @@
   "ancora": "usort($linhas, static fn (array $x, array $y): int => $y['valor'] <=> $x['valor']);",
   "regra": "Maior valor primeiro, até 300 empresas; filtros todos, alcanca, posterior.",
   "efeito": "",
-  "linha": 120
+  "linha": 138
  },
  {
   "id": "SAN-06",
@@ -3363,7 +3363,7 @@
   "ancora": "return $fim !== null && $fim !== '' ? substr($fim, 0, 10) >= date('Y-m-d')",
   "regra": "Vigente se o fim é hoje ou depois; sem fim, vale a situação \"Vigente\" da página no dia da carga.",
   "efeito": "Marca a sanção como vigente.",
-  "linha": 157
+  "linha": 175
  },
  {
   "id": "CAD-06",
@@ -3374,7 +3374,7 @@
   "ancora": "return $fim !== null && $fim !== '' ? substr((string) $contrato, 0, 10) <= substr($fim, 0, 10)",
   "regra": "Contrato assinado depois do início de uma sanção que alcança o Estado e ainda dentro da vigência (fim, ou situação \"Vigente\" quando não há fim).",
   "efeito": "posterior = sim; conta o contrato em depois.",
-  "linha": 166
+  "linha": 184
  },
  {
   "id": "CAD-07",
@@ -3385,7 +3385,7 @@
   "ancora": "JOIN siga_contrato c ON c.cnpj = a.cnpj WHERE ",
   "regra": "Só empresas com registro no CADIM e contrato válido no SIGA (mesmo CNPJ), uma linha por CNPJ, ordenadas pelo valor; até 300.",
   "efeito": "Lista de /painel/sancionados (seção CADIM).",
-  "linha": 209
+  "linha": 227
  },
  {
   "id": "CAD-08",
@@ -3396,7 +3396,7 @@
   "ancora": "No score: inidoneidade e proibição vigentes contam como sanção vigente",
   "regra": "O CADIM entra nos fatores de sanção (CAD-10 a CAD-14): inidoneidade e proibição vigentes contam como sanção vigente; as demais, como sanção anterior. Suspensão aplicada pela ALERJ não impede contrato com o Executivo (decisão de 18/12/2026).",
   "efeito": "Aviso da seção; o score muda só para casos novos (medido em 18/12/2026: nenhum score muda hoje).",
-  "linha": 151
+  "linha": 169
  },
  {
   "id": "CAD-09",
@@ -3407,7 +3407,7 @@
   "ancora": "ORDER BY inicio DESC, id_alerj DESC",
   "regra": "Sanções do CADIM da raiz (8 dígitos), da mais recente à mais antiga; a ficha da empresa não tem mais bloco próprio, o CADIM sai na lista comum de sanções (CAD-13).",
   "efeito": "Sem a tabela (migração 077), volta vazio.",
-  "linha": 190
+  "linha": 208
  },
  {
   "id": "CAD-10",

@@ -24,4 +24,8 @@ flowchart TD
     FI -- posterior --> T3["só posterior = sim"]
 ```
 
-O resumo da tela (empresas, quantas alcançam, quantas têm contrato durante a sanção, valor) é calculado antes do filtro. Cada contrato é contado uma vez, no período mais avançado entre indefinido, antes e durante. "Posterior" é o contrato assinado do início da sanção em diante. A lista só tem sanção vigente, então ele cai sempre durante ela. Até 22/12/2026 o filtro procurava contrato depois do fim e dava sempre zero. É a mesma leitura do filtro do CADIM ([24](24-cadim.md)).
+O resumo da tela (empresas, quantas alcançam, quantas têm contrato durante a sanção, valor) é calculado antes do filtro. Cada registro federal é identificado pela chave primária do registro importado; CEIS e CNEP podem ter processo e início coincidentes, e a soma dos contratos não é duplicada. Registros distintos não comprovam penalidades jurídicas distintas.
+
+Cada contrato é contado uma vez. Se houver múltiplas relações com sanções que alcançam o Estado, a evidência de assinatura durante uma sanção tem precedência; sem ela, depois precede antes, e indefinido fica por último. O fluxograma simplifica os caminhos mais usuais de contratos já assinados. Os limites do intervalo são inclusivos; fim ausente não é fim inválido. Data civil inválida, falta de data de contrato ou início e intervalo invertido ficam indefinidos. A situação "posterior" no filtro significa assinatura durante uma sanção que alcança o Estado, não irregularidade comprovada. Confira a fonte original. A lista considera sanções atualmente vigentes; a data de contratação é comparada ao intervalo da sanção. A leitura do CADIM ([24](24-cadim.md)) permanece independente.
+
+Histórico: até 22/12/2026 o filtro procurava contrato depois do fim e dava sempre zero.
