@@ -1093,3 +1093,7 @@ Aceite em 22/12/2026: o ponto de entrada passou em MySQL descartável. A publica
 ## Vídeo institucional na home do LupaLegal — 24/12/2026
 
 A home pública de lupalegal.rio apresenta o vídeo aprovado (1 min 22 s, dados fictícios) com controles nativos, legendas em português, imagem de capa e link direto para o arquivo. Nada toca sozinho e o MP4 só é baixado quando a pessoa pede. O acesso ao painel continua restrito.
+
+## Prova sintética da consistência SIGA (25/12/2026)
+
+A promoção de contratos e itens deve ser indivisível nos dois sentidos; uma transação não confirmada não pode alterar a geração visível. Este PR contém somente fixtures de verificação, com dados fictícios e ambiente MySQL 8.4 descartável. Nenhuma regra de produção, pontuação ou coleta é alterada.

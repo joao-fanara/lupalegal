@@ -165,6 +165,14 @@ jobs:
           DOERJ_USER: root
           DOERJ_SENHA: ""
         run: python tests/provar_datas_coletores_mysql.py --ci-disposable
+      - name: Prova sintetica de snapshot SIGA no MySQL descartavel
+        timeout-minutes: 4
+        env:
+          DOERJ_HOST: 127.0.0.1
+          DOERJ_PORT: 3306
+          DOERJ_USER: root
+          DOERJ_SENHA: ""
+        run: python tests/provar_snapshot_siga_mysql.py --ci-disposable
       - name: Receita e benefícios (pontos de entrada e MySQL real)
         env:
           DOERJ_PORT: 3306
