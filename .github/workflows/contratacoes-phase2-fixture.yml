@@ -1,0 +1,58 @@
+name: Fase 2 contratos - protocolo fixture MySQL
+on:
+  push:
+    branches: [codex/contratacoes-phase2-mysql-fixture-20261225]
+  pull_request:
+    paths:
+      - 'tests/fixtures/contratacoes_phase2_mysql/**'
+      - '.github/workflows/contratacoes-phase2-fixture.yml'
+permissions:
+  contents: read
+jobs:
+  fixture:
+    if: github.repository == 'joao-fanara/lupalegal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    defaults:
+      run:
+        working-directory: tests/fixtures/contratacoes_phase2_mysql
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Regressao SQLite e guardas offline
+        run: python -B -m unittest -v test_phase2_fixture test_mysql_guards
+      - name: Guarda negativa sem opt-in
+        run: |
+          set +e
+          python -B provar_phase2_mysql.py
+          rc=$?
+          set -e
+          test "$rc" = 2
+      - name: Instalar somente driver da fixture
+        run: python -m pip install 'pymysql[rsa]>=1.1,<2'
+      - name: Protocolo fase2 MySQL 8.4 descartavel - no production
+        env:
+          LUPA_PHASE2_MYSQL_CI: '1'
+          FIXTURE_SERVICE_ID: ${{ job.services.mysql.id }}
+        run: |
+          [[ "$FIXTURE_SERVICE_ID" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$(docker inspect --type container --format '{{.Config.Image}}' "$FIXTURE_SERVICE_ID")" == mysql:8.4 ]]
+          networking="$(docker inspect --type container --format '{{json .NetworkSettings.Networks}}' "$FIXTURE_SERVICE_ID")"
+          export LUPA_MYSQL_FIXTURE_GATEWAY="$(python -c 'import json,sys,re; n=json.loads(sys.argv[1]); assert len(n)==1 and re.fullmatch(r"github_network_[0-9a-f]+",next(iter(n))); print(next(iter(n.values()))["Gateway"])' "$networking")"
+          python -B provar_phase2_mysql.py
