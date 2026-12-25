@@ -23,7 +23,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from urllib.parse import urlsplit
 
-VERSAO = "dispensa-ug-sombra-v1"
+VERSAO = "dispensa-ug-sombra-v2"
 FONTE_SIGA = "https://www.compras.rj.gov.br/siga/imagens/CONTRATOS.zip"
 FONTE_LEI = "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
 FONTE_LIMITE_2026 = "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12807.htm"
@@ -31,7 +31,7 @@ FONTE_LIMITE_2026 = "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/de
 REFERENCIA_2026 = {"I": 13098420, "II": 6549211}
 MODALIDADES = {"Pequenas Compras", "Dispensa de Licitação", "Processo Eletrônico de Dispensa - Lei 14.133/21"}
 CAMPOS_SIGA = {
-    "Código do Contrato", "Processo", "Unidade", "Data Contratação", "Objeto", "Tipo de Aquisição",
+    "Código do Contrato", "Processo", "ID Processo", "ID Licitação", "Unidade", "IDUG", "CodUG", "Data Contratação", "Objeto", "Tipo de Aquisição", "DATA_ASSINATURA", "URL PNCP",
     "EMERGENCIAL", "regimejuridico", "Status Contratação", "Valor Total Contrato/Valor Estimado para Contratação (R$)",
 }
 MAX_ENTRADA = 100 * 1024 * 1024
@@ -158,7 +158,7 @@ def avaliar_verificado(payload):
         "fonte_cobertura": rec["fonte_cobertura"], "excluidas_confirmadas": excluidas, "grupos": saida}
 
 def triagem_siga(linhas, ano, unidade=None, max_grupos=MAX_GRUPOS):
-    """Pistas por identidade textual, NÃO julga inciso/natureza/UG; sem score, sem nomes/CNPJ/CPF."""
+    """Pistas por códigos UG do SIGA e identidade textual; sem confirmação jurídica, sem score ou dados pessoais."""
     if ano != 2026:
         raise ValueError("Sem limite ordinário verificado neste piloto para o ano solicitado")
     if not 1 <= max_grupos <= MAX_GRUPOS:
@@ -167,6 +167,11 @@ def triagem_siga(linhas, ano, unidade=None, max_grupos=MAX_GRUPOS):
     por_codigo = {}
     vistos = {}
     conflitos = set()
+    pendencias = collections.defaultdict(list)
+    def pendencia(motivo, cod):
+        counts[motivo] += 1
+        if re.fullmatch(r"\d{1,10}", cod) and len(pendencias[motivo]) < MAX_IDS:
+            pendencias[motivo].append(cod)
     for l in linhas:
         counts["linhas_lidas"] += 1
         if counts["linhas_lidas"] > MAX_LINHAS:
@@ -200,27 +205,71 @@ def triagem_siga(linhas, ano, unidade=None, max_grupos=MAX_GRUPOS):
             counts["regime_modalidade_nao_selecionados"] += 1
             continue
         if texto(l.get("EMERGENCIAL")).upper() != "N":
-            counts["emergencia_ou_indefinida"] += 1
+            pendencia("emergencia_ou_indefinida", cod)
+            continue
+        # Texto incompatível com hipótese de dispensa por valor é um veto conservador, não
+        # classificação jurídica automática. O caso segue para revisão de enquadramento.
+        if re.search(r"\b(?:credenciamento|inexigibilidade|emergencial|emergência|emergencia)\b", obj):
+            pendencia("enquadramento_alternativo_ou_conflitante", cod)
             continue
         status = normalizar(l.get("Status Contratação"))
         if not status or status in {"cancelado", "cancelada", "rejeitado", "rejeitada"}:
             counts["status_excluido_ou_ausente"] += 1
             continue
+        if status not in {"ativo", "encerrado", "concluído", "concluido", "vigente"}:
+            pendencia("status_provisorio_ou_nao_reconhecido", cod)
+            continue
+        assinatura = data_siga(l.get("DATA_ASSINATURA")) or data_iso(l.get("DATA_ASSINATURA"))
+        pncp = texto(l.get("URL PNCP"))
+        pncp_ok = url_https(pncp) and urlsplit(pncp).hostname in {"pncp.gov.br", "www.pncp.gov.br"} and "/contratos/" in urlsplit(pncp).path
+        if assinatura is not None and assinatura.year != ano:
+            pendencia("assinatura_fora_do_exercicio", cod)
+            continue
+        if assinatura is None and not pncp_ok:
+            pendencia("sem_assinatura_ou_link_pncp", cod)
+            continue
         val = centavos_siga(l.get("Valor Total Contrato/Valor Estimado para Contratação (R$)"))
-        proc = re.sub(r"\D", "", texto(l.get("Processo")))
-        if not ug or not obj or not re.fullmatch(r"\d{1,10}", cod) or val is None or not 6 <= len(proc) <= 40:
+        proc = re.sub(r"[^a-z0-9]", "", normalizar(l.get("Processo")))
+        idug, codug = texto(l.get("IDUG")), texto(l.get("CodUG"))
+        idproc, idlic = texto(l.get("ID Processo")), texto(l.get("ID Licitação"))
+        if not all(re.fullmatch(r"[0-9]{1,20}", z) and int(z)>0 for z in (idug, codug)):
+            pendencia("ug_sem_codigos", cod)
+            continue
+        if not ug or not obj or not re.fullmatch(r"\d{1,10}", cod) or val is None or not 6 <= len(proc) <= 80:
             counts["campos_insuficientes"] += 1
             continue
-        por_codigo[cod] = (ug, obj, d.isoformat(), val, status, proc)
+        if not (re.fullmatch(r"[0-9]{1,20}",idproc) and int(idproc)>0): idproc = ""
+        if not (re.fullmatch(r"[0-9]{1,20}",idlic) and int(idlic)>0): idlic = ""
+        por_codigo[cod] = (ug, idug, codug, obj, d.isoformat(), val, status, proc, idproc, idlic)
     counts["codigos_conflitantes"] = len(conflitos)
+    # Unidades e processos com chaves conflitantes são retidos, e a mesma licitação não
+    # pode contar como duas compras apenas por ter processos textualmente distintos.
+    ugs = collections.defaultdict(set)
+    codugs = collections.defaultdict(set)
+    idps = collections.defaultdict(set)
+    procs = collections.defaultdict(set)
+    lics = collections.defaultdict(set)
+    for cod,(ug,idug,codug,obj,d,val,status,proc,idproc,idlic) in por_codigo.items():
+        if cod in conflitos:continue
+        ugs[idug].add(codug);codugs[codug].add(idug)
+        if idproc:
+            idps[(idug,codug,idproc)].add(proc)
+            procs[(idug,codug,proc)].add(idproc)
+        if idlic:lics[(idug,codug,idlic)].add(proc)
     g = {}
-    for cod, (ug, obj, d, val, status, proc) in por_codigo.items():
+    for cod, (ug, idug, codug, obj, d, val, status, proc, idproc, idlic) in por_codigo.items():
         if cod in conflitos:
             continue
+        if len(ugs[idug])>1 or len(codugs[codug])>1:
+            pendencia("ug_codigos_conflitantes",cod);continue
+        if ((idproc and len(idps[(idug,codug,idproc)])>1) or len(procs[(idug,codug,proc)])>1
+              or (idlic and len(lics[(idug,codug,idlic)])>1)):
+            pendencia("processo_ou_licitacao_conflitante",cod);continue
         counts["registros_observados"] += 1
         hash_obj = hashlib.sha256(obj.encode("utf-8")).hexdigest()
-        k = (ug, hash_obj)
-        x = g.setdefault(k, {"unidade_textual": ug, "objeto_textual_sha256": hash_obj, "processos": {}})
+        k = (idug, codug, hash_obj)
+        x = g.setdefault(k, {"unidade_textual": ug, "idug_siga":idug, "codug_siga":codug,"objeto_textual_sha256": hash_obj, "processos": {}})
+        x["unidade_textual"] = min(x["unidade_textual"],ug)
         # O mesmo processo pode ter vários lotes/contratos ou duplicidade de valores.
         # Usamos o maior valor observado por processo, sem somar contratos do próprio processo.
         z = x["processos"].get(proc)
@@ -244,13 +293,14 @@ def triagem_siga(linhas, ano, unidade=None, max_grupos=MAX_GRUPOS):
                     "codigos_siga":[cod for v,cod in sorted(abaixo, key=lambda t:(-t[0],len(t[1]),t[1]))[:MAX_IDS]]})
         if not cenarios:
             continue
-        pistas.append({"unidade_textual":x["unidade_textual"],"objeto_textual_sha256":x["objeto_textual_sha256"],
+        pistas.append({"unidade_textual":x["unidade_textual"],"idug_siga":x["idug_siga"],"codug_siga":x["codug_siga"],"objeto_textual_sha256":x["objeto_textual_sha256"],
                      "classe":"PISTA_DOCUMENTAL","processos_observados":len(processos),"cenarios":cenarios})
     pistas.sort(key=lambda x: (-max(c["soma_maximos_por_processo_centavos"] for c in x["cenarios"]), x["unidade_textual"], x["objeto_textual_sha256"]))
     return resumo_saida("triagem_siga") | {"ano": ano, "fonte": FONTE_SIGA, "fonte_referencia": FONTE_LIMITE_2026,
       "referencias_ordinarias_centavos": REFERENCIA_2026, "diagnostico": dict(counts), "grupos_observados": len(g),
       "pistas_total": len(pistas), "pistas": pistas[:max_grupos], "cobertura_confirmada": False,
-      "limitacoes": ["Unidade textual não é código da UG; objeto textual igual não prova mesma natureza jurídica.",
+      "pendencias_qualidade_documental": [{"motivo":k,"quantidade":counts[k],"codigos_amostra":v} for k,v in sorted(pendencias.items())],
+      "limitacoes": ["IDUG/CodUG são códigos informados pelo SIGA, não prova da UG jurídica; objeto textual igual não prova mesma natureza jurídica.",
        "Modalidade SIGA não confirma art. 75, I/II nem exceções. Valores contratuais/estimados não são despesa anual.",
        "Dois ou mais processos com valores individuais abaixo da referência; usa-se o maior valor por processo, sem somar lotes. Uma captura não garante completude e não comprova despesa anual."]}
 

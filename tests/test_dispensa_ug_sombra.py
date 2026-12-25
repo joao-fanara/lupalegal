@@ -22,9 +22,9 @@ def row(id,val,**kw):
        "fundamento_confirmado":True,"valor_confirmado":True,"fonte":URL}
     x.update(kw);return x
 def siga(id,val,**kw):
-    x={"Código do Contrato":id,"Processo":"SEI-000001/"+str(int(id)).zfill(6)+"/2026","Unidade":"UG FICTICIA","Data Contratação":"01/03/2026","Objeto":"Material XYZ",
+    x={"Código do Contrato":id,"Processo":"SEI-000001/"+str(int(id)).zfill(6)+"/2026","ID Processo":str(int(id)),"ID Licitação":str(int(id)), "IDUG":"100","CodUG":"100200","DATA_ASSINATURA":"01/03/2026","URL PNCP":"","Unidade":"UG FICTICIA","Data Contratação":"01/03/2026","Objeto":"Material XYZ",
        "Tipo de Aquisição":"Dispensa de Licitação","EMERGENCIAL":"N","regimejuridico":"Lei 14.133/2021",
-       "Status Contratação":"Contratado","Valor Total Contrato/Valor Estimado para Contratação (R$)":val,
+       "Status Contratação":"Ativo","Valor Total Contrato/Valor Estimado para Contratação (R$)":val,
        "CPF/CNPJ":"00000000000","Fornecedor":"DADO QUE NÃO PODE APARECER"}
     x.update(kw);return x
 class Verificado(unittest.TestCase):
@@ -69,7 +69,7 @@ class Triagem(unittest.TestCase):
         r=d.triagem_siga([siga("1","90.000,00"),siga("2","1.000,00")],2026)
         self.assertEqual(r["pistas_total"],0)
     def test_textos_distintos(self):self.assertEqual(d.triagem_siga([siga("1","40.000,00"),siga("2","40.000,00",Objeto="OUTRO")],2026)["pistas_total"],0)
-    def test_unidades_distintas(self):self.assertEqual(d.triagem_siga([siga("1","40.000,00"),siga("2","40.000,00",Unidade="OUTRA")],2026)["pistas_total"],0)
+    def test_unidades_distintas(self):self.assertEqual(d.triagem_siga([siga("1","40.000,00"),siga("2","40.000,00",Unidade="OUTRA",IDUG="101",CodUG="100201")],2026)["pistas_total"],0)
     def test_duplicatas(self):
         x=siga("1","40.000,00");r=d.triagem_siga([x,x],2026);self.assertEqual(r["pistas_total"],0);self.assertEqual(r["diagnostico"]["duplicatas_identicas"],1)
     def test_conflito(self):
@@ -80,6 +80,22 @@ class Triagem(unittest.TestCase):
         self.assertEqual(r["pistas_total"],0);self.assertEqual(r["diagnostico"]["codigos_conflitantes"],1)
         r=d.triagem_siga([siga("1","70.000,00",**{"Status Contratação":"Cancelado"}),siga("001","70.000,00")],2026)
         self.assertEqual(r["pistas_total"],0);self.assertEqual(r["diagnostico"]["codigos_conflitantes"],1)
+    def test_enquadramento_textual_alternativo(self):
+        for objeto in ("Credenciamento de pareceristas","Compra direta emergencial de medicamentos"):
+            with self.subTest(objeto=objeto):
+                r=d.triagem_siga([siga("1","40.000,00",Objeto=objeto),siga("2","40.000,00",Objeto=objeto)],2026)
+                self.assertEqual(r["pistas_total"],0);self.assertEqual(r["diagnostico"]["enquadramento_alternativo_ou_conflitante"],2)
+    def test_status_provisorio_e_sem_fonte(self):
+        r=d.triagem_siga([siga("1","40.000,00",**{"Status Contratação":"Em Aberto"}),siga("2","40.000,00",DATA_ASSINATURA="")],2026)
+        self.assertEqual(r["pistas_total"],0);self.assertEqual(r["diagnostico"]["status_provisorio_ou_nao_reconhecido"],1);self.assertEqual(r["diagnostico"]["sem_assinatura_ou_link_pncp"],1)
+    def test_ug_distinta_nome_igual(self):
+        self.assertEqual(d.triagem_siga([siga("1","40.000,00"),siga("2","40.000,00",IDUG="101",CodUG="100201")],2026)["pistas_total"],0)
+    def test_ug_conflitante(self):
+        r=d.triagem_siga([siga("1","40.000,00"),siga("2","40.000,00",CodUG="100201")],2026)
+        self.assertEqual(r["pistas_total"],0);self.assertEqual(r["diagnostico"]["ug_codigos_conflitantes"],2)
+    def test_licitacao_compartilhada(self):
+        r=d.triagem_siga([siga("1","40.000,00"),siga("2","40.000,00",**{"ID Licitação":"1"})],2026)
+        self.assertEqual(r["pistas_total"],0);self.assertEqual(r["diagnostico"]["processo_ou_licitacao_conflitante"],2)
     def test_exclusoes(self):
         rows=[siga("1","70.000,00",EMERGENCIAL="S"),siga("2","70.000,00",regimejuridico=""),siga("3","70.000,00",**{"Status Contratação":"Cancelado"}),siga("4","70.000,00",**{"Data Contratação":"30/02/2026"})]
         self.assertEqual(d.triagem_siga(rows,2026)["pistas_total"],0)
