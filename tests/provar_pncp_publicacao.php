@@ -38,6 +38,14 @@ checa('atraso: sexta para segunda conta 1 (fim de semana não conta)', $a('2026-
 checa('atraso: feriado nacional não conta (Tiradentes)', $a('2026-04-17', '2026-04-22')['dias'], 2);
 checa('atraso: feriado e fim de semana juntos', $a('2026-04-20', '2026-05-05')['dias'], 9);
 checa('atraso: sem data devolve nulos', PncpPublicacao::atraso(['assinatura' => null, 'publicacao' => '2026-05-01']), ['dias' => null, 'status' => null]);
+checa('atraso: fevereiro inválido não vira alerta', $a('2026-02-29', '2026-04-01'), ['dias' => null, 'status' => null]);
+checa('atraso: dia impossível na assinatura', $a('2026-02-30', '2026-04-01'), ['dias' => null, 'status' => null]);
+checa('atraso: mês impossível não lança exceção', $a('2026-13-01', '2027-02-01'), ['dias' => null, 'status' => null]);
+checa('atraso: data impossível na publicação', $a('2026-02-01', '2026-02-30'), ['dias' => null, 'status' => null]);
+checa('atraso: sufixo malformado não vira data válida', $a('2026-07-06', '2026-07-15x'), ['dias' => null, 'status' => null]);
+checa('atraso: horário impossível não vira data válida', $a('2026-07-06', '2026-07-15 25:30:00'), ['dias' => null, 'status' => null]);
+checa('atraso: bissexto válido é preservado', $a('2024-02-28', '2024-02-29'), ['dias' => 1, 'status' => 'no_prazo']);
+checa('atraso: formato ISO com hora e fração válido', $a('2026-07-06', '2026-07-15T10:30:00.123'), ['dias' => 7, 'status' => 'no_prazo']);
 checa('link: número de controle de contrato vira link do PNCP, sem zeros à esquerda', PncpPublicacao::link('42498600000171-2-005263/2026'), 'https://pncp.gov.br/app/contratos/42498600000171/2026/5263');
 checa('link: formato desconhecido não gera link', PncpPublicacao::link('42498600000171-1-005263/2026'), null);
 

@@ -24,13 +24,13 @@ final class PncpPublicacao
 
     /**
      * Puro. $linha traz 'assinatura' e 'publicacao' (Y-m-d, a publicação pode ter hora). Devolve ['dias' => ?int, 'status' => ?string];
-     * sem uma das datas, os dois são null.
+     * sem uma das datas civis válidas, os dois são null.
      */
     public static function atraso(array $linha): array
     {
-        $a = substr((string) ($linha['assinatura'] ?? ''), 0, 10);
-        $p = substr((string) ($linha['publicacao'] ?? ''), 0, 10);
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $a) || !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $p)) {
+        $a = self::dataCivil($linha['assinatura'] ?? null);
+        $p = self::dataCivil($linha['publicacao'] ?? null);
+        if ($a === null || $p === null) {
             return ['dias' => null, 'status' => null];
         }
         if ($p < $a) {
@@ -112,5 +112,15 @@ final class PncpPublicacao
             $out[] = $l + self::atraso($l) + ['link' => self::link((string) $l['numero_controle'])];
         }
         return $out;
+    }
+
+    /** Data civil válida, com hora opcional como no DATETIME do banco. */
+    private static function dataCivil(mixed $valor): ?string
+    {
+        if (!is_string($valor) || !preg_match('/^(\d{4}-\d{2}-\d{2})(?:[ T](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?)?$/D', $valor, $m)) {
+            return null;
+        }
+        $d = $m[1];
+        return checkdate((int) substr($d, 5, 2), (int) substr($d, 8, 2), (int) substr($d, 0, 4)) ? $d : null;
     }
 }
