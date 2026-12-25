@@ -77,7 +77,12 @@ def coletar(ini: date, fim: date, get: Callable = http_get, dormir: Callable = t
 
 def _d(s) -> str | None:
     m = re.match(r'\d{4}-\d{2}-\d{2}', s if isinstance(s, str) else '')
-    return m.group(0) if m else None
+    if not m:
+        return None
+    try:
+        return date.fromisoformat(m.group(0)).isoformat()
+    except ValueError:
+        return None
 
 
 def _t(v, n: int) -> str | None:
@@ -109,6 +114,18 @@ SQL = ('REPLACE INTO pncp_contrato (numero_controle,compra_controle,tipo,process
 def gravar(conexao, itens: list[dict], hoje: date | None = None) -> int:
     """UPSERT por numero_controle numa transação só; registra a extração 'PNCP_CONTRATOS'. Devolve os contratos gravados."""
     agora = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    for contrato in itens:
+        if not str(contrato.get('numeroControlePNCP') or '').strip():
+            continue  # registro() não emitiria a linha
+        for campo in ('dataAssinatura', 'dataVigenciaInicio', 'dataVigenciaFim', 'dataPublicacaoPncp'):
+            valor_data = contrato.get(campo)
+            if not isinstance(valor_data, str):
+                continue
+            if campo == 'dataPublicacaoPncp':
+                if re.match(r'\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}', valor_data) and _dt(valor_data) is None:
+                    raise Falha(f'data/hora civil inválida em {campo}')
+            elif re.match(r'\d{4}-\d{2}-\d{2}', valor_data) and _d(valor_data) is None:
+                raise Falha(f'data civil inválida em {campo}')
     regs = [r for r in (registro(c, agora) for c in itens) if r]
     if hasattr(conexao, 'ping'):   # a coleta do mês leva minutos de pausa e o MySQL derruba a conexão parada
         conexao.ping(reconnect=True)

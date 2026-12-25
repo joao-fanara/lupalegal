@@ -62,7 +62,12 @@ def digitos(s: str | None) -> str:
 
 def data(s: str | None) -> str | None:
     m = re.fullmatch(r'\s*(\d{2})/(\d{2})/(\d{4})\s*', s or '')
-    return f'{m.group(3)}-{m.group(2)}-{m.group(1)}' if m else None
+    if not m:
+        return None
+    try:
+        return date.fromisoformat(f'{m.group(3)}-{m.group(2)}-{m.group(1)}').isoformat()
+    except ValueError:
+        return None
 
 
 def valor(s: str | None) -> float | None:
@@ -126,13 +131,26 @@ def abrir(zp: Path, chave: str) -> list[dict]:
     return linhas
 
 
-def contratos(linhas: list[dict]) -> list[tuple]:
+def _cnpj_elegivel(l: dict) -> bool:
+    cnpj = digitos(l.get('CPF/CNPJ'))
+    return len(cnpj) == 14 and cnpj_valido(cnpj)
+
+
+def _contratos_elegiveis(linhas: list[dict]) -> dict[int, dict]:
+    # Mesma seleção e ordem de antes: pessoa jurídica válida e último
+    # registro elegível por código; não avaliar linhas que não seriam gravadas.
     saida = {}
     for l in linhas:
-        cnpj = digitos(l.get('CPF/CNPJ'))
         cod = digitos(l.get('Código do Contrato'))
-        if len(cnpj) != 14 or not cnpj_valido(cnpj) or not cod:
-            continue   # CPF (pessoa física) ou número inválido: fora
+        if _cnpj_elegivel(l) and cod:
+            saida[int(cod)] = l
+    return saida
+
+
+def contratos(linhas: list[dict]) -> list[tuple]:
+    saida = {}
+    for cod, l in _contratos_elegiveis(linhas).items():
+        cnpj = digitos(l.get('CPF/CNPJ'))
         forn = ' '.join((l.get('Fornecedor') or '').split())[:300]
         saida[int(cod)] = (int(cod), (l.get('Contratação') or '')[:20] or None, (l.get('Processo') or '')[:60] or None,
                            digitos(l.get('Processo'))[:40] or None, (l.get('Unidade') or '')[:120] or None, forn,
@@ -150,7 +168,7 @@ def sancoes(linhas: list[dict]) -> list[tuple]:
     saida = []
     for l in linhas:
         cnpj = digitos(l.get('CPF/CNPJ'))
-        if len(cnpj) != 14 or not cnpj_valido(cnpj):
+        if not _cnpj_elegivel(l):
             continue
         saida.append((cnpj, ' '.join((l.get('Nome/Razão Social') or '').split())[:300], ' '.join((l.get('Enquadramento Legal') or '').split())[:200] or None,
                       (l.get('Número do processo') or '')[:60] or None, data(l.get('Data de Efetivação')), data(l.get('Data Início')),
@@ -234,7 +252,28 @@ def carregar(conexao, zips: dict[str, Path]) -> dict:
     lidos = {}
     for chave, zp in zips.items():
         try:
-            lidos[chave] = abrir(zp, chave)
+            registros = abrir(zp, chave)
+            # Distinguir campo ausente (aceito) de data civil impossível (reter a
+            # extração). NULL em fim de sanção vigente não significa data inválida.
+            def conferir(registro, campos):
+                for campo in campos:
+                    valor_data = registro.get(campo) or ''
+                    if re.fullmatch(r'\s*\d{2}/\d{2}/\d{4}\s*', valor_data) and data(valor_data) is None:
+                        raise ValueError(f'data civil inválida em {campo}')
+
+            # Só a primeira linha fornece a data da extração, mesmo se ela
+            # não representar pessoa jurídica. Nunca trocá-la pela data de hoje
+            # devido a uma data civil inválida no formato reconhecido.
+            conferir(registros[0], ('data_extracao',))
+            if chave == 'CONTRATOS':
+                for registro in _contratos_elegiveis(registros).values():
+                    conferir(registro, ('Data Contratação', 'Data Início Vigência',
+                                         'Data Fim Vigência', 'Data Public DEORJ'))
+            else:
+                for registro in registros:
+                    if _cnpj_elegivel(registro):
+                        conferir(registro, ('Data de Efetivação', 'Data Início', 'Data Final'))
+            lidos[chave] = registros
         except (ValueError, KeyError, OSError) as erro:
             print(f'SIGA {chave}: mantidos os dados anteriores. {erro}')
     hoje = datetime.now().strftime('%Y-%m-%d %H:%M:%S')

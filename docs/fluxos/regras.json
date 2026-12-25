@@ -2241,7 +2241,7 @@
   "ancora": "if len(por_nome.get(nn, ())) == 1:",
   "regra": "Nome sem CNPJ: 1º o processo do Diário tem no SIGA um só fornecedor de nome parecido; 2º nome igual a fornecedor do SIGA com um só CNPJ. Dois CNPJs: fica de fora.",
   "efeito": "Origem 'siga': vence 'razao' e 'aproximada', perde para 'manual'.",
-  "linha": 186
+  "linha": 204
  },
  {
   "id": "COL-11",
@@ -2252,7 +2252,7 @@
   "ancora": "return len(ca) >= 6 and len(cb) >= 6 and SequenceMatcher(None, ca, cb).ratio() >= 0.85",
   "regra": "Metade das palavras distintivas em comum e marca (1ª palavra não genérica) 80% parecida; ou palavras coladas 85% parecidas.",
   "efeito": "",
-  "linha": 109
+  "linha": 114
  },
  {
   "id": "COL-12",
@@ -2263,7 +2263,7 @@
   "ancora": "if ts and not any(nome_confere(nome, t) for t in ts):",
   "regra": "O nome publicado não confere com nenhum titular conhecido do CNPJ (razão na Receita ou fornecedor no SIGA). Sem titular conhecido, o CNPJ fica.",
   "efeito": "Sai de cnpj e vai para cnpj_divergente; base do fator cnpj_divergente [EMP-20].",
-  "linha": 317
+  "linha": 356
  },
  {
   "id": "COL-13",
@@ -2274,7 +2274,7 @@
   "ancora": "if comuns(a, b) / min(len(a), len(b)) >= 0.5:",
   "regra": "Metade das palavras não genéricas em comum (abreviação conta); ou iniciais iguais à sigla; ou mesmo fornecedor; ou mesma marca na frente.",
   "efeito": "",
-  "linha": 288
+  "linha": 327
  },
  {
   "id": "COL-14",
@@ -2329,18 +2329,18 @@
   "ancora": "raise ValueError(f'{interno}: só {len(linhas)} linhas (mínimo {minimo}); arquivo incompleto?')",
   "regra": "Tem de ser zip, com as colunas esperadas e o mínimo de linhas (50.000 contratos; 500 sanções).",
   "efeito": "Senão, mantém os dados anteriores e o cron segue.",
-  "linha": 125
+  "linha": 130
  },
  {
   "id": "COL-18",
   "area": "coletores",
   "titulo": "SIGA: só pessoa jurídica",
   "arquivo": "tools/doerj_siga.py",
-  "simbolo": "contratos",
-  "ancora": "if len(cnpj) != 14 or not cnpj_valido(cnpj) or not cod:",
-  "regra": "Contrato com CNPJ de 14 dígitos válido e código.",
+  "simbolo": "_contratos_elegiveis",
+  "ancora": "if _cnpj_elegivel(l) and cod:",
+  "regra": "Contrato com CNPJ de 14 dígitos válido e código; conserva o último registro elegível por código.",
   "efeito": "Fornecedor pessoa física (CPF) não entra.",
-  "linha": 134
+  "linha": 145
  },
  {
   "id": "COL-19",
@@ -2483,7 +2483,7 @@
   "ancora": "return reconferir_sem_siga()",
   "regra": "Se o download do SIGA falha, os dados anteriores ficam e a conferência do CNPJ escrito no Diário (COL-12) roda com os titulares já guardados (Receita e SIGA).",
   "efeito": "O número de outro titular regravado pela carga do dia volta para cnpj_divergente mesmo sem SIGA novo.",
-  "linha": 410
+  "linha": 449
  },
  {
   "id": "COL-32",
@@ -2494,7 +2494,7 @@
   "ancora": "velhos = obsoletos(sem, ligados)",
   "regra": "Nome do Diário que segue sem CNPJ e não tem vencedor único no SIGA desta rodada (COL-10) perde o vínculo de origem 'siga' gravado antes; 'manual' nunca é tocado.",
   "efeito": "Vínculo automático antigo não sobrevive quando o SIGA novo deixa o nome ambíguo.",
-  "linha": 361
+  "linha": 400
  },
  {
   "id": "COL-34",
@@ -3132,7 +3132,7 @@
   "ancora": "VALUES (%s, NULL, %s)",
   "regra": "Com siga_contrato_visto vazia, todos os códigos entram com primeira_carga NULL (já existiam quando o boletim começou) e nunca são listados como novos.",
   "efeito": "O primeiro dia não vira avalanche de contratos novos.",
-  "linha": 213
+  "linha": 231
  },
  {
   "id": "BOL-02",
@@ -3143,7 +3143,7 @@
   "ancora": "SET v.reapareceu_em = %s, v.ultima_carga = %s",
   "regra": "Código nunca visto é novo (primeira_carga = hoje); visto na carga anterior é só recarga; visto antes e ausente na carga anterior é reaparição (reapareceu_em). Idempotente no mesmo dia. Com a extração do SIGA parada (mesma data_extracao da carga anterior, ou mais velha), a carga não chama registrar_visto: ver BOL-07.",
   "efeito": "Reaparição e recarga ficam fora dos sinais do boletim.",
-  "linha": 227
+  "linha": 245
  },
  {
   "id": "BOL-03",
@@ -3198,7 +3198,7 @@
   "ancora": "totais['boletim'] = {'sem_extracao_nova': extracao}",
   "regra": "Se a data_extracao do CONTRATOS.zip é igual ou mais velha que a gravada em siga_extracao, a carga regrava os contratos como antes, mas não chama registrar_visto: não mexe em ultima_carga nem marca novos ou reaparições sobre arquivo parado. Primeira carga (sem extração anterior) segue o caminho normal.",
   "efeito": "O zip parado de 18/12/2026 não vira \"0 contratos novos\" nem mascara a próxima carga.",
-  "linha": 256
+  "linha": 295
  },
  {
   "id": "BOL-08",
