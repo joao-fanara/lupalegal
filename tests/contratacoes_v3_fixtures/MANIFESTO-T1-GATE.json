@@ -1,0 +1,169 @@
+{
+  "status": "fixture-percona-test-only-no-go",
+  "sha_candidato": "82eeadedf2d34bd62930ba0baa82c6ef822229d9b699c978fb08203870c3a6c9",
+  "sha_base_script": "acc8c95b00172aee9c1c131d5c063927b4b051054699cfbb5cf1e7f09a20f4fe",
+  "sha_ci_base": "3214767dbbb7d16fb4d801bf7fc6b0aa5a770119",
+  "sha_zip_original": "f2d1865b10d555e0fc9863c4beea00eb3e30ee723609cb1764a6f286e27c8cfe",
+  "sha_manifesto_original": "ba728694c37b6ce6df899b87b6e4f941e6107c9483e99e7eb7d5efdee173c892",
+  "sha_patch_gate": "d50d512761573b3eb2de39676b2761c5b92d902680ec5cc1c19d84f8be7377e3",
+  "offline_testes": 29,
+  "percona": "nao_executado",
+  "files": [
+    {
+      "path": ".github/workflows/contratacoes-t1-gate-reversao-percona57.yml",
+      "sha256": "b4b5de7dcc75f8d6322e9ca29c3a4788326340d0b80515b1d1716b8fb3fdec09",
+      "bytes": 3113
+    },
+    {
+      "path": "backend/db/001-esquema.sql",
+      "sha256": "f5880e8b786da163326aba3d5f07dd98a57edff91d8bbeb7213ed3629cab0a99",
+      "bytes": 8280
+    },
+    {
+      "path": "backend/db/002-materias-sem-numero.sql",
+      "sha256": "d77e44afd8d9b3193a1b3d605901dcff7573d2a655788ed192ca10ef565fedf4",
+      "bytes": 2297
+    },
+    {
+      "path": "backend/db/004-vinculada.sql",
+      "sha256": "efdd6f87925f8de500316fec350b351fbec1048b5a0f7472493eee0b38e3a7b0",
+      "bytes": 1234
+    },
+    {
+      "path": "backend/db/005-classificacao.sql",
+      "sha256": "eac3a30e18141dcb0ea8894407869dae2d005db3b0e2ab158543322a3da69257",
+      "bytes": 3601
+    },
+    {
+      "path": "backend/db/007-processo.sql",
+      "sha256": "464b0b7ad9ec244a97f8696d22ada1189b0e4d6ed41872dfe6732f507f15a525",
+      "bytes": 851
+    },
+    {
+      "path": "backend/db/008-rotulo.sql",
+      "sha256": "bb08bff625fd1fa9cd13b100ed24dc1a410ae942117f4b0fcd9b8f99dcf38190",
+      "bytes": 674
+    },
+    {
+      "path": "backend/db/009-cabecalho-mais-longo.sql",
+      "sha256": "83e01523089c7f099f02111b4aec98b4fec72e5ef2558cc12078e1165bcfc2cb",
+      "bytes": 885
+    },
+    {
+      "path": "backend/db/011-identidade-da-publicacao.sql",
+      "sha256": "68e2bbb68a63c06cf08e2bde22bdb0c0c62a552ac4934d3db280714d600da88f",
+      "bytes": 246
+    },
+    {
+      "path": "backend/db/012-documentos-ocultados.sql",
+      "sha256": "2aa5e7ec329dd72d5b4409afa71b802573025453d27e04e3bd60bb7636cea71e",
+      "bytes": 466
+    },
+    {
+      "path": "backend/db/014-pasta-titular.sql",
+      "sha256": "bfd8b6e2ba03d4fa81c9da529b1e65747d6cf80bb12f23d729c07956342156ee",
+      "bytes": 1012
+    },
+    {
+      "path": "backend/db/024-contratacoes.sql",
+      "sha256": "de9ade8ca62abadb459a30d28f915fdf4c444e0e16c88723b95fadf210c26258",
+      "bytes": 1541
+    },
+    {
+      "path": "backend/db/035-contratacao-empresa.sql",
+      "sha256": "01a3fa0d0262e7c1f77094f3b1a2e95beaed8a0d0664ec10bb04e0a15c9e8673",
+      "bytes": 1415
+    },
+    {
+      "path": "backend/db/039-cnpj-divergente.sql",
+      "sha256": "3854dea699b080f3d99a4d61efb5b14aaa930caf8622b8f0b68b37e1d0e247c5",
+      "bytes": 1049
+    },
+    {
+      "path": "backend/db/066-preco-unidade.sql",
+      "sha256": "207baac8f0dabd249366a82110fd0362bb30a6696292eb9aced3810df397bb56",
+      "bytes": 1079
+    },
+    {
+      "path": "backend/db/074-atos-indice-data-numero.sql",
+      "sha256": "4a36e3a0f77e89de72ffaf36a810f02aa301c9d0be31083ecb76cebc4c8231bb",
+      "bytes": 470
+    },
+    {
+      "path": "backend/db/076-atos-indices-ordens.sql",
+      "sha256": "8da2887a682ecb3ed1b9758efc5b4785a1e8be43e15e86c960188fe7f0eb6073",
+      "bytes": 877
+    },
+    {
+      "path": "backend/db/078-contratacao-instrumento-tipo-numero.sql",
+      "sha256": "c7a2dc1d1a8697e10792470b3617c99dd048b6f48e12eb2ff643fe43bcb38a18",
+      "bytes": 394
+    },
+    {
+      "path": "tests/contratacoes_v3_fixtures/README-T1-GATE-REVERSAO.md",
+      "sha256": "5c2ffda7c5e53515280d92f7e35b58a90e3ffb675982bf2a86f77271469bf689",
+      "bytes": 13307
+    },
+    {
+      "path": "tests/contratacoes_v3_fixtures/provar_reversao_t1_percona57.py",
+      "sha256": "60d9734c36f4e1de0cf7be327d58d5e8f0dc19d23ae9223c8c648b1659b9c197",
+      "bytes": 20646
+    },
+    {
+      "path": "tests/contratacoes_v3_fixtures/provar_t1_concorrencia_percona57.py",
+      "sha256": "8e2d93dfea68c82ef07bd787cbf56f5633839999175e90a165992386e74b9eff",
+      "bytes": 30579
+    },
+    {
+      "path": "tests/contratacoes_v3_fixtures/reversao_t1_cas.py",
+      "sha256": "20e095df3a4efe12b463a198caca7f81e2d66ae9f858a5ef041463900e48f91f",
+      "bytes": 13235
+    },
+    {
+      "path": "tests/contratacoes_v3_fixtures/schema_migracoes.py",
+      "sha256": "afbcee971cfddbadb214220758a8b8e9bb39a3e76049f8ad0b906d162e624367",
+      "bytes": 2641
+    },
+    {
+      "path": "tests/contratacoes_v3_fixtures/test_fixture_percona.py",
+      "sha256": "da71114eb8e7bf220b3f76513b0402e83d3fea8867fe33d7f48ce5a0ded8a7f5",
+      "bytes": 5972
+    },
+    {
+      "path": "tests/contratacoes_v3_fixtures/test_reversao_t1_cas.py",
+      "sha256": "0da659db3ac7f6ef91ba4c347302aefe3d84e17245629d75c96be1d167b6d487",
+      "bytes": 9430
+    },
+    {
+      "path": "tests/contratacoes_v3_fixtures/verificar_manifesto_t1_gate.py",
+      "sha256": "c1a209b9df4b4a1d45d15859299b05f988bed35c8fb13c03b34bb659722452f3",
+      "bytes": 601
+    },
+    {
+      "path": "tests/test_doerj_contratacoes_fixture_t1_offline.py",
+      "sha256": "64baf9c91a058483b24a03a3184f4a00756bd4350f1b90446cf030f46ab5cb2f",
+      "bytes": 10230
+    },
+    {
+      "path": "tools/doerj_carregar.py",
+      "sha256": "b6c9147b3854d7423d8d32719f728dbd272ed9e7210a5aa24dbe2cb887f36bd5",
+      "bytes": 26962
+    },
+    {
+      "path": "tools/doerj_contratacoes.py",
+      "sha256": "82eeadedf2d34bd62930ba0baa82c6ef822229d9b699c978fb08203870c3a6c9",
+      "bytes": 47471
+    },
+    {
+      "path": "tools/doerj_prazos.py",
+      "sha256": "edf1fd6267b0d644ed911a9f2789258649eb1f82ddab2352b3827bc65c6cfc18",
+      "bytes": 16461
+    },
+    {
+      "path": "tools/vocabulario.py",
+      "sha256": "a53951b76dc60414721c762ad95717d389dbca81fc1d96ce19eb3eb78db8fb2c",
+      "bytes": 29151
+    }
+  ],
+  "sha_zip_revisado": "713d455ffa85350ad36841fcd5c18b92747a24ebae0a24232a43e953af0a33dd"
+}

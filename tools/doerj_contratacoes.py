@@ -553,6 +553,13 @@ def _planejar_derivados(tabela, antigas, novas, processos_explicitos=None):
     """Preservar todo campo material conhecido; só preencher lacunas demonstradas.
     Conflito em qualquer tabela retém o ato inteiro, sem alteração parcial.
     """
+    # A lacuna deixada por SIGA apos divergencia nao e um dado faltante.
+    # Marcador parcial ou estado inconsistente tambem exige revisao humana.
+    # Reter o ato inteiro; nao depender de reconferencia posterior ao commit.
+    if tabela == 'contratacao_empresa' and any(
+            l.get('cnpj_divergente') is not None or l.get('razao_do_cnpj') is not None
+            for l in antigas):
+        return None
     anterior = {_chave_derivada(tabela, l): l for l in antigas}
     futuro = {_chave_derivada(tabela, l): dict(l) for l in novas}
     if len(anterior) != len(antigas) or len(futuro) != len(novas) or anterior.keys() - futuro.keys():
