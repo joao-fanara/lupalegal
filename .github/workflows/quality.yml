@@ -67,6 +67,7 @@ jobs:
           php -l app/Views/painel/auditoria.php
           php -l public/painel/index.php
           php tests/provar_auditoria_painel.php
+          python tests/auditoria_geracoes_fixture/run.py
       - name: Observatório de pessoal (PHP + MySQL real)
         env:
           DOERJ_HOST: 127.0.0.1

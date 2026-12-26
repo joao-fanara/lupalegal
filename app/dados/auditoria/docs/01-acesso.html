@@ -35,6 +35,7 @@ Os códigos entre colchetes (<code>ACE-01</code>...) são as regras do <a href="
     ROTA -- sim --&gt; VIEW[&quot;Monta a tela&quot;]
     ROTA -- não --&gt; N404[&quot;404&quot;]
     VIEW -. exceção .-&gt; N500[&quot;500 com mensagem genérica [ACE-16]&quot;]</code></pre></details></figure>
+<p><strong>Auditoria por geração (experimental, desativada por padrão) [<a class="regra-id" href="/painel/auditoria?doc=catalogo#ACE-18">ACE-18</a>].</strong> Depois de sessão e ACL válidas, as rotas <code>/painel/auditoria/atual</code> e <code>/painel/auditoria/g</code> + identificador estrito de geração aceitam somente GET/HEAD. Sem a opção explícita, retornam 404. Os URLs legados continuam no conjunto flat, sem redirecionar downloads. A entrada nova, quando habilitada, resolve o ponteiro e redireciona para a geração pinada; falhas de integridade não caem para flat. Arquivos versionados usam a lista fechada de tipos, hash, fstat e leitura no mesmo descritor; não são registrados como página. O menu permanece sem ativação automática. Nenhuma mudança na sessão, no score ou no banco.</p>
 <h2 id="12-o-que-o-convidado-pode-gravar-post">1.2 O que o convidado pode gravar (POST)</h2>
 <p>O link dá acesso de leitura a tudo o que o painel mostra e permite três escritas: marcar um fator como em dúvida,
 guardar o parecer de IA da dúvida e enviar um retorno estruturado de um caminho de verificação. O retorno de caminho

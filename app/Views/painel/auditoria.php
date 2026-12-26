@@ -13,7 +13,11 @@ declare(strict_types=1);
 require_once __DIR__ . '/_pecas.php';
 
 $base = RAIZ . '/app/dados/auditoria';
-$ler = static fn (string $rel): array => is_file($base . '/' . $rel) ? (json_decode((string) file_get_contents($base . '/' . $rel), true) ?: []) : [];
+$geracaoAuditoria ??= null; // somente roteador novo após ACL; legado continua flat.
+$ler = static fn (string $rel): array => $geracaoAuditoria !== null
+    ? json_decode($geracaoAuditoria->ler($rel), true, 512, JSON_THROW_ON_ERROR)
+    : (is_file($base . '/' . $rel) ? (json_decode((string) file_get_contents($base . '/' . $rel), true) ?: []) : []);
+$urlAuditoria = static fn (string $sufixo = ''): string => $geracaoAuditoria !== null ? $geracaoAuditoria->url($sufixo) : '/painel/auditoria' . $sufixo;
 $indice = $ler('indice.json');
 $regras = $ler('regras.json');
 $cobertura = $ler('cobertura.json');
@@ -32,7 +36,7 @@ $areas = ['acesso' => 'Acesso e rotas', 'score-empresa' => 'Score por empresa', 
 $area = $texto('area', 40);
 $area = isset($areas[$area]) ? $area : '';
 $q = $texto('q', 80);
-$link = static fn (string $d, array $extra = []): string => '/painel/auditoria?' . http_build_query(['doc' => $d] + $extra);
+$link = static fn (string $d, array $extra = []): string => $urlAuditoria('?') . http_build_query(['doc' => $d] + $extra);
 $atual = static fn (string $d): string => $doc === $d ? ' aria-current="page"' : '';
 ob_start();
 ?>
@@ -59,10 +63,10 @@ do código. Indícios para verificação, não prova de irregularidade.</p>
     </ul>
     <h2>Arquivos</h2>
     <ul class="auditoria__docs">
-      <li><a href="/painel/auditoria/regras.json">regras.json</a> <span class="apoio">catálogo para outros sistemas</span></li>
-      <li><a href="/painel/auditoria/cobertura.json">cobertura.json</a> <span class="apoio">classificação das telas</span></li>
-      <li><a href="/painel/auditoria/autenticacao.json">autenticacao.json</a> <span class="apoio">ficha e SHA-256</span></li>
-      <li><a href="/painel/auditoria/archify/painel-visao-geral.html" target="_blank" rel="noopener">Visão interativa</a> <span class="apoio">abre em outra aba</span></li>
+      <li><a href="<?= e($urlAuditoria('/regras.json')) ?>">regras.json</a> <span class="apoio">catálogo para outros sistemas</span></li>
+      <li><a href="<?= e($urlAuditoria('/cobertura.json')) ?>">cobertura.json</a> <span class="apoio">classificação das telas</span></li>
+      <li><a href="<?= e($urlAuditoria('/autenticacao.json')) ?>">autenticacao.json</a> <span class="apoio">ficha e SHA-256</span></li>
+      <li><a href="<?= e($urlAuditoria('/archify/painel-visao-geral.html')) ?>" target="_blank" rel="noopener">Visão interativa</a> <span class="apoio">abre em outra aba</span></li>
     </ul>
   </nav>
   <div class="auditoria__corpo">
@@ -75,8 +79,8 @@ do código. Indícios para verificação, não prova de irregularidade.</p>
     <section class="painel" aria-labelledby="a-cat">
       <h2 id="a-cat">Catálogo de regras</h2>
       <p class="apoio">Cada linha é uma regra do código. <strong>Onde no código</strong> traz o arquivo, a linha e a função; a linha é conferida
-      por teste a cada mudança. O mesmo conteúdo está em <a href="/painel/auditoria/regras.json">regras.json</a>.</p>
-      <form class="filtros filtros--auditoria" method="get" action="/painel/auditoria">
+      por teste a cada mudança. O mesmo conteúdo está em <a href="<?= e($urlAuditoria('/regras.json')) ?>">regras.json</a>.</p>
+      <form class="filtros filtros--auditoria" method="get" action="<?= e($urlAuditoria()) ?>">
         <input type="hidden" name="doc" value="catalogo">
         <p class="campo"><label for="a-area">Tema</label>
           <select id="a-area" name="area">
@@ -173,7 +177,7 @@ do código. Indícios para verificação, não prova de irregularidade.</p>
 <?php $arquivo = $base . '/docs/' . $doc . '.html'; ?>
     <article class="manual auditoria__texto">
       <h2><?= e($doc === 'leia-me' ? 'Como auditar' : (string) $titulos[$doc]) ?></h2>
-      <?= is_file($arquivo) ? (string) file_get_contents($arquivo) : '<p class="apoio">Documento ainda não gerado.</p>' ?>
+      <?= $geracaoAuditoria !== null ? $geracaoAuditoria->links($geracaoAuditoria->ler('docs/' . $doc . '.html')) : (is_file($arquivo) ? (string) file_get_contents($arquivo) : '<p class="apoio">Documento ainda não gerado.</p>') ?>
     </article>
 <?php endif; ?>
   </div>

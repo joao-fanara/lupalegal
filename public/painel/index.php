@@ -176,6 +176,31 @@ try {
         painel_negado();
     }
 
+    // Auditoria imutável experimental: caminho novo, somente após ACL/CSRF válidos, antes de qualquer ação POST.
+    if ($caminho === '/painel/auditoria/atual' || $caminho === '/painel/auditoria/g' || str_starts_with($caminho, '/painel/auditoria/g/')) {
+        require_once RAIZ . '/app/AuditoriaGeracaoRota.php';
+        $uidAuditoria = config_valor('auditoria_geracoes_uid', null);
+        AuditoriaGeracaoRota::atender($caminho, $metodo, config_valor('auditoria_geracoes_habilitada', false) === true,
+            RAIZ . '/app/dados/auditoria', RAIZ . '/app/dados/auditoria-geracoes',
+            is_int($uidAuditoria) ? $uidAuditoria : null,
+            static function (AuditoriaGeracao $geracao) use ($acesso, $csrf, $caminho, $ip, $agente): string {
+                // Apenas seletores públicos do catálogo no log, nunca termo q, token ou processo.
+                $reg = [];
+                foreach (['doc', 'area'] as $k) {
+                    if (is_string($_GET[$k] ?? null) && preg_match('/^[a-z0-9-]{1,80}$/D', $_GET[$k])) $reg[$k] = $_GET[$k];
+                }
+                PainelAcesso::log((int) $acesso['id'], $caminho . ($reg ? '?' . http_build_query($reg) : ''), $ip, $agente);
+                $nivel = ob_get_level(); ob_start();
+                try {
+                    ver('painel/auditoria', ['acesso'=>$acesso,'csrf'=>$csrf,'caminho'=>$caminho,'geracaoAuditoria'=>$geracao]);
+                    return (string) ob_get_clean();
+                } catch (Throwable $e) {
+                    while(ob_get_level()>$nivel) ob_end_clean();
+                    throw $e;
+                }
+            });
+    }
+
     // 3. POST: só "em dúvida" e parecer da IA, com csrf da sessão do painel. Falso positivo e decisão: recusados.
     if ($metodo === 'POST') {
         if (!is_string($_POST['csrf'] ?? null) || !hash_equals($csrf, $_POST['csrf'])) {

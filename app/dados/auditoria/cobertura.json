@@ -1,6 +1,11 @@
 {
  "sobre": "Cobertura das telas do /painel: cada chamada a classe (Classe::metodo) e cada função definida nas views do painel ou em public/painel/index.php aparece aqui uma vez. 'regras' aponta os códigos do catálogo regras.json que a cobrem; 'apresentacao' diz por que ela só desenha a tela. tests/test_fluxos.py falha se surgir chamada ou função sem entrada, se uma regra citada não existir ou se uma entrada não for mais usada.",
  "chamadas": {
+  "AuditoriaGeracaoRota::atender": {
+   "regras": [
+    "ACE-18"
+   ]
+  },
   "AlerjContratos::aviso": {
    "apresentacao": "monta o texto do aviso com a data da carga; não decide o que entra nem a ordem"
   },

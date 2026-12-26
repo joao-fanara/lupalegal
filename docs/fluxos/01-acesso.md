@@ -41,6 +41,8 @@ flowchart TD
     VIEW -. exceção .-> N500["500 com mensagem genérica [ACE-16]"]
 ```
 
+**Auditoria por geração (experimental, desativada por padrão) [ACE-18].** Depois de sessão e ACL válidas, as rotas `/painel/auditoria/atual` e `/painel/auditoria/g` + identificador estrito de geração aceitam somente GET/HEAD. Sem a opção explícita, retornam 404. Os URLs legados continuam no conjunto flat, sem redirecionar downloads. A entrada nova, quando habilitada, resolve o ponteiro e redireciona para a geração pinada; falhas de integridade não caem para flat. Arquivos versionados usam a lista fechada de tipos, hash, fstat e leitura no mesmo descritor; não são registrados como página. O menu permanece sem ativação automática. Nenhuma mudança na sessão, no score ou no banco.
+
 ## 1.2 O que o convidado pode gravar (POST)
 
 O link dá acesso de leitura a tudo o que o painel mostra e permite três escritas: marcar um fator como em dúvida,

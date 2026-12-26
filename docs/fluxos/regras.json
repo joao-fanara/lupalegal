@@ -63,7 +63,7 @@
   "ancora": "if (!in_array($acao, ['duvida', 'parecer_ia', 'caminho_feedback'], true)) {",
   "regra": "POST exige csrf igual ao da sessão (hash_equals) e ação em {duvida, parecer_ia, caminho_feedback}.",
   "efeito": "Falso positivo e decisão de dúvida nunca são aceitos pelo link: 403. O retorno de caminho grava em caminho_feedback e não altera o score.",
-  "linha": 195
+  "linha": 220
  },
  {
   "id": "ACE-07",
@@ -74,7 +74,7 @@
   "ancora": "$autor = PainelAcesso::autor($acesso);",
   "regra": "Autor = 'NOME (INSTITUIÇÃO) via link', em até 100 caracteres.",
   "efeito": "Marcações gravam esse autor.",
-  "linha": 199
+  "linha": 224
  },
  {
   "id": "ACE-08",
@@ -85,7 +85,7 @@
   "ancora": "if (strlen($volta) <= 2000 && preg_match('~^(/painel",
   "regra": "Campo volta só é aceito se for caminho /painel/... com consulta de caracteres comuns.",
   "efeito": "Senão, 303 para /painel/ com aviso=ok|invalido.",
-  "linha": 217
+  "linha": 242
  },
  {
   "id": "ACE-09",
@@ -96,7 +96,7 @@
   "ancora": "http_response_code(405);",
   "regra": "Além de POST, só GET e HEAD.",
   "efeito": "Outro método: 405.",
-  "linha": 227
+  "linha": 252
  },
  {
   "id": "ACE-10",
@@ -107,7 +107,7 @@
   "ancora": "if (!in_array($para, ['claro', 'escuro'], true)) {",
   "regra": "/painel/tema aceita para=claro|escuro.",
   "efeito": "Grava cookie painel_tema (1 ano, path /painel) e volta; valor inválido: 400.",
-  "linha": 235
+  "linha": 260
  },
  {
   "id": "ACE-11",
@@ -129,7 +129,7 @@
   "ancora": "unset($reg['t'], $reg['q'], $reg['processo'], $reg['aviso']);",
   "regra": "O caminho gravado tira t, q, processo e aviso.",
   "efeito": "Termos de busca (que podem ter nome de pessoa) não vão para o log.",
-  "linha": 269
+  "linha": 294
  },
  {
   "id": "ACE-13",
@@ -162,7 +162,7 @@
   "ancora": "preg_match('~^/painel/empresa/([A-Za-z0-9]{8}|[A-Za-z0-9]{12}\\d{2})$~D'",
   "regra": "Rotas fixas; /painel/empresa/ aceita raiz alfanumérica de 8 caracteres ou CNPJ alfanumérico de 14, com dois dígitos finais; /painel/orgao/ aceita [a-z0-9-]{1,200}.",
   "efeito": "A chave da empresa vai para a ficha em maiúsculas; qualquer outra rota: 404.",
-  "linha": 295
+  "linha": 320
  },
  {
   "id": "ACE-16",
@@ -173,7 +173,7 @@
   "ancora": "'Algo falhou aqui do nosso lado.'",
   "regra": "Exceção não tratada.",
   "efeito": "500 com mensagem genérica (a do erro só com debug ligado).",
-  "linha": 346
+  "linha": 371
  },
  {
   "id": "EMP-01",
@@ -2527,7 +2527,18 @@
   "ancora": "if (preg_match('~^/painel/auditoria/desenho/([a-z0-9-]{1,80})\\.svg$~D', $caminho, $m)) {",
   "regra": "Desenhos, regras.json, cobertura.json, autenticacao.json e as duas páginas do archify só saem com sessão válida, por nome de uma lista fechada, sem entrar no log de páginas vistas.",
   "efeito": "Cada tipo sai com a sua CSP: o SVG não roda script; o archify só roda o próprio script, sem rede nem formulário.",
-  "linha": 256
+  "linha": 281
+ },
+ {
+  "id": "ACE-18",
+  "area": "acesso",
+  "titulo": "Auditoria por geração, desativada por padrão",
+  "arquivo": "app/AuditoriaGeracaoRota.php",
+  "simbolo": null,
+  "ancora": "if (!$habilitado) self::erro(404,$metodo);",
+  "regra": "Depois de ACL e sessão válidas, somente GET/HEAD nas novas rotas por geração ou entrada atual; opção ausente ou falsa mantém novas rotas indisponíveis e legado flat intacto. A geração explícita fica pinada; arquivos de lista fechada usam o mesmo descritor para tamanho e leitura.",
+  "efeito": "Sem flag, rota nova é 404; estado, integridade ou ponteiro inválidos falham fechados. Links versionados não caem para flat. Nenhum efeito em score, dados ou sessão.",
+  "linha": 41
  },
  {
   "id": "EMP-41",

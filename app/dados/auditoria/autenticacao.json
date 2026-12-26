@@ -27,9 +27,9 @@
  "publicados": {
   "archify/painel-funcoes.html": "3a8860dba9e042a053be0bdce2cf8f26097101e42731e9ca61ed173abb506109",
   "archify/painel-visao-geral.html": "854a5feee246b8d653999fcf6c67d0c379192fbb998869500e5f77ad457063aa",
-  "cobertura.json": "ce9871f6b0df5dfaceeb0ce73bfa350e4c28119ab0937001d87f040ddf92d51d",
+  "cobertura.json": "5ded3066a227b88a33fb10b9d9e12b842ede018811b6b0a2f3b8cea7e068ee0e",
   "desenhos.json": "e706db75cb3a72ee2a2dcdda9a7430b5128f8a588fef21b262090a0376ed2c23",
-  "docs/01-acesso.html": "a9815ad42df7ac8b859e5045b56575edb53ff99776f0976edccad264bb152b6b",
+  "docs/01-acesso.html": "f5795ed77b89e0ca3df2c4d5257f5070f9c67d5c309e22200ccd7484fe859fa7",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
   "docs/03-fatores-empresa.html": "77bce3f3da2f21cde5446bb47e2fd863be68ce448a04358f857f53439be46f45",
   "docs/04-score-contrato.html": "f7d5c6f1ad1c985e6471b3eea53dc34e4c58b974fa76e97fb673de4e423669dd",
@@ -55,8 +55,8 @@
   "docs/24-cadim.html": "7644b332c23be0c2cc955a149ccdf98e87c8973bcb9fb6849c20bd51babaf123",
   "docs/25-contratos-alerj.html": "8a62d32e48f67a68f549cf15d006c63968f36254c348c85e27868fe8e8004329",
   "docs/26-licitacoes-alerj.html": "3616749e8cb3170ad382a4ef431ee7229f13ec6c40b5e36c166cc62b335922a6",
-  "docs/leia-me.html": "cda8179cb28868a810d25e0c9e97a8a8895950e733b556442ef57d53a8471a6b",
+  "docs/leia-me.html": "71e7af2cc628f872ad511be745d37b2121dac194e8fb50490f599d6efa4ceebc",
   "indice.json": "0c72240cdd2e4124f146578425857135f30e60d4ba01fd25a24ddff92cbbc359",
-  "regras.json": "8e44a4ba9647cd8e111c61d485519ff8146b2a50b8e8132e4a1f3e29b4dcc154"
+  "regras.json": "78a475c6c90cc77210d570f2bb49c3a69e1cd271bdaa2277de7cc372a5cfee2a"
  }
 }
