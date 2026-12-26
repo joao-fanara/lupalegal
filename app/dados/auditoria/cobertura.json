@@ -737,6 +737,12 @@
   "pn_botao_imprimir": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
   },
+  "pn_callout_investigar": {
+   "apresentacao": "renderiza orientacao editorial fixa e acoes de navegacao por contexto ja exibido; nao extrai fatos, nao muda a pontuacao nem classifica irregularidade"
+  },
+  "pn_callout_radar": {
+   "apresentacao": "escolhe apenas o texto de orientacao entre eixos ja exibidos, pelo percentil observado e quantidade positiva; empates recebem guia neutro, sem recalcular score ou risco"
+  },
   "pn_celula_pct": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
   },

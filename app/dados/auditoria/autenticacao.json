@@ -27,7 +27,7 @@
  "publicados": {
   "archify/painel-funcoes.html": "3a8860dba9e042a053be0bdce2cf8f26097101e42731e9ca61ed173abb506109",
   "archify/painel-visao-geral.html": "854a5feee246b8d653999fcf6c67d0c379192fbb998869500e5f77ad457063aa",
-  "cobertura.json": "ce9871f6b0df5dfaceeb0ce73bfa350e4c28119ab0937001d87f040ddf92d51d",
+  "cobertura.json": "f1a51b09917343eb1ecb51f77bf9bc5e964166da70f2ede05454d5c88985ec2d",
   "desenhos.json": "e706db75cb3a72ee2a2dcdda9a7430b5128f8a588fef21b262090a0376ed2c23",
   "docs/01-acesso.html": "a9815ad42df7ac8b859e5045b56575edb53ff99776f0976edccad264bb152b6b",
   "docs/02-score-empresa.html": "09123942f0239c9bfaca251463eb1cfec138c8d195c8fb3830220c63fb0918ad",
@@ -57,6 +57,6 @@
   "docs/26-licitacoes-alerj.html": "3616749e8cb3170ad382a4ef431ee7229f13ec6c40b5e36c166cc62b335922a6",
   "docs/leia-me.html": "cda8179cb28868a810d25e0c9e97a8a8895950e733b556442ef57d53a8471a6b",
   "indice.json": "0c72240cdd2e4124f146578425857135f30e60d4ba01fd25a24ddff92cbbc359",
-  "regras.json": "8e44a4ba9647cd8e111c61d485519ff8146b2a50b8e8132e4a1f3e29b4dcc154"
+  "regras.json": "a524d4a07734ac7ed01d1a62e5362eab08f837c5a1736d200992ce5f0cb08a97"
  }
 }
