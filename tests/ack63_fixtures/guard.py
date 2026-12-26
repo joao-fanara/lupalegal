@@ -258,7 +258,21 @@ def executar_fixture(pymysql,admin=None,cfg=None,permit=None):
                 return pymysql.connect(**cfg, database=nome, autocommit=False, charset="utf8mb4")
         identity=unittest.TextTestRunner(verbosity=2).run(
             unittest.defaultTestLoader.loadTestsFromTestCase(PerconaId))
-        return int(not identity.wasSuccessful() or identity.testsRun != 3 or bool(identity.skipped))
+        if not identity.wasSuccessful() or identity.testsRun != 3 or bool(identity.skipped):
+            return 1
+        # Compositional test-only custody/status model; no private runtime or PDO.
+        custody_test=Path(__file__).with_name("test_custodia_status_percona.py")
+        if hashlib.sha256(custody_test.read_bytes()).hexdigest()!="acdf28128229b1df25fc95bbca2720c1e03fc4da3ee2447029151f6aad90df71":
+            return 2
+        from test_custodia_status_percona import StatusCustodyCases
+        class PerconaCustodyStatus(StatusCustodyCases, unittest.TestCase):
+            schema=nome
+            def connect(self):
+                return pymysql.connect(**cfg,database=nome,autocommit=False,charset="utf8mb4")
+        suite=unittest.TestSuite(PerconaCustodyStatus(n) for n in
+                                ("test_clean_status_76","test_retida_lost_ack_status_77"))
+        custody=unittest.TextTestRunner(verbosity=2).run(suite)
+        return int(not custody.wasSuccessful() or custody.testsRun != 2 or bool(custody.skipped))
     finally:
         if criado:
             with admin.cursor() as q:

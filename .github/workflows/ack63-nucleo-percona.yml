@@ -53,6 +53,9 @@ jobs:
           python -B test_id_pure.py 2>&1 | tee "$log"
           grep -qxE 'Ran 6 tests in [0-9.]+s' "$log"
           grep -qx 'OK' "$log"
+          python -B test_custodia_status_percona.py 2>&1 | tee "$log"
+          grep -qxE 'Ran 2 tests in [0-9.]+s' "$log"
+          grep -qx 'OK' "$log"
       # Fora de services para parametrizar SQL mode; release exata, sem fallback.
       - name: Subir o banco descartável
         run: |
@@ -95,7 +98,8 @@ jobs:
           grep -qxE 'Ran 10 tests in [0-9.]+s' "$log"
           grep -qxE 'Ran 6 tests in [0-9.]+s' "$log"
           grep -qxE 'Ran 3 tests in [0-9.]+s' "$log"
-          [[ $(grep -cx 'OK' "$log") == 4 ]]
+          grep -qxE 'Ran 2 tests in [0-9.]+s' "$log"
+          [[ $(grep -cx 'OK' "$log") == 5 ]]
       - name: Apagar somente fixture desta execução
         if: always()
         run: |
