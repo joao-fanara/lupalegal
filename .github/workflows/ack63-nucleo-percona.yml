@@ -1,0 +1,95 @@
+name: Prova isolada ACK e retenção Percona 5.7
+
+# Banco descartável da versão-alvo, só com dados fictícios. Não publica nada e não usa segredo.
+on:
+  push:
+    branches: [codex/ack63-nucleo-fixture-percona]
+    paths:
+      - "tests/ack63_fixtures/**"
+      - ".github/workflows/ack63-nucleo-percona.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  provar:
+    if: github.repository == 'joao-fanara/lupalegal' && github.event_name == 'push' && github.ref == 'refs/heads/codex/ack63-nucleo-fixture-percona'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - run: pip install PyMySQL==1.1.1
+      - name: Contraprovas da guarda offline
+        run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE
+          python -B -c 'import sys; sys.exit(sys.flags.optimize != 0)'
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          cd tests/ack63_fixtures
+          python -B test_guard.py 2>&1 | tee "$log"
+          grep -qxE 'Ran 7 tests in [0-9.]+s' "$log"
+          grep -qx 'OK' "$log"
+          python -B test_ack_core.py 2>&1 | tee "$log"
+          grep -qxE 'Ran 18 tests in [0-9.]+s' "$log"
+          grep -qx 'OK' "$log"
+          python -B test_stamp.py 2>&1 | tee "$log"
+          grep -qxE 'Ran 5 tests in [0-9.]+s' "$log"
+          grep -qx 'OK' "$log"
+      # Fora de services para parametrizar SQL mode; release exata, sem fallback.
+      - name: Subir o banco descartável
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ && "$GITHUB_RUN_ATTEMPT" =~ ^[0-9]+$ ]]
+          run="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          name="percona57-$run"
+          docker network create --label "lupalegal.fixture=$run" "$name" >/dev/null
+          gateway=$(docker network inspect "$name" --format '{{(index .IPAM.Config 0).Gateway}}')
+          python -c 'import ipaddress,sys; g=sys.argv[1]; ip=ipaddress.IPv4Address(g); sys.exit(not (str(ip)==g and any(ip in ipaddress.IPv4Network(n) for n in ("10.0.0.0/8","172.16.0.0/12","192.168.0.0/16"))))' "$gateway"
+          cid=$(docker run -d --name "$name" --label "lupalegal.fixture=$run" --network "$name" -p 127.0.0.1:3357:3306 \
+            -e MYSQL_ALLOW_EMPTY_PASSWORD=yes -e "MYSQL_ROOT_HOST=$gateway" -e PERCONA_TELEMETRY_DISABLE=1 \
+            percona/percona-server:5.7.44-48 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci \
+            --sql-mode=STRICT_TRANS_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION)
+          [[ "$cid" =~ ^[0-9a-f]{64}$ ]]
+          printf 'LUPA_PERCONA_CONTAINER_ID=%s\nLUPA_PERCONA_GATEWAY=%s\n' "$cid" "$gateway" >> "$GITHUB_ENV"
+          docker image inspect percona/percona-server:5.7.44-48 --format '{{index .RepoDigests 0}}'
+          for i in $(seq 60); do
+            docker exec "$cid" mysqladmin ping --silent -uroot >/dev/null 2>&1 && exit 0
+            sleep 2
+          done
+          echo 'Banco descartável não ficou pronto'; exit 1
+      - name: Provar núcleo ACK e extraido_em em Percona descartável
+        env:
+          LUPA_PROVA_PERCONA57: "1"
+          DOERJ_HOST: 127.0.0.1
+          DOERJ_PORT: "3357"
+          DOERJ_USER: root
+          DOERJ_SENHA: ""
+          PYTHONUTF8: "1"
+        run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE
+          python -B -c 'import sys; sys.exit(sys.flags.optimize != 0)'
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          python -B tests/ack63_fixtures/guard.py 2>&1 | tee "$log"
+          grep -qxE 'Ran 5 tests in [0-9.]+s' "$log"
+          grep -qx 'OK' "$log"
+      - name: Apagar somente fixture desta execução
+        if: always()
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ && "$GITHUB_RUN_ATTEMPT" =~ ^[0-9]+$ ]]
+          run="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          name="percona57-$run"
+          if [[ $(docker inspect --type container --format '{{index .Config.Labels "lupalegal.fixture"}}' "$name" 2>/dev/null || true) == "$run" ]]; then
+            docker rm -f -v "$name"
+          fi
+          if [[ $(docker network inspect --format '{{index .Labels "lupalegal.fixture"}}' "$name" 2>/dev/null || true) == "$run" ]]; then
+            docker network rm "$name"
+          fi
