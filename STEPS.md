@@ -1215,6 +1215,20 @@ Alegação deixa de gerar taxa. O mínimo de 5 grupos continua, e inconclusivo n
 - **Falta:** mais dois dias de captura à mão, decidir a rotina e a coleta da sessão do pregão, decidir o aviso do valor pago na ficha e conferir casos com uma pessoa.
   Nenhum grupo foi medido.
 
+## Cláusulas de habilitação em edital: teste isolado (23/12/2026)
+
+`tools/clausulas.py` diz se o edital exige, nega ou adia sete documentos de habilitação. É pergunta para quem lê, fora de score, banco, tela e cron.
+O modelo HelBERT foi testado e **não adotado**: perdeu para regras simples. As regras foram refeitas porque acusavam exigência negada, dispensada ou
+adiada, e a de limitação de atestados não funcionava.
+
+- **Meta aprovada em 23/12/2026:** alarme falso abaixo de 10% e sensibilidade de 90% ou mais. É critério de avaliação, não autorização de produção.
+- **Leitura refeita** em quatro estados (exigido, negado, adiado, inconclusivo). Alerta só com trecho literal, documento, página e regra; dúvida vai para revisão.
+- **Medida às cegas** (336 casos inventados, regras congeladas antes): alarme falso de 55,6% para 10,7%; sensibilidade de 82,9% para 80,0%. **Meta não atingida.**
+- **Rodada 2** (correções pequenas, 336 casos novos): sensibilidade de 85,7% e alarme falso de 6,6%, **meta não atingida**. No mesmo conjunto a versão anterior faz 85,7%
+  e 7,1%: as correções não mostraram ganho em texto novo. Não abrir outra rodada de regras antes da revisão humana. Ver `docs/indicios/clausulas-rodada-2.md`.
+- **Falta:** duas pessoas rotularem 30 editais do Rio e uma terceira desempatar, conforme `docs/indicios/clausulas-revisao-humana.md`. Ninguém foi escolhido, nenhum
+  edital foi rotulado, e nenhum desempenho em edital do Rio é conhecido.
+
 ## Conferência da Receita e atualização semanal — 22/12/2026
 
 Auditoria somente leitura em 22/12/2026: a carga de 20/12 gravou 138.313 eventos em 23.173 raízes, dos quais 57.640 da edição 2026-12. O cadastro ativo segue em 2026-10. A execução semanal da CODIN de 20/12 falhou antes da coleta: com PATH restrito foi selecionado PHP CGI. Provar a correção pelo ponto de entrada semanal em banco de teste e confirmar a suíte no CI. Sem deploy nesta frente.
