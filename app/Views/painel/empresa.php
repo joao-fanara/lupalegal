@@ -9,6 +9,7 @@
  */
 declare(strict_types=1);
 require_once __DIR__ . '/_pecas.php';
+require_once __DIR__ . '/_callouts.php';
 require_once __DIR__ . '/_grafo.php';
 require_once __DIR__ . '/_preco_medicamento.php';
 require_once __DIR__ . '/_caminhos.php';
@@ -271,6 +272,11 @@ if ($modoResumo) {
     </div>
   </div>
   <?= pn_bloco_triagem($triagem, $nCitado) ?>
+  <?php if ($sancoes): ?>
+    <?= pn_callout_investigar('sancao') ?>
+  <?php elseif (!empty($tcerj['votos'])): ?>
+    <?= pn_callout_investigar('tce') ?>
+  <?php endif; ?>
 <?php // O corte de cada lista recolhida (10, ou todos os do órgão citado, se forem mais) vale aqui e nas seções abaixo; o botão de imprimir precisa saber se alguma recolhe.
 $cortaDiario = max(10, count(array_filter($contratosDiario, static fn ($c) => pn_orgao_casa(pn_sigla_diario((string) $c['entidade']), $orgao))));
 $cortaSiga = max(10, count(array_filter($sigaContratos, static fn ($c) => pn_orgao_casa(pn_sigla_siga($c['unidade']), $orgao))));
@@ -419,6 +425,7 @@ $grafoVale = $nosGrafo > 2;   // com 1 ou 2 nós não há relação a mostrar: o
 <?php if ($grafoVale): ?>
 <?= pn_grafo_legenda($temCand, $tomadas !== [], $beneficios['grafo'] !== []) ?>
 <div class="grafo--mini"><?= pn_grafo_empresa(...$grafoDados, ...['gm', $indDoacao, false, $tomadas, $beneficios['grafo']]) ?></div>
+<?= pn_callout_investigar('grafo') ?>
 <?php else: ?>
     <p class="apoio">O grafo não é desenhado: com só <?= $nosGrafo ?> <?= $nosGrafo === 1 ? 'nó' : 'nós' ?> (a empresa<?= $nosGrafo === 2 ? ' e mais um registro' : '' ?>), não há relação para mostrar. Quando houver mais ligações nas bases, ele aparece aqui.</p>
 <?php endif; ?>

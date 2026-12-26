@@ -8,6 +8,7 @@
  */
 declare(strict_types=1);
 require_once __DIR__ . '/_pecas.php';
+require_once __DIR__ . '/_callouts.php';
 require_once __DIR__ . '/_preco_medicamento.php';
 require_once __DIR__ . '/_caminhos.php';
 require_once dirname(__DIR__, 2) . '/BeneficiosFiscais.php';
@@ -130,6 +131,9 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
 <?php endif; ?>
       <dt>Fim da vigência</dt><dd><?= data_br($c['fim']) ?> · <?= e(Contratacoes::SITUACOES[$c['situacao']] ?? (string) $c['situacao']) ?></dd>
     </dl>
+<?php if (empty($c['fim'])): ?>
+    <?= pn_callout_investigar('vigencia') ?>
+<?php endif; ?>
   </section>
 <?php if ($pncp1): ?>
   <section class="painel" aria-labelledby="k-pncp"><h2 id="k-pncp">Publicação no PNCP (art. 94)</h2>
@@ -139,6 +143,9 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
     <p class="aviso">Publicado no PNCP <?= (int) $pncp1['dias'] ?> dias úteis depois da assinatura (art. 94 da Lei 14.133: contrato ineficaz até a publicação). Indicador do órgão, fora do score.<?= $pncp1['status'] === 'fora_se_direta' ? ' Dentro do prazo de 20 dias úteis da licitação; fora do de 10 da contratação direta.' : '' ?><?= $pncp1['link'] ? ' <a href="' . e($pncp1['link']) . '" rel="noopener noreferrer" target="_blank">Ver no PNCP</a>' : '' ?></p>
 <?php else: ?>
     <p class="apoio">Publicado no PNCP em <?= data_br($pncp1['publicacao']) ?>.</p>
+<?php endif; ?>
+<?php if ($pncp1['status'] !== 'no_prazo'): ?>
+    <?= pn_callout_investigar('pncp') ?>
 <?php endif; ?>
   </section>
 <?php endif; ?>
@@ -167,6 +174,7 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
   <section class="painel" aria-labelledby="k-preco-med"><h2 id="k-preco-med">Preço de medicamento</h2>
     <?= pn_preco_medicamento_nota() ?>
     <?= pn_preco_medicamento_tabela($precoMed, 'Medicamentos deste contrato do SIGA contra a mediana nacional e contra outros órgãos do Estado') ?>
+    <?= pn_callout_investigar('preco') ?>
   </section>
 <?php endif; ?>
 </section>

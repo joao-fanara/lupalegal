@@ -504,6 +504,9 @@ try {
         && strpos($pmC['corpo'], 'id="k-fat"') < strpos($pmC['corpo'], 'id="k-dados"') && strpos($pmC['corpo'], 'id="k-dados"') < strpos($pmC['corpo'], 'id="k-preco-med"')
         && strpos($pmC['corpo'], 'id="k-preco-med"') < strpos($pmC['corpo'], 'id="k-his"')
         && !preg_match('/Warning|Notice|Deprecated|Fatal error/', $pmC['corpo']));
+    $checa('callout contextual do preço: ficha real, orientação e âncora do roteiro', $pmC['status'] === 200
+        && substr_count($pmC['corpo'], 'data-callout="preco"') === 1 && str_contains($pmC['corpo'], 'id="etapa-06"')
+        && strpos($pmC['corpo'], 'data-callout="preco"') > strpos($pmC['corpo'], 'id="k-preco-med"'));
     $checa('preço de medicamento (empresa): resumo "2 de 3 compras ... 1,5 vez ou mais", só as que destoam, coluna Contratação SIGA e a de razão 1 fora',
         $pmE['status'] === 200 && str_contains($pmE['corpo'], '<h2 id="k-preco-med">Preço de medicamento') && str_contains($pmE['corpo'], '2 de 3 compras de medicamento com comparação ficaram 1,5 vez ou mais acima da referência')
         && str_contains($pmE['corpo'], '<th scope="col">Contratação SIGA</th>') && str_contains($pmE['corpo'], '2026000771') && str_contains($pmE['corpo'], '2026000772') && !str_contains($pmE['corpo'], '2026000773')
@@ -902,6 +905,9 @@ try {
         && str_contains($svgs[0], 'FULANA DE TAL'));
     $checa('grafo: botão "Ampliar o grafo" e <dialog> com Fechar, dialogo.js carregado, e nó de vinculada que leva à ficha dela', str_contains($emp['corpo'], 'data-abre="grafo-grande"') && str_contains($emp['corpo'], '<dialog class="grafo-dialogo" id="grafo-grande"')
         && str_contains($emp['corpo'], 'data-fecha') && str_contains($emp['corpo'], '/assets/js/dialogo.js') && preg_match('#<a class="g-no g-no--vinc" data-no="v\d+" data-x="[\d.]+" data-y="[\d.]+" href="/painel/empresa/\d{8}"#', $todoSvg) === 1);
+    $checa('callout contextual do grafo: junto ao grafo real, não repetido no diálogo', substr_count($emp['corpo'], 'data-callout="grafo"') === 1
+        && strpos($emp['corpo'], 'data-callout="grafo"') > strpos($emp['corpo'], 'class="grafo--mini"')
+        && strpos($emp['corpo'], 'data-callout="grafo"') < strpos($emp['corpo'], 'id="grafo-grande"'));
     $checa('grafo: nenhum CPF no SVG, nenhum style= nem <script> inline na ficha (a CSP bloqueia)', !str_contains($todoSvg, '***') && !preg_match('#\d{3}\.?\d{3}\.?\d{3}-?\d{2}#', $todoSvg) && !str_contains($emp['corpo'], 'style=')
         && !preg_match('#<script(?![^>]*\bsrc=)#i', $emp['corpo']));
     // Candidatos das doações (indícios A, B e D) no grafo: a ficha de teste tem o B e o D; a entrada fixa abaixo é fictícia.

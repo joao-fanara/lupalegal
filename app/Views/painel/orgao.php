@@ -7,6 +7,7 @@
  */
 declare(strict_types=1);
 require_once __DIR__ . '/_pecas.php';
+require_once __DIR__ . '/_callouts.php';
 require_once __DIR__ . '/_orgaos.php';
 $d = Empresas::riscosContratosEmCache();
 // Leitura por órgão (RF-ORG-4): a unidade do SIGA da pasta (sigla pelo nome por extenso) ou, sem pasta com esta chave, a sigla da própria unidade em minúsculas.
@@ -67,6 +68,7 @@ $sancionados = array_values(array_filter($d['itens'], static fn ($c) => isset($c
 <?php else: ?>
   <?= pn_radar_svg($p, $x['medianas']) ?>
   <?= pn_radar_legenda() ?>
+  <?= pn_callout_radar($p['eixos']) ?>
   <p class="apoio">Linha cheia, em ciano: esta pasta. Linha tracejada, em cinza: a mediana das <?= (int) $x['n_grandes'] ?> pastas com <?= (int) $x['minimo'] ?> contratos ou mais. Quanto mais longe do centro, maior a exposição relativa às outras pastas (percentil de 0 a 100).</p>
 <?php endif; ?>
 <?php if (!$semDado): ?>
