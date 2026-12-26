@@ -1089,6 +1089,7 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
   .evidencia-metodo::details-content,.evidencia-anotacoes::details-content { content-visibility:visible!important; display:block!important; }
   .evidencia-mesa__fatos .fatores .evidencia-ficha,.evidencia-raridade,.evidencia-proximo__dados > div,.evidencia-proximo,.evidencia-lateral__bloco,.evidencia-anotacoes summary { background:#fff; color:#111; border-color:#777; }
   .evidencia-ficha .fator__nome,html[data-tema="claro"] .evidencia-ficha .fator__nome,.evidencia-proximo__dados dt,.evidencia-raridade__numero strong { color:#111; }
+  .evidencia-ficha .fator__fonte { color:#333; }
   .evidencia-proximo { break-inside:avoid; }
 }
 
