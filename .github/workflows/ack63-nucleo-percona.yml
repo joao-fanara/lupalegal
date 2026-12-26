@@ -33,7 +33,7 @@ jobs:
           trap 'rm -f "$log"' EXIT
           cd tests/ack63_fixtures
           python -B test_guard.py 2>&1 | tee "$log"
-          grep -qxE 'Ran 7 tests in [0-9.]+s' "$log"
+          grep -qxE 'Ran 11 tests in [0-9.]+s' "$log"
           grep -qx 'OK' "$log"
           python -B test_ack_core.py 2>&1 | tee "$log"
           grep -qxE 'Ran 18 tests in [0-9.]+s' "$log"
@@ -59,7 +59,8 @@ jobs:
           printf 'LUPA_PERCONA_CONTAINER_ID=%s\nLUPA_PERCONA_GATEWAY=%s\n' "$cid" "$gateway" >> "$GITHUB_ENV"
           docker image inspect percona/percona-server:5.7.44-48 --format '{{index .RepoDigests 0}}'
           for i in $(seq 60); do
-            docker exec "$cid" mysqladmin ping --silent -uroot >/dev/null 2>&1 && exit 0
+            # Socket autenticado é apenas prontidão inicial; main prova TCP exato.
+            if pronto=$(docker exec "$cid" mysql --protocol=socket -uroot --batch --skip-column-names --execute='SELECT 1' 2>/dev/null) && [[ "$pronto" == "1" ]]; then exit 0; fi
             sleep 2
           done
           echo 'Banco descartável não ficou pronto'; exit 1

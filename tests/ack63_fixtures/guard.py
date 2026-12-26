@@ -13,6 +13,7 @@ import ipaddress
 import json
 import re
 import subprocess
+import time
 import unittest
 
 
@@ -107,6 +108,29 @@ def recusa(ambiente: dict, versao: str, comentario: str, modo: str, bancos: set[
     return None
 
 
+def codigo_mysql(e):
+    # Não imprimir str(e), args inteiros, host/usuário ou credenciais.
+    codigo = e.args[0] if e.args else None
+    return codigo if type(codigo) is int and 1000 <= codigo <= 9999 else None
+
+
+def _conectar_pronto(pymysql, cfg, permit):
+    """Somente após pre_recusa e inspeção Docker em main; sem DDL/replay."""
+    if permit is not _PERMIT:
+        raise ValueError("readiness somente fixture atestada")
+    for tentativa in range(1, 13):
+        try:
+            return pymysql.connect(**cfg, autocommit=True)
+        except pymysql.err.OperationalError as e:
+            codigo = codigo_mysql(e)
+            # Falha de acesso (1045), protocolo/SQL e desconhecidos são terminais.
+            if codigo not in (2002, 2003, 2006, 2013) or tentativa == 12:
+                raise
+            print(f"AGUARDANDO: etapa=connect_tcp codigo={codigo} tentativa={tentativa}/12", flush=True)
+            time.sleep(2)
+
+
+
 def main() -> int:
     ambiente = dict(os.environ)
     motivo = pre_recusa(ambiente)
@@ -121,14 +145,18 @@ def main() -> int:
     cfg = dict(host="127.0.0.1", port=int(PORTA), user="root", password="",
                connect_timeout=5, read_timeout=10, write_timeout=10)
     admin = None
+    etapa = "connect_tcp"
     try:
         # A mesma sessão atestada é usada para CREATE/DROP do schema fictício.
-        admin = pymysql.connect(**cfg, autocommit=True)
+        admin = _conectar_pronto(pymysql, cfg, _PERMIT)
+        etapa = "atestacao_select"
         with admin.cursor() as cur:
             cur.execute("SELECT VERSION(), @@version_comment, @@GLOBAL.sql_mode, @@explicit_defaults_for_timestamp, USER(), CURRENT_USER(), @@SESSION.sql_mode, @@character_set_server, @@collation_server")
             versao, comentario, modo, estampa, peer, conta, sessao, charset, collation = cur.fetchone()
+            etapa = "atestacao_schemas"
             cur.execute("SHOW DATABASES")
             bancos = {b for b, in cur.fetchall()}
+        etapa = "atestacao_invariantes"
         motivo = recusa(ambiente, versao, comentario, modo, bancos)
         esperado = "root@" + ambiente["LUPA_PERCONA_GATEWAY"]
         if not motivo and (peer != esperado or conta != esperado):
@@ -139,9 +167,10 @@ def main() -> int:
             print(f"RECUSADO: {motivo}", file=sys.stderr)
             return 2
         print(f"{comentario} {versao}; explicit_defaults_for_timestamp={estampa}", flush=True)
+        etapa = "fixture"
         return executar_fixture(pymysql,admin,cfg,_PERMIT)
     except Exception as e:
-        print(f"RECUSADO: sem banco descartável ou falha da fixture ({type(e).__name__})", file=sys.stderr)
+        print(f"RECUSADO: etapa={etapa} tipo={type(e).__name__} codigo={codigo_mysql(e)}", file=sys.stderr)
         return 2
     finally:
         if admin is not None: admin.close()
