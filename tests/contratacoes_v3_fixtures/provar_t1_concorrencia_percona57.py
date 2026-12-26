@@ -293,18 +293,53 @@ def correr(fn):
     return t, r
 
 
+# Percona 5.7's InnoDB INFORMATION_SCHEMA cache refreshes only after
+# >100 ms since its LAST read (trx0i_s.cc, Percona-Server-5.7.44-48).
+# Polling faster may keep an earlier snapshot indefinitely.
+POLL_LOCK_S = 0.25
+
 def esperar(cond, msg, prazo=15.0):
     fim = time.monotonic() + prazo
     while time.monotonic() < fim:
-        if cond():
-            return
-        time.sleep(0.02)
-    raise AssertionError('prazo esgotado: ' + msg)
+        resultado = cond()
+        if resultado:
+            return resultado
+        time.sleep(POLL_LOCK_S)
+    raise AssertionError('prazo esgotado: ' + (msg() if callable(msg) else msg))
 
+def em_espera(mon, c, bloqueador, tabela):
+    return exec_(mon, "SELECT r.trx_mysql_thread_id,b.trx_mysql_thread_id,r.trx_query,l.lock_table,l.lock_index,l.lock_data "
+                      "FROM information_schema.innodb_lock_waits x "
+                      "JOIN information_schema.innodb_trx r ON r.trx_id=x.requesting_trx_id "
+                      "JOIN information_schema.innodb_trx b ON b.trx_id=x.blocking_trx_id "
+                      "JOIN information_schema.innodb_locks l ON l.lock_id=x.requested_lock_id "
+                      "WHERE r.trx_mysql_thread_id=%s AND b.trx_mysql_thread_id=%s "
+                      "AND r.trx_state='LOCK WAIT' AND l.lock_table=%s AND l.lock_type='RECORD'",
+                 (c.thread_id(), bloqueador.thread_id(), tabela))
 
-def em_espera(mon, c):
-    return bool(exec_(mon, "SELECT 1 FROM information_schema.innodb_trx WHERE trx_mysql_thread_id=%s AND trx_state='LOCK WAIT'",
-                      (c.thread_id(),)))
+def diagnostico_lock(mon, a, b, g, r):
+    ids=(a.thread_id(), b.thread_id())
+    return repr({'sqls': g.sql, 'eventos': g.eventos, 'resultado': r,
+                 'processlist': exec_(mon, 'SELECT ID,COMMAND,STATE,INFO FROM information_schema.PROCESSLIST WHERE ID IN (%s,%s)', ids),
+                 'trx': exec_(mon, 'SELECT trx_mysql_thread_id,trx_state,trx_query,trx_wait_started FROM information_schema.innodb_trx WHERE trx_mysql_thread_id IN (%s,%s)', ids)})
+
+def autoteste_monitor():
+    agora=[0.0]; consultas=[]
+    def avanca(segundos):
+        agora[0] += segundos
+    def cond():
+        consultas.append(agora[0])
+        return len(consultas) == 4
+    with mock.patch.object(time, 'monotonic', lambda: agora[0]), mock.patch.object(time, 'sleep', avanca):
+        assert esperar(cond, 'não chegou') is True
+        assert all(b-a > 0.1 for a,b in zip(consultas, consultas[1:])), consultas
+        consultas.clear(); agora[0]=0.0
+        try:
+            esperar(lambda: consultas.append(agora[0]), lambda: 'final=%d' % len(consultas), prazo=0.6)
+        except AssertionError as e:
+            assert str(e) == 'prazo esgotado: final=3', str(e)
+        else:
+            raise AssertionError('timeout ausente')
 
 
 def rodar(c, **kw):
@@ -386,10 +421,14 @@ def c3_escrita_apos_lock(amb):
         escritor.commit()
         ordem.append('B_commit')
     tB, rB = correr(escreve)
-    esperar(lambda: em_espera(mon, escritor), 'escritor não entrou em LOCK WAIT')
-    assert tB.is_alive() and 'B_update' not in ordem, 'escritor não esperou o lock'
-    liberar.set()
-    tA.join(30); tB.join(30)
+    try:
+        evidencia = esperar(lambda: em_espera(mon, escritor, proc, f'`{amb.banco}`.`ato_corpo`'),
+                            lambda: diagnostico_lock(mon, escritor, proc, g, rB))
+        assert tB.is_alive() and 'B_update' not in ordem and any(
+            row[2] and row[2].startswith('UPDATE ato_corpo') and NOVO in row[2] for row in evidencia), evidencia
+    finally:
+        liberar.set()
+        tA.join(30); tB.join(30)
     assert not tA.is_alive() and not tB.is_alive(), 'thread presa'
     assert 'erro' not in rA and 'erro' not in rB, (rA, rB)
     assert rA['ok']['atos_fonte_alterada_retidos'] == 0 and rA['ok']['linhas_gravadas'] > 0
@@ -478,10 +517,10 @@ def c6_ordem_de_locks(amb):
             sonda.rollback()
     rodar(Gancho(proc, depois=[Regra(guarda(NOVO), sondar)]))
     assert res == {'atos': 1205, 'ato_corpo': 1205, 'leitura': 'livre', 'outro_ato': 'livre'}, res
-    obs.append('c6a: guarda trava atos+ato_corpo do ato (1205 para FOR UPDATE alheio); leitura consistente e outro ato livres')
+    print('c6a: guarda trava atos+ato_corpo do ato (1205 para FOR UPDATE alheio); leitura consistente e outro ato livres', flush=True)
     amb.limpar()
     # (b) ordem oposta: escritor segura ato_corpo e pede atos
-    reset(amb)
+    base = reset(amb)
     # O monitor tem 15 s para observar uma espera real. Um timeout do
     # candidato menor que esse prazo pode encerrar a thread antes da observação.
     w, proc = amb.conn(lock_timeout=15), amb.conn(lock_timeout=25)
@@ -500,20 +539,25 @@ def c6_ordem_de_locks(amb):
         exec_(w, 'UPDATE ato_corpo SET texto=%s WHERE ato_id=%s', (texto(12), NOVO))
     finally:
         liberar_leitura.set()
-    esperar(lambda: em_espera(amb.mon, proc) or not tA.is_alive(),
-            'processar não entrou em LOCK WAIT; guarda alcançada=%s; SQLs=%s' %
-            (antes_guarda.is_set(), len(g.sql)))
-    assert antes_guarda.is_set() and tA.is_alive() and em_espera(amb.mon, proc), (
-        'espera no alvo não comprovada', rA, antes_guarda.is_set(), g.sql)
-    print('c6b: LOCK WAIT observado após a leitura inicial, na guarda do alvo', flush=True)
     try:
-        exec_(w, 'UPDATE atos SET cabecalho=%s WHERE id=%s', ('EXTRATO DE CONTRATO', NOVO))
-        w.commit()
-        escritor = 'confirmou'
-    except Exception as e:  # noqa: BLE001
-        assert codigo(e) in (1213, 1205), repr(e)
-        escritor = 'erro %s' % codigo(e)
-    tA.join(30)
+        assert antes_guarda.wait(15), diagnostico_lock(amb.mon, proc, w, g, rA)
+        # Não consultar o cache logo após a evidência e não computar a mensagem antes da espera.
+        evidencia = esperar(lambda: em_espera(amb.mon, proc, w, f'`{amb.banco}`.`ato_corpo`'),
+                            lambda: diagnostico_lock(amb.mon, proc, w, g, rA))
+        assert tA.is_alive() and any(row[2] and row[2].startswith(PREFIXO_GUARDA)
+                                     and 'FOR UPDATE' in row[2] and NOVO in row[2] for row in evidencia), evidencia
+        print('c6b: LOCK WAIT comprovado entre as sessões na guarda do alvo', flush=True)
+        try:
+            exec_(w, 'UPDATE atos SET cabecalho=%s WHERE id=%s', ('EXTRATO DE CONTRATO', NOVO))
+            w.commit()
+            escritor = 'confirmou'
+        except Exception as e:  # noqa: BLE001
+            assert codigo(e) in (1213, 1205), repr(e)
+            escritor = 'erro %s' % codigo(e)
+            w.rollback()
+    finally:
+        w.rollback()
+        tA.join(30)
     assert not tA.is_alive(), 'processar preso'
     if 'erro' in rA:
         assert codigo(rA['erro']) in (1213, 1205), repr(rA['erro'])
@@ -522,6 +566,16 @@ def c6_ordem_de_locks(amb):
     else:
         proc_res = 'ok retidos=%s gravadas=%s' % (rA['ok']['atos_fonte_alterada_retidos'], rA['ok']['linhas_gravadas'])
     assert sem_stale(amb.leitor, NOVO), 'ESTADO STALE sob ordem de locks oposta'
+    fonte = exec_(amb.leitor, 'SELECT c.texto,a.cabecalho FROM ato_corpo c JOIN atos a ON a.id=c.ato_id WHERE a.id=%s', (NOVO,))[0]
+    if escritor == 'confirmou':
+        assert fonte == (texto(12), 'EXTRATO DE CONTRATO') and not numeros(amb.leitor, NOVO), fonte
+    else:
+        assert fonte == (texto(11), '') and numeros(amb.leitor, NOVO) in (set(), {'11/2042'}), fonte
+    depois = snap(amb.leitor)
+    for tabela in TABELAS:
+        colunas = [linha[0] for linha in exec_(amb.leitor, 'SHOW COLUMNS FROM ' + tabela)]
+        idx = colunas.index('ato_id')
+        assert tuple(linha for linha in depois[tabela] if linha[idx] != NOVO) == base[tabela], tabela
     obs.append('c6b: ordem oposta -> escritor %s; processar %s; sem estado stale' % (escritor, proc_res))
     amb.limpar()
     return obs
@@ -549,6 +603,7 @@ CENARIOS = (c1_mutacao_retem, c2_contraprova, c3_escrita_apos_lock, c4_rollback,
 
 
 def main(argv=None, env=None):
+    autoteste_monitor()
     env = os.environ if env is None else env
     cfg = configuracao(env)
     if cfg is None:
