@@ -210,7 +210,27 @@ def executar_fixture(pymysql,admin=None,cfg=None,permit=None):
 
         r = unittest.TextTestRunner(verbosity=2).run(
             unittest.defaultTestLoader.loadTestsFromTestCase(Percona))
-        return int(not r.wasSuccessful() or r.testsRun != 5 or bool(r.skipped))
+        if not r.wasSuccessful() or r.testsRun != 5 or bool(r.skipped):
+            return 1
+        # Separate focal protocol, same already-attested isolated schema.
+        from test_focal_sql import FocalCases
+        class PerconaFocal(FocalCases, unittest.TestCase):
+            def connect(self):
+                return pymysql.connect(**cfg, database=nome, autocommit=False)
+            def seed(self):
+                super().seed()
+                c=self.connect()
+                try:
+                    with c.cursor() as q:
+                        q.execute("SELECT TABLE_NAME, ENGINE FROM information_schema.tables WHERE TABLE_SCHEMA=%s", (nome,))
+                        engines=dict(q.fetchall())
+                    from test_focal_sql import TABLES
+                    self.assertEqual(engines,{t:"InnoDB" for t in TABLES})
+                finally:
+                    c.close()
+        focal=unittest.TextTestRunner(verbosity=2).run(
+            unittest.defaultTestLoader.loadTestsFromTestCase(PerconaFocal))
+        return int(not focal.wasSuccessful() or focal.testsRun != 10 or bool(focal.skipped))
     finally:
         if criado:
             with admin.cursor() as q:
