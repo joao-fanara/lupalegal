@@ -1,8 +1,11 @@
 """Prova a exportação versionada para o Lupa Legal."""
 
+import contextlib
 import gzip
+import io
 import hashlib
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -91,6 +94,126 @@ class ExportarTest(unittest.TestCase):
         self.assertEqual((self.publico / "leis.jsonl.gz").read_bytes(),
                          (self.saida / "leis.jsonl.gz").read_bytes())
 
+
+    def test_flag_sem_publico_nao_cria_diretorio(self):
+        with patch.object(exportar, "PUBLICO", self.publico), patch("sys.argv", [
+                "exportar", "--saida", str(self.saida), "--sem-publico"]), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(exportar.main(), 0)
+        self.assertTrue((self.saida / "manifesto.json").is_file())
+        self.assertFalse(self.publico.exists())
+
+    def test_flag_sem_publico_preserva_bytes_publicos(self):
+        self.publico.mkdir()
+        old = {"manifesto.json": b"MANIFESTO ANTERIOR FICTICIO", "leis.jsonl.gz": b"LOTE ANTERIOR FICTICIO"}
+        for k,v in old.items():
+            (self.publico / k).write_bytes(v)
+        with patch.object(exportar, "PUBLICO", self.publico), patch("sys.argv", [
+                "exportar", "--saida", str(self.saida), "--sem-publico"]), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(exportar.main(), 0)
+        self.assertEqual({p.name:p.read_bytes() for p in self.publico.iterdir()}, old)
+
+
+    def test_flag_sem_publico_recusa_saida_publica_explicita(self):
+        with patch.object(exportar, "PUBLICO", self.publico), patch("sys.argv", [
+                "exportar", "--saida", str(self.publico / "subpasta"), "--sem-publico"]), contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit) as err:
+                exportar.main()
+        self.assertEqual(err.exception.code, 2)
+        self.assertFalse(self.publico.exists())
+
+
+    def test_flag_sem_publico_recusa_alias_symlink(self):
+        self.publico.mkdir()
+        sentinel = self.publico / "manifesto.json"
+        sentinel.write_bytes(b"FICTICIO")
+        alias = self.publico.parent / "alias"
+        try:
+            alias.symlink_to(self.publico, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink indisponível")
+        with patch.object(exportar, "PUBLICO", self.publico), patch("sys.argv", [
+                "exportar", "--saida", str(alias / "subpasta"), "--sem-publico"]), contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit) as err:
+                exportar.main()
+        self.assertEqual(err.exception.code, 2)
+        self.assertEqual({p.name:p.read_bytes() for p in self.publico.iterdir()}, {"manifesto.json":b"FICTICIO"})
+
+    def test_flag_sem_publico_recusa_outra_subpasta_public(self):
+        raiz=self.publico.parent
+        destino=raiz / "public" / "outra"
+        with patch.object(exportar, "RAIZ", raiz), patch.object(exportar, "PUBLICO", raiz / "public" / "dados"), patch("sys.argv", [
+                "exportar", "--saida", str(destino), "--sem-publico"]), contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit) as err:
+                exportar.main()
+        self.assertEqual(err.exception.code, 2)
+        self.assertFalse(destino.exists())
+
+    def test_default_continua_copiando(self):
+        with patch.object(exportar,"PUBLICO",self.publico):
+            exportar.exportar(self.saida)
+        self.assertTrue((self.publico / "manifesto.json").is_file())
+
+
+    def _recusa_privada(self, destino, *, raiz=None, publico=None):
+        with patch.object(exportar,"RAIZ",raiz or self.publico.parent), patch.object(exportar,"PUBLICO",publico or self.publico), patch("sys.argv",[
+                "exportar","--saida",str(destino),"--sem-publico"]), contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit) as err:
+                exportar.main()
+        self.assertEqual(err.exception.code,2)
+
+    def _testa_folha_publica(self, folha, hardlink):
+        self.publico.mkdir()
+        sentinel = {"manifesto.json": b"MANIFESTO PUBLICO FICTICIO", "leis.jsonl.gz": b"LOTE PUBLICO FICTICIO"}
+        for k,v in sentinel.items():
+            (self.publico/k).write_bytes(v)
+        self.saida.mkdir()
+        alias=self.saida/folha
+        try:
+            if hardlink:os.link(self.publico/folha,alias)
+            else:alias.symlink_to(self.publico/folha)
+        except (OSError,NotImplementedError):
+            self.skipTest("link indisponível")
+        self._recusa_privada(self.saida)
+        self.assertEqual({p.name:p.read_bytes() for p in self.publico.iterdir()},sentinel)
+        self.assertEqual({p.name for p in self.saida.iterdir()},{folha})
+
+    def test_folha_manifesto_symlink_publico(self):
+        self._testa_folha_publica("manifesto.json",False)
+    def test_folha_gzip_symlink_publico(self):
+        self._testa_folha_publica("leis.jsonl.gz",False)
+    def test_folha_manifesto_hardlink_publico(self):
+        self._testa_folha_publica("manifesto.json",True)
+    def test_folha_gzip_hardlink_publico(self):
+        self._testa_folha_publica("leis.jsonl.gz",True)
+
+    def test_alias_lexical_publico_resolve_para_fora(self):
+        raiz=self.publico.parent;public=raiz/"public"
+        public.mkdir();externo=raiz/"privado";externo.mkdir()
+        alias=public/"alias"
+        try:alias.symlink_to(externo,target_is_directory=True)
+        except (OSError,NotImplementedError):self.skipTest("symlink indisponível")
+        self._recusa_privada(alias/"novo",raiz=raiz,publico=public/"dados")
+        self.assertEqual(list(externo.iterdir()),[])
+        self.assertTrue(alias.is_symlink())
+
+    def test_recusa_componente_symlink_mesmo_privado(self):
+        externo=self.publico.parent/"privado";externo.mkdir()
+        alias=self.publico.parent/"alias-privado"
+        try:alias.symlink_to(externo,target_is_directory=True)
+        except (OSError,NotImplementedError):self.skipTest("symlink indisponível")
+        self._recusa_privada(alias/"novo")
+        self.assertEqual(list(externo.iterdir()),[])
+
+    def test_recusa_diretorio_privado_preexistente_vazio(self):
+        self.saida.mkdir()
+        self._recusa_privada(self.saida)
+        self.assertEqual(list(self.saida.iterdir()),[])
+
+    def test_default_ainda_aceita_diretorio_preexistente(self):
+        self.saida.mkdir()
+        exportar.exportar(self.saida,self.publico)
+        self.assertTrue((self.saida/"manifesto.json").is_file())
+        self.assertTrue((self.publico/"manifesto.json").is_file())
 
 if __name__ == "__main__":
     unittest.main()
