@@ -15,8 +15,9 @@ Não altera ato_prazo nem deduz pagamentos ou valores acumulados de aditivos.
 from __future__ import annotations
 
 import argparse
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
+import hashlib
 import re
 import unicodedata
 
@@ -610,8 +611,142 @@ def _aplicar_derivados(cur, tabela, ato, passos):
                         list(alterados.values()) + [ato] + list(chave))
 
 
-def processar(conexao, desde: date, escrever: bool = False, ate: date = date.max, so_empresas: bool = False) -> dict:
-    totais = {'instrumentos': 0, 'licitacoes': 0, 'materias': 0, 'empresas': 0, 'empresas_cnpj': 0, 'atos_retidos': 0, 'retificacoes_retidas': 0, 'atos_sem_corpo_retidos': 0, 'atos_fora_selecao_retidos': 0, 'insercoes_previstas': 0, 'atualizacoes_previstas': 0, 'linhas_gravadas': 0}
+def _fonte_mudou(cur, ato, lida):
+    """Releitura protegida da fonte do ato, na mesma ordem de colunas da leitura inicial.
+
+    FOR UPDATE lê a versão confirmada mais recente (não o snapshot da transação) e trava as duas
+    linhas até o commit/rollback; só vale contra quem também respeita bloqueio de linha InnoDB.
+    Comparação exata, sem collation: qualquer diferença, ou linha ausente/duplicada, retém o ato.
+    """
+    cur.execute('SELECT a.data_pub,a.cabecalho,a.rotulo,a.processo,c.texto,a.entidade_sistema '
+                'FROM atos a JOIN ato_corpo c ON c.ato_id=a.id WHERE a.id=%s FOR UPDATE', (ato,))
+    atual = cur.fetchall()
+    return len(atual) != 1 or tuple(atual[0]) != tuple(lida)
+
+
+# --- Selo de proveniência (opção B mínima; migração 080; CANDIDATA, NO-GO de produção) -------------------
+# O selo diz só: "estes derivados foram recomputados e verificados contra EXATAMENTE esta fonte". Não prova a
+# integridade das linhas derivadas (outros escritores, ex. confirmação manual de CNPJ, não o invalidam) e não
+# protege consumidor algum: um LEFT JOIN em contratacao_selo mostra que existe selo, não que ele bate com a
+# fonte atual. Quem quiser garantia tem de chamar verificar_selos() ou recomputar hash_fonte() na leitura.
+VERSAO_SELO = 1
+CAMPOS_FONTE = ('data_pub', 'cabecalho', 'rotulo', 'processo', 'texto', 'entidade_sistema')   # ordem de _fonte_mudou
+JANELA_MAX_DIAS = 366
+LIMITE_VERIFICACAO = 5000
+LOTE_VERIFICACAO = 200
+_HASH_VALIDO = re.compile(r'[0-9a-f]{64}')
+
+
+def _canonico(campo: str, valor) -> bytes:
+    """Codificação com tipo e tamanho: None != '' e str != date; sem normalização Unicode nem str() de adivinhação."""
+    if valor is None:
+        corpo = b'N'
+    elif isinstance(valor, str):
+        b = valor.encode('utf-8')                      # surrogate solto levanta UnicodeError (tratado por quem chama)
+        corpo = b'S%d:' % len(b) + b
+    elif isinstance(valor, date) and not isinstance(valor, datetime):
+        corpo = b'D' + valor.isoformat().encode('ascii')
+    else:
+        raise TypeError('tipo não selável: ' + type(valor).__name__)
+    nome = campo.encode('ascii')
+    return b'%d:' % len(nome) + nome + b'=' + corpo + b'\n'
+
+
+def hash_fonte(lida) -> str:
+    """SHA-256 canônico dos seis campos da fonte, na ordem de CAMPOS_FONTE (a mesma tupla de _fonte_mudou)."""
+    if len(lida) != len(CAMPOS_FONTE):
+        raise ValueError('a fonte deve ter os %d campos de CAMPOS_FONTE' % len(CAMPOS_FONTE))
+    h = hashlib.sha256(b'lupa-selo-fonte-v%d\n' % VERSAO_SELO)
+    for campo, valor in zip(CAMPOS_FONTE, lida):
+        h.update(_canonico(campo, valor))
+    return h.hexdigest()
+
+
+def _selar(cur, ato, lida) -> bool:
+    """Grava/atualiza o selo na transação corrente. Falha de canonização não derruba a carga: apenas não sela."""
+    try:
+        h = hash_fonte(lida)
+    except (TypeError, UnicodeError):
+        return False
+    cur.execute('INSERT INTO contratacao_selo (ato_id,versao,hash_fonte) VALUES (%s,%s,%s) '
+                'ON DUPLICATE KEY UPDATE versao=VALUES(versao),hash_fonte=VALUES(hash_fonte),selado_em=CURRENT_TIMESTAMP',
+                (ato, VERSAO_SELO, h))
+    return True
+
+
+_VERIFICAR = ('SELECT a.id,a.data_pub,a.cabecalho,a.rotulo,a.processo,c.texto,a.entidade_sistema,'
+              'c.ato_id IS NOT NULL,s.versao,s.hash_fonte '
+              'FROM atos a LEFT JOIN ato_corpo c ON c.ato_id=a.id LEFT JOIN contratacao_selo s ON s.ato_id=a.id '
+              'WHERE a.data_pub BETWEEN %s AND %s AND a.id>%s AND (s.ato_id IS NOT NULL '
+              'OR EXISTS (SELECT 1 FROM contratacao_instrumento d WHERE d.ato_id=a.id) '
+              'OR EXISTS (SELECT 1 FROM licitacao_publicacao d WHERE d.ato_id=a.id) '
+              'OR EXISTS (SELECT 1 FROM contratacao_empresa d WHERE d.ato_id=a.id)) '
+              'ORDER BY a.id LIMIT %s')
+
+
+def _classificar(fonte, corpo_existe, versao, gravado):
+    """('valido'|'defasado'|'desconhecido', motivo). Desconhecido nunca vira válido nem defasado."""
+    if versao is None:
+        return 'desconhecido', 'sem_selo'
+    if versao != VERSAO_SELO:
+        return 'desconhecido', 'versao_desconhecida'
+    if isinstance(gravado, (bytes, bytearray)):
+        gravado = bytes(gravado).decode('ascii', 'replace')
+    if not isinstance(gravado, str) or not _HASH_VALIDO.fullmatch(gravado):
+        return 'desconhecido', 'selo_malformado'
+    if not corpo_existe:
+        return 'defasado', 'fonte_ausente'
+    try:
+        atual = hash_fonte(fonte)
+    except (TypeError, UnicodeError):
+        return 'desconhecido', 'fonte_nao_canonizavel'
+    return ('valido', 'confere') if atual == gravado else ('defasado', 'fonte_mudou')
+
+
+def _validar_janela(desde, ate, limite):
+    if not (type(desde) is date and type(ate) is date) or ate < desde or (ate - desde).days > JANELA_MAX_DIAS:
+        raise ValueError('janela obrigatória: desde<=ate e no máximo %d dias' % JANELA_MAX_DIAS)
+    if type(limite) is not int or not 1 <= limite <= LIMITE_VERIFICACAO:
+        raise ValueError('limite entre 1 e %d' % LIMITE_VERIFICACAO)
+
+
+def verificar_selos(conexao, desde: date, ate: date, limite: int = LIMITE_VERIFICACAO) -> dict:
+    """SOMENTE LEITURA: compara o hash da fonte atual com o selo, por ato com derivados ou selo na janela.
+
+    Janela obrigatória de no máximo JANELA_MAX_DIAS e teto de `limite` atos; acima do teto devolve truncado=True
+    (contagem parcial, nunca "tudo válido"). Não grava, não sela legado, não faz backfill e não expõe atos.
+    """
+    _validar_janela(desde, ate, limite)
+    r = {'verificados': 0, 'valido': 0, 'defasado': 0, 'desconhecido': 0, 'truncado': False, 'motivos': {}}
+    ultimo = ''
+    with conexao.cursor() as cur:
+        while True:
+            lote = min(LOTE_VERIFICACAO, limite + 1 - r['verificados'])
+            cur.execute(_VERIFICAR, (desde, ate, ultimo, lote))
+            linhas = cur.fetchall()
+            for l in linhas:
+                if r['verificados'] == limite:
+                    r['truncado'] = True
+                    return r
+                estado, motivo = _classificar(tuple(l[1:7]), bool(l[7]), l[8], l[9])
+                r['verificados'] += 1
+                r[estado] += 1
+                r['motivos'][motivo] = r['motivos'].get(motivo, 0) + 1
+                ultimo = l[0]
+            if len(linhas) < lote:
+                return r
+
+
+def processar(conexao, desde: date, escrever: bool = False, ate: date = date.max, so_empresas: bool = False,
+              selar: bool = False) -> dict:
+    """selar=True (opt-in, exige a migração 080): grava o selo do ato na MESMA transação dos derivados, só se o ato
+    foi recomputado nas três tabelas e a fonte foi relida sob trava sem mudança. Retido (conflito, retificação,
+    fonte alterada) não sela; dry-run não sela; so_empresas é recusado (derivação parcial não selável)."""
+    if selar and so_empresas:
+        raise ValueError('selar exige recomputar as três tabelas; incompatível com so_empresas')
+    totais = {'instrumentos': 0, 'licitacoes': 0, 'materias': 0, 'empresas': 0, 'empresas_cnpj': 0, 'atos_retidos': 0, 'retificacoes_retidas': 0, 'atos_sem_corpo_retidos': 0, 'atos_fora_selecao_retidos': 0, 'atos_fonte_alterada_retidos': 0, 'insercoes_previstas': 0, 'atualizacoes_previstas': 0, 'linhas_gravadas': 0}
+    if selar:
+        totais.update(selos_gravados=0, selos_nao_gravados=0)
     try:
         with conexao.cursor() as cur:
             cur.execute(
@@ -661,6 +796,10 @@ def processar(conexao, desde: date, escrever: bool = False, ate: date = date.max
                              'contratacao_empresa': linhas}
                 processos_explicitos = {r['ordem']: r.get('processo') for r in
                                        instrumentos(texto, pub, cab or rotulo or '', None, entidade)}
+                # A derivação acima veio da leitura inicial; antes de planejar/gravar, confirmar que a fonte não mudou.
+                if escrever and _fonte_mudou(cur, ato, (pub, cab, rotulo, processo, texto, entidade)):
+                    totais['atos_fonte_alterada_retidos'] += 1
+                    continue
                 planos = {}
                 for tabela in tabelas:
                     anteriores = _ler_derivados(cur, tabela, ato, escrever)
@@ -677,6 +816,9 @@ def processar(conexao, desde: date, escrever: bool = False, ate: date = date.max
                     for tabela in tabelas:
                         _aplicar_derivados(cur, tabela, ato, planos[tabela])
                     totais['linhas_gravadas'] += sum(map(len, planos.values()))
+                    if selar:   # a fonte lida == a relida sob FOR UPDATE (_fonte_mudou acima); mesma transação
+                        totais['selos_gravados' if _selar(cur, ato, (pub, cab, rotulo, processo, texto, entidade))
+                               else 'selos_nao_gravados'] += 1
         if escrever:
             conexao.commit()
     except Exception:
@@ -792,17 +934,33 @@ def main() -> int:
     p.add_argument('--aplicar', action='store_true',
                    help='grava início/fim/como só onde o fim está nulo (implica reprocessar)')
     p.add_argument('--limite', type=int, help='limita a medição/reprocessamento a N linhas (provas)')
+    p.add_argument('--selar', action='store_true',
+                   help='com --carregar: grava o selo de proveniência (migração 080 aplicada antes; NO-GO de produção)')
+    p.add_argument('--verificar-selos', action='store_true',
+                   help='somente leitura: confere selos na janela --desde/--ate (obrigatória, até %d dias), teto --limite' % JANELA_MAX_DIAS)
     p.add_argument('--desde', type=date.fromisoformat, default=date(1900, 1, 1))
     p.add_argument('--ate', type=date.fromisoformat, default=date.max)
     args = p.parse_args()
+    if args.selar and not args.carregar:
+        p.error('--selar só com --carregar')
+    if args.verificar_selos and (args.carregar or args.recarregar_empresas or args.reprocessar or args.aplicar or args.selar):
+        p.error('--verificar-selos não combina com opções que gravam')
+    teto = LIMITE_VERIFICACAO if args.limite is None else args.limite
+    if args.verificar_selos:
+        try:
+            _validar_janela(args.desde, args.ate, teto)   # antes de abrir conexão
+        except ValueError as e:
+            p.error(str(e))
     c = ligar()
     try:
-        if args.reprocessar or args.aplicar:
+        if args.verificar_selos:
+            print(verificar_selos(c, args.desde, args.ate, teto))
+        elif args.reprocessar or args.aplicar:
             if args.carregar or args.recarregar_empresas:
                 p.error('--reprocessar/--aplicar não combinam com --carregar/--recarregar-empresas')
             print(reprocessar(c, args.aplicar, args.limite))
         else:
-            print(processar(c, args.desde, args.carregar or args.recarregar_empresas, args.ate, args.recarregar_empresas))
+            print(processar(c, args.desde, args.carregar or args.recarregar_empresas, args.ate, args.recarregar_empresas, args.selar))
     finally:
         c.close()
     return 0

@@ -1,0 +1,56 @@
+name: Contratos T1 e selo - Percona 5.7 descartavel
+on:
+  push:
+    branches: [codex/contratacoes-percona57-t1-selo-fixture-20261225]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    if: github.repository == 'joao-fanara/lupalegal'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      percona:
+        image: percona/percona-server:5.7.44-48
+        env:
+          MYSQL_ROOT_PASSWORD: 'fixture-only-no-production'
+          MYSQL_ROOT_HOST: '%'
+          PERCONA_TELEMETRY_DISABLE: '1'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Testes sem banco
+        run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE
+          python -B -m unittest tests.test_doerj_contratacoes_selo tests.test_doerj_contratacoes tests.test_doerj_contratacoes_fonte_concorrente tests.test_doerj_contratacoes_fixture_t1_offline
+      - name: Instalar driver fixture
+        run: python -m pip install 'PyMySQL==1.1.2'
+      - name: Concorrencia real e atomicidade do selo (dados ficticios)
+        env:
+          LUPA_T1_PERCONA_DESCARTAVEL: '1'
+          LUPA_T1_MYSQL_HOST: 127.0.0.1
+          LUPA_T1_MYSQL_PORT: '3306'
+          LUPA_T1_MYSQL_USER: root
+          LUPA_T1_MYSQL_PASSWORD: 'fixture-only-no-production'
+          FIXTURE_SERVICE_ID: ${{ job.services.percona.id }}
+        run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE
+          python -B -c 'import sys; assert sys.flags.optimize == 0'
+          [[ "$FIXTURE_SERVICE_ID" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$(docker inspect --type container --format '{{.Config.Image}}' "$FIXTURE_SERVICE_ID")" == percona/percona-server:5.7.44-48 ]]
+          python -B tests/contratacoes_v3_fixtures/provar_t1_concorrencia_percona57.py --schema minimo
+          python -B tests/contratacoes_v3_fixtures/provar_t1_concorrencia_percona57.py --schema migracoes
+          python -B tests/contratacoes_v3_fixtures/provar_c8_selo_percona57.py
