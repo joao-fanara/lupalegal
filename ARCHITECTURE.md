@@ -1,5 +1,10 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Mesa documental B — reconstrução local, base 6ef693fb
+
+A camada de apresentação PHP organiza o array existente de Leitura::caso() em coluna de fatos/raridade/roteiro e lateral de documentos a pedir e fontes. O chamador passa âncoras existentes para relações, limites e minutas (condicional); não há consulta nova. O componente _evidencias.php escapa textos, usa SVG estático e details/summary nativo para aviso e método. CSS grid empilha no celular e na impressão. Não altera domínio, SQL, fatores, limiares ou execução. P1–P3: chamada de minutas ocorre uma única vez, saída reutilizada e link condicionado ao id efetivamente emitido; referências IA verificadas abrem anotações no servidor; âncoras focáveis e margem sticky sem JS, ressalva visível e base vazia sem sentinel apresentado como medida. Sem dado real ou nova dependência. Versão reconstituída após perda do scratch, não recuperação byte a byte.
+
+
 ## Modo sombra das cláusulas de habilitação — 24/12/2026 (não implantado)
 
 `sombra/avaliar.py` é um programa avulso: nada em `app/`, `public/`, `tools/` ou no cron o importa, e um teste garante isso. Lê um manifesto e arquivos

@@ -266,6 +266,10 @@ Cantos suaves e consistentes: 10px em botão e campo do portal, 12px em painel, 
 ### Fator de indício
 Bloco de assinatura do painel: nome do fator em lima, peso em pílula tabular, fonte em texto de apoio e detalhe até 78ch, com a dúvida que o fator levanta logo abaixo.
 
+### Mesa documental — MVP B reconstruído
+
+A Leitura do caso usa duas colunas: fatos, frequência e próximo passo; documentos e fontes na lateral. Em mobile e impressão a leitura segue essa ordem. Rótulos e ícones frios não representam gravidade. O disclosure Entenda este sinal preserva aviso e método originais, sem hover obrigatório. A frequência mantém contagem, denominador e limite. O próximo passo reaproveita documento, local e explicação possível. Sem grafo novo, novo workflow ou motion decorativo nesta fase.
+
 ## Do's and Don'ts
 
 ### Do:

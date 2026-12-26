@@ -91,7 +91,7 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
     <div>
       <p class="ficha-etapa__rotulo">Etapa 02</p>
       <h2 id="ficha-etapa-02">Por que este contrato está na fila?</h2>
-      <p class="apoio">O painel encontrou sinais para conferir. Esta seção explica a prioridade, não conclui o caso.</p>
+      <p class="apoio">Esta seção explica a prioridade de conferência.</p>
     </div>
   </div>
 <?php if (!empty($c['sancao_assinatura'])): ?>
@@ -100,7 +100,8 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
   <section class="painel" aria-labelledby="k-fat">
     <h2 id="k-fat">Fatores</h2>
     <p class="ficha-contrato__pontos"><?= pn_pontos_ficha((int) $c['pontos'], (string) $c['nivel']) ?></p>
-    <p class="apoio">O nível organiza a ordem de verificação; não é uma conclusão sobre o contrato. Cada fator traz o detalhe e a fonte. Indício para verificação, não prova de irregularidade.</p>
+    <p class="apoio">O nível organiza a ordem de verificação; não é uma conclusão sobre o contrato. Cada fator traz o detalhe e a fonte.</p>
+    <p class="apoio evidencia-ressalva">Indício para verificação, não prova de irregularidade.</p>
     <?= pn_fatores($c, 'contrato', (string) $c['chave'], $csrf, !empty($c['sancao_assinatura']) ? 'sancionada_na_assinatura' : '') ?>
     <?= pn_tres_perguntas($c, 'contrato', (bool) $precoMed) ?>
   </section>
@@ -213,7 +214,6 @@ $pncp1 = array_values(array_filter($pncp, static fn ($r) => $r['tipo'] === PncpP
     <p class="apoio"><?= e(pn_texto_nao_mostra()) ?></p>
     <p><strong>Para a triagem:</strong> nenhum indício nesta ficha significa que nada apareceu nas bases públicas consultadas para este contrato. A conferência ainda depende dos autos, da edição oficial e do processo correspondente. Passos comuns: abrir o processo no SEI; conferir a publicação no Diário; comparar o instrumento assinado com o extrato.</p>
   </section>
-  <p class="aviso" role="note">Indícios para verificação, não prova de irregularidade.</p>
 </section>
 </div>
 <?php

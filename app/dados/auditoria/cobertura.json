@@ -751,6 +751,18 @@
   "pn_dividir": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
   },
+  "pn_evidencia_legenda": {
+   "apresentacao": "exibe o método e o aviso recebidos em disclosure acessível, com legenda dos sinais; não classifica achados nem decide convergência"
+  },
+  "pn_evidencia_proximo": {
+   "apresentacao": "organiza o roteiro já fornecido em documento, local de consulta e explicação possível; omite campos vazios, sem gerar hipótese ou documento"
+  },
+  "pn_evidencia_raridade": {
+   "apresentacao": "formata numerador, denominador e percentual já calculados; se a base é vazia, informa frequência não aferível em vez do percentual convencional; não recalcula nem muda graus"
+  },
+  "pn_evidencia_sinal": {
+   "apresentacao": "desenha ícone decorativo e rótulo textual para o tipo de sinal recebido; tipo desconhecido não tem representação; não classifica fatos nem pontua"
+  },
   "pn_etiquetas": {
    "apresentacao": "monta HTML ou SVG (rótulo, link, legenda, paginação); não decide o que entra nem a ordem"
   },

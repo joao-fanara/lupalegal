@@ -104,7 +104,7 @@ $validade = !empty($acesso['expira']) ? date('d/m/Y H:i', (int) strtotime((strin
     <?php require __DIR__ . '/_marca.php'; ?>
   </span></div>
 <?php endif; ?>
-  <p class="cab__aviso">Pesquisa e verificação documental. Indícios não provam irregularidade. Dados pessoais protegidos pela LGPD: uso restrito à fiscalização.</p>
+  <p class="cab__aviso">Pesquisa e verificação documental. Indícios para verificação, não prova de irregularidade. Dados pessoais protegidos pela LGPD: uso restrito à fiscalização.</p>
 <?php if ($acesso): ?>
   <div class="cab__linha">
     <nav class="cab__nav" aria-label="Painel">
@@ -118,7 +118,7 @@ $validade = !empty($acesso['expira']) ? date('d/m/Y H:i', (int) strtotime((strin
 </main>
 <footer class="rodape-painel">
   <div class="miolo">
-    <p>LupaLegal.rio · site independente, não oficial. Não é canal do Governo do Estado do Rio de Janeiro nem da Imprensa Oficial. Informação pública organizada para pesquisa e verificação; indícios não provam irregularidade, e a consulta não substitui a publicação oficial.</p>
+    <p>LupaLegal.rio · site independente, não oficial. Não é canal do Governo do Estado do Rio de Janeiro nem da Imprensa Oficial. A consulta não substitui a publicação oficial.</p>
 <?php if ($acesso): ?>
     <p><a href="/painel/manual">Manual do painel</a> · <a href="/painel/como-funciona">Como funciona</a></p>
 <?php endif; ?>
