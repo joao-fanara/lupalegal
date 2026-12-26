@@ -250,7 +250,7 @@ try {
     $htmls[] = $g['corpo'];
     $checa('visão geral: 200, com o nome, a instituição, a validade e o aviso permanente', $g['status'] === 200 && str_contains($g['corpo'], 'Acesso de Maria Teste (Tribunal de Contas Fictício)')
         && preg_match('~válido até <time[^>]*>\d{2}/\d{2}/\d{4} \d{2}:\d{2}</time>~', $g['corpo']) === 1
-        && str_contains($g['corpo'], 'Pesquisa e verificação documental. Indícios não provam irregularidade. Dados pessoais protegidos pela LGPD: uso restrito à fiscalização.'));
+        && str_contains($g['corpo'], 'Pesquisa e verificação documental. Indícios para verificação, não prova de irregularidade. Dados pessoais protegidos pela LGPD: uso restrito à fiscalização.'));
     $checa('visão geral: panorama factual e percursos, sem filas, mapa, cartão aninhado ou bloco final redundante', str_contains($g['corpo'], 'Empresas avaliadas com CNPJ')
         && str_contains($g['corpo'], 'Contratos avaliados') && str_contains($g['corpo'], 'Empresas com sanção vigente')
         && str_contains($g['corpo'], '<section class="abertura__percurso" aria-labelledby="g-percurso">')

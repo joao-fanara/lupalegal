@@ -1,5 +1,15 @@
 # REQUIREMENTS.md — Portal de Normas DOERJ
 
+## Mesa documental B — 25/12/2026 (reconstrução local, não publicada)
+
+- **RF-UXE-1:** ícone e rótulo acessíveis, método sob demanda; limites materiais permanecem visíveis.
+- **RF-UXE-2:** Leitura do caso apresenta fatos, fontes/data, raridade com denominador e Próximo passo na coluna principal, documentos e links existentes na lateral; empilha em telas pequenas e impressão.
+- **RNF-UXE-1:** preservar aviso, método, roteiro, fonte, ausência, privacidade, acesso e score; não inventar consulta, dado ou relação.
+- **RNF-UXE-2:** ressalva material visível junto ao sinal/fator, distinção de famílias, base vazia não aferível, foco em âncoras de seção, fontes com nomes acessíveis e IA citando anotação já aberta; minutas somente se emitidas.
+- **Aceite:** fixtures fictícias, PHP, manual gerado, contraste, navegação sem JS e impressão. CI e revisão independente antes de publicar.
+- **Fase futura:** dashboard, grafos, gráficos, modo guiado opcional, testes com auditores. Sem novo workflow ou parecer automático nesta fase.
+
+
 ## Modo sombra das cláusulas de habilitação — 24/12/2026 · pronto, não implantado
 
 - **RS-1.** Comparar a referência experimental e um revisor externo no mesmo edital público, sem mudar alerta, score, banco, cron ou tela.

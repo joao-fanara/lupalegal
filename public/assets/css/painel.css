@@ -1031,3 +1031,73 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 .rodape-painel { margin-top: var(--spacing-12); padding: var(--spacing-6) 0; border-top: 1px solid var(--filete); color: var(--apoio); font-size: .9375rem; }
 .rodape-painel p { max-width: 72ch; margin: 0 0 var(--spacing-2); }
 @media print { .rodape-painel { display: none; } }
+
+/* Mesa documental: ícone e rótulo, não nova escala de severidade. */
+.evidencia-cabecalho { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--spacing-1) var(--spacing-3); margin-bottom:var(--spacing-2); }
+.evidencia-cabecalho h2 { margin:0; }
+.evidencia-metodo { color:var(--apoio); min-width:0; }
+.evidencia-metodo[open] { flex-basis:100%; }
+.evidencia-metodo summary { display:inline-flex; align-items:center; gap:var(--spacing-1); color:var(--link); cursor:pointer; min-height:2.75rem; line-height:1.4; font-size:.875rem; padding:var(--spacing-1) var(--spacing-2); border-radius:var(--radius-element); list-style:none; }
+.evidencia-metodo summary::-webkit-details-marker { display:none; }
+.evidencia-metodo summary:focus-visible,.evidencia-anotacoes summary:focus-visible { outline:3px solid var(--foco); outline-offset:2px; }
+.evidencia-metodo p { margin:var(--spacing-2) 0; }
+.evidencia-sinal { display:inline-flex; align-items:center; gap:var(--spacing-1); color:var(--tinta); font-size:.875rem; font-weight:700; line-height:1.5; vertical-align:middle; max-width:100%; }
+.evidencia-sinal svg { flex:0 0 1.25rem; color:var(--link); }
+.evidencia-sinal--anotacao svg,.evidencia-sinal--ausencia svg { color:var(--apoio); }
+.evidencia-mesa__grade { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--spacing-4); align-items:start; }
+.evidencia-mesa__fatos,.evidencia-mesa__lateral { min-width:0; }
+.evidencia-mesa__fatos > h3 { margin-top:var(--spacing-4); }
+.evidencia-mesa__fatos .fatores { gap:var(--spacing-3); }
+.evidencia-mesa__fatos .fatores .evidencia-ficha { max-width:none; border:1px solid var(--linha); background:var(--fundo-2); border-radius:var(--radius-container); padding:var(--spacing-4); }
+.evidencia-ficha .fator__topo { gap:var(--spacing-1) var(--spacing-2); }
+.evidencia-ficha .fator__nome,html[data-tema="claro"] .evidencia-ficha .fator__nome { color:var(--tinta); font-size:1.1rem; }
+.evidencia-ficha .fator__fonte { flex-basis:100%; }
+.evidencia-ficha .evidencia-sinal--pista,.evidencia-ficha .evidencia-sinal--anotacao { border:1px solid var(--linha); border-radius:999px; padding:.2rem .55rem; font-size:.8rem; }
+.evidencia-ficha .evidencia-fato { margin-top:var(--spacing-3); }
+.evidencia-ficha .evidencia-fato > .evidencia-sinal { display:flex; margin-bottom:var(--spacing-1); }
+.evidencia-fonte { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--spacing-1) var(--spacing-2); border-top:1px solid var(--linha); padding-top:var(--spacing-2); }
+.evidencia-raridade { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:var(--spacing-1) var(--spacing-3); padding:var(--spacing-3); border-radius:var(--radius-element); border:1px solid var(--linha); background:var(--painel); margin:var(--spacing-3) 0; }
+.evidencia-raridade p { margin:0; }
+.evidencia-raridade .evidencia-raridade__numero { display:flex; flex-direction:column; gap:var(--spacing-1); }
+.evidencia-raridade__numero strong { font-size:clamp(1.55rem,3vw,2rem); line-height:1.2; font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
+.evidencia-raridade .evidencia-raridade__limite { grid-column:1/-1; font-size:.82rem; margin-top:var(--spacing-1); }
+.evidencia-proximo { background:var(--ativo-fundo); border:1px solid var(--linha); border-inline-start:3px solid var(--link); border-radius:var(--radius-element); padding:var(--spacing-2) var(--spacing-3); margin:var(--spacing-3) 0 0; overflow-wrap:anywhere; }
+.evidencia-proximo p { margin:var(--spacing-1) 0; line-height:1.6; }
+.evidencia-proximo .evidencia-proximo__titulo { margin-bottom:var(--spacing-2); }
+.evidencia-proximo__dados { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr)); gap:var(--spacing-2); margin:var(--spacing-2) 0; }
+.evidencia-proximo__dados > div { background:var(--painel); border:1px solid var(--linha); border-radius:var(--radius-element); padding:var(--spacing-2) var(--spacing-3); min-width:0; }
+.evidencia-proximo__dados dt { color:var(--apoio); font-size:.8rem; font-weight:700; }
+.evidencia-proximo__dados dd { margin:var(--spacing-1) 0 0; font-weight:650; }
+.evidencia-mesa__lateral { display:grid; gap:var(--spacing-3); }
+.evidencia-lateral__bloco { border:1px solid var(--linha); background:var(--fundo-2); border-radius:var(--radius-container); padding:var(--spacing-3); overflow-wrap:anywhere; }
+.evidencia-lateral__bloco h3 { margin:0 0 var(--spacing-2); font-size:1.02rem; }
+.evidencia-lateral__bloco h4 { font-size:.88rem; margin:var(--spacing-3) 0 var(--spacing-2); }
+.evidencia-docs { gap:var(--spacing-2); }
+.evidencia-docs li { border-top:1px solid var(--linha); padding-top:var(--spacing-2); font-size:.9rem; }
+.evidencia-docs li > strong,.evidencia-docs li > a { display:block; }
+.evidencia-anotacoes { margin-top:var(--spacing-3); }
+.evidencia-anotacoes summary { min-height:2.75rem; border:1px solid var(--linha); border-radius:var(--radius-element); background:var(--fundo-2); padding:var(--spacing-2) var(--spacing-3); cursor:pointer; }
+@media (min-width:960px) {
+  .evidencia-mesa__grade:not(.evidencia-mesa__grade--vazio) { grid-template-columns:minmax(0,2fr) minmax(15rem,1fr); }
+}
+@media (max-width:360px) { .evidencia-raridade { grid-template-columns:minmax(0,1fr); } }
+@media print {
+  .evidencia-mesa__grade:not(.evidencia-mesa__grade--vazio) { grid-template-columns:minmax(0,1fr); }
+  .evidencia-metodo { flex-basis:100%; }
+  .evidencia-metodo,.evidencia-metodo summary,.evidencia-sinal,.evidencia-sinal svg { color:#111; }
+  .evidencia-metodo summary:focus-visible { outline:none; }
+  .evidencia-metodo::details-content,.evidencia-anotacoes::details-content { content-visibility:visible!important; display:block!important; }
+  .evidencia-mesa__fatos .fatores .evidencia-ficha,.evidencia-raridade,.evidencia-proximo__dados > div,.evidencia-proximo,.evidencia-lateral__bloco,.evidencia-anotacoes summary { background:#fff; color:#111; border-color:#777; }
+  .evidencia-ficha .fator__nome,html[data-tema="claro"] .evidencia-ficha .fator__nome,.evidencia-proximo__dados dt,.evidencia-raridade__numero strong { color:#111; }
+  .evidencia-proximo { break-inside:avoid; }
+}
+
+/* Ressalva material visível no ponto de leitura, não depende do cabeçalho nem do disclosure. */
+.evidencia-ressalva { color: var(--apoio); margin: var(--spacing-1) 0 var(--spacing-3); font-size: .875rem; }
+#etapa-04,#c-nao,#minutas-t,.evidencia-ficha { scroll-margin-top: 1rem; }
+#etapa-04:target,#c-nao:target,#minutas-t:target,.evidencia-ficha:target { outline: 2px solid var(--link); outline-offset: 3px; }
+#etapa-04:focus-visible,#c-nao:focus-visible,#minutas-t:focus-visible,.evidencia-ficha:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+@media (min-width: 760px) and (min-height: 700px) {
+  #etapa-04,#c-nao,#minutas-t,.evidencia-ficha { scroll-margin-top: 17rem; }
+}
+@media print { .evidencia-ressalva { color: #333; } }

@@ -216,7 +216,7 @@ if ($modoResumo) {
   <p class="apoio"><?= $orgao !== '' ? e('Nenhum contrato com ' . $orgao . ' nesta ficha.') : 'Nenhum contrato no acervo.' ?></p>
 <?php endif; ?>
 </section>
-<section class="painel" aria-labelledby="c-nao"><h2 id="c-nao">O que esta ficha não mostra</h2>
+<section class="painel" aria-labelledby="c-nao"><h2 id="c-nao" tabindex="-1">O que esta ficha não mostra</h2>
   <p class="apoio"><?= e(pn_texto_nao_mostra()) ?></p>
   <p><strong>Para a triagem:</strong> nenhum indício nesta ficha quer dizer que nada apareceu nestas bases públicas, e não que não haja problema. Passos comuns: abrir no SEI o processo citado na denúncia; pedir ao denunciante o que as bases não trazem; conferir as certidões oficiais (CEIS, CNEP e regularidade fiscal) antes de concluir.</p>
 </section>
@@ -279,7 +279,8 @@ $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $c
 ?>
   <section class="painel" aria-labelledby="c-fat"><h2 id="c-fat">Score e fatores</h2>
 <?php if ($risco): ?>
-    <p class="apoio">Cada fator traz o detalhe e a fonte. Dentro de cada grupo (sanção, sucessão, sócio servidor, valor) conta só o mais grave. Indício para verificação, não prova.</p>
+    <p class="apoio">Cada fator traz o detalhe e a fonte. Dentro de cada grupo (sanção, sucessão, sócio servidor, valor) conta só o mais grave.</p>
+    <p class="apoio evidencia-ressalva">Indício para verificação, não prova de irregularidade.</p>
     <?= pn_fatores($risco, 'empresa', $raiz, $csrf) ?>
     <?= pn_tres_perguntas($risco, 'empresa') ?>
 <?php else: ?>
@@ -398,7 +399,7 @@ $temResto = count($contratosDiario) > $cortaDiario || count($sigaContratos) > $c
   <?php endif; ?>
 </section>
 
-<section class="ficha-etapa" id="etapa-04" data-etapa="4" aria-labelledby="ficha-etapa-04">
+<section class="ficha-etapa" id="etapa-04" tabindex="-1" data-etapa="4" aria-labelledby="ficha-etapa-04">
   <div class="ficha-etapa__cabeca">
     <span class="ficha-etapa__numero" aria-hidden="true">04</span>
     <div>
@@ -608,9 +609,16 @@ $edicoesLt = Empresas::edicoesComparadas();
       <p class="apoio">A ficha aponta caminhos para a conferência documental e deixa claros os limites das bases.</p>
     </div>
   </div>
-  <?php try { $leitura = $caso ?? Leitura::caso($raiz); $idLeitura = 'c-leitura'; require dirname(__DIR__) . '/_leitura_caso.php'; } catch (Throwable $e) { error_log((string) $e); } ?>
+  <?php
+  // Renderizar uma única vez; o atalho existe somente se a seção for efetivamente emitida.
+  $minutasLeitura = '';
+  if ($risco) {
+      try { $minutasLeitura = pn_minutas('empresa', $raiz, true); } catch (Throwable $e) { error_log((string) $e); }
+  }
+  try { $leitura = $caso ?? Leitura::caso($raiz); $idLeitura = 'c-leitura'; $idRelacoesLeitura = 'etapa-04'; $idLimitesLeitura = 'c-nao'; $idMinutasLeitura = str_contains($minutasLeitura, 'id="minutas-t"') ? 'minutas-t' : null; require dirname(__DIR__) . '/_leitura_caso.php'; } catch (Throwable $e) { error_log((string) $e); }
+  ?>
   <?php try { $eventosDoCatalogo = Eventos::doFornecedor(substr((string) $raiz, 0, 8)); $idEventos = 'c-eventos'; require dirname(__DIR__) . '/_eventos_do_catalogo.php'; } catch (Throwable $e) { error_log((string) $e); } ?>
-  <?php if ($risco) { echo '<p class="apoio">Use este roteiro para transformar o sinal em uma solicitação de documentos. O roteiro não substitui a análise dos autos.</p>' . pn_minutas('empresa', $raiz, true); } ?>
+  <?php if ($minutasLeitura !== '') { echo '<p class="apoio">Use este roteiro para transformar o sinal em uma solicitação de documentos. O roteiro não substitui a análise dos autos.</p>' . $minutasLeitura; } ?>
   <?php
   if ($beneficios['sefaz'] || $beneficios['cppde']) {
       $caminhosEmpresa = CaminhosBeneficios::daEmpresa($raiz, $beneficios, [
@@ -624,7 +632,7 @@ $edicoesLt = Empresas::edicoesComparadas();
           'Empresa ' . $raiz . ($nome !== '' ? ' — ' . $nome : ''));
   }
   ?>
-  <section class="painel" aria-labelledby="c-nao"><h2 id="c-nao">O que esta ficha não mostra</h2>
+  <section class="painel" aria-labelledby="c-nao"><h2 id="c-nao" tabindex="-1">O que esta ficha não mostra</h2>
   <ul class="lista">
     <li>Os autos do processo no SEI (estudo técnico preliminar, pesquisa de preços, justificativa, parecer jurídico, atestos e medições). O número do processo de cada contrato leva à pesquisa pública do SEI.</li>
     <li>Empenhos e pagamentos (SIAFE-Rio): não são carregados aqui.</li>
@@ -634,7 +642,6 @@ $edicoesLt = Empresas::edicoesComparadas();
   </ul>
   <p><strong>Para a triagem:</strong> nenhum indício nesta ficha significa que nada apareceu nas bases públicas consultadas para este cadastro. A conferência ainda depende dos autos, das certidões oficiais e da edição oficial correspondente. Passos comuns: abrir no SEI o processo citado na denúncia; pedir ao denunciante o que as bases não trazem (número do processo, datas, valores); conferir as certidões oficiais (CEIS, CNEP e regularidade fiscal) antes de concluir.</p>
   </section>
-  <p class="aviso" role="note">Indícios para verificação, não prova de irregularidade.</p>
 </section>
 </div>
 <?php

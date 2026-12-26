@@ -1,5 +1,15 @@
 # Registro de mudanças
 
+## Mesa B — revisão P1–P3, cópia privada
+
+Revisão independente tratada localmente, não publicada. Ressalva material curta visível na leitura e junto a fatores; família distinta; base vazia não aferível; referências IA abrem anotações citadas sem JS; nomes de links repetidos distintos; foco e margem sticky; minutas oferecidas apenas se a seção é emitida, utilizando o mesmo HTML gerado uma vez. Testes PHP e Chromium fictícios, pendentes revisão final, PHP 8.3, HTTP/MySQL real descartável, leitor de tela e outros navegadores.
+
+
+## Mesa documental B — 25/12/2026 (reconstrução)
+
+Base Git 6ef693fb. Reconstituída a versão equivalente após perda de scratch: componente, layout, testes e manual. Sem deploy, push, PR, banco real ou caso nominal. Testes locais: 21 provas de componente, 94 Leitura, 24 menu, 7 lints PHP 8.4.29, manual 5/5 e 113 pares de contraste. Chromium headless 156: oito combinações 320/390/1280/1440 nos dois temas, zero overflow, método/anotação com teclado sem JS, links e impressão preservados. CI PHP 8.3, HTTP/MySQL e revisão independente ainda pendentes.
+
+
 ## Modo sombra das cláusulas de habilitação — 24/12/2026
 
 **Programa pronto e testado com casos inventados; não implantado e sem edital real lido.** Avaliação paralela em `sombra/`, desligada por padrão e

@@ -185,7 +185,7 @@ if (!function_exists('pn_nivel')) {
     function pn_minutas(string $alvo, string $chave, bool $comLegenda): string
     {
         try { $m = Empresas::minutas($alvo, $chave); } catch (InvalidArgumentException) { return ''; }
-        $h = '<section class="painel" aria-labelledby="minutas-t"><h2 id="minutas-t">Minutas para revisão</h2>'
+        $h = '<section class="painel" aria-labelledby="minutas-t"><h2 id="minutas-t" tabindex="-1">Minutas para revisão</h2>'
             . '<p class="apoio">Rascunhos para a pessoa revisar e copiar. O painel não envia nada. Indício para verificação, não acusação. Pessoas físicas aparecem como "Pessoa A", "Pessoa B"; CPF não entra.</p>';
         foreach (['lai' => 'Pedido de informação (LAI)', 'tce' => 'Representação ao TCE-RJ', 'mp' => 'Notícia de fato ao MP-RJ'] as $k => $titulo) {
             $id = pn_id();
