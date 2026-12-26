@@ -962,7 +962,7 @@ try {
         && str_contains($pgEmp['corpo'], $mensagemSemFator) && !str_contains($pgEmp['corpo'], 'sem sinal nesta pergunta')
         && str_contains($ct['corpo'], 'As três perguntas') && str_contains($ct['corpo'], 'B. Quem está por trás?') && str_contains($ct['corpo'], $mensagemSemFator) && !str_contains($ct['corpo'], 'sem sinal nesta pergunta')
         && str_contains($pgEmp['corpo'], 'id="ficha-etapa-01"') && str_contains($pgEmp['corpo'], 'id="ficha-etapa-07"')
-        && preg_match_all('~<section class="ficha-etapa[^"]*" id="etapa-0\d" data-etapa="[1-4]"~', $pgEmp['corpo']) === 7 && str_contains($pgEmp['corpo'], 'data-etapa="4" aria')
+        && preg_match_all('~<section class="ficha-etapa[^"]*" id="etapa-0\d"(?: tabindex="-1")? data-etapa="[1-4]"~', $pgEmp['corpo']) === 7 && str_contains($pgEmp['corpo'], 'id="etapa-04" tabindex="-1" data-etapa="4" aria-labelledby="ficha-etapa-04"')
         && str_contains($pgEmp['corpo'], '<nav class="ficha-indice nao-imprimir" aria-label="Etapas desta ficha">') && str_contains($pgEmp['corpo'], 'href="#etapa-07"') && str_contains($pgEmp['corpo'], '<footer class="rodape-painel">')
         && str_contains($pgEmp['corpo'], 'Identidade da empresa') && str_contains($pgEmp['corpo'], 'O que já foi encontrado nas fontes?')
         && str_contains($pgEmp['corpo'], 'Que relações precisam de contexto?') && str_contains($pgEmp['corpo'], 'Como a composição societária mudou?')
@@ -1319,7 +1319,7 @@ try {
         && !str_contains($caminhosBusca, 'q=') && !str_contains($caminhosBusca, '45723174000110') && !str_contains($caminhosBusca, '123'));
 
     $checa('A4: a ficha traz "O que esta ficha não mostra", "Para a triagem" e o link âncora perto do topo',
-        str_contains($sDiario['corpo'], '<h2 id="c-nao">O que esta ficha não mostra</h2>') && str_contains($sDiario['corpo'], '<strong>Para a triagem:</strong>') && str_contains($sDiario['corpo'], 'href="#c-nao"')
+        str_contains($sDiario['corpo'], '<h2 id="c-nao" tabindex="-1">O que esta ficha não mostra</h2>') && str_contains($sDiario['corpo'], '<strong>Para a triagem:</strong>') && str_contains($sDiario['corpo'], 'href="#c-nao"')
         && str_contains($sSiga['corpo'], 'Para a triagem') && strpos($sDiario['corpo'], 'href="#c-nao"') < strpos($sDiario['corpo'], 'id="c-nao"') && str_contains($sDiario['corpo'], 'Empenhos e pagamentos (SIAFE-Rio)'));
     // Bateria de denúncias (27/11/2026): contratos do SIGA ao lado dos do Diário, palavras em qualquer ordem, "você quis dizer" e razão social com alerta.
     // Fixtures próprias (raízes 46100200 e 46100300), apagadas ao fim, com o cache do score limpo antes e depois.
