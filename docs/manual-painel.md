@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.83**, de 25/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.84**, de 26/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -286,6 +286,7 @@ O LupaLegal.rio organiza documentos e registros públicos para apoiar pesquisa, 
 | Como funciona | `/painel/como-funciona` | Os pesos, os cortes de risco e o glossário, lidos do próprio código |
 | Manual | `/painel/manual` | Este manual: os conceitos, as fontes e as regras por trás de cada número |
 | Auditoria | `/painel/auditoria` | Como o painel decide: fluxogramas tirados do código, catálogo de regras com arquivo e linha e cobertura das telas. Os desenhos e os arquivos para outros sistemas saem em `/painel/auditoria/` (Capítulo 27) |
+| Auditoria por geração (em teste, inativa) | `/painel/auditoria/atual`, `/painel/auditoria/g/<SHA>/...` | Acesso restrito a uma versão identificada dos documentos técnicos; indisponível por padrão (Capítulo 27). |
 | Busca | `/painel/busca` | Não é tela: decide se o termo digitado na Visão geral é CNPJ, número de processo ou nome e leva à busca de Empresas. O termo não vai para o log de páginas vistas |
 | Tema | `/painel/tema` | Não é tela: o link "Usar tema claro" ou "Usar tema escuro" do cabeçalho grava a escolha num cookie do painel e volta à página em que a pessoa estava. O escuro é o padrão; a impressão sai em branco nos dois |
 
@@ -3359,6 +3360,8 @@ Três travas automáticas protegem o conteúdo. `tools/conferir_fluxos.py` procu
 ### 27.3 Acesso e segurança
 
 A tela e os arquivos seguem o mesmo link pessoal das outras telas (regra **ACE-17**). Os desenhos, os três JSON e as duas páginas da Visão interativa só saem por nome de uma lista fechada; qualquer outro nome recebe 404. Cada tipo de arquivo sai com a sua política de segurança: o SVG não roda script, e a Visão interativa roda só o próprio script, sem acesso à rede nem formulário. Esses arquivos não entram no registro de páginas vistas; a tela `/painel/auditoria` entra, como as demais.
+
+**Em teste, inativa por padrão (26/12/2026): auditoria por geração.** Pense em uma pasta fechada de documentos: cada versão tem seu identificador, e os links continuam apontando para aquela mesma pasta, mesmo quando outra versão fica disponível. A rota `/painel/auditoria/atual` encaminha para a geração validada, e `/painel/auditoria/g/<SHA>/...` identifica os arquivos daquela geração. O controle de acesso continua obrigatório. Se a versão ativa não puder ser confirmada, a rota não mistura documentos de outras versões. O desenho atual continua acessível pela rota antiga. O modo de teste não muda dados nem pontuação; não está publicado em produção.
 
 ### 27.4 Autenticação da peça e ressalvas
 
