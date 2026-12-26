@@ -6,13 +6,13 @@
   "sha_zip_original": "f2d1865b10d555e0fc9863c4beea00eb3e30ee723609cb1764a6f286e27c8cfe",
   "sha_manifesto_original": "ba728694c37b6ce6df899b87b6e4f941e6107c9483e99e7eb7d5efdee173c892",
   "sha_patch_gate": "d50d512761573b3eb2de39676b2761c5b92d902680ec5cc1c19d84f8be7377e3",
-  "offline_testes": 36,
+  "offline_testes": 39,
   "percona": "nao_executado",
   "files": [
     {
       "path": ".github/workflows/contratacoes-t1-gate-reversao-percona57.yml",
-      "sha256": "80a07be221b6feaf3ef5134e39307aa545e776b7b5615bfbbaaab0310c469616",
-      "bytes": 3332
+      "sha256": "452c87300dcfffda12088ad4a0a6911ec6c4c4e7acf8b11783bb5ed26ef5a18a",
+      "bytes": 3388
     },
     {
       "path": "backend/db/001-esquema.sql",
@@ -101,8 +101,8 @@
     },
     {
       "path": "tests/contratacoes_v3_fixtures/README-T1-GATE-REVERSAO.md",
-      "sha256": "65bc14213ffeb94844716b2855e94c48010cbf2ab652ea07aa05e474a4889379",
-      "bytes": 16302
+      "sha256": "b8d5f7c93312b7cfad1513db55c2cf60665c3ce4a19882700d23bdf67a7971a2",
+      "bytes": 17784
     },
     {
       "path": "tests/contratacoes_v3_fixtures/homologar_pr22.py",
@@ -110,9 +110,19 @@
       "bytes": 11604
     },
     {
+      "path": "tests/contratacoes_v3_fixtures/preview_t1_allowlist_private.py",
+      "sha256": "543da56e9d94d1c2918b10f1da2c7c4e1a76e36b0bce77236f1cf75295589441",
+      "bytes": 12256
+    },
+    {
       "path": "tests/contratacoes_v3_fixtures/provar_reversao_t1_percona57.py",
       "sha256": "60d9734c36f4e1de0cf7be327d58d5e8f0dc19d23ae9223c8c648b1659b9c197",
       "bytes": 20646
+    },
+    {
+      "path": "tests/contratacoes_v3_fixtures/provar_t1_canario_nativo.py",
+      "sha256": "34012b2f40bd8b53c9633c415cd973d1136462cee414318765ad4908cdfa274d",
+      "bytes": 9387
     },
     {
       "path": "tests/contratacoes_v3_fixtures/provar_t1_concorrencia_percona57.py",
@@ -121,8 +131,8 @@
     },
     {
       "path": "tests/contratacoes_v3_fixtures/provar_t1_modo_real.py",
-      "sha256": "fba5badae09de5d3b49429c7be5292a47e17dd370f71421e33f811b6fb4040b3",
-      "bytes": 11443
+      "sha256": "bb5f40624ad42751b7d3209422d6bd0af8815a0a51811cd546b770636790169f",
+      "bytes": 11745
     },
     {
       "path": "tests/contratacoes_v3_fixtures/reversao_t1_cas.py",
@@ -133,6 +143,11 @@
       "path": "tests/contratacoes_v3_fixtures/schema_migracoes.py",
       "sha256": "afbcee971cfddbadb214220758a8b8e9bb39a3e76049f8ad0b906d162e624367",
       "bytes": 2641
+    },
+    {
+      "path": "tests/contratacoes_v3_fixtures/test_canario_nativo_offline.py",
+      "sha256": "9355b935207493727a32ade54168959af1f3d13ee1561672e78342676191d701",
+      "bytes": 2726
     },
     {
       "path": "tests/contratacoes_v3_fixtures/test_fixture_percona.py",
@@ -189,5 +204,8 @@
   "sha_base_imediato": "d14769268dffc34088c58210803b6c5815350a78",
   "sha_candidato_gate_anterior": "82eeadedf2d34bd62930ba0baa82c6ef822229d9b699c978fb08203870c3a6c9",
   "sha_patch_warning_original": "1fd24923edb6b7cbc7577c5fe54f30ca8c2ba54fe9b9fdad7ae40455dbce7c42",
-  "offline_total_selecoes": 160
+  "offline_total_selecoes": 160,
+  "sha_ci_base_nativa": "cea4a01d684ab7905af083fb9d6d593978513c65",
+  "sha_preview_original": "543da56e9d94d1c2918b10f1da2c7c4e1a76e36b0bce77236f1cf75295589441",
+  "prova_nativa_percona": "nao_executada"
 }

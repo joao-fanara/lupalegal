@@ -46,11 +46,12 @@ jobs:
           python -B -m unittest tests.test_doerj_contratacoes tests.test_doerj_contratacoes_fonte_concorrente tests.test_doerj_contratacoes_fixture_t1_offline
       - name: Instalar driver fixture
         run: python -m pip install 'PyMySQL==1.1.2'
-      - name: C1-C7, R0-R7 e M1-M5 sob Percona real descartavel
+      - name: C1-C7, R0-R7, M1-M5, N1-N3 sob Percona real descartavel
         env:
           LUPA_T1_PERCONA_DESCARTAVEL: '1'
           LUPA_REVERSAO_PERCONA_DESCARTAVEL: '1'
           LUPA_T1_MODO_REAL_DESCARTAVEL: '1'
+          LUPA_T1_CANARIO_NATIVO_DESCARTAVEL: '1'
           LUPA_T1_MYSQL_HOST: 127.0.0.1
           LUPA_T1_MYSQL_PORT: '3306'
           LUPA_T1_MYSQL_USER: root

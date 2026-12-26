@@ -198,6 +198,11 @@ def main(argv=None,env=None):
         assert len(rows)==6 and all(e=='InnoDB' and co=='utf8mb4_unicode_ci' for _,e,co in rows),rows
         c.rollback()
         prova(c,banco)
+        if env.get('LUPA_T1_CANARIO_NATIVO_DESCARTAVEL')=='1':
+            import provar_t1_canario_nativo as nativa
+            writer=sessao(t1.abrir(cfg,banco,lock_timeout=1))
+            try:nativa.prova_nativa(c,writer,banco,fx._PERMISSAO,env)
+            finally:writer.rollback();writer.close()
         print('PASS fixture complementar; nao libera producao',modo,sha,flush=True)
     finally:
         try:
