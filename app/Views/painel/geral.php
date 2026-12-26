@@ -35,7 +35,7 @@ $fmt = static fn (int $n): string => number_format($n, 0, ',', '.');
       <a href="/painel/prazos"><strong>Acompanhar prazos e publicações</strong><span>Veja vencimentos e mudanças recentes.</span></a>
     </nav>
   </div>
-  <section class="abertura__percurso" aria-labelledby="g-percurso">
+  <section class="abertura__percurso" data-lupa-motion="percurso" aria-labelledby="g-percurso">
     <h2 id="g-percurso">Da pergunta à fonte</h2>
     <ol class="percurso">
       <li><div><strong>Localize</strong>Encontre a empresa, o processo ou o contrato no acervo.</div></li>
@@ -77,7 +77,7 @@ $fmt = static fn (int $n): string => number_format($n, 0, ',', '.');
 
 <h2 class="subtitulo">O acervo em números</h2>
 <p class="apoio">Um panorama do que está disponível para pesquisa. Estas contagens descrevem cobertura e registros encontrados; não medem culpa nem substituem a conferência documental.</p>
-<section class="numeros" aria-label="Panorama factual do acervo">
+<section class="numeros" data-lupa-motion="numeros" aria-label="Panorama factual do acervo">
   <article class="painel numero">
     <h2 class="numero__titulo">Empresas avaliadas com CNPJ</h2>
     <strong><?= $fmt((int) $emp['total']) ?></strong>
@@ -100,4 +100,5 @@ $fmt = static fn (int $n): string => number_format($n, 0, ',', '.');
 <?php
 $conteudo = ob_get_clean();
 $titulo = 'Visão geral';
+$scripts = array_merge($scripts ?? [], ['/assets/js/dashboard-motion.js']);
 require __DIR__ . '/_layout.php';

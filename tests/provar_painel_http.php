@@ -253,12 +253,15 @@ try {
         && str_contains($g['corpo'], 'Pesquisa e verificação documental. Indícios para verificação, não prova de irregularidade. Dados pessoais protegidos pela LGPD: uso restrito à fiscalização.'));
     $checa('visão geral: panorama factual e percursos, sem filas, mapa, cartão aninhado ou bloco final redundante', str_contains($g['corpo'], 'Empresas avaliadas com CNPJ')
         && str_contains($g['corpo'], 'Contratos avaliados') && str_contains($g['corpo'], 'Empresas com sanção vigente')
-        && str_contains($g['corpo'], '<section class="abertura__percurso" aria-labelledby="g-percurso">')
+        && str_contains($g['corpo'], '<section class="abertura__percurso" data-lupa-motion="percurso" aria-labelledby="g-percurso">')
         && str_contains($g['corpo'], '<ol class="percurso">') && str_contains($g['corpo'], 'Da pergunta à fonte')
         && !str_contains($g['corpo'], 'Um acervo, diferentes trabalhos')
         && !str_contains($g['corpo'], 'Empresas em evidência') && !str_contains($g['corpo'], 'Contratos em evidência')
         && !str_contains($g['corpo'], 'Onde ficam as sedes das empresas com indício?')
         && str_contains($g['corpo'], 'href="/painel/empresas"') && str_contains($g['corpo'], 'href="/painel/contratos"'));
+    $checa('movimento: visão geral inclui script local e marcadores explícitos, sem contagem falsa', str_contains($g['corpo'], '/assets/js/dashboard-motion.js') && str_contains($g['corpo'], 'data-lupa-motion="numeros"') && str_contains($g['corpo'], 'data-lupa-motion="percurso"'));
+    $motion = $req('/assets/js/dashboard-motion.js');
+    $checa('movimento: script local servido sem redirecionar', $motion['status'] === 200 && str_contains($motion['corpo'], 'IntersectionObserver'));
     $checa('cabeçalhos: CSP, no-referrer, no-store e noindex', str_contains($g['cab'], "default-src 'self'") && stripos($g['cab'], 'Referrer-Policy: no-referrer') !== false
         && stripos($g['cab'], 'Cache-Control: no-store, private') !== false && stripos($g['cab'], 'X-Robots-Tag: noindex') !== false && substr_count(strtolower($g['cab']), 'referrer-policy') === 1);
     $checa('tema: só painel.css (não o base.css) e nenhum JS embutido', str_contains($g['corpo'], '/assets/css/painel.css') && !str_contains($g['corpo'], '/css/base.css') && !preg_match('~<script(?![^>]*\bsrc=)~', $g['corpo']));
@@ -1224,6 +1227,7 @@ try {
         && str_contains($fa['corpo'], 'Mediana das pastas') && str_contains($fa['corpo'], 'Percentil (100 = maior exposição entre as ') && str_contains($fa['corpo'], '16,1% (5 de 31)') && str_contains($fa['corpo'], 'href="/painel/empresa/11222333"')
         && str_contains($fa['corpo'], 'Fornecedores mais frequentes') && str_contains($fa['corpo'], 'href="/painel/contrato?chave=') && str_contains($fa['corpo'], 'href="/painel/contratos?orgao=fundacao-aurora&amp;fator=sancionada_na_assinatura"')
         && str_contains($fa['corpo'], 'Fatores mais frequentes nos contratos desta pasta') && str_contains($fa['corpo'], 'orgao=fundacao-aurora&amp;fator='));
+    $checa('movimento: radar e barras da ficha usam os marcadores e preservam geometria SVG', str_contains($fa['corpo'], 'data-lupa-motion="radar"') && str_contains($fa['corpo'], 'data-lupa-motion="barras"') && str_contains($fa['corpo'], 'class="radar-pasta" pathLength="1" points=') && str_contains($fa['corpo'], '/assets/js/dashboard-motion.js'));
     $fl = $req('/painel/contratos?orgao=fundacao-aurora&fator=sancionada_na_assinatura', null, $cookie);
     $checa('ficha: o link "ver todos" abre a lista de contratos já filtrada pela pasta e pelo fator (5 contratos)', $fl['status'] === 200 && str_contains($fl['corpo'], 'Contratos <span class="apoio">(5)</span>'));
     preg_match('~id="o-tempo">.*?</section>~s', $fa['corpo'], $tempo);

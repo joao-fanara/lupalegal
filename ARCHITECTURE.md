@@ -1,5 +1,10 @@
 # ARCHITECTURE.md — Portal de Normas DOERJ
 
+## Movimento informativo — candidato 26/12/2026
+
+O CSS de apresentação e o script local dashboard-motion.js são progressivos e carregados somente pelas duas views interessadas. IntersectionObserver marca as regiões visíveis uma única vez, sem consulta de dados nem armazenamento. O SVG usa pathLength no polígono existente, sem mudar seus pontos; barras preservam as classes fatia, rótulos e links. A comparação com GSAP/Motion não justifica dependência adicional. Redução de movimento e impressão anulam a animação. Nenhum código de regras, SQL, coleta, acesso ou publicação documental muda.
+
+
 ## Mesa documental B — reconstrução local, base 6ef693fb
 
 A camada de apresentação PHP organiza o array existente de Leitura::caso() em coluna de fatos/raridade/roteiro e lateral de documentos a pedir e fontes. O chamador passa âncoras existentes para relações, limites e minutas (condicional); não há consulta nova. O componente _evidencias.php escapa textos, usa SVG estático e details/summary nativo para aviso e método. CSS grid empilha no celular e na impressão. Não altera domínio, SQL, fatores, limiares ou execução. P1–P3: chamada de minutas ocorre uma única vez, saída reutilizada e link condicionado ao id efetivamente emitido; referências IA verificadas abrem anotações no servidor; âncoras focáveis e margem sticky sem JS, ressalva visível e base vazia sem sentinel apresentado como medida. Sem dado real ou nova dependência. Versão reconstituída após perda do scratch, não recuperação byte a byte.

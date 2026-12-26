@@ -1,5 +1,10 @@
 # Registro de mudanças
 
+## Movimento informativo — 26/12/2026 (teste isolado)
+
+Prévia fictícia aprovada pelo usuário, 17 verificações Chromium; propor 5 arquivos visuais. Equivalência do HTML real em quatro fixtures confirmada; 47 verificações Chromium em desktop/celular e claro/escuro, 4 testes focais, manual 5/5, menu 0 falhas, auditoria sem banco e contraste aprovados. HTTP/MySQL em CI ainda pendente. Não publicar pacote amplo; instalação seletiva com hashes, proteção de auditoria e reversão permanece pendente.
+
+
 ## Mesa B — revisão P1–P3, cópia privada
 
 Revisão independente tratada localmente, não publicada. Ressalva material curta visível na leitura e junto a fatores; família distinta; base vazia não aferível; referências IA abrem anotações citadas sem JS; nomes de links repetidos distintos; foco e margem sticky; minutas oferecidas apenas se a seção é emitida, utilizando o mesmo HTML gerado uma vez. Testes PHP e Chromium fictícios, pendentes revisão final, PHP 8.3, HTTP/MySQL real descartável, leitor de tela e outros navegadores.

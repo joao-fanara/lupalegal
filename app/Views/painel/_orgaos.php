@@ -148,7 +148,7 @@ if (!function_exists('pn_pct')) {
         $med = array_map(static fn ($m) => $m['pct'], $medianas);
         $pas = array_map(static fn ($e) => (int) $e['pct'], $pasta['eixos']);
         $h .= '<polygon class="radar-mediana" points="' . pn_radar_pontos($med, $cx, $cy, $raio) . '"/>'
-            . '<polygon class="radar-pasta" points="' . pn_radar_pontos($pas, $cx, $cy, $raio) . '"/>';
+            . '<polygon class="radar-pasta" pathLength="1" points="' . pn_radar_pontos($pas, $cx, $cy, $raio) . '"/>';
         return $h . '</svg>';
     }
 

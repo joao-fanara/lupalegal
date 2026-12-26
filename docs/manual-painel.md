@@ -3,7 +3,7 @@
 
 # LupaLegal.rio — Manual conceitual
 
-**Versão 1.83**, de 25/12/2026 · Responsável: João Marcel Fanara Corrêa
+**Versão 1.84**, de 26/12/2026 · Responsável: João Marcel Fanara Corrêa
 
 ## Apresentação
 
@@ -229,6 +229,8 @@ Na lista de empresas ou contratos, escolha os filtros, abra o nome de um resulta
 4. **Entender.** **Como funciona**, **Manual** e **Auditoria**. Confira método, fontes, regras e limites.
 
 ![O menu do painel organiza os vinte e um destinos em Pesquisar, Acompanhar, Explorar e Entender](/assets/manual/cap02-menu.svg)
+
+**Prévia visual em teste (26/12/2026).** A passagem do olhar pelo percurso e pelos cartões pode receber uma animação curta. Os números continuam escritos e exatos desde o início. Se o dispositivo pedir movimento reduzido, ou se a página estiver impressa, nada se move. A consulta também funciona sem JavaScript. Esta mudança está em homologação, não é uma nova medição.
 
 Na **Visão geral**, a pergunta **O que você precisa pesquisar hoje?** abre uma busca por empresa, CNPJ ou número de processo, com rótulo visível e o botão **Pesquisar no acervo** como ação principal. Os quatro atalhos por tarefa explicam o que permitem fazer. O bloco **Da pergunta à fonte** resume o percurso localizar, reconstruir, relacionar e conferir numa região própria, sem cartão dentro de cartão. **Perguntas para conferir** leva a consultas existentes, e **O acervo em números** informa empresas avaliadas com CNPJ, contratos avaliados e empresas com sanção vigente no recorte avaliado, com as datas das fontes. Score, filas ranqueadas, fatores frequentes e mapa não fazem parte dessa abertura; continuam nos destinos próprios. Não há um segundo bloco de links ao final: isso evita repetir caminhos que já estão na busca, nas tarefas, nas perguntas e no menu. Ao abrir uma empresa, a **Ficha da empresa** apresenta identidade, fatos, relações, contratações e caminhos de conferência, além de resumo copiável e versão impressa.
 
@@ -2504,6 +2506,8 @@ Uma pasta com muitos contratos nessas situações pode estar com uma rotina frá
 Uma porcentagem sempre tem uma conta por trás. Se uma pasta tem 400 contratos avaliados e 8 têm empresa sancionada na assinatura, a proporção é 8 ÷ 400 = 2,0%.
 
 #### Como a tela Órgãos está organizada
+
+**Em teste visual (26/12/2026):** o radar desenha rapidamente o contorno já calculado, e as barras revelam a largura já definida. A escala, os números, a comparação com a mediana e os links não mudam. Esse movimento serve para orientar o olhar e não representa evolução temporal, gravidade ou uma nova análise. A tabela permanece como leitura textual. Sem JavaScript, com movimento reduzido e em papel, o mesmo gráfico é estático.
 
 No alto fica o botão **Explorar fluxos de contratação** e, logo abaixo, o aviso fixo de que a tela não avalia a gestão. Depois:
 

@@ -53,12 +53,12 @@ $sancionados = array_values(array_filter($d['itens'], static fn ($c) => isset($c
 <?= pn_aviso_orgaos() ?>
 <?= pn_periodo_pilulas('/painel/orgao/' . $chave, $periodos, $periodo) ?>
 <p class="apoio">Período: <?= e(pn_periodo_rotulo($periodo)) ?>.</p>
-<section class="numeros" aria-label="Números da pasta">
+<section class="numeros" data-lupa-motion="numeros" aria-label="Números da pasta">
   <div class="painel numero numero--grande"><strong><?= $fmt($p['avaliados']) ?></strong><span>contratos avaliados</span></div>
   <div class="painel numero numero--grande numero--medio"><strong><?= $fmt($p['com_indicio']) ?></strong><span>com indício (risco alto ou médio)</span></div>
   <div class="painel numero numero--grande numero--alto"><strong><?= $fmt($p['eixos']['sancao']['n']) ?></strong><span>com sanção vigente na data da assinatura</span></div>
 </section>
-<section class="painel" aria-labelledby="o-eixos">
+<section class="painel" data-lupa-motion="radar" aria-labelledby="o-eixos">
   <h2 id="o-eixos">Exposição em cinco eixos, <?= e(mb_strtolower(pn_periodo_rotulo($periodo))) ?></h2>
 <?php if ($semDado): ?>
   <p class="aviso" role="note">Esta pasta não tem contrato avaliado neste período.</p>
@@ -129,7 +129,7 @@ $sancionados = array_values(array_filter($d['itens'], static fn ($c) => isset($c
     </section>
   </div>
   <div class="corpo__lateral">
-    <section class="painel" aria-labelledby="o-fat"><h2 id="o-fat">Fatores mais frequentes nos contratos desta pasta</h2>
+    <section class="painel" data-lupa-motion="barras" aria-labelledby="o-fat"><h2 id="o-fat">Fatores mais frequentes nos contratos desta pasta</h2>
       <p class="apoio">Quantos contratos da pasta têm cada fator; clique para filtrar a lista de contratos.</p>
       <?= $o['fator'] ? pn_barras($o['fator'], Empresas::PESOS_CONTRATO, '/painel/contratos', ['orgao' => $chave]) : '<p>Nenhum fator ativo nos contratos desta pasta.</p>' ?>
     </section>
@@ -138,4 +138,5 @@ $sancionados = array_values(array_filter($d['itens'], static fn ($c) => isset($c
 <?php
 $conteudo = ob_get_clean();
 $titulo = $p['nome'];
+$scripts = array_merge($scripts ?? [], ['/assets/js/dashboard-motion.js']);
 require __DIR__ . '/_layout.php';

@@ -1,5 +1,10 @@
 # REQUIREMENTS.md — Portal de Normas DOERJ
 
+## Movimento informativo no painel — candidato 26/12/2026
+
+A Visão geral e ficha de órgão devem revelar brevemente o percurso, cartões, radar e barras existentes. O número, a escala, a tabela equivalente e a fonte permanecem exatos; não há contagem animada nem indicador novo. A leitura deve funcionar com JavaScript desligado, movimento reduzido e impressão. Status: proposta em branch de teste, sem instalação. Sem IA ou dependências externas.
+
+
 ## Mesa documental B — 25/12/2026 (reconstrução local, não publicada)
 
 - **RF-UXE-1:** ícone e rótulo acessíveis, método sob demanda; limites materiais permanecem visíveis.
