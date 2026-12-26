@@ -105,6 +105,11 @@
       "bytes": 17784
     },
     {
+      "path": "tests/contratacoes_v3_fixtures/README-T1-TIPOLOGIA.md",
+      "sha256": "99ce1187938dfd5b1f2fc904eb1669dea9c736a71b8298ac37dfa6f92ba910f3",
+      "bytes": 3849
+    },
+    {
       "path": "tests/contratacoes_v3_fixtures/homologar_pr22.py",
       "sha256": "aaa9b3b8d2399171d7db40a5f3bc66ab91efc968967b4a526bafdfe5d799639c",
       "bytes": 11604
@@ -165,6 +170,16 @@
       "bytes": 4974
     },
     {
+      "path": "tests/contratacoes_v3_fixtures/test_tipologia_t1_offline.py",
+      "sha256": "a774891445312f4ded6246fa64b8cab45ec8d86d47c676a61dc03c2daa24b93c",
+      "bytes": 4972
+    },
+    {
+      "path": "tests/contratacoes_v3_fixtures/tipologia_t1.py",
+      "sha256": "39c4e2bbd386a6cdbf56bf542922fcaa7d3b02279748851c34c5863ce76e2ec5",
+      "bytes": 6063
+    },
+    {
       "path": "tests/contratacoes_v3_fixtures/verificar_manifesto_t1_gate.py",
       "sha256": "ad6e149557ec05f37b1aab96bcd03d1a22027214c0c070d01bc864820e320755",
       "bytes": 601
@@ -207,5 +222,7 @@
   "offline_total_selecoes": 160,
   "sha_ci_base_nativa": "cea4a01d684ab7905af083fb9d6d593978513c65",
   "sha_preview_original": "543da56e9d94d1c2918b10f1da2c7c4e1a76e36b0bce77236f1cf75295589441",
-  "prova_nativa_percona": "nao_executada"
+  "prova_nativa_percona": "nao_executada",
+  "sha_ci_base_tipologia": "2e502985d0a1af3b98346ecb7ad776548fe6fe21",
+  "tipologia_offline_testes": 10
 }
