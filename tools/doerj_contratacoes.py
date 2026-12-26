@@ -610,8 +610,21 @@ def _aplicar_derivados(cur, tabela, ato, passos):
                         list(alterados.values()) + [ato] + list(chave))
 
 
+def _fonte_mudou(cur, ato, lida):
+    """Releitura protegida da fonte do ato, na mesma ordem de colunas da leitura inicial.
+
+    FOR UPDATE lê a versão confirmada mais recente (não o snapshot da transação) e trava as duas
+    linhas até o commit/rollback; só vale contra quem também respeita bloqueio de linha InnoDB.
+    Comparação exata, sem collation: qualquer diferença, ou linha ausente/duplicada, retém o ato.
+    """
+    cur.execute('SELECT a.data_pub,a.cabecalho,a.rotulo,a.processo,c.texto,a.entidade_sistema '
+                'FROM atos a JOIN ato_corpo c ON c.ato_id=a.id WHERE a.id=%s FOR UPDATE', (ato,))
+    atual = cur.fetchall()
+    return len(atual) != 1 or tuple(atual[0]) != tuple(lida)
+
+
 def processar(conexao, desde: date, escrever: bool = False, ate: date = date.max, so_empresas: bool = False) -> dict:
-    totais = {'instrumentos': 0, 'licitacoes': 0, 'materias': 0, 'empresas': 0, 'empresas_cnpj': 0, 'atos_retidos': 0, 'retificacoes_retidas': 0, 'atos_sem_corpo_retidos': 0, 'atos_fora_selecao_retidos': 0, 'insercoes_previstas': 0, 'atualizacoes_previstas': 0, 'linhas_gravadas': 0}
+    totais = {'instrumentos': 0, 'licitacoes': 0, 'materias': 0, 'empresas': 0, 'empresas_cnpj': 0, 'atos_retidos': 0, 'retificacoes_retidas': 0, 'atos_sem_corpo_retidos': 0, 'atos_fora_selecao_retidos': 0, 'atos_fonte_alterada_retidos': 0, 'insercoes_previstas': 0, 'atualizacoes_previstas': 0, 'linhas_gravadas': 0}
     try:
         with conexao.cursor() as cur:
             cur.execute(
@@ -661,6 +674,10 @@ def processar(conexao, desde: date, escrever: bool = False, ate: date = date.max
                              'contratacao_empresa': linhas}
                 processos_explicitos = {r['ordem']: r.get('processo') for r in
                                        instrumentos(texto, pub, cab or rotulo or '', None, entidade)}
+                # A derivação acima veio da leitura inicial; antes de planejar/gravar, confirmar que a fonte não mudou.
+                if escrever and _fonte_mudou(cur, ato, (pub, cab, rotulo, processo, texto, entidade)):
+                    totais['atos_fonte_alterada_retidos'] += 1
+                    continue
                 planos = {}
                 for tabela in tabelas:
                     anteriores = _ler_derivados(cur, tabela, ato, escrever)
