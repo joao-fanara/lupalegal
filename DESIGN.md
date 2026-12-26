@@ -288,3 +288,7 @@ A Leitura do caso usa duas colunas: fatos, frequência e próximo passo; documen
 - **Don't** criar modo escuro no portal: o portal do governo é claro.
 - **Don't** empilhar tabelas, listas e parágrafos sem respiro entre eles; densidade sem separação é defeito de legibilidade.
 - **Don't** pôr nome de pessoa, CPF ou caso real em exemplo, captura ou componente de demonstração.
+
+## Hierarquia editorial de informação (26/12/2026)
+
+O laranja queimado (#9a4218 claro, #ffb477 escuro) identifica rótulos de campos, não risco. Título de página tem peso 800, seção 750, subtítulo 650, rótulos 700 e menores que valores de 400/500. Cabeçalhos ficam legíveis; linhas de dados, links e indicadores não ganham laranja. Cartões móveis preservam o título da entidade e dão respiro aos pares label/valor, sem cor na impressão. A hierarquia dos grupos de orientação e a escala de severidade permanecem independentes.

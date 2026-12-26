@@ -92,6 +92,7 @@ PARES = [
 # Painel restrito (painel.css): tema escuro no :root e tema claro em html[data-tema="claro"].
 # (frente, fundo, mínimo, onde). Texto normal 4.5; elemento gráfico 3.
 PARES_PAINEL = [
+    *[("--rotulo-campo", fundo, 4.5, f"rotulo editorial sobre {fundo}") for fundo in ("--painel", "--fundo")],
     *[(f"--orienta-{n}", fundo, 4.5, f"rótulo da etapa {n} sobre {fundo}") for n in (1, 2, 3, 4) for fundo in ("--painel", "--fundo")],
     *[(f"--orienta-{n}", fundo, 3.0, f"número e filete da etapa {n} sobre {fundo}") for n in (1, 2, 3, 4) for fundo in ("--painel", "--fundo")],
     *[(f"--orienta-{n}", fundo, 4.5, f"título de seção da Visão geral {n} sobre {fundo}") for n in (1, 2, 3, 4) for fundo in ("--painel", "--fundo")],

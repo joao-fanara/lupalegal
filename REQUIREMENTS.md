@@ -1116,3 +1116,7 @@ A promoção de contratos e itens deve ser indivisível nos dois sentidos; uma t
 ## Prova sintética de consumo normativo (25/12/2026)
 
 Um eventual consumidor de leis deve preservar identidades, versões, fontes e ambiguidades. Ausência no catálogo não prova inexistência; declarações de relação, inclusive negação e veto, são candidatas à revisão humana, nunca vigência confirmada. Este PR é uma prova de fixtures, sem ingestão de catálogo real ou alteração de pontuação.
+
+## Hierarquia editorial do painel e dossiês (26/12/2026)
+
+Rótulos de campos e tabelas devem usar o mesmo laranja queimado em todo o painel, inclusive os cartões de tabelas dos dossiês no celular. Títulos, subtítulos, rótulos e valores precisam de escala e peso distintos. Preservar dados, links, status, gravidade, cores de orientação, semântica e impressão legível. Aceite: contraste AA, sem overflow em 390 px, paridade desktop/mobile, sem JS e impressão.

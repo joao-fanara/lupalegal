@@ -852,3 +852,7 @@ Prova sintética em sete tabelas InnoDB, uma conexão escritora, lock por esquem
 ## Prova de consumidor normativo em CI descartável (25/12/2026)
 
 Isolado sob tests/norm_fixture: SQLite de teste e schema MySQL 8.4 exclusivamente sintético. Digest semântico da ficha, pin demonstrativo, high-watermark separado, CAS, leitor pinado, integridade referencial e auditoria pré-commit. Não há autenticação criptográfica real do produtor; o envelope de teste não implementa PKI.
+
+## Hierarquia editorial (26/12/2026)
+
+Token `--rotulo-campo` de CSS exclusivo do painel, #ffb477 no escuro e #9a4218 no claro. Aplica-se a listas de dados, rótulos de campos, cabeçalhos e pseudo-rótulos `data-label` da tabela-cartões; o seletor do painel prevalece sem editar o CSS/JS compartilhado. A escala visual separa cabeçalho, seção, subtítulo e dados, mantendo classes de severidade e valores. Impressão em cinza neutro. Sem IA, banco, rotas ou mudança no Markdown.

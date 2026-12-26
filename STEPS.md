@@ -1250,3 +1250,7 @@ Protocolo sob teste: 8 verificações SQLite anteriores e 8 métodos MySQL 8.4 c
 ## Prova CI do consumidor normativo (25/12/2026)
 
 41 testes SQLite e 9 guardas offline, prova MySQL 8.4 somente no runner GitHub-hosted e esquema owned aleatório. No head 5beced8 do draft PR25, ambas CIs independentes aprovaram 50/50 offline e a prova SQL sintética; integração cumulativa ainda depende de CI sobre a composição final. Pré-requisitos de integração: custódia autenticada e ordenação das gerações, testes concorrentes e recuperação operacional, custo, piloto cego separado de casos reais e revisão humana. Sem implantação, dados reais, score ou regras operacionais.
+
+## Hierarquia editorial (26/12/2026)
+
+Candidato local: um CSS de runtime. 10 testes focais PHP/Python, 72 verificacoes Chromium (390/1280, claro/escuro, sem JS e impressao) e contraste AA (5,98:1 a 10,40:1 nos quatro novos pares) aprovados. CI e autorizacao de publicacao seletiva pendentes; preservar os demais arquivos.

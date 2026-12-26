@@ -48,9 +48,22 @@ class DashboardMotion(unittest.TestCase):
         self.assertIn("123.456,78", html)
         css = (ROOT / "public/assets/css/painel.css").read_text(encoding="utf-8")
         self.assertIn(".triagem .dados > dt", css)
-        self.assertIn("color: #ffb477", css)
-        self.assertIn('html[data-tema="claro"] .triagem .dados > dt { color: #9a4218; }', css)
+        self.assertIn("--rotulo-campo: #ffb477;", css)
+        self.assertIn("--rotulo-campo: #9a4218;", css)
+        self.assertIn("color:var(--rotulo-campo)", css)
+        self.assertIn("html .tabela-cartoes td[data-label]::before", css)
+        self.assertIn(".dados > dd { font-size:1rem; font-weight:400; }", css)
         self.assertIn("border-top: 1px solid var(--filete)", css)
+
+    def test_dossie_editorial_labels(self):
+        result = subprocess.run(["php",str(ROOT / "tests/provar_rotulos_editoriais.php")],capture_output=True,check=True)
+        self.assertFalse(result.stderr, result.stderr.decode("utf-8", "replace"))
+        html = result.stdout.decode("utf-8")
+        self.assertIn('<article class="manual dossie">',html)
+        self.assertIn('<th scope="col">Capital</th>',html)
+        self.assertIn('<td>R$ 200 mil</td>',html)
+        self.assertIn('class="nivel nivel--alto"',html)
+        self.assertIn('/assets/js/tabela-cartoes.js',html)
 
     def test_progressive_css_js(self):
         css = (ROOT / "public/assets/css/painel.css").read_text(encoding="utf-8")

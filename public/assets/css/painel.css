@@ -9,6 +9,7 @@
   --link: #84e6cf;
   --tinta: #ecf4f6;
   --apoio: #abc0c8;
+  --rotulo-campo: #ffb477;
   --foco: #ffe08a;
   --alto: #ff8a7a;
   --medio: #ffc857;
@@ -657,6 +658,7 @@ html[data-tema="claro"] {
   --marca-aro: #0A1F66; --marca-legal: #0B5FFF; --marca-mapa: #0B5FFF; --marca-lima: #8BBF00; --marca-rio: #4F7A00;
   --fundo: #f5f3ee;
   --fundo-2: #faf8f4;
+  --rotulo-campo: #9a4218;
   --painel: #ffffff;
   --linha: #becfce;
   --ciano: #1b8b80;
@@ -1137,25 +1139,49 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
   [data-lupa-motion] *, [data-lupa-motion] *::before { animation:none !important; transition:none !important; }
 }
 
-/* Rótulos de orientação na triagem: laranja editorial, não nível de risco. */
-.triagem .dados > dt {
-  color: #ffb477;
-  font-weight: 700;
-  align-self: start;
+/* Hierarquia editorial: cor de rótulo de dados, independente de gravidade. */
+h1.titulo { font-weight:800; font-size:clamp(1.5rem, 3.8vw, 2rem); }
+.ficha-etapa h2, .painel h2 { font-weight:750; }
+.ficha-etapa h3, .painel h3 { font-weight:650; }
+.manual.dossie > h2 { font-size:1.375rem; font-weight:750; color:var(--tinta); }
+.manual.dossie > h3 { font-size:1.125rem; font-weight:650; color:var(--tinta); }
+.manual.dossie > h4 { font-size:1rem; font-weight:650; color:var(--tinta); }
+.dados > dt, .roteiro dt, .evidencia-proximo__dados dt,
+.campo > label, .paginacao__ir label, .pergunta-triagem .rotulo, .resumo-pagina .rotulo {
+  color:var(--rotulo-campo); font-weight:700; font-size:.875rem;
 }
-html[data-tema="claro"] .triagem .dados > dt { color: #9a4218; }
-@media screen and (max-width: 520px) {
-  .triagem .dados { gap: .2rem 0; }
-  .triagem .dados > dt { margin-top: 0; }
+.dados > dt { align-self:start; }
+.dados > dd { font-size:1rem; font-weight:400; }
+.tabela thead th { color:var(--rotulo-campo); font-weight:700; font-size:.875rem; }
+/* O CSS compartilhado da tabela-cartões e carregado depois deste arquivo. */
+@media screen and (max-width:760px) {
+  html .tabela-cartoes td[data-label]::before,
+  html .tabela-cartoes tbody th[data-label]::before {
+    color:var(--rotulo-campo); font-size:.8125rem; font-weight:700;
+    margin-bottom:.2rem;
+  }
+  .tabela-cartoes td, .tabela-cartoes tbody th { font-size:1rem; line-height:1.45; }
+  .tabela-cartoes td { font-weight:400; }
+  html .tabela-cartoes .tabela-cartoes__titulo { font-size:1.125rem; font-weight:750; line-height:1.25; }
+  .manual.dossie > h2 { font-size:1.25rem; }
+  .manual.dossie > h3 { font-size:1.0625rem; }
+}
+@media screen and (max-width:520px) {
+  .triagem .dados { gap:.2rem 0; }
+  .triagem .dados > dt { margin-top:0; font-size:.875rem; }
   .triagem .dados > dt:not(:first-child) {
     border-top: 1px solid var(--filete);
-    padding-top: .8rem;
-    margin-top: .45rem;
+    padding-top:.8rem;
+    margin-top:.45rem;
   }
-  .triagem .dados > dd { padding-bottom: .45rem; }
+  .triagem .dados > dd { padding-bottom:.45rem; }
 }
 @media print {
-  .triagem .dados > dt, html[data-tema="claro"] .triagem .dados > dt { color:#111; font-weight:700; }
+  :root, html[data-tema="claro"] { --rotulo-campo:#111111; }
+  .dados > dt, .roteiro dt, .evidencia-proximo__dados dt, .campo > label,
+  .paginacao__ir label, .pergunta-triagem .rotulo, .resumo-pagina .rotulo,
+  .tabela thead th, html .tabela-cartoes td[data-label]::before,
+  html .tabela-cartoes tbody th[data-label]::before { color:#111; font-weight:700; }
 }
 
 /* Callout editorial: componente de orientação, distinto dos indicadores de risco. */
