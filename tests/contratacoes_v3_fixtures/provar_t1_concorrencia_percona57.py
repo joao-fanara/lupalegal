@@ -482,10 +482,19 @@ def c6_ordem_de_locks(amb):
     amb.limpar()
     # (b) ordem oposta: escritor segura ato_corpo e pede atos
     reset(amb)
-    w, proc = amb.conn(lock_timeout=5), amb.conn(lock_timeout=5)
+    # O monitor tem 15 s para observar uma espera real. Um timeout do
+    # candidato menor que esse prazo pode encerrar a thread antes da observação.
+    w, proc = amb.conn(lock_timeout=15), amb.conn(lock_timeout=25)
     exec_(w, 'UPDATE ato_corpo SET texto=%s WHERE ato_id=%s', (texto(12), NOVO))
-    tA, rA = correr(lambda: rodar(Gancho(proc)))
-    esperar(lambda: em_espera(amb.mon, proc), 'processar não entrou em LOCK WAIT')
+    antes_guarda = threading.Event()
+    g = Gancho(proc, antes=[Regra(guarda(NOVO), lambda s, p: antes_guarda.set())])
+    tA, rA = correr(lambda: rodar(g))
+    esperar(lambda: em_espera(amb.mon, proc) or not tA.is_alive(),
+            'processar não entrou em LOCK WAIT; guarda alcançada=%s; SQLs=%s' %
+            (antes_guarda.is_set(), len(g.sql)))
+    assert tA.is_alive() and em_espera(amb.mon, proc), (
+        'processar encerrou antes da espera comprovada', rA, antes_guarda.is_set())
+    print('c6b: LOCK WAIT observado, guarda do alvo alcançada=%s' % antes_guarda.is_set(), flush=True)
     try:
         exec_(w, 'UPDATE atos SET cabecalho=%s WHERE id=%s', ('EXTRATO DE CONTRATO', NOVO))
         w.commit()

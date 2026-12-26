@@ -51,6 +51,14 @@ jobs:
           python -B -c 'import sys; assert sys.flags.optimize == 0'
           [[ "$FIXTURE_SERVICE_ID" =~ ^[0-9a-f]{64}$ ]]
           [[ "$(docker inspect --type container --format '{{.Config.Image}}' "$FIXTURE_SERVICE_ID")" == percona/percona-server:5.7.44-48 ]]
-          python -B tests/contratacoes_v3_fixtures/provar_t1_concorrencia_percona57.py --schema minimo
-          python -B tests/contratacoes_v3_fixtures/provar_t1_concorrencia_percona57.py --schema migracoes
-          python -B tests/contratacoes_v3_fixtures/provar_c8_selo_percona57.py
+          # Execute the three independent proofs even if one fails. Preserve all exit codes.
+          set +e
+          python -u -B tests/contratacoes_v3_fixtures/provar_t1_concorrencia_percona57.py --schema minimo
+          rc_minimo=$?
+          python -u -B tests/contratacoes_v3_fixtures/provar_t1_concorrencia_percona57.py --schema migracoes
+          rc_migracoes=$?
+          python -u -B tests/contratacoes_v3_fixtures/provar_c8_selo_percona57.py
+          rc_c8=$?
+          set -e
+          printf 'Exit codes: minimo=%s, migracoes=%s, C8=%s\n' "$rc_minimo" "$rc_migracoes" "$rc_c8"
+          test "$rc_minimo" = 0 && test "$rc_migracoes" = 0 && test "$rc_c8" = 0
