@@ -47,6 +47,9 @@ jobs:
           python -B test_focal_sql.py 2>&1 | tee "$log"
           grep -qxE 'Ran 10 tests in [0-9.]+s' "$log"
           grep -qx 'OK' "$log"
+          python -B test_ledger_percona.py 2>&1 | tee "$log"
+          grep -qxE 'Ran 4 tests in [0-9.]+s' "$log"
+          grep -qx 'OK' "$log"
       # Fora de services para parametrizar SQL mode; release exata, sem fallback.
       - name: Subir o banco descartável
         run: |
@@ -87,7 +90,8 @@ jobs:
           python -B tests/ack63_fixtures/guard.py 2>&1 | tee "$log"
           grep -qxE 'Ran 5 tests in [0-9.]+s' "$log"
           grep -qxE 'Ran 10 tests in [0-9.]+s' "$log"
-          [[ $(grep -cx 'OK' "$log") == 2 ]]
+          grep -qxE 'Ran 6 tests in [0-9.]+s' "$log"
+          [[ $(grep -cx 'OK' "$log") == 3 ]]
       - name: Apagar somente fixture desta execução
         if: always()
         run: |

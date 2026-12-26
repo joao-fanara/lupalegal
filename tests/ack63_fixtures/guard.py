@@ -230,7 +230,22 @@ def executar_fixture(pymysql,admin=None,cfg=None,permit=None):
                     c.close()
         focal=unittest.TextTestRunner(verbosity=2).run(
             unittest.defaultTestLoader.loadTestsFromTestCase(PerconaFocal))
-        return int(not focal.wasSuccessful() or focal.testsRun != 10 or bool(focal.skipped))
+        if not focal.wasSuccessful() or focal.testsRun != 10 or bool(focal.skipped):
+            return 1
+        # Distinct reconciliation proof; same guard, same disposable schema, no live DB.
+        import hashlib
+        from pathlib import Path
+        helper=Path(__file__).with_name("doerj_journal.py")
+        if hashlib.sha256(helper.read_bytes()).hexdigest()!="08e5b4b2aeb5b027db2efe27b4027c74c6eadacb63c885def91d0fa833d79e8b":
+            return 2
+        from test_ledger_percona import LedgerCases
+        class PerconaLedger(LedgerCases, unittest.TestCase):
+            schema=nome
+            def connect(self):
+                return pymysql.connect(**cfg,database=nome,autocommit=False)
+        ledger=unittest.TextTestRunner(verbosity=2).run(
+            unittest.defaultTestLoader.loadTestsFromTestCase(PerconaLedger))
+        return int(not ledger.wasSuccessful() or ledger.testsRun != 6 or bool(ledger.skipped))
     finally:
         if criado:
             with admin.cursor() as q:
