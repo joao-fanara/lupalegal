@@ -856,3 +856,7 @@ Isolado sob tests/norm_fixture: SQLite de teste e schema MySQL 8.4 exclusivament
 ## Hierarquia editorial (26/12/2026)
 
 Token `--rotulo-campo` de CSS exclusivo do painel, #ffb477 no escuro e #9a4218 no claro. Aplica-se a listas de dados, rótulos de campos, cabeçalhos e pseudo-rótulos `data-label` da tabela-cartões; o seletor do painel prevalece sem editar o CSS/JS compartilhado. A escala visual separa cabeçalho, seção, subtítulo e dados, mantendo classes de severidade e valores. Impressão em cinza neutro. Sem IA, banco, rotas ou mudança no Markdown.
+
+## Controles responsivos (26/12/2026)
+
+O componente CSS `.abas` compartilhado por nove grupos no painel passa a botões discretos, com grade de duas colunas em 361--760 px e uma coluna em 360 px ou menos, estado `aria-current` e foco nativo. Desktop mantém flex-wrap. `.botao` e `.botao-copiar` adotam retângulo arredondado; links/indicadores de risco e controles de formulário mantêm a semântica. A view de licitações ALERJ encurta o rótulo visível Abertas e preserva o rótulo acessível completo, títulos e parâmetros. Sem novo JS.

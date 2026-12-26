@@ -1120,3 +1120,7 @@ Um eventual consumidor de leis deve preservar identidades, versões, fontes e am
 ## Hierarquia editorial do painel e dossiês (26/12/2026)
 
 Rótulos de campos e tabelas devem usar o mesmo laranja queimado em todo o painel, inclusive os cartões de tabelas dos dossiês no celular. Títulos, subtítulos, rótulos e valores precisam de escala e peso distintos. Preservar dados, links, status, gravidade, cores de orientação, semântica e impressão legível. Aceite: contraste AA, sem overflow em 390 px, paridade desktop/mobile, sem JS e impressão.
+
+## Controles responsivos do painel (26/12/2026)
+
+Os grupos de navegação por filtro devem ser legíveis e distintos em telas pequenas, sem contorno coletivo em pílula, com alvo de toque de pelo menos 44 px, estado selecionado evidente inclusive sem cor e acesso por teclado. Os botões de ação usam cantos consistentes e rótulos que quebram sem cortar. No ALERJ, abreviar Abertas apenas no botão, preservar nome acessível completo e todos os filtros/consultas. Nenhuma mudança nas regras, dados ou URLs.

@@ -44,7 +44,7 @@ Fonte: <a href="https://transparencia.alerj.rj.gov.br/licitacoes" rel="noopener"
 <?php endif; ?>
   <nav class="abas" aria-label="Filtrar a lista">
 <?php foreach ($rotulos as $k => $r): ?>
-    <a href="/painel/alerj-licitacoes<?= $k === 'abertas' ? '' : '?' . e(http_build_query(['f' => $k])) ?>"<?= $filtro === $k ? ' aria-current="page"' : '' ?>><?= e($r) ?></a>
+    <a href="/painel/alerj-licitacoes<?= $k === 'abertas' ? '' : '?' . e(http_build_query(['f' => $k])) ?>"<?= $filtro === $k ? ' aria-current="page"' : '' ?><?= $k === 'abertas' ? ' aria-label="' . e($r) . '"' : '' ?>><?= e($k === 'abertas' ? 'Abertas' : $r) ?></a>
 <?php endforeach; ?>
   </nav>
 </section>

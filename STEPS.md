@@ -1254,3 +1254,7 @@ Protocolo sob teste: 8 verificações SQLite anteriores e 8 métodos MySQL 8.4 c
 ## Hierarquia editorial (26/12/2026)
 
 Candidato local: um CSS de runtime. 10 testes focais PHP/Python, 72 verificacoes Chromium (390/1280, claro/escuro, sem JS e impressao) e contraste AA (5,98:1 a 10,40:1 nos quatro novos pares) aprovados. CI e autorizacao de publicacao seletiva pendentes; preservar os demais arquivos.
+
+## Controles responsivos (26/12/2026)
+
+Candidato local, 212 verificacoes Chromium (320/390/760/1280 px, claro/escuro, links/teclado, alvo >=44px, sem JS e impressao), 12 testes focais e lints aprovados. CI pendente. Publicar seletivamente apenas CSS painel e view ALERJ apos autorizacao.

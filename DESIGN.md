@@ -292,3 +292,7 @@ A Leitura do caso usa duas colunas: fatos, frequência e próximo passo; documen
 ## Hierarquia editorial de informação (26/12/2026)
 
 O laranja queimado (#9a4218 claro, #ffb477 escuro) identifica rótulos de campos, não risco. Título de página tem peso 800, seção 750, subtítulo 650, rótulos 700 e menores que valores de 400/500. Cabeçalhos ficam legíveis; linhas de dados, links e indicadores não ganham laranja. Cartões móveis preservam o título da entidade e dão respiro aos pares label/valor, sem cor na impressão. A hierarquia dos grupos de orientação e a escala de severidade permanecem independentes.
+
+## Controles responsivos de filtro e ação (26/12/2026)
+
+Os controles do painel usam retângulos de canto arredondado (.65rem), separados por espaço, com borda visível e no mínimo 44px de altura. Abas de filtro são opções individuais; selecionada tem preenchimento, peso 750 e filete interno inferior, sem usar cor como único recurso. Em mobile, duas colunas e uma abaixo de 361px; textos longos não truncam. Menu, rótulos, links comuns, chips de gravidade e callouts preservam seus papéis.
