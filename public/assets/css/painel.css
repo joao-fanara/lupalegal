@@ -1158,17 +1158,54 @@ html[data-tema="claro"] .triagem .dados > dt { color: #9a4218; }
   .triagem .dados > dt, html[data-tema="claro"] .triagem .dados > dt { color:#111; font-weight:700; }
 }
 
-/* Orientação contextual: ciano/verde é ação e navegação, sem confundir com os rótulos laranja ou níveis de risco. */
-.callout-investigar { display:grid; grid-template-columns:2.25rem minmax(0,1fr); gap:.8rem; align-items:start; margin:1rem 0; padding:.9rem 1rem; border:1px solid var(--ativo-borda); border-inline-start:3px solid var(--link); border-radius:.8rem; background:var(--ativo-fundo); color:var(--tinta); break-inside:avoid; }
-.callout-investigar__icone { color:var(--link); margin-top:.15rem; width:1.5rem; height:1.5rem; }
-.callout-investigar__corpo { min-width:0; overflow-wrap:anywhere; }
-.callout-investigar__corpo p { margin:.2rem 0; line-height:1.5; max-width:none; }
-.callout-investigar__sobretitulo { font-size:.85rem; font-weight:700; color:var(--link); }
-.callout-investigar__titulo { font-size:1.05rem; font-weight:750; }
-.callout-investigar__acao { font-size:.95rem; }
-.callout-investigar__detalhe { margin:.1rem 0; font-size:.92rem; }
-.callout-investigar__detalhe summary { cursor:pointer; min-height:44px; padding:.5rem 0; color:var(--link); font-weight:650; }
-.callout-investigar__detalhe summary:focus-visible,.callout-investigar__link:focus-visible { outline:2px solid var(--link); outline-offset:3px; border-radius:.3rem; }
-.callout-investigar__link { display:inline-flex; align-items:center; min-height:44px; font-weight:700; color:var(--link); }
-@media(max-width:480px) { .callout-investigar { grid-template-columns:1.5rem minmax(0,1fr); padding:.75rem; gap:.5rem; } }
-@media print { .callout-investigar { background:#fff;color:#111;border:1px solid #aaa;border-inline-start:3px solid #555; } .callout-investigar__icone,.callout-investigar__sobretitulo,.callout-investigar__link,.callout-investigar__detalhe summary {color:#111;} .callout-investigar__detalhe:not([open]) p { display:block; } }
+/* Callout editorial: componente de orientação, distinto dos indicadores de risco. */
+.callout-investigar {
+  --callout-bg:#153138;
+  --callout-highlight:rgba(90,238,210,.055);
+  --callout-border:#36656a;
+  --callout-action-bg:#21454a;
+  --callout-shadow:0 10px 26px -15px rgba(0,0,0,.80), 0 2px 6px rgba(0,0,0,.24);
+  display:grid; gap:.55rem; position:relative; margin:1rem 0; padding:.85rem .95rem;
+  border:1px solid var(--callout-border); border-inline-start:3px solid var(--link);
+  border-radius:1rem; background-color:var(--callout-bg);
+  background-image:linear-gradient(135deg,var(--callout-highlight),transparent 75%);
+  box-shadow:var(--callout-shadow), inset 0 1px 0 var(--callout-highlight);
+  color:var(--tinta); min-width:0; overflow-wrap:anywhere; break-inside:avoid;
+}
+html[data-tema="claro"] .callout-investigar {
+  --callout-bg:#f5fbf8;
+  --callout-highlight:rgba(12,120,102,.045);
+  --callout-border:#bad8cc;
+  --callout-action-bg:#d9f0e8;
+  --callout-shadow:0 11px 25px -15px rgba(22,70,55,.32), 0 2px 6px rgba(25,70,57,.08);
+}
+.callout-investigar__cabeca { display:grid; grid-template-columns:2.65rem minmax(0,1fr); gap:.72rem; align-items:center; }
+.callout-investigar__icone {
+  width:2.65rem; height:2.65rem; display:grid; place-items:center; flex:none; color:var(--link);
+  background:var(--callout-action-bg); border:1px solid var(--callout-border); border-radius:.78rem;
+  box-shadow:inset 0 1px 0 var(--callout-highlight),0 3px 8px rgba(0,0,0,.09);
+}
+.callout-investigar__corpo { min-width:0; }
+.callout-investigar p { margin:0; line-height:1.44; max-width:none; }
+.callout-investigar .callout-investigar__sobretitulo { color:var(--link); font-size:.75rem; font-weight:750; text-transform:uppercase; letter-spacing:.055em; }
+.callout-investigar .callout-investigar__titulo { color:var(--tinta-forte); font-size:1.03rem; font-weight:750; line-height:1.3; margin-top:.13rem; }
+.callout-investigar .callout-investigar__acao { font-size:.925rem; margin:.05rem 0 .1rem; }
+.callout-investigar__acoes { display:flex; align-items:flex-start; flex-wrap:wrap; gap:.42rem; }
+.callout-investigar__detalhe { margin:0; max-width:100%; font-size:.9rem; }
+.callout-investigar__detalhe[open] { flex:1 0 100%; min-width:0; }
+.callout-investigar__detalhe summary,.callout-investigar__link {
+  display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:44px; box-sizing:border-box;
+  padding:.4rem .7rem; color:var(--link); border-radius:.7rem; border:1px solid var(--callout-border);
+  font-size:.875rem; font-weight:700; text-decoration:none; cursor:pointer; line-height:1.25;
+}
+.callout-investigar__detalhe summary { list-style:none; background:transparent; }
+.callout-investigar__detalhe summary::-webkit-details-marker { display:none; }
+.callout-investigar__chevron { display:block; width:.4rem; height:.4rem; border-right:1.8px solid currentColor; border-bottom:1.8px solid currentColor; transform:rotate(45deg); transition:transform 160ms ease; margin:-.2rem .1rem 0; }
+.callout-investigar__detalhe[open] .callout-investigar__chevron { transform:rotate(225deg); margin-top:.2rem; }
+.callout-investigar__detalhe p { margin:.55rem 0 .1rem; padding:.65rem .75rem; border-radius:.65rem; background-color:var(--fundo-2); border:1px solid var(--linha); }
+.callout-investigar__link { background:var(--callout-action-bg); box-shadow:0 2px 5px rgba(0,0,0,.055); }
+.callout-investigar__detalhe summary:hover,.callout-investigar__link:hover { border-color:var(--link); text-decoration:underline; }
+.callout-investigar__detalhe summary:focus-visible,.callout-investigar__link:focus-visible { outline:2px solid var(--link); outline-offset:3px; }
+@media(max-width:480px) { .callout-investigar { padding:.8rem; gap:.5rem; } .callout-investigar__cabeca { grid-template-columns:2.45rem minmax(0,1fr); gap:.6rem; } .callout-investigar__icone { width:2.45rem;height:2.45rem; } }
+@media(prefers-reduced-motion:reduce) { .callout-investigar__chevron { transition:none; } }
+@media print { .callout-investigar,html[data-tema="claro"] .callout-investigar { background:#fff;color:#111;border:1px solid #aaa;border-inline-start:3px solid #555;box-shadow:none; } .callout-investigar__icone,.callout-investigar .callout-investigar__sobretitulo,.callout-investigar .callout-investigar__titulo,.callout-investigar__link,.callout-investigar__detalhe summary {color:#111;background:none;box-shadow:none;} .callout-investigar__detalhe p {background:#fff;} .callout-investigar__detalhe:not([open]) p { display:block; } }

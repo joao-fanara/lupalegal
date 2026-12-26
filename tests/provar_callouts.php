@@ -29,9 +29,11 @@ if ($modo==='checks') {
 }
 ob_start(); ?>
 <div class="ficha-fux">
-  <section class="painel"><p class="apoio">PRÉVIA · DADOS FICTÍCIOS</p><h1>Empresa XYZ</h1>
-    <h2>Para a triagem</h2><dl class="dados"><dt>Sanções</dt><dd>1 registro vigente</dd><dt>Órgãos contratantes</dt><dd>2 registros</dd><dt>Valor contratado</dt><dd>R$ 120.000,00</dd></dl>
-    <?= pn_callout_investigar('sancao') ?><h2 id="c-san">Registros de sanção</h2><p>Registro de exemplo para verificação.</p>
+  <section class="ficha-etapa" id="exemplo-empresa">
+    <p class="apoio">PRÉVIA · DADOS FICTÍCIOS</p><h1>Empresa XYZ</h1>
+    <section class="painel triagem"><h2>Para a triagem</h2><dl class="dados"><dt>Sanções</dt><dd>1 registro vigente</dd><dt>Órgãos contratantes</dt><dd>2 registros</dd><dt>Valor contratado</dt><dd>R$ 120.000,00</dd></dl></section>
+    <?= pn_callout_investigar('sancao') ?>
+    <section class="painel"><h2 id="c-san">Registros de sanção</h2><p>Registro de exemplo para verificação.</p></section>
   </section>
   <section class="painel"><h2>Contrato XYZ/2026 • Datas e vigência</h2><dl class="dados"><dt>Fim da vigência</dt><dd>Não informado</dd></dl>
     <?= pn_callout_investigar('vigencia') ?><h2 id="etapa-06">Roteiro de conferência</h2>
