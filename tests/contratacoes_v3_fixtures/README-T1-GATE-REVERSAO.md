@@ -3,7 +3,7 @@
 **NO-GO de produção.** Código autónomo, sem driver, credencial, acesso a rede, CLI de aplicação ou alteração de branch.
 `reverter_sintetico` recusa qualquer adaptador que não seja FakeTxn. A geração SQL é exemplo para futura prova,
 não foi executada. Não há comando para carregar JSON ou autoaplicar. A matriz abaixo é obrigação de homologação,
-não resultado executado. SHA candidato com gate SIGA: 82eeadedf2d34bd62930ba0baa82c6ef822229d9b699c978fb08203870c3a6c9.
+não resultado executado. SHA candidato com gate SIGA e guarda DML: 2da2e8d9de1c6d2bc49856ddae168c8049c73d244f4133f40860dacf276c13b7.
 
 ## Contrato
 Um dia fechado e até 200 atos, IDs pseudônimos nas fixtures. Imagens antes/depois completas por ato:
@@ -141,3 +141,36 @@ reversão em banco real. Nenhum banco foi aberto nesta edição. Gate de publica
 
 ## Integração isolada para CI
 Neste patch de branch, os arquivos auxiliares e testes ficam em tests/contratacoes_v3_fixtures/. O manifesto é MANIFESTO-T1-GATE.json e o verificador verificar_manifesto_t1_gate.py neste diretório. A amostra JSON ilustrativa do ZIP foi omitida pois não é usada pelo executor/fixture; README raiz, migrations e dependências são mantidos byte a byte. A checagem SHA do teste anterior passa a pinçar a candidata pós-gate, sem mudar o workflow histórico da branch antiga. Nenhum teste Percona executado nesta revisão.
+
+## Incremento warning/rowcount sobre d1476926 — validação independente
+
+O candidato contém exatamente o patch operacional recebido (SHA 2da2e8d9de1c6d2bc49856ddae168c8049c73d244f4133f40860dacf276c13b7).
+A guarda exige rowcount=1 de cada INSERT/UPDATE, antes de outras consultas na sessão, e diagnóstico zero
+via SHOW COUNT(*) WARNINGS, que não apaga a área de diagnóstico (manual oficial MySQL 5.7).
+O processar original reverte a transação inteira em exceção. Para inserções simples e preenchimento de lacunas
+NULL→valor, uma DML legítima altera exatamente uma linha: o M1 exige isso no servidor exato, não só no fake.
+DML legítima, replay sem DML, retenção e query-only continuam testados. Não afirmamos zero falso positivo universal:
+notas benignas também podem disparar o bloqueio conservador. Sem exceções de warning, sem mudança de score,
+retry automático, suprimir SQL notes ou forçar modo STRICT em produção. Coerção silenciosa sem aviso,
+gatilhos e dependência de CLIENT_FOUND_ROWS continuam gates; a fixture exige affected rows não matched rows.
+Links primários:
+- https://dev.mysql.com/doc/relnotes/mysql/5.7/en/news-5-7-2.html (SHOW COUNT(*) WARNINGS é diagnóstico).
+- https://dev.mysql.com/doc/c-api/5.7/en/mysql-affected-rows.html (affected rows vs CLIENT_FOUND_ROWS).
+
+CI da mesma branch test-only, dois schemas independentes, três provas (C1–C7, R0–R7, M1–M5);
+cada job preserva e exige todos três códigos 0. O modo complementar não aceita SHA anterior, exige
+Percona 5.7.44-48 Release 48 Revision 497f936a373, modo permissivo exato, utf8mb4_general_ci de conexão,
+utf8mb4_unicode_ci de tabelas, RR, FK habilitada, sql_notes=1 e ausência de CLIENT_FOUND_ROWS.
+M1: preenchimento legítimo de 3 campos, data bissexta, UTF8, update único, diagnóstico imediatamente após DML,
+replay sem DML. M2: quatro variantes textuais BINARY rejeitadas, pelo menos uma equivalência ordinária
+de collation comprovada. M3: data inválida e coluna longa coagem com aviso no modo permissivo, rollback.
+M4: helper guarda recusa coerção; chave inexistente dá rowcount=0 e recusa. M4b: injeta segunda INSERT
+com nome superdimensionado em ato fictício, exige dois diagnósticos sem SQL intermediária, ROLLBACK
+pelo próprio processar, nenhuma gravação derivada residual no ato e demais imagens idênticas.
+M5: CAS exato com warning zero restaura imagem antes e IDs. R0–R7 usa plano completo vinculado ao SHA novo.
+Fixture reversão SQL continua test-only; não instalar nem executar em servidor real.
+Nenhuma conexão Percona/DB real foi realizada nesta edição; todas as provas M permanecem a executar.
+
+Offline na cópia nova: 36/36 fixtures (incluindo 7 novos testes de warning/opt-in/parser),
+77/77 unitários do extrator/T1, 14/14 baseline histórico SQLite in-memory, 33/33 candidata segura SQLite in-memory.
+Total 160/160 (quatro seleções independentes, não medir mundo real). NO-GO até CI e gates operacionais.

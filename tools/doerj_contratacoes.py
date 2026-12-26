@@ -615,6 +615,15 @@ def _aplicar_derivados(cur, tabela, ato, passos):
             where = 'ato_id=%s' + ''.join(' AND ' + k + '=%s' for k in _CHAVES_DERIVADAS[tabela])
             cur.execute('UPDATE ' + tabela + ' SET ' + ','.join(c + '=%s' for c in campos) + ' WHERE ' + where,
                         list(alterados.values()) + [ato] + list(chave))
+        # O servidor pode aceitar uma coercao com aviso sem STRICT. Consultar o
+        # diagnostico imediatamente, na mesma sessao, antes de outra DML.
+        if cur.rowcount != 1:
+            raise RuntimeError('derivacao: quantidade de linhas afetadas inesperada')
+        cur.execute('SHOW COUNT(*) WARNINGS')
+        avisos = cur.fetchall()
+        if (len(avisos) != 1 or len(avisos[0]) != 1
+                or type(avisos[0][0]) is not int or avisos[0][0] != 0):
+            raise RuntimeError('derivacao: aviso SQL ou diagnostico inesperado')
 
 
 def _fonte_mudou(cur, ato, lida):

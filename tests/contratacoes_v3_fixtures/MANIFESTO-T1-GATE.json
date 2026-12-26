@@ -1,18 +1,18 @@
 {
   "status": "fixture-percona-test-only-no-go",
-  "sha_candidato": "82eeadedf2d34bd62930ba0baa82c6ef822229d9b699c978fb08203870c3a6c9",
+  "sha_candidato": "2da2e8d9de1c6d2bc49856ddae168c8049c73d244f4133f40860dacf276c13b7",
   "sha_base_script": "acc8c95b00172aee9c1c131d5c063927b4b051054699cfbb5cf1e7f09a20f4fe",
   "sha_ci_base": "3214767dbbb7d16fb4d801bf7fc6b0aa5a770119",
   "sha_zip_original": "f2d1865b10d555e0fc9863c4beea00eb3e30ee723609cb1764a6f286e27c8cfe",
   "sha_manifesto_original": "ba728694c37b6ce6df899b87b6e4f941e6107c9483e99e7eb7d5efdee173c892",
   "sha_patch_gate": "d50d512761573b3eb2de39676b2761c5b92d902680ec5cc1c19d84f8be7377e3",
-  "offline_testes": 29,
+  "offline_testes": 36,
   "percona": "nao_executado",
   "files": [
     {
       "path": ".github/workflows/contratacoes-t1-gate-reversao-percona57.yml",
-      "sha256": "b4b5de7dcc75f8d6322e9ca29c3a4788326340d0b80515b1d1716b8fb3fdec09",
-      "bytes": 3113
+      "sha256": "80a07be221b6feaf3ef5134e39307aa545e776b7b5615bfbbaaab0310c469616",
+      "bytes": 3332
     },
     {
       "path": "backend/db/001-esquema.sql",
@@ -101,8 +101,13 @@
     },
     {
       "path": "tests/contratacoes_v3_fixtures/README-T1-GATE-REVERSAO.md",
-      "sha256": "5c2ffda7c5e53515280d92f7e35b58a90e3ffb675982bf2a86f77271469bf689",
-      "bytes": 13307
+      "sha256": "65bc14213ffeb94844716b2855e94c48010cbf2ab652ea07aa05e474a4889379",
+      "bytes": 16302
+    },
+    {
+      "path": "tests/contratacoes_v3_fixtures/homologar_pr22.py",
+      "sha256": "aaa9b3b8d2399171d7db40a5f3bc66ab91efc968967b4a526bafdfe5d799639c",
+      "bytes": 11604
     },
     {
       "path": "tests/contratacoes_v3_fixtures/provar_reversao_t1_percona57.py",
@@ -115,8 +120,13 @@
       "bytes": 30579
     },
     {
+      "path": "tests/contratacoes_v3_fixtures/provar_t1_modo_real.py",
+      "sha256": "fba5badae09de5d3b49429c7be5292a47e17dd370f71421e33f811b6fb4040b3",
+      "bytes": 11443
+    },
+    {
       "path": "tests/contratacoes_v3_fixtures/reversao_t1_cas.py",
-      "sha256": "20e095df3a4efe12b463a198caca7f81e2d66ae9f858a5ef041463900e48f91f",
+      "sha256": "2169e02e58a625373f916791d5ca647b869a55df48fbbe9b44730222deb392f0",
       "bytes": 13235
     },
     {
@@ -135,14 +145,24 @@
       "bytes": 9430
     },
     {
+      "path": "tests/contratacoes_v3_fixtures/test_t1_warning_guard_private.py",
+      "sha256": "3b3565942912fefad05004933ffc0d3416ac24933b56a308bc9ba9c602fe2b9d",
+      "bytes": 4974
+    },
+    {
       "path": "tests/contratacoes_v3_fixtures/verificar_manifesto_t1_gate.py",
-      "sha256": "c1a209b9df4b4a1d45d15859299b05f988bed35c8fb13c03b34bb659722452f3",
+      "sha256": "ad6e149557ec05f37b1aab96bcd03d1a22027214c0c070d01bc864820e320755",
       "bytes": 601
     },
     {
       "path": "tests/test_doerj_contratacoes_fixture_t1_offline.py",
-      "sha256": "64baf9c91a058483b24a03a3184f4a00756bd4350f1b90446cf030f46ab5cb2f",
+      "sha256": "23ee4057547adbaab92841572eddd94a3229368db3ae46f3ccf5df37b3614ba2",
       "bytes": 10230
+    },
+    {
+      "path": "tests/test_doerj_contratacoes_fonte_concorrente.py",
+      "sha256": "8c273f7b19f772c32476674991ffb6e61c6dcbb86aaba27e2bb324110628b302",
+      "bytes": 8895
     },
     {
       "path": "tools/doerj_carregar.py",
@@ -151,8 +171,8 @@
     },
     {
       "path": "tools/doerj_contratacoes.py",
-      "sha256": "82eeadedf2d34bd62930ba0baa82c6ef822229d9b699c978fb08203870c3a6c9",
-      "bytes": 47471
+      "sha256": "2da2e8d9de1c6d2bc49856ddae168c8049c73d244f4133f40860dacf276c13b7",
+      "bytes": 48024
     },
     {
       "path": "tools/doerj_prazos.py",
@@ -165,5 +185,9 @@
       "bytes": 29151
     }
   ],
-  "sha_zip_revisado": "713d455ffa85350ad36841fcd5c18b92747a24ebae0a24232a43e953af0a33dd"
+  "sha_zip_revisado": "713d455ffa85350ad36841fcd5c18b92747a24ebae0a24232a43e953af0a33dd",
+  "sha_base_imediato": "d14769268dffc34088c58210803b6c5815350a78",
+  "sha_candidato_gate_anterior": "82eeadedf2d34bd62930ba0baa82c6ef822229d9b699c978fb08203870c3a6c9",
+  "sha_patch_warning_original": "1fd24923edb6b7cbc7577c5fe54f30ca8c2ba54fe9b9fdad7ae40455dbce7c42",
+  "offline_total_selecoes": 160
 }

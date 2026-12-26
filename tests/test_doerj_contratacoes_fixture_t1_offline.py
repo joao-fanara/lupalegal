@@ -194,7 +194,7 @@ class PacoteMinimoTest(TestCase):
     def test_sha_exato_e_ausencia_de_selo(self):
         import hashlib
         fonte = (RAIZ / 'tools' / 'doerj_contratacoes.py').read_bytes()
-        self.assertEqual(hashlib.sha256(fonte).hexdigest(), '82eeadedf2d34bd62930ba0baa82c6ef822229d9b699c978fb08203870c3a6c9')
+        self.assertEqual(hashlib.sha256(fonte).hexdigest(), '2da2e8d9de1c6d2bc49856ddae168c8049c73d244f4133f40860dacf276c13b7')
         self.assertNotIn(b'contratacao_selo', fonte)
         self.assertNotIn(b'--selar', fonte)
         self.assertFalse((RAIZ / 'backend/db/080-contratacao-selo.sql').exists())

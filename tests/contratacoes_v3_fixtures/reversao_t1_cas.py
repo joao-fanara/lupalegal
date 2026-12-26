@@ -8,7 +8,7 @@ from decimal import Decimal
 import hashlib
 import json
 
-CANDIDATO = '82eeadedf2d34bd62930ba0baa82c6ef822229d9b699c978fb08203870c3a6c9'
+CANDIDATO = '2da2e8d9de1c6d2bc49856ddae168c8049c73d244f4133f40860dacf276c13b7'
 MAX_ATOS = 200
 FONTE = ('data_pub','cabecalho','rotulo','processo','texto','entidade_sistema')
 TABELAS = {

@@ -9,7 +9,7 @@ jobs:
   fixture:
     if: github.repository == 'joao-fanara/lupalegal' && github.ref == 'refs/heads/codex/contratacoes-t1-gate-reversao-percona57-20261226'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -40,16 +40,17 @@ jobs:
           set -euo pipefail
           unset PYTHONOPTIMIZE
           test ! -e backend/db/080-contratacao-selo.sql
-          echo "82eeadedf2d34bd62930ba0baa82c6ef822229d9b699c978fb08203870c3a6c9  tools/doerj_contratacoes.py" | sha256sum --check --strict
+          echo "2da2e8d9de1c6d2bc49856ddae168c8049c73d244f4133f40860dacf276c13b7  tools/doerj_contratacoes.py" | sha256sum --check --strict
           python -B tests/contratacoes_v3_fixtures/verificar_manifesto_t1_gate.py
           python -B -m unittest discover -s tests/contratacoes_v3_fixtures -p "test_*.py" -v
           python -B -m unittest tests.test_doerj_contratacoes tests.test_doerj_contratacoes_fonte_concorrente tests.test_doerj_contratacoes_fixture_t1_offline
       - name: Instalar driver fixture
         run: python -m pip install 'PyMySQL==1.1.2'
-      - name: C1-C7 e R0-R7 sob Percona real descartavel
+      - name: C1-C7, R0-R7 e M1-M5 sob Percona real descartavel
         env:
           LUPA_T1_PERCONA_DESCARTAVEL: '1'
           LUPA_REVERSAO_PERCONA_DESCARTAVEL: '1'
+          LUPA_T1_MODO_REAL_DESCARTAVEL: '1'
           LUPA_T1_MYSQL_HOST: 127.0.0.1
           LUPA_T1_MYSQL_PORT: '3306'
           LUPA_T1_MYSQL_USER: root
@@ -68,6 +69,8 @@ jobs:
           rc_t1=$?
           python -u -B tests/contratacoes_v3_fixtures/provar_reversao_t1_percona57.py --schema "$FIXTURE_SCHEMA"
           rc_rev=$?
+          python -u -B tests/contratacoes_v3_fixtures/provar_t1_modo_real.py --schema "$FIXTURE_SCHEMA"
+          rc_modo=$?
           set -e
-          printf 'Exit codes: schema=%s T1=%s reversao=%s\n' "$FIXTURE_SCHEMA" "$rc_t1" "$rc_rev"
-          test "$rc_t1" = 0 && test "$rc_rev" = 0
+          printf 'Exit codes: schema=%s T1=%s reversao=%s modo=%s\n' "$FIXTURE_SCHEMA" "$rc_t1" "$rc_rev" "$rc_modo"
+          test "$rc_t1" = 0 && test "$rc_rev" = 0 && test "$rc_modo" = 0

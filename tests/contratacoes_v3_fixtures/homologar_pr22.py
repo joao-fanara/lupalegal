@@ -54,6 +54,9 @@ class Cursor:
     def __exit__(self,*a): self.c.close()
     def execute(self,sql,params=()):
         self.a.sql.append(sql)
+        if sql=='SHOW COUNT(*) WARNINGS':
+            # SQLite não tem diagnóstico MySQL; emula somente o caminho limpo.
+            return self.c.execute('SELECT 0')
         # Only exact MySQL DELETE JOIN shape from versioned extractor.
         m=re.fullmatch(r'DELETE d FROM (\w+) d JOIN atos a ON a.id=d.ato_id WHERE a.data_pub BETWEEN %s AND %s',sql)
         if m:

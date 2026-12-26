@@ -60,6 +60,7 @@ class CursorFalso:
     def __init__(self, con):
         self.con = con
         self.description = []
+        self.rowcount = 0
         self._linhas = []
 
     def __enter__(self):
@@ -99,6 +100,9 @@ class CursorFalso:
             if con.falhar_no_insert_do_ato == linha['ato_id']:
                 raise RuntimeError('falha simulada na gravação')
             con.pendentes.append((tabela, linha))
+            self.rowcount = 1
+        elif sql == 'SHOW COUNT(*) WARNINGS':
+            self._linhas = [(0,)]  # contrato fake; não simula warnings do Percona
         else:
             raise AssertionError('SQL não previsto no duplo: ' + sql)
 
