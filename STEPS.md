@@ -1221,6 +1221,41 @@ Auditoria somente leitura em 22/12/2026: a carga de 20/12 gravou 138.313 eventos
 
 O Chromium Headless Shell exigido pelo Playwright estava ausente na máquina da coleta. Foi reinstalado sem remover outras versões, e uma nova execução da SEFAZ gravou e leu 2.289 registros brutos em arquivo temporário. Nenhum arquivo foi enviado ao servidor. O CI 51100585854 passou, inclusive as duas provas CLI com MySQL. O PR #10 aguarda publicação autorizada. A linha do tempo de dezembro já foi carregada em 20/12 e dispensa nova carga.
 
+## Nome partido em lista larga — 24/12/2026 (extrator publicado; acervo a reprocessar)
+
+A recarga histórica parou em 31/01/2023: a conferência do mês reprovou. Quando o nome ocupa duas ou três linhas da tabela, o extrator lia por
+altura e punha as notas no meio do nome. As palavras continuavam no texto, mas a busca do site, que procura a sequência, deixava de achar.
+
+- **Correção:** `fechar_celulas` devolve a segunda linha à célula dela, depois do último pedaço do nome. Quem diz onde a célula termina são os fios
+  desenhados na tabela. Sem fio, só une em lista de inscrição e sem dúvida. `unir_vizinhos` junta o nome às notas que vieram em outro bloco, só
+  depois de ordenar e só entre vizinhos.
+- **Prova no PDF oficial de 05/01/2023** (32.022 linhas, leitor por posição que não usa o extrator): nome e notas na mesma linha em 99,87%, contra
+  4,86%. Nenhuma pessoa com nome ou nota de outra. 14 pessoas seguem com as notas soltas, como hoje.
+- **Busca exata, 05/01/2023:** de 33.892 nomes da lista, 11.933 eram achados antes da recarga, 4.356 hoje e 31.797 com a correção; 50 (0,15%) deixam
+  de ser.
+- **A revisão achou erro na primeira versão, antes de publicar.** Em 12/04/2022, 100 linhas ficavam com o resto do nome antes da última palavra, um
+  nome que não existe. As medidas anteriores não viam a ordem. Num quadro de 2015, o resto de um rótulo ia para o rótulo vizinho. Os dois casos têm
+  teste, e a conferência passou a ser célula a célula.
+- **Censo das tabelas em 96 edições sorteadas de 2015 a 2026** (533 páginas, células achadas por outro método): em 9.684 linhas com união, a célula sai
+  inteira e em ordem em 9.528 (98,4%); hoje, em 144. As que restam seguem cortadas como hoje, e nenhuma tem palavra fora do lugar. A régua não alcança
+  590 das 20.970 uniões (2,8%).
+- **Controle por ato nas mesmas edições (16.741 atos):** nenhuma letra trocou de ato, nenhum Id mudou, nenhum documento deixou de ser ocultado e 3 CPFs
+  partidos passaram a ser. Mudam 420 atos em 74 edições: a correção vale para tabela comum, não só para concurso.
+- **15/12/2022, retida:** os 1.731 "nomes" que somem foram rastreados um a um pela inscrição: sobrenome cortado pelo hífen e colado ao cargo pelo texto
+  antigo. O nome verdadeiro dessas linhas sai inteiro na correção. Nenhuma linha certa piorou. 1.208 nomes de duas linhas continuam cortados, iguais ao
+  texto de hoje (a contagem anterior, 2.260, vinha de um leitor que juntava duas pessoas).
+- **12/04/2022, retida:** 2 de 119 nomes do tipo CPF, limite 1. São itens de licitação, não pessoas, e o "nome" antigo não corresponde à célula do PDF.
+- **Trava nova:** `tools/doerj_conferir_listas.py`, só leitura: sequência, cobertura e associação por tipo de lista. Reprova o extrator de hoje nos 11
+  dias medidos e, com a correção, só as duas datas acima. O limite não mudou. A coleta diária não a chama.
+- **CPU, na máquina local:** edição comum, de 2,9 a 4,7 s para 4,7 a 5,1 s; pior caso, 05/01/2023, de 12,7 para 21,7 s. Na hospedagem, pior caso de 8,1 para
+  17,2 s.
+- **O que não resolve:** nome com quebra de linha no texto corrido continua fora da busca exata: isso é da consulta do site, não do extrator.
+- **Falha antiga, fora daqui:** `tests/test_narrativa_css.py` falha igual em `origin/main`: procura em `painel.css` um bloco `@supports` que não está lá.
+  O CI não roda esse arquivo.
+- **Publicado em 24/12/2026, às 10h17**, só o extrator e a trava, com a recarga parada. Falta conferir a primeira coleta.
+- **Falta, com decisão do responsável:** acelerar ou medir a trava em mês pesado, levar o executor do reprocessamento ao repositório, reprocessar os dias afetados e retomar a recarga. Ver
+  `docs/recarga-retomada-segura.md`.
+
 ## Vídeo institucional na home do LupaLegal — 24/12/2026
 
 **Publicado em 24/12/2026 às 21h18**, só a view de entrada e os quatro arquivos `public/assets/lupa/video-*`, com a view anterior em cópia de segurança privada. A produção estava igual ao `main` (`c21c6c3`) antes da troca. Banco, extrator, recarga, cron, autenticação e painel não foram tocados.

@@ -73,3 +73,74 @@ Depois de refazer um mês revertido, o ponto precisa voltar ao fim do mês anter
 - a reversão do piloto não devolver o mês.
 
 Edição sem nenhuma matéria não é sucesso: vira incidente `extracao`, não entra no banco e é conferida à mão.
+
+## Reprocessar só os dias com nome partido — 24/12/2026 (ensaiado no clone, não aplicado)
+
+Ensaio no clone 5.7.44, com o estado de hoje reposto em 04/04/2022 e 05/01/2023: 65 textos corrigidos, nenhum ato perdido ou criado, conteúdo dos outros
+dias igual (só `atualizado_em` muda, como na coleta diária), repetição igual, ponto da recarga e incidentes de 2016 intactos. A reversão devolveu tudo,
+menos o ato editado depois de propósito, que foi preservado. O executor do ensaio recusou as quatro datas retidas e 2026 sem gravar nada.
+
+Repetido em 24/12/2026 com o commit `47d84e4`, tirado do Git e conferido por hash, nos mesmos dois dias: mesmos resultados. As duas datas retidas também
+foram recusadas e não mudaram. As outras 66 tabelas, Prazos e Créditos inclusive, ficaram iguais, e nenhum programa de prazos ou créditos foi chamado.
+O executor do ensaio ainda é um protótipo fora do repositório.
+
+### Passo 1: publicar só o extrator, sem retomar a recarga
+
+**Diff.** Um arquivo que a produção executa, `tools/doerj_extrair.py`, e um que ela não chama, `tools/doerj_conferir_listas.py`. Nada de banco, cron,
+migração ou interface.
+
+**A trava não toca a coleta diária.** `doerj_cron.py` não a chama, e ela não teria como rodar ali: compara com a imagem de antes do lote, que só a recarga
+faz. Ela só lê, e só o executor da recarga usa o resultado para parar. Na coleta, o que pode interromper é o próprio extrator: o cron o chama num
+processo só, com todos os PDFs da janela, e a hospedagem mata o processo aos 120 s de CPU. Por isso os portões de CPU e de falha abaixo.
+
+Portões antes da troca, todos no servidor, sem banco e sem tocar o arquivo em uso:
+
+1. O hash de `tools/doerj_extrair.py` em produção é `f74a3dfb…3badd06`. Se for outro, parar: alguém publicou depois.
+2. Nenhuma coleta ou recarga em execução, e fora da janela de 8h45 a 9h45.
+3. Cópia do arquivo atual em `~/doerj-var/publicacao-<data>/`, com o hash conferido.
+4. Os dois arquivos novos em pasta à parte, tirados do Git e não da cópia do Windows, que troca as quebras de linha. SHA-256: extrator `f24a34e5…fde73e9`,
+   trava `9eaf3639…53bfab4d`; `--autoteste` passa ali com o Python de produção.
+5. Rodar, da pasta à parte e com saída temporária, os PDFs da última coleta nos dois extratores: mesmos Ids na mesma ordem, mesma contagem, nenhuma letra
+   mudando de ato, documentos ocultados nunca a menos, nenhum aviso de fio ilegível e CPU do novo abaixo de 60 s.
+
+**Ensaio de desempenho na hospedagem, 24/12/2026, 10h12 a 10h16.** Pasta à parte, sem banco na extração, um processo por vez, `nice` 19 e CPU limitada
+a 60 s. Nada foi publicado. Portões 1, 2, 4 e 5 cumpridos nesse momento; repetir 1 e 2 no dia da troca.
+
+| Caso | CPU hoje | CPU novo | Memória hoje e novo |
+|---|---|---|---|
+| Edição mais recente, 23/12/2026 (média de duas rodadas) | 2,6 s | 2,5 s | 99 e 100 MB |
+| 04/04/2022, edição principal | 3,1 s | 4,5 s | 92 e 93 MB |
+| 05/01/2023, caderno das listas (o mais pesado conhecido) | 8,1 s | 17,2 s | 159 e 162 MB |
+| Três PDFs da última coleta num processo | 6,5 s | 7,2 s | 103 e 104 MB |
+
+Mesmos Ids, ordem, páginas e contagem; nenhuma letra trocou de ato; ocultados iguais; nenhum aviso; trava ok. É uma edição por caso: não cobre outras
+listas gigantes de 2023 a 2025.
+
+**A trava custa CPU demais para um mês pesado num processo só.** Só o caderno de 05/01/2023 levou 20 s na máquina local. Antes de retomar a recarga,
+medir ou acelerar a trava, sem mudar os limites. Não afeta a coleta, que não a chama.
+
+Troca: `mv` no mesmo disco, que é instantâneo, e novo hash conferido. **Volta:** o mesmo `mv` com a cópia. Texto já gravado pela versão nova continua
+válido; se for preciso, o cron com `--inicio` e `--fim` relê aqueles dias com a versão antiga.
+
+Depois da primeira coleta: `ultimo-sucesso.json` do dia, contagens, log sem erro. Falhou, volta a cópia no mesmo dia.
+
+**Publicado em 24/12/2026, às 10h17**, com autorização do responsável e a recarga parada. Portões reconferidos com as travas da coleta e da recarga seguras durante
+a troca; hashes finais `f24a34e5…` e `9eaf3639…`; `--autoteste` ok; a última edição saiu com as mesmas 401 matérias. Cópia para a volta em
+`~/doerj-var/publicacao-20261224-101749/`. **Pendente:** conferir a primeira coleta. Enquanto este branch não entrar no `main`, publicar
+`tools/doerj_extrair.py` a partir do `main` desfaz a correção.
+
+### Passos seguintes, cada um com autorização própria
+
+2. Levar o executor do ensaio ao repositório, com teste.
+3. Fazer cópia de segurança do banco e listar, só com leitura, os dias em que a trava reprova de 2016 a janeiro de 2023.
+4. Reprocessar esses dias, um a um, com pasta de lotes própria. Não usar `doerj_recarga.py` com intervalo de um dia: no fim do intervalo ele roda
+   Prazos e Créditos. Não tocar no ponto da recarga.
+5. Reprovou, para e reverte o dia. Repetir um dia exige `fechar` de novo: os derivados ganham id novo, e a reversão os preserva por cautela.
+6. Para reverter um mês inteiro depois disso, reverter antes os dias reprocessados.
+7. Só então retomar em fevereiro de 2023, com a trava das listas somada às do mês.
+
+**12/04/2022 e 15/12/2022 ficam retidas** no passo 4 até decisão específica: a trava as reprova, e o limite não muda. O que se sabe de cada uma está em
+`STEPS.md`. Reter significa deixar os textos como estão hoje.
+
+As quatro datas de identidade retida (15/06/2018, 15/06/2021, 16/09/2024 e 10/10/2025), os quatro incidentes auxiliares de 2016 e o ano de 2026 ficam
+de fora.
