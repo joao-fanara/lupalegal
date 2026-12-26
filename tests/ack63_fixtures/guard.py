@@ -245,7 +245,20 @@ def executar_fixture(pymysql,admin=None,cfg=None,permit=None):
                 return pymysql.connect(**cfg,database=nome,autocommit=False)
         ledger=unittest.TextTestRunner(verbosity=2).run(
             unittest.defaultTestLoader.loadTestsFromTestCase(PerconaLedger))
-        return int(not ledger.wasSuccessful() or ledger.testsRun != 6 or bool(ledger.skipped))
+        if not ledger.wasSuccessful() or ledger.testsRun != 6 or bool(ledger.skipped):
+            return 1
+        # Identity contract fixture, exact SHA pins; no runtime loader/data.
+        for filename, expected in (("id_contrato.py", "f1b485d8f65cfd0c878f7c9f51d0ddd26ee9ef6a909abb6d9e53a1a990af1254"),
+                                   ("test_id_percona.py", "629dbc325bdb6a3e0b6f0f69753a18ed027aa30905de6630fbec6781263c3773")):
+            if hashlib.sha256(Path(__file__).with_name(filename).read_bytes()).hexdigest() != expected:
+                return 2
+        from test_id_percona import IdCases
+        class PerconaId(IdCases, unittest.TestCase):
+            def connect(self):
+                return pymysql.connect(**cfg, database=nome, autocommit=False, charset="utf8mb4")
+        identity=unittest.TextTestRunner(verbosity=2).run(
+            unittest.defaultTestLoader.loadTestsFromTestCase(PerconaId))
+        return int(not identity.wasSuccessful() or identity.testsRun != 3 or bool(identity.skipped))
     finally:
         if criado:
             with admin.cursor() as q:
