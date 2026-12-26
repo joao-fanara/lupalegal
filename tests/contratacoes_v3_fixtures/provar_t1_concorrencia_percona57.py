@@ -485,16 +485,27 @@ def c6_ordem_de_locks(amb):
     # O monitor tem 15 s para observar uma espera real. Um timeout do
     # candidato menor que esse prazo pode encerrar a thread antes da observação.
     w, proc = amb.conn(lock_timeout=15), amb.conn(lock_timeout=25)
-    exec_(w, 'UPDATE ato_corpo SET texto=%s WHERE ato_id=%s', (texto(12), NOVO))
-    antes_guarda = threading.Event()
-    g = Gancho(proc, antes=[Regra(guarda(NOVO), lambda s, p: antes_guarda.set())])
+    leitura_pronta, liberar_leitura, antes_guarda = (threading.Event() for _ in range(3))
+    def apos_leitura(s, p):
+        leitura_pronta.set()
+        assert liberar_leitura.wait(30), 'leitura inicial não liberada'
+    g = Gancho(proc,
+               antes=[Regra(guarda(NOVO), lambda s, p: antes_guarda.set())],
+               depois=[Regra(lambda s, p: s.startswith('SELECT a.id,a.data_pub'), apos_leitura)])
     tA, rA = correr(lambda: rodar(g))
+    # A prova é da ordem inversa DURANTE a guarda, não de uma espera
+    # indeterminada no primeiro SELECT. Fixar o snapshot antes do escritor.
+    try:
+        assert leitura_pronta.wait(15), ('leitura inicial não chegou à barreira', rA, g.sql)
+        exec_(w, 'UPDATE ato_corpo SET texto=%s WHERE ato_id=%s', (texto(12), NOVO))
+    finally:
+        liberar_leitura.set()
     esperar(lambda: em_espera(amb.mon, proc) or not tA.is_alive(),
             'processar não entrou em LOCK WAIT; guarda alcançada=%s; SQLs=%s' %
             (antes_guarda.is_set(), len(g.sql)))
-    assert tA.is_alive() and em_espera(amb.mon, proc), (
-        'processar encerrou antes da espera comprovada', rA, antes_guarda.is_set())
-    print('c6b: LOCK WAIT observado, guarda do alvo alcançada=%s' % antes_guarda.is_set(), flush=True)
+    assert antes_guarda.is_set() and tA.is_alive() and em_espera(amb.mon, proc), (
+        'espera no alvo não comprovada', rA, antes_guarda.is_set(), g.sql)
+    print('c6b: LOCK WAIT observado após a leitura inicial, na guarda do alvo', flush=True)
     try:
         exec_(w, 'UPDATE atos SET cabecalho=%s WHERE id=%s', ('EXTRATO DE CONTRATO', NOVO))
         w.commit()
