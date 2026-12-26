@@ -2,7 +2,7 @@
 
 ## Movimento informativo — 26/12/2026 (teste isolado)
 
-Prévia fictícia aprovada pelo usuário, 17 verificações Chromium; propor 5 arquivos visuais. Equivalência do HTML real em quatro fixtures confirmada; 47 verificações Chromium em desktop/celular e claro/escuro, 4 testes focais, manual 5/5, menu 0 falhas, auditoria sem banco e contraste aprovados. HTTP/MySQL em CI ainda pendente. Não publicar pacote amplo; instalação seletiva com hashes, proteção de auditoria e reversão permanece pendente.
+Prévia fictícia aprovada pelo usuário, 17 verificações Chromium; propor 5 arquivos visuais. Equivalência do HTML real em quatro fixtures confirmada; 47 verificações Chromium em desktop/celular e claro/escuro, 4 testes focais, manual 5/5, menu 0 falhas, auditoria sem banco e contraste aprovados. HTTP/MySQL CI do movimento aprovada (51967420527); nova CI necessária para rótulos. Rótulos da triagem: laranja uniforme, peso 700 e separação móvel, alteração restrita ao CSS; 34 verificações no navegador, contraste AA dos rótulos nos dois temas, valores e links preservados e impressão monocromática. Não publicar pacote amplo; instalação seletiva com hashes, proteção de auditoria e reversão permanece pendente.
 
 
 ## Mesa B — revisão P1–P3, cópia privada

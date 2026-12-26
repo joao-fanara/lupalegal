@@ -38,4 +38,15 @@ $acesso=['nome'=>'Teste','instituicao'=>'Base fictícia','expira'=>'2026-12-30 1
 $csrf='ficticio';$chave='xyz';$caminho=$modo==='geral'?'/painel':'/painel/orgao/xyz';
 $_SERVER['REQUEST_URI']=$caminho;
 if (getenv('LUPA_TEMA_CLARO')==='1') $_COOKIE['painel_tema']='claro';
+if ($modo === 'triagem') {
+    require $raiz.'/app/Views/painel/_pecas.php';
+    $t=['cad'=>['situacao'=>'Ativa','data_situacao'=>'2020-05-19','abertura'=>'2020-05-19'],
+        'sancoes'=>[['vigente'=>true,'tipo'=>'Sanção fictícia para teste de fonte','orgao'=>'Órgão XYZ']],
+        'tcerj'=>['consulta'=>['status'=>'ok'],'votos'=>[]],
+        'orgaos'=>[['sigla'=>'XYZ','nomes'=>['Secretaria de Teste XYZ'=>2],'n'=>2],['sigla'=>'ABC','nomes'=>['Secretaria Fictícia ABC'=>1],'n'=>1]],
+        'orgao'=>'','chave'=>'00000000','valor'=>123456.78,'n_siga'=>2,'n_fatores'=>3,'n_vinc'=>2,'links'=>true];
+    $conteudo=pn_bloco_triagem($t,0);$titulo='Empresa XYZ (dados fictícios)';$caminho='/painel/empresa/00000000';
+    require $raiz.'/app/Views/painel/_layout.php';
+    return;
+}
 require $raiz.'/app/Views/painel/'.($modo==='geral'?'geral':'orgao').'.php';

@@ -41,6 +41,17 @@ class DashboardMotion(unittest.TestCase):
                 self.assertNotIn('class="radar"', html)
                 self.assertNotIn('class="radar-pasta"', html)
 
+    def test_triagem_labels(self):
+        html = self.render("triagem")
+        labels = re.findall(r"<dt>(.*?)</dt>", html)
+        self.assertEqual(labels, ["Situação na Receita", "Sanções", "TCE-RJ", "Órgãos contratantes", "Valor contratado no Estado", "Indícios"])
+        self.assertIn("123.456,78", html)
+        css = (ROOT / "public/assets/css/painel.css").read_text(encoding="utf-8")
+        self.assertIn(".triagem .dados > dt", css)
+        self.assertIn("color: #ffb477", css)
+        self.assertIn('html[data-tema="claro"] .triagem .dados > dt { color: #9a4218; }', css)
+        self.assertIn("border-top: 1px solid var(--filete)", css)
+
     def test_progressive_css_js(self):
         css = (ROOT / "public/assets/css/painel.css").read_text(encoding="utf-8")
         js = (ROOT / "public/assets/js/dashboard-motion.js").read_text(encoding="utf-8")

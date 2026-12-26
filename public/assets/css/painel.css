@@ -1136,3 +1136,24 @@ html[data-tema="claro"] .cab__tema { --glifo: 18; }
 @media print, (prefers-reduced-motion: reduce) {
   [data-lupa-motion] *, [data-lupa-motion] *::before { animation:none !important; transition:none !important; }
 }
+
+/* Rótulos de orientação na triagem: laranja editorial, não nível de risco. */
+.triagem .dados > dt {
+  color: #ffb477;
+  font-weight: 700;
+  align-self: start;
+}
+html[data-tema="claro"] .triagem .dados > dt { color: #9a4218; }
+@media screen and (max-width: 520px) {
+  .triagem .dados { gap: .2rem 0; }
+  .triagem .dados > dt { margin-top: 0; }
+  .triagem .dados > dt:not(:first-child) {
+    border-top: 1px solid var(--filete);
+    padding-top: .8rem;
+    margin-top: .45rem;
+  }
+  .triagem .dados > dd { padding-bottom: .45rem; }
+}
+@media print {
+  .triagem .dados > dt, html[data-tema="claro"] .triagem .dados > dt { color:#111; font-weight:700; }
+}

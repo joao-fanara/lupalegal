@@ -2,7 +2,7 @@
 
 ## Movimento informativo — candidato 26/12/2026
 
-O CSS de apresentação e o script local dashboard-motion.js são progressivos e carregados somente pelas duas views interessadas. IntersectionObserver marca as regiões visíveis uma única vez, sem consulta de dados nem armazenamento. O SVG usa pathLength no polígono existente, sem mudar seus pontos; barras preservam as classes fatia, rótulos e links. A comparação com GSAP/Motion não justifica dependência adicional. Redução de movimento e impressão anulam a animação. Nenhum código de regras, SQL, coleta, acesso ou publicação documental muda.
+O CSS de apresentação e o script local dashboard-motion.js são progressivos e carregados somente pelas duas views interessadas. IntersectionObserver marca as regiões visíveis uma única vez, sem consulta de dados nem armazenamento. O SVG usa pathLength no polígono existente, sem mudar seus pontos; barras preservam as classes fatia, rótulos e links. A comparação com GSAP/Motion não justifica dependência adicional. Redução de movimento e impressão anulam a animação. Na triagem, seletor CSS restrito a .triagem .dados > dt, com cores distintas nos temas, filete móvel e impressão monocromática. Nenhum código de regras, SQL, coleta, acesso ou publicação documental muda.
 
 
 ## Mesa documental B — reconstrução local, base 6ef693fb
