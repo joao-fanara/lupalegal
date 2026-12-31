@@ -39,6 +39,17 @@ $t = TomadasContas::trecho('INSTAURA tomada de contas para apuração dos fatos,
 $checa('trecho devolve a menção e o contexto', str_contains($t, 'tomada de contas') && str_contains($t, 'INSTAURA'));
 $checa('trecho sem menção cai no começo do texto', str_starts_with(TomadasContas::trecho('Um texto sem a expressão, apenas para teste.'), 'Um texto'));
 
+// A posição da menção é contada em caracteres: letras acentuadas antes dela não podem empurrar o recorte para depois do termo.
+$rotuloAcentos = str_repeat('ATRIBUIÇÕES DA COMISSÃO DE LICITAÇÃO E FISCALIZAÇÃO; ', 20);
+$cauda = ' para apuração dos fatos.' . str_repeat(' Disposições finais e transitórias.', 20);
+$t = TomadasContas::trecho($rotuloAcentos . 'INSTAURA TOMADA DE CONTAS' . $cauda);
+$checa('trecho mostra a menção depois de muitas letras acentuadas', str_contains($t, 'INSTAURA TOMADA DE CONTAS'));
+$checa('trecho com acentos mantém reticências e limite', str_starts_with($t, '…') && str_ends_with($t, '…') && mb_strlen($t) <= 342);
+$t = TomadasContas::trecho($rotuloAcentos . 'instaura tomada de contas.');
+$checa('trecho não sai vazio quando a menção fecha um texto com acentos', str_contains($t, 'instaura tomada de contas.') && !str_ends_with($t, '…'));
+$semAcento = str_repeat('Texto comum sem sinal algum. ', 20) . 'Instaura tomadas de contas' . str_repeat(' fim', 200);
+$checa('trecho sem acentos continua com 60 caracteres antes da menção', mb_strpos(TomadasContas::trecho($semAcento), 'tomadas de contas') === 61);
+
 // Cabeçalhos que o extrator antigo leu como órgão (2008–2010): fora do filtro e do rótulo.
 foreach ([
     '19 D.O. Ano XXXV - No- 084 - Parte I DIÁRIO OFICIAL Rio de Janeiro, sexta-feira - 15 de maio de 2009 do Estado do Rio de Janeiro',
