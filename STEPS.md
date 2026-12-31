@@ -1,8 +1,12 @@
 # Registro de mudanças
 
-## Tomada de contas: o trecho volta a mostrar a menção — 31/12/2026 (branch local, não publicada)
+## Tomada de contas: o trecho volta a mostrar a menção — 31/12/2026 (publicada)
 
-Defeito: `TomadasContas::trecho` usava a posição em bytes do `preg_match` como se fosse em caracteres. Cada letra acentuada antes de "tomada de contas" empurrava o recorte; com cerca de 60 ou mais, o termo saía cortado ou sumia do trecho que a tela oferece para conferência. Correção de uma linha, com a mesma conversão já usada em `Empresas::trocarNomes`. Sem mudança em classificação, filtros, totais, score, layout ou texto do manual (a tela passa a cumprir o que o capítulo 23 já descreve). Base Git 8c528a8. Provas novas em `tests/provar_tomadas.php`; PHP indisponível na máquina de trabalho, portanto a execução da suíte depende do CI.
+Defeito: `TomadasContas::trecho` usava a posição em bytes do `preg_match` como se fosse em caracteres. Cada letra acentuada antes de "tomada de contas" empurrava o recorte; com cerca de 60 ou mais, o termo saía cortado ou sumia do trecho que a tela oferece para conferência. Correção de uma linha, com a mesma conversão já usada em `Empresas::trocarNomes`. Sem mudança em classificação, filtros, totais, score, layout ou texto do manual (a tela passa a cumprir o que o capítulo 23 já descreve). Base Git 8c528a8. Provas novas em `tests/provar_tomadas.php`: 27 de 27 em PHP 8.3.38 e 8.4.29, com as classes de produção; o código anterior passa em 25.
+
+**Publicação.** Só `app/TomadasContas.php`, às 19h39 de 31/12/2026, com backup e reversão ensaiada. Em 2.912 matérias, os trechos sem o termo, embora ele estivesse no texto lido, foram de 393 a 0; classificação sem mudança. Uma primeira tentativa, dois minutos antes, foi desfeita sozinha porque a conferência exigia 30 trechos com o termo na primeira página, e o certo era 28.
+
+**Limite que continua.** A tela lê só os 4 mil primeiros caracteres: em 495 matérias o termo não aparece nessa parte, e o trecho é o começo do texto.
 
 ## Mesa B — revisão P1–P3, cópia privada
 
