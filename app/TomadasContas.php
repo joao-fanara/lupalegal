@@ -106,7 +106,7 @@ final class TomadasContas
         $limite = 340;
         $recorte = static fn (int $inicio, int $tam): string => trim((string) preg_replace('/\s+/u', ' ', mb_substr($texto, $inicio, $tam)));
         if (preg_match('/tomadas?\s+de\s+contas/iu', $texto, $m, PREG_OFFSET_CAPTURE)) {
-            $pos = (int) $m[0][1];
+            $pos = mb_strlen(substr($texto, 0, (int) $m[0][1]));   // o preg_match conta bytes; o recorte abaixo, caracteres
             $inicio = max(0, $pos - 60);
             $t = $recorte($inicio, $limite);
             return ($inicio > 0 ? '…' : '') . $t . (mb_strlen($texto) > $inicio + $limite ? '…' : '');

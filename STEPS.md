@@ -1,5 +1,9 @@
 # Registro de mudanças
 
+## Tomada de contas: o trecho volta a mostrar a menção — 31/12/2026 (branch local, não publicada)
+
+Defeito: `TomadasContas::trecho` usava a posição em bytes do `preg_match` como se fosse em caracteres. Cada letra acentuada antes de "tomada de contas" empurrava o recorte; com cerca de 60 ou mais, o termo saía cortado ou sumia do trecho que a tela oferece para conferência. Correção de uma linha, com a mesma conversão já usada em `Empresas::trocarNomes`. Sem mudança em classificação, filtros, totais, score, layout ou texto do manual (a tela passa a cumprir o que o capítulo 23 já descreve). Base Git 8c528a8. Provas novas em `tests/provar_tomadas.php`; PHP indisponível na máquina de trabalho, portanto a execução da suíte depende do CI.
+
 ## Mesa B — revisão P1–P3, cópia privada
 
 Revisão independente tratada localmente, não publicada. Ressalva material curta visível na leitura e junto a fatores; família distinta; base vazia não aferível; referências IA abrem anotações citadas sem JS; nomes de links repetidos distintos; foco e margem sticky; minutas oferecidas apenas se a seção é emitida, utilizando o mesmo HTML gerado uma vez. Testes PHP e Chromium fictícios, pendentes revisão final, PHP 8.3, HTTP/MySQL real descartável, leitor de tela e outros navegadores.
