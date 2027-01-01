@@ -1,0 +1,7 @@
+# Prova isolada de preview MySQL (fixture, não runtime)
+
+Este diretório é exclusivamente teste: cópia privada do protótipo V2, mais o adaptador restrito a GitHub-hosted CI. O subdiretório `tools/` contém snapshots pinados do candidato PR29 (ainda draft) e suas duas dependências, não substitui `tools/` da raiz e não é fonte de produção. O código permanece desativado fora CI; não há apply, cron, DSN de produção ou deployment. Banco vazio descartável loopback, senha efêmera do role SELECT, schema aleatório, RR read-only, timeout de sessão conferido, cleanup nomes validados. `schema_migracoes.py` lê 17 migrações da raiz com verificação SHA256 antes do parse: 23 DDL selecionadas, não schema completo.
+
+Provas: 45 testes SQLite, 6 mocks (inclui timeout readback), guarda rc2 fora CI; MySQL 8.4 real é prova futura no workflow separado, não executado no cloud autor. 14 SELECT previsto no preview (8 no freeze; setup/role/DML-probe não contados), não 7 como SQLite. Inclui 1/64 IDs, limites bytes pré-projeção, comparação hash de todas linhas fixture antes/depois e role recusando DML. Aliases bloqueados por constraints são relatados separadamente de rejeição pelo adaptador.
+
+Nenhum dado real, sem API externa, sem score, sem merge/deploy. Este teste não modifica PR29 nem elimina gates de schema real, exclusividade writer, cron, auto-deploy ou homologação. Não executar fora serviço descartável do workflow; se qualquer guarda falhar, parar.
