@@ -65,10 +65,10 @@ class CasarInstrumentoTest(TestCase):
         achados = [{'ordem': 0, 'instrumento': 'Outro'}, {'ordem': 1, 'instrumento': 'Contrato nº 2/2026'}]
         self.assertEqual(_casar_instrumento(linha, achados), achados[1])
 
-    def test_casa_por_titulo_unico_quando_ordem_mudou(self):
+    def test_abstem_titulo_unico_quando_ordem_mudou(self):
         linha = {'ordem': 3, 'instrumento': 'Contrato nº 2/2026'}
         achados = [{'ordem': 0, 'instrumento': 'Outro'}, {'ordem': 1, 'instrumento': 'Contrato nº 2/2026'}]
-        self.assertEqual(_casar_instrumento(linha, achados), achados[1])
+        self.assertIsNone(_casar_instrumento(linha, achados))
 
     def test_titulo_ambiguo_nao_casa(self):
         linha = {'ordem': 3, 'instrumento': 'Contrato nº 2/2026'}

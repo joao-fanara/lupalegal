@@ -36,6 +36,18 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Testes unitarios do cron
         run: python -m unittest discover -s tests -v
+      - name: Contraprovas offline da carga contratual conservadora (fixtures)
+        timeout-minutes: 3
+        run: |
+          python -B tests/contratacoes_v3_fixtures/homologar_pr22.py
+          python -B tests/contratacoes_v3_fixtures/testar_candidata_segura.py
+      - name: CAS contratual com segundo escritor em MySQL descartável (fixtures)
+        timeout-minutes: 5
+        env:
+          LUPA_PR22_MYSQL_CI: "1"
+        run: |
+          python -B tests/contratacoes_v3_fixtures/provar_mysql_descartavel.py --schema minimo
+          python -B tests/contratacoes_v3_fixtures/provar_mysql_descartavel.py --schema migracoes
       - name: Testes do modelo retroativo (pytest)
         run: python -m pytest tests/test_modelo_retroativo.py tests/test_medir_gabaritos.py -q
       - name: Prova do catálogo e da busca de leis
